@@ -1,0 +1,15 @@
+{
+  "name": "kinetiq",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Ứng dụng theo dõi sức khoẻ gia đình từ dữ liệu Garmin Connect",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "spike:pull": "pnpm --filter @kinetiq/garmin-spike pull",
+    "spike:matrix": "pnpm --filter @kinetiq/garmin-spike matrix"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@kinetiq/garmin-spike",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Kéo thử dữ liệu Garmin Personal API và lập bảng trường theo thiết bị",
+  "scripts": {
+    "pull": "node --env-file-if-exists=.env pull.ts",
+    "matrix": "node field-matrix.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.0"
+  }
+}
