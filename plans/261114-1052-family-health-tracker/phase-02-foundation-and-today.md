@@ -1,0 +1,123 @@
+---
+title: "Phase 2: Nền tảng và màn hình Hôm nay"
+status: todo
+priority: P1
+effort: "3w"
+dependencies: [1]
+---
+
+# Phase 2: Nền tảng và màn hình Hôm nay
+
+## Overview
+
+Dựng bộ khung chạy được từ đầu đến cuối: tài khoản riêng, dữ liệu tách biệt ở cơ sở dữ liệu, đồng
+bộ tự động và theo nút bấm, ba điểm số bản đầu, và màn hình Hôm nay cài được trên iPhone.
+
+Liên kết: [kết quả spike](./reports/garmin-field-matrix.md) (sinh ra ở giai đoạn 1),
+[báo cáo brainstorm](../reports/brainstorm-261114-1705-family-health-tracker.md) mục 4.1, 4.4, 4.5.
+
+## Requirements
+
+- [ ] Admin tạo tài khoản cho thành viên; không có đăng ký công khai. Đăng nhập bằng email, mật khẩu và passkey.
+- [ ] Vai trò `admin` và `member`; tài khoản đầu tiên là `admin`.
+- [ ] Mỗi người tự dán API key Garmin của mình; key được mã hoá AES-256-GCM khi lưu.
+- [ ] Mọi bảng dữ liệu cá nhân có `user_id` và chính sách RLS; ứng dụng kết nối bằng role không bỏ qua được RLS.
+- [ ] Worker đồng bộ lúc 02:00, 06:00, 10:00, 14:00, 18:00, 22:00 giờ Việt Nam và 15 phút trước giờ tin sáng của từng người (mặc định 06:15).
+- [ ] Nút "Đồng bộ ngay" trên màn hình Hôm nay, giãn cách tối thiểu 5 phút mỗi người, hiển thị "Cập nhật lúc 14:02".
+- [ ] Payload Garmin lưu nguyên bản trước khi chuẩn hoá.
+- [ ] Điểm Hồi phục, Giấc ngủ, Strain bản 1, có `algo_version`, có trạng thái "Đang học cơ thể bạn (5/14 ngày)".
+- [ ] Màn hình Hôm nay đúng bố cục đã duyệt, thanh điều hướng Hôm nay · Chỉ số · Trợ lý · Nhật ký · Tôi.
+- [ ] PWA cài được trên iPhone 16 Pro (402×874) và 15 Pro Max (430×932), tôn trọng safe-area.
+
+## Architecture
+
+**Cách ly dữ liệu.** Role Postgres `kinetiq_app` không có `BYPASSRLS`. Mỗi request mở một transaction
+và gọi `set_config('app.user_id', …, true)` cùng `set_config('app.role', …, true)` qua hàm
+`withUserContext`. Chính sách đọc: `user_id = app.user_id` hoặc `app.role = 'admin'`. Chính sách
+ghi: chỉ `user_id = app.user_id`. Worker dùng cùng cơ chế, đặt `app.user_id` theo người đang được
+đồng bộ. Migration chạy bằng role chủ sở hữu `kinetiq_owner` trên database `kinetiq`.
+
+**Bảng trong giai đoạn này.** `users`, `garmin_connections`, `sync_runs`, `raw_payloads`,
+`daily_metrics`, `sleeps`, `hr_samples`, `activities`, `scores`, `notification_prefs`.
+
+**Đồng bộ.** pg-boss lên lịch cron theo múi giờ `Asia/Ho_Chi_Minh`; mỗi mốc sinh một job cho mỗi
+người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diện hỏi trạng thái `sync_runs` cho
+đến khi xong. Sau mỗi lần đồng bộ, tính lại điểm của những ngày có payload thay đổi.
+
+**Điểm số bản 1.**
+- Hồi phục 0–100: z-score của HRV đêm (trọng số lớn nhất), nhịp tim nghỉ, nhịp thở so với nền 28
+  ngày, cộng hiệu suất ngủ. Ngưỡng màu: xanh ≥ 67, vàng 34–66, đỏ ≤ 33.
+- Giấc ngủ 0–100: thời gian ngủ thực chia nhu cầu ngủ; nhu cầu = nền cá nhân + bù strain hôm qua +
+  nợ ngủ − ngủ trưa.
+- Strain 0–21: thang log của thời gian trong năm vùng nhịp tim cả ngày.
+- Trọng số và hằng số nằm trong một tệp cấu hình của `packages/scoring`, mỗi lần đổi tăng
+  `algo_version`.
+
+## Files to Create
+
+- Create: `docker-compose.yml`, `.env.example`, `Dockerfile.web`, `Dockerfile.worker`
+- Create: `packages/db/` (schema Drizzle, migration, `rls.sql`, `with-user-context.ts`)
+- Create: `packages/garmin/` (`garmin-source.ts`, `personal-api-adapter.ts`, `normalize.ts`,
+  `fallback-adapter.ts` nếu giai đoạn 1 yêu cầu)
+- Create: `packages/scoring/` (`recovery.ts`, `sleep.ts`, `strain.ts`, `baseline.ts`, `config.ts`, test)
+- Create: `apps/worker/` (`schedule.ts`, `sync-user.ts`, `recompute-scores.ts`)
+- Create: `apps/web/` (Next.js: đăng nhập, `/` Hôm nay, `/toi` Cài đặt và kết nối Garmin,
+  `/api/sync`, manifest PWA, service worker)
+- Create: `apps/web/src/components/score-ring.tsx`, `today-recommendation-card.tsx`,
+  `metric-tile.tsx`, `bottom-nav.tsx`, `sync-button.tsx`
+
+## Implementation Steps
+
+1. Dựng monorepo pnpm với các gói `@kinetiq/*`, TypeScript, ESLint, Vitest; `docker-compose.yml`
+   tên project `kinetiq` với Postgres, web, worker, theo quy ước đặt tên trong [plan.md](./plan.md).
+2. Viết schema Drizzle và migration đầu; tạo role `kinetiq_app`, bật RLS và viết chính sách cho từng bảng.
+3. Viết `withUserContext` và test cách ly: hai người dùng, mỗi người chỉ đọc và ghi được dòng của
+   mình; admin đọc được cả hai nhưng không ghi được dòng của người khác.
+4. Tích hợp Better Auth: email, mật khẩu, passkey, vai trò; trang Admin tạo tài khoản.
+5. Viết `GarminSource` và adapter Personal theo danh sách endpoint của giai đoạn 1; mã hoá key; trang
+   kết nối Garmin có nút "Kiểm tra kết nối".
+6. Viết worker: lịch 6 mốc, job trước tin sáng, `sync-user` ghi `raw_payloads` rồi chuẩn hoá, ghi
+   `sync_runs`, xử lý lỗi và 429 bằng lùi thời gian.
+7. Viết `POST /api/sync` với giãn cách 5 phút và giao diện trạng thái.
+8. Viết `packages/scoring` cùng unit test trên dữ liệu thật đã ẩn danh từ giai đoạn 1 (một bộ
+   tài khoản dùng Fenix khi tập và Cirqa khi ngủ; thêm bộ của thành viên khác khi có).
+9. Dựng màn hình Hôm nay: chọn ngày, ba vòng điểm, thẻ khuyến nghị (bản 1 lấy theo vùng hồi phục),
+   bốn ô chỉ số, nút nhật ký (chưa hoạt động), thanh điều hướng.
+10. Thêm manifest (tên và tên ngắn `Kinetiq`), service worker, biểu tượng, meta safe-area; kiểm tra "Thêm vào MH chính" trên
+    iPhone.
+11. Nạp lịch sử: lần đồng bộ đầu của mỗi người kéo sâu nhất mà API cho phép để có nền 28 ngày.
+
+## Todo
+
+- [ ] Monorepo và Docker Compose chạy được
+- [ ] Schema, RLS, test cách ly
+- [ ] Đăng nhập, vai trò, Admin tạo tài khoản
+- [ ] Adapter Garmin và lưu key mã hoá
+- [ ] Worker đồng bộ theo lịch và trước tin sáng
+- [ ] Nút Đồng bộ ngay
+- [ ] Ba điểm số bản 1 có unit test
+- [ ] Màn hình Hôm nay
+- [ ] PWA trên iPhone
+- [ ] Nạp lịch sử lần đầu
+
+## Success Criteria
+
+- `docker compose up` trên máy sạch cho ra app đăng nhập được.
+- `pnpm test` qua, gồm test cách ly RLS và unit test điểm số.
+- Ít nhất hai thành viên thật (mỗi người một tài khoản Garmin) thấy đúng dữ liệu của mình trên màn hình Hôm nay sau một lần
+  đồng bộ; `sync_runs` có đủ các mốc trong 3 ngày chạy liên tục.
+- Bấm "Đồng bộ ngay" cập nhật màn hình trong dưới 60 giây; bấm lại trong 5 phút bị từ chối kèm thời
+  gian chờ.
+- Playwright ở hai kích thước iPhone không có cuộn ngang, không bị Dynamic Island che.
+
+## Risk Assessment
+
+- Quên bọc một truy vấn trong `withUserContext`: role `kinetiq_app` không có ngữ cảnh sẽ không đọc được
+  dòng nào, nên lỗi lộ ra ngay thay vì rò dữ liệu.
+- "Ngày" lệch khi ngủ qua nửa đêm: gắn giấc ngủ vào ngày thức dậy, có unit test cho ca ngủ 23:30–06:10.
+
+## Security Considerations
+
+- Khoá mã hoá key Garmin nằm trong biến môi trường, không trong cơ sở dữ liệu.
+- Cookie phiên `HttpOnly`, `Secure`, `SameSite=Lax`; giới hạn số lần đăng nhập sai.
+- Sao lưu `pg_dump` hằng đêm ra thư mục ngoài container.
