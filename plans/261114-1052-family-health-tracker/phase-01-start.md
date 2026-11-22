@@ -30,7 +30,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - [ ] Kéo được 30 ngày gần nhất của cả hai tài khoản và lưu nguyên bản JSON.
 - [ ] Bảng đối chiếu từng trường trong mục 4.6 của báo cáo: có, không có, hay cần nguồn khác, cho từng thiết bị.
 - [ ] Đo được giới hạn tần suất gọi và độ sâu lịch sử lấy được.
-- [ ] Kết luận về điều khoản sử dụng cho trường hợp gia đình.
+- [x] Kết luận về điều khoản sử dụng cho trường hợp gia đình: chỉ dùng key của chủ dự án trước; key của người nhà hoãn (mục 4.4 của `garmin-field-matrix.md`).
 - [ ] Không có key, token hay dữ liệu sức khoẻ thật nào nằm trong git.
 
 ## Files to Create
@@ -66,7 +66,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 
 - [x] Khởi tạo git, `.gitignore`, workspace
 - [x] Lấy API key Personal: một key cho tài khoản dùng cả Cirqa và Fenix (Garmin gộp thiết bị theo tài khoản)
-- [x] Đọc tài liệu API và điều khoản (phần công khai; người dùng còn chép điều khoản lúc tạo key)
+- [x] Đọc tài liệu API và điều khoản (phần công khai và bản thuật lại điều khoản lúc tạo key; chủ dự án chọn chỉ một người dùng trước, xem mục 4.4 của `garmin-field-matrix.md`)
 - [x] Viết `pull.ts`, `field-matrix.ts`, kiểm thử với máy chủ giả lập
 - [x] Kéo 30 ngày dữ liệu thật
 - [x] Đo giới hạn tần suất và độ sâu lịch sử

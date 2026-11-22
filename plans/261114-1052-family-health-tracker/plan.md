@@ -27,6 +27,9 @@ lặp lại mà chỉ dẫn chiếu.
 - Nguồn dữ liệu: API chính thức Garmin gói Personal, một key cho một tài khoản Garmin Connect (Garmin
   tự gộp dữ liệu các thiết bị của tài khoản, ví dụ Fenix khi tập và Cirqa khi ngủ). Giai đoạn 1 xác
   nhận đủ dữ liệu, không cần `python-garminconnect`; lớp adapter `GarminSource` vẫn giữ.
+- Điều khoản Personal (22/11/2026): chỉ một người dùng trước. Kinetiq chạy với key của chủ dự án;
+  chưa nhận key của người nhà cho tới khi chọn hướng ở mục 4.4 của
+  [bảng trường Garmin](./reports/garmin-field-matrix.md).
 - Chạy Docker Compose trên Mac mini hoặc máy local; sau này đưa lên AWS ECS.
 - Điểm số do công thức cố định tính; trợ lý AI riêng từng người viết khuyến nghị và trò chuyện.
 - Đồng bộ 02:00, 06:00, 10:00, 14:00, 18:00, 22:00 (giờ Việt Nam), thêm một lần 15 phút trước giờ
@@ -120,7 +123,7 @@ Quy ước xuyên suốt:
 
 ## Dependencies
 
-- Mỗi thành viên có tài khoản Garmin Connect riêng và tự tạo API key gói Personal.
+- Chủ dự án có tài khoản Garmin Connect và API key gói Personal. Kết nối Garmin của người nhà hoãn (xem Quyết định đã chốt).
 - Khoá Claude API (giai đoạn 5) và bot Telegram tạo qua @BotFather (giai đoạn 4).
 - Docker trên Mac mini (đã có 27.3.1), Node 22, pnpm.
 
@@ -142,7 +145,7 @@ Quy ước xuyên suốt:
 | Rủi ro | Xử lý |
 |---|---|
 | Gói Personal thiếu HRV đêm hoặc nhịp tim trong ngày | Giai đoạn 1 kiểm tra trước; bật adapter dự phòng cho đúng trường thiếu |
-| Điều khoản Personal không cho gom key của người nhà vào một app | Đọc điều khoản ở giai đoạn 1; nếu không cho thì dừng và hỏi lại người dùng |
+| Điều khoản Personal không cho gom key của người nhà vào một app | Đã xảy ra theo bản thuật lại điều khoản: chỉ dùng key của chủ dự án; chọn hướng cho người nhà trước khi kết nối Garmin của họ |
 | Điểm tự tính lệch cảm nhận | Lưu payload thô và `algo_version`, tính lại toàn bộ lịch sử khi đổi công thức |
 | Lỗi code làm lộ dữ liệu người khác | RLS ở cơ sở dữ liệu, ứng dụng kết nối bằng role không có quyền bỏ qua RLS, test cách ly chạy trong CI |
 | Trợ lý AI đưa lời khuyên y khoa sai | Giới hạn trong prompt, bộ câu hỏi kiểm thử, dòng miễn trừ, khuyên đi khám khi có dấu hiệu đáng lo |
