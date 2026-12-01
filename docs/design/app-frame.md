@@ -1,0 +1,92 @@
+# Khung ứng dụng
+
+Nguồn token: biến `:root` và `--spacing-*` trong `apps/web/src/styles/tokens.css`.
+Khung đích: iPhone 402×874 pt (iPhone 16 Pro / 17 Pro) và 430×932 pt (Pro Max), PWA chạy độc lập,
+chỉ nền tối.
+
+## Điều kiện bắt buộc
+
+- Thẻ meta: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
+  Thiếu `viewport-fit=cover` thì `env(safe-area-inset-*)` luôn bằng 0.
+- `<meta name="theme-color" content="#0a0c0f">` (trùng `--color-bg`) và
+  `apple-mobile-web-app-status-bar-style` = `black-translucent` để nền chạy dưới thanh trạng thái.
+- `html, body` dùng `bg-bg text-text`, `overflow-x: clip` trên khung để chặn cuộn ngang.
+- Chiều cao khung dùng `min-h-dvh`, không dùng `100vh` (sai trên Safari khi thanh địa chỉ co giãn).
+
+## Biến khung
+
+| Biến | Giá trị | Vai trò |
+|---|---|---|
+| `--safe-top` | `env(safe-area-inset-top)` | Đẩy đầu trang xuống dưới Dynamic Island (khoảng 62 pt trên 402×874) |
+| `--safe-bottom` | `env(safe-area-inset-bottom)` | Chừa thanh home (khoảng 34 pt) |
+| `--safe-left`, `--safe-right` | `env(...)` | Khi xoay ngang |
+| `--header-height` | 52px | Đầu trang, chưa gồm safe-area |
+| `--header-total` | `--header-height + --safe-top` | Chiều cao thật của đầu trang |
+| `--tabbar-height` | 64px | Thanh đáy, chưa gồm safe-area |
+| `--tabbar-total` | `--tabbar-height + --safe-bottom` | Chiều cao thật của thanh đáy, cũng là phần đệm đáy của vùng nội dung |
+| `--touch-min` | 44px | Vùng chạm tối thiểu |
+| `--gutter` | 16px | Lề trái phải |
+| `--frame-max` | 480px | Cột ứng dụng tối đa, căn giữa trên màn rộng |
+
+Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-header`, `h-tabbar`,
+`max-w-frame`. Biến safe-area dùng cú pháp v4 `pt-(--safe-top)`, `pb-(--tabbar-total)`.
+
+## Cấu trúc
+
+1. **Đầu trang** cố định (`sticky top-0`), `padding-top: var(--safe-top)`, cao
+   `--header-total`, nền `bg` hơi đục khi nội dung cuộn dưới. Chứa: chọn ngày ở giữa, chọn thành
+   viên bên trái (ảnh đại diện 32px trong vùng chạm 44px), nút "Đồng bộ ngay" bên phải.
+2. **Vùng nội dung** cuộn dọc duy nhất, `padding-inline: var(--gutter)`,
+   `padding-bottom: calc(var(--tabbar-total) + 16px)` để thẻ cuối không bị thanh đáy che.
+3. **Thanh điều hướng đáy** cố định (`fixed bottom-0`), cao `--tabbar-total`,
+   `padding-bottom: var(--safe-bottom)`, nền `surface`, viền trên `border`. Năm mục chia đều
+   (mỗi mục 402 ÷ 5 ≈ 80 pt rộng, 64 pt cao, vượt 44×44):
+   **Hôm nay · Chỉ số · Trợ lý · Nhật ký · Tôi**. Mỗi mục gồm biểu tượng 24px và nhãn
+   `text-footnote`; mục đang chọn dùng màu `text` và `aria-current="page"`, mục khác dùng
+   `text-muted`. Nhãn luôn hiện, không chỉ dựa vào màu hay biểu tượng.
+
+## Lưới và khoảng cách
+
+- Thang 4px (`--spacing: 0.25rem`). Khoảng giữa các thẻ 12px (`gap-3`), đệm trong thẻ 16px (`p-4`).
+- Lưới nội dung 4 cột, rãnh 12px, trong bề rộng 370 pt (402 − 2×16). Ba vòng điểm chiếm 3 ô
+  bằng nhau (mỗi ô khoảng 115 pt), thẻ "Chỉ số chính" chia 2×2.
+- Thẻ: `bg-surface rounded-lg`, phần tử nổi trong thẻ: `bg-surface-raised`.
+- Mọi thành phần co theo chiều rộng (`min-w-0`, không đặt chiều rộng cố định lớn hơn 370 pt),
+  nên 402 và 430 đều không cuộn ngang.
+
+## Sơ đồ ở 402×874
+
+```text
+ 0 ┌──────────────────────────────────────────┐
+   │ ░░░░░░░░░░░ [ Dynamic Island ] ░░░░░░░░░ │  --safe-top ≈ 62
+62 ├──────────────────────────────────────────┤
+   │ (TA)      ‹  Hôm nay, 01/12  ›      (⟳)  │  đầu trang 52, mỗi nút 44×44
+114├──────────────────────────────────────────┤
+   │16│                                     │16│  --gutter
+   │  │  ┌─────────┐ ┌─────────┐ ┌─────────┐│  │
+   │  │  │   72    │ │  11,4   │ │  7g12p  ││  │  ba vòng điểm
+   │  │  │Hồi phục │ │ Strain  │ │ Giấc ngủ││  │
+   │  │  │✓ tốt    │ │         │ │         ││  │  trạng thái có chữ + biểu tượng
+   │  │  └─────────┘ └─────────┘ └─────────┘│  │
+   │  │  ┌───────────────────────────────────┐  │
+   │  │  │ Khuyến nghị hôm nay               │  │
+   │  │  │ Chạy nhẹ 45 phút, strain 12–14    │  │  vùng nội dung cuộn
+   │  │  └───────────────────────────────────┘  │
+   │  │  ┌────────────────┐┌────────────────┐   │
+   │  │  │ HRV     58 ms  ││ Nhịp nghỉ  52  │   │  Chỉ số chính 2×2
+   │  │  └────────────────┘└────────────────┘   │
+   │  │           … cuộn tiếp …                 │
+776├──────────────────────────────────────────┤
+   │ Hôm nay  Chỉ số  Trợ lý  Nhật ký   Tôi   │  thanh đáy 64, mỗi mục ≈ 80×64
+840├──────────────────────────────────────────┤
+   │               ▬▬▬▬▬▬▬▬▬                  │  --safe-bottom ≈ 34 (thanh home)
+874└──────────────────────────────────────────┘
+```
+
+Vùng nội dung nhìn thấy: 874 − 114 − 98 = 662 pt. Ở 430×932 bố cục giữ nguyên, các ô giãn theo
+chiều rộng 398 pt.
+
+## Màn rộng
+
+Trên iPad hoặc máy tính, cột ứng dụng giữ `max-w-frame` (480px) căn giữa, thanh đáy cũng giới hạn
+trong cột đó; phần nền hai bên dùng `bg`.
