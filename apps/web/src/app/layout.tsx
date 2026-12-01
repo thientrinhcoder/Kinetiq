@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/navigation/bottom-nav";
 import { PwaClient } from "@/components/pwa/pwa-client";
@@ -63,8 +64,17 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body>
         <div className="mx-auto flex min-h-dvh w-full max-w-frame min-w-0 flex-col">
           <header className="sticky top-0 z-10 bg-bg pt-(--safe-top)">
-            <div className="flex h-header items-center px-gutter">
+            <div className="flex h-header items-center justify-between px-gutter">
               <span className="text-headline text-text">Kinetiq</span>
+              {/* Lối vào trang thử khi PWA chạy standalone (không có thanh địa chỉ); chỉ có khi build với cờ. */}
+              {process.env.NEXT_PUBLIC_KINETIQ_PWA_SPIKE === "1" ? (
+                <Link
+                  href="/thu-pwa"
+                  className="flex min-h-touch min-w-touch items-center justify-center text-footnote text-text-muted"
+                >
+                  Thử PWA
+                </Link>
+              ) : null}
             </div>
           </header>
           <main className="min-w-0 flex-1 animate-page-enter px-gutter pt-2 pb-[calc(var(--tabbar-total)+1rem)]">
