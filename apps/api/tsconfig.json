@@ -1,7 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    // NestJS cần decorator kiểu cũ và metadata kiểu tham số để tiêm phụ thuộc.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    // Typecheck đọc thẳng mã nguồn của các gói @kinetiq/*, không cần build trước.
+    "customConditions": ["@kinetiq/source"]
   },
   "include": [
     "src"
