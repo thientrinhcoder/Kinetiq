@@ -1,0 +1,13 @@
+{
+  "name": "@kinetiq/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Hợp đồng dữ liệu dùng chung giữa API, web và worker",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

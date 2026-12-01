@@ -1,0 +1,13 @@
+{
+  "name": "@kinetiq/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Ứng dụng web Kinetiq (Next.js App Router, dựng ở phase sau)",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}
