@@ -1,7 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "noEmit": true
+    "noEmit": true,
+    // Gói dùng lại ở trình duyệt và app mobile: không nạp kiểu của Node.
+    "types": []
   },
   "include": [
     "src"
