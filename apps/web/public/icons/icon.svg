@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Kinetiq">
+  <!-- Biểu tượng Kinetiq: vòng điểm ba cung (hồi phục, strain, giấc ngủ) quanh chữ K.
+       Nền đặc #0a0c0f vì iOS không hỗ trợ nền trong suốt cho apple-touch-icon.
+       Sửa tệp này rồi chạy `node docs/design/generate-pwa-assets.mjs` để sinh lại PNG. -->
+  <rect width="1024" height="1024" fill="#0a0c0f"/>
+  <g id="mark">
+    <circle cx="512" cy="512" r="330" fill="none" stroke="#262b33" stroke-width="96"/>
+    <g fill="none" stroke-width="96" stroke-linecap="round">
+      <path d="M597.4 193.2 A330 330 0 0 1 701.3 782.3" stroke="#3ee08f"/>
+      <path d="M540.8 840.7 A330 330 0 0 1 193.2 597.4" stroke="#4fa8ff"/>
+      <path d="M193.2 426.6 A330 330 0 0 1 426.6 193.2" stroke="#a68cff"/>
+    </g>
+    <g fill="none" stroke="#f3f5f8" stroke-width="80" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M427 372 V652"/>
+      <path d="M597 372 L449 512 L597 652"/>
+    </g>
+  </g>
+</svg>
