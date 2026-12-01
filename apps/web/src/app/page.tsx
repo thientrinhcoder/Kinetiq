@@ -1,58 +1,109 @@
+import type { MetricTile, MetricTileKey, TodayResponse } from "@kinetiq/contracts";
+import { isApiClientError } from "@/lib/api";
+import { getDataSource, resolveMockScenario } from "@/lib/data-source";
 import {
-  formatDate,
   formatDelta,
   formatDuration,
   formatNumber,
-  formatPercent,
-  formatRange,
   formatTime,
-  formatWeekday,
   formatWithUnit,
 } from "@/lib/format";
 
-// Thời điểm mẫu 15:45 UTC = 22:45 giờ Việt Nam, để kiểm bằng mắt bộ định dạng.
-const SAMPLE_INSTANT = Date.UTC(2026, 10, 14, 15, 45);
+const METRIC_LABELS: Record<MetricTileKey, string> = {
+  hrv_night: "HRV đêm",
+  resting_hr: "Nhịp tim nghỉ",
+  sleep_duration: "Thời lượng ngủ",
+  steps: "Số bước",
+};
 
-const FORMAT_SAMPLES = [
-  { label: "Giấc ngủ đêm qua", value: formatDuration(432) },
-  { label: "Ngủ trưa", value: formatDuration(45) },
-  { label: "Giờ đi ngủ", value: formatTime(SAMPLE_INSTANT) },
-  { label: "Ngày", value: `${formatWeekday(SAMPLE_INSTANT)}, ${formatDate(SAMPLE_INSTANT)}` },
-  { label: "HRV", value: formatWithUnit(58, "ms") },
-  { label: "Hồi phục", value: formatPercent(72) },
-  { label: "Mức gắng sức", value: formatNumber(12.4, { fractionDigits: 1 }) },
-  { label: "Số bước", value: formatWithUnit(8432, "bước") },
-  { label: "Gắng sức nên đạt", value: formatRange(12, 14) },
-  { label: "HRV so với mức nền", value: formatDelta(4, "ms") },
-];
+const UNIT_LABELS: Record<MetricTile["unit"], string> = {
+  ms: "ms",
+  bpm: "bpm",
+  min: "phút",
+  steps: "bước",
+};
 
-export default function TodayPage() {
+function formatMetricValue({ unit, value }: MetricTile): string {
+  return unit === "min" ? formatDuration(value) : formatWithUnit(value, UNIT_LABELS[unit]);
+}
+
+function formatMetricDelta({ unit, deltaFromBaseline }: MetricTile): string | null {
+  if (deltaFromBaseline === null) return null;
+  return `${formatDelta(deltaFromBaseline, UNIT_LABELS[unit])} so với nền`;
+}
+
+function scoreItems({ scores }: TodayResponse) {
+  return [
+    { label: "Hồi phục", value: formatWithUnit(scores.recovery.value, "%") },
+    { label: "Giấc ngủ", value: formatNumber(scores.sleep.value) },
+    { label: "Gắng sức", value: formatNumber(scores.strain.value, { fractionDigits: 1 }) },
+  ];
+}
+
+export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  // `?kich-ban=learning` chọn kịch bản dữ liệu mẫu; chế độ api bỏ qua tham số này.
+  const scenario = resolveMockScenario((await searchParams)["kich-ban"]);
+
+  let today: TodayResponse;
+  try {
+    today = await getDataSource({ scenario }).getToday();
+  } catch (error) {
+    if (!isApiClientError(error)) throw error;
+    return (
+      <section aria-labelledby="tieu-de-hom-nay" className="flex flex-col gap-3">
+        <h1 id="tieu-de-hom-nay" className="text-title-2">
+          Hôm nay
+        </h1>
+        <div role="alert" className="rounded-lg bg-surface p-4">
+          <h2 className="text-headline">Chưa tải được dữ liệu</h2>
+          <p className="mt-1 text-footnote text-text-muted">{error.userMessage}</p>
+        </div>
+      </section>
+    );
+  }
+
+  const { calibration } = today;
+
   return (
     <section aria-labelledby="tieu-de-hom-nay" className="flex flex-col gap-3">
-      <h1 id="tieu-de-hom-nay" className="text-title-2">
-        Hôm nay
-      </h1>
-      <div className="rounded-lg bg-surface p-4">
-        <h2 className="text-headline">Chưa có dữ liệu đồng bộ</h2>
-        <p className="mt-1 text-footnote text-text-muted">
-          Điểm hồi phục, mức gắng sức và giấc ngủ đêm qua sẽ hiện ở đây sau lần đồng bộ Garmin
-          đầu tiên.
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 id="tieu-de-hom-nay" className="text-title-2">
+          Hôm nay
+        </h1>
+        <p className="text-caption text-text-muted">
+          Cập nhật lúc {formatTime(Date.parse(today.updatedAt))}
         </p>
       </div>
-      <div className="rounded-lg bg-surface p-4">
-        <h2 className="text-headline">Ví dụ định dạng</h2>
-        <p className="mt-1 text-footnote text-text-muted">
-          Giá trị minh hoạ, không phải dữ liệu của bạn.
+
+      {calibration.status === "learning" && (
+        <p className="rounded-lg bg-surface p-4 text-footnote text-text-muted">
+          {`Đang học cơ thể bạn (${calibration.daysCollected}/${calibration.daysRequired} ngày)`}
         </p>
-        <dl className="mt-3 grid grid-cols-2 gap-3">
-          {FORMAT_SAMPLES.map(({ label, value }) => (
-            <div key={label} className="min-w-0 rounded-md bg-surface-raised p-3">
-              <dt className="text-caption text-text-muted">{label}</dt>
-              <dd className="mt-1 font-numeric text-headline tabular-nums">{value}</dd>
+      )}
+
+      <dl className="grid grid-cols-3 gap-3">
+        {scoreItems(today).map(({ label, value }) => (
+          <div key={label} className="min-w-0 rounded-lg bg-surface p-3">
+            <dt className="text-caption text-text-muted">{label}</dt>
+            <dd className="mt-1 font-numeric text-title-3 tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <dl className="grid grid-cols-2 gap-3">
+        {today.metrics.map((tile) => {
+          const delta = formatMetricDelta(tile);
+          return (
+            <div key={tile.key} className="min-w-0 rounded-lg bg-surface p-3">
+              <dt className="text-caption text-text-muted">{METRIC_LABELS[tile.key]}</dt>
+              <dd className="mt-1 font-numeric text-headline tabular-nums">
+                {formatMetricValue(tile)}
+              </dd>
+              {delta && <dd className="text-caption text-text-muted">{delta}</dd>}
             </div>
-          ))}
-        </dl>
-      </div>
+          );
+        })}
+      </dl>
     </section>
   );
 }

@@ -1,0 +1,34 @@
+export const DATA_SOURCE_KINDS = ["mock", "api"] as const;
+export type DataSourceKind = (typeof DATA_SOURCE_KINDS)[number];
+
+/** Mặc định `mock` vì API chưa có đủ endpoint (chưa có `GET /api/today`). */
+export const DEFAULT_DATA_SOURCE_KIND: DataSourceKind = "mock";
+
+/** Đọc giá trị công tắc; giá trị lạ ném lỗi để `next dev` và `next build` dừng với thông báo rõ. */
+export function resolveDataSourceKind(raw: string | undefined): DataSourceKind {
+  const value = raw?.trim().toLowerCase();
+  if (!value) return DEFAULT_DATA_SOURCE_KIND;
+  const kind = DATA_SOURCE_KINDS.find((candidate) => candidate === value);
+  if (!kind) {
+    throw new Error(
+      `NEXT_PUBLIC_KINETIQ_DATA_SOURCE="${raw}" không hợp lệ. Chỉ nhận "mock" hoặc "api" (để trống là "mock").`,
+    );
+  }
+  return kind;
+}
+
+export const MOCK_SCENARIOS = [
+  "ready",
+  "learning",
+  "sync-failed",
+  "rate-limited",
+  "unauthorized",
+  "offline",
+] as const;
+export type MockScenario = (typeof MOCK_SCENARIOS)[number];
+
+/** Kịch bản mẫu từ query `?kich-ban=`; giá trị lạ quay về `ready` để trang không sập. */
+export function resolveMockScenario(raw: string | string[] | undefined): MockScenario {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return MOCK_SCENARIOS.find((scenario) => scenario === value) ?? "ready";
+}
