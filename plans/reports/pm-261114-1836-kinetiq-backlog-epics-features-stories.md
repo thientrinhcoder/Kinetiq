@@ -76,7 +76,8 @@ Mục tiêu: mỗi người một tài khoản, không ai đọc được dữ l
 **F1.2 Đăng nhập và vai trò**
 - [PO · S · P0] Chốt quy tắc tài khoản: ai tạo, độ mạnh mật khẩu, số lần sai, bắt buộc passkey cho Admin. AC: bảng quy tắc được duyệt.
 - [DS · M · P0] Màn đăng nhập email, mật khẩu, passkey và các trạng thái lỗi. AC: có sai mật khẩu, bị khoá, quá số lần thử.
-- [BE · M · P0] Better Auth với email, mật khẩu, passkey, vai trò `admin` và `member`. AC: tài khoản đầu tiên là `admin`; không có đường đăng ký công khai; sai quá ngưỡng bị khoá tạm.
+- [BE · S · P0] Spike: Better Auth trong NestJS. AC: đăng nhập email và passkey chạy qua `apps/api`; web giữ phiên bằng cookie qua `/api/*`; một client không có cookie gọi được bằng bearer token.
+- [BE · M · P0] Better Auth trong `apps/api` với email, mật khẩu, passkey, vai trò `admin` và `member`. AC: tài khoản đầu tiên là `admin`; không có đường đăng ký công khai; sai quá ngưỡng bị khoá tạm.
 - [FE · S · P0] Đăng nhập email và mật khẩu. AC: sai quá ngưỡng hiện thông báo khoá.
 - [FE · M · P0] Đăng nhập passkey, giữ phiên ở chế độ PWA. AC: đóng mở app trên iPhone 16 Pro vẫn còn phiên.
 - [FE · S · P1] Đổi và đặt lại mật khẩu. AC: mật khẩu cũ không còn dùng được.
@@ -93,12 +94,12 @@ Mục tiêu: dữ liệu Garmin của từng người tự vào app theo lịch 
 **F2.1 Kết nối tài khoản Garmin**
 - [DS · M · P0] Luồng kết nối 4 màn: hướng dẫn tạo key, dán key, kiểm tra, kết quả. AC: có trạng thái key sai và đang nạp lịch sử; mỗi lỗi có cách khắc phục.
 - [BE · S · P0] Mã hoá key bằng AES-256-GCM, khoá từ `KINETIQ_ENCRYPTION_KEY`. AC: cột không chứa bản rõ; log không in key.
-- [BE · L · P0] `GarminSource` và adapter Personal, có "Kiểm tra kết nối". AC: đổi sang adapter dự phòng không sửa code gọi; key hỏng trả lỗi tiếng Việt.
+- [BE · L · P0] `HealthSource` trong `packages/sources` và adapter Garmin Personal, có "Kiểm tra kết nối". AC: đổi sang adapter dự phòng hoặc thêm nguồn mới không sửa code gọi; key hỏng trả lỗi tiếng Việt.
 - [BE · S · P1] Trạng thái "cần nhập lại key" khi key hết hạn. AC: không thử lại vô hạn; người dùng thấy cảnh báo.
 - [FE · M · P0] Màn kết nối Garmin và nút "Kiểm tra kết nối". AC: key sai hiện lỗi kèm hướng dẫn.
 
 **F2.2 Lưu và chuẩn hoá**
-- [BE · M · P0] Lưu `raw_payloads` rồi chuẩn hoá vào bảng. AC: chuẩn hoá lại từ payload thô cho kết quả giống hệt.
+- [BE · M · P0] Lưu `raw_payloads` (có cột `source`) rồi chuẩn hoá vào bảng. AC: chuẩn hoá lại từ payload thô cho kết quả giống hệt.
 - [BE · S · P0] Đồng bộ lại không sinh trùng dòng. AC: chạy cùng cửa sổ hai lần, số dòng không đổi.
 - [BE · M · P0] Nạp lịch sử lần đầu, tiếp tục được khi bị ngắt. AC: ngắt giữa chừng rồi chạy lại không trùng dòng.
 - [PO · S · P0] Chốt quy tắc khi một người đeo cả Cirqa và Fenix. AC: quy định nguồn cho giấc ngủ, buổi tập và khoảng thời gian trùng.
@@ -194,6 +195,23 @@ Mục tiêu: xem sâu từng nhóm chỉ số và xu hướng 7/30/90 ngày.
 - [DS · L · P0] Vòng điểm, biểu đồ xu hướng, đường cong trong ngày, bộ chọn 7/30/90. AC: có biến thể trống, đang học, thiếu dữ liệu.
 - [FE · L · P0] Thư viện biểu đồ dùng chung. AC: mỗi thành phần có trang mẫu và ảnh chụp ở hai kích thước.
 - [FE · M · P1] Spike: hiệu năng biểu đồ 90 ngày trên iPhone thật. AC: mỗi màn tải dưới 2 giây; tương tác không giật.
+
+**F5.7 Căng thẳng tự tính**
+- [PO · S · P1] Duyệt công thức Căng thẳng và câu chữ giới hạn "Ước tính từ nhịp tim". AC: Spec §16 được duyệt; nêu rõ đây không phải căng thẳng cảm xúc.
+- [BE · M · P1] Tính điểm Căng thẳng theo mẫu 2 phút, thời gian theo dải, trung bình ngày. AC: qua test vector Spec §17.3; mẫu trong buổi tập và 30 phút sau không bị tính.
+- [BE · S · P1] Lưu chuỗi Căng thẳng theo ngày và nền 28 ngày. AC: dữ liệu về muộn làm chuỗi ngày đó được tính lại.
+- [BE · S · P1] Luật gợi ý thở theo khung giờ căng thẳng cao. AC: theo Spec §10.6; chưa đủ 7 ngày thì gợi ý giữa buổi chiều.
+- [BE · S · P1] Spike: so Căng thẳng tự tính với stress của Garmin trên 30 ngày. AC: báo cáo theo chỉ tiêu Spec §12.3, kèm đề xuất chỉnh tham số nếu không đạt.
+- [DS · M · P1] Bổ sung vào màn Stress và năng lượng: đường Căng thẳng trong ngày, bốn dải, số của Garmin để đối chiếu. AC: có nhãn "Ước tính từ nhịp tim" và trạng thái "Thiếu dữ liệu đeo".
+- [FE · M · P1] Đường Căng thẳng trong ngày và thời gian theo dải. AC: khoảng vận động và khoảng không đo hiển thị khác màu với bốn dải.
+
+**F5.8 Năng lượng tự tính**
+- [PO · S · P1] Duyệt công thức Năng lượng, tên gọi và nhãn bốn dải. AC: Spec §17 được duyệt.
+- [BE · M · P1] Mô hình Năng lượng nạp và rút, mang số dư sang ngày sau. AC: qua test vector Spec §17.3; ba ngày đầu gắn "Đang hiệu chỉnh".
+- [BE · S · P1] Spike: hiệu chỉnh Năng lượng với Body Battery trên 30 ngày. AC: báo cáo theo chỉ tiêu Spec §12.3.
+- [BE · S · P1] Đưa Căng thẳng và Năng lượng vào tóm tắt ngày, tin sáng và công cụ của trợ lý. AC: `GET /api/today` trả năng lượng lúc dậy và căng thẳng trung bình hôm qua.
+- [DS · M · P1] Thẻ Năng lượng trên màn Hôm nay và phần Năng lượng trong màn Stress và năng lượng. AC: hiện mức hiện tại, lượng nạp và rút, Body Battery để đối chiếu.
+- [FE · M · P1] Thẻ Năng lượng trên Hôm nay và đường Năng lượng trong ngày. AC: ghi "Cập nhật lúc 14:02" vì số liệu chỉ mới tới lần đồng bộ gần nhất.
 
 ## E6. Nhật ký và nhập tay (M4, P1)
 
@@ -302,6 +320,12 @@ Mục tiêu: nhìn tổng quan cả nhà; Admin xem được dữ liệu thành 
 - [BE · M · P2] Tuổi Kinetiq và tốc độ lão hoá. AC: theo Spec §15; chỉ trả cho 18–80 tuổi.
 - [DS · S · P2] Thẻ Tuổi Kinetiq. AC: hiện khoảng sai số.
 - [FE · S · P2] Thẻ Tuổi Kinetiq trong màn Thể lực. AC: ngoài 18–80 tuổi không hiện.
+- [PO · M · P2] Chốt yếu tố lối sống và tham số huyết áp, mỡ máu, đường huyết, có người chuyên môn y tế duyệt. AC: bảng Spec §15.2 được duyệt; yếu tố chưa có tham số không hiện số năm.
+- [BE · M · P2] Phân rã theo yếu tố, năm nhóm, mức tin cậy, tính lại mỗi thứ Hai. AC: theo Spec §15.1, §15.3, §15.4; tổng các yếu tố bằng chênh lệch so với tuổi thật.
+- [BE · S · P2] Yếu tố rượu bia, hút thuốc, BMI từ nhật ký, hồ sơ và số đo nhập tay. AC: theo Spec §15.2; thiếu dữ liệu thì yếu tố bằng 0 và ghi "Chưa có dữ liệu".
+- [FE · S · P2] Nhập số đơn vị rượu bia trong Nhật ký và tình trạng hút thuốc, chiều cao trong hồ sơ. AC: 1 đơn vị ghi rõ là 10 g cồn kèm ví dụ một lon bia.
+- [DS · M · P2] Màn Tuổi Kinetiq: từng yếu tố cộng hay trừ bao nhiêu năm theo năm nhóm, mức tin cậy, ngày cập nhật. AC: có trạng thái "Chưa có dữ liệu" và danh sách yếu tố còn thiếu.
+- [FE · M · P2] Màn Tuổi Kinetiq chi tiết. AC: hiện dạng "Bước chân 9.200/ngày: −1,8 năm" và "Cập nhật thứ Hai, 16/11/2026".
 
 ## E10. Hạ tầng, PWA, chất lượng (M2, P0)
 
@@ -314,12 +338,13 @@ Mục tiêu: nền kỹ thuật và thiết kế để các epic khác xây lên
 - [DS · S · P0] Viết `docs/design-guidelines.md`. AC: FE dựng được màn mới mà không hỏi lại.
 
 **F10.2 Khung ứng dụng**
-- [FE · M · P0] Khung Next.js, Tailwind, shadcn, nền tối, safe-area. AC: trang mẫu không cuộn ngang ở hai kích thước.
+- [BE · M · P0] Khung NestJS `apps/api`: module theo miền, kiểm tra đầu vào bằng Zod, lọc lỗi, giới hạn tần suất, OpenAPI, `GET /api/health`. AC: đầu vào sai kiểu nhận 400 có mã lỗi; tài liệu OpenAPI sinh được khi build.
+- [FE · M · P0] Khung Next.js, Tailwind, shadcn, nền tối, safe-area; chuyển tiếp `/api/*` sang `apps/api`. AC: trang mẫu không cuộn ngang ở hai kích thước; trình duyệt gọi `/api/health` cùng origin nhận 200.
 - [FE · S · P0] Thanh điều hướng đáy năm mục. AC: mục đang chọn đúng ở trang con như `/chi-so/giac-ngu`.
 - [FE · M · P0] Lớp gọi API có kiểu và xử lý 401, 403, 429. AC: sai kiểu thì build hỏng.
 - [FE · S · P0] Bộ định dạng Việt Nam. AC: unit test có ca đổi ngày.
 - [FE · M · P0] Dữ liệu mẫu cố định và công tắc mẫu / API thật. AC: mọi màn chạy được không cần worker.
-- [BE · M · P0] Hợp đồng API bằng Zod kèm dữ liệu mẫu ẩn danh. AC: FE và BE dùng chung kiểu từ một gói.
+- [BE · M · P0] Hợp đồng API bằng Zod trong `packages/contracts` kèm dữ liệu mẫu ẩn danh. AC: `apps/api` và `apps/web` dùng chung kiểu từ gói này; app mobile sau này dùng lại được.
 
 **F10.3 PWA**
 - [DS · S · P0] Biểu tượng, màn chờ, hướng dẫn "Thêm vào MH chính". AC: đủ kích thước biểu tượng iOS.
@@ -327,7 +352,8 @@ Mục tiêu: nền kỹ thuật và thiết kế để các epic khác xây lên
 - [FE · M · P0] Spike: PWA trên iOS (bàn phím, cookie, passkey). AC: giữ phiên sau khi đóng mở app.
 
 **F10.4 Vận hành và kiểm thử**
-- [BE · M · P0] Docker Compose, Dockerfile, `.env.example`, health check. AC: `docker compose up` trên máy sạch chạy được.
+- [BE · M · P0] Dựng skeleton monorepo pnpm: `apps/api`, `apps/web`, `apps/worker`, `packages/db`, `packages/sources`, `packages/scoring`, `packages/contracts`; TypeScript, ESLint, Vitest dùng chung. AC: trên máy sạch `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` đều xanh.
+- [BE · M · P0] Docker Compose (postgres, api, web, worker), Dockerfile, `.env.example`, health check. AC: `docker compose up` trên máy sạch chạy được.
 - [BE · M · P0] CI: lint, typecheck, Vitest, test RLS với Postgres thật. AC: PR không qua nếu test cách ly đỏ.
 - [BE · S · P0] Sao lưu `pg_dump` hằng đêm và thử khôi phục. AC: khôi phục vào cơ sở dữ liệu trống, số dòng khớp.
 - [BE · M · P1] Log có cấu trúc và trang lỗi đồng bộ. AC: log không chứa key hay nội dung hội thoại.
@@ -342,7 +368,8 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 **F11.2 Garmin Starter** — đơn đăng ký, OAuth, webhook, xác thực chữ ký.
 **F11.3 Nhiều hộ gia đình** — `households`, RLS theo hộ, Admin theo hộ.
 **F11.4 Đăng ký công khai và dữ liệu cá nhân** — đồng ý xử lý, xuất và xoá dữ liệu, chính sách quyền riêng tư.
-**F11.5 App iOS** — Capacitor, thông báo đẩy, HealthKit, TestFlight, App Store.
+**F11.5 App iOS và Android** — Expo trên API hiện có, bearer token, thông báo đẩy, TestFlight, App Store, Google Play.
+**F11.6 Nguồn dữ liệu khác** — Apple Health và Health Connect (app đọc trên thiết bị rồi đẩy lên API), quy tắc ưu tiên nguồn, spike Huawei và Xiaomi.
 - [PO · S · P2] Kiểm tra tên Kinetiq (nhãn hiệu, tên miền, App Store) và điều kiện hiện hành của Garmin, Apple. AC: có kết luận trước khi lập kế hoạch chi tiết.
 
 ---
@@ -350,7 +377,7 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 ## Thứ tự và phụ thuộc chính
 
 1. E0 chặn quy mô của E2 và E5.
-2. Tuần đầu của M2: F10.1 (thiết kế), F1.1 (cách ly), F10.2 phần hợp đồng API và dữ liệu mẫu. Sau đó FE làm song song bằng dữ liệu mẫu.
+2. Việc đầu tiên của M2: skeleton monorepo (F10.4), rồi khung NestJS và khung Next.js (F10.2). Tuần đầu của M2: F10.1 (thiết kế), F1.1 (cách ly), F10.2 phần hợp đồng API và dữ liệu mẫu. Sau đó FE làm song song bằng dữ liệu mẫu.
 3. Chuỗi BE: F1.1 → F1.2 → F2.1 → F2.2 → F2.3, F2.4 → F3.x → F4.1.
 4. Design chặn FE theo từng màn; F5.6 (biểu đồ dùng chung) chặn mọi màn của E5.
 5. E8 cần F8.1 trước F8.2; E9 cần F1.1 và F8.1.
@@ -368,3 +395,15 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 - Báo cáo brainstorm ghi Telegram dùng webhook trong khi kế hoạch chốt long polling cho bản gia đình; backlog theo kế hoạch.
 - Kế hoạch giai đoạn 6 vừa cho Admin đọc hội thoại vừa chặn route trò chuyện ở chế độ xem thay; backlog thêm route chỉ đọc riêng (F9.2).
 - Bộ chọn thành viên trên màn Hôm nay chỉ dành cho Admin và thuộc E9, không thuộc E4.
+
+## Cập nhật 22/11/2026: kiến trúc ứng dụng
+
+Chủ dự án chốt back-end NestJS riêng (`apps/api`), Next.js PWA trước rồi app Expo sau, và thiết kế
+đa nguồn dữ liệu từ đầu; chi tiết ở mục "Quyết định đã chốt (22/11/2026)" của
+[kế hoạch](../261114-1052-family-health-tracker/plan.md). Thay đổi trong backlog:
+
+- Story mới: spike Better Auth trong NestJS (F1.2), khung NestJS (F10.2), skeleton monorepo (F10.4).
+- Story sửa: Better Auth (F1.2), `HealthSource` (F2.1), `raw_payloads` (F2.2), khung Next.js và hợp
+  đồng API (F10.2), Docker Compose (F10.4).
+- E11: F11.5 đổi từ Capacitor sang Expo cho cả iOS và Android; thêm F11.6 Nguồn dữ liệu khác.
+- Đường dẫn `/api/...` trong các story giữ nguyên vì web gọi API cùng origin qua chuyển tiếp.
