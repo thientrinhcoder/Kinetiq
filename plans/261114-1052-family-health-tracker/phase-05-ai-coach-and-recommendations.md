@@ -64,7 +64,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - Create: `packages/agent/` (như trên, kèm `prompts/system.ts`, `guardrails.ts`, test)
 - Create: `packages/scoring/src/habit-impact.ts`, `training-prescription.ts` (và test)
 - Create: `apps/web/src/app/tro-ly/` (trò chuyện, hồ sơ, ghi nhớ)
-- Create: `apps/web/src/app/api/agent/chat/route.ts` (streaming)
+- Create: `apps/api/src/agent/` (`agent.module.ts`, `chat.controller.ts` trả streaming)
 - Modify: `apps/web` màn hình Hôm nay (thẻ khuyến nghị sáu phần), màn Nhật ký (tác động thói quen)
 - Modify: `apps/worker` (job sinh khuyến nghị, tổng kết tuần, tính tác động thói quen; Telegram
   chuyển tin thường cho trợ lý)

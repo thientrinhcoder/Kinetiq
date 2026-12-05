@@ -11,7 +11,8 @@ dependencies: [6]
 ## Overview
 
 Đưa app từ bản gia đình chạy tại nhà thành dịch vụ cho người ngoài: chạy trên AWS ECS, nhận dữ liệu
-qua gói Starter của Garmin, hỗ trợ nhiều hộ gia đình, và phát hành trên App Store.
+qua gói Starter của Garmin, hỗ trợ nhiều hộ gia đình, thêm nguồn dữ liệu ngoài Garmin, và phát hành
+app iOS, Android viết bằng Expo.
 
 Giai đoạn này chỉ bắt đầu khi người dùng quyết định mở rộng. Các bước dưới đây là khung; khi bắt
 đầu cần lập kế hoạch chi tiết riêng cho từng nhánh, vì điều kiện của Garmin, Apple và AWS có thể đã
@@ -25,19 +26,27 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - Gói Starter chỉ đẩy dữ liệu (push), không có lịch sử, giới hạn khoảng 1.000 người dùng theo báo
   chí, và phải đăng ký dưới tên tổ chức. Người dùng mới sẽ bắt đầu từ ngày kết nối.
 - Enterprise có lịch sử nhưng tính phí theo người dùng hoạt động từ 01/04/2027.
-- Apple có thể từ chối app chỉ bọc trang web; cần chức năng gốc như thông báo đẩy và HealthKit.
+- App mobile viết bằng Expo, gọi thẳng `apps/api` bằng bearer token và dùng lại `packages/contracts`.
+- Apple Health (HealthKit) và Health Connect của Android không có API phía máy chủ: app đọc trên
+  thiết bị rồi đẩy lên API. Đây là luồng "thiết bị đẩy lên", khác luồng "máy chủ kéo về" của Garmin.
+- Huawei và Xiaomi chưa được kiểm chứng: cần spike riêng về API, điều kiện đăng ký và điều khoản
+  trước khi cam kết.
 - Dữ liệu sức khoẻ là dữ liệu nhạy cảm theo luật bảo vệ dữ liệu cá nhân Việt Nam; cần xác nhận yêu
   cầu hiện hành trước khi nhận người dùng ngoài gia đình.
 
 ## Requirements
 
-- [ ] Hạ tầng AWS dựng bằng mã: ECS Fargate cho web và worker, RDS PostgreSQL, Secrets Manager, cân bằng tải có HTTPS, sao lưu tự động.
+- [ ] Hạ tầng AWS dựng bằng mã: ECS Fargate cho api, web và worker, RDS PostgreSQL, Secrets Manager, cân bằng tải có HTTPS, sao lưu tự động.
 - [ ] Di chuyển dữ liệu gia đình lên RDS không mất dòng nào.
 - [ ] Bot Telegram chuyển sang webhook.
 - [ ] Adapter Garmin Starter: OAuth để người dùng cấp quyền, nhận webhook, xác thực chữ ký.
 - [ ] Nhiều hộ gia đình: bảng `households`, Admin theo hộ, RLS theo hộ cho quyền đọc của Admin.
 - [ ] Đăng ký công khai, đồng ý xử lý dữ liệu, xuất và xoá toàn bộ dữ liệu cá nhân, chính sách quyền riêng tư, miễn trừ y tế.
-- [ ] App iOS bằng Capacitor: thông báo đẩy, HealthKit, đăng nhập passkey.
+- [ ] App iOS và Android bằng Expo: thông báo đẩy, đăng nhập passkey, dùng lại API hiện có.
+- [ ] Nguồn Apple Health và Health Connect: app đọc trên thiết bị, đẩy lên endpoint nhận dữ liệu
+  của `apps/api`; adapter mới sau `HealthSource`.
+- [ ] Quy tắc ưu tiên khi hai nguồn cùng báo một chỉ số (ví dụ giấc ngủ từ Garmin và Apple Watch).
+- [ ] Spike Huawei Health và Xiaomi; chỉ làm adapter nếu spike cho kết quả khả thi.
 - [ ] Phát hành TestFlight rồi nộp App Store.
 
 ## Implementation Steps
@@ -49,12 +58,15 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 3. Sao lưu, di chuyển cơ sở dữ liệu lên RDS, đối chiếu số dòng từng bảng, chuyển tên miền.
 4. Chuyển bot Telegram sang webhook.
 5. Nộp đơn gói Starter dưới tên tổ chức; khi được duyệt viết adapter OAuth và webhook sau
-   `GarminSource`.
+   `HealthSource`.
 6. Sao lưu, rồi thêm `households` và đổi chính sách RLS: Admin chỉ đọc được thành viên cùng hộ; mở
    rộng test cách ly giữa các hộ.
 7. Viết luồng đăng ký, đồng ý, xuất và xoá dữ liệu; soạn chính sách quyền riêng tư.
-8. Bọc app bằng Capacitor, thêm thông báo đẩy và HealthKit, kiểm tra trên iOS Simulator và máy thật.
-9. Phát hành TestFlight cho gia đình, sửa theo phản hồi, nộp App Store.
+8. Viết app Expo cho iOS và Android trên API hiện có, thêm thông báo đẩy; kiểm tra trên iOS
+   Simulator, máy ảo Android và máy thật.
+9. Thêm endpoint nhận dữ liệu thiết bị đẩy lên và adapter Apple Health, Health Connect; chốt quy
+   tắc ưu tiên nguồn; spike Huawei và Xiaomi.
+10. Phát hành TestFlight cho gia đình, sửa theo phản hồi, nộp App Store và Google Play.
 
 ## Todo
 
@@ -65,7 +77,8 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - [ ] Đơn Starter và adapter OAuth, webhook
 - [ ] Nhiều hộ gia đình và RLS theo hộ
 - [ ] Đăng ký, đồng ý, xuất, xoá dữ liệu
-- [ ] App Capacitor, thông báo đẩy, HealthKit
+- [ ] App Expo iOS và Android, thông báo đẩy
+- [ ] Nguồn Apple Health, Health Connect; spike Huawei, Xiaomi
 - [ ] TestFlight và App Store
 
 ## Success Criteria
@@ -81,7 +94,8 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 
 - Garmin từ chối đơn Starter: giữ app ở phạm vi gia đình với gói Personal; cân nhắc Apple HealthKit
   làm nguồn dữ liệu thay thế trong app iOS.
-- Apple từ chối vì app bọc web: chuyển lớp giao diện sang Expo, giữ nguyên API và các gói tính toán.
+- Huawei hoặc Xiaomi không có API dùng được: lấy dữ liệu của hai hãng này qua Health Connect hoặc
+  Apple Health thay vì adapter riêng.
 - Chi phí AWS và Claude API tăng theo người dùng: cần mô hình thu phí trước khi mở rộng.
 
 ## Security Considerations

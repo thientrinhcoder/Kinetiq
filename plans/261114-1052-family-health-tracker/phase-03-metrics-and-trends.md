@@ -43,7 +43,7 @@ và 4.6, [kết quả spike](./reports/garmin-field-matrix.md).
 ## Files to Create / Modify
 
 - Modify: `packages/db/` (schema và migration mới, RLS cho bảng mới, `metric-catalog.ts`)
-- Modify: `packages/garmin/normalize.ts` (chuẩn hoá các loại payload còn lại)
+- Modify: `packages/sources/garmin/normalize.ts` (chuẩn hoá các loại payload còn lại)
 - Modify: `packages/scoring/` (`activity-strain.ts`, `target-strain.ts`, `load-ratio.ts`,
   `sleep-consistency.ts`, `energy-curve.ts`, `baseline-deviation.ts`, test)
 - Create: `apps/web/src/app/chi-so/` (`giac-ngu`, `strain`, `hoi-phuc`, `stress`, `the-luc`,

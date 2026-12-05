@@ -52,7 +52,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - Create: `apps/web/src/app/quan-tri/` (tài khoản, đồng bộ, lượng dùng AI, vào chế độ Audit)
 - Create: `apps/web/src/lib/view-as.ts`, `apps/web/src/components/audit-banner.tsx`
 - Modify: các trang dữ liệu để nhận `viewAsUserId` và ẩn nút ghi
-- Modify: `apps/web/src/app/api/agent/chat/route.ts` (từ chối trong chế độ Audit)
+- Modify: `apps/api/src/agent/chat.controller.ts` (từ chối trong chế độ Audit)
 - Create: `packages/scoring/src/biological-age.ts` (và test)
 
 ## Implementation Steps
