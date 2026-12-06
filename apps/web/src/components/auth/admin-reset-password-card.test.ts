@@ -24,3 +24,10 @@ describe("AdminResetPasswordCard", () => {
     it.todo("ô mật khẩu tạm nối aria-describedby tới lỗi rồi chỉ báo độ mạnh");
   });
 });
+
+describe("AdminResetPasswordCard: trạng thái thêm", () => {
+  it.todo("state cannot-reset-own-password hiện 'Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.' dưới ô email");
+  it.todo("cannot-reset-own-password đưa con trỏ về ô email, trừ lần dựng đầu");
+  it.todo("gõ lại email thì xoá lỗi cannot-reset-own-password");
+  it.todo("state unavailable hiện khối đỏ 'Đã có lỗi xảy ra. Vui lòng thử lại sau.', giữ email và mật khẩu tạm");
+});

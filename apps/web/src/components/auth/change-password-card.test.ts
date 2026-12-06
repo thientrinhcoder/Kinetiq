@@ -24,3 +24,9 @@ describe("ChangePasswordCard", () => {
     it.todo("form aria-labelledby trỏ tới tiêu đề thẻ");
   });
 });
+
+describe("ChangePasswordCard: trạng thái thêm", () => {
+  it.todo("state same-password hiện 'Mật khẩu mới phải khác mật khẩu hiện tại.' dưới ô mật khẩu mới, con trỏ về ô đó");
+  it.todo("state unavailable hiện khối đỏ 'Đã có lỗi xảy ra. Vui lòng thử lại sau.', ba ô giữ nguyên");
+  it.todo("từ unavailable gửi lại thành công thì khối đỏ biến mất, hiện khối xanh thành công");
+});

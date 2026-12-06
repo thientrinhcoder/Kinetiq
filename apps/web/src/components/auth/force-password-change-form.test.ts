@@ -22,3 +22,21 @@ describe("ForcePasswordChangeForm", () => {
     it.todo("lỗi từ máy chủ đưa con trỏ tới ô liên quan, trừ lần dựng đầu");
   });
 });
+
+describe("ForcePasswordChangeForm với ô mật khẩu tạm (requireCurrentPassword)", () => {
+  describe("ca thường", () => {
+    it.todo("bật requireCurrentPassword thì hiện ô 'Mật khẩu tạm' autocomplete='current-password' trước ô mật khẩu mới");
+    it.todo("không bật thì không có ô mật khẩu tạm, onSubmit chỉ nhận { newPassword }");
+    it.todo("đủ ba ô hợp lệ: gọi onSubmit({ currentPassword, newPassword })");
+    it.todo("Return ở ô mật khẩu tạm chuyển sang ô mật khẩu mới, không gửi biểu mẫu");
+  });
+  describe("ca biên", () => {
+    it.todo("ô mật khẩu tạm trống: lỗi 'Nhập mật khẩu tạm.', con trỏ về ô đó, không gọi onSubmit");
+    it.todo("gõ lại vào ô mật khẩu tạm thì xoá lỗi của ô đó");
+    it.todo("state same-password hiện 'Mật khẩu mới phải khác mật khẩu hiện tại.' dưới ô mật khẩu mới");
+  });
+  describe("ca lỗi", () => {
+    it.todo("state wrong-current-password hiện 'Mật khẩu hiện tại không đúng.' dưới ô mật khẩu tạm, con trỏ về ô đó");
+    it.todo("state unavailable hiện khối đỏ 'Đã có lỗi xảy ra. Vui lòng thử lại sau.', giữ giá trị đã gõ");
+  });
+});
