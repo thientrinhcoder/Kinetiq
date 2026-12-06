@@ -31,7 +31,8 @@ describe("màn /dang-nhap", () => {
     it.todo("sai lần 4: thêm dòng 'Còn 1 lần thử trước khi tài khoản bị khoá 15 phút.'");
     it.todo("sai lần 5: 'Tài khoản tạm khoá do nhập sai nhiều lần. Thử lại sau 15 phút.' và nút Đăng nhập vô hiệu");
     it.todo("máy chủ trả retryAfterSeconds 690 thì hiện '12 phút' (làm tròn lên)");
-    it.todo("hết thời gian khoá: hiện 'Đã hết thời gian khoá…', trạng thái về idle, nút Đăng nhập bấm được");
+    it.todo("hết thời gian khoá: hiện 'Đã hết thời gian khoá. Bạn có thể đăng nhập lại.', nút Đăng nhập bấm được, không về idle khiến thông báo biến mất");
+    it.todo("hết khoá rồi gửi lại: thông báo hết khoá được thay bằng kết quả lần gửi mới");
   });
 
   describe("ca biên", () => {
@@ -73,5 +74,7 @@ describe("màn /dang-nhap", () => {
     it.todo("rời trang: huỷ yêu cầu nền, kết quả về sau không đổi state");
     it.todo("yêu cầu nền thất bại (xác minh khuôn mặt không đạt): hiện thông báo, không tự mở lại yêu cầu nền để tránh lặp");
     it.todo("yêu cầu nền bị huỷ không hiện thông báo 'Đã huỷ đăng nhập bằng passkey.'");
+    it.todo("yêu cầu nền bị trình duyệt từ chối NotSupportedError (không có authenticator nền tảng): không hiện 'Thiết bị này chưa hỗ trợ passkey…', nút passkey vẫn bấm được");
+    it.todo("'/dang-nhap?tiep=%2Ftoi&ly-do=het-phien' khi gợi ý nền bị từ chối vẫn giữ 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'");
   });
 });

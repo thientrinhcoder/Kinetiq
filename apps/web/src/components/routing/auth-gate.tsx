@@ -1,11 +1,12 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ErrorState, LoadingState, OfflineState } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { resolveRoute } from "@/lib/auth/route-guard";
 import { useSession } from "@/lib/auth/session-context";
+import { useRenderedPathname } from "@/lib/navigation/use-rendered-pathname";
 
 /**
  * Chặn tuyến phía client, dựa vào `GET /api/me` (hoặc phiên giả ở chế độ mock), không đọc cookie.
@@ -13,7 +14,9 @@ import { useSession } from "@/lib/auth/session-context";
  * nút Back không quay lại trang bị chặn.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  // Trang /offline do service worker trả thay (địa chỉ vẫn là trang cần đăng nhập) là trang công khai:
+  // hiện ngay để nút "Thử lại" của nó tải lại đúng địa chỉ khi có mạng.
+  const pathname = useRenderedPathname();
   const router = useRouter();
   const { session, refresh } = useSession();
   const [retrying, setRetrying] = useState(false);

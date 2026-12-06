@@ -26,6 +26,8 @@ describe("createMockAuthClient (chế độ mock)", () => {
   describe("ca lỗi", () => {
     it.todo("localStorage bị chặn (Safari riêng tư) thì vẫn đăng nhập được trong phiên tab, không ném lỗi");
     it.todo("dữ liệu mock hỏng trong localStorage thì coi như chưa đăng nhập, bộ đếm về 0");
+    it.todo("đang đăng nhập mà khoá kinetiq.mockAuth bị xoá khỏi localStorage thì getSession trả anonymous, không dùng bản trong bộ nhớ");
+    it.todo("localStorage bị chặn từ đầu thì getSession vẫn dùng bản trong bộ nhớ sau khi đăng nhập");
     it.todo("kết quả trả về là bản sao, sửa user không làm hỏng fixture dùng chung");
   });
 });

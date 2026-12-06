@@ -55,6 +55,10 @@ export function LoginScreen({ sessionExpired }: { sessionExpired: boolean }) {
   // nền tự thất bại thì chỉ báo lỗi, không tự mở lại, để không lặp gọi máy chủ.
   const [conditionalRun, setConditionalRun] = useState(0);
   const onConditionalResult = useEffectEvent(async (result: PasskeySignInResult) => {
+    // Trình duyệt không chạy được gợi ý nền (ví dụ máy không có authenticator nền tảng) không có nghĩa
+    // là thiết bị không hỗ trợ passkey: người dùng chưa bấm gì, nên giữ thông báo đang hiện (như
+    // "Phiên đăng nhập đã hết") và để nút passkey quyết định khi được bấm.
+    if (result.kind === "unsupported") return;
     await finishPasskey(result);
   });
 
@@ -113,11 +117,12 @@ export function LoginScreen({ sessionExpired }: { sessionExpired: boolean }) {
   };
 
   return (
+    // Không truyền `onLockExpired`: giữ `locked` khi đồng hồ về 0 để LoginForm hiện "Đã hết thời gian
+    // khoá…" và mở lại nút; lần gửi kế tiếp sẽ đổi `state`.
     <LoginForm
       state={state}
       onSubmit={(credentials) => void handleSubmit(credentials)}
       onPasskey={() => void handlePasskey()}
-      onLockExpired={() => setState(IDLE)}
       className="pt-4"
     />
   );
