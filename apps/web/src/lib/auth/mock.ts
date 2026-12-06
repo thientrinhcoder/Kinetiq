@@ -127,16 +127,21 @@ export function createMockAuthClient({
   storage = browserStorage,
 }: MockAuthClientOptions = {}): AuthClient {
   // Bản trong bộ nhớ, dùng khi localStorage bị chặn (Safari riêng tư).
-  let memory: MockAuthState = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
+  const initial = storage.read(MOCK_AUTH_STORAGE_KEY);
+  let memory: MockAuthState = parseState(initial);
+  // localStorage đọc hoặc ghi được thì nó là nguồn đúng: khoá biến mất nghĩa là phiên đã bị xoá
+  // (tab khác đăng xuất, người dùng xoá dữ liệu trang), không phải bộ nhớ bị chặn.
+  let storageWorks = initial !== null;
 
   const load = (): MockAuthState => {
     const raw = storage.read(MOCK_AUTH_STORAGE_KEY);
     if (raw !== null) memory = parseState(raw);
+    else if (storageWorks) memory = { attempts: {} };
     return memory;
   };
   const save = (state: MockAuthState) => {
     memory = state;
-    storage.write(MOCK_AUTH_STORAGE_KEY, JSON.stringify(state));
+    if (storage.write(MOCK_AUTH_STORAGE_KEY, JSON.stringify(state))) storageWorks = true;
   };
   const wait = async () => {
     if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));

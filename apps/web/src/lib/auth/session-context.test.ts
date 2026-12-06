@@ -17,5 +17,8 @@ describe("SessionProvider và AuthGate", () => {
     it.todo("mất mạng khi kiểm phiên: hiện 'Bạn đang ngoại tuyến', bấm 'Thử lại' kiểm lại phiên");
     it.todo("máy chủ lỗi khi kiểm phiên: hiện trạng thái lỗi, không đá người dùng về màn đăng nhập");
     it.todo("đăng xuất khi mất mạng: giữ phiên, nút đăng xuất báo ngoại tuyến");
+    it.todo("service worker trả trang /offline cho '/chi-so' khi mất mạng: AuthGate dựng trang ngoại tuyến như máy chủ, không lỗi hydrate React #418");
+    it.todo("có mạng lại, bấm 'Thử lại' của trang ngoại tuyến đang mang địa chỉ '/chi-so' thì tải lại và hiện nội dung '/chi-so'");
+    it.todo("đang ở '/toi', cookie phiên bị xoá rồi quay lại tab: chuyển tới '/dang-nhap?tiep=%2Ftoi&ly-do=het-phien' và hiện 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'");
   });
 });

@@ -28,7 +28,6 @@ bắt đầu lại đồng hồ khoá).
   defaultEmail={lastEmail}
   onSubmit={({ email, password }) => …}
   onPasskey={() => …}
-  onLockExpired={() => setState({ kind: "idle" })}
 />
 ```
 
@@ -49,7 +48,8 @@ bắt đầu lại đồng hồ khoá).
 Đồng hồ khoá: số phút làm tròn lên (`lockMinutes(690)` = 12), đếm theo đồng hồ máy và tính lại khi
 app quay về từ nền (`visibilitychange`), vì iOS dừng bộ hẹn giờ khi PWA ở nền. Về 0 thì gọi
 `onLockExpired` một lần, mở lại nút và hiện "Đã hết thời gian khoá. Bạn có thể đăng nhập lại." cho
-tới khi nơi dùng đổi `state`. Passkey vẫn bấm được khi bị khoá; máy chủ quyết định có cho hay không.
+tới khi nơi dùng đổi `state`. Nơi dùng không nên đổi `state` về `idle` trong `onLockExpired`, vì làm vậy
+sẽ xoá luôn thông báo hết khoá; thường chỉ cần không truyền prop này. Passkey vẫn bấm được khi bị khoá; máy chủ quyết định có cho hay không.
 
 Lỗi phía giao diện (trước khi gọi `onSubmit`): email trống "Nhập email của bạn.", mật khẩu trống
 "Nhập mật khẩu.". Không kiểm định dạng email ở đây: email sai định dạng nhận cùng lỗi
