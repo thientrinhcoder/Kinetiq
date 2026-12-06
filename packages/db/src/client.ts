@@ -1,8 +1,8 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { authSchema } from "./schema/auth.js";
+import { authSchema, loginThrottle } from "./schema/auth.js";
 
-export const schema = { ...authSchema };
+export const schema = { ...authSchema, loginThrottle };
 export type Schema = typeof schema;
 export type Database = NodePgDatabase<Schema>;
 export interface DatabaseConnection {

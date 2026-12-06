@@ -128,5 +128,22 @@ export const passkey = pgTable(
   ],
 );
 
+/**
+ * Bộ đếm sai mật khẩu cho email KHÔNG có tài khoản, cùng ý nghĩa với ba cột đếm của `user`. Nhờ đó
+ * email lạ nhận `attemptsRemaining` và bị khoá y hệt tài khoản thật, không lộ email có tồn tại.
+ * Không thuộc Better Auth; dòng hết hạn được dọn khi ghi lần sai kế tiếp.
+ */
+export const loginThrottle = pgTable(
+  "login_throttle",
+  {
+    /** Email đã trim và chuyển chữ thường. */
+    email: text("email").primaryKey(),
+    failedLoginCount: integer("failed_login_count").notNull().default(0),
+    failedLoginWindowStart: timestamptz("failed_login_window_start"),
+    lockedUntil: timestamptz("locked_until"),
+  },
+  (t) => [check("login_throttle_failed_login_count_check", sql`${t.failedLoginCount} >= 0`)],
+);
+
 /** Toàn bộ bảng auth, truyền thẳng cho `drizzleAdapter(db, { schema: authSchema })`. */
 export const authSchema = { user, session, account, verification, passkey };
