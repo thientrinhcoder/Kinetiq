@@ -42,7 +42,11 @@ export type SessionUser = z.infer<typeof SessionUserSchema>;
 export const MeResponseSchema = z.object({ user: SessionUserSchema }).meta({ id: "MeResponse" });
 export type MeResponse = z.infer<typeof MeResponseSchema>;
 
-/** Thân `POST /api/me/password`. */
+/**
+ * Thân `POST /api/me/password`. Thành công trả `204 No Content`: mật khẩu mới có hiệu lực, mọi phiên
+ * khác bị thu hồi (giữ phiên hiện tại) và `mustChangePassword` về `false`; client đọc lại `GET /api/me`
+ * nếu cần. Sai mật khẩu hiện tại trả `400 WRONG_CURRENT_PASSWORD`, mật khẩu mới yếu trả `400 WEAK_PASSWORD`.
+ */
 export const ChangePasswordRequestSchema = z
   .object({
     currentPassword: z.string().min(1, "Nhập mật khẩu hiện tại."),
@@ -55,9 +59,18 @@ export const ChangePasswordRequestSchema = z
   .meta({ id: "ChangePasswordRequest" });
 export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
 
-/** Thân `POST /api/admin/users/:id/reset-password`: mật khẩu tạm Admin đặt cho thành viên. */
+/**
+ * Thân `POST /api/admin/users/reset-password`: Admin đặt mật khẩu tạm cho thành viên chọn theo email.
+ * Thành công trả `204 No Content`: người đó phải đổi mật khẩu ở lần đăng nhập kế
+ * (`mustChangePassword`), mọi phiên của họ bị thu hồi và bộ đếm sai mật khẩu được đặt lại.
+ * Lỗi: `403 FORBIDDEN` (không phải Admin), `404 MEMBER_NOT_FOUND`, `400 WEAK_PASSWORD`,
+ * `400 CANNOT_RESET_OWN_PASSWORD` (Admin tự đặt lại cho mình; dùng `POST /api/me/password`).
+ */
 export const AdminResetPasswordRequestSchema = z
-  .object({ temporaryPassword: PasswordSchema })
+  .object({
+    email: z.email("Email không hợp lệ."),
+    temporaryPassword: PasswordSchema,
+  })
   .meta({ id: "AdminResetPasswordRequest" });
 export type AdminResetPasswordRequest = z.infer<typeof AdminResetPasswordRequestSchema>;
 
@@ -69,6 +82,9 @@ export const AUTH_ERROR_CODES = [
   "WEAK_PASSWORD",
   "UNAUTHENTICATED",
   "FORBIDDEN",
+  "WRONG_CURRENT_PASSWORD",
+  "MEMBER_NOT_FOUND",
+  "CANNOT_RESET_OWN_PASSWORD",
 ] as const;
 export const AuthErrorCodeSchema = z.enum(AUTH_ERROR_CODES).meta({ id: "AuthErrorCode" });
 export type AuthErrorCode = z.infer<typeof AuthErrorCodeSchema>;
@@ -81,6 +97,9 @@ export const AUTH_ERROR_STATUS: Record<AuthErrorCode, number> = {
   WEAK_PASSWORD: 400,
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
+  WRONG_CURRENT_PASSWORD: 400,
+  MEMBER_NOT_FOUND: 404,
+  CANNOT_RESET_OWN_PASSWORD: 400,
 };
 
 /** Lời hiển thị mặc định; `ACCOUNT_LOCKED` và lần thử cuối có lời riêng bên dưới. */
@@ -91,6 +110,9 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   WEAK_PASSWORD: WEAK_PASSWORD_MESSAGE,
   UNAUTHENTICATED: "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
   FORBIDDEN: "Bạn không có quyền thực hiện thao tác này.",
+  WRONG_CURRENT_PASSWORD: "Mật khẩu hiện tại không đúng.",
+  MEMBER_NOT_FOUND: "Không tìm thấy thành viên có email này trong gia đình.",
+  CANNOT_RESET_OWN_PASSWORD: "Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.",
 };
 
 /** Số phút còn khoá, làm tròn lên: 690 giây hiển thị 12 phút. */
@@ -113,9 +135,12 @@ export function invalidCredentialsMessage(attemptsRemaining?: number): string {
 /** Thông tin thêm của lỗi đăng nhập. */
 export const AuthErrorDetailsSchema = z
   .object({
-    /** Số giây còn khoá; có với `ACCOUNT_LOCKED`. */
+    /** Số giây còn khoá; có với `ACCOUNT_LOCKED` (phản hồi kèm header `Retry-After` cùng giá trị). */
     retryAfterSeconds: z.number().int().positive().optional(),
-    /** Số lần thử còn lại trước khi bị khoá; có với `INVALID_CREDENTIALS` khi đã sai ít nhất một lần. */
+    /**
+     * Số lần thử còn lại trước khi bị khoá; có với `INVALID_CREDENTIALS` sau mỗi lần sai mật khẩu.
+     * Email không tồn tại được đếm y hệt một tài khoản thật, nên trường này không cho biết email có tồn tại.
+     */
     attemptsRemaining: z.number().int().min(0).optional(),
   })
   .meta({ id: "AuthErrorDetails" });

@@ -37,6 +37,7 @@ export const changePasswordRequestFixture = ChangePasswordRequestSchema.parse({
 });
 
 export const adminResetPasswordRequestFixture = AdminResetPasswordRequestSchema.parse({
+  email: "lan.tran@kinetiq.local",
   temporaryPassword: "MatKhauTam2026",
 });
 
@@ -68,4 +69,12 @@ export const unauthenticatedErrorFixture = AuthApiErrorSchema.parse({
 
 export const forbiddenErrorFixture = AuthApiErrorSchema.parse({
   error: { code: "FORBIDDEN", message: "Bạn không có quyền thực hiện thao tác này." },
+});
+
+export const wrongCurrentPasswordErrorFixture = AuthApiErrorSchema.parse({
+  error: { code: "WRONG_CURRENT_PASSWORD", message: "Mật khẩu hiện tại không đúng." },
+});
+
+export const memberNotFoundErrorFixture = AuthApiErrorSchema.parse({
+  error: { code: "MEMBER_NOT_FOUND", message: "Không tìm thấy thành viên có email này trong gia đình." },
 });

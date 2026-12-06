@@ -22,12 +22,15 @@ describe("auth: ChangePasswordRequest và AdminResetPasswordRequest", () => {
   it.todo("từ chối currentPassword rỗng");
   it.todo("từ chối newPassword yếu với lời của quy tắc 4");
   it.todo("từ chối newPassword trùng currentPassword, lỗi ở path newPassword");
-  it.todo("chấp nhận { temporaryPassword } đạt quy tắc mật khẩu; từ chối khi yếu hoặc thiếu");
+  it.todo("chấp nhận { email: \"lan.tran@kinetiq.local\", temporaryPassword } đạt quy tắc mật khẩu");
+  it.todo("từ chối temporaryPassword yếu hoặc thiếu với lời của quy tắc 4");
+  it.todo("lỗi: từ chối thiếu email hoặc email sai định dạng \"lan.tran@\" với lời \"Email không hợp lệ.\"");
 });
 
 describe("auth: mã lỗi và thân lỗi AuthApiErrorSchema", () => {
-  it.todo("liệt kê đủ sáu mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, WEAK_PASSWORD, UNAUTHENTICATED, FORBIDDEN");
-  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 400, 401, 403 theo đúng bảng mã lỗi");
+  it.todo("liệt kê đủ chín mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, WEAK_PASSWORD, UNAUTHENTICATED, FORBIDDEN, WRONG_CURRENT_PASSWORD, MEMBER_NOT_FOUND, CANNOT_RESET_OWN_PASSWORD");
+  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 400, 401, 403, 400, 404, 400 theo đúng bảng mã lỗi");
+  it.todo("AUTH_ERROR_MESSAGES: WRONG_CURRENT_PASSWORD là \"Mật khẩu hiện tại không đúng.\", MEMBER_NOT_FOUND là \"Không tìm thấy thành viên có email này trong gia đình.\"");
   it.todo("chấp nhận INVALID_CREDENTIALS kèm details.attemptsRemaining = 1");
   it.todo("chấp nhận ACCOUNT_LOCKED kèm details.retryAfterSeconds = 690");
   it.todo("từ chối ACCOUNT_LOCKED thiếu retryAfterSeconds");
