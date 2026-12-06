@@ -1,6 +1,8 @@
 import {
   ApiErrorSchema,
+  AuthApiErrorSchema,
   HealthResponseSchema,
+  MeResponseSchema,
   SyncRequestSchema,
   SyncRunSchema,
 } from "@kinetiq/contracts";
@@ -22,6 +24,17 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           summary: "Kiểm tra dịch vụ còn sống",
           responses: {
             "200": { description: "Dịch vụ hoạt động", ...json(HealthResponseSchema) },
+            "429": errorResponse("Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After"),
+          },
+        },
+      },
+      "/api/me": {
+        get: {
+          operationId: "getMe",
+          summary: "Người dùng của phiên hiện tại (cookie phiên hoặc Authorization: Bearer)",
+          responses: {
+            "200": { description: "Phiên hợp lệ", ...json(MeResponseSchema) },
+            "401": { description: "Không có phiên hợp lệ (UNAUTHENTICATED)", ...json(AuthApiErrorSchema) },
             "429": errorResponse("Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After"),
           },
         },
