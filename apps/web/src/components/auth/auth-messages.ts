@@ -41,6 +41,8 @@ export const AUTH_MESSAGES = {
   memberEmailRequired: "Nhập email của thành viên.",
   memberNotFound: "Không tìm thấy thành viên có email này trong gia đình.",
   temporaryPasswordRequired: "Nhập mật khẩu tạm.",
+  newPasswordSameAsCurrent: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+  cannotResetOwnPassword: "Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.",
   passkeyAddCancelled: "Đã huỷ thêm passkey.",
   passkeyAddUnsupported: "Thiết bị này chưa hỗ trợ passkey.",
   passkeyAddFailed: "Chưa thêm được passkey. Hãy thử lại sau ít phút.",

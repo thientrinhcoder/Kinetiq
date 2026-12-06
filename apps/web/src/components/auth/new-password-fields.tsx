@@ -24,9 +24,10 @@ export function validateNewPassword(newPassword: string, confirmPassword: string
   };
 }
 
-/** Lỗi ô theo trạng thái từ ngoài: `weak-password` và `mismatch`. */
+/** Lỗi ô theo trạng thái từ ngoài: `weak-password`, `same-password` và `mismatch`. */
 export function errorsFromNewPasswordState(kind: string): NewPasswordErrors {
   if (kind === "weak-password") return { newPassword: AUTH_MESSAGES.weakPassword };
+  if (kind === "same-password") return { newPassword: AUTH_MESSAGES.newPasswordSameAsCurrent };
   if (kind === "mismatch") return { confirmPassword: AUTH_MESSAGES.passwordMismatch };
   return {};
 }

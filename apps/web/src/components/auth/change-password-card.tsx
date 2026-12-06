@@ -26,9 +26,13 @@ export type ChangePasswordState =
   | { kind: "submitting" }
   | { kind: "wrong-current-password" }
   | { kind: "weak-password" }
+  /** Mật khẩu mới trùng mật khẩu hiện tại. */
+  | { kind: "same-password" }
   | { kind: "mismatch" }
   | { kind: "success" }
-  | { kind: "offline" };
+  | { kind: "offline" }
+  /** Máy chủ lỗi hoặc trả lỗi không nhận ra. */
+  | { kind: "unavailable" };
 
 export type ChangePasswordValues = { currentPassword: string; newPassword: string };
 
@@ -77,7 +81,7 @@ export function ChangePasswordCard({ state = IDLE, email, onSubmit, defaultValue
 
   useOnStateChange(state, (next) => {
     if (next.kind === "wrong-current-password") currentRef.current?.focus();
-    if (next.kind === "weak-password") newRef.current?.focus();
+    if (next.kind === "weak-password" || next.kind === "same-password") newRef.current?.focus();
     if (next.kind === "mismatch") confirmRef.current?.focus();
   });
 
@@ -118,6 +122,7 @@ export function ChangePasswordCard({ state = IDLE, email, onSubmit, defaultValue
         {state.kind === "offline" ? (
           <AuthNotice tone="info" icon={<WifiOff />} title={AUTH_MESSAGES.offlineTitle} description={AUTH_MESSAGES.offlineDescription} />
         ) : null}
+        {state.kind === "unavailable" ? <AuthNotice tone="danger" title={AUTH_MESSAGES.unavailable} /> : null}
 
         <UsernameHint email={email} />
         <PasswordField

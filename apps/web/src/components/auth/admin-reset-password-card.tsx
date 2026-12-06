@@ -19,8 +19,12 @@ export type AdminResetPasswordState =
   | { kind: "submitting" }
   | { kind: "weak-password" }
   | { kind: "member-not-found" }
+  /** Admin nhập email của chính mình (`CANNOT_RESET_OWN_PASSWORD`). */
+  | { kind: "cannot-reset-own-password" }
   | { kind: "forbidden" }
   | { kind: "offline" }
+  /** Máy chủ lỗi hoặc trả lỗi không nhận ra. */
+  | { kind: "unavailable" }
   | { kind: "success"; email: string };
 
 export type AdminResetPasswordValues = { email: string; temporaryPassword: string };
@@ -40,6 +44,7 @@ const IDLE: AdminResetPasswordState = { kind: "idle" };
 function errorsFromState(kind: AdminResetPasswordState["kind"]): Errors {
   if (kind === "weak-password") return { temporaryPassword: AUTH_MESSAGES.weakPassword };
   if (kind === "member-not-found") return { email: AUTH_MESSAGES.memberNotFound };
+  if (kind === "cannot-reset-own-password") return { email: AUTH_MESSAGES.cannotResetOwnPassword };
   return {};
 }
 
@@ -69,7 +74,7 @@ export function AdminResetPasswordCard({ state = IDLE, onSubmit, defaultValues, 
   }
 
   useOnStateChange(state, (next) => {
-    if (next.kind === "member-not-found") emailRef.current?.focus();
+    if (next.kind === "member-not-found" || next.kind === "cannot-reset-own-password") emailRef.current?.focus();
     if (next.kind === "weak-password") passwordRef.current?.focus();
   });
 
@@ -124,6 +129,7 @@ export function AdminResetPasswordCard({ state = IDLE, onSubmit, defaultValues, 
           />
         ) : null}
         {state.kind === "forbidden" ? <AuthNotice tone="danger" title={AUTH_MESSAGES.forbidden} /> : null}
+        {state.kind === "unavailable" ? <AuthNotice tone="danger" title={AUTH_MESSAGES.unavailable} /> : null}
         {state.kind === "offline" ? (
           <AuthNotice tone="info" icon={<WifiOff />} title={AUTH_MESSAGES.offlineTitle} description={AUTH_MESSAGES.offlineDescription} />
         ) : null}
