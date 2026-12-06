@@ -7,5 +7,6 @@ describe("ApiExceptionFilter: chuẩn hoá mọi lỗi về { error: { code, mes
   it.todo("ánh xạ ThrottlerException sang 429 RATE_LIMITED, phản hồi có header Retry-After");
   it.todo("biên: lỗi body-parser (JSON hỏng) thành 400 VALIDATION_FAILED");
   it.todo("lỗi: lỗi không xác định thành 500 INTERNAL, không lộ stack hay message gốc");
-  it.todo("mọi thân lỗi trả về đều parse được bằng ApiErrorSchema");
+  it.todo("giữ nguyên thân AuthApiException, ví dụ 401 UNAUTHENTICATED và 423 ACCOUNT_LOCKED kèm details.retryAfterSeconds");
+  it.todo("mọi thân lỗi trả về đều parse được bằng ApiErrorSchema hoặc AuthApiErrorSchema");
 });

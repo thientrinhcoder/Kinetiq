@@ -7,7 +7,13 @@ import {
   Logger,
 } from "@nestjs/common";
 import { ThrottlerException } from "@nestjs/throttler";
-import { ApiErrorSchema, type ApiError, type ErrorCode } from "@kinetiq/contracts";
+import {
+  ApiErrorSchema,
+  AuthApiErrorSchema,
+  type ApiError,
+  type AuthApiError,
+  type ErrorCode,
+} from "@kinetiq/contracts";
 import type { Response } from "express";
 
 const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
@@ -33,12 +39,14 @@ function clientErrorStatus(exception: unknown): number | undefined {
   return typeof status === "number" && status >= 400 && status < 500 ? status : undefined;
 }
 
-function toApiError(exception: unknown): { status: number; body: ApiError } {
+function toApiError(exception: unknown): { status: number; body: ApiError | AuthApiError } {
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
     const response = exception.getResponse();
     const parsed = ApiErrorSchema.safeParse(response);
     if (parsed.success) return { status, body: parsed.data };
+    const parsedAuth = AuthApiErrorSchema.safeParse(response);
+    if (parsedAuth.success) return { status, body: parsedAuth.data };
     const code =
       exception instanceof ThrottlerException
         ? "RATE_LIMITED"
@@ -55,7 +63,10 @@ function toApiError(exception: unknown): { status: number; body: ApiError } {
   };
 }
 
-/** Chuẩn hoá mọi lỗi về hợp đồng `{ error: { code, message, details? } }`. */
+/**
+ * Chuẩn hoá mọi lỗi về hợp đồng `{ error: { code, message, details? } }`: lỗi chung theo
+ * `ApiErrorSchema`, lỗi đăng nhập/phân quyền theo `AuthApiErrorSchema`.
+ */
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name);
