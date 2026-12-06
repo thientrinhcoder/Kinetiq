@@ -2,3 +2,6 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tools/*"
+# drizzle-kit kéo theo esbuild; bỏ qua script cài đặt của nó (gói nhị phân theo nền tảng vẫn được cài).
+allowBuilds:
+  esbuild: false

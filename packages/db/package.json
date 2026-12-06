@@ -4,10 +4,35 @@
   "version": "0.0.0",
   "type": "module",
   "description": "Lược đồ và truy cập cơ sở dữ liệu của Kinetiq",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@kinetiq/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "drizzle",
+    "sql"
+  ],
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "db:setup": "node --env-file-if-exists=../../.env src/scripts/setup-database.ts",
+    "db:generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11"
   }
 }
