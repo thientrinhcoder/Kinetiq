@@ -1,7 +1,12 @@
 import {
   accountLockedMessage,
+  AUTH_ERROR_MESSAGES,
   invalidCredentialsMessage,
+  PasswordSchema,
+  type AdminResetPasswordRequest,
   type AuthApiError,
+  type AuthErrorCode,
+  type ChangePasswordRequest,
   type SessionUser,
 } from "@kinetiq/contracts";
 import {
@@ -10,7 +15,15 @@ import {
   meMemberMustChangePasswordFixture,
 } from "@kinetiq/contracts/fixtures";
 import { readStorage, removeStorage, writeStorage } from "@/lib/pwa/safe-storage";
-import type { AuthClient, EmailCredentials, SessionResult, SignInResult, SignOutResult } from "./types";
+import type {
+  AdminResetPasswordResult,
+  AuthClient,
+  ChangePasswordResult,
+  EmailCredentials,
+  SessionResult,
+  SignInResult,
+  SignOutResult,
+} from "./types";
 
 /** Quy tắc 5 của docs/auth-account-rules.md. */
 export const MOCK_MAX_FAILURES = 5;
@@ -177,3 +190,121 @@ export function createMockAuthClient({
     },
   };
 }
+
+/** Mật khẩu đã đổi ở chế độ mock, theo email đã chuẩn hoá; sống qua lần tải lại trang. */
+export const MOCK_PASSWORD_STORAGE_KEY = "kinetiq.mockPasswords";
+
+interface PasswordOverride {
+  password: string;
+  mustChangePassword: boolean;
+}
+
+type MockStorage = NonNullable<MockAuthClientOptions["storage"]>;
+
+function parseOverrides(raw: string | null): Record<string, PasswordOverride> {
+  if (!raw) return {};
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (typeof value !== "object" || value === null) return {};
+    const clean: Record<string, PasswordOverride> = {};
+    for (const [email, entry] of Object.entries(value)) {
+      const { password, mustChangePassword } = (entry ?? {}) as Record<string, unknown>;
+      if (typeof password === "string" && typeof mustChangePassword === "boolean") {
+        clean[email] = { password, mustChangePassword };
+      }
+    }
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Áp mật khẩu đã đổi (lưu ở localStorage) lên danh sách tài khoản giả, để `signIn` của
+ * `createMockAuthClient` từ chối mật khẩu cũ và `getSession` thấy đúng `mustChangePassword`.
+ * Thay `user` bằng bản mới, không sửa fixture dùng chung.
+ */
+export function applyMockPasswordOverrides(
+  accounts: readonly MockAccount[] = MOCK_ACCOUNTS,
+  storage: MockStorage = browserStorage,
+): void {
+  const overrides = parseOverrides(storage.read(MOCK_PASSWORD_STORAGE_KEY));
+  for (const account of accounts) {
+    const override = overrides[normalizeEmail(account.user.email)];
+    if (!override) continue;
+    account.password = override.password;
+    account.user = { ...account.user, mustChangePassword: override.mustChangePassword };
+  }
+}
+
+function rejected(code: AuthErrorCode): { kind: "rejected"; error: AuthApiError } {
+  return { kind: "rejected", error: { error: { code, message: AUTH_ERROR_MESSAGES[code] } } };
+}
+
+export interface MockPasswordService {
+  changePassword(request: ChangePasswordRequest): Promise<ChangePasswordResult>;
+  resetMemberPassword(request: AdminResetPasswordRequest): Promise<AdminResetPasswordResult>;
+}
+
+/**
+ * Đổi mật khẩu và Admin đặt lại mật khẩu ở chế độ mock, theo quy tắc 4, 8, 9 và thứ tự kiểm của
+ * API: mật khẩu yếu trước, rồi tới từng mã riêng. Dùng chung phiên giả với `createMockAuthClient`.
+ * Chỉ có một phiên giả nên "thu hồi phiên khác" không có gì để làm; đặt lại cho thành viên thì
+ * xoá bộ đếm sai mật khẩu của người đó.
+ */
+export function createMockPasswordService({
+  accounts = MOCK_ACCOUNTS,
+  delayMs = 0,
+  storage = browserStorage,
+}: Pick<MockAuthClientOptions, "accounts" | "delayMs" | "storage"> = {}): MockPasswordService {
+  applyMockPasswordOverrides(accounts, storage);
+
+  const wait = async () => {
+    if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+  };
+  const findAccount = (email: string) => accounts.find((account) => normalizeEmail(account.user.email) === email);
+  const sessionAccount = () => {
+    const { sessionEmail } = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
+    return sessionEmail ? findAccount(sessionEmail) : undefined;
+  };
+  const save = (account: MockAccount, password: string, mustChangePassword: boolean) => {
+    account.password = password;
+    account.user = { ...account.user, mustChangePassword };
+    const overrides = parseOverrides(storage.read(MOCK_PASSWORD_STORAGE_KEY));
+    overrides[normalizeEmail(account.user.email)] = { password, mustChangePassword };
+    storage.write(MOCK_PASSWORD_STORAGE_KEY, JSON.stringify(overrides));
+  };
+
+  return {
+    async changePassword({ currentPassword, newPassword }) {
+      await wait();
+      const account = sessionAccount();
+      if (!account) return rejected("UNAUTHENTICATED");
+      if (!PasswordSchema.safeParse(newPassword).success) return rejected("WEAK_PASSWORD");
+      if (newPassword === currentPassword) return { kind: "same-password" };
+      if (account.password !== currentPassword) return rejected("WRONG_CURRENT_PASSWORD");
+      save(account, newPassword, false);
+      return { kind: "changed" };
+    },
+
+    async resetMemberPassword({ email, temporaryPassword }) {
+      await wait();
+      const admin = sessionAccount();
+      if (!admin) return rejected("UNAUTHENTICATED");
+      if (admin.user.role !== "admin") return rejected("FORBIDDEN");
+      if (!PasswordSchema.safeParse(temporaryPassword).success) return rejected("WEAK_PASSWORD");
+      const key = normalizeEmail(email);
+      const target = findAccount(key);
+      if (!target) return rejected("MEMBER_NOT_FOUND");
+      if (target === admin) return rejected("CANNOT_RESET_OWN_PASSWORD");
+      save(target, temporaryPassword, true);
+      const state = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
+      const { [key]: _cleared, ...attempts } = state.attempts;
+      storage.write(MOCK_AUTH_STORAGE_KEY, JSON.stringify({ ...state, attempts }));
+      return { kind: "reset", email: key };
+    },
+  };
+}
+
+// Mật khẩu đã đổi phải có hiệu lực ngay từ lần đăng nhập đầu sau khi tải lại trang.
+applyMockPasswordOverrides();

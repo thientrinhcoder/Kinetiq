@@ -29,3 +29,35 @@ describe("createMockAuthClient (chế độ mock)", () => {
     it.todo("kết quả trả về là bản sao, sửa user không làm hỏng fixture dùng chung");
   });
 });
+
+describe("createMockPasswordService (đổi và đặt lại mật khẩu ở chế độ mock)", () => {
+  describe("đổi mật khẩu của chính mình", () => {
+    it.todo("đang đăng nhập, mật khẩu hiện tại đúng, mật khẩu mới đạt quy tắc: trả changed");
+    it.todo("đổi xong, đăng nhập bằng mật khẩu cũ nhận INVALID_CREDENTIALS 'Email hoặc mật khẩu không đúng.'");
+    it.todo("đổi xong, đăng nhập bằng mật khẩu mới thành công");
+    it.todo("thành viên đang dùng mật khẩu tạm đổi xong thì getSession trả mustChangePassword false");
+    it.todo("mật khẩu hiện tại sai trả WRONG_CURRENT_PASSWORD, mật khẩu không đổi");
+    it.todo("mật khẩu mới 'abcdefghijkl' (không có số) trả WEAK_PASSWORD trước cả khi kiểm mật khẩu hiện tại");
+    it.todo("mật khẩu mới trùng mật khẩu hiện tại trả same-password");
+    it.todo("chưa đăng nhập trả UNAUTHENTICATED");
+  });
+
+  describe("Admin đặt lại mật khẩu cho thành viên", () => {
+    it.todo("Admin đặt mật khẩu tạm cho lan.tran@kinetiq.local: trả reset với email đã chuẩn hoá");
+    it.todo("sau khi đặt lại, mật khẩu cũ của thành viên bị từ chối, mật khẩu tạm đăng nhập được và mustChangePassword true");
+    it.todo("đặt lại xoá bộ đếm sai mật khẩu và khoá của thành viên");
+    it.todo("email viết hoa 'Lan.Tran@Kinetiq.local' vẫn khớp thành viên");
+    it.todo("email không có tài khoản trả MEMBER_NOT_FOUND");
+    it.todo("Admin nhập email của chính mình trả CANNOT_RESET_OWN_PASSWORD");
+    it.todo("mật khẩu tạm yếu trả WEAK_PASSWORD trước cả khi tìm thành viên");
+    it.todo("member gọi đặt lại trả FORBIDDEN");
+    it.todo("chưa đăng nhập trả UNAUTHENTICATED");
+  });
+
+  describe("lưu trữ", () => {
+    it.todo("mật khẩu đã đổi sống qua lần tải lại trang (applyMockPasswordOverrides khi nạp module)");
+    it.todo("dữ liệu kinetiq.mockPasswords hỏng thì bỏ qua, dùng mật khẩu mẫu");
+    it.todo("áp mật khẩu đã đổi không sửa fixture meAdminFixture hay meMemberMustChangePasswordFixture");
+    it.todo("localStorage bị chặn thì đổi mật khẩu vẫn có hiệu lực trong phiên tab, không ném lỗi");
+  });
+});

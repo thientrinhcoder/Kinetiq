@@ -29,3 +29,12 @@ export interface AuthClient {
   signIn(credentials: EmailCredentials): Promise<SignInResult>;
   signOut(): Promise<SignOutResult>;
 }
+
+/**
+ * Kết quả đổi mật khẩu của chính mình (`POST /api/me/password`). `same-password`: mật khẩu mới trùng
+ * mật khẩu hiện tại, bị chặn ngay ở giao diện vì máy chủ trả lỗi kiểm dữ liệu chung cho ca này.
+ */
+export type ChangePasswordResult = { kind: "changed" } | { kind: "same-password" } | AuthFailure;
+
+/** Kết quả Admin đặt mật khẩu tạm cho thành viên (`POST /api/admin/users/reset-password`). */
+export type AdminResetPasswordResult = { kind: "reset"; email: string } | AuthFailure;
