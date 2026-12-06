@@ -1,7 +1,7 @@
 "use client";
 
 import { Fingerprint, KeyRound, Plus, Trash2, WifiOff } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type Ref } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -17,7 +17,7 @@ export type PasskeyItem = {
   /** Tên do trình duyệt hoặc người dùng đặt, ví dụ "iPhone 16 Pro". */
   name: string;
   createdAt: DateInput;
-  /** `null` hoặc bỏ trống: chưa dùng lần nào. */
+  /** `null`: chưa dùng lần nào. Bỏ trống: máy chủ không ghi lần dùng cuối, chỉ hiện ngày thêm. */
   lastUsedAt?: DateInput | null;
 };
 
@@ -41,6 +41,8 @@ export type PasskeyCardProps = {
   onDelete: (id: string) => void;
   /** Dòng đang mở bước xác nhận lúc dựng; chỉ trang thử dùng. */
   defaultConfirmingId?: string | null;
+  /** Nút "Thêm passkey", để nơi dùng đưa con trỏ về sau khi xoá xong một dòng. */
+  addButtonRef?: Ref<HTMLButtonElement>;
   className?: string;
 };
 
@@ -67,6 +69,7 @@ function StateNotice({ state }: { state: PasskeyCardState }) {
 
 function usageText(passkey: PasskeyItem): string {
   const added = `Thêm ngày ${formatDate(passkey.createdAt)}`;
+  if (passkey.lastUsedAt === undefined) return added;
   return passkey.lastUsedAt ? `${added} · Dùng lần cuối ${formatDate(passkey.lastUsedAt)}` : `${added} · Chưa dùng lần nào`;
 }
 
@@ -78,6 +81,7 @@ export function PasskeyCard({
   onAdd,
   onDelete,
   defaultConfirmingId = null,
+  addButtonRef,
   className,
 }: PasskeyCardProps) {
   const id = useId();
@@ -194,6 +198,7 @@ export function PasskeyCard({
         )}
 
         <Button
+          ref={addButtonRef}
           variant="secondary"
           className="w-full"
           icon={<Plus />}

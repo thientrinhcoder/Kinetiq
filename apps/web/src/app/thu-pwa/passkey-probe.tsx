@@ -26,7 +26,7 @@ async function check(label: string, run: (() => Promise<unknown>) | undefined): 
   }
 }
 
-// Chỉ hỏi khả năng; KHÔNG gọi navigator.credentials.create/get vì chưa có máy chủ xác thực.
+// Chỉ hỏi khả năng; tạo và dùng passkey thật ở màn /dang-nhap và mục Passkey của /toi.
 async function probePasskey(): Promise<PasskeyResults> {
   if (typeof window.PublicKeyCredential === "undefined") {
     const missing = "Không kiểm được (thiếu PublicKeyCredential)";
@@ -87,8 +87,9 @@ export function PasskeyProbe() {
         ]}
       />
       <ProbeNote>
-        Trang này chỉ hỏi khả năng của trình duyệt, không tạo passkey thật vì chưa có máy chủ xác thực.
-        Passkey cần HTTPS và tên miền thật; qua http://&lt;ip&gt; các dòng trên sẽ báo không có.
+        Khối này chỉ hỏi khả năng của trình duyệt. Thêm passkey thật ở mục Passkey của trang Tôi (hoặc
+        banner trên màn Hôm nay với Admin), rồi đăng nhập bằng passkey ở màn Đăng nhập. Passkey cần HTTPS
+        và tên miền khớp rpID; qua http://&lt;ip&gt; các dòng trên sẽ báo không có.
       </ProbeNote>
     </ProbeCard>
   );
