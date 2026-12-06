@@ -98,7 +98,6 @@ export function LiveLoginDemo() {
             setState({ kind: "passkey-pending" });
             later(() => ({ kind: "passkey-cancelled" }));
           }}
-          onLockExpired={() => setState({ kind: "idle" })}
         />
       </Card>
     </Demo>
