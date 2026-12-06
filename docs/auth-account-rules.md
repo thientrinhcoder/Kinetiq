@@ -1,0 +1,41 @@
+# Quy tắc tài khoản và đăng nhập
+
+Chốt ngày 06/12/2026 cho story #19 (feature #18 F1.2). Áp dụng cho `apps/api` (Better Auth) và
+`apps/web`. Thay đổi quy tắc phải sửa tệp này trước, rồi mới sửa code.
+
+## Quy tắc
+
+| # | Quy tắc | Giá trị |
+|---|---|---|
+| 1 | Ai tạo tài khoản | Chỉ Admin. Không có đường đăng ký công khai: `POST /api/auth/sign-up/*` bị tắt. |
+| 2 | Admin đầu tiên | `pnpm --filter @kinetiq/api seed:admin`. Lệnh từ chối chạy khi đã có tài khoản `admin`. |
+| 3 | Vai trò | `admin` và `member`. Tài khoản đầu tiên là `admin`; tài khoản Admin tạo sau đó mặc định `member`. |
+| 4 | Độ mạnh mật khẩu | Ít nhất 10 ký tự, có ít nhất một chữ cái và một chữ số. Áp cho seed, đổi mật khẩu, Admin đặt lại. |
+| 5 | Sai mật khẩu | 5 lần sai trong cửa sổ 15 phút thì khoá tài khoản 15 phút. Trong lúc khoá, nhập đúng vẫn bị từ chối. Đăng nhập thành công đặt lại bộ đếm. |
+| 6 | Phiên | Sống 30 ngày, tự gia hạn khi dùng (cập nhật tối đa một lần mỗi ngày). Cookie `HttpOnly`, `SameSite=Lax`, `Secure` ngoài môi trường dev. Client không có cookie dùng `Authorization: Bearer <token>`. |
+| 7 | Passkey | Tuỳ chọn cho mọi người. Admin chưa có passkey thấy banner gợi ý sau khi đăng nhập; không chặn. |
+| 8 | Quên mật khẩu | Không gửi email. Admin đặt mật khẩu tạm cho thành viên; người đó buộc đổi mật khẩu ở lần đăng nhập kế. Mọi phiên cũ của người đó bị thu hồi. |
+| 9 | Đổi mật khẩu | Ở `/toi`, cần mật khẩu hiện tại. Đổi xong thu hồi mọi phiên khác; mật khẩu cũ không dùng được nữa. |
+
+Thông báo đăng nhập không cho biết email có tồn tại hay không: email lạ và mật khẩu sai nhận cùng một
+lỗi.
+
+## Mã lỗi và lời hiển thị
+
+| Mã lỗi | HTTP | Khi nào | Lời hiển thị (tiếng Việt) |
+|---|---|---|---|
+| `INVALID_CREDENTIALS` | 401 | Email không tồn tại hoặc mật khẩu sai | Email hoặc mật khẩu không đúng. |
+| `INVALID_CREDENTIALS` (còn 1 lần) | 401 | Lần sai thứ 4 trong cửa sổ | Email hoặc mật khẩu không đúng. Còn 1 lần thử trước khi tài khoản bị khoá 15 phút. |
+| `ACCOUNT_LOCKED` | 423 | Đang trong thời gian khoá; kèm `retryAfterSeconds` | Tài khoản tạm khoá do nhập sai nhiều lần. Thử lại sau 12 phút. |
+| `PASSWORD_CHANGE_REQUIRED` | 403 | Đang dùng mật khẩu tạm Admin đặt | Bạn cần đặt mật khẩu mới trước khi tiếp tục. |
+| `WEAK_PASSWORD` | 400 | Mật khẩu không đạt quy tắc 4 | Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số. |
+| `UNAUTHENTICATED` | 401 | Không có phiên hợp lệ | Phiên đăng nhập đã hết. Vui lòng đăng nhập lại. |
+| `FORBIDDEN` | 403 | Không đủ vai trò | Bạn không có quyền thực hiện thao tác này. |
+| (passkey bị huỷ) | — | Người dùng huỷ hộp thoại passkey | Đã huỷ đăng nhập bằng passkey. |
+| (không hỗ trợ passkey) | — | Trình duyệt không có WebAuthn | Thiết bị này chưa hỗ trợ passkey. Hãy đăng nhập bằng mật khẩu. |
+
+Số phút còn lại làm tròn lên (`retryAfterSeconds = 690` hiển thị "12 phút").
+
+## Ngoài phạm vi
+
+Trang Admin tạo tài khoản (F1.3), gửi email, xác thực hai lớp ngoài passkey, chính sách RLS (F1.1).
