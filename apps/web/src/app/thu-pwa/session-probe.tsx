@@ -106,7 +106,7 @@ export function SessionProbe() {
       <ProbeButton onClick={clearValues}>Xoá giá trị thử</ProbeButton>
       <ProbeNote>
         Cookie ở đây do JavaScript đặt nên không thể là HttpOnly. Cookie phiên thật của Better Auth
-        (HttpOnly, Secure, do máy chủ đặt) sẽ được kiểm lại khi có màn đăng nhập.
+        (HttpOnly, Secure, do máy chủ đặt) xem ở khối Phiên đăng nhập thật phía trên.
       </ProbeNote>
     </ProbeCard>
   );
