@@ -10,7 +10,8 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json && node dist/openapi/generate-openapi.js",
     "dev": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db build && tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file-if-exists=.env dist/main.js\"",
-    "start": "node --env-file-if-exists=.env dist/main.js"
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "seed:admin": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-admin.js"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.29",
