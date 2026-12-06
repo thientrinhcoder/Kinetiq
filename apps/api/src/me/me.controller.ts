@@ -1,25 +1,28 @@
-import { Controller, Get, Inject, Req } from "@nestjs/common";
-import { MeResponseSchema, type MeResponse } from "@kinetiq/contracts";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Post } from "@nestjs/common";
+import {
+  ChangePasswordRequestSchema,
+  MeResponseSchema,
+  type ChangePasswordRequest,
+  type MeResponse,
+} from "@kinetiq/contracts";
 import { passkey, type Database } from "@kinetiq/db";
-import { fromNodeHeaders } from "better-auth/node";
 import { eq } from "drizzle-orm";
-import type { Request } from "express";
-import type { Auth } from "../auth/auth.js";
-import { AUTH, DATABASE } from "../auth/auth.module.js";
-import { AuthApiException } from "../common/auth-api-exception.js";
+import { AllowPasswordChangeRequired, CurrentSession, type AuthSession } from "../auth/auth-decorators.js";
+import { DATABASE } from "../auth/auth.module.js";
+import { PasswordService } from "../auth/password.service.js";
+import { PasswordBodyPipe } from "../common/password-body.pipe.js";
 
 @Controller("me")
+@AllowPasswordChangeRequired()
 export class MeController {
   constructor(
-    @Inject(AUTH) private readonly auth: Auth,
     @Inject(DATABASE) private readonly db: Database,
+    @Inject(PasswordService) private readonly passwords: PasswordService,
   ) {}
 
   /** Người dùng của phiên hiện tại, từ cookie phiên hoặc `Authorization: Bearer <token>`. */
   @Get()
-  async me(@Req() req: Request): Promise<MeResponse> {
-    const session = await this.auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
-    if (!session) throw new AuthApiException("UNAUTHENTICATED");
+  async me(@CurrentSession() session: AuthSession): Promise<MeResponse> {
     const { user } = session;
     const [firstPasskey] = await this.db
       .select({ id: passkey.id })
@@ -35,6 +38,21 @@ export class MeController {
         mustChangePassword: user.mustChangePassword ?? false,
         hasPasskey: firstPasskey !== undefined,
       },
+    });
+  }
+
+  /** Đổi mật khẩu của chính mình; thành công trả 204, các phiên khác bị thu hồi. */
+  @Post("password")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async changePassword(
+    @CurrentSession() session: AuthSession,
+    @Body(new PasswordBodyPipe(ChangePasswordRequestSchema, "newPassword")) body: ChangePasswordRequest,
+  ): Promise<void> {
+    await this.passwords.changeOwnPassword({
+      userId: session.user.id,
+      currentSessionId: session.session.id,
+      currentPassword: body.currentPassword,
+      newPassword: body.newPassword,
     });
   }
 }

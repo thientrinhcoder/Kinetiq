@@ -8,3 +8,10 @@ describe("OpenAPI sinh từ schema Zod", () => {
   it.todo("biên: sinh hai lần cho cùng nội dung (ổn định để commit openapi.json)");
   it.todo("lỗi: build hỏng khi schema không chuyển được sang OpenAPI");
 });
+
+describe("OpenAPI: auth", () => {
+  it.todo("có POST /api/auth/sign-in/email với 401, 403, 423 dùng AuthApiError");
+  it.todo("có POST /api/me/password nhận ChangePasswordRequest, trả 204, 400 và 401");
+  it.todo("có POST /api/admin/users/reset-password nhận AdminResetPasswordRequest, trả 204, 400, 401, 403, 404");
+  it.todo("securitySchemes có cookie kinetiq.session_token và bearer; GET /api/health không yêu cầu bảo mật");
+});
