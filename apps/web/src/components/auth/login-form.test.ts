@@ -22,6 +22,7 @@ describe("LoginForm", () => {
     it.todo("passkey-cancelled: thông báo 'Đã huỷ đăng nhập bằng passkey.' role='status'");
     it.todo("passkey-unsupported: thông báo 'Thiết bị này chưa hỗ trợ passkey. Hãy đăng nhập bằng mật khẩu.' và nút passkey vô hiệu");
     it.todo("offline: thông báo 'Bạn đang ngoại tuyến' kèm biểu tượng WifiOff, vẫn cho bấm 'Đăng nhập' để thử lại");
+    it.todo("unavailable: thông báo role='alert' 'Đã có lỗi xảy ra. Vui lòng thử lại sau.', vẫn cho bấm 'Đăng nhập'");
     it.todo("session-expired: thông báo 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'");
   });
   describe("ca lỗi phía giao diện", () => {

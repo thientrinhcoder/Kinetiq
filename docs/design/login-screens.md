@@ -43,6 +43,7 @@ bắt đầu lại đồng hồ khoá).
 | `passkey-cancelled` | Người dùng huỷ hộp thoại passkey | Khối xám "Đã huỷ đăng nhập bằng passkey." |
 | `passkey-unsupported` | Không có WebAuthn | Khối xám "Thiết bị này chưa hỗ trợ passkey. Hãy đăng nhập bằng mật khẩu."; nút passkey vô hiệu |
 | `offline` | `navigator.onLine` false hoặc lỗi mạng | Khối xám có Wi-Fi gạch "Bạn đang ngoại tuyến"; nút Đăng nhập vẫn bấm được để thử lại |
+| `unavailable` | Máy chủ lỗi (5xx, 429) hoặc lỗi không nhận ra | Khối đỏ "Đã có lỗi xảy ra. Vui lòng thử lại sau."; nút Đăng nhập vẫn bấm được |
 | `session-expired` | Bị đưa về vì `UNAUTHENTICATED` | Khối xám "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại." |
 
 Đồng hồ khoá: số phút làm tròn lên (`lockMinutes(690)` = 12), đếm theo đồng hồ máy và tính lại khi
@@ -214,3 +215,13 @@ Gọi API, ánh xạ mã lỗi sang `state`, điều hướng sau đăng nhập,
 khi gặp `PASSWORD_CHANGE_REQUIRED`, ẩn thanh điều hướng đáy ở màn chưa đăng nhập, và lưu việc đã
 đóng `PasskeyBanner` thuộc luồng dựng route. Mã lỗi cho `member-not-found` và cho sai mật khẩu hiện
 tại khi đổi mật khẩu chưa có trong bảng của `auth-account-rules.md`; luồng API cần chốt và bổ sung.
+
+## 7. Chặn tuyến
+
+`AuthGate` (`apps/web/src/components/routing/auth-gate.tsx`) chặn phía client dựa vào `GET /api/me`
+(chế độ mock: phiên giả trong localStorage), không đọc cookie phiên. Quy tắc nằm ở hàm thuần
+`resolveRoute` trong `apps/web/src/lib/auth/route-guard.ts`: chưa đăng nhập thì về
+`/dang-nhap?tiep=<đường cũ>` (chỉ nhận đường nội bộ một `/`), đã đăng nhập vào `/dang-nhap` thì về
+`tiep` hoặc `/`, `mustChangePassword` thì về `/doi-mat-khau`. `/dang-nhap`, `/offline` và `/thu-*`
+mở được khi chưa đăng nhập. Mọi lỗi máy chủ của đăng nhập đi qua một hàm `toAuthFailure`
+(`apps/web/src/lib/auth/errors.ts`).
