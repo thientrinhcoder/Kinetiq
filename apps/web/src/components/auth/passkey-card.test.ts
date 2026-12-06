@@ -4,8 +4,10 @@ describe("PasskeyCard", () => {
   describe("ca thường", () => {
     it.todo("h2 'Passkey' kèm huy hiệu '2 passkey' khi có hai passkey");
     it.todo("mỗi dòng hiện tên 'iPhone 16 Pro' và 'Thêm ngày 14/11/2026 · Dùng lần cuối 05/12/2026' qua formatDate");
-    it.todo("passkey chưa dùng hiện 'Chưa dùng lần nào'");
+    it.todo("passkey có lastUsedAt null hiện 'Chưa dùng lần nào'");
+    it.todo("passkey không có lastUsedAt (máy chủ không ghi) chỉ hiện 'Thêm ngày 14/11/2026'");
     it.todo("bấm 'Thêm passkey' gọi onAdd");
+    it.todo("addButtonRef trỏ tới nút 'Thêm passkey' để nơi dùng đưa con trỏ về sau khi xoá");
   });
   describe("trạng thái trống", () => {
     it.todo("không có passkey: khối 'Chưa có passkey nào' và nút 'Thêm passkey', không có huy hiệu số lượng");

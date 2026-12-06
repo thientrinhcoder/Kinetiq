@@ -87,7 +87,8 @@ xoá cả ba ô. Nút là `secondary` vì `/toi` có nhiều khối, không có 
 ```
 
 `PasskeyItem`: `{ id, name, createdAt, lastUsedAt? }`; ngày qua `formatDate` ("Thêm ngày
-14/11/2026 · Dùng lần cuối 06/12/2026", hoặc "Chưa dùng lần nào").
+14/11/2026 · Dùng lần cuối 06/12/2026", `lastUsedAt: null` thì "Chưa dùng lần nào"). Bỏ trống
+`lastUsedAt` thì chỉ hiện "Thêm ngày 14/11/2026": Better Auth không ghi lần dùng cuối.
 
 | `PasskeyCardState.kind` | Thể hiện |
 |---|---|
