@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SignOutButton } from "./sign-out-button";
 
 export const metadata: Metadata = { title: "Tôi" };
 
@@ -15,6 +16,7 @@ export default function ProfilePage() {
           từng người.
         </p>
       </div>
+      <SignOutButton />
     </section>
   );
 }

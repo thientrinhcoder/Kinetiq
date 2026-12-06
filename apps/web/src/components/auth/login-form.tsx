@@ -26,6 +26,8 @@ export type LoginFormState =
   | { kind: "passkey-cancelled" }
   | { kind: "passkey-unsupported" }
   | { kind: "offline" }
+  /** Máy chủ lỗi (5xx) hoặc trả lỗi không nhận ra; vẫn cho bấm "Đăng nhập" để thử lại. */
+  | { kind: "unavailable" }
   /** `UNAUTHENTICATED`: bị đưa về màn đăng nhập vì phiên đã hết. */
   | { kind: "session-expired" };
 
@@ -115,6 +117,8 @@ function StatusNotice({ state, lockSeconds }: { state: LoginFormState; lockSecon
           description={AUTH_MESSAGES.offlineDescription}
         />
       );
+    case "unavailable":
+      return <AuthNotice tone="danger" title={AUTH_MESSAGES.unavailable} />;
     case "session-expired":
       return <AuthNotice tone="info" title={AUTH_MESSAGES.unauthenticated} />;
     default:

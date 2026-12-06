@@ -26,6 +26,8 @@ export const AUTH_MESSAGES = {
 
   offlineTitle: "Bạn đang ngoại tuyến",
   offlineDescription: "Cần kết nối mạng để tiếp tục. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
+  /** Máy chủ lỗi hoặc trả lỗi không nhận ra; cùng câu với lỗi chung của `@/lib/api`. */
+  unavailable: "Đã có lỗi xảy ra. Vui lòng thử lại sau.",
   lockExpired: "Đã hết thời gian khoá. Bạn có thể đăng nhập lại.",
   emailRequired: "Nhập email của bạn.",
   passwordRequired: "Nhập mật khẩu.",

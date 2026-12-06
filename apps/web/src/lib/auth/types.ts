@@ -1,0 +1,31 @@
+import type { AuthApiError, SessionUser } from "@kinetiq/contracts";
+
+/** Lỗi đăng nhập đã chuẩn hoá. Màn hình chỉ xử lý ba loại này, không đọc phản hồi thô. */
+export type AuthFailure =
+  /** Máy chủ từ chối với mã của hợp đồng (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`…). */
+  | { kind: "rejected"; error: AuthApiError }
+  /** Không tới được máy chủ: mất mạng hoặc fetch thất bại. */
+  | { kind: "offline" }
+  /** Máy chủ lỗi hoặc trả hình dạng không nhận ra (5xx, 429, mã lạ). */
+  | { kind: "unavailable"; status?: number };
+
+export type SignInResult = { kind: "signed-in"; user: SessionUser } | AuthFailure;
+
+export type SessionResult =
+  | { kind: "authenticated"; user: SessionUser }
+  | { kind: "anonymous" }
+  | Exclude<AuthFailure, { kind: "rejected" }>;
+
+export type SignOutResult = { kind: "signed-out" } | Exclude<AuthFailure, { kind: "rejected" }>;
+
+export interface EmailCredentials {
+  email: string;
+  password: string;
+}
+
+/** Cùng một giao diện cho API thật và phiên giả; chọn theo `NEXT_PUBLIC_KINETIQ_DATA_SOURCE`. */
+export interface AuthClient {
+  getSession(): Promise<SessionResult>;
+  signIn(credentials: EmailCredentials): Promise<SignInResult>;
+  signOut(): Promise<SignOutResult>;
+}
