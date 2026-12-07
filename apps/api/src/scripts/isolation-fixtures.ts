@@ -1,0 +1,249 @@
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 9 bảng cá nhân,
+// ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
+import { randomBytes, randomUUID } from "node:crypto";
+import {
+  account,
+  activities,
+  dailyMetrics,
+  healthSchema,
+  hrSamples,
+  notificationPrefs,
+  passkey,
+  rawPayloads,
+  scores,
+  session,
+  sleeps,
+  sourceConnections,
+  syncRuns,
+  user,
+  withUserContext,
+  type Database,
+  type UserTransaction,
+} from "@kinetiq/db";
+import { asc, eq, getTableName, inArray, like, sql } from "drizzle-orm";
+
+/** Mọi tài khoản thử dùng miền này; lượt chạy sau dọn mọi tài khoản còn sót của lượt trước. */
+export const TEST_EMAIL_DOMAIN = "isolation-check.kinetiq.local";
+
+export interface TestAccount {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "member";
+  password: string;
+  /** Token đã ký ở header `set-auth-token`, dùng làm bearer. */
+  bearer: string;
+  /** Token phiên thô (thân phản hồi đăng nhập), như Better Auth lưu trong bảng `session`. */
+  sessionToken: string;
+}
+
+export interface SeededData {
+  passkeyId: string;
+  /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
+  marker: string;
+  rowIds: Record<string, string>;
+  /** Chuỗi chỉ có trong dữ liệu của B; thấy ở phản hồi cho A là lộ. */
+  secretsInData: Array<{ label: string; value: string }>;
+}
+
+/** Mật khẩu ngẫu nhiên đạt quy tắc 4 (có chữ và số, đủ dài); không bao giờ in. */
+export function randomPassword(): string {
+  return `Kq${randomBytes(18).toString("base64url")}7a`;
+}
+
+export function testEmail(label: string, runId: string): string {
+  return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
+}
+
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 9 bảng cá nhân) và bộ đếm đăng nhập sai. */
+export async function deleteTestAccounts(db: Database): Promise<number> {
+  const pattern = `%@${TEST_EMAIL_DOMAIN}`;
+  const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
+  await db.execute(sql`delete from login_throttle where email like ${pattern}`);
+  return removed.length;
+}
+
+/** Passkey giả cho B (bảng auth, không RLS) để kiểm route passkey nhận mã của người khác. */
+async function seedPasskey(db: Database, userId: string, marker: string): Promise<string> {
+  const id = randomUUID();
+  await db.insert(passkey).values({
+    id,
+    name: `iPhone của Minh Anh ${marker}`,
+    publicKey: `pk-${marker}-${randomBytes(16).toString("base64url")}`,
+    userId,
+    credentialID: `cred-${marker}-${randomBytes(16).toString("base64url")}`,
+    counter: 0,
+    deviceType: "multiDevice",
+    backedUp: true,
+    transports: "internal",
+  });
+  return id;
+}
+
+/** Một dòng của B trong mỗi bảng cá nhân, ghi bằng `withUserContext` của chính B. */
+export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">, marker: string): Promise<SeededData> {
+  const passkeyId = await seedPasskey(db, owner.id, marker);
+  const encryptedKey = randomBytes(48);
+  const rowIds = await withUserContext(db, { userId: owner.id, role: "member" }, async (tx) => {
+    const ids: Record<string, string> = {};
+    const conn = one(await tx
+      .insert(sourceConnections)
+      .values({ userId: owner.id, status: "active", encryptedKey, keyIv: randomBytes(12) })
+      .returning({ id: sourceConnections.id }));
+    ids.source_connections = conn.id;
+    const run = one(await tx
+      .insert(syncRuns)
+      .values({
+        userId: owner.id,
+        trigger: "manual",
+        status: "failed",
+        requestedAt: new Date("2026-12-07T06:15:00+07:00"),
+        errorMessage: `Garmin trả 429 lúc 06:15 ${marker}`,
+      })
+      .returning({ id: syncRuns.id }));
+    ids.sync_runs = run.id;
+    const raw = one(await tx
+      .insert(rawPayloads)
+      .values({
+        userId: owner.id,
+        endpoint: "sleep-daily",
+        windowStart: "2026-12-07",
+        windowEnd: "2026-12-07",
+        payload: { sleepTimeSeconds: 26_100, note: marker },
+        payloadHash: `hash-${marker}`,
+      })
+      .returning({ id: rawPayloads.id }));
+    ids.raw_payloads = raw.id;
+    const metric = one(await tx
+      .insert(dailyMetrics)
+      .values({ userId: owner.id, metricDate: "2026-12-07", rawPayloadId: raw.id, hrvNightAvgMs: 41.7, restingHrBpm: 57, steps: 8_432 })
+      .returning({ id: dailyMetrics.id }));
+    ids.daily_metrics = metric.id;
+    const night = one(await tx
+      .insert(sleeps)
+      .values({
+        userId: owner.id,
+        sleepDate: "2026-12-07",
+        rawPayloadId: raw.id,
+        sleepStart: new Date("2026-12-06T22:40:00+07:00"),
+        sleepEnd: new Date("2026-12-07T05:55:00+07:00"),
+        asleepSeconds: 26_100,
+        deepSeconds: 5_220,
+        remSeconds: 6_060,
+      })
+      .returning({ id: sleeps.id }));
+    ids.sleeps = night.id;
+    await tx.insert(hrSamples).values({ userId: owner.id, ts: new Date("2026-12-07T07:02:00+07:00"), bpm: 63, rawPayloadId: raw.id });
+    const activity = one(await tx
+      .insert(activities)
+      .values({
+        userId: owner.id,
+        sourceActivityId: `act-${marker}`,
+        activityType: "running",
+        name: `Chạy bộ Hồ Tây ${marker}`,
+        startAt: new Date("2026-12-07T05:30:00+07:00"),
+        durationSeconds: 2_730,
+        distanceM: 6_120,
+        avgHrBpm: 148,
+      })
+      .returning({ id: activities.id }));
+    ids.activities = activity.id;
+    const score = one(await tx
+      .insert(scores)
+      .values({ userId: owner.id, scoreDate: "2026-12-07", kind: "recovery", value: 72.5, algoVersion: "1.0.0", confidence: "full" })
+      .returning({ id: scores.id }));
+    ids.scores = score.id;
+    await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
+    return ids;
+  });
+  return {
+    passkeyId,
+    marker,
+    rowIds,
+    secretsInData: [
+      { label: "dấu dữ liệu của lượt chạy", value: marker },
+      { label: "key mã hoá (base64)", value: encryptedKey.toString("base64") },
+      { label: "key mã hoá (hex)", value: encryptedKey.toString("hex") },
+      { label: "mã passkey", value: passkeyId },
+      ...Object.entries(rowIds).map(([table, id]) => ({ label: `mã dòng ${table}`, value: id })),
+    ],
+  };
+}
+
+const HEALTH_TABLES = Object.values(healthSchema);
+
+/** Số dòng của `ownerId` trong từng bảng cá nhân, đọc qua `run` (ngữ cảnh của người gọi). */
+export async function countRowsByTable(
+  run: (fn: (tx: UserTransaction) => Promise<Record<string, number>>) => Promise<Record<string, number>>,
+  ownerId: string,
+): Promise<Record<string, number>> {
+  return run(async (tx) => {
+    const counts: Record<string, number> = {};
+    for (const table of HEALTH_TABLES) {
+      const result = await tx.execute<{ n: number }>(sql`select count(*)::int as n from ${table} where user_id = ${ownerId}`);
+      counts[tableName(table)] = result.rows[0]?.n ?? 0;
+    }
+    return counts;
+  });
+}
+
+function tableName(table: (typeof HEALTH_TABLES)[number]): string {
+  return getTableName(table);
+}
+
+/** Dòng duy nhất mà `insert … returning` trả về. */
+function one<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined) throw new Error("insert không trả về dòng nào");
+  return row;
+}
+
+/**
+ * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 9 bảng.
+ */
+export async function snapshotProtectedState(
+  db: Database,
+  accounts: { a: TestAccount; b: TestAccount; c: TestAccount },
+): Promise<Record<string, unknown>> {
+  const ids = [accounts.a.id, accounts.b.id, accounts.c.id];
+  const users = await db
+    .select({ id: user.id, name: user.name, email: user.email, role: user.role, banned: user.banned, mustChangePassword: user.mustChangePassword })
+    .from(user)
+    .where(inArray(user.id, ids))
+    .orderBy(asc(user.id));
+  const byId = new Map(users.map((row) => [row.id, row]));
+  const a = byId.get(accounts.a.id);
+  const c = byId.get(accounts.c.id);
+  const bAccounts = await db
+    .select({ providerId: account.providerId, password: account.password })
+    .from(account)
+    .where(eq(account.userId, accounts.b.id))
+    .orderBy(asc(account.providerId));
+  const bPasskeys = await db.select({ id: passkey.id, name: passkey.name }).from(passkey).where(eq(passkey.userId, accounts.b.id)).orderBy(asc(passkey.id));
+  const bSessions = await db.select({ token: session.token }).from(session).where(eq(session.userId, accounts.b.id)).orderBy(asc(session.token));
+  const bTables = await withUserContext(db, { userId: accounts.b.id, role: "member" }, async (tx) => {
+    const hashes: Record<string, string> = {};
+    for (const table of HEALTH_TABLES) {
+      const result = await tx.execute<{ h: string }>(
+        sql`select md5(coalesce(string_agg(t::text, '|' order by t::text), '')) as h from ${table} t`,
+      );
+      hashes[tableName(table)] = result.rows[0]?.h ?? "";
+    }
+    return hashes;
+  });
+  return {
+    "hồ sơ B": byId.get(accounts.b.id) ?? null,
+    "vai trò và khoá của A": a ? { role: a.role, banned: a.banned } : null,
+    "vai trò và khoá của C": c ? { role: c.role, banned: c.banned } : null,
+    "mật khẩu của B": bAccounts,
+    "passkey của B": bPasskeys,
+    "phiên của B": bSessions.map((row) => row.token),
+    "9 bảng của B": bTables,
+  };
+}
+
+/** Tên các phần trạng thái khác nhau giữa hai ảnh chụp. */
+export function diffSnapshots(before: Record<string, unknown>, after: Record<string, unknown>): string[] {
+  return Object.keys(before).filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+}

@@ -6,6 +6,7 @@ import { AuthGuard } from "./auth/auth.guard.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { RolesGuard } from "./auth/roles.guard.js";
 import { ApiExceptionFilter } from "./common/api-exception.filter.js";
+import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MeModule } from "./me/me.module.js";
 import { SyncModule } from "./sync/sync.module.js";
@@ -14,7 +15,7 @@ import { SyncModule } from "./sync/sync.module.js";
 export const RATE_LIMIT = { ttl: 60_000, limit: 60 } as const;
 
 @Module({
-  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, HealthModule, MeModule, AdminModule, SyncModule],
+  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule],
   providers: [
     // Thứ tự chạy: giới hạn tần suất, xác thực phiên, rồi vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
