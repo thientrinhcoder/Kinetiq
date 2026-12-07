@@ -2,3 +2,4 @@
 export * from "./client.js";
 export * from "./schema/auth.js";
 export * from "./schema/health.js";
+export * from "./with-user-context.js";

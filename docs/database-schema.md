@@ -34,8 +34,8 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 Chín bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng chín bảng này ở migration riêng. Trong mã, danh sách
-là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng chín bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
 |---|---|---|
@@ -103,6 +103,70 @@ song.
 **`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
 `telegram_enabled` (mặc định `false`).
 
+## RLS và ngữ cảnh người dùng
+
+Migration [`0003_rls_personal_tables.sql`](../packages/db/drizzle/0003_rls_personal_tables.sql) bật
+`ENABLE` và `FORCE ROW LEVEL SECURITY` trên chín bảng cá nhân. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+`kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
+
+Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
+
+| Hàm | Trả về |
+|---|---|
+| `app_user_id()` | `nullif(current_setting('app.user_id', true), '')`: id người dùng hoặc `null` |
+| `app_role()` | `nullif(current_setting('app.role', true), '')`: `admin`, `member` hoặc `null` |
+
+Mỗi bảng có bốn policy, tên `<bảng>_select`, `<bảng>_insert`, `<bảng>_update`, `<bảng>_delete`, áp
+cho mọi role:
+
+| Lệnh | Điều kiện |
+|---|---|
+| `SELECT` | `using (user_id = app_user_id() or app_role() = 'admin')` |
+| `INSERT` | `with check (user_id = app_user_id())` |
+| `UPDATE` | `using (user_id = app_user_id()) with check (user_id = app_user_id())` |
+| `DELETE` | `using (user_id = app_user_id())` |
+
+Hệ quả:
+
+- Thiếu ngữ cảnh: đọc 0 dòng, mọi `insert` bị từ chối (`42501 new row violates row-level security
+  policy`), `update`/`delete` ảnh hưởng 0 dòng.
+- Thành viên chỉ thấy và ghi dòng của chính mình; đổi `user_id` của dòng sang người khác bị từ chối.
+- Admin đọc được dòng của mọi người nhưng ghi lên dòng người khác thì bị chặn như thành viên:
+  `insert` báo `42501`, `update`/`delete` ảnh hưởng 0 dòng.
+- Khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads` và cascade khi xoá `user` vẫn chạy: Postgres
+  kiểm ràng buộc tham chiếu bằng quyền chủ bảng và không áp `FORCE` cho bước đó. Dòng chuẩn hoá vẫn chỉ
+  trỏ được tới bản thô của chính người đó vì khoá ghép có `user_id`.
+- Bảng auth (`user`, `session`, `account`, `verification`, `passkey`, `login_throttle`) không bật RLS.
+
+### `withUserContext`
+
+Mọi truy vấn bảng cá nhân đi qua
+[`withUserContext`](../packages/db/src/with-user-context.ts) của `@kinetiq/db`:
+
+```ts
+withUserContext<T>(db: Database, context: { userId: string; role: "admin" | "member" },
+  run: (tx: UserTransaction) => Promise<T>): Promise<T>
+```
+
+Hàm kiểm `userId` không rỗng và `role` thuộc `admin|member`, mở `db.transaction`, đặt hai GUC bằng một
+câu `select set_config('app.user_id', $1, true), set_config('app.role', $2, true)` (tham số bind), rồi
+trả kết quả của `run(tx)`. `is_local = true` làm Postgres xoá ngữ cảnh khi transaction kết thúc, dù
+commit hay rollback, nên kết nối trả về pool không mang ngữ cảnh cũ (đã đo ở spike
+[`rls-pool-spike.ts`](../packages/db/src/spikes/rls-pool-spike.ts)). Không có hàm đặt ngữ cảnh cấp
+phiên; truy vấn bằng `db` gốc thay vì `tx` là không ngữ cảnh và nhận 0 dòng.
+
+### Kiểm RLS phủ đủ
+
+```sh
+pnpm --filter @kinetiq/db rls:check
+```
+
+[`check-rls-coverage.ts`](../packages/db/src/scripts/check-rls-coverage.ts) đọc `pg_class` và
+`pg_policies` bằng `KINETIQ_DATABASE_URL`, liệt kê mọi bảng trong schema `public` có cột `user_id` (trừ
+danh sách bảng auth loại trừ trong mã), và thoát mã 1 khi bảng nào thiếu `ENABLE`, thiếu `FORCE` hoặc
+thiếu policy cho một trong `SELECT`, `INSERT`, `UPDATE`, `DELETE` (policy `FOR ALL` tính là đủ). Bảng cá
+nhân mới phải có migration RLS tương tự `0003` thì lệnh mới xanh.
+
 ## Migration
 
 | Tệp | Nội dung |
@@ -110,6 +174,8 @@ song.
 | `0000_auth_tables.sql` | Bảng Better Auth |
 | `0001_login_throttle.sql` | Bộ đếm sai mật khẩu cho email không có tài khoản |
 | `0002_health_tables.sql` | Chín bảng cá nhân |
+| `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
 
-Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. Tệp schema mới phải
+Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
+hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải
 được thêm vào `schema` trong [`drizzle.config.ts`](../packages/db/drizzle.config.ts).
