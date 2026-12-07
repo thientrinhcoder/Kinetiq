@@ -25,7 +25,8 @@
     "build": "tsc -p tsconfig.build.json",
     "db:setup": "node --env-file-if-exists=../../.env src/scripts/setup-database.ts",
     "db:generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate"
+    "migrate": "drizzle-kit migrate",
+    "spike:rls-pool": "node --env-file-if-exists=../../.env src/spikes/rls-pool-spike.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
