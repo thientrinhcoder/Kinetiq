@@ -28,8 +28,9 @@ describe("auth: ChangePasswordRequest và AdminResetPasswordRequest", () => {
 });
 
 describe("auth: mã lỗi và thân lỗi AuthApiErrorSchema", () => {
-  it.todo("liệt kê đủ chín mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, WEAK_PASSWORD, UNAUTHENTICATED, FORBIDDEN, WRONG_CURRENT_PASSWORD, MEMBER_NOT_FOUND, CANNOT_RESET_OWN_PASSWORD");
-  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 400, 401, 403, 400, 404, 400 theo đúng bảng mã lỗi");
+  it.todo("liệt kê đủ mười mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, WEAK_PASSWORD, UNAUTHENTICATED, FORBIDDEN, WRONG_CURRENT_PASSWORD, MEMBER_NOT_FOUND, CANNOT_RESET_OWN_PASSWORD, EMAIL_TAKEN");
+  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 400, 401, 403, 400, 404, 400, 409 theo đúng bảng mã lỗi");
+  it.todo("AUTH_ERROR_MESSAGES: EMAIL_TAKEN là \"Email này đã có tài khoản trong gia đình.\"");
   it.todo("AUTH_ERROR_MESSAGES: WRONG_CURRENT_PASSWORD là \"Mật khẩu hiện tại không đúng.\", MEMBER_NOT_FOUND là \"Không tìm thấy thành viên có email này trong gia đình.\"");
   it.todo("chấp nhận INVALID_CREDENTIALS kèm details.attemptsRemaining = 1");
   it.todo("chấp nhận ACCOUNT_LOCKED kèm details.retryAfterSeconds = 690");
