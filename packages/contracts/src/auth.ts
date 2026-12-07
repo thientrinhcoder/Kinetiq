@@ -74,7 +74,7 @@ export const AdminResetPasswordRequestSchema = z
   .meta({ id: "AdminResetPasswordRequest" });
 export type AdminResetPasswordRequest = z.infer<typeof AdminResetPasswordRequestSchema>;
 
-/** Mã lỗi riêng của đăng nhập và phân quyền. */
+/** Mã lỗi riêng của đăng nhập, phân quyền và quản lý tài khoản. */
 export const AUTH_ERROR_CODES = [
   "INVALID_CREDENTIALS",
   "ACCOUNT_LOCKED",
@@ -85,6 +85,7 @@ export const AUTH_ERROR_CODES = [
   "WRONG_CURRENT_PASSWORD",
   "MEMBER_NOT_FOUND",
   "CANNOT_RESET_OWN_PASSWORD",
+  "EMAIL_TAKEN",
 ] as const;
 export const AuthErrorCodeSchema = z.enum(AUTH_ERROR_CODES).meta({ id: "AuthErrorCode" });
 export type AuthErrorCode = z.infer<typeof AuthErrorCodeSchema>;
@@ -100,6 +101,7 @@ export const AUTH_ERROR_STATUS: Record<AuthErrorCode, number> = {
   WRONG_CURRENT_PASSWORD: 400,
   MEMBER_NOT_FOUND: 404,
   CANNOT_RESET_OWN_PASSWORD: 400,
+  EMAIL_TAKEN: 409,
 };
 
 /** Lời hiển thị mặc định; `ACCOUNT_LOCKED` và lần thử cuối có lời riêng bên dưới. */
@@ -113,6 +115,7 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   WRONG_CURRENT_PASSWORD: "Mật khẩu hiện tại không đúng.",
   MEMBER_NOT_FOUND: "Không tìm thấy thành viên có email này trong gia đình.",
   CANNOT_RESET_OWN_PASSWORD: "Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.",
+  EMAIL_TAKEN: "Email này đã có tài khoản trong gia đình.",
 };
 
 /** Số phút còn khoá, làm tròn lên: 690 giây hiển thị 12 phút. */

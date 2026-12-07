@@ -2,6 +2,7 @@
 // Chỉ phụ thuộc `zod`; không dùng API của Node, NestJS hay Next.js.
 export * from "./common.js";
 export * from "./auth.js";
+export * from "./admin.js";
 export * from "./errors.js";
 export * from "./health.js";
 export * from "./sync.js";

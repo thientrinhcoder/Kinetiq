@@ -16,6 +16,7 @@ const STATUS_NAME = {
   401: "UNAUTHORIZED",
   403: "FORBIDDEN",
   404: "NOT_FOUND",
+  409: "CONFLICT",
   423: "LOCKED",
 } as const;
 
