@@ -1,0 +1,18 @@
+{
+  "index": 122,
+  "caller": "A (DB)",
+  "method": "SQL",
+  "url": "UserContextService.run(phiên A): daily_metrics where user_id = FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+  "displayUrl": "UserContextService(A): daily_metrics của <B>",
+  "origin": "db",
+  "access": "rls",
+  "status": null,
+  "verdict": "ĐẠT",
+  "reason": "A thấy 0 dòng của B; B tự thấy 1 dòng",
+  "requestBody": null,
+  "responseBody": {
+    "seenByA": 0,
+    "seenByB": 1,
+    "order": 3
+  }
+}

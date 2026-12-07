@@ -1,0 +1,91 @@
+# MT-14-05 Khoá chống trùng của chín bảng cá nhân
+Thời điểm: 07/12/2026 22:54:40 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser; vượt RLS, dữ liệu trong begin … rollback)
+
+## Lệnh
+psql_su -c "select conrelid::regclass as bang, conname, pg_get_constraintdef(oid) as dinh_nghia
+  from pg_constraint
+  where contype in ('u','p') and conrelid::regclass::text in ('source_connections','sync_runs',
+    'raw_payloads','daily_metrics','sleeps','hr_samples','activities','scores','notification_prefs')
+  order by 1, 2"
+psql_su <<'SQL'
+begin;
+insert into "user"(id, name, email) values
+  ('u-lan', 'Trần Thị Lan', 'lan.tran@kinetiq.local'),
+  ('u-minh', 'Nguyễn Minh Anh', 'minh.nguyen@kinetiq.local');
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('u-lan', '2026-12-07', '2026-12-06 23:12+07', '2026-12-07 06:24+07', 24720);
+savepoint s;
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('u-lan', '2026-12-07', '2026-12-06 23:40+07', '2026-12-07 06:05+07', 21900);
+rollback to s;
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('u-lan', '2026-12-07', '2026-12-06 23:40+07', '2026-12-07 06:05+07', 21900)
+  on conflict on constraint sleeps_natural_key do update set asleep_seconds = excluded.asleep_seconds;
+select count(*), max(asleep_seconds) from sleeps where user_id = 'u-lan';
+insert into activities(user_id, source_activity_id, activity_type, start_at, duration_seconds) values
+  ('u-lan',  '21345678901', 'running', '2026-12-07 17:30+07', 2710.5),
+  ('u-minh', '21345678901', 'running', '2026-12-07 05:45+07', 1834);
+insert into hr_samples(user_id, ts, bpm) values ('u-lan', '2026-12-07 08:00+07', 62);
+savepoint s;
+insert into hr_samples(user_id, ts, bpm) values ('u-lan', '2026-12-07 08:00+07', 64);
+rollback to s;
+insert into scores(user_id, score_date, kind, value, algo_version, confidence) values
+  ('u-lan', '2026-12-07', 'recovery', 62.4, '1.0.0', 'provisional'),
+  ('u-lan', '2026-12-07', 'recovery', 58.9, '1.1.0', 'provisional');
+savepoint s;
+insert into scores(user_id, score_date, kind, value, algo_version, confidence)
+  values ('u-lan', '2026-12-07', 'recovery', 70, '1.0.0', 'full');
+rollback to s;
+rollback;
+SQL
+
+## Kết quả
+        bang        |              conname               |                    dinh_nghia                    
+--------------------+------------------------------------+--------------------------------------------------
+ activities         | activities_natural_key             | UNIQUE (user_id, source, source_activity_id)
+ activities         | activities_pkey                    | PRIMARY KEY (id)
+ daily_metrics      | daily_metrics_natural_key          | UNIQUE (user_id, source, metric_date)
+ daily_metrics      | daily_metrics_pkey                 | PRIMARY KEY (id)
+ hr_samples         | hr_samples_pkey                    | PRIMARY KEY (user_id, source, ts)
+ notification_prefs | notification_prefs_pkey            | PRIMARY KEY (user_id)
+ raw_payloads       | raw_payloads_natural_key           | UNIQUE (user_id, source, endpoint, window_start)
+ raw_payloads       | raw_payloads_pkey                  | PRIMARY KEY (id)
+ raw_payloads       | raw_payloads_user_id_id_key        | UNIQUE (user_id, id)
+ scores             | scores_natural_key                 | UNIQUE (user_id, score_date, kind, algo_version)
+ scores             | scores_pkey                        | PRIMARY KEY (id)
+ sleeps             | sleeps_natural_key                 | UNIQUE (user_id, source, sleep_date)
+ sleeps             | sleeps_pkey                        | PRIMARY KEY (id)
+ source_connections | source_connections_pkey            | PRIMARY KEY (id)
+ source_connections | source_connections_user_source_key | UNIQUE (user_id, source)
+ sync_runs          | sync_runs_pkey                     | PRIMARY KEY (id)
+(16 rows)
+
+BEGIN
+INSERT 0 2
+INSERT 0 1
+SAVEPOINT
+ERROR:  duplicate key value violates unique constraint "sleeps_natural_key"
+DETAIL:  Key (user_id, source, sleep_date)=(u-lan, garmin, 2026-12-07) already exists.
+ROLLBACK
+INSERT 0 1
+ count |  max  
+-------+-------
+     1 | 21900
+(1 row)
+
+INSERT 0 2
+INSERT 0 1
+SAVEPOINT
+ERROR:  duplicate key value violates unique constraint "hr_samples_pkey"
+DETAIL:  Key (user_id, source, ts)=(u-lan, garmin, 2026-12-07 01:00:00+00) already exists.
+ROLLBACK
+INSERT 0 2
+SAVEPOINT
+ERROR:  duplicate key value violates unique constraint "scores_natural_key"
+DETAIL:  Key (user_id, score_date, kind, algo_version)=(u-lan, 2026-12-07, recovery, 1.0.0) already exists.
+ROLLBACK
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0

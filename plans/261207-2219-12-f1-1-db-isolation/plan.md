@@ -1,7 +1,7 @@
 ---
 title: "F1.1: Nền cơ sở dữ liệu và cách ly"
 description: "Schema bảng dữ liệu cá nhân, RLS và withUserContext, ngữ cảnh scheduler, test cách ly ở tầng DB và API."
-status: in-progress
+status: completed
 priority: P0
 effort: "4 đợt agent"
 issue: 12
@@ -77,10 +77,10 @@ tra, rồi mới mở đợt sau từ đầu nhánh tích hợp.
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | [Spike RLS với pool, schema và migration](./phase-01-spike-and-schema.md) | Pending |
-| 2 | [Chính sách RLS và withUserContext](./phase-02-rls-and-user-context.md) | Pending |
-| 3 | [Cách ly tầng API và ngữ cảnh scheduler](./phase-03-api-isolation-and-scheduler.md) | Pending |
-| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Pending |
+| 1 | [Spike RLS với pool, schema và migration](./phase-01-spike-and-schema.md) | Done: `002c87a`, `dc30256` |
+| 2 | [Chính sách RLS và withUserContext](./phase-02-rls-and-user-context.md) | Done: `8b97d17` |
+| 3 | [Cách ly tầng API và ngữ cảnh scheduler](./phase-03-api-isolation-and-scheduler.md) | Done: `3249b3a`, `0993b80` |
+| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Done: 54 Đạt, 1 Không áp dụng, 0 Không đạt ([kết quả](./evidence/results.md)) |
 
 ## Hợp đồng dùng chung giữa các luồng
 
@@ -96,7 +96,7 @@ tra, rồi mới mở đợt sau từ đầu nhánh tích hợp.
 
 ## Giới hạn đã biết
 
-- #16: hiện API chỉ có `/api/me`, `/api/me/password`, `/api/admin/users/:id/reset-password`,
+- #16: hiện API chỉ có `/api/me`, `/api/me/password`, `/api/admin/users/reset-password` (email trong thân),
   `/api/sync`, `/api/health` và `/api/auth/*`; chưa có route đọc dữ liệu sức khoẻ. Lệnh kiểm tra
   liệt kê route từ Nest nên route mới sau này tự vào danh sách kiểm.
 - #16 chưa chạy trong CI vì chưa có #209.

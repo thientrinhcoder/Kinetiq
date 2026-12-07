@@ -1,0 +1,76 @@
+# MT-15-11 Gọi withUserContext từ script nhỏ (script tạm trong packages/db, xoá sau khi chạy)
+Thời điểm: 07/12/2026 22:56:12 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app qua KINETIQ_DATABASE_URL (pool của @kinetiq/db bản build)
+
+## Lệnh
+cat > packages/db/mt-15-with-user-context.mjs <<'EOF'
+import { sql } from "drizzle-orm";
+import { createDatabase, withUserContext } from "@kinetiq/db";
+
+const { db, pool } = createDatabase(process.env.KINETIQ_DATABASE_URL ?? "");
+const lan = { userId: "u-lan", role: "member" };
+const hoa = { userId: "u-hoa", role: "admin" };
+const owners = async (tx) =>
+  (await tx.execute(sql`select user_id, sleep_date::text as d from sleeps order by 1, 2`)).rows
+    .map((r) => `${r.user_id}@${r.d}`)
+    .join(", ") || "(0 dòng)";
+const pgCode = (e) => e?.cause?.code ?? e?.code ?? e?.message;
+
+try {
+  console.log("1. A (u-lan, member):", await withUserContext(db, lan, owners));
+  console.log("2. Không ngữ cảnh (db gốc):", await owners(db));
+  console.log("3. Admin (u-hoa):", await withUserContext(db, hoa, owners));
+  const changed = await withUserContext(db, hoa, async (tx) =>
+    (await tx.execute(sql`update sleeps set asleep_seconds = 1 where user_id = 'u-minh'`)).rowCount);
+  console.log("4. Admin update dòng của B, số dòng bị sửa:", changed);
+  try {
+    await withUserContext(db, lan, (tx) =>
+      tx.execute(sql`insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+        values ('u-minh', '2026-12-09', '2026-12-08 23:00+07', '2026-12-09 06:00+07', 25200)`));
+    console.log("5. A insert dòng của B: KHÔNG bị chặn (SAI)");
+  } catch (e) {
+    console.log("5. A insert dòng của B bị chặn, mã:", pgCode(e));
+  }
+  try {
+    await withUserContext(db, lan, async (tx) => {
+      await tx.execute(sql`delete from sleeps where user_id = 'u-lan'`);
+      throw new Error("lỗi giả lập");
+    });
+  } catch (e) {
+    console.log("6. Lỗi trong callback được ném lại:", e.message);
+  }
+  console.log("7. Dòng của A sau transaction lỗi (phải còn đủ):", await withUserContext(db, lan, owners));
+  const after = await db.execute(
+    sql`select nullif(current_setting('app.user_id', true), '') as uid, (select count(*)::int from sleeps) as n`);
+  console.log("8. Kết nối pool sau các transaction:", JSON.stringify(after.rows[0]));
+  for (const ctx of [{ userId: " ", role: "member" }, { userId: "u-lan", role: "system" }]) {
+    try {
+      await withUserContext(db, ctx, owners);
+      console.log("9. KHÔNG ném lỗi (SAI)");
+    } catch (e) {
+      console.log("9. Tham số sai bị từ chối:", e.message);
+    }
+  }
+} finally {
+  await pool.end();
+}
+EOF
+(cd packages/db && node --env-file=../../.env mt-15-with-user-context.mjs; echo "exit=$?")
+rm packages/db/mt-15-with-user-context.mjs; echo "đã xoá script tạm: $(test -e packages/db/mt-15-with-user-context.mjs && echo không || echo có)"
+
+## Kết quả
+1. A (u-lan, member): u-lan@2026-12-06, u-lan@2026-12-07
+2. Không ngữ cảnh (db gốc): (0 dòng)
+3. Admin (u-hoa): u-lan@2026-12-06, u-lan@2026-12-07, u-minh@2026-12-07
+4. Admin update dòng của B, số dòng bị sửa: 0
+5. A insert dòng của B bị chặn, mã: 42501
+6. Lỗi trong callback được ném lại: lỗi giả lập
+7. Dòng của A sau transaction lỗi (phải còn đủ): u-lan@2026-12-06, u-lan@2026-12-07
+8. Kết nối pool sau các transaction: {"uid":null,"n":0}
+9. Tham số sai bị từ chối: withUserContext: thiếu userId
+9. Tham số sai bị từ chối: withUserContext: role không hợp lệ "system" (chỉ nhận admin hoặc member)
+exit=0
+đã xoá script tạm: có
+
+## Mã thoát (của lệnh cuối trong khối): 0

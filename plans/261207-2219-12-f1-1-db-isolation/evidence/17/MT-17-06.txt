@@ -1,0 +1,35 @@
+# MT-17-06 Trong ngữ cảnh A vẫn thấy cả B, bảng cá nhân vẫn chỉ của A
+Thời điểm: 07/12/2026 22:59:51 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật), ngữ cảnh A
+
+## Lệnh
+psql_app <<'SQL'
+begin;
+select set_config('app.user_id', 'u-lan', true), set_config('app.role', 'member', true);
+select * from list_sync_targets();
+select user_id from source_connections;
+rollback;
+SQL
+
+## Kết quả
+BEGIN
+ set_config | set_config 
+------------+------------
+ u-lan      | member
+(1 row)
+
+ user_id | source | morning_time 
+---------+--------+--------------
+ u-lan   | garmin | 05:45:00
+ u-minh  | garmin | 06:30:00
+(2 rows)
+
+ user_id 
+---------
+ u-lan
+(1 row)
+
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0

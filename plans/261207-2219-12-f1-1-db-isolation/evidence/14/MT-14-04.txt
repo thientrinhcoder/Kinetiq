@@ -1,0 +1,43 @@
+# MT-14-04 kinetiq_owner sở hữu mọi bảng; kinetiq_app chỉ có DML
+Thời điểm: 07/12/2026 22:54:40 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, đọc catalog)
+
+## Lệnh
+psql_su <<'SQL'
+select tableowner, count(*) from pg_tables where schemaname = 'public' group by 1;
+select count(*) as app_owned from pg_class c join pg_roles r on r.oid = c.relowner
+  where r.rolname = 'kinetiq_app';
+select table_name, string_agg(privilege_type, ',' order by privilege_type) as privileges
+  from information_schema.role_table_grants
+  where grantee = 'kinetiq_app' and table_schema = 'public'
+    and table_name in ('source_connections','sync_runs','raw_payloads','daily_metrics','sleeps',
+                       'hr_samples','activities','scores','notification_prefs')
+  group by 1 order by 1;
+SQL
+
+## Kết quả
+  tableowner   | count 
+---------------+-------
+ kinetiq_owner |    15
+(1 row)
+
+ app_owned 
+-----------
+         0
+(1 row)
+
+     table_name     |         privileges          
+--------------------+-----------------------------
+ activities         | DELETE,INSERT,SELECT,UPDATE
+ daily_metrics      | DELETE,INSERT,SELECT,UPDATE
+ hr_samples         | DELETE,INSERT,SELECT,UPDATE
+ notification_prefs | DELETE,INSERT,SELECT,UPDATE
+ raw_payloads       | DELETE,INSERT,SELECT,UPDATE
+ scores             | DELETE,INSERT,SELECT,UPDATE
+ sleeps             | DELETE,INSERT,SELECT,UPDATE
+ source_connections | DELETE,INSERT,SELECT,UPDATE
+ sync_runs          | DELETE,INSERT,SELECT,UPDATE
+(9 rows)
+
+## Mã thoát (của lệnh cuối trong khối): 0

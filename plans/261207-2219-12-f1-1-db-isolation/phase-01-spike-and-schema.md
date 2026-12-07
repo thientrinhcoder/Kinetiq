@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Spike RLS với pool, schema và migration"
-status: pending
+status: completed
 priority: P0
 effort: "2 agent song song"
 dependencies: []

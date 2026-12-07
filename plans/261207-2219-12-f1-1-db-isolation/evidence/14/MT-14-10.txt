@@ -1,0 +1,44 @@
+# MT-14-10 Chạy lại migrate trên database đã đủ không đổi gì
+Thời điểm: 07/12/2026 22:55:12 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_owner (migrate), postgres (đếm), không DB (db:generate)
+
+## Lệnh
+pnpm --filter @kinetiq/db migrate; echo "migrate exit=$?"
+psql_su -Atc "select count(*) from drizzle.__drizzle_migrations"
+pnpm --filter @kinetiq/db db:generate; echo "db:generate exit=$?"
+echo "--- git status --short packages/db/drizzle:"; git status --short packages/db/drizzle; echo "(hết)"
+
+## Kết quả
+$ drizzle-kit migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!migrate exit=0
+5
+$ drizzle-kit generate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/drizzle.config.ts'
+15 tables
+account 13 columns 2 indexes 1 fks
+login_throttle 4 columns 0 indexes 0 fks
+passkey 11 columns 2 indexes 1 fks
+session 9 columns 1 indexes 1 fks
+user 15 columns 0 indexes 0 fks
+verification 6 columns 1 indexes 0 fks
+activities 19 columns 1 indexes 2 fks
+daily_metrics 18 columns 0 indexes 2 fks
+hr_samples 7 columns 0 indexes 2 fks
+notification_prefs 5 columns 0 indexes 1 fks
+raw_payloads 11 columns 0 indexes 1 fks
+scores 9 columns 0 indexes 1 fks
+sleeps 19 columns 0 indexes 2 fks
+source_connections 9 columns 0 indexes 1 fks
+sync_runs 11 columns 1 indexes 1 fks
+
+No schema changes, nothing to migrate 😴
+db:generate exit=0
+--- git status --short packages/db/drizzle:
+(hết)
+
+## Mã thoát (của lệnh cuối trong khối): 0

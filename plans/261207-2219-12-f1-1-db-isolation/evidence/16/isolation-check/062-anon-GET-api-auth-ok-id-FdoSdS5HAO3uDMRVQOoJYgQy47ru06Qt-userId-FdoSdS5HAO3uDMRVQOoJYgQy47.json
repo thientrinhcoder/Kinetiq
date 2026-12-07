@@ -1,0 +1,22 @@
+{
+  "index": 62,
+  "caller": "khách",
+  "method": "GET",
+  "url": "/api/auth/ok?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/ok?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "public",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {},
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "ok": true
+    }
+  }
+}

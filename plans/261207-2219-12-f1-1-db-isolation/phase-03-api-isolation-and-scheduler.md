@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Cách ly tầng API và ngữ cảnh scheduler"
-status: pending
+status: completed
 priority: P0
 effort: "2 agent song song"
 dependencies: [2]

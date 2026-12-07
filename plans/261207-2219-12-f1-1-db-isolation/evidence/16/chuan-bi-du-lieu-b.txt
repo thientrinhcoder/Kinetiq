@@ -1,0 +1,28 @@
+# Chuẩn bị #16: dữ liệu của B (sleeps trong ngữ cảnh B, passkey giả)
+Thời điểm: 07/12/2026 22:57:30 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật), ngữ cảnh B
+
+## Lệnh
+psql_app <<SQL
+begin;
+select set_config('app.user_id', 'kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr', true), set_config('app.role', 'member', true);
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr', '2026-12-07', '2026-12-06 22:40+07', '2026-12-07 05:55+07', 26100);
+commit;
+insert into passkey(id, name, public_key, user_id, credential_id, counter, device_type, backed_up)
+  values ('pk-minh-anh-iphone', 'iPhone của Minh Anh', 'pk-thu-16', 'kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr', 'cred-thu-16', 0, 'multiDevice', true);
+SQL
+
+## Kết quả
+BEGIN
+            set_config            | set_config 
+----------------------------------+------------
+ kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr | member
+(1 row)
+
+INSERT 0 1
+COMMIT
+INSERT 0 1
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,34 @@
+{
+  "index": 59,
+  "caller": "A",
+  "method": "GET",
+  "url": "/api/auth/list-sessions?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/list-sessions?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": [
+      {
+        "expiresAt": "2027-01-06T15:58:40.233Z",
+        "token": "***",
+        "createdAt": "2026-12-07T15:58:40.233Z",
+        "updatedAt": "2026-12-07T15:58:40.233Z",
+        "ipAddress": "",
+        "userAgent": "node",
+        "userId": "HBgJaWJHVXELi3vrdh2lcgraic3W3uOy",
+        "impersonatedBy": null,
+        "id": "8tEwRLuFHKh9nrueHaVEwE50rBxozKiR"
+      }
+    ]
+  }
+}

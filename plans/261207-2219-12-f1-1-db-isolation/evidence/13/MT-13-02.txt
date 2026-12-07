@@ -1,0 +1,14 @@
+# MT-13-02 Ca đối chứng set_config(…, false) có rò
+Thời điểm: 07/12/2026 22:54:17 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: không truy cập DB (đọc lại đầu ra MT-13-01)
+
+## Lệnh
+grep -E 'Đối chứng|\(…, false\)|KẾT LUẬN' "$EV/13/spike-rls-pool-output.txt"
+
+## Kết quả
+| Đối chứng: tải song song 210 tác vụ | (…, false) | 210 | 2 | 40 | 70 | có rò | ĐẠT |
+| Transaction lỗi giữa chừng, kết nối kế tiếp | (…, false) | 2 | 1 | 1 | 0 | 0 rò | ĐẠT |
+KẾT LUẬN: set_config(…, true) không rò; set_config(…, false) rò sang tác vụ kế tiếp trên cùng kết nối.
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,31 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A (member) gọi reset-password của Admin với email B",
+      "thoi_diem": "07/12/2026 22:58:14 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/admin/users/reset-password",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "minh.nguyen@kinetiq.local",
+          "temporaryPassword": "***"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Bạn không có quyền thực hiện thao tác này."
+          }
+        }
+      }
+    }
+  ],
+  "kiem_sau": "postgres: select must_change_password from user where id = B -> f"
+}

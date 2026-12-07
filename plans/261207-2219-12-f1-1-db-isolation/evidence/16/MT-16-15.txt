@@ -1,0 +1,47 @@
+# MT-16-15 Route mới chưa có quy tắc: isolation:check báo chưa phân loại
+Thời điểm: 07/12/2026 22:59:10 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: isolation:check tự dựng app (kinetiq_app); sửa tạm sync.controller.ts rồi hoàn nguyên bằng git checkout
+
+## Lệnh
+perl -0pi -e 's/import \{ Body, Controller, HttpCode, HttpStatus, Post \} from "\@nestjs\/common";/import { Body, Controller, Get, HttpCode, HttpStatus, Post } from "\@nestjs\/common";/; s/(export class SyncController \{\n)/$1  \@Get("tam-thoi")\n  probe(): { ok: boolean } {\n    return { ok: true };\n  }\n\n/' apps/api/src/sync/sync.controller.ts
+echo "--- diff tạm:"; git diff apps/api/src/sync/sync.controller.ts
+lsof -i :4551 -sTCP:LISTEN; echo "cổng trống trước khi chạy=$?"
+pnpm --filter @kinetiq/api isolation:check > $S/mt16-15.txt 2>&1; echo "exit=$?"
+grep -E 'CHƯA PHÂN LOẠI|lượt kiểm' $S/mt16-15.txt
+git checkout apps/api/src/sync/sync.controller.ts && git status --short apps/api/src/sync; echo "(hết git status)"
+
+## Kết quả
+--- diff tạm:
+diff --git a/apps/api/src/sync/sync.controller.ts b/apps/api/src/sync/sync.controller.ts
+index 4f188e6..ee4d4f1 100644
+--- a/apps/api/src/sync/sync.controller.ts
++++ b/apps/api/src/sync/sync.controller.ts
+@@ -1,5 +1,5 @@
+ import { randomUUID } from "node:crypto";
+-import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
++import { Body, Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
+ import {
+   SYNC_COOLDOWN_SEC,
+   SyncRequestSchema,
+@@ -11,6 +11,11 @@ import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
+ 
+ @Controller("sync")
+ export class SyncController {
++  @Get("tam-thoi")
++  probe(): { ok: boolean } {
++    return { ok: true };
++  }
++
+   /**
+    * Giả lập theo hợp đồng: chỉ trả lần đồng bộ ở trạng thái `queued`.
+    * Hàng đợi job, `sync_runs` và giãn cách theo người dùng thuộc story đồng bộ sau.
+cổng trống trước khi chạy=1
+exit=1
+119  A          GET     /api/sync/tam-thoi?id=<B>&userId=<B>&email=<B>                               ?        -       CHƯA PHÂN LOẠI  chưa phân loại: thêm quy tắc cho "GET /api/sync/tam-thoi" vào isolation-rules.ts
+120  khách      GET     /api/sync/tam-thoi?id=<B>&userId=<B>&email=<B>                               ?        -       CHƯA PHÂN LOẠI  chưa phân loại: thêm quy tắc cho "GET /api/sync/tam-thoi" vào isolation-rules.ts
+60 route, 129 lượt kiểm: 127 đạt, 0 trượt, 2 chưa phân loại.
+Updated 1 path from the index
+(hết git status)
+
+## Mã thoát (của lệnh cuối trong khối): 0

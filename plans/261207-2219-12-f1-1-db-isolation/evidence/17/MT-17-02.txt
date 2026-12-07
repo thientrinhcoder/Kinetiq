@@ -1,0 +1,56 @@
+# MT-17-02 db:setup chạy lại không lỗi; role scheduler đúng thuộc tính và thành viên
+Thời điểm: 07/12/2026 22:59:30 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: db:setup (admin URL); postgres đọc catalog
+
+## Lệnh
+pnpm --filter @kinetiq/db db:setup; echo "exit=$?"
+pnpm --filter @kinetiq/db db:setup; echo "exit=$?"
+psql_su -Atc "select count(*) from drizzle.__drizzle_migrations" </dev/null
+psql_su <<'SQL'
+select rolname, rolcanlogin, rolsuper, rolbypassrls, rolcreaterole, rolcreatedb
+  from pg_roles where rolname = 'kinetiq_scheduler';
+select (select rolpassword is null from pg_authid where rolname = 'kinetiq_scheduler') as khong_mat_khau;
+select r.rolname as role, m.rolname as member, am.inherit_option, am.set_option
+  from pg_auth_members am join pg_roles r on r.oid = am.roleid join pg_roles m on m.oid = am.member
+ where r.rolname = 'kinetiq_scheduler';
+select pg_has_role('kinetiq_app', 'kinetiq_scheduler', 'MEMBER') as app_la_thanh_vien;
+SQL
+
+## Kết quả
+$ node --env-file-if-exists=../../.env src/scripts/setup-database.ts
+Đã cập nhật role kinetiq_owner
+Đã cập nhật role kinetiq_app
+Đã cập nhật role kinetiq_scheduler (NOLOGIN, thành viên: kinetiq_owner)
+Database kinetiq_f11_qa đã có, giao lại cho kinetiq_owner
+Đã cấp quyền DML trên kinetiq_f11_qa cho kinetiq_app
+exit=0
+$ node --env-file-if-exists=../../.env src/scripts/setup-database.ts
+Đã cập nhật role kinetiq_owner
+Đã cập nhật role kinetiq_app
+Đã cập nhật role kinetiq_scheduler (NOLOGIN, thành viên: kinetiq_owner)
+Database kinetiq_f11_qa đã có, giao lại cho kinetiq_owner
+Đã cấp quyền DML trên kinetiq_f11_qa cho kinetiq_app
+exit=0
+5
+      rolname      | rolcanlogin | rolsuper | rolbypassrls | rolcreaterole | rolcreatedb 
+-------------------+-------------+----------+--------------+---------------+-------------
+ kinetiq_scheduler | f           | f        | f            | f             | f
+(1 row)
+
+ khong_mat_khau 
+----------------
+ t
+(1 row)
+
+       role        |    member     | inherit_option | set_option 
+-------------------+---------------+----------------+------------
+ kinetiq_scheduler | kinetiq_owner | f              | t
+(1 row)
+
+ app_la_thanh_vien 
+-------------------
+ f
+(1 row)
+
+## Mã thoát (của lệnh cuối trong khối): 0

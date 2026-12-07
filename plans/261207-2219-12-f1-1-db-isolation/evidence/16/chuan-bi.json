@@ -1,0 +1,103 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "Kiểm API sống",
+      "thoi_diem": "07/12/2026 22:57:13 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/health",
+        "headers": {
+          "Origin": "http://localhost:4551"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "service": "kinetiq-api",
+          "version": "0.0.0",
+          "time": "2026-12-07T15:57:13.098Z",
+          "uptimeSec": 46
+        }
+      }
+    },
+    {
+      "buoc": "Admin C tạo A",
+      "thoi_diem": "07/12/2026 22:57:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/admin/create-user",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "lan.tran@kinetiq.local",
+          "name": "Trần Thị Lan",
+          "password": "***",
+          "role": "member"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "Trần Thị Lan",
+            "email": "lan.tran@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-07T15:57:24.811Z",
+            "updatedAt": "2026-12-07T15:57:24.811Z",
+            "role": "member",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": false,
+            "id": "0TnV8dupPxb2w9cEGE5Hx8J7tuNPlLbs"
+          }
+        }
+      }
+    },
+    {
+      "buoc": "Admin C tạo B",
+      "thoi_diem": "07/12/2026 22:57:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/admin/create-user",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "minh.nguyen@kinetiq.local",
+          "name": "Nguyễn Minh Anh",
+          "password": "***",
+          "role": "member"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "Nguyễn Minh Anh",
+            "email": "minh.nguyen@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-07T15:57:24.891Z",
+            "updatedAt": "2026-12-07T15:57:24.891Z",
+            "role": "member",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": false,
+            "id": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr"
+          }
+        }
+      }
+    }
+  ],
+  "ghi_chu": "Đăng nhập C, A, B bằng POST /api/auth/sign-in/email (không ghi request vì chứa mật khẩu; header set-auth-token giữ trong tệp tạm chmod 600 ngoài evidence). Mã: A=0TnV8dupPxb2w9cEGE5Hx8J7tuNPlLbs, B=kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr, C=RAjIot5Tf65ZT066PLMDI55c3h53kq2Q"
+}

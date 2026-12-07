@@ -1,0 +1,27 @@
+# MT-17-13 Dọn dữ liệu thử
+Thời điểm: 07/12/2026 23:00:08 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser dọn)
+
+## Lệnh
+psql_su -c "delete from \"user\" where id in ('u-lan', 'u-minh', 'u-hoa', 'u-tuan')" </dev/null
+psql_su -c "select count(*) from source_connections; select count(*) from notification_prefs; select count(*) from sleeps" </dev/null
+
+## Kết quả
+DELETE 4
+ count 
+-------
+     0
+(1 row)
+
+ count 
+-------
+     0
+(1 row)
+
+ count 
+-------
+     0
+(1 row)
+
+## Mã thoát (của lệnh cuối trong khối): 0

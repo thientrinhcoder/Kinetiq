@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Manual test và evidence"
-status: pending
+status: completed
 priority: P0
 effort: "1 agent QA"
 dependencies: [3]
