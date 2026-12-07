@@ -1,0 +1,329 @@
+// Chín bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
+// docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
+// cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
+import { sql, type SQL } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  customType,
+  date,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  time,
+  timestamp,
+  unique,
+  uuid,
+  type PgColumn,
+} from "drizzle-orm/pg-core";
+import { user } from "./auth.js";
+
+const timestamptz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+
+/** `bytea` đọc và ghi dưới dạng Buffer (drizzle-orm 0.45 chưa có kiểu dựng sẵn). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+/** Nguồn dữ liệu được hỗ trợ; thêm nguồn thì mở rộng danh sách và ràng buộc CHECK bằng migration. */
+export const dataSources = ["garmin"] as const;
+export type DataSource = (typeof dataSources)[number];
+
+export const syncTriggers = ["schedule", "manual", "morning"] as const;
+export type SyncTrigger = (typeof syncTriggers)[number];
+
+export const syncStatuses = ["queued", "running", "succeeded", "failed"] as const;
+export type SyncStatus = (typeof syncStatuses)[number];
+
+export const connectionStatuses = ["unverified", "active", "invalid"] as const;
+export type ConnectionStatus = (typeof connectionStatuses)[number];
+
+export const scoreKinds = ["recovery", "sleep", "strain"] as const;
+export type ScoreKind = (typeof scoreKinds)[number];
+
+/** `provisional`: nền có 7–13 ngày ("Tạm tính"); `full`: từ 14 ngày. Dưới 7 ngày thì không có điểm. */
+export const scoreConfidences = ["provisional", "full"] as const;
+export type ScoreConfidence = (typeof scoreConfidences)[number];
+
+/** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
+function oneOf(column: PgColumn, values: readonly string[]): SQL {
+  return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
+}
+
+const userId = () =>
+  text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" });
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+
+const source = () => text("source").notNull().default("garmin");
+
+const timestamps = () => ({
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+  updatedAt: timestamptz("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
+
+/** Key API của nguồn, mã hoá AES-256-GCM; `encrypted_key` gồm bản mã nối với auth tag 16 byte. */
+export const sourceConnections = pgTable(
+  "source_connections",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    status: text("status").notNull().default("unverified"),
+    encryptedKey: bytea("encrypted_key").notNull(),
+    keyIv: bytea("key_iv").notNull(),
+    /** Lần gần nhất gọi thử nguồn bằng key này; null là chưa kiểm tra. */
+    lastCheckedAt: timestamptz("last_checked_at"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("source_connections_user_source_key").on(t.userId, t.source),
+    check("source_connections_source_check", oneOf(t.source, dataSources)),
+    check("source_connections_status_check", oneOf(t.status, connectionStatuses)),
+  ],
+);
+
+export const syncRuns = pgTable(
+  "sync_runs",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    trigger: text("trigger").notNull(),
+    status: text("status").notNull().default("queued"),
+    requestedAt: timestamptz("requested_at").notNull().defaultNow(),
+    startedAt: timestamptz("started_at"),
+    finishedAt: timestamptz("finished_at"),
+    errorMessage: text("error_message"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("sync_runs_user_requested_idx").on(t.userId, t.requestedAt.desc()),
+    check("sync_runs_source_check", oneOf(t.source, dataSources)),
+    check("sync_runs_trigger_check", oneOf(t.trigger, syncTriggers)),
+    check("sync_runs_status_check", oneOf(t.status, syncStatuses)),
+    check(
+      "sync_runs_finished_after_started_check",
+      sql`${t.finishedAt} is null or ${t.startedAt} is null or ${t.finishedAt} >= ${t.startedAt}`,
+    ),
+  ],
+);
+
+/** Payload nguồn lưu nguyên bản trước khi chuẩn hoá; tính lại lịch sử điểm số đọc từ đây. */
+export const rawPayloads = pgTable(
+  "raw_payloads",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    /** Tên endpoint của nguồn, ví dụ `sleep-daily`, `heart-rate-daily`, `activities-search`. */
+    endpoint: text("endpoint").notNull(),
+    /** Khoảng ngày lịch (giờ Asia/Saigon) đã yêu cầu, gồm cả hai đầu. */
+    windowStart: date("window_start", { mode: "string" }).notNull(),
+    windowEnd: date("window_end", { mode: "string" }).notNull(),
+    payload: jsonb("payload").notNull(),
+    /** SHA-256 hex của payload, để bỏ qua chuẩn hoá khi nội dung không đổi. */
+    payloadHash: text("payload_hash").notNull(),
+    fetchedAt: timestamptz("fetched_at").notNull().defaultNow(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("raw_payloads_natural_key").on(t.userId, t.source, t.endpoint, t.windowStart),
+    // Đích của khoá ngoại ghép (user_id, raw_payload_id) ở các bảng chuẩn hoá.
+    unique("raw_payloads_user_id_id_key").on(t.userId, t.id),
+    check("raw_payloads_source_check", oneOf(t.source, dataSources)),
+    check("raw_payloads_window_check", sql`${t.windowEnd} >= ${t.windowStart}`),
+  ],
+);
+
+/**
+ * Khoá ngoại ghép tới `raw_payloads (user_id, id)`: dòng chuẩn hoá chỉ trỏ được tới bản thô của
+ * chính người đó. NO ACTION: không xoá lẻ bản thô đang được dùng; xoá user thì cascade cả hai phía.
+ */
+function rawPayloadReference(name: string, columns: { userId: PgColumn; rawPayloadId: PgColumn }) {
+  return foreignKey({
+    name,
+    columns: [columns.userId, columns.rawPayloadId],
+    foreignColumns: [rawPayloads.userId, rawPayloads.id],
+  });
+}
+
+const rawPayloadId = () => uuid("raw_payload_id");
+
+/** Chỉ số theo ngày sinh lý: `metric_date` là ngày lịch (giờ Asia/Saigon) của lần thức dậy. */
+export const dailyMetrics = pgTable(
+  "daily_metrics",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    /** HRV trung bình đêm qua (rMSSD), đầu vào chính của Hồi phục. */
+    hrvNightAvgMs: real("hrv_night_avg_ms"),
+    restingHrBpm: integer("resting_hr_bpm"),
+    minHrBpm: integer("min_hr_bpm"),
+    maxHrBpm: integer("max_hr_bpm"),
+    steps: integer("steps"),
+    intensityMinutesModerate: integer("intensity_minutes_moderate"),
+    intensityMinutesVigorous: integer("intensity_minutes_vigorous"),
+    /** Stress trung bình ngày, 0–100. */
+    stressAvg: integer("stress_avg"),
+    /** Body Battery cao nhất, thấp nhất, gần nhất trong ngày; chỉ hiển thị, không vào công thức. */
+    bodyBatteryMax: integer("body_battery_max"),
+    bodyBatteryMin: integer("body_battery_min"),
+    bodyBatteryLatest: integer("body_battery_latest"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("daily_metrics_natural_key").on(t.userId, t.source, t.metricDate),
+    rawPayloadReference("daily_metrics_raw_payload_fk", t),
+    check("daily_metrics_source_check", oneOf(t.source, dataSources)),
+  ],
+);
+
+/** Giấc ngủ chính của đêm, gán cho ngày thức dậy; ngủ trưa trong ngày gộp vào `nap_seconds`. */
+export const sleeps = pgTable(
+  "sleeps",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    sleepDate: date("sleep_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    sleepStart: timestamptz("sleep_start").notNull(),
+    sleepEnd: timestamptz("sleep_end").notNull(),
+    asleepSeconds: integer("asleep_seconds").notNull(),
+    deepSeconds: integer("deep_seconds"),
+    lightSeconds: integer("light_seconds"),
+    remSeconds: integer("rem_seconds"),
+    awakeSeconds: integer("awake_seconds"),
+    awakeCount: integer("awake_count"),
+    avgRespirationBrpm: real("avg_respiration_brpm"),
+    avgSpo2Pct: real("avg_spo2_pct"),
+    napSeconds: integer("nap_seconds"),
+    /** Điểm ngủ của nguồn (Garmin Sleep Score), chỉ hiển thị đối chiếu. */
+    vendorScore: integer("vendor_score"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("sleeps_natural_key").on(t.userId, t.source, t.sleepDate),
+    rawPayloadReference("sleeps_raw_payload_fk", t),
+    check("sleeps_source_check", oneOf(t.source, dataSources)),
+    check("sleeps_window_check", sql`${t.sleepEnd} > ${t.sleepStart}`),
+    check("sleeps_asleep_seconds_check", sql`${t.asleepSeconds} >= 0`),
+  ],
+);
+
+/** Chuỗi nhịp tim trong ngày (Garmin: 2 phút một mẫu), đầu vào của Strain. */
+export const hrSamples = pgTable(
+  "hr_samples",
+  {
+    userId: userId(),
+    source: source(),
+    ts: timestamptz("ts").notNull(),
+    bpm: integer("bpm").notNull(),
+    rawPayloadId: rawPayloadId(),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({ name: "hr_samples_pkey", columns: [t.userId, t.source, t.ts] }),
+    rawPayloadReference("hr_samples_raw_payload_fk", t),
+    check("hr_samples_source_check", oneOf(t.source, dataSources)),
+    check("hr_samples_bpm_check", sql`${t.bpm} > 0`),
+  ],
+);
+
+export const activities = pgTable(
+  "activities",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    /** Mã buổi tập phía nguồn (Garmin `activityId`), lưu dạng chuỗi cho mọi nguồn. */
+    sourceActivityId: text("source_activity_id").notNull(),
+    rawPayloadId: rawPayloadId(),
+    activityType: text("activity_type").notNull(),
+    name: text("name"),
+    startAt: timestamptz("start_at").notNull(),
+    durationSeconds: real("duration_seconds").notNull(),
+    distanceM: real("distance_m"),
+    avgHrBpm: integer("avg_hr_bpm"),
+    maxHrBpm: integer("max_hr_bpm"),
+    /** Thời gian trong năm vùng nhịp tim, dùng cho Strain dự phòng khi thiếu chuỗi nhịp tim. */
+    hrZone1Seconds: real("hr_zone_1_seconds"),
+    hrZone2Seconds: real("hr_zone_2_seconds"),
+    hrZone3Seconds: real("hr_zone_3_seconds"),
+    hrZone4Seconds: real("hr_zone_4_seconds"),
+    hrZone5Seconds: real("hr_zone_5_seconds"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("activities_natural_key").on(t.userId, t.source, t.sourceActivityId),
+    index("activities_user_start_idx").on(t.userId, t.startAt),
+    rawPayloadReference("activities_raw_payload_fk", t),
+    check("activities_source_check", oneOf(t.source, dataSources)),
+    check("activities_duration_check", sql`${t.durationSeconds} >= 0`),
+  ],
+);
+
+/** Điểm số theo ngày sinh lý, không gắn nguồn; mỗi phiên bản công thức một dòng riêng. */
+export const scores = pgTable(
+  "scores",
+  {
+    id: id(),
+    userId: userId(),
+    scoreDate: date("score_date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    /** Hồi phục, Giấc ngủ: 0–100; Strain: 0–21. Lưu số thực, chỉ làm tròn khi hiển thị. */
+    value: numeric("value", { mode: "number" }).notNull(),
+    /** Phiên bản công thức dạng semver, ví dụ `1.0.0`. */
+    algoVersion: text("algo_version").notNull(),
+    confidence: text("confidence").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("scores_natural_key").on(t.userId, t.scoreDate, t.kind, t.algoVersion),
+    check("scores_kind_check", oneOf(t.kind, scoreKinds)),
+    check("scores_confidence_check", oneOf(t.confidence, scoreConfidences)),
+    check(
+      "scores_value_range_check",
+      sql`${t.value} >= 0 and ${t.value} <= case when ${t.kind} = 'strain' then 21 else 100 end`,
+    ),
+  ],
+);
+
+export const notificationPrefs = pgTable("notification_prefs", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Giờ nhận tin sáng (giờ Asia/Saigon); đồng bộ chạy trước 15 phút. */
+  morningTime: time("morning_time").notNull().default("06:30"),
+  telegramEnabled: boolean("telegram_enabled").notNull().default(false),
+  ...timestamps(),
+});
+
+/** Chín bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+export const healthSchema = {
+  sourceConnections,
+  syncRuns,
+  rawPayloads,
+  dailyMetrics,
+  sleeps,
+  hrSamples,
+  activities,
+  scores,
+  notificationPrefs,
+};

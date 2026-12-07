@@ -10,7 +10,7 @@ try {
 export default defineConfig({
   dialect: "postgresql",
   // Liệt kê từng tệp schema (glob sẽ nạp cả *.test.ts).
-  schema: ["./src/schema/auth.ts"],
+  schema: ["./src/schema/auth.ts", "./src/schema/health.ts"],
   out: "./drizzle",
   dbCredentials: { url: process.env.KINETIQ_DATABASE_OWNER_URL ?? "" },
   strict: true,
