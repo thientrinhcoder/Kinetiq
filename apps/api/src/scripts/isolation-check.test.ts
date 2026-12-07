@@ -1,0 +1,36 @@
+import { describe, it } from "vitest";
+
+describe("isolation:check — tham số và cổng", () => {
+  it.todo("không tham số: chạy trên cổng KINETIQ_ISOLATION_PORT, thiếu thì KINETIQ_API_PORT (4511 ở worktree api-iso)");
+  it.todo("--out evidence/16 và --out=evidence/16 đều ghi JSON từng lượt gọi vào thư mục đó, tự tạo thư mục");
+  it.todo("lỗi: tham số lạ hoặc --out thiếu giá trị thì thoát mã 2 kèm cách dùng");
+  it.todo("lỗi: cổng đang có tiến trình nghe thì dừng trước khi dựng app, gợi ý lsof -i :<cổng>, thoát khác 0");
+});
+
+describe("isolation:check — dựng dữ liệu", () => {
+  it.todo("tạo C admin qua API server của Better Auth, A và B member qua POST /api/auth/admin/create-user bằng bearer của C");
+  it.todo("chèn một dòng của B vào đủ 9 bảng cá nhân bằng withUserContext của B, kèm dấu dữ liệu riêng của lượt chạy");
+  it.todo("biên: chạy lại liên tiếp không lỗi trùng email vì email ngẫu nhiên và tài khoản thử cũ được dọn trước");
+  it.todo("mật khẩu thử sinh ngẫu nhiên, không xuất hiện trong stdout hay tệp JSON");
+});
+
+describe("isolation:check — liệt kê và gọi route", () => {
+  it.todo("liệt kê route từ router Express của app Nest; /api/auth/*splat được mở rộng thành từng endpoint của Better Auth");
+  it.todo("mỗi route được gọi hai lần: bearer của A và không phiên, tham số đường dẫn thay bằng mã của B");
+  it.todo("thân yêu cầu nhắm vào B (id, userId, email, token phiên của B, mật khẩu mới, role admin)");
+  it.todo("sau mỗi lượt gọi so trạng thái B (user, mật khẩu băm, passkey, phiên, 9 bảng) với trước đó; đổi thì lượt đó trượt");
+  it.todo("A bị thu hồi phiên bởi route của chính A (sign-out, revoke-sessions) thì đăng nhập lại trước lượt kế tiếp");
+  it.todo("lỗi: A bị nâng thành admin sau một lượt gọi thì lượt đó trượt");
+});
+
+describe("isolation:check — ca tầng DB qua tiến trình API", () => {
+  it.todo("UserContextService với phiên A đọc sleeps và 8 bảng còn lại nhận 0 dòng của B");
+  it.todo("đối chứng: UserContextService với phiên B thấy đúng 1 dòng mỗi bảng, chứng minh dữ liệu B có thật");
+});
+
+describe("isolation:check — kết quả và dọn dẹp", () => {
+  it.todo("mọi lượt đạt thì in bảng kết quả, dòng tổng kết và thoát mã 0");
+  it.todo("lỗi: có lượt trượt thì thoát mã 1, bảng ghi TRƯỢT kèm lý do");
+  it.todo("lỗi: có route chưa phân loại thì ghi \"chưa phân loại\" và thoát mã 1");
+  it.todo("luôn xoá A, B, C (cascade dữ liệu 9 bảng) và đóng app kể cả khi lượt chạy lỗi giữa chừng");
+});
