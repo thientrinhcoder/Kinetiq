@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdminLink } from "./admin-link";
 import { PasskeySection } from "./passkey-section";
 import { PasswordSections } from "./password-section";
 import { SignOutButton } from "./sign-out-button";
@@ -18,6 +19,7 @@ export default function ProfilePage() {
           từng người.
         </p>
       </div>
+      <AdminLink />
       <PasskeySection />
       <PasswordSections />
       <SignOutButton />

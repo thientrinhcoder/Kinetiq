@@ -1,4 +1,4 @@
-import type { AuthApiError, SessionUser } from "@kinetiq/contracts";
+import type { AuthApiError, CreateMemberRequest, MemberSummary, SessionUser } from "@kinetiq/contracts";
 
 /** Lỗi đăng nhập đã chuẩn hoá. Màn hình chỉ xử lý ba loại này, không đọc phản hồi thô. */
 export type AuthFailure =
@@ -38,3 +38,18 @@ export type ChangePasswordResult = { kind: "changed" } | { kind: "same-password"
 
 /** Kết quả Admin đặt mật khẩu tạm cho thành viên (`POST /api/admin/users/reset-password`). */
 export type AdminResetPasswordResult = { kind: "reset"; email: string } | AuthFailure;
+
+/** Danh sách tài khoản trong gia đình (`GET /api/admin/users`). */
+export type ListMembersResult = { kind: "listed"; users: MemberSummary[] } | AuthFailure;
+
+/** Lời lỗi theo ô của `400 VALIDATION_FAILED`, lấy từ `details[].path`. */
+export type CreateMemberFieldErrors = Partial<Record<keyof CreateMemberRequest, string>>;
+
+/**
+ * Kết quả Admin thêm thành viên (`POST /api/admin/users`). `validation-failed`: `400 VALIDATION_FAILED`
+ * (mã chung, không thuộc hợp đồng auth), `fields` rỗng khi máy chủ không chỉ ra ô nào.
+ */
+export type CreateMemberResult =
+  | { kind: "created"; user: MemberSummary }
+  | { kind: "validation-failed"; fields: CreateMemberFieldErrors }
+  | AuthFailure;
