@@ -10,8 +10,10 @@ chính và khoá chống trùng; tên và kiểu đầy đủ của từng cột
 |---|---|---|
 | `kinetiq_owner` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, chủ database và mọi bảng | Chạy migration (`pnpm --filter @kinetiq/db migrate`) |
 | `kinetiq_app` | Cùng thuộc tính, không sở hữu bảng nào, không có quyền `CREATE` trên schema `public` | Kết nối lúc chạy của API và worker; chỉ `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
+| `kinetiq_scheduler` | `NOLOGIN`, không mật khẩu, `NOBYPASSRLS`; thành viên duy nhất là `kinetiq_owner` (`INHERIT FALSE`, `SET TRUE`) | Chủ hàm `list_sync_targets()`; xem [Ngữ cảnh hệ thống cho scheduler](#ngữ-cảnh-hệ-thống-cho-scheduler) |
 
-Cả hai role đều không vượt được RLS. Role tạo và cấp quyền bằng
+Không role nào vượt được RLS. `kinetiq_app` không là thành viên của `kinetiq_scheduler`; `db:setup` dừng
+với lỗi nếu phát hiện điều đó. Role tạo và cấp quyền bằng
 [`setup-database.ts`](../packages/db/src/scripts/setup-database.ts) và
 [`grant-app-privileges.sql`](../packages/db/sql/grant-app-privileges.sql); quyền mặc định
 (`ALTER DEFAULT PRIVILEGES`) tự cấp DML cho bảng mới mà migration tạo.
@@ -19,7 +21,7 @@ Cả hai role đều không vượt được RLS. Role tạo và cấp quyền b
 Chuẩn bị một database mới tinh:
 
 ```sh
-pnpm --filter @kinetiq/db db:setup   # tạo role, database, cấp quyền (đọc .env ở gốc repo)
+pnpm --filter @kinetiq/db db:setup   # tạo role (kể cả kinetiq_scheduler), database, cấp quyền (đọc .env ở gốc repo)
 pnpm --filter @kinetiq/db migrate    # áp toàn bộ migration bằng kinetiq_owner
 ```
 
@@ -164,8 +166,56 @@ pnpm --filter @kinetiq/db rls:check
 [`check-rls-coverage.ts`](../packages/db/src/scripts/check-rls-coverage.ts) đọc `pg_class` và
 `pg_policies` bằng `KINETIQ_DATABASE_URL`, liệt kê mọi bảng trong schema `public` có cột `user_id` (trừ
 danh sách bảng auth loại trừ trong mã), và thoát mã 1 khi bảng nào thiếu `ENABLE`, thiếu `FORCE` hoặc
-thiếu policy cho một trong `SELECT`, `INSERT`, `UPDATE`, `DELETE` (policy `FOR ALL` tính là đủ). Bảng cá
-nhân mới phải có migration RLS tương tự `0003` thì lệnh mới xanh.
+thiếu policy chung (áp cho `PUBLIC`) cho một trong `SELECT`, `INSERT`, `UPDATE`, `DELETE` (policy `FOR
+ALL` tính là đủ). Ngoài policy chung, lệnh chỉ chấp nhận policy `SELECT` dành riêng cho
+`kinetiq_scheduler`; policy áp cho role khác, hoặc policy của `kinetiq_scheduler` cho lệnh khác `SELECT`,
+bị báo trượt. Policy riêng không bù được policy chung còn thiếu. Bảng cá nhân mới phải có migration RLS
+tương tự `0003` thì lệnh mới xanh.
+
+## Ngữ cảnh hệ thống cho scheduler
+
+Scheduler của worker cần biết ai có kết nối nguồn để lên lịch đồng bộ, khi chưa có ngữ cảnh người
+dùng nào. Không dùng GUC kiểu `app.role = 'system'`: `kinetiq_app` tự đặt được mọi GUC nên ngữ cảnh đó
+giả mạo được và sẽ lộ cả cột key mã hoá. Thay vào đó, migration
+[`0004_scheduler_context.sql`](../packages/db/drizzle/0004_scheduler_context.sql) tạo hàm:
+
+```sql
+list_sync_targets() returns table (user_id text, source text, morning_time time)
+```
+
+- `SECURITY DEFINER`, chủ là `kinetiq_scheduler`, `SET search_path = public, pg_temp`, mọi tên bảng
+  trong thân hàm ghi kèm schema `public`.
+- Trả người có `user.banned = false` và kết nối `source_connections.status = 'active'`, kèm
+  `notification_prefs.morning_time` (mặc định `06:30` khi chưa có dòng), sắp theo `user_id`, `source`.
+- `REVOKE ALL … FROM PUBLIC`; chỉ `kinetiq_app` có `EXECUTE`.
+
+Quyền của `kinetiq_scheduler` chỉ gồm `USAGE` trên schema `public` và `SELECT` theo cột:
+
+| Bảng | Cột đọc được |
+|---|---|
+| `user` | `id`, `banned` |
+| `source_connections` | `user_id`, `source`, `status` |
+| `notification_prefs` | `user_id`, `morning_time` |
+
+Hai bảng cá nhân trên có thêm policy `<bảng>_select_scheduler` (`for select to kinetiq_scheduler using
+(true)`), OR với policy `<bảng>_select` chung, nên hàm thấy mọi dòng mà không cần ngữ cảnh. Đọc
+`encrypted_key`, `key_iv` hay bất kỳ bảng cá nhân nào khác dưới role này đều báo `permission denied`.
+`kinetiq_app` gọi `set role kinetiq_scheduler` bị từ chối, và không sửa được hàm (không phải chủ, không có
+`CREATE` trên schema).
+
+Đổi chủ hàm cần `kinetiq_owner` `SET ROLE` được sang `kinetiq_scheduler` (do `db:setup` cấp) và chủ mới
+có `CREATE` trên schema; migration cấp `CREATE` tạm rồi thu lại ngay trong cùng transaction.
+
+Phía TypeScript:
+
+```ts
+listSyncTargets(db: Database): Promise<SyncTarget[]>
+// SyncTarget = { userId: string; source: DataSource; morningTime: string /* "HH:MM:SS" */ }
+```
+
+[`system-context.ts`](../packages/db/src/system-context.ts) gọi hàm bằng `db` gốc (không bọc
+`withUserContext`), kiểm từng dòng trả về và ném lỗi gốc của Postgres khi có. Worker dùng qua
+`loadSyncTargets(db)` trong [`list-sync-targets.ts`](../apps/worker/src/list-sync-targets.ts).
 
 ## Migration
 
@@ -175,6 +225,7 @@ nhân mới phải có migration RLS tương tự `0003` thì lệnh mới xanh.
 | `0001_login_throttle.sql` | Bộ đếm sai mật khẩu cho email không có tài khoản |
 | `0002_health_tables.sql` | Chín bảng cá nhân |
 | `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
+| `0004_scheduler_context.sql` | Quyền cột và policy `SELECT` riêng cho `kinetiq_scheduler`; hàm `list_sync_targets()` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải
