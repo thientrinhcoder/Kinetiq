@@ -42,7 +42,10 @@ export type ConnectionCheckOutcome =
       errorCode: SourceErrorCode;
       /** Lời tiếng Việt kèm cách khắc phục, hiện thẳng cho người dùng. */
       message: string;
-      /** Chỉ có với `RATE_LIMITED` khi nguồn báo thời gian chờ. */
+      /**
+       * Chỉ có với `RATE_LIMITED`: số giây nguồn yêu cầu chờ, hoặc `RATE_LIMIT_DEFAULT_WAIT_SEC` khi
+       * nguồn không báo (adapter Garmin luôn điền).
+       */
       retryAfterSec?: number;
     };
 
@@ -57,6 +60,13 @@ export interface HealthSource {
    */
   fetchWindow(credentials: SourceCredentials, window: FetchWindow): Promise<RawSourcePayload[]>;
 }
+
+/**
+ * Giây chờ mặc định khi nguồn trả 429 mà không có `Retry-After` hợp lệ. RFC 9110 để client tự chọn;
+ * Garmin không công bố hạn mức của Personal API, nên chờ 1 phút: đủ xa so với giãn cách 2 giây giữa hai
+ * lời gọi (đo ở spike) để không gọi dồn, đủ gần để lần thử lại vẫn kịp trước mốc đồng bộ kế tiếp.
+ */
+export const RATE_LIMIT_DEFAULT_WAIT_SEC = 60;
 
 /** Lỗi nguồn có mã ổn định. `message` là lời tiếng Việt, không bao giờ chứa key hay token. */
 export class SourceError extends Error {

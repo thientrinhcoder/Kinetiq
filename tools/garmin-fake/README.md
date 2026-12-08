@@ -43,6 +43,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 | `expire-after-token` | Key coi như hết hạn: token đã cấp bị 401, đổi token mới cũng bị 401 |
 | `rate-limit=N` | N lời gọi kế tiếp trả 429 kèm `Retry-After` |
 | `retry-after=S` | Số giây trong `Retry-After` (mặc định 60); `none` để không gửi header |
+| `retry-after-date` | Gửi `Retry-After` dạng ngày giờ HTTP (bây giờ + S giây) thay cho số giây |
 | `fail-after=N` | N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi |
 | `server-error-after=N` | N lời gọi kế tiếp bình thường, sau đó trả 503 |
 | `reset` | Bỏ chế độ (không kèm key: bỏ hết; kèm key: bỏ chế độ riêng của key) |
@@ -52,6 +53,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 ```sh
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=2,retry-after=120"}'
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"expire-after-token","key":"fake-key-owner-0000000000000001"}'
+curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=100,retry-after=20,retry-after-date","key":"fake-key-owner-0000000000000001"}'
 curl -s localhost:4639/__fake/mode            # chế độ hiện tại và bộ đếm
 curl -s localhost:4639/__fake/requests        # lời gọi gần nhất (giờ, đường dẫn, mã, mã key)
 curl -s -XDELETE localhost:4639/__fake/requests

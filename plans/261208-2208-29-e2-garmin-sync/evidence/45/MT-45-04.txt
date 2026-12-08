@@ -1,0 +1,24 @@
+# MT-45-04 — Retry-After 1200 giây (quá trần 900 giây): dừng ngay, không xếp lần thử lại
+# Chạy: 08/12/2026 23:10 giờ VN, database kinetiq_e2_backoff; chế độ key Lan: {"f4ad220e":{"expireAfterToken":false,"rateLimit":1,"retryAfterSec":1200,"retryAfterAsDate":false,"failAfter":null,"serverErrorAfter":null,"calls":0,"rateLimitLeft":1}}
+
+## Gửi job theo lịch
+2026-12-08T16:09:58.835Z <id Lan>: schedule job=127f59e3-ca37-5577-92c5-f753f49abf38 run=(worker tạo)
+
+## sync_runs mới nhất của Lan theo lịch
+                run_id                | trigger  | status |  requested   |   finished   |                                                            error_message                                                             
+--------------------------------------+----------+--------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------
+ 3529fb35-be8c-4752-a636-fffa00302823 | schedule | failed | 16:09:59.639 | 16:09:59.649 | Garmin yêu cầu chờ khoảng 20 phút trước khi gọi lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+(1 row)
+
+## pgboss.job sync-user của Lan tạo sau khi gửi (chỉ job gốc, không có job rateLimit)
+                  id                  |   state   | rate_limit |   created    
+--------------------------------------+-----------+------------+--------------
+ 127f59e3-ca37-5577-92c5-f753f49abf38 | completed |            | 16:09:58.831
+(1 row)
+
+## Lời gọi tới máy chủ giả lập (UTC)
+2026-12-08T16:09:59.648Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+
+## Log worker (phần của ca này)
+[worker] sync-user: run 3529fb35-be8c-4752-a636-fffa00302823 bị giới hạn 429, dừng thử lại
+[worker] sync-user: run 3529fb35-be8c-4752-a636-fffa00302823 thất bại (RATE_LIMITED)

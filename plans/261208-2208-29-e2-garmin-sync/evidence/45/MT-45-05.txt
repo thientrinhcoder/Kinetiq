@@ -1,0 +1,17 @@
+# MT-45-05 — id cố định của job thử lại: gửi lại cùng <id job đầu>:429:<lần> không sinh job trùng
+# Chạy: 08/12/2026 23:10 giờ VN, database kinetiq_e2_backoff (job hẹn 3600 giây nên worker không chạy; xoá sau khi đo)
+
+id mong đợi  : 38d6a27f-e6a9-5604-b4c7-0a81816372b7
+gửi lần 1    : 38d6a27f-e6a9-5604-b4c7-0a81816372b7
+gửi lần 2    : null
+gửi lần thử lại kế (attempt 2): 12d834d1-8bde-50ad-8c16-8ffba309ff6d
+
+## pgboss.job của userId mt45-dedupe
+                  id                  |  state  | priority |                             rate_limit                              | delay_s 
+--------------------------------------+---------+----------+---------------------------------------------------------------------+---------
+ 38d6a27f-e6a9-5604-b4c7-0a81816372b7 | created |       10 | {"attempt": 1, "rootJobId": "00000000-0000-4000-8000-0000000000aa"} |    3600
+ 12d834d1-8bde-50ad-8c16-8ffba309ff6d | created |       10 | {"attempt": 2, "rootJobId": "00000000-0000-4000-8000-0000000000aa"} |    3600
+(2 rows)
+
+## Dọn
+DELETE 2
