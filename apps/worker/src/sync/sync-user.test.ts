@@ -16,6 +16,9 @@ describe("syncUser: key và nguồn", () => {
   it.todo("key status invalid: failed với lời dán lại key, không gọi nguồn");
   it.todo("key status active thì gọi nguồn với previouslyActive true; unverified thì false");
   it.todo("429 từ nguồn: failed, errorCode RATE_LIMITED, retryAfterSec theo Retry-After, error_message lời của SourceError");
+  it.todo("429 với onRateLimited trả queued: dòng sync_runs đi running → queued (không qua failed), finished_at rỗng, retryQueued true");
+  it.todo("429 với onRateLimited trả failed: dòng failed với lời do onRateLimited trả, không có retryQueued");
+  it.todo("onRateLimited chỉ được gọi với lỗi RATE_LIMITED, nhận runId và retryAfterSec của nguồn");
   it.todo("key hết hạn (KEY_EXPIRED): failed, trả errorCode để code gọi đánh dấu cần dán lại key");
   it.todo("lỗi không phải SourceError: error_message là lời chung, không lộ chi tiết kỹ thuật; lỗi gốc trả trong cause");
   it.todo("không ghi key, token vào sync_runs.error_message hay kết quả trả về");

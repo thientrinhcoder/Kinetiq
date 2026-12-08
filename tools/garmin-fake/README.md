@@ -43,6 +43,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 | `expire-after-token` | Key coi như hết hạn: token đã cấp bị 401, đổi token mới cũng bị 401 |
 | `rate-limit=N` | N lời gọi kế tiếp trả 429 kèm `Retry-After` |
 | `retry-after=S` | Số giây trong `Retry-After` (mặc định 60); `none` để không gửi header |
+| `retry-after-date` | Gửi `Retry-After` dạng ngày giờ HTTP (bây giờ + S giây) thay cho số giây |
 | `fail-after=N` | N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi |
 | `server-error-after=N` | N lời gọi kế tiếp bình thường, sau đó trả 503 |
 | `overlap-activity` | Chế độ dữ liệu, không phải lỗi: sau mỗi buổi trong kết quả tìm hoạt động chèn một buổi `stop_watch` của "thiết bị thứ hai" (`activityId` + 1.000.000.000.000, `distance = 0`, bắt đầu sớm 2 phút, dài hơn 7 phút, giây theo vùng giữ nguyên). Dùng cho ca buổi tập trùng giờ (MT-40-14, MT-41) |
@@ -54,6 +55,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=2,retry-after=120"}'
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"expire-after-token","key":"fake-key-owner-0000000000000001"}'
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"overlap-activity"}'   # chèn buổi trùng giờ
+curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=100,retry-after=20,retry-after-date","key":"fake-key-owner-0000000000000001"}'
 curl -s localhost:4639/__fake/mode            # chế độ hiện tại và bộ đếm
 curl -s localhost:4639/__fake/requests        # lời gọi gần nhất (giờ, đường dẫn, mã, mã key)
 curl -s -XDELETE localhost:4639/__fake/requests

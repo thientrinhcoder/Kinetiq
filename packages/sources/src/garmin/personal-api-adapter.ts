@@ -14,7 +14,7 @@ import type {
   SourceCredentials,
   SourceErrorCode,
 } from "../health-source.js";
-import { SourceError } from "../health-source.js";
+import { RATE_LIMIT_DEFAULT_WAIT_SEC, SourceError } from "../health-source.js";
 import {
   ACTIVITY_MAX_PAGES,
   ACTIVITY_PAGE_SIZE,
@@ -102,12 +102,20 @@ function assertWindow({ from, to }: FetchWindow): void {
 /** Băm key để làm khoá cache và khoá giãn cách; key gốc không được giữ lại. */
 const keyId = (apiKey: string): string => createHash("sha256").update(apiKey, "utf8").digest("hex");
 
+/**
+ * Ngày giờ HTTP (RFC 9110: IMF-fixdate, RFC 850, asctime) đều mở đầu bằng tên thứ. Kiểm dạng trước khi
+ * `Date.parse` vì V8 nhận cả chuỗi như "-5" hay "1.5" thành một ngày năm 2001.
+ */
+const HTTP_DATE_RE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? /;
+
 /** Đọc `Retry-After`: số giây hoặc ngày giờ HTTP. Không có hoặc sai dạng → `undefined`. */
 export function parseRetryAfter(value: string | null, nowMs: number): number | undefined {
   if (value === null || value.trim() === "") return undefined;
   const trimmed = value.trim();
   if (/^\d+$/.test(trimmed)) return Number(trimmed);
-  const at = Date.parse(trimmed);
+  if (!HTTP_DATE_RE.test(trimmed)) return undefined;
+  // asctime không ghi múi giờ nhưng theo RFC là GMT; thiếu thì `Date.parse` hiểu thành giờ máy.
+  const at = Date.parse(/GMT$/i.test(trimmed) ? trimmed : `${trimmed} GMT`);
   if (Number.isNaN(at)) return undefined;
   return Math.max(0, Math.ceil((at - nowMs) / 1000));
 }
@@ -307,10 +315,14 @@ export class GarminPersonalApiAdapter implements HealthSource {
     return garminError(credentials.previouslyActive ? "KEY_EXPIRED" : "INVALID_KEY");
   }
 
-  /** 429 → RATE_LIMITED; mọi mã lỗi khác (5xx, 4xx lạ) → UPSTREAM_UNAVAILABLE. */
+  /**
+   * 429 → RATE_LIMITED kèm số giây chờ: `Retry-After` (giây hoặc ngày HTTP), tối thiểu 1 giây; thiếu
+   * hoặc sai dạng thì `RATE_LIMIT_DEFAULT_WAIT_SEC`. Mọi mã lỗi khác (5xx, 4xx lạ) → UPSTREAM_UNAVAILABLE.
+   */
   private throwForStatus(res: GarminResponse): void {
     if (res.status === 429) {
-      throw garminError("RATE_LIMITED", parseRetryAfter(res.headers.get("retry-after"), this.now()));
+      const retryAfterSec = parseRetryAfter(res.headers.get("retry-after"), this.now()) ?? RATE_LIMIT_DEFAULT_WAIT_SEC;
+      throw garminError("RATE_LIMITED", Math.max(1, retryAfterSec));
     }
     if (res.status < 200 || res.status >= 300) throw garminError("UPSTREAM_UNAVAILABLE");
   }

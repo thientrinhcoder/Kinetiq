@@ -8,7 +8,9 @@ describe("GarminPersonalApiAdapter.checkConnection", () => {
   it.todo("403 khi đổi token được coi như key bị từ chối");
   it.todo("429 trả RATE_LIMITED kèm retryAfterSec đọc từ Retry-After dạng số giây");
   it.todo("429 với Retry-After dạng ngày giờ HTTP đổi ra số giây còn lại, không âm");
-  it.todo("429 không có Retry-After trả RATE_LIMITED, không có retryAfterSec, lời nói 'sau ít phút'");
+  it.todo("429 không có Retry-After trả RATE_LIMITED với retryAfterSec mặc định 60, lời nói 'sau khoảng 1 phút'");
+  it.todo("429 với Retry-After sai dạng ('abc', '-5', '1.5') dùng mặc định 60 giây");
+  it.todo("429 với Retry-After là ngày giờ HTTP đã qua hoặc '0' trả retryAfterSec 1, không âm, không 0");
   it.todo("5xx trả UPSTREAM_UNAVAILABLE");
   it.todo("lỗi mạng, đóng kết nối hoặc quá thời gian chờ trả UPSTREAM_UNAVAILABLE");
   it.todo("token rỗng trong phản hồi 200 trả UPSTREAM_UNAVAILABLE");
@@ -29,6 +31,7 @@ describe("GarminPersonalApiAdapter.fetchWindow", () => {
   it.todo("401 lần hai liên tiếp ở endpoint dữ liệu trả lỗi key, không lặp vô hạn");
   it.todo("401 khi đổi lại token với previouslyActive = true ném KEY_EXPIRED");
   it.todo("429 giữa chừng ném RATE_LIMITED kèm retryAfterSec và dừng ngay");
+  it.todo("429 ở lời gọi đổi token cũng ném RATE_LIMITED kèm retryAfterSec từ Retry-After");
   it.todo("5xx hoặc 4xx lạ (400, 404) ném UPSTREAM_UNAVAILABLE");
   it.todo("thân 200 không phải JSON ném UPSTREAM_UNAVAILABLE");
   it.todo("from sau to ném RangeError tiếng Việt, không gọi mạng");
@@ -55,4 +58,14 @@ describe("createGarminPersonalApiAdapterFromEnv", () => {
   it.todo("đọc GARMIN_PERSONAL_API_BASE_URL từ env truyền vào");
   it.todo("env trống thì dùng https://personal.connectapi.garmin.com");
   it.todo("bỏ dấu / cuối base URL");
+});
+
+describe("parseRetryAfter", () => {
+  it.todo("'120' trả 120 giây");
+  it.todo("ngày HTTP 'Wed, 09 Dec 2026 07:02:00 GMT' với now 07:00:00Z trả 120 giây");
+  it.todo("ngày HTTP lệch phần nghìn giây được làm tròn lên (90,2 giây → 91)");
+  it.todo("ngày HTTP đã qua trả 0, không âm");
+  it.todo("dạng RFC 850 'Wednesday, 09-Dec-26 07:02:00 GMT' và asctime 'Wed Dec  9 07:02:00 2026' cũng đọc được");
+  it.todo("null, chuỗi rỗng, khoảng trắng hoặc chuỗi không phải số, không phải ngày trả undefined");
+  it.todo("'-5', '1.5', '12/09/2026' (V8 tự hiểu thành ngày) trả undefined, không thành 0 giây");
 });

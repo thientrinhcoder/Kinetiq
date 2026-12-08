@@ -9,3 +9,26 @@ describe("worker: handler sync-user", () => {
   it.todo("biên: job lặp lại cho run đã succeeded thì không đổi finished_at");
   it.todo("đăng ký với priority true để job thủ công priority 10 chạy trước job theo lịch");
 });
+
+describe("worker: handler sync-user khi nguồn trả 429", () => {
+  it.todo("429 với Retry-After 120: gửi job mới sau 120 giây, job hiện tại hoàn tất, không ném");
+  it.todo("job thử lại giữ runId của lần đầu, trigger, runTrigger, slot; rateLimit = { rootJobId: id job đầu, attempt: 1 }");
+  it.todo("trong lúc chờ, dòng sync_runs đi thẳng running → queued (không qua failed), finished_at rỗng, error_message là lời 'sẽ tự thử lại sau 2 phút (lần 1/3)'");
+  it.todo("lần thử lại thành công: cùng dòng sync_runs đi queued → running → succeeded, không sinh dòng mới");
+  it.todo("job thủ công (POST /api/sync) bị 429 rồi thử lại thành công: dòng do API tạo đi tới succeeded, không kẹt queued");
+  it.todo("job theo lịch không có runId bị 429: job thử lại mang runId của dòng vừa tạo nên chỉ một dòng cho mốc đó");
+  it.todo("bị 429 ở lần thử lại thứ 3: không gửi thêm, dòng sync_runs failed với lời 'sau 3 lần thử lại' tiếng Việt");
+  it.todo("Retry-After dài hơn 15 phút: không gửi lại, dòng failed với lời 'Garmin yêu cầu chờ khoảng … phút'");
+  it.todo("handler chạy lại cùng job sau khi đã gửi job thử lại (worker chết): sendAfter trả null, không sinh job trùng");
+  it.todo("hai người cùng hàng đợi, người A bị 429: job của người B chạy ngay sau đó, không chờ Retry-After của A");
+  it.todo("lỗi: gửi job thử lại ném lỗi thì dòng sync_runs failed với lời 'chưa xếp được lần thử lại', handler không ném");
+  it.todo("lỗi khác 429 (KEY_EXPIRED, UPSTREAM_UNAVAILABLE) không gửi job thử lại");
+});
+
+describe("worker: dọn lần chạy bị gián đoạn trước khi đồng bộ", () => {
+  it.todo("dòng running của người này không cập nhật quá 30 phút bị đóng failed với lời 'bị gián đoạn'");
+  it.todo("biên: dòng running vừa cập nhật 29 phút trước giữ nguyên");
+  it.todo("không đụng dòng runId của chính job hiện tại, kể cả khi đã cũ");
+  it.todo("không đụng dòng của người khác hay của nguồn khác");
+  it.todo("lỗi khi dọn chỉ ghi log, lần đồng bộ chính vẫn chạy");
+});

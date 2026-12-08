@@ -13,5 +13,9 @@ describe("worker: hàng đợi pg-boss", () => {
   it.todo("sendSyncUser thủ công gửi priority 10, id ngẫu nhiên, không chống trùng theo mốc");
   it.todo("sendSyncUser thủ công giữ runId trong payload để handler cập nhật đúng dòng sync_runs");
   it.todo("lỗi: sendSyncUser theo lịch thiếu slot thì ném lỗi, không gửi job");
+  it.todo("sendSyncUserRetry gửi sau đúng delaySec giây với id = jobIdFromKey('sync-user', '<id job đầu>:429:<lần>')");
+  it.todo("sendSyncUserRetry gửi lần hai cùng id job đầu và cùng lần trả null, không sinh job trùng");
+  it.todo("sendSyncUserRetry giữ runId, trigger, runTrigger, slot của job gốc trong payload");
+  it.todo("sendSyncUserRetry của job thủ công giữ priority 10; job theo lịch không đặt priority");
   it.todo("sendRecomputeScores gửi singletonKey '<user>:<ngày>'; job thứ hai khi job đầu còn chờ trả null");
 });

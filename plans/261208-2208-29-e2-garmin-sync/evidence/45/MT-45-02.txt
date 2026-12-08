@@ -1,0 +1,60 @@
+# MT-45-02 — hai người, máy chủ giả lập chỉ trả 429 cho key của Lan (rate-limit=100, retry-after=20)
+# Chạy: 08/12/2026 23:08 giờ VN, nhánh feat/e2-be-backoff, database kinetiq_e2_backoff, giả lập 127.0.0.1:4645, API 4621, worker pid 58612
+
+## Chế độ giả lập (theo mã key, không in key)
+{"f4ad220e":{"expireAfterToken":false,"rateLimit":100,"retryAfterSec":20,"retryAfterAsDate":false,"failAfter":null,"serverErrorAfter":null,"calls":4,"rateLimitLeft":96}}
+
+## sync_runs
+           email            |                run_id                | trigger |  status   |  requested   |   finished   |                                                                                  error_message                                                                                  
+----------------------------+--------------------------------------+---------+-----------+--------------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ lan.mt45@kinetiq.local     | 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe | manual  | failed    | 16:07:05.176 | 16:08:11.519 | Garmin vẫn giới hạn số lần gọi sau 3 lần thử lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp; bạn cũng có thể bấm Đồng bộ ngay sau ít phút.
+ minhanh.mt45@kinetiq.local | 62fc08fa-cb8a-48e0-b48a-a409e66f00a4 | manual  | succeeded | 16:07:05.233 | 16:07:29.462 | 
+(2 rows)
+
+## pgboss.job hàng đợi sync-user (delay_s = start_after - created_on)
+                  id                  |           email            |   state   | priority |                             rate_limit                              |                run_id                |   created    | start_after  | delay_s |   started    |  completed   
+--------------------------------------+----------------------------+-----------+----------+---------------------------------------------------------------------+--------------------------------------+--------------+--------------+---------+--------------+--------------
+ 1f603a75-92da-489a-8fc7-884f6fb2a21c | lan.mt45@kinetiq.local     | completed |       10 |                                                                     | 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe | 16:07:05.203 | 16:07:05.203 |       0 | 16:07:05.399 | 16:07:05.444
+ 4162b776-979d-40de-bb5f-4f4f12563eca | minhanh.mt45@kinetiq.local | completed |       10 |                                                                     | 62fc08fa-cb8a-48e0-b48a-a409e66f00a4 | 16:07:05.235 | 16:07:05.235 |       0 | 16:07:07.400 | 16:07:29.473
+ 083e236a-4f70-5174-b2e9-82a618da601e | lan.mt45@kinetiq.local     | completed |       10 | {"attempt": 1, "rootJobId": "1f603a75-92da-489a-8fc7-884f6fb2a21c"} | 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe | 16:07:05.436 | 16:07:25.436 |      20 | 16:07:29.475 | 16:07:29.495
+ 7eaf0a78-71f9-57fa-ac7e-42483fbd4ff2 | lan.mt45@kinetiq.local     | completed |       10 | {"attempt": 2, "rootJobId": "1f603a75-92da-489a-8fc7-884f6fb2a21c"} | 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe | 16:07:29.488 | 16:07:49.488 |      20 | 16:07:49.490 | 16:07:49.520
+ e9e4bbe0-a1a7-5b9d-953a-84f27b3adfba | lan.mt45@kinetiq.local     | completed |       10 | {"attempt": 3, "rootJobId": "1f603a75-92da-489a-8fc7-884f6fb2a21c"} | 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe | 16:07:49.516 | 16:08:09.516 |      20 | 16:08:11.506 | 16:08:11.521
+(5 rows)
+
+## Lời gọi tới máy chủ giả lập (giờ UTC; key = 8 ký tự đầu SHA-256 của key)
+# f4ad220e = key của Lan (bị 429), b5607885 = key của Minh Anh
+2026-12-08T16:07:05.432Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+2026-12-08T16:07:07.411Z POST /personalapitoken-service/personal-api/personal-api-key/token 200 key=b5607885
+2026-12-08T16:07:09.414Z GET /usersummary-service/v2/dailysummaries 200 key=b5607885
+2026-12-08T16:07:11.419Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T16:07:13.424Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T16:07:15.427Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T16:07:17.431Z GET /hrv-service/hrv/2026-12-06 204 key=b5607885
+2026-12-08T16:07:19.433Z GET /hrv-service/hrv/2026-12-07 204 key=b5607885
+2026-12-08T16:07:21.436Z GET /hrv-service/hrv/2026-12-08 204 key=b5607885
+2026-12-08T16:07:23.441Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T16:07:25.445Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T16:07:27.448Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T16:07:29.449Z GET /activitylist-service/activities/search/activities 200 key=b5607885
+2026-12-08T16:07:29.487Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+2026-12-08T16:07:49.515Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+2026-12-08T16:08:11.517Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+
+## Khoảng cách giữa các lời gọi 429 của Lan (giây)
+24, 20, 22
+
+## Trạng thái GET /api/sync/status của Lan, hỏi mỗi giây (đếm theo trạng thái, theo thứ tự)
+  62 latestRun.status=queued
+   1 latestRun.status=failed
+# dòng đầu và cuối:
+2026-12-08T16:07:05.275Z A latestRun.status=queued errorMessage=null
+2026-12-08T16:08:12.043Z A latestRun.status=failed errorMessage="Garmin vẫn giới hạn số lần gọi sau 3 lần thử lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp; bạn cũng có thể bấm Đồng bộ ngay sau ít phút."
+
+## Log worker
+$ node --env-file-if-exists=.env dist/main.js
+[worker] đã chạy, pid 58612, hàng đợi: sync-user, recompute-scores, sync-schedule
+[worker] sync-user: run 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe bị giới hạn 429, thử lại lần 1 sau 20 giây (job 083e236a-4f70-5174-b2e9-82a618da601e)
+[worker] sync-user: run 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe bị giới hạn 429, thử lại lần 2 sau 20 giây (job 7eaf0a78-71f9-57fa-ac7e-42483fbd4ff2)
+[worker] sync-user: run 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe bị giới hạn 429, thử lại lần 3 sau 20 giây (job e9e4bbe0-a1a7-5b9d-953a-84f27b3adfba)
+[worker] sync-user: run 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe bị giới hạn 429, dừng thử lại
+[worker] sync-user: run 1f494a13-cd99-4a65-bde9-70c4f1bb1bbe thất bại (RATE_LIMITED)

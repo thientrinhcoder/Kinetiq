@@ -2,6 +2,7 @@
 //   expire-after-token      key coi như hết hạn: token đã cấp bị 401, đổi token mới bị 401
 //   rate-limit=N            N lời gọi kế tiếp trả 429 kèm Retry-After
 //   retry-after=S           số giây trong Retry-After (mặc định 60); `none` để bỏ header
+//   retry-after-date        gửi Retry-After dạng ngày giờ HTTP (bây giờ + S giây) thay cho số giây
 //   fail-after=N            N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi
 //   server-error-after=N    N lời gọi kế tiếp bình thường, sau đó trả 503
 //   overlap-activity        chế độ dữ liệu: chèn một buổi stop_watch trùng giờ sau mỗi buổi tập
@@ -13,6 +14,8 @@ export interface ModeSpec {
   rateLimit: number;
   /** `null`: không gửi Retry-After. */
   retryAfterSec: number | null;
+  /** Gửi Retry-After dạng ngày giờ HTTP (IMF-fixdate) thay cho số giây. */
+  retryAfterAsDate: boolean;
   failAfter: number | null;
   serverErrorAfter: number | null;
   /** Chèn buổi tập trùng giờ từ thiết bị thứ hai vào kết quả tìm hoạt động. */
@@ -23,6 +26,7 @@ export const NORMAL_MODE: ModeSpec = {
   expireAfterToken: false,
   rateLimit: 0,
   retryAfterSec: 60,
+  retryAfterAsDate: false,
   failAfter: null,
   serverErrorAfter: null,
   overlapActivity: false,
@@ -55,6 +59,9 @@ export function parseMode(input: string): ModeSpec {
       case "retry-after":
         spec.retryAfterSec = raw === "none" ? null : parseCount(name, raw);
         break;
+      case "retry-after-date":
+        spec.retryAfterAsDate = true;
+        break;
       case "fail-after":
         spec.failAfter = parseCount(name, raw);
         break;
@@ -66,7 +73,7 @@ export function parseMode(input: string): ModeSpec {
         break;
       default:
         throw new ModeParseError(
-          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, fail-after=N, server-error-after=N, overlap-activity.`,
+          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, retry-after-date, fail-after=N, server-error-after=N, overlap-activity.`,
         );
     }
   }
@@ -77,7 +84,7 @@ export function parseMode(input: string): ModeSpec {
 export type ModeAction =
   | { kind: "pass" }
   | { kind: "expired" }
-  | { kind: "rate-limited"; retryAfterSec: number | null }
+  | { kind: "rate-limited"; retryAfterSec: number | null; asDate: boolean }
   | { kind: "drop-connection" }
   | { kind: "server-error" };
 
@@ -100,7 +107,7 @@ export class ModeState {
     if (spec.serverErrorAfter !== null && this.calls > spec.serverErrorAfter) return { kind: "server-error" };
     if (this.rateLimitLeft > 0) {
       this.rateLimitLeft -= 1;
-      return { kind: "rate-limited", retryAfterSec: spec.retryAfterSec };
+      return { kind: "rate-limited", retryAfterSec: spec.retryAfterSec, asDate: spec.retryAfterAsDate };
     }
     if (spec.expireAfterToken) return { kind: "expired" };
     return { kind: "pass" };

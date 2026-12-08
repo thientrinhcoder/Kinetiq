@@ -1,0 +1,30 @@
+# MT-45-06 — dòng sync_runs kẹt queued/running (worker chết, pg-boss bỏ cuộc) được đóng failed ở lần đồng bộ kế tiếp của người đó
+# Chạy: 08/12/2026 23:10 giờ VN, database kinetiq_e2_backoff; ngưỡng 1800 giây = 2 × expireInSeconds 900 của sync-user
+
+## Chuẩn bị: ba dòng giả cho Minh Anh (admin chèn, bỏ qua RLS)
+ trigger  | status  | age_s 
+----------+---------+-------
+ schedule | running |  2400
+ manual   | queued  |  2700
+ morning  | running |   600
+(3 rows)
+
+INSERT 0 3
+## Gửi job theo lịch cho Minh Anh
+2026-12-08T16:10:28.555Z <id Minh Anh>: schedule job=e063b7a8-44ea-5846-8771-37928b7fd104 run=(worker tạo)
+
+## sync_runs của Minh Anh sau job (mới nhất trước)
+ trigger  |  status   | requested | finished | age_s |                                                    error_message                                                     
+----------+-----------+-----------+----------+-------+----------------------------------------------------------------------------------------------------------------------
+ schedule | succeeded | 16:10:29  | 16:10:49 |    21 | 
+ manual   | succeeded | 16:07:05  | 16:07:29 |   225 | 
+ morning  | running   | 16:00:28  |          |   622 | 
+ schedule | failed    | 15:30:28  | 16:10:29 |  2422 | Lần đồng bộ bị gián đoạn (worker dừng giữa chừng) nên không hoàn tất. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+ manual   | failed    | 15:25:28  | 16:10:29 |  2722 | Lần đồng bộ bị gián đoạn (worker dừng giữa chừng) nên không hoàn tất. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+(5 rows)
+
+## Log worker (phần của ca này)
+[worker] sync-user: đã đóng 2 lần chạy bị gián đoạn của người Ot2MN8ezTc1Jy6eH0ueVNCjMQgfRQKPw
+
+## Dọn dòng giả còn lại (morning, 10 phút)
+DELETE 1

@@ -117,7 +117,12 @@ export class GarminFakeServer {
         this.reply(req, res, url, keyId, { status: 401, body: { message: "Unauthorized" } });
         return true;
       case "rate-limited":
-        if (action.retryAfterSec !== null) res.setHeader("Retry-After", String(action.retryAfterSec));
+        if (action.retryAfterSec !== null) {
+          const value = action.asDate
+            ? new Date(Date.now() + action.retryAfterSec * 1000).toUTCString()
+            : String(action.retryAfterSec);
+          res.setHeader("Retry-After", value);
+        }
         this.reply(req, res, url, keyId, { status: 429, body: { message: "Too Many Requests" } });
         return true;
       case "server-error":

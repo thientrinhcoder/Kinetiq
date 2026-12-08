@@ -46,11 +46,24 @@ export interface SyncUserInput {
   runId?: string;
 }
 
+/** Cách đóng `sync_runs` sau khi nguồn trả 429: chờ thử lại (`queued`) hoặc dừng hẳn (`failed`). */
+export interface RateLimitedOutcome {
+  status: "queued" | "failed";
+  /** Lời tiếng Việt ghi vào `sync_runs.error_message`. */
+  message: string;
+}
+
 export interface SyncUserDeps {
   /** Mặc định: registry dùng chung của tiến trình (`GARMIN_PERSONAL_API_BASE_URL`). */
   registry?: HealthSourceRegistry;
   /** Mặc định: `loadEncryptionKey()` đọc `KINETIQ_ENCRYPTION_KEY` một lần. */
   encryptionKey?: Buffer;
+  /**
+   * Gọi khi nguồn trả 429, trước khi đóng dòng `sync_runs`, để code gọi xếp lần thử lại và chọn trạng
+   * thái: `queued` thì dòng đi thẳng `running` → `queued` (màn "Đồng bộ ngay" không thấy `failed` thoáng
+   * qua). Không được ném; bỏ trống thì `failed` với lời của nguồn.
+   */
+  onRateLimited?: (info: { runId: string; retryAfterSec?: number }) => Promise<RateLimitedOutcome>;
 }
 
 export interface SyncUserCounts extends NormalizedCounts {
@@ -68,6 +81,8 @@ export type SyncUserResult =
       errorMessage: string;
       /** Giây chờ nguồn yêu cầu khi bị 429 (nếu nguồn báo). */
       retryAfterSec?: number;
+      /** `true` khi 429 và `onRateLimited` đã xếp lần thử lại: dòng `sync_runs` đang `queued`, chưa kết thúc. */
+      retryQueued?: boolean;
       /** Lỗi gốc để code gọi ghi log; không chứa key hay token. */
       cause: unknown;
     };
@@ -166,6 +181,14 @@ async function startRun(tx: UserTransaction, input: SyncUserInput): Promise<stri
   return row!.id;
 }
 
+/** Lần chạy chờ thử lại: về `queued`, xoá mốc bắt đầu và kết thúc, giữ lời chờ trong `error_message`. */
+async function requeueRun(tx: UserTransaction, runId: string, message: string): Promise<void> {
+  await tx
+    .update(syncRuns)
+    .set({ status: "queued", startedAt: null, finishedAt: null, errorMessage: message, updatedAt: sql`now()` })
+    .where(eq(syncRuns.id, runId));
+}
+
 async function finishRun(tx: UserTransaction, runId: string, errorMessage: string | null): Promise<void> {
   await tx
     .update(syncRuns)
@@ -218,18 +241,29 @@ export async function syncUser(
     });
     return { runId, status: "succeeded", counts };
   } catch (err) {
-    const errorMessage = isSourceError(err) || err instanceof SyncFailure ? err.message : MESSAGE_UNEXPECTED;
+    let errorMessage = isSourceError(err) || err instanceof SyncFailure ? err.message : MESSAGE_UNEXPECTED;
+    let retryQueued = false;
+    if (isSourceError(err) && err.code === "RATE_LIMITED" && deps.onRateLimited) {
+      const outcome = await deps.onRateLimited({
+        runId,
+        ...(err.retryAfterSec === undefined ? {} : { retryAfterSec: err.retryAfterSec }),
+      });
+      errorMessage = outcome.message;
+      retryQueued = outcome.status === "queued";
+    }
     await withUserContext(db, context, async (tx) => {
       // Key từng chạy nay bị Garmin từ chối: chuyển kết nối sang needs_reauth đúng một lần, không thử lại.
       if (isSourceError(err) && err.code === "KEY_EXPIRED") {
         await markSourceNeedsReauth(tx, { userId: input.userId, source: input.source });
       }
-      await finishRun(tx, runId, errorMessage);
+      if (retryQueued) await requeueRun(tx, runId, errorMessage);
+      else await finishRun(tx, runId, errorMessage);
     });
     return {
       runId,
       status: "failed",
       errorMessage,
+      ...(retryQueued ? { retryQueued } : {}),
       ...(isSourceError(err) ? { errorCode: err.code } : {}),
       ...(isSourceError(err) && err.retryAfterSec !== undefined ? { retryAfterSec: err.retryAfterSec } : {}),
       cause: err,

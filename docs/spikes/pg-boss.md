@@ -196,6 +196,29 @@ Mã ở `apps/worker/src/schedule/`, handler `handlers/sync-schedule.ts`, hàng 
   `schedule:simulate -- --date <ngày>` (đồng hồ giả, gửi vào pg-boss thật, đếm job theo người). Kịch bản:
   `plans/261208-2208-29-e2-garmin-sync/manual-tests/44-sync-schedule.md`.
 
+## Đã áp dụng ở #45 (429 của Garmin)
+
+Mã ở `apps/worker/src/handlers/sync-user.ts`, `sync/rate-limit-backoff.ts`, `sync/run-status.ts`,
+`queues.ts` (`sendSyncUserRetry`); adapter `packages/sources/src/garmin/personal-api-adapter.ts`.
+Kịch bản: `plans/261208-2208-29-e2-garmin-sync/manual-tests/45-rate-limit-backoff.md`.
+
+- Adapter: `Retry-After` dạng giây hoặc ngày giờ HTTP (IMF-fixdate, RFC 850, asctime) → `retryAfterSec`,
+  tối thiểu 1; thiếu hoặc sai dạng → `RATE_LIMIT_DEFAULT_WAIT_SEC` 60 giây. Chuỗi ngày phải mở đầu bằng
+  tên thứ vì `Date.parse` của V8 nhận cả `-5`, `1.5` thành ngày năm 2001.
+- Handler không ném khi 429 (không dùng `retryDelay`/`retryLimit` của hàng đợi): `syncUser` gọi
+  `onRateLimited` trước khi đóng dòng, handler `sendAfter` job mới chạy sau đúng `retryAfterSec` (tối
+  thiểu 2 giây) với `id = jobIdFromKey("sync-user", "<id job đầu>:429:<lần>")`, giữ `runId`, `trigger`,
+  `runTrigger`, `slot` và `priority` 10 của job thủ công. Dòng `sync_runs` đi thẳng `running` → `queued`,
+  nên `GET /api/sync/status` không thấy `failed` thoáng qua.
+- Trần: 3 lần thử lại mỗi lần đồng bộ; `Retry-After` > 900 giây thì dừng ngay. Hết lượt: `failed` với
+  lời tiếng Việt, mốc kế tiếp kéo lại cùng cửa sổ.
+- Không khoá toàn cục, không ngủ trong handler: job bị 429 kết thúc ngay, worker lấy job kế (người
+  khác) ở lượt poll sau (đo được ≈ 2 giây). Ngược lại, lần thử lại có thể chạy muộn hơn `Retry-After` vài
+  giây khi worker đang bận job khác (`localConcurrency` 1), không bao giờ sớm hơn.
+- Dòng kẹt khi tiến trình chết: đầu mỗi job `sync-user`, `failStaleRuns` đóng `failed` các dòng
+  `queued`/`running` của chính người đó không cập nhật quá 1800 giây (2 × `expireInSeconds`). Không cần
+  `deadLetter` hay migration; dòng được đóng chậm nhất ở mốc đồng bộ kế tiếp của người đó.
+
 ## Giới hạn
 
 - Một lần đo trên máy dev, một worker mỗi lúc; chưa đo nhiều worker chạy song song (pg-boss chốt lượt cron

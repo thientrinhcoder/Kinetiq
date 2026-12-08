@@ -27,6 +27,11 @@ export interface SyncUserJob {
    * (15 phút trước tin sáng). Job thủ công và job cũ không có trường này.
    */
   runTrigger?: "schedule" | "morning";
+  /**
+   * Chỉ có ở job thử lại sau 429 (`sendSyncUserRetry`): id job đầu tiên của chuỗi (khoá chống trùng) và
+   * số lần đã lùi, 1..`RATE_LIMIT_MAX_RETRIES`. Job thử lại luôn mang `runId` của dòng `sync_runs` đầu.
+   */
+  rateLimit?: { rootJobId: string; attempt: number };
 }
 
 /** Job nhịp của hàng đợi `sync-schedule`: dữ liệu tĩnh của lịch, giữ giờ danh nghĩa của mốc cố định. */
@@ -128,4 +133,28 @@ export async function sendSyncUser(boss: PgBoss, job: SyncUserJob): Promise<stri
 /** Xếp job tính lại điểm; trả `null` khi đã có job đang chờ cho cùng người và ngày. */
 export async function sendRecomputeScores(boss: PgBoss, job: RecomputeScoresJob): Promise<string | null> {
   return boss.send(QUEUES.recomputeScores, job, { singletonKey: `${job.userId}:${job.date}` });
+}
+
+/**
+ * Xếp lại job `sync-user` của một người sau khi nguồn trả 429, chạy sau `delaySec` giây. Id cố định từ
+ * khoá `<id job đầu>:429:<lần>`: handler chạy lại (worker chết sau khi gửi) không sinh job trùng, khi
+ * đó trả `null`. Giữ `priority` thủ công để lần thử lại của "Đồng bộ ngay" vẫn chạy trước job theo lịch.
+ * Không dùng `retryDelay` của hàng đợi vì pg-boss không đọc `Retry-After` và mỗi lần ném lỗi tính vào
+ * `retryLimit`.
+ */
+export async function sendSyncUserRetry(
+  boss: Pick<PgBoss, "sendAfter">,
+  job: SyncUserJob & { runId: string; rateLimit: { rootJobId: string; attempt: number } },
+  delaySec: number,
+): Promise<string | null> {
+  const key = `${job.rateLimit.rootJobId}:429:${job.rateLimit.attempt}`;
+  return boss.sendAfter(
+    QUEUES.syncUser,
+    job,
+    {
+      id: jobIdFromKey(QUEUES.syncUser, key),
+      ...(job.trigger === "manual" ? { priority: MANUAL_SYNC_PRIORITY } : {}),
+    },
+    delaySec,
+  );
 }

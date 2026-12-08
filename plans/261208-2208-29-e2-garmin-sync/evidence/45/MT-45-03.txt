@@ -1,0 +1,48 @@
+# MT-45-03 — Lan hết bị giới hạn sau 2 lần 429 (Retry-After dạng ngày giờ HTTP, 10 giây); job theo lịch
+# Chạy: 08/12/2026 23:09 giờ VN, database kinetiq_e2_backoff, giả lập 4645 chế độ key Lan: rate-limit=2,retry-after=10,retry-after-date
+
+## Gửi job theo lịch (không có runId)
+2026-12-08T16:08:42.287Z <id Lan>: schedule job=2784aaf6-d3bb-5a7d-b68d-32b6577ac030 run=(worker tạo)
+
+## sync_runs của Lan theo lịch (phải đúng 1 dòng cho chuỗi)
+                run_id                | trigger  |  status   |  requested   |   started    |   finished   | error_message 
+--------------------------------------+----------+-----------+--------------+--------------+--------------+---------------
+ e1339ca8-9a6c-4acb-98f4-bc5425f43eb6 | schedule | succeeded | 16:08:43.542 | 16:09:07.543 | 16:09:29.587 | 
+(1 row)
+
+## pgboss.job của chuỗi
+                  id                  |   state   | priority |  trigger  |          slot          |                             rate_limit                              |                run_id                |   created    | delay_s |   started    
+--------------------------------------+-----------+----------+-----------+------------------------+---------------------------------------------------------------------+--------------------------------------+--------------+---------+--------------
+ 2784aaf6-d3bb-5a7d-b68d-32b6577ac030 | completed |        0 | scheduled | 2026-12-08T23:08+07:00 |                                                                     |                                      | 16:08:42.283 |       0 | 16:08:43.524
+ eeef31a9-ff41-5d36-a86b-2b3de73aa2cc | completed |        0 | scheduled | 2026-12-08T23:08+07:00 | {"attempt": 1, "rootJobId": "2784aaf6-d3bb-5a7d-b68d-32b6577ac030"} | e1339ca8-9a6c-4acb-98f4-bc5425f43eb6 | 16:08:43.552 |      10 | 16:08:55.530
+ 4cc65543-afe1-5000-9f60-3cc170b4aa8e | completed |        0 | scheduled | 2026-12-08T23:08+07:00 | {"attempt": 2, "rootJobId": "2784aaf6-d3bb-5a7d-b68d-32b6577ac030"} | e1339ca8-9a6c-4acb-98f4-bc5425f43eb6 | 16:08:55.561 |      10 | 16:09:07.537
+(3 rows)
+
+## Lời gọi tới máy chủ giả lập (UTC); 429 kèm Retry-After dạng ngày HTTP
+2026-12-08T16:08:43.551Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+2026-12-08T16:08:55.559Z POST /personalapitoken-service/personal-api/personal-api-key/token 429 key=f4ad220e
+2026-12-08T16:09:07.551Z POST /personalapitoken-service/personal-api/personal-api-key/token 200 key=f4ad220e
+2026-12-08T16:09:09.554Z GET /usersummary-service/v2/dailysummaries 200 key=f4ad220e
+2026-12-08T16:09:11.559Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T16:09:13.562Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T16:09:15.564Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T16:09:17.567Z GET /hrv-service/hrv/2026-12-06 204 key=f4ad220e
+2026-12-08T16:09:19.571Z GET /hrv-service/hrv/2026-12-07 204 key=f4ad220e
+2026-12-08T16:09:21.572Z GET /hrv-service/hrv/2026-12-08 204 key=f4ad220e
+2026-12-08T16:09:23.573Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T16:09:25.576Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T16:09:27.580Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T16:09:29.582Z GET /activitylist-service/activities/search/activities 200 key=f4ad220e
+
+## Khoảng cách giữa hai lời gọi đổi token liên tiếp của Lan (giây)
+12, 12
+
+## Trạng thái dòng sync_runs, đọc mỗi 0,3 giây (đếm theo thứ tự; không có failed)
+   3 (chưa có dòng)
+  60 queued
+  54 running
+   1 succeeded
+
+## Log worker (phần của ca này)
+[worker] sync-user: run e1339ca8-9a6c-4acb-98f4-bc5425f43eb6 bị giới hạn 429, thử lại lần 1 sau 10 giây (job eeef31a9-ff41-5d36-a86b-2b3de73aa2cc)
+[worker] sync-user: run e1339ca8-9a6c-4acb-98f4-bc5425f43eb6 bị giới hạn 429, thử lại lần 2 sau 10 giây (job 4cc65543-afe1-5000-9f60-3cc170b4aa8e)
