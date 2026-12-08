@@ -8,5 +8,6 @@ describe("sources: hợp đồng kết nối Garmin", () => {
   it.todo("chấp nhận năm trạng thái not_connected, unverified, active, invalid, needs_reauth");
   it.todo("ConnectionCheckResult: ok = false bắt buộc có errorCode và message");
   it.todo("ConnectionCheckResult: ok = true từ chối errorCode khác null");
+  it.todo("ConnectionCheckResult: retryAfterSec chỉ nhận khi errorCode là RATE_LIMITED, mặc định null");
   it.todo("HistoryBackfill từ chối daysLoaded lớn hơn daysTotal");
 });

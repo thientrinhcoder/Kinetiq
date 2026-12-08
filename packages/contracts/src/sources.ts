@@ -79,12 +79,18 @@ export const ConnectionCheckResultSchema = z
     errorCode: SourceErrorCodeSchema.nullable(),
     /** Lời tiếng Việt kèm cách khắc phục; `null` khi `ok`. */
     message: z.string().min(1).nullable(),
+    /** Số giây Garmin yêu cầu chờ; chỉ có khi `errorCode` là `RATE_LIMITED` và Garmin trả `Retry-After`. */
+    retryAfterSec: z.number().int().min(1).nullable().default(null),
     checkedAt: IsoDateTimeSchema,
     connection: SourceConnectionSchema,
   })
   .refine((r) => r.ok === (r.errorCode === null) && r.ok === (r.message === null), {
     message: "errorCode và message có khi và chỉ khi ok = false",
     path: ["errorCode"],
+  })
+  .refine((r) => r.retryAfterSec === null || r.errorCode === "RATE_LIMITED", {
+    message: "retryAfterSec chỉ đi kèm RATE_LIMITED",
+    path: ["retryAfterSec"],
   })
   .meta({ id: "ConnectionCheckResult" });
 export type ConnectionCheckResult = z.infer<typeof ConnectionCheckResultSchema>;
