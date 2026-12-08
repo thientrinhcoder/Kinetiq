@@ -24,6 +24,11 @@ export const MOCK_SCENARIOS = [
   "rate-limited",
   "unauthorized",
   "offline",
+  // Trạng thái kết nối Garmin lúc mở (các kịch bản khác coi như đã kết nối, nạp xong lịch sử).
+  "garmin-not-connected",
+  "garmin-backfilling",
+  "garmin-needs-reauth",
+  "garmin-invalid",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

@@ -207,6 +207,8 @@ story này.
 
 Gọi `GET/PUT /api/sources/garmin` và `POST /api/sources/garmin/check`, thăm dò tiến độ nạp lịch sử,
 điều hướng giữa bốn màn và về `/`, lời nhắc `needs_reauth` trên màn Hôm nay thuộc story FE #35.
+Màn thật nằm ở `/toi/garmin` (`apps/web/src/app/toi/garmin/`), lối vào là hàng "Kết nối Garmin" trong
+thẻ "Hồ sơ và gia đình" của `/toi`; lời nhắc trên màn Hôm nay chưa làm.
 Nút "Đồng bộ ngay" thuộc `apps/web/src/components/sync/` (story #48).
 
 Hợp đồng chưa có thời gian chờ cho `RATE_LIMITED` của lần kiểm tra (không có `retryAfterSeconds`

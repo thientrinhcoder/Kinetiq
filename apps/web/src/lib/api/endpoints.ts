@@ -1,10 +1,25 @@
 import {
+  ConnectionCheckResultSchema,
+  GarminConnectRequestSchema,
   HealthResponseSchema,
+  SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
   TodayResponseSchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
+
+/**
+ * Phản hồi không có nội dung cần đọc (ví dụ 204 của `DELETE`). Hợp đồng chưa chốt thân trả về của
+ * `DELETE /api/sources/garmin`, nên nhận cả thân rỗng lẫn một `SourceConnection`; mọi thân khác là lệch hợp đồng.
+ */
+export const NoContentSchema: Schema<void> = {
+  safeParse(data) {
+    if (data === undefined) return { success: true, data: undefined };
+    const parsed = SourceConnectionSchema.safeParse(data);
+    return parsed.success ? { success: true, data: undefined } : { success: false, error: parsed.error };
+  },
+};
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type ApiPath = `/api/${string}`;
@@ -40,4 +55,29 @@ export const endpoints = {
   }),
   // API chưa có endpoint này; hợp đồng đã chốt ở `TodayResponseSchema` (`?date=YYYY-MM-DD`).
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
+  // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
+  garminConnection: defineEndpoint({
+    method: "GET",
+    path: "/api/sources/garmin",
+    response: SourceConnectionSchema,
+  }),
+  /** Lưu key mới (thay key cũ) rồi kiểm tra ngay; `ok = false` vẫn là HTTP 200. */
+  garminConnect: defineEndpoint({
+    method: "PUT",
+    path: "/api/sources/garmin",
+    request: GarminConnectRequestSchema,
+    response: ConnectionCheckResultSchema,
+  }),
+  /** "Kiểm tra kết nối" với key đang lưu. */
+  garminCheck: defineEndpoint({
+    method: "POST",
+    path: "/api/sources/garmin/check",
+    response: ConnectionCheckResultSchema,
+  }),
+  /** Ngắt kết nối: xoá key đã lưu. */
+  garminDisconnect: defineEndpoint({
+    method: "DELETE",
+    path: "/api/sources/garmin",
+    response: NoContentSchema,
+  }),
 };

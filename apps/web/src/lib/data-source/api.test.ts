@@ -11,3 +11,14 @@ describe("getDataSource", () => {
   it.todo("chế độ mock trả nguồn mẫu theo kịch bản truyền vào");
   it.todo("chế độ api trả nguồn gọi API, bỏ qua kịch bản");
 });
+
+describe("createApiDataSource Garmin", () => {
+  it.todo("getGarminConnection gọi GET /api/sources/garmin, trả SourceConnection không chứa key");
+  it.todo("connectGarmin gửi PUT với thân { apiKey } đúng như truyền vào, trả ConnectionCheckResult");
+  it.todo("connectGarmin nhận ok = false, errorCode INVALID_KEY ở HTTP 200 và trả kết quả, không ném lỗi");
+  it.todo("connectGarmin nhận RATE_LIMITED kèm retryAfterSec 120 và giữ nguyên trường này");
+  it.todo("checkGarminConnection gọi POST /api/sources/garmin/check không kèm thân");
+  it.todo("disconnectGarmin gọi DELETE /api/sources/garmin, 204 thân rỗng trả undefined");
+  it.todo("401 từ mọi hàm Garmin ném ApiClientError kind unauthorized; 500 ném kind http");
+  it.todo("mất mạng khi PUT ném ApiClientError kind network; key không bị ghi vào thông điệp lỗi");
+});
