@@ -1,0 +1,13 @@
+{
+  "name": "@kinetiq/garmin-fake",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Máy chủ giả lập Garmin Connect Personal API phát lại dữ liệu spike, có chế độ 401, 429, 5xx, ngắt kết nối",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/main.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

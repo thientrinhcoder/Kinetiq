@@ -1,0 +1,104 @@
+// Chế độ lỗi của máy chủ giả lập. Chuỗi chế độ gồm các mục cách nhau bởi dấu phẩy:
+//   expire-after-token      key coi như hết hạn: token đã cấp bị 401, đổi token mới bị 401
+//   rate-limit=N            N lời gọi kế tiếp trả 429 kèm Retry-After
+//   retry-after=S           số giây trong Retry-After (mặc định 60); `none` để bỏ header
+//   fail-after=N            N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi
+//   server-error-after=N    N lời gọi kế tiếp bình thường, sau đó trả 503
+// Chuỗi rỗng hoặc `normal` là chạy bình thường.
+
+export interface ModeSpec {
+  expireAfterToken: boolean;
+  rateLimit: number;
+  /** `null`: không gửi Retry-After. */
+  retryAfterSec: number | null;
+  failAfter: number | null;
+  serverErrorAfter: number | null;
+}
+
+export const NORMAL_MODE: ModeSpec = {
+  expireAfterToken: false,
+  rateLimit: 0,
+  retryAfterSec: 60,
+  failAfter: null,
+  serverErrorAfter: null,
+};
+
+export class ModeParseError extends Error {
+  override readonly name = "ModeParseError";
+}
+
+const parseCount = (name: string, raw: string | undefined): number => {
+  if (raw === undefined || !/^\d+$/.test(raw)) {
+    throw new ModeParseError(`Chế độ ${name} cần số nguyên không âm, ví dụ ${name}=3.`);
+  }
+  return Number(raw);
+};
+
+export function parseMode(input: string): ModeSpec {
+  const spec: ModeSpec = { ...NORMAL_MODE };
+  for (const item of input.split(",").map((s) => s.trim()).filter(Boolean)) {
+    const [name, raw] = item.split("=", 2) as [string, string | undefined];
+    switch (name) {
+      case "normal":
+        break;
+      case "expire-after-token":
+        spec.expireAfterToken = true;
+        break;
+      case "rate-limit":
+        spec.rateLimit = parseCount(name, raw);
+        break;
+      case "retry-after":
+        spec.retryAfterSec = raw === "none" ? null : parseCount(name, raw);
+        break;
+      case "fail-after":
+        spec.failAfter = parseCount(name, raw);
+        break;
+      case "server-error-after":
+        spec.serverErrorAfter = parseCount(name, raw);
+        break;
+      default:
+        throw new ModeParseError(
+          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, fail-after=N, server-error-after=N.`,
+        );
+    }
+  }
+  return spec;
+}
+
+/** Hành động máy chủ phải làm với một lời gọi. */
+export type ModeAction =
+  | { kind: "pass" }
+  | { kind: "expired" }
+  | { kind: "rate-limited"; retryAfterSec: number | null }
+  | { kind: "drop-connection" }
+  | { kind: "server-error" };
+
+/** Chế độ đang chạy cho một phạm vi (toàn máy chủ hoặc một key), kèm bộ đếm lời gọi. */
+export class ModeState {
+  readonly spec: ModeSpec;
+  private calls = 0;
+  private rateLimitLeft: number;
+
+  constructor(spec: ModeSpec) {
+    this.spec = spec;
+    this.rateLimitLeft = spec.rateLimit;
+  }
+
+  /** Ghi nhận một lời gọi và quyết định cách trả lời. */
+  next(): ModeAction {
+    this.calls += 1;
+    const { spec } = this;
+    if (spec.failAfter !== null && this.calls > spec.failAfter) return { kind: "drop-connection" };
+    if (spec.serverErrorAfter !== null && this.calls > spec.serverErrorAfter) return { kind: "server-error" };
+    if (this.rateLimitLeft > 0) {
+      this.rateLimitLeft -= 1;
+      return { kind: "rate-limited", retryAfterSec: spec.retryAfterSec };
+    }
+    if (spec.expireAfterToken) return { kind: "expired" };
+    return { kind: "pass" };
+  }
+
+  describe(): Record<string, unknown> {
+    return { ...this.spec, calls: this.calls, rateLimitLeft: this.rateLimitLeft };
+  }
+}
