@@ -4,6 +4,10 @@ describe("createApiDataSource", () => {
   it.todo("getHealth gọi endpoint health qua client");
   it.todo("getToday gọi endpoint today, truyền date vào query khi có");
   it.todo("requestSync mặc định gửi { source: 'garmin' }");
+  it.todo("requestSync nhận 429 SyncCooldownError ném ApiClientError rate_limited với retryAfterSec 252 từ thân");
+  it.todo("getSyncStatus gọi GET /api/sync/status, trả SyncStatus");
+  it.todo("getSyncRun gọi GET /api/sync/<runId> với đúng runId truyền vào, trả SyncRun");
+  it.todo("getSyncRun 404 ném ApiClientError kind http status 404");
   it.todo("lỗi ApiClientError từ client được ném nguyên trạng cho màn hình");
 });
 

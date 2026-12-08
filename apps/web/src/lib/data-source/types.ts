@@ -5,6 +5,7 @@ import type {
   SourceConnection,
   SyncRequest,
   SyncRun,
+  SyncStatus,
   TodayResponse,
 } from "@kinetiq/contracts";
 
@@ -16,7 +17,12 @@ export interface DataSource {
   getHealth(): Promise<HealthResponse>;
   /** `date` dạng `YYYY-MM-DD`; bỏ trống là hôm nay theo giờ của người dùng. */
   getToday(options?: { date?: string }): Promise<TodayResponse>;
+  /** "Đồng bộ ngay" (`POST /api/sync`). Bấm trong thời gian chờ ném `ApiClientError` `rate_limited` kèm `retryAfterSec`. */
   requestSync(request?: SyncRequest): Promise<SyncRun>;
+  /** Trạng thái đồng bộ hiện tại (`GET /api/sync/status`): lần chạy mới nhất, mốc "Cập nhật lúc", thời gian chờ. */
+  getSyncStatus(): Promise<SyncStatus>;
+  /** Một lần đồng bộ (`GET /api/sync/:runId`), để hỏi lại tới khi `succeeded` hoặc `failed`. */
+  getSyncRun(runId: string): Promise<SyncRun>;
   /** Trạng thái kết nối Garmin của người đang đăng nhập (`GET /api/sources/garmin`). Không chứa key. */
   getGarminConnection(): Promise<SourceConnection>;
   /**

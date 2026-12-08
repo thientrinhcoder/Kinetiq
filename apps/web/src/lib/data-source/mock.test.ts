@@ -4,7 +4,6 @@ describe("createMockDataSource", () => {
   it.todo("ready: getToday trả todayReadyFixture (Hồi phục 72, cập nhật 14:02)");
   it.todo("learning: getToday trả todayLearningFixture, đang học 5/14 ngày, Hồi phục null");
   it.todo("getHealth trả healthOkFixture");
-  it.todo("requestSync trả syncQueuedFixture; kịch bản sync-failed trả syncFailedFixture");
   it.todo("rate-limited: mọi hàm ném ApiClientError rate_limited, retryAfterSec 120, thông điệp từ rateLimitedErrorFixture");
   it.todo("unauthorized: ném kind unauthorized");
   it.todo("offline: ném kind network");
@@ -42,5 +41,31 @@ describe("createMockDataSource Garmin", () => {
     it.todo("checkGarminConnection khi invalid trả INVALID_KEY; khi needs_reauth trả KEY_EXPIRED");
     it.todo("kịch bản rate-limited, unauthorized, offline: mọi hàm Garmin ném lỗi như các hàm khác");
     it.todo("mọi kết quả kiểm tra qua ConnectionCheckResultSchema (errorCode và message có khi và chỉ khi ok = false)");
+  });
+});
+
+describe("createMockDataSource đồng bộ", () => {
+  describe("ca thường", () => {
+    it.todo("ready: getSyncStatus lúc đầu chưa có lần chạy, lastSucceededAt 14:02 01/12/2026 (khớp todayReadyFixture), không chờ");
+    it.todo("requestSync trả lần chạy queued, runId UUID v4 hợp lệ, cooldownRemainingSec 300, nextAllowedAt = lúc bấm + 5 phút");
+    it.todo("getSyncRun: queued trong 1 giây đầu, running tới giây thứ 4, rồi succeeded có finishedAt = lúc bấm + 4 giây");
+    it.todo("sau khi succeeded: getSyncStatus có latestRun succeeded và lastSucceededAt = finishedAt của lần chạy");
+    it.todo("sync-running: lúc mở đã có lần chạy theo lịch đang dở, không tính thời gian chờ (cooldownRemainingSec 0), tự xong sau vài giây");
+    it.todo("sync-cooldown: requestSync ngay khi mở ném 429 retryAfterSec 252 (nút 'Thử lại sau 04:12')");
+    it.todo("mọi SyncRun và SyncStatus trả về qua SyncRunSchema và SyncStatusSchema của hợp đồng");
+  });
+  describe("ca biên", () => {
+    it.todo("bấm lại trong 5 phút ném ApiClientError rate_limited, status 429, code RATE_LIMITED, retryAfterSec = số giây còn lại (làm tròn lên)");
+    it.todo("bấm lại sau đúng 5 phút được nhận lần chạy mới");
+    it.todo("thời gian chờ tính từ lần bấm gần nhất, không từ lần chạy theo lịch");
+    it.todo("trạng thái giữ ở mức module theo kịch bản: hai nguồn mock cùng kịch bản thấy cùng lần chạy và thời gian chờ");
+    it.todo("trạng thái tính theo đồng hồ lúc trả (sau delayMs), không theo lúc gọi");
+    it.todo("learning: lastSucceededAt lúc đầu là 07:15 01/12/2026 của todayLearningFixture");
+  });
+  describe("ca lỗi", () => {
+    it.todo("sync-failed: lần chạy kết thúc failed với errorMessage của syncFailedFixture, lastSucceededAt không đổi");
+    it.todo("sync-stuck: lần chạy ở running mãi, finishedAt null");
+    it.todo("getSyncRun với runId lạ ném ApiClientError http 404 'Không tìm thấy lần đồng bộ này.'");
+    it.todo("rate-limited, unauthorized, offline: requestSync, getSyncStatus, getSyncRun ném lỗi như các hàm khác");
   });
 });

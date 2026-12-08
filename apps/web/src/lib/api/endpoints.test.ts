@@ -4,6 +4,9 @@ describe("endpoints", () => {
   it.todo("health là GET /api/health, phản hồi HealthResponseSchema, không có thân yêu cầu");
   it.todo("sync là POST /api/sync, yêu cầu SyncRequestSchema, phản hồi SyncRunSchema");
   it.todo("today là GET /api/today, phản hồi TodayResponseSchema");
+  it.todo("syncStatus là GET /api/sync/status, phản hồi SyncStatusSchema, không có thân yêu cầu");
+  it.todo("syncRun(runId) là GET /api/sync/<runId>, phản hồi SyncRunSchema, không có thân yêu cầu");
+  it.todo("syncRun mã hoá runId bằng encodeURIComponent: 'a/b' thành /api/sync/a%2Fb, không đổi sang path khác");
   it.todo("mọi path bắt đầu bằng /api/");
 });
 

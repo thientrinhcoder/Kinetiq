@@ -5,6 +5,7 @@ export {
   ApiClientError,
   isApiClientError,
   parseRetryAfter,
+  retryAfterFromBody,
   userMessageFor,
   type ApiClientErrorInit,
   type ApiErrorKind,
