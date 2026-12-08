@@ -27,6 +27,8 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/me": { access: "session", note: "người dùng của phiên, không nhận mã từ ngoài" },
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
+  "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
+  "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình" },
 
   // Better Auth: không cần phiên.

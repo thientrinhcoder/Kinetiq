@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 describe("findRouteRule", () => {
   it.todo("GET /api/me, POST /api/me/password, POST /api/sync được phân loại session");
   it.todo("POST /api/admin/users/reset-password và mọi /api/auth/admin/* được phân loại admin");
+  it.todo("GET /api/admin/users và POST /api/admin/users được phân loại admin: member nhận 403, khách nhận 401");
   it.todo("GET /api/health được phân loại public");
   it.todo("endpoint Better Auth nhiều method (GET và POST /api/auth/get-session) tra quy tắc theo từng method");
   it.todo("lỗi: route mới GET /api/sleeps chưa có trong bảng thì trả undefined (báo \"chưa phân loại\")");
