@@ -8,6 +8,13 @@ describe("parseRetryAfter", () => {
   it.todo("null, chuỗi rỗng, chữ, số âm, số thập phân trả undefined");
 });
 
+describe("retryAfterFromBody", () => {
+  it.todo("thân SyncCooldownError { error: { retryAfterSec: 252 } } trả 252");
+  it.todo("retryAfterSec 300 (biên trên của hợp đồng) trả 300; 1 trả 1");
+  it.todo("thiếu error, thiếu retryAfterSec, null, chuỗi, mảng trả undefined");
+  it.todo("retryAfterSec 0, số âm, số thập phân, chuỗi '252' trả undefined");
+});
+
 describe("ApiClientError", () => {
   it.todo("instanceof Error và ApiClientError, name là ApiClientError");
   it.todo("isApiClientError nhận đúng lỗi của lớp, từ chối Error thường");

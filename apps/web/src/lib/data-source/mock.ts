@@ -1,4 +1,12 @@
-import type { ConnectionCheckResult, SourceConnection, SourceErrorCode } from "@kinetiq/contracts";
+import {
+  SYNC_COOLDOWN_SEC,
+  type ConnectionCheckResult,
+  type SourceConnection,
+  type SourceErrorCode,
+  type SyncRun,
+  type SyncRunStatus,
+  type SyncStatus,
+} from "@kinetiq/contracts";
 import {
   garminActiveFixture,
   garminBackfillingFixture,
@@ -8,7 +16,6 @@ import {
   healthOkFixture,
   rateLimitedErrorFixture,
   syncFailedFixture,
-  syncQueuedFixture,
   todayLearningFixture,
   todayReadyFixture,
 } from "@kinetiq/contracts/fixtures";
@@ -41,6 +48,14 @@ export const MOCK_GARMIN_CHECK_MS = 1200;
 /** Trong lúc nạp lịch sử, mock nạp thêm `MOCK_GARMIN_BACKFILL_STEP_DAYS` ngày sau mỗi `MOCK_GARMIN_BACKFILL_STEP_MS`. */
 export const MOCK_GARMIN_BACKFILL_STEP_DAYS = 4;
 export const MOCK_GARMIN_BACKFILL_STEP_MS = 3000;
+
+/** Một lần đồng bộ giả lập ở `queued` trong `MOCK_SYNC_QUEUED_MS` đầu, rồi `running` tới `MOCK_SYNC_RUN_MS` thì xong. */
+export const MOCK_SYNC_QUEUED_MS = 1000;
+export const MOCK_SYNC_RUN_MS = 4000;
+/** Kịch bản `sync-cooldown`: lần bấm trước cách đây 48 giây, nên bấm lại phải chờ 252 giây (04:12). */
+export const MOCK_SYNC_COOLDOWN_ELAPSED_SEC = 48;
+
+const MOCK_COOLDOWN_MESSAGE = "Bạn vừa đồng bộ. Đồng bộ thủ công cách nhau 5 phút.";
 
 const MOCK_CHECK_MESSAGES: Record<SourceErrorCode, string> = {
   INVALID_KEY: garminCheckInvalidKeyFixture.message ?? "Garmin không nhận key này.",
@@ -119,6 +134,99 @@ function advanceBackfill(connection: SourceConnection, elapsedMs: number): Sourc
   };
 }
 
+/**
+ * Đồng bộ giả lập, giữ ở mức module theo kịch bản như kết nối Garmin: màn Hôm nay gọi từ phía client,
+ * tải lại trang thì về trạng thái đầu của kịch bản (kể cả thời gian chờ 5 phút).
+ * `outcome` là kết cục khi hết `MOCK_SYNC_RUN_MS`; `never` là lần chạy không bao giờ xong.
+ */
+type MockSyncRun = { runId: string; requestedAt: number; outcome: "succeeded" | "failed" | "never" };
+type SyncMockEntry = {
+  runs: MockSyncRun[];
+  /** Lần bấm "Đồng bộ ngay" gần nhất (ms); lần chạy theo lịch không tính vào thời gian chờ. */
+  lastManualAt: number | null;
+  initialLastSucceededAt: string | null;
+  /**
+   * `sync-cooldown`: lần bấm đầu tiên dời mốc bấm trước về đúng 48 giây trước đó, để nút luôn hiện
+   * "Thử lại sau 04:12" dù người thử mở màn bao lâu rồi mới bấm.
+   */
+  anchorOnFirstPress?: boolean;
+};
+const syncStores = new Map<MockScenario, SyncMockEntry>();
+let mockRunCounter = 0;
+
+/** UUID v4 hợp lệ, tăng dần; không dùng `crypto.randomUUID` vì không có khi mở qua http bằng IP LAN. */
+function nextMockRunId(): string {
+  mockRunCounter += 1;
+  return `00000000-0000-4000-8000-${mockRunCounter.toString(16).padStart(12, "0")}`;
+}
+
+function initialSync(scenario: MockScenario, now: number): SyncMockEntry {
+  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayReadyFixture.updatedAt };
+  switch (scenario) {
+    case "learning":
+      return { ...base, initialLastSucceededAt: todayLearningFixture.updatedAt };
+    case "sync-running":
+      // Lần chạy theo lịch vừa bắt đầu: màn mở ra phải thấy "Đang đồng bộ…" rồi tự xong.
+      return { ...base, runs: [{ runId: nextMockRunId(), requestedAt: now - 500, outcome: "succeeded" }] };
+    case "sync-cooldown": {
+      const pressedAt = now - MOCK_SYNC_COOLDOWN_ELAPSED_SEC * 1000;
+      return {
+        ...base,
+        runs: [{ runId: nextMockRunId(), requestedAt: pressedAt, outcome: "succeeded" }],
+        lastManualAt: pressedAt,
+        anchorOnFirstPress: true,
+      };
+    }
+    default:
+      return base;
+  }
+}
+
+function outcomeFor(scenario: MockScenario): MockSyncRun["outcome"] {
+  if (scenario === "sync-failed") return "failed";
+  if (scenario === "sync-stuck") return "never";
+  return "succeeded";
+}
+
+function cooldownSec(entry: SyncMockEntry, now: number): number {
+  if (entry.lastManualAt === null) return 0;
+  return Math.max(0, Math.ceil((entry.lastManualAt + SYNC_COOLDOWN_SEC * 1000 - now) / 1000));
+}
+
+function runStatus(run: MockSyncRun, now: number): SyncRunStatus {
+  const elapsed = now - run.requestedAt;
+  if (run.outcome !== "never" && elapsed >= MOCK_SYNC_RUN_MS) return run.outcome;
+  return elapsed < MOCK_SYNC_QUEUED_MS ? "queued" : "running";
+}
+
+function toSyncRun(run: MockSyncRun, entry: SyncMockEntry, now: number): SyncRun {
+  const status = runStatus(run, now);
+  const finished = status === "succeeded" || status === "failed";
+  return {
+    runId: run.runId,
+    source: "garmin",
+    status,
+    requestedAt: new Date(run.requestedAt).toISOString(),
+    finishedAt: finished ? new Date(run.requestedAt + MOCK_SYNC_RUN_MS).toISOString() : null,
+    errorMessage: status === "failed" ? syncFailedFixture.errorMessage : null,
+    cooldownRemainingSec: cooldownSec(entry, now),
+    nextAllowedAt: new Date(entry.lastManualAt === null ? now : entry.lastManualAt + SYNC_COOLDOWN_SEC * 1000).toISOString(),
+  };
+}
+
+function toSyncStatus(entry: SyncMockEntry, now: number): SyncStatus {
+  const runs = entry.runs.map((run) => toSyncRun(run, entry, now));
+  const lastSucceeded = runs.filter((run) => run.status === "succeeded").at(-1);
+  return {
+    source: "garmin",
+    latestRun: runs.at(-1) ?? null,
+    lastSucceededAt: lastSucceeded?.finishedAt ?? entry.initialLastSucceededAt,
+    cooldownRemainingSec: cooldownSec(entry, now),
+    nextAllowedAt:
+      entry.lastManualAt === null ? null : new Date(entry.lastManualAt + SYNC_COOLDOWN_SEC * 1000).toISOString(),
+  };
+}
+
 function checkResult(
   connection: SourceConnection,
   errorCode: SourceErrorCode | null,
@@ -183,6 +291,23 @@ export function createMockDataSource({
     return connection;
   };
 
+  const readSync = (): SyncMockEntry => {
+    let entry = syncStores.get(scenario);
+    if (!entry) {
+      entry = initialSync(scenario, Date.now());
+      syncStores.set(scenario, entry);
+    }
+    return entry;
+  };
+
+  /** Như `respond` nhưng tính kết quả sau độ trễ, để trạng thái đồng bộ theo đúng lúc trả. */
+  async function respondLater<T>(compute: () => T): Promise<T> {
+    if (delayMs > 0) await sleep(delayMs);
+    const error = scenarioError(scenario);
+    if (error) throw error;
+    return structuredClone(compute());
+  }
+
   /** Thời gian Kinetiq hỏi Garmin, rồi lỗi theo kịch bản (429, 401, ngoại tuyến) như mọi hàm khác. */
   async function askGarmin<T>(compute: () => T): Promise<T> {
     await sleep(Math.max(delayMs, MOCK_GARMIN_CHECK_MS));
@@ -194,7 +319,46 @@ export function createMockDataSource({
   return {
     getHealth: () => respond(healthOkFixture),
     getToday: () => respond(scenario === "learning" ? todayLearningFixture : todayReadyFixture),
-    requestSync: () => respond(scenario === "sync-failed" ? syncFailedFixture : syncQueuedFixture),
+    requestSync: () =>
+      respondLater(() => {
+        const entry = readSync();
+        const now = Date.now();
+        if (entry.anchorOnFirstPress) {
+          const pressedAt = now - MOCK_SYNC_COOLDOWN_ELAPSED_SEC * 1000;
+          entry.anchorOnFirstPress = false;
+          entry.lastManualAt = pressedAt;
+          entry.runs = entry.runs.map((run) => ({ ...run, requestedAt: pressedAt }));
+        }
+        const wait = cooldownSec(entry, now);
+        if (wait > 0) {
+          throw new ApiClientError({
+            kind: "rate_limited",
+            status: 429,
+            code: "RATE_LIMITED",
+            serverMessage: MOCK_COOLDOWN_MESSAGE,
+            retryAfterSec: wait,
+          });
+        }
+        const run: MockSyncRun = { runId: nextMockRunId(), requestedAt: now, outcome: outcomeFor(scenario) };
+        entry.runs.push(run);
+        entry.lastManualAt = now;
+        return toSyncRun(run, entry, now);
+      }),
+    getSyncStatus: () => respondLater(() => toSyncStatus(readSync(), Date.now())),
+    getSyncRun: (runId) =>
+      respondLater(() => {
+        const entry = readSync();
+        const run = entry.runs.find((candidate) => candidate.runId === runId);
+        if (!run) {
+          throw new ApiClientError({
+            kind: "http",
+            status: 404,
+            code: "NOT_FOUND",
+            serverMessage: "Không tìm thấy lần đồng bộ này.",
+          });
+        }
+        return toSyncRun(run, entry, Date.now());
+      }),
 
     getGarminConnection: () => respond(readGarmin()),
 

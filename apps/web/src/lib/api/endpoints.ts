@@ -5,6 +5,7 @@ import {
   SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
+  SyncStatusSchema,
   TodayResponseSchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
@@ -53,6 +54,15 @@ export const endpoints = {
     request: SyncRequestSchema,
     response: SyncRunSchema,
   }),
+  /** Trạng thái đồng bộ của người đang đăng nhập: lần chạy mới nhất, mốc thành công, thời gian chờ. */
+  syncStatus: defineEndpoint({ method: "GET", path: "/api/sync/status", response: SyncStatusSchema }),
+  /** Một lần đồng bộ theo `runId` (UUID từ `POST /api/sync`); dùng để hỏi lại tới khi xong. */
+  syncRun: (runId: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/sync/${encodeURIComponent(runId)}`,
+      response: SyncRunSchema,
+    }),
   // API chưa có endpoint này; hợp đồng đã chốt ở `TodayResponseSchema` (`?date=YYYY-MM-DD`).
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
