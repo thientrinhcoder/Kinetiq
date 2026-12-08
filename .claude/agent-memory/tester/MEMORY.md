@@ -1,1 +1,1 @@
-- [UI QA Playwright pitfalls](ui-qa-playwright-pitfalls.md) — shared scratchpad, API-mode alert on `/`, aria-disabled clicks, pg-boss backfill after SIGTERM
+- [E2 QA pitfalls](project_e2_qa_pitfalls.md) — isolation:check fixture gap, 60/min throttle, serial backfill queue, bash vs zsh

@@ -70,7 +70,7 @@ export async function processSyncUserJob(
     { onRateLimited: (info) => scheduleRateLimitRetry(job, jobId, queue, info) },
   );
   if (result.status === "failed" && !result.retryQueued) {
-    console.warn(`[worker] sync-user: run ${result.runId} thất bại (${result.errorCode ?? "lỗi hệ thống"})`);
+    console.warn(`[worker] sync-user: run ${result.runId} thất bại (${result.errorCode ?? result.errorMessage})`);
   }
   return result;
 }

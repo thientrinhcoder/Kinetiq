@@ -3,7 +3,7 @@
 Người chạy: agent QA back-end, đêm 08–09/12/2026 (giờ Việt Nam). Mọi lời gọi Garmin đi tới máy chủ giả lập
 `tools/garmin-fake`; không dùng key Garmin thật, không đụng Garmin thật.
 
-**Kết luận:** 129 ca chạy, 127 đạt, 2 không đạt, 0 bỏ qua. Hai ca không đạt (MT-33A-11, MT-49-10) cùng một
+**Kết luận:** 129 ca chạy, 127 đạt, 2 không đạt, 0 bỏ qua (trên `ca35a18`). Sau khi sửa lỗi L1 (seed `history_backfills` cho B), `isolation:check` chạy lại 140/140 đạt, mã thoát 0 (`isolation-retest.txt`): **129/129 đạt**. Hai ca không đạt (MT-33A-11, MT-49-10) cùng một
 nguyên nhân: `isolation:check` thoát mã 1 vì đối chứng tầng DB của bảng `history_backfills` hỏng. Đây là lỗi
 của công cụ kiểm (fixture thiếu dòng), không phải rò rỉ dữ liệu. Ngoài ra có bốn quan sát mức thấp (mục "Lỗi và
 quan sát").
@@ -64,7 +64,7 @@ băm, trạng thái; không chép số đo sức khoẻ.
 | MT-33A-08 | Kiểm tra khi đã kết nối | Đạt | |
 | MT-33A-09 | 429: `RATE_LIMITED` | Đạt | `b`: `retryAfterSec: 60`, "khoảng 1 phút" thay vì `null` (#45) |
 | MT-33A-10 | 5xx/đứt kết nối: `UPSTREAM_UNAVAILABLE` | Đạt | trạng thái giữ `active` |
-| MT-33A-11 | Người khác không đọc/kiểm/xoá được | **Không đạt** | Ca API a–e đạt; 8 dòng `/api/sources/garmin` và `source_connections` tầng DB đạt. `isolation:check` tổng `139 đạt, 1 trượt`, exit 1: dòng `history_backfills của <B>` "đối chứng hỏng" (lỗi L1) |
+| MT-33A-11 | Người khác không đọc/kiểm/xoá được | **Không đạt → Đạt khi chạy lại sau sửa L1** | Ca API a–e đạt; 8 dòng `/api/sources/garmin` và `source_connections` tầng DB đạt. `isolation:check` tổng `139 đạt, 1 trượt`, exit 1: dòng `history_backfills của <B>` "đối chứng hỏng" (lỗi L1) |
 | MT-33A-12 | Ngắt kết nối giữ dữ liệu | Đạt | trước `1/1/1/0`, sau `0/1/1/0`; `list_sync_targets` 0; kết nối lại hiện `lastSyncedAt` cũ |
 | MT-33A-13 | Khách: 401 cả bốn route | Đạt | 0 lời gọi tới giả lập |
 | MT-33A-14 | Key đã lưu hỏng: lời nhắc dán lại | Đạt | 0 lời gọi tới giả lập; dán lại về `active` |
@@ -221,7 +221,7 @@ băm, trạng thái; không chép số đo sức khoẻ.
 | MT-49-07 | GET run người khác: 404 | Đạt | A, Admin, UUID lạ, `abc`: 404; B 200. Khách lần đầu nhận 429 vì vòng hỏi mỗi giây của MT-49-03/06 vượt 60 yêu cầu/phút/IP của `ThrottlerGuard`; chạy lại sau 60 giây: 401 |
 | MT-49-08 | Key không dùng được: 409 | Đạt | |
 | MT-49-09 | Body sai: 400 | Đạt | |
-| MT-49-10 | `isolation:check` gồm route mới | **Không đạt** | các dòng `/api/sync` và `sync_runs` đạt; tổng `139 đạt, 1 trượt`, exit 1 vì cùng dòng `history_backfills` như MT-33A-11 (lỗi L1) |
+| MT-49-10 | `isolation:check` gồm route mới | **Không đạt → Đạt khi chạy lại sau sửa L1** | các dòng `/api/sync` và `sync_runs` đạt; tổng `139 đạt, 1 trượt`, exit 1 vì cùng dòng `history_backfills` như MT-33A-11 (lỗi L1) |
 
 ## Tổng theo story
 

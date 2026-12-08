@@ -6,6 +6,7 @@ import {
   activities,
   dailyMetrics,
   healthSchema,
+  historyBackfills,
   hrSamples,
   notificationPrefs,
   passkey,
@@ -156,6 +157,21 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       .returning({ id: scores.id }));
     ids.scores = score.id;
     await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
+    const backfill = one(await tx
+      .insert(historyBackfills)
+      .values({
+        userId: owner.id,
+        status: "failed",
+        windowFrom: "2026-11-10",
+        windowTo: "2026-12-07",
+        daysTotal: 28,
+        daysLoaded: 7,
+        nextChunkFrom: "2026-11-17",
+        lastError: `Garmin vẫn giới hạn số lần gọi ${marker}`,
+        lastRunId: run.id,
+      })
+      .returning({ id: historyBackfills.id }));
+    ids.history_backfills = backfill.id;
     return ids;
   });
   return {
