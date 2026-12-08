@@ -1,0 +1,102 @@
+[
+  {
+    "run": 1,
+    "msToNewLine": 24216,
+    "syncLog": [
+      {
+        "ms": 9,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:00",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 11,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 00:00",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 24225,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:03",
+        "live": "Đồng bộ xong. Cập nhật lúc 00:03."
+      }
+    ]
+  },
+  {
+    "run": 1,
+    "msToNewLine": 22198,
+    "syncLog": [
+      {
+        "ms": 8,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:07",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 10,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 00:07",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 22206,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:08",
+        "live": "Đồng bộ xong. Cập nhật lúc 00:08."
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "msToNewLine": 22220,
+    "syncLog": [
+      {
+        "ms": 3,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:15",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 4,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 00:15",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 22223,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:19",
+        "live": "Đồng bộ xong. Cập nhật lúc 00:19."
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "msToNewLine": 22229,
+    "syncLog": [
+      {
+        "ms": 5,
+        "button": "Thử lại",
+        "line": "Cập nhật lúc 00:19",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 5,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 00:19",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 22234,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 00:29",
+        "live": "Đồng bộ xong. Cập nhật lúc 00:29."
+      }
+    ]
+  }
+]

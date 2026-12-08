@@ -1,0 +1,26 @@
+[
+  {
+    "size": "402x874",
+    "localStorageHasKey": false,
+    "sessionStorageHasKey": false,
+    "url": "/toi/garmin?kich-ban=garmin-not-connected",
+    "domHasKey": false,
+    "keyInputOnScreen4": false,
+    "localStorageKeys": [
+      "kinetiq.lastTab",
+      "kinetiq.mockAuth"
+    ]
+  },
+  {
+    "size": "430x932",
+    "localStorageHasKey": false,
+    "sessionStorageHasKey": false,
+    "url": "/toi/garmin?kich-ban=garmin-not-connected",
+    "domHasKey": false,
+    "keyInputOnScreen4": false,
+    "localStorageKeys": [
+      "kinetiq.lastTab",
+      "kinetiq.mockAuth"
+    ]
+  }
+]

@@ -1,0 +1,64 @@
+[
+  {
+    "size": "402x874",
+    "attrs": {
+      "type": "password",
+      "name": "garmin-api-key",
+      "ac": "off",
+      "formAc": "off",
+      "d1p": true,
+      "lp": "true",
+      "bw": true,
+      "ft": "other",
+      "cap": "none",
+      "spell": false,
+      "ekh": "go"
+    },
+    "before": {
+      "type": "password",
+      "btn": "Hiện key",
+      "pressed": "false"
+    },
+    "shown": {
+      "type": "text",
+      "btn": "Ẩn key",
+      "pressed": "true"
+    },
+    "hidden": {
+      "type": "password",
+      "btn": "Hiện key",
+      "pressed": "false"
+    }
+  },
+  {
+    "size": "430x932",
+    "attrs": {
+      "type": "password",
+      "name": "garmin-api-key",
+      "ac": "off",
+      "formAc": "off",
+      "d1p": true,
+      "lp": "true",
+      "bw": true,
+      "ft": "other",
+      "cap": "none",
+      "spell": false,
+      "ekh": "go"
+    },
+    "before": {
+      "type": "password",
+      "btn": "Hiện key",
+      "pressed": "false"
+    },
+    "shown": {
+      "type": "text",
+      "btn": "Ẩn key",
+      "pressed": "true"
+    },
+    "hidden": {
+      "type": "password",
+      "btn": "Hiện key",
+      "pressed": "false"
+    }
+  }
+]

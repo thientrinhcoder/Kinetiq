@@ -1,0 +1,115 @@
+== 402x874 #mau-dan-key
+- figure "Mặc định idle":
+  - text: Mặc định
+  - code: idle
+  - form "Dán key Garmin":
+    - paragraph: Bước 2/4 · Dán key
+    - heading "Dán key Garmin" [level=2]
+    - paragraph: Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+    - text: Key Personal API
+    - textbox "Key Personal API"
+    - button "Hiện key"
+    - paragraph: Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+    - button "Kiểm tra kết nối"
+    - button "Xem lại cách tạo key"
+
+== 402x874 #mau-dang-kiem-tra
+- figure "Đang kiểm tra unverified":
+  - text: Đang kiểm tra
+  - code: unverified
+  - region "Đang kiểm tra kết nối":
+    - paragraph: Bước 3/4 · Kiểm tra
+    - heading "Đang kiểm tra kết nối" [level=2]
+    - status:
+      - paragraph: Đang kiểm tra key với Garmin…
+      - paragraph: Kinetiq gửi key tới Garmin để xin quyền đọc dữ liệu. Việc này thường mất vài giây.
+
+== 402x874 #mau-nap-lich-su
+- figure "Đang nạp lịch sử 12/28 ngày active, running 12/28":
+  - text: Đang nạp lịch sử 12/28 ngày
+  - code: active, running 12/28
+  - region "Đã kết nối Garmin":
+    - status:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Đã kết nối Garmin" [level=2]
+      - paragraph: Kinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp.
+    - paragraph: Đang nạp lịch sử 12/28 ngày
+    - progressbar "Đang nạp lịch sử 12/28 ngày"
+    - paragraph: Hồi phục và Giấc ngủ hiện dần khi đủ dữ liệu. Sau đó Kinetiq tự đồng bộ nhiều lần mỗi ngày.
+    - button "Về Hôm nay"
+
+== 402x874 #mau-key-sai
+- figure "Key sai invalid · INVALID_KEY":
+  - text: Key sai
+  - code: invalid · INVALID_KEY
+  - region "Garmin không nhận key này":
+    - alert:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Garmin không nhận key này" [level=2]
+      - paragraph: Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+    - heading "Cách khắc phục" [level=3]
+    - list:
+      - listitem: Mở Garmin Connect, vào mục Personal API.
+      - listitem: Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+      - listitem: Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+    - button "Nhập lại key"
+    - link "Mở Garmin Connect (mở trang mới)":
+      - /url: https://connect.garmin.com/app/settings/personalApiToken
+
+== 430x932 #mau-dan-key
+- figure "Mặc định idle":
+  - text: Mặc định
+  - code: idle
+  - form "Dán key Garmin":
+    - paragraph: Bước 2/4 · Dán key
+    - heading "Dán key Garmin" [level=2]
+    - paragraph: Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+    - text: Key Personal API
+    - textbox "Key Personal API"
+    - button "Hiện key"
+    - paragraph: Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+    - button "Kiểm tra kết nối"
+    - button "Xem lại cách tạo key"
+
+== 430x932 #mau-dang-kiem-tra
+- figure "Đang kiểm tra unverified":
+  - text: Đang kiểm tra
+  - code: unverified
+  - region "Đang kiểm tra kết nối":
+    - paragraph: Bước 3/4 · Kiểm tra
+    - heading "Đang kiểm tra kết nối" [level=2]
+    - status:
+      - paragraph: Đang kiểm tra key với Garmin…
+      - paragraph: Kinetiq gửi key tới Garmin để xin quyền đọc dữ liệu. Việc này thường mất vài giây.
+
+== 430x932 #mau-nap-lich-su
+- figure "Đang nạp lịch sử 12/28 ngày active, running 12/28":
+  - text: Đang nạp lịch sử 12/28 ngày
+  - code: active, running 12/28
+  - region "Đã kết nối Garmin":
+    - status:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Đã kết nối Garmin" [level=2]
+      - paragraph: Kinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp.
+    - paragraph: Đang nạp lịch sử 12/28 ngày
+    - progressbar "Đang nạp lịch sử 12/28 ngày"
+    - paragraph: Hồi phục và Giấc ngủ hiện dần khi đủ dữ liệu. Sau đó Kinetiq tự đồng bộ nhiều lần mỗi ngày.
+    - button "Về Hôm nay"
+
+== 430x932 #mau-key-sai
+- figure "Key sai invalid · INVALID_KEY":
+  - text: Key sai
+  - code: invalid · INVALID_KEY
+  - region "Garmin không nhận key này":
+    - alert:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Garmin không nhận key này" [level=2]
+      - paragraph: Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+    - heading "Cách khắc phục" [level=3]
+    - list:
+      - listitem: Mở Garmin Connect, vào mục Personal API.
+      - listitem: Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+      - listitem: Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+    - button "Nhập lại key"
+    - link "Mở Garmin Connect (mở trang mới)":
+      - /url: https://connect.garmin.com/app/settings/personalApiToken

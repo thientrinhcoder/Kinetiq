@@ -1,0 +1,19 @@
+402x874
+| Lúc | Thực tế |
+|---|---|
+| Mở trang | "" |
+| Sau bấm | "Đang đồng bộ dữ liệu Garmin…" |
+| Xong | "Đồng bộ xong. Cập nhật lúc 23:32." |
+| Bấm lại | "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây." |
+| 5 giây sau | ["Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây."] |
+| Mẫu lỗi sau lỗi | live="", alert="Chưa đồng bộ đượcGarmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau." |
+
+430x932
+| Lúc | Thực tế |
+|---|---|
+| Mở trang | "" |
+| Sau bấm | "Đang đồng bộ dữ liệu Garmin…" |
+| Xong | "Đồng bộ xong. Cập nhật lúc 23:33." |
+| Bấm lại | "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây." |
+| 5 giây sau | ["Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây.","Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 57 giây."] |
+| Mẫu lỗi sau lỗi | live="", alert="Chưa đồng bộ đượcGarmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau." |

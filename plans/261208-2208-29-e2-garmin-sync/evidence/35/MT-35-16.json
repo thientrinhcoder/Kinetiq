@@ -1,0 +1,160 @@
+[
+  {
+    "size": "402x874",
+    "log": [
+      {
+        "step": "1→2",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 2/4 · Dán keyDán key GarminDán key ",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "màn 2 Tab",
+        "order": [
+          {
+            "tag": "INPUT",
+            "ti": null,
+            "name": "garmin-api-key",
+            "ring": "none 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Hiện key",
+            "ring": "solid 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Kiểm tra kết nối",
+            "ring": "solid 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Xem lại cách tạo key",
+            "ring": "solid 2px"
+          }
+        ]
+      },
+      {
+        "step": "2→3 (Enter)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 3/4 · Kiểm traĐang kiểm tra kết nối",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "3→4 (tự động)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 4/4 · Kết quảGarmin không nhận key ",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "màn 4 Tab đầu",
+        "active": {
+          "tag": "BUTTON",
+          "ti": null,
+          "name": "Nhập lại key",
+          "ring": "solid 2px"
+        }
+      },
+      {
+        "step": "4→2 (Space trên Nhập lại key)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 2/4 · Dán keyDán key GarminDán key ",
+          "ring": "none 2px"
+        }
+      }
+    ]
+  },
+  {
+    "size": "430x932",
+    "log": [
+      {
+        "step": "1→2",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 2/4 · Dán keyDán key GarminDán key ",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "màn 2 Tab",
+        "order": [
+          {
+            "tag": "INPUT",
+            "ti": null,
+            "name": "garmin-api-key",
+            "ring": "none 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Hiện key",
+            "ring": "solid 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Kiểm tra kết nối",
+            "ring": "solid 2px"
+          },
+          {
+            "tag": "BUTTON",
+            "ti": null,
+            "name": "Xem lại cách tạo key",
+            "ring": "solid 2px"
+          }
+        ]
+      },
+      {
+        "step": "2→3 (Enter)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 3/4 · Kiểm traĐang kiểm tra kết nối",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "3→4 (tự động)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 4/4 · Kết quảGarmin không nhận key ",
+          "ring": "none 2px"
+        }
+      },
+      {
+        "step": "màn 4 Tab đầu",
+        "active": {
+          "tag": "BUTTON",
+          "ti": null,
+          "name": "Nhập lại key",
+          "ring": "solid 2px"
+        }
+      },
+      {
+        "step": "4→2 (Space trên Nhập lại key)",
+        "active": {
+          "tag": "DIV",
+          "ti": "-1",
+          "name": "Bước 2/4 · Dán keyDán key GarminDán key ",
+          "ring": "none 2px"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+402x874: thứ tự Tab: garmin-api-key [none 2px rgb(142, 197, 255)] → Hiện key [solid 2px rgb(142, 197, 255)] → Kiểm tra kết nối [solid 2px rgb(142, 197, 255)] → Xem lại cách tạo key [solid 2px rgb(142, 197, 255)]; vòng focus: solid 2px rgb(167, 176, 190) / none; Enter gửi=true
+430x932: thứ tự Tab: garmin-api-key [none 2px rgb(142, 197, 255)] → Hiện key [solid 2px rgb(142, 197, 255)] → Kiểm tra kết nối [solid 2px rgb(142, 197, 255)] → Xem lại cách tạo key [solid 2px rgb(142, 197, 255)]; vòng focus: solid 2px rgb(167, 176, 190) / none; Enter gửi=true

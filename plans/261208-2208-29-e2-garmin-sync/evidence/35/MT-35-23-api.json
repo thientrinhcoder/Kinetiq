@@ -1,0 +1,154 @@
+[
+  {
+    "t": 30,
+    "at": "2026-12-08T16:50:50.807Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 43,
+    "at": "2026-12-08T16:50:50.820Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:50:45.499Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 730,
+    "at": "2026-12-08T16:50:51.507Z",
+    "method": "DELETE",
+    "url": "/api/sources/garmin",
+    "failed": "net::ERR_CONNECTION_REFUSED"
+  },
+  {
+    "t": 1511,
+    "at": "2026-12-08T16:50:52.288Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 1522,
+    "at": "2026-12-08T16:50:52.299Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:50:45.499Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 2201,
+    "at": "2026-12-08T16:50:52.978Z",
+    "method": "DELETE",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 204,
+    "responseHeaders": {},
+    "responseBody": ""
+  },
+  {
+    "t": 6159,
+    "at": "2026-12-08T16:50:56.936Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 6167,
+    "at": "2026-12-08T16:50:56.944Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "not_connected",
+      "lastCheckedAt": null,
+      "lastSyncedAt": null,
+      "errorCode": null,
+      "historyBackfill": null
+    }
+  }
+]

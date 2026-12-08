@@ -1,0 +1,170 @@
+[
+  {
+    "size": "402x874",
+    "before": {
+      "viewport": "402x874",
+      "scrollWidth": 402,
+      "clientWidth": 402,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Đang đồng bộ…",
+        "w": 176,
+        "h": 44,
+        "right": 386,
+        "ariaBusy": "true",
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026"
+      ],
+      "live": "Đang đồng bộ dữ liệu Garmin…",
+      "alert": null,
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "hiddenAt98": {
+      "viewport": "402x874",
+      "scrollWidth": 402,
+      "clientWidth": 402,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Đang đồng bộ…",
+        "w": 176,
+        "h": 44,
+        "right": 386,
+        "ariaBusy": "true",
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026"
+      ],
+      "live": "Đang đồng bộ dữ liệu Garmin…",
+      "alert": null,
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "after": {
+      "viewport": "402x874",
+      "scrollWidth": 402,
+      "clientWidth": 402,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Thử lại sau 03:20",
+        "w": 176,
+        "h": 44,
+        "right": 386,
+        "ariaBusy": null,
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026",
+        "Chưa đồng bộ được",
+        "Lần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới."
+      ],
+      "live": "",
+      "alert": "Chưa đồng bộ đượcLần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới.",
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "secondsToTimeoutAfterVisible": 2.306
+  },
+  {
+    "size": "430x932",
+    "before": {
+      "viewport": "430x932",
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Đang đồng bộ…",
+        "w": 176,
+        "h": 44,
+        "right": 414,
+        "ariaBusy": "true",
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026"
+      ],
+      "live": "Đang đồng bộ dữ liệu Garmin…",
+      "alert": null,
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "hiddenAt98": {
+      "viewport": "430x932",
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Đang đồng bộ…",
+        "w": 176,
+        "h": 44,
+        "right": 414,
+        "ariaBusy": "true",
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026"
+      ],
+      "live": "Đang đồng bộ dữ liệu Garmin…",
+      "alert": null,
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "after": {
+      "viewport": "430x932",
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "h1": [
+        "Hôm nay"
+      ],
+      "button": {
+        "text": "Thử lại sau 03:20",
+        "w": 176,
+        "h": 44,
+        "right": 414,
+        "ariaBusy": null,
+        "ariaDisabled": "true",
+        "focused": true,
+        "iconHidden": true
+      },
+      "lines": [
+        "Cập nhật lúc 14:02, 01/12/2026",
+        "Chưa đồng bộ được",
+        "Lần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới."
+      ],
+      "live": "",
+      "alert": "Chưa đồng bộ đượcLần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới.",
+      "updatedLines": 1,
+      "underHeader": false,
+      "underNav": false
+    },
+    "secondsToTimeoutAfterVisible": 2.305
+  }
+]

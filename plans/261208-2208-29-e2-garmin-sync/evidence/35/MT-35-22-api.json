@@ -1,0 +1,184 @@
+[
+  {
+    "t": 45,
+    "at": "2026-12-08T16:50:39.731Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 56,
+    "at": "2026-12-08T16:50:39.742Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:49:03.052Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": "RATE_LIMITED",
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 626,
+    "at": "2026-12-08T16:50:40.312Z",
+    "method": "POST",
+    "url": "/api/sources/garmin/check",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "ok": false,
+      "errorCode": "KEY_EXPIRED",
+      "message": "Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.",
+      "retryAfterSec": null,
+      "checkedAt": "2026-12-08T16:50:40.305Z",
+      "connection": {
+        "source": "garmin",
+        "status": "needs_reauth",
+        "lastCheckedAt": "2026-12-08T16:50:40.305Z",
+        "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+        "errorCode": "KEY_EXPIRED",
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 7,
+          "daysTotal": 28
+        }
+      }
+    }
+  },
+  {
+    "t": 666,
+    "at": "2026-12-08T16:50:40.352Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 683,
+    "at": "2026-12-08T16:50:40.369Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "needs_reauth",
+      "lastCheckedAt": "2026-12-08T16:50:40.305Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": "KEY_EXPIRED",
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 2715,
+    "at": "2026-12-08T16:50:42.401Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "needs_reauth",
+      "lastCheckedAt": "2026-12-08T16:50:40.305Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": "KEY_EXPIRED",
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 5830,
+    "at": "2026-12-08T16:50:45.516Z",
+    "method": "PUT",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "apiKey": "<đã che>"
+    },
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "ok": true,
+      "errorCode": null,
+      "message": null,
+      "retryAfterSec": null,
+      "checkedAt": "2026-12-08T16:50:45.499Z",
+      "connection": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:50:45.499Z",
+        "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 7,
+          "daysTotal": 28
+        }
+      }
+    }
+  }
+]

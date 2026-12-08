@@ -1,0 +1,726 @@
+[
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026"
+    ],
+    "live": "",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "01 idle"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đang đồng bộ…",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": "true",
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026"
+    ],
+    "live": "Đang đồng bộ dữ liệu Garmin…",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "02 running"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:42"
+    ],
+    "live": "Đồng bộ xong. Cập nhật lúc 23:42.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "02 done"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:50",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:42",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 55 giây.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "03 cooldown"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:12",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:42",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 12 giây.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "04 0412"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:43"
+    ],
+    "live": "Đồng bộ xong. Cập nhật lúc 23:43.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "06 done"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:56",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026",
+      "Chưa đồng bộ được",
+      "Garmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcGarmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau.",
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "07 failed"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào"
+    ],
+    "live": "",
+    "alert": null,
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 offline"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Chưa đồng bộ được",
+      "Bạn đang ngoại tuyến. Kết nối mạng rồi thử lại."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcBạn đang ngoại tuyến. Kết nối mạng rồi thử lại.",
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 offline bấm"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 02:00",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 2 phút.",
+    "alert": null,
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 rate-limited"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Chưa đồng bộ được",
+      "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcPhiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "11 unauthorized"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026"
+    ],
+    "live": "",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "01 idle"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đang đồng bộ…",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": "true",
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026"
+    ],
+    "live": "Đang đồng bộ dữ liệu Garmin…",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "02 running"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:43"
+    ],
+    "live": "Đồng bộ xong. Cập nhật lúc 23:43.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "02 done"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:50",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:43",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 55 giây.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "03 cooldown"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:12",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:43",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 4 phút 12 giây.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "04 0412"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:44"
+    ],
+    "live": "Đồng bộ xong. Cập nhật lúc 23:44.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "06 done"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 04:56",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026",
+      "Chưa đồng bộ được",
+      "Garmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcGarmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau.",
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "07 failed"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 03:30",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026",
+      "Chưa đồng bộ được",
+      "Lần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcLần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới.",
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "08 timeout"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 03:30",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 14:02, 01/12/2026",
+      "Chưa đồng bộ được",
+      "Lần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcLần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới.",
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "08 timeout"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": false,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào"
+    ],
+    "live": "",
+    "alert": null,
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 offline"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Chưa đồng bộ được",
+      "Bạn đang ngoại tuyến. Kết nối mạng rồi thử lại."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcBạn đang ngoại tuyến. Kết nối mạng rồi thử lại.",
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 offline bấm"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại sau 02:00",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": "true",
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Đồng bộ thủ công cách nhau 5 phút."
+    ],
+    "live": "Bạn vừa đồng bộ. Có thể đồng bộ lại sau 2 phút.",
+    "alert": null,
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "10 rate-limited"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Thử lại",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Chưa đồng bộ lần nào",
+      "Chưa đồng bộ được",
+      "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    ],
+    "live": "",
+    "alert": "Chưa đồng bộ đượcPhiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+    "updatedLines": 0,
+    "underHeader": false,
+    "underNav": false,
+    "label": "11 unauthorized"
+  },
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 386,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:41"
+    ],
+    "live": "Đã có thể đồng bộ lại.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "05 ready"
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1": [
+      "Hôm nay"
+    ],
+    "button": {
+      "text": "Đồng bộ ngay",
+      "w": 176,
+      "h": 44,
+      "right": 414,
+      "ariaBusy": null,
+      "ariaDisabled": null,
+      "focused": true,
+      "iconHidden": true
+    },
+    "lines": [
+      "Cập nhật lúc 23:41"
+    ],
+    "live": "Đã có thể đồng bộ lại.",
+    "alert": null,
+    "updatedLines": 1,
+    "underHeader": false,
+    "underNav": false,
+    "label": "05 ready"
+  }
+]

@@ -1,0 +1,84 @@
+[
+  {
+    "t": 25,
+    "at": "2026-12-08T16:50:46.395Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 36,
+    "at": "2026-12-08T16:50:46.406Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:50:45.499Z",
+      "lastSyncedAt": "2026-12-08T16:48:27.265Z",
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 7,
+        "daysTotal": 28
+      }
+    }
+  },
+  {
+    "t": 598,
+    "at": "2026-12-08T16:50:46.968Z",
+    "method": "POST",
+    "url": "/api/sources/garmin/check",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 401,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  },
+  {
+    "t": 601,
+    "at": "2026-12-08T16:50:46.971Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 401,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  }
+]

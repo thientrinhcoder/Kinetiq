@@ -1,0 +1,2 @@
+402x874: reduce → spin=none, transition thanh=none; thường → spin=sync-spin
+430x932: reduce → spin=none, transition thanh=none; thường → spin=sync-spin

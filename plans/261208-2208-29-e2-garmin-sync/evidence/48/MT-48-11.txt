@@ -1,0 +1,2 @@
+402x874: same=true, reduce=none, normal=sync-spin, errVisible=true
+430x932: same=true, reduce=none, normal=sync-spin, errVisible=true
