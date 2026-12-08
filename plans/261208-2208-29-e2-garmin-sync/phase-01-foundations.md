@@ -32,7 +32,7 @@ thái; lời lỗi và cách khắc phục trong `garmin-messages.ts` theo `Sour
 `docs/design-guidelines.md` và tiêu chí chấp nhận chung của backlog. Kịch bản
 `manual-tests/31-garmin-connect-design.md` có ca chụp 402×874 và 430×932.
 
-- [ ] Tài liệu thiết kế, thành phần, trang thử
+- [x] Tài liệu thiết kế, thành phần, trang thử
 
 ## `ds-sync` (#48)
 
