@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-08T17:03:05Z",
+  "method": "GET",
+  "url": "http://localhost:4651/api/me",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "user": {
+      "id": "cf6XrovgbanyiOBMy6gAMYIyNbz8gu8k",
+      "email": "qa-lan@kinetiq.local",
+      "name": "Trần Thị Lan",
+      "role": "member",
+      "mustChangePassword": false,
+      "hasPasskey": false
+    }
+  }
+}

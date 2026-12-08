@@ -1,0 +1,6 @@
+# MT-40-06 · chỉ đọc data/spike/owner, in số đếm/nhãn
+  30 0
+0
+73
+120000
+[{"index":0,"key":"timestamp"},{"index":1,"key":"heartrate"}]

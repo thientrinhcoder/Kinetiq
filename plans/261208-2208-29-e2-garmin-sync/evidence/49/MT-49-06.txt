@@ -1,0 +1,7 @@
+# MT-49-06
+UPDATE 1
+== status trước khi bấm
+{"source":"garmin","latestRun":{"runId":"85c90464-3f0b-4b8b-90e6-ba62bf7a625e","source":"garmin","status":"succeeded","requestedAt":"2026-12-08T17:32:18.376Z","finishedAt":"2026-12-08T17:37:41.704Z","errorMessage":null,"cooldownRemainingSec":0,"nextAllowedAt":"2026-12-08T17:37:18.376Z"},"lastSucceededAt":"2026-12-08T17:37:41.704Z","cooldownRemainingSec":0,"nextAllowedAt":"2026-12-08T17:37:18.376Z"}
+HTTP/1.1 202 Accepted
+{"runId":"f646a4b2-c79c-432f-b6fe-f30beacf1dc5","source":"garmin","status":"queued","requestedAt":"2026-12-08T17:37:42.602Z","finishedAt":null,"errorMessage":null,"cooldownRemainingSec":300,"nextAllowedAt":"2026-12-08T17:42:42.602Z"}
+sau 43s: {"source":"garmin","latestRun":{"runId":"f646a4b2-c79c-432f-b6fe-f30beacf1dc5","source":"garmin","status":"succeeded","requestedAt":"2026-12-08T17:37:42.602Z","finishedAt":"2026-12-08T17:38:25.843Z","errorMessage":null,"cooldownRemainingSec":257,"nextAllowedAt":"2026-12-08T17:42:42.602Z"},"lastSucceededAt":"2026-12-08T17:38:25.843Z","cooldownRemainingSec":257,"nextAllowedAt":"2026-12-08T17:42:42.602Z"}

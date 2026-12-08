@@ -1,0 +1,41 @@
+# MT-39-11
+Nguồn garmin: http://127.0.0.1:4659
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 0/28 ngày; kéo khúc 2026-10-18…2026-10-24
+  xong khúc 2026-10-18…2026-10-24: 7/28 ngày; sync_runs 291d635f-5fed-4c97-8a15-47c8ebcb5f7b; raw 23, daily_metrics 7, sleeps 6, hr_samples 4239, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 7/28 ngày; kéo khúc 2026-10-25…2026-10-31
+kill -9 tiến trình node backfill-run của qa-mt39-kill (pid 7869
+7979)
+== sau khi giết
+raw_payloads|23
+daily_metrics|7
+sleeps|6
+hr_samples|4239
+activities|3
+sync_runs|2
+sync_runs backfill succeeded|1
+sync_runs backfill failed|0
+history_backfills|running|7/28|2026-10-18…2026-11-14|next=2026-10-25|attempts=1
+== chạy lại
+Nguồn garmin: http://127.0.0.1:4659
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 7/28 ngày; kéo khúc 2026-10-25…2026-10-31
+  xong khúc 2026-10-25…2026-10-31: 14/28 ngày; sync_runs d85f6903-77f3-4dcc-8fe0-e44cea375e47; raw 23, daily_metrics 7, sleeps 5, hr_samples 4029, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 14/28 ngày; kéo khúc 2026-11-01…2026-11-07
+  xong khúc 2026-11-01…2026-11-07: 21/28 ngày; sync_runs ecbf7831-85d3-42e1-b4ba-c6f984fcbb18; raw 23, daily_metrics 7, sleeps 5, hr_samples 4509, activities 4
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 21/28 ngày; kéo khúc 2026-11-08…2026-11-14
+  xong khúc 2026-11-08…2026-11-14: 28/28 ngày; sync_runs b4c3fcab-05cb-4da1-8d53-bf5c853388ce; raw 23, daily_metrics 7, sleeps 6, hr_samples 4499, activities 7
+Xong: 28/28 ngày (2026-10-18…2026-11-14), lần này 3 khúc, tổng 2 lần chạy.
+exit=0
+raw_payloads|92
+daily_metrics|28
+sleeps|22
+hr_samples|17276
+activities|17
+sync_runs|5
+sync_runs backfill succeeded|4
+sync_runs backfill failed|1
+history_backfills|done|28/28|2026-10-18…2026-11-14|next=-|attempts=2
+succeeded|-
+failed|Khúc nạp lịch sử bị ngắt giữa chừng (tiến trình đồng bộ dừng đột ngột). Kinetiq đã chạy lại khúc này.
+succeeded|-
+succeeded|-
+succeeded|-

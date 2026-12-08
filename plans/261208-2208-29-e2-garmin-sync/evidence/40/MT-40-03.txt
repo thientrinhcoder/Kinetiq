@@ -1,0 +1,8 @@
+# MT-40-03 · chỉ đọc data/spike/owner, in số đếm/nhãn
+0
+24
+  24 true
+  24 true
+   4 khac
+   6 khong_ngu
+  20 uu_tien

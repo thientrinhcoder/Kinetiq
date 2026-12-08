@@ -1,0 +1,21 @@
+# MT-41-06
+false
+│ activities           │ 6      │
+exit=0
+activities trong bảng: 18
+== renormalize lần 1
+│ activities    │ 6      │ 6      │ '187a5fc0edfef57f' │ '187a5fc0edfef57f' │ 'có'  │
+activities: trước 6 dòng <băm>
+activities: sau   6 dòng <băm>
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.
+exit=0
+== renormalize lần 2
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.
+exit=0
+DELETE 721
+Khoảng: 2026-11-12 05:53:50 → 2026-11-13 06:32:15 giờ Việt Nam (đầu: giờ dậy, cuối: giờ dậy)
+Buổi tập: 1 · bản ghi chính: 1 · bị loại vì trùng: 0
+Nguồn: activities (dự phòng, nhãn "Chỉ tính buổi tập") · không có mẫu nhịp tim hợp lệ trong ngày
+exit=0
+dự phòng gốc = dự phòng có chèn: bằng
+exit=0

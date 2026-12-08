@@ -1,0 +1,23 @@
+# MT-43-02 commit ca35a18 db kinetiq_e2_qa
+ usage | can_create 
+-------+------------
+ t     | f
+(1 row)
+
+ thieu_dml | co_truncate | app_so_huu 
+-----------+-------------+------------
+         0 |           0 |          0
+(1 row)
+
+ security_definer 
+------------------
+                0
+(1 row)
+
+## DDL dưới kinetiq_app
+SET
+ERROR:  permission denied for schema pgboss
+LINE 1: set role kinetiq_app; create table pgboss.thu_quyen (id int)...
+                                           ^
+SET
+ERROR:  must be owner of table job

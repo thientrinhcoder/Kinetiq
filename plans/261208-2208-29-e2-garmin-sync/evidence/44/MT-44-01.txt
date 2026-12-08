@@ -1,0 +1,20 @@
+# MT-44-01 · commit ca35a18 · db kinetiq_e2_qa
+Lịch đồng bộ dự kiến ngày 2026-12-09 (Asia/Ho_Chi_Minh)
+Người dùng          Nguồn   Tin sáng  Mốc (giờ VN)            Loại                      Khoá chống trùng
+------------------  ------  --------  ----------------------  ------------------------  -------------------------------------------------
+schedule-test-0630  garmin  06:30     2026-12-09T02:00+07:00  schedule                  schedule-test-0630:2026-12-09T02:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-09T06:00+07:00  schedule                  schedule-test-0630:2026-12-09T06:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-09T06:15+07:00  morning (trước tin sáng)  schedule-test-0630:2026-12-09T06:15+07:00:morning
+schedule-test-0630  garmin  06:30     2026-12-09T10:00+07:00  schedule                  schedule-test-0630:2026-12-09T10:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-09T14:00+07:00  schedule                  schedule-test-0630:2026-12-09T14:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-09T18:00+07:00  schedule                  schedule-test-0630:2026-12-09T18:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-09T22:00+07:00  schedule                  schedule-test-0630:2026-12-09T22:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T02:00+07:00  schedule                  schedule-test-0700:2026-12-09T02:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T06:00+07:00  schedule                  schedule-test-0700:2026-12-09T06:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T06:45+07:00  morning (trước tin sáng)  schedule-test-0700:2026-12-09T06:45+07:00:morning
+schedule-test-0700  garmin  07:00     2026-12-09T10:00+07:00  schedule                  schedule-test-0700:2026-12-09T10:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T14:00+07:00  schedule                  schedule-test-0700:2026-12-09T14:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T18:00+07:00  schedule                  schedule-test-0700:2026-12-09T18:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-09T22:00+07:00  schedule                  schedule-test-0700:2026-12-09T22:00+07:00
+Tổng: 2 người, 14 job (schedule-test-0630: 7, schedule-test-0700: 7)
+exit=0

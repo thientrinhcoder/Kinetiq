@@ -1,8 +1,8 @@
-# MT-46-07 Buổi tập qua nửa đêm 05/11 → 06/11 bị xoá: job gồm cả hai ngày sinh lý
-$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-04 --to 2026-11-06
-Nguồn garmin: http://127.0.0.1:4646
-Đồng bộ mt46-owner từ 2026-11-04 tới 2026-11-06…
-sync_runs 8c965b25-95b2-4c7b-a150-034665161265: succeeded
+# MT-46-07
+== nền
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs e5283a1d-9e40-48af-9377-8e9a46b5b90c: succeeded
 ┌──────────────────────┬────────┐
 │ (index)              │ Values │
 ├──────────────────────┼────────┤
@@ -14,15 +14,13 @@ sync_runs 8c965b25-95b2-4c7b-a150-034665161265: succeeded
 │ activities           │ 1      │
 └──────────────────────┴────────┘
 Ngày đổi (4): 2026-11-03, 2026-11-04, 2026-11-05, 2026-11-06
-Job recompute-scores: f55514c1-540a-5f54-9e0c-04adac3e7c8b
+Job recompute-scores: 4bcd264e-2dbe-51c4-bf94-e9ed961e0e46
 exit=0
-$ buổi tập 05/11: ngày bắt đầu|ngày kết thúc (giờ Việt Nam, bỏ giờ phút) | có giấc ngủ chính 06/11 không
-2026-11-05|2026-11-06|f
-$ POST /__fake/mode {"mode":"drop-activity=2026-11-05"} (MT-46-07.json)
-$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-04 --to 2026-11-06
-Nguồn garmin: http://127.0.0.1:4646
-Đồng bộ mt46-owner từ 2026-11-04 tới 2026-11-06…
-sync_runs 3ad0a1e8-a533-446a-84e0-b8268662ac70: succeeded
+activities cửa sổ 04–06/11 trước: 1
+== drop-activity=2026-11-05
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs 528df310-c229-4dff-a620-3fcafad0600a: succeeded
 ┌──────────────────────┬────────┐
 │ (index)              │ Values │
 ├──────────────────────┼────────┤
@@ -34,10 +32,9 @@ sync_runs 3ad0a1e8-a533-446a-84e0-b8268662ac70: succeeded
 │ activities           │ 0      │
 └──────────────────────┴────────┘
 Ngày đổi (2): 2026-11-05, 2026-11-06
-Job recompute-scores: 0da73e3e-931f-55f7-9d04-a4f09b0cd7a1
+Job recompute-scores: a6f6ee1f-741d-5791-a300-e4e9afd41b77
 exit=0
-$ activities theo ngày (sau)
-2026-11-10|3
-2026-11-12|1
-$ jobs mt46-owner (mới nhất)
-0da73e3e-931f-55f7-9d04-a4f09b0cd7a1|created|mt46-owner|["2026-11-05", "2026-11-06"]|mt46-owner:3ad0a1e8-a533-446a-84e0-b8268662ac70
+activities cửa sổ 04–06/11 sau: 0
+payload activities-search mới nhất của cửa sổ: []
+a6f6ee1f-741d-5791-a300-e4e9afd41b77|created|qa-mt46-owner|["2026-11-05", "2026-11-06"]|qa-mt46-owner:528df310-c229-4dff-a620-3fcafad0600a
+== tổng job recompute của qa-mt46-owner: 7

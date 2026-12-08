@@ -1,0 +1,3 @@
+# Chuẩn bị MT-37 · commit ca35a18 · db kinetiq_e2_qa
+qa-mt37-owner đọc lại khớp: true status: unverified
+qa-mt37-other đọc lại khớp: true status: unverified

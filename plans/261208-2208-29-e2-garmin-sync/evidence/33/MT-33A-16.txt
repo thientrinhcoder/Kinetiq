@@ -1,0 +1,5 @@
+# MT-33A-16 KINETIQ_ENCRYPTION_KEY rỗng, cổng 4657
+[31m[Nest] 89550  - [39m12/09/2026, 12:04:51 AM [31m  ERROR[39m [38;5;3m[ExceptionHandler] [39mError: API không khởi động được: Thiếu KINETIQ_ENCRYPTION_KEY (tạo bằng `openssl rand -base64 32`). Đặt biến này trong apps/api/.env, cùng giá trị với worker.
+Exit status 1
+exit=1
+cổng 4657 đang nghe: 0

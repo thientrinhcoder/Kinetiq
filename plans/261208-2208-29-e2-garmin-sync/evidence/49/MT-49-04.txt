@@ -1,0 +1,5 @@
+# MT-49-04
+HTTP/1.1 429 Too Many Requests
+Retry-After: 278
+{"error":{"code":"RATE_LIMITED","message":"Bạn vừa đồng bộ. Thử lại sau 04:38.","retryAfterSec":278,"nextAllowedAt":"2026-12-08T17:42:19.376Z"}}
+lần thủ công của A: 1

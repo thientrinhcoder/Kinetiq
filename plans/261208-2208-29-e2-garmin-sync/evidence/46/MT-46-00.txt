@@ -1,0 +1,3 @@
+# Chuẩn bị MT-46
+qa-mt46-owner đọc lại khớp: true status: unverified
+qa-mt46-other đọc lại khớp: true status: unverified

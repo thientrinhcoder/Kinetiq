@@ -1,0 +1,8 @@
+# MT-33-10 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+fake.log: 0
+check.log (MT-33-01..09): 0 (đếm lại sau khi đổi nhãn tự đặt 'wrong-key-…' ở dòng lệnh MT-33-03)
+__fake/requests: 0
+__fake/mode: 0
+== console/logger trong lõi sources (mong đợi trống)
+== check-garmin in apiKey/token (mong đợi trống)
+(hết)

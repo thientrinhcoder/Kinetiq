@@ -1,0 +1,41 @@
+# MT-43-01 commit ca35a18 db kinetiq_e2_qa @127.0.0.1:5433
+## queue:migrate lần 1
+Schema pgboss: phiên bản 48
+Đã tạo hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill
+Quyền: kinetiq_app có USAGE và DML trên mọi bảng, không CREATE, không sở hữu đối tượng nào
+rc=(xem dưới)
+## queue:migrate lần 2
+Schema pgboss: phiên bản 48
+Hàng đợi đã đủ
+Quyền: kinetiq_app có USAGE và DML trên mọi bảng, không CREATE, không sở hữu đối tượng nào
+rc=(xem dưới)
+## SQL
+ nspname |     owner     
+---------+---------------
+ pgboss  | kinetiq_owner
+(1 row)
+
+ version 
+---------
+      48
+(1 row)
+
+       name       |  policy  | retry_limit | retry_delay | retry_backoff | retry_delay_max | expire_seconds 
+------------------+----------+-------------+-------------+---------------+-----------------+----------------
+ history-backfill | standard |           5 |          60 | t             |            1800 |           3600
+ recompute-scores | short    |           3 |          30 | t             |                 |            300
+ sync-schedule    | standard |           2 |          10 | f             |                 |            120
+ sync-user        | standard |           3 |          60 | t             |            1800 |            900
+(4 rows)
+
+## ls packages/db/drizzle
+0000_auth_tables.sql
+0001_login_throttle.sql
+0002_health_tables.sql
+0003_rls_personal_tables.sql
+0004_scheduler_context.sql
+0005_scheduler_ban_expiry.sql
+0006_source_needs_reauth.sql
+0007_daily_metrics_nap_seconds.sql
+0008_history_backfills.sql
+## lần 3 chỉ để đo mã thoát (shell zsh không ghi được rc ở hai lần trên): rc=0

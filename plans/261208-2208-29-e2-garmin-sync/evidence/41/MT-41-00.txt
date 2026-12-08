@@ -1,0 +1,3 @@
+# Chuẩn bị MT-41
+qa-mt41-owner đọc lại khớp: true status: unverified
+qa-mt41-other đọc lại khớp: true status: unverified

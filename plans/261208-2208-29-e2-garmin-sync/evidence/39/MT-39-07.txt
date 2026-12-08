@@ -1,0 +1,35 @@
+# MT-39-07 (người qa-binh, id fOj762eITKXj5hSxzWfDfi9jcer65KdX; worker pid 9841)
+00:49:52 {"status":"pending","daysLoaded":0,"daysTotal":28}
+00:49:55 {"status":"running","daysLoaded":0,"daysTotal":28}
+00:50:40 {"status":"running","daysLoaded":7,"daysTotal":28}
+00:50:46 kill -9 9841
+00:50:47 worker mới pid 13936
+00:50:47 {"status":"running","daysLoaded":7,"daysTotal":28} job=active retry=0
+00:51:49 {"status":"running","daysLoaded":7,"daysTotal":28} job=retry retry=0
+00:53:06 {"status":"running","daysLoaded":7,"daysTotal":28} job=active retry=1
+00:53:52 {"status":"running","daysLoaded":14,"daysTotal":28} job=active retry=1
+00:54:38 {"status":"running","daysLoaded":21,"daysTotal":28} job=active retry=1
+00:55:24 {"status":"done","daysLoaded":28,"daysTotal":28} job=completed retry=1
+== log worker mới (lọc theo id người dùng)
+[history-backfill] fOj762eITKXj5hSxzWfDfi9jcer65KdX: xong 28/28 ngày, lần này 3 khúc
+== sync_runs của qa-binh
+backfill|succeeded|-
+backfill|failed|Khúc nạp lịch sử bị ngắt giữa chừng (tiến trình đồng bộ dừng đột ngột). Kinetiq đã chạy lại khúc này.
+backfill|succeeded|-
+backfill|succeeded|-
+backfill|succeeded|-
+== đối chứng: backfill:run cho qa-mt39-ref2 với --end-date 2026-12-09
+qa-mt39-ref2 đọc lại khớp: true status: unverified
+Nguồn garmin: http://127.0.0.1:4659
+Xong: 28/28 ngày (2026-11-12…2026-12-09), lần này 4 khúc, tổng 1 lần chạy.
+exit=0
+GIỐNG: số dòng của qa-binh bằng người đối chứng
+raw_payloads|17
+daily_metrics|3
+sleeps|3
+hr_samples|1842
+activities|3
+sync_runs|5
+sync_runs backfill succeeded|4
+sync_runs backfill failed|1
+history_backfills|done|28/28|2026-11-12…2026-12-09|next=-|attempts=2

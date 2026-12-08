@@ -1,0 +1,15 @@
+# MT-44-05
+Lần chạy này: 1446 nhịp, gửi mới 0 job, 42 job đã có (bỏ qua)
+
+Job sync-user trong pgboss.job theo người (mốc trong cửa sổ):
+  schedule-test-0630: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:15
+  schedule-test-0700: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:45
+
+Kết luận: ĐẠT, mỗi người đủ 7 job, không job trùng.
+exit=0
+       nguoi        | so_job | truoc_tin_sang | so_id 
+--------------------+--------+----------------+-------
+ schedule-test-0630 |      7 |              1 |     7
+ schedule-test-0700 |      7 |              1 |     7
+(2 rows)
+

@@ -1,0 +1,29 @@
+# MT-38-04
+== trước
+BEGIN
+SET
+raw_payloads|11
+daily_metrics|3
+sleeps|3
+hr_samples|2012
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 17     │
+│ raw_payloads_changed │ 8      │
+│ daily_metrics        │ 5      │
+│ sleeps               │ 4      │
+│ hr_samples           │ 3342   │
+│ activities           │ 4      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-08, 2026-11-09, 2026-11-12, 2026-11-13
+Job recompute-scores: 380eebbb-e822-564e-ba94-ac904b6f84e4
+exit=0
+== sau
+BEGIN
+SET
+raw_payloads|19
+daily_metrics|5
+sleeps|4
+hr_samples|3342
+trùng ts|0
+trùng ngày|0

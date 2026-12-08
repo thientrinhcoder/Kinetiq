@@ -1,0 +1,11 @@
+# MT-43-06 (điều chỉnh: không sửa apps/worker/.env; ghi đè KINETIQ_DATABASE_URL bằng biến môi trường của shell, trỏ database mới kinetiq_e2_qa_noqueue)
+Đã cập nhật role kinetiq_owner
+Đã cập nhật role kinetiq_app
+Đã cập nhật role kinetiq_scheduler (NOLOGIN, thành viên: kinetiq_owner)
+Đã tạo database kinetiq_e2_qa_noqueue
+Đã cấp quyền DML trên kinetiq_e2_qa_noqueue cho kinetiq_app
+exit=1
+[worker] không khởi động được: pg-boss is not installed. Chạy pnpm --filter @kinetiq/worker queue:migrate (kinetiq_owner)
+pgboss schema trong kinetiq_e2_qa_noqueue: 0
+chuỗi kết nối trong log: 0
+DROP DATABASE

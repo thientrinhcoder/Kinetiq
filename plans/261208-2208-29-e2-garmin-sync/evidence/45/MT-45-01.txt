@@ -1,12 +1,7 @@
-# MT-45-01 — adapter đọc Retry-After dạng giây và ngày giờ HTTP; thiếu header thì mặc định 60 giây
-# Chạy: 08/12/2026 23:11 giờ VN, giả lập 127.0.0.1:4645
-
-## Header thô của máy chủ giả lập ở chế độ retry-after-date (key Lan, không in key)
-date lúc gọi: Tue, 08 Dec 2026 16:11:09 GMT
+# MT-45-01
+giờ gọi: Tue, 08 Dec 2026 18:13:21 GMT
 HTTP/1.1 429 Too Many Requests
-Retry-After: Tue, 08 Dec 2026 16:12:39 GMT
-
-## parseRetryAfter (now = 2026-12-09T07:00:00Z)
+Retry-After: Tue, 08 Dec 2026 18:14:51 GMT
 "120"                                  → 120
 "0"                                    → 0
 "Wed, 09 Dec 2026 07:02:00 GMT"        → 120
@@ -19,8 +14,6 @@ Retry-After: Tue, 08 Dec 2026 16:12:39 GMT
 "abc"                                  → undefined
 ""                                     → undefined
 null                                   → undefined
-
-## checkConnection với máy chủ giả lập http://127.0.0.1:4645 (key Lan, chỉ in mã lỗi và retryAfterSec)
 rate-limit=1,retry-after=45                    → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":45,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 45 giây; bạn không cần làm gì thêm."}
 rate-limit=1,retry-after=90,retry-after-date   → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":90,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm."}
 rate-limit=1,retry-after=none                  → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":60,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 1 phút; bạn không cần làm gì thêm."}

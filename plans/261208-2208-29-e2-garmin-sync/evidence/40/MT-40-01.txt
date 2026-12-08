@@ -1,0 +1,3 @@
+# MT-40-01 · chỉ đọc data/spike/owner, in số đếm/nhãn
+2
+2

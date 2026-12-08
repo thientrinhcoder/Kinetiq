@@ -1,0 +1,17 @@
+# MT-37-01
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt37-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs 035d9298-0f31-4dae-8277-73d58729d3de: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 11     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 4      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12
+Job recompute-scores: cc0de443-5e1c-5bd3-b4e8-31764b186a6d
+exit=0

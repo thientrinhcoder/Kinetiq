@@ -1,0 +1,7 @@
+BEGIN
+SET
+hoa thấy history_backfills|0
+UPDATE 0
+ROLLBACK
+history_backfills|done|28/28|2026-10-18…2026-11-14|next=-|attempts=1
+history_backfills|done|28/28|2026-10-18…2026-11-14|next=-|attempts=2

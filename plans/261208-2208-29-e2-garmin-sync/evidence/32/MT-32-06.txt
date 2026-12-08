@@ -1,0 +1,19 @@
+# MT-32-06 sau 33A-01…17 và 34-01…08 · commit ca35a18 · API 4651 · Nguồn garmin: http://127.0.0.1:4659
+số cookie phiên đem đối chiếu: 3
+api.log: 59 dòng
+  key K1: 0, key K2: 0, key sai: 0, mọi key thử (fake-key-): 0
+  khoá ứng dụng: 0, token Bearer/JWT: 0
+  cookie phiên: 0
+api-15.log: 31 dòng
+  key K1: 0, key K2: 0, key sai: 0, mọi key thử (fake-key-): 0
+  khoá ứng dụng: 0, token Bearer/JWT: 0
+  cookie phiên: 0
+fake.log: 70 dòng
+  key K1: 0, key K2: 0, key sai: 0, mọi key thử (fake-key-): 0
+  khoá ứng dụng: 0, token Bearer/JWT: 0
+  cookie phiên: 0
+fake-15.log: 3 dòng
+  key K1: 0, key K2: 0, key sai: 0, mọi key thử (fake-key-): 0
+  khoá ứng dụng: 0, token Bearer/JWT: 0
+  cookie phiên: 0
+dòng ERROR trong log API (api.log + api-15.log): 0

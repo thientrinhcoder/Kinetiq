@@ -1,0 +1,51 @@
+# MT-44-08 · worker pid 15242
+01:15:00|01:00:00
+UPDATE 1
+== bước 2 (01:00:59)
+ ?column? | ?column? | ?column? | singleton_key | tao_luc 
+----------+----------+----------+---------------+---------
+(0 rows)
+
+== bước 3: log worker
+số dòng bước 2 sau thêm 1 phút: 0
+== bước 4: trả lại
+Tổng: 6 người, 42 job (fOj762eITKXj5hSxzWfDfi9jcer65KdX: 7, MYozHesd6rHQ1ziLweglV9lsUL61PJlb: 7, schedule-test-0630: 7, schedule-test-0700: 7, TPHPzlBorvt4u0KCNfy2B7C2VDx1qALl: 7, Y3PNmYIn5J6CQBPOs17x5s4nYxQqNpVs: 7)
+exit=0
+      user_id       | morning_time 
+--------------------+--------------
+ schedule-test-0630 | 06:30:00
+ schedule-test-0700 | 07:00:00
+(2 rows)
+
+job : 
+DELETE 0
+
+# MT-44-08 lần 2 · worker pid 15660
+Lý do chạy lại: ở lần 1 (trên) không có job lúc 01:00 vì schedule-test-0700 đang needs_reauth (14 job simulate của MT-44-02 đã chạy thật khi worker bật, key ngẫu nhiên bị giả lập từ chối 401 → KEY_EXPIRED), nên list_sync_targets() không trả người này. Lần 2: lưu key thử hợp lệ của giả lập cho schedule-test-0700 rồi đặt status active.
+schedule-test-0700 đọc lại khớp: true status: unverified
+active
+UPDATE 1
+list_sync_targets có schedule-test-0700: 1
+01:20:00|01:05:00
+UPDATE 1
+== bước 2 (01:05:29)
+      ?column?      |        ?column?        | ?column? |                   singleton_key                   |          tao_luc           
+--------------------+------------------------+----------+---------------------------------------------------+----------------------------
+ schedule-test-0700 | 2026-12-09T01:05+07:00 | morning  | schedule-test-0700:2026-12-09T01:05+07:00:morning | 2026-12-09 01:05:08.737951
+(1 row)
+
+== bước 3: log worker
+[worker] lịch trước tin sáng: 1 job mới, 0 job đã có
+[worker] lịch trước tin sáng: 0 job mới, 1 job đã có
+số dòng bước 2 sau thêm 1 phút: 1
+job schedule-test-0700:2026-12-09T01:05+07:00:morning: completed
+== bước 4: trả lại
+Tổng: 6 người, 42 job (fOj762eITKXj5hSxzWfDfi9jcer65KdX: 7, MYozHesd6rHQ1ziLweglV9lsUL61PJlb: 7, schedule-test-0630: 7, schedule-test-0700: 7, TPHPzlBorvt4u0KCNfy2B7C2VDx1qALl: 7, Y3PNmYIn5J6CQBPOs17x5s4nYxQqNpVs: 7)
+exit=0
+      user_id       | morning_time 
+--------------------+--------------
+ schedule-test-0630 | 06:30:00
+ schedule-test-0700 | 07:00:00
+(2 rows)
+
+DELETE 1

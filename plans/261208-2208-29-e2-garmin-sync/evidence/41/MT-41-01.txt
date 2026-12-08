@@ -1,0 +1,9 @@
+# MT-41-01 · commit ca35a18
+Nguồn garmin: http://127.0.0.1:4659
+sync_runs 648f50c8-b3aa-456a-9cbd-7e9835ca3363: succeeded
+│ activities           │ 18     │
+exit=0
+ngày có 'bị loại vì trùng: 0': 30; ngày khác: 0
+tổng buổi tập 30 ngày: 18
+ngày có buổi tập: 14
+ngày có buổi tập mà nguồn hr_samples: 14

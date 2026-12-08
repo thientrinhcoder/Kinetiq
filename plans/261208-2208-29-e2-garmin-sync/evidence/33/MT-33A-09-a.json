@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-08T17:03:09Z",
+  "method": "POST",
+  "url": "http://localhost:4651/api/sources/garmin/check",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "ok": false,
+    "errorCode": "RATE_LIMITED",
+    "message": "Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm.",
+    "retryAfterSec": 120,
+    "checkedAt": "2026-12-08T17:03:09.311Z",
+    "connection": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T17:03:09.311Z",
+      "lastSyncedAt": null,
+      "errorCode": "RATE_LIMITED",
+      "historyBackfill": {
+        "status": "pending",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+}

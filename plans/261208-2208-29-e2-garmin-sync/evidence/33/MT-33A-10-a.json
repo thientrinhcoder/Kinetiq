@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-08T17:03:13Z",
+  "method": "POST",
+  "url": "http://localhost:4651/api/sources/garmin/check",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "ok": false,
+    "errorCode": "UPSTREAM_UNAVAILABLE",
+    "message": "Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không.",
+    "retryAfterSec": null,
+    "checkedAt": "2026-12-08T17:03:13.319Z",
+    "connection": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T17:03:13.319Z",
+      "lastSyncedAt": null,
+      "errorCode": "UPSTREAM_UNAVAILABLE",
+      "historyBackfill": {
+        "status": "pending",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+}

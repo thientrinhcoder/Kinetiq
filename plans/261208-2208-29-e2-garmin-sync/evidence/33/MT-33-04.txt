@@ -1,0 +1,29 @@
+# MT-33-04 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+[mode] {"mode":"expire-after-token","key":"<K1>"}
+== 1 --previously-active
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI KEY_EXPIRED
+  Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.
+exit=1
+== 2 --previously-active --skip-check
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: bỏ qua (--skip-check), kéo thẳng như worker
+Kéo dữ liệu: LỖI KEY_EXPIRED
+  Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.
+exit=1
+== 3 không --previously-active
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI INVALID_KEY
+  Garmin không chấp nhận key này. Hãy mở Garmin Connect trên web (Cài đặt → Personal API Key), chép lại toàn bộ key rồi dán lại; nếu không còn thấy key, hãy tạo key mới.
+exit=1
+== 4 K2
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 5 payload trong 10.0 giây
+  • daily-summaries [2026-11-14 → 2026-11-14] 2977 byte
+  • sleep-daily [2026-11-14 → 2026-11-14] 3019 byte
+  • hrv-daily [2026-11-14 → 2026-11-14] 11489 byte
+  • heart-rate-daily [2026-11-14 → 2026-11-14] 9465 byte
+  • activities-search [2026-11-14 → 2026-11-14] 4604 byte · 2 phần tử
+exit=0
+[mode] {"mode":"reset"}

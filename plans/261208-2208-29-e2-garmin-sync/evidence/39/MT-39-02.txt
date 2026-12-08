@@ -1,0 +1,8 @@
+# MT-39-02
+Nguồn garmin: http://127.0.0.1:4659
+Đã nạp đủ 28/28 ngày (2026-10-18…2026-11-14) từ trước, không kéo gì.
+exit=0
+lời gọi tới giả lập: 0
+sync_runs|4
+sync_runs backfill succeeded|4
+sync_runs backfill failed|0

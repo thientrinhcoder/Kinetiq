@@ -1,0 +1,3 @@
+# MT-49-02 (điều chỉnh sau khi gộp be-connect: nối bằng PUT /api/sources/garmin với key thử của giả lập thay vì INSERT)
+{"status":200,"ok":true,"st":"active","hb":{"status":"pending","daysLoaded":0,"daysTotal":28}}
+{"status":200,"ok":true,"st":"active","hb":{"status":"pending","daysLoaded":0,"daysTotal":28}}

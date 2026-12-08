@@ -1,0 +1,5 @@
+# MT-49-08
+UPDATE 1
+HTTP/1.1 409 Conflict
+{"error":{"code":"VALIDATION_FAILED","message":"Key Garmin không còn dùng được. Vào Tôi › Garmin để nhập lại key rồi đồng bộ.","details":[{"path":"source","message":"Key Garmin không còn dùng được. Vào Tôi › Garmin để nhập lại key rồi đồng bộ."}]}}
+UPDATE 1

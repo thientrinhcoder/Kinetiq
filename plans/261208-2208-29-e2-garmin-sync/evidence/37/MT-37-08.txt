@@ -1,0 +1,28 @@
+# MT-37-08
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt37-nokey từ 2026-11-10 tới 2026-11-12…
+sync_runs 677e6bd2-72d3-4b23-9a18-6fe6eaba28c8: failed
+Lỗi: Chưa kết nối Garmin. Hãy dán key Garmin ở mục Tôi → Garmin rồi thử lại.
+Chi tiết: SyncFailure: Chưa kết nối Garmin. Hãy dán key Garmin ở mục Tôi → Garmin rồi thử lại.
+exit=1
+{"expireAfterToken":false,"rateLimit":1,"retryAfterSec":120,"retryAfterAsDate":false,"failAfter":null,"serverErrorAfter":null,"overlapActivity":false,"lateHeartRateDate":null,"dropActivityDate":null,"calls":0,"rateLimitLeft":1}
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt37-other từ 2026-11-10 tới 2026-11-12…
+sync_runs e4d2beef-92fc-4aee-bd3a-25c79ed86850: failed
+Lỗi: Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm. (RATE_LIMITED)
+Chi tiết: SourceError: Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm.
+exit=1
+{"expireAfterToken":false,"rateLimit":0,"retryAfterSec":60,"retryAfterAsDate":false,"failAfter":null,"serverErrorAfter":null,"overlapActivity":false,"lateHeartRateDate":null,"dropActivityDate":null,"calls":0,"rateLimitLeft":0}
+    user_id    | status | da_dong |                                           error_message                                           
+---------------+--------+---------+---------------------------------------------------------------------------------------------------
+ qa-mt37-nokey | failed | t       | Chưa kết nối Garmin. Hãy dán key Garmin ở mục Tôi → Garmin rồi thử lại.
+ qa-mt37-other | failed | t       | Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm.
+(2 rows)
+
+raw_payloads của qa-mt37-other: 0
+== khoảng ngược
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt37-owner từ 2026-11-12 tới 2026-11-10…
+Ngày bắt đầu phải không sau ngày kết thúc.
+exit=1
+sync_runs của qa-mt37-owner trước/sau: 3/3

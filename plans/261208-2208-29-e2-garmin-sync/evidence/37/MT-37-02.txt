@@ -1,0 +1,16 @@
+# MT-37-02
+     endpoint      | source | count |    min     |    max     | so_bam | sha256 
+-------------------+--------+-------+------------+------------+--------+--------
+ activities-search | garmin |     1 | 2026-11-10 | 2026-11-12 |      1 | t
+ daily-summaries   | garmin |     1 | 2026-11-10 | 2026-11-12 |      1 | t
+ heart-rate-daily  | garmin |     3 | 2026-11-10 | 2026-11-12 |      3 | t
+ hrv-daily         | garmin |     3 | 2026-11-10 | 2026-11-12 |      3 | t
+ sleep-daily       | garmin |     3 | 2026-11-10 | 2026-11-12 |      3 | t
+(5 rows)
+
+ trigger |  status   | dung_thu_tu | error_message 
+---------+-----------+-------------+---------------
+ manual  | succeeded | t           | 
+(1 row)
+
+thieu_raw_payload_id: 0

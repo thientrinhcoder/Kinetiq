@@ -1,0 +1,19 @@
+# MT-44-06 · worker pid 9841
+[worker] đã chạy, pid 9841, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill
+     name      |    key    |    cron    |     timezone     |                 data                  |                             options                              
+---------------+-----------+------------+------------------+---------------------------------------+------------------------------------------------------------------
+ sync-schedule | morning   | * * * * *  | Asia/Ho_Chi_Minh | {"kind": "morning"}                   | {"tz": "Asia/Ho_Chi_Minh", "key": "morning", "missed": "once"}
+ sync-schedule | slot-0200 | 0 2 * * *  | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "02:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-0200", "missed": "once"}
+ sync-schedule | slot-0600 | 0 6 * * *  | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "06:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-0600", "missed": "once"}
+ sync-schedule | slot-1000 | 0 10 * * * | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "10:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-1000", "missed": "once"}
+ sync-schedule | slot-1400 | 0 14 * * * | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "14:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-1400", "missed": "once"}
+ sync-schedule | slot-1800 | 0 18 * * * | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "18:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-1800", "missed": "once"}
+ sync-schedule | slot-2200 | 0 22 * * * | Asia/Ho_Chi_Minh | {"kind": "schedule", "time": "22:00"} | {"tz": "Asia/Ho_Chi_Minh", "key": "slot-2200", "missed": "once"}
+(7 rows)
+
+   state   |        data         |          tao_luc           
+-----------+---------------------+----------------------------
+ completed | {"kind": "morning"} | 2026-12-09 00:37:03.605298
+ completed | {"kind": "morning"} | 2026-12-09 00:36:03.583471
+(2 rows)
+
