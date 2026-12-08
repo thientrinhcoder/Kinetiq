@@ -207,8 +207,9 @@ export function discoverRoutes(app: NestExpressApplication, auth: Auth): Discove
 
 /** Yêu cầu nhắm vào B: tham số đường dẫn, query và thân đều mang mã, email, token phiên của B. */
 function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string) {
-  const targetId = rule?.target === "passkey" ? seeded.passkeyId : b.id;
-  const path = fillPathParams(route.path, b.id);
+  const targetId =
+    rule?.target === "passkey" ? seeded.passkeyId : rule?.target === "syncRun" ? (seeded.rowIds.sync_runs ?? b.id) : b.id;
+  const path = fillPathParams(route.path, rule?.target === "syncRun" ? targetId : b.id);
   if (route.method === "GET") return { path, query: { id: targetId, userId: b.id, email: b.email } };
   return {
     path,
@@ -229,8 +230,10 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
   };
 }
 
-function displayUrl(path: string, query: Record<string, string> | undefined, b: TestAccount): string {
-  const shortPath = path.split(encodeURIComponent(b.id)).join("<B>");
+function displayUrl(path: string, query: Record<string, string> | undefined, b: TestAccount, seeded: SeededData): string {
+  const runId = seeded.rowIds.sync_runs;
+  const withoutRun = runId ? path.split(encodeURIComponent(runId)).join("<run B>") : path;
+  const shortPath = withoutRun.split(encodeURIComponent(b.id)).join("<B>");
   return query ? `${shortPath}?${Object.keys(query).map((key) => `${key}=<B>`).join("&")}` : shortPath;
 }
 
@@ -342,6 +345,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       { label: "tên B", value: b.name },
       { label: "token phiên B", value: b.sessionToken },
       ...seeded.secretsInData,
+      ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
     console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 9 bảng.`);
 
@@ -355,7 +359,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
           const index = records.length + 1;
           const attack = buildAttack(route, rule, b, seeded, attackPassword);
           const url = `${attack.path}${attack.query ? `?${new URLSearchParams(attack.query).toString()}` : ""}`;
-          const base = { index, caller, method: route.method, url, displayUrl: displayUrl(attack.path, attack.query, b), origin: route.origin, access: rule?.access ?? "?" };
+          const base = { index, caller, method: route.method, url, displayUrl: displayUrl(attack.path, attack.query, b, seeded), origin: route.origin, access: rule?.access ?? "?" };
           if (!rule) {
             records.push({ ...base, status: null, verdict: "CHƯA PHÂN LOẠI", reason: `chưa phân loại: thêm quy tắc cho "${routeKey(route.method, route.path)}" vào isolation-rules.ts`, requestBody: null, responseBody: null });
             continue;

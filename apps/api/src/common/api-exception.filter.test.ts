@@ -10,3 +10,9 @@ describe("ApiExceptionFilter: chuẩn hoá mọi lỗi về { error: { code, mes
   it.todo("giữ nguyên thân AuthApiException, ví dụ 401 UNAUTHENTICATED và 423 ACCOUNT_LOCKED kèm details.retryAfterSeconds");
   it.todo("mọi thân lỗi trả về đều parse được bằng ApiErrorSchema hoặc AuthApiErrorSchema");
 });
+
+describe("ApiExceptionFilter: giãn cách đồng bộ", () => {
+  it.todo("SyncCooldownException trả 429 giữ nguyên retryAfterSec và nextAllowedAt, đặt header Retry-After bằng retryAfterSec");
+  it.todo("biên: 429 của ThrottlerGuard vẫn trả ApiError RATE_LIMITED, không có retryAfterSec trong thân");
+  it.todo("biên: ApiException 409 VALIDATION_FAILED có details được trả nguyên thân");
+});

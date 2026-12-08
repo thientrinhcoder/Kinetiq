@@ -285,7 +285,7 @@
     "/api/sync": {
       "post": {
         "operationId": "requestSync",
-        "summary": "Yêu cầu đồng bộ dữ liệu ngay",
+        "summary": "Đồng bộ ngay: tạo lần đồng bộ thủ công (queued) và xếp job ưu tiên cao; giãn cách 5 phút mỗi người",
         "security": [
           {
             "sessionCookie": []
@@ -306,7 +306,7 @@
         },
         "responses": {
           "202": {
-            "description": "Đã xếp hàng lần đồng bộ",
+            "description": "Đã xếp hàng lần đồng bộ; hỏi GET /api/sync/{runId} hoặc /api/sync/status tới khi xong",
             "content": {
               "application/json": {
                 "schema": {
@@ -341,6 +341,173 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Chưa kết nối Garmin hoặc key không còn dùng được (VALIDATION_FAILED, details.path = source)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: lần đồng bộ thủ công trước chưa quá 5 phút (SyncCooldownError, header Retry-After bằng retryAfterSec), hoặc vượt giới hạn tần suất chung (ApiError)",
+            "headers": {
+              "Retry-After": {
+                "description": "Số giây phải chờ",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SyncCooldownError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ApiError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Chưa xếp được job vào hàng đợi (INTERNAL); không tính giãn cách",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sync/status": {
+      "get": {
+        "operationId": "getSyncStatus",
+        "summary": "Trạng thái đồng bộ Garmin của người đang đăng nhập: lần chạy mới nhất, lần thành công gần nhất, giãn cách còn lại",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trạng thái đồng bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sync/{runId}": {
+      "get": {
+        "operationId": "getSyncRun",
+        "summary": "Một lần đồng bộ của chính mình",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lần đồng bộ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRun"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không tồn tại, sai định dạng hoặc của người khác",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -724,6 +891,100 @@
           "succeeded",
           "failed"
         ]
+      },
+      "SyncCooldownError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "RATE_LIMITED"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "retryAfterSec": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300
+              },
+              "nextAllowedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryAfterSec",
+              "nextAllowedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "SyncStatus": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/SyncSource"
+          },
+          "latestRun": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRun"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastSucceededAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cooldownRemainingSec": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "nextAllowedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "latestRun",
+          "lastSucceededAt",
+          "cooldownRemainingSec",
+          "nextAllowedAt"
+        ],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

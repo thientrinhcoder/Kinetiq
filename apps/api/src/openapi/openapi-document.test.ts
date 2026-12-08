@@ -15,3 +15,9 @@ describe("OpenAPI: auth", () => {
   it.todo("có POST /api/admin/users/reset-password nhận AdminResetPasswordRequest, trả 204, 400, 401, 403, 404");
   it.todo("securitySchemes có cookie kinetiq.session_token và bearer; GET /api/health không yêu cầu bảo mật");
 });
+
+describe("OpenAPI: đồng bộ", () => {
+  it.todo("POST /api/sync khai báo 202 SyncRun, 409, 429 là union SyncCooldownError | ApiError kèm header Retry-After, 500");
+  it.todo("có GET /api/sync/status trả 200 SyncStatus và GET /api/sync/{runId} trả 200 SyncRun, 404 ApiError");
+  it.todo("components.schemas có SyncStatus và SyncCooldownError");
+});

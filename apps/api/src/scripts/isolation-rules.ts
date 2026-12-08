@@ -9,8 +9,11 @@
  */
 export type RouteAccess = "public" | "session" | "admin";
 
-/** Mã của B đặt vào thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B. */
-export type RouteTarget = "user" | "passkey";
+/**
+ * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
+ * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`).
+ */
+export type RouteTarget = "user" | "passkey" | "syncRun";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -27,7 +30,9 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/me": { access: "session", note: "người dùng của phiên, không nhận mã từ ngoài" },
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
-  "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình" },
+  "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình (A chưa kết nối Garmin: 409)" },
+  "GET /api/sync/status": { access: "session", note: "trạng thái đồng bộ của chính mình" },
+  "GET /api/sync/:runId": { access: "session", target: "syncRun", note: "đường dẫn mang mã lần đồng bộ của B: phải 404" },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

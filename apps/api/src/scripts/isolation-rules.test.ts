@@ -31,3 +31,9 @@ describe("redactForLog", () => {
   it.todo("chuỗi bí mật đã biết (bearer của A, mật khẩu thử) xuất hiện ở bất kỳ đâu bị thay bằng ***");
   it.todo("biên: thân không phải JSON được che theo chuỗi, không ném lỗi");
 });
+
+describe("ROUTE_RULES: đồng bộ", () => {
+  it.todo("POST /api/sync, GET /api/sync/status, GET /api/sync/:runId đều là session");
+  it.todo("GET /api/sync/:runId có target syncRun: đường dẫn mang mã dòng sync_runs của B, A phải nhận 404");
+  it.todo("lỗi: phản hồi cho A chứa mã lần đồng bộ của B thì trượt");
+});

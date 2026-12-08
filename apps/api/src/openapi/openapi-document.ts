@@ -5,8 +5,10 @@ import {
   ChangePasswordRequestSchema,
   HealthResponseSchema,
   MeResponseSchema,
+  SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
+  SyncStatusSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
@@ -119,14 +121,51 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       "/api/sync": {
         post: {
           operationId: "requestSync",
-          summary: "Yêu cầu đồng bộ dữ liệu ngay",
+          summary: "Đồng bộ ngay: tạo lần đồng bộ thủ công (queued) và xếp job ưu tiên cao; giãn cách 5 phút mỗi người",
           security: sessionSecurity,
           requestBody: { required: true, ...json(SyncRequestSchema) },
           responses: {
-            "202": { description: "Đã xếp hàng lần đồng bộ", ...json(SyncRunSchema) },
+            "202": { description: "Đã xếp hàng lần đồng bộ; hỏi GET /api/sync/{runId} hoặc /api/sync/status tới khi xong", ...json(SyncRunSchema) },
             "400": errorResponse("Đầu vào sai (VALIDATION_FAILED)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
+            "409": errorResponse(
+              "Chưa kết nối Garmin hoặc key không còn dùng được (VALIDATION_FAILED, details.path = source)",
+            ),
+            "429": {
+              description:
+                "RATE_LIMITED: lần đồng bộ thủ công trước chưa quá 5 phút (SyncCooldownError, header Retry-After bằng retryAfterSec), hoặc vượt giới hạn tần suất chung (ApiError)",
+              headers: { "Retry-After": { description: "Số giây phải chờ", schema: { type: "integer" } } },
+              content: { "application/json": { schema: z.union([SyncCooldownErrorSchema, ApiErrorSchema]) } },
+            },
+            "500": errorResponse("Chưa xếp được job vào hàng đợi (INTERNAL); không tính giãn cách"),
+          },
+        },
+      },
+      "/api/sync/status": {
+        get: {
+          operationId: "getSyncStatus",
+          summary: "Trạng thái đồng bộ Garmin của người đang đăng nhập: lần chạy mới nhất, lần thành công gần nhất, giãn cách còn lại",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Trạng thái đồng bộ", ...json(SyncStatusSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/sync/{runId}": {
+        get: {
+          operationId: "getSyncRun",
+          summary: "Một lần đồng bộ của chính mình",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ runId: z.string() }) },
+          responses: {
+            "200": { description: "Lần đồng bộ", ...json(SyncRunSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không tồn tại, sai định dạng hoặc của người khác"),
             "429": rateLimited,
           },
         },
