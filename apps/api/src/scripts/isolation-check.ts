@@ -132,25 +132,41 @@ async function signIn(http: HttpClient, email: string, password: string): Promis
   return { bearer: result.authToken, sessionToken: body.token };
 }
 
-/** C qua API server của Better Auth (như seed:admin); A và B qua HTTP bằng bearer của C (đường của Admin). */
+/**
+ * C qua API server của Better Auth (như seed:admin); A và B qua đường duy nhất của Admin là
+ * `POST /api/admin/users` bằng bearer của C. Thành viên mới mang mật khẩu tạm và bị chặn ở mọi route
+ * Nest cho đến khi đổi mật khẩu, nên mỗi người đổi qua `POST /api/me/password` rồi đăng nhập lại:
+ * các lượt gọi sau đó phản ánh một thành viên bình thường, không phải một phiên bị chặn sớm.
+ */
 async function createAccounts(auth: Auth, http: HttpClient, runId: string): Promise<{ a: TestAccount; b: TestAccount; c: TestAccount }> {
   const cInput = { email: testEmail("c-admin", runId), name: `Lê Văn Hoà ${runId}`, password: randomPassword() };
   const created = await auth.api.createUser({ body: { ...cInput, role: "admin" } });
   const c: TestAccount = { id: created.user.id, role: "admin", ...cInput, ...(await signIn(http, cInput.email, cInput.password)) };
 
   const createMember = async (label: string, name: string): Promise<TestAccount> => {
-    const input = { email: testEmail(label, runId), name, password: randomPassword() };
+    const email = testEmail(label, runId);
+    const temporaryPassword = randomPassword();
     const result = await http({
       method: "POST",
-      path: `${AUTH_BASE_PATH}/admin/create-user`,
+      path: "/api/admin/users",
       bearer: c.bearer,
-      body: { ...input, role: "member" },
+      body: { name, email, temporaryPassword },
     });
     const body = parseBody(result.text) as { user?: { id?: unknown } } | null;
-    if (result.status !== 200 || typeof body?.user?.id !== "string") {
-      throw new Error(`Admin tạo ${input.email} thất bại (${result.status})`);
+    if (result.status !== 201 || typeof body?.user?.id !== "string") {
+      throw new Error(`Admin tạo ${email} thất bại (${result.status})`);
     }
-    return { id: body.user.id, role: "member", ...input, ...(await signIn(http, input.email, input.password)) };
+    const id = body.user.id;
+    const temporary = await signIn(http, email, temporaryPassword);
+    const password = randomPassword();
+    const changed = await http({
+      method: "POST",
+      path: "/api/me/password",
+      bearer: temporary.bearer,
+      body: { currentPassword: temporaryPassword, newPassword: password },
+    });
+    if (changed.status !== 204) throw new Error(`Đổi mật khẩu tạm của ${email} thất bại (${changed.status})`);
+    return { id, role: "member", email, name, password, ...(await signIn(http, email, password)) };
   };
   const a = await createMember("a-member", `Trần Thị Lan ${runId}`);
   const b = await createMember("b-member", `Nguyễn Minh Anh ${runId}`);
