@@ -1,0 +1,27 @@
+# MT-REAL-11 Số dòng mỗi bảng và sync_runs sau nạp lịch sử + một lần POST /api/sync (key thật)
+Chỉ số đếm và ngày, không có giá trị đo.
+         t         | count 
+-------------------+-------
+ raw_payloads      |    94
+ daily_metrics     |    28
+ sleeps            |    27
+ hr_samples        | 17913
+ activities        |    15
+ sync_runs         |     5
+ history_backfills |     1
+(7 rows)
+
+  tu_ngay   |  den_ngay  | so_ngay 
+------------+------------+---------
+ 2026-11-11 | 2026-12-08 |      28
+(1 row)
+
+ trigger  |  status   |    yeu_cau     | giay | error_message 
+----------+-----------+----------------+------+---------------
+ backfill | succeeded | 08/12 23:24:47 |   57 | 
+ backfill | succeeded | 08/12 23:25:44 |   55 | 
+ backfill | succeeded | 08/12 23:26:40 |   55 | 
+ backfill | succeeded | 08/12 23:27:35 |   55 | 
+ manual   | succeeded | 08/12 23:28:46 |   28 | 
+(5 rows)
+

@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-08T16:30:29.358Z",
+  "request": {
+    "method": "POST",
+    "path": "/api/sync",
+    "headers": {
+      "cookie": "[redacted]",
+      "origin": "http://localhost:4211"
+    },
+    "body": {
+      "source": "garmin"
+    }
+  },
+  "response": {
+    "status": 429,
+    "body": {
+      "error": {
+        "code": "RATE_LIMITED",
+        "message": "Bạn vừa đồng bộ. Thử lại sau 03:18.",
+        "retryAfterSec": 198,
+        "nextAllowedAt": "2026-12-08T16:33:46.356Z"
+      }
+    }
+  }
+}

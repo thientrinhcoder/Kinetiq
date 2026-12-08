@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-08T16:30:21.674Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/sync/26876dbc-659c-4da2-96db-dda3ff04365f",
+    "headers": {
+      "cookie": "[redacted]",
+      "origin": "http://localhost:4211"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "runId": "26876dbc-659c-4da2-96db-dda3ff04365f",
+      "source": "garmin",
+      "status": "succeeded",
+      "requestedAt": "2026-12-08T16:28:46.356Z",
+      "finishedAt": "2026-12-08T16:29:14.407Z",
+      "errorMessage": null,
+      "cooldownRemainingSec": 205,
+      "nextAllowedAt": "2026-12-08T16:33:46.356Z"
+    }
+  }
+}

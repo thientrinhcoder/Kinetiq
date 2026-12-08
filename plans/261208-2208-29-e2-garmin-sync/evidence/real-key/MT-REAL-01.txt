@@ -1,0 +1,15 @@
+# MT-REAL-01 Kết nối key thật qua sources:connect-from-env (08/12/2026 23:23 giờ máy)
+Lệnh: pnpm --filter @kinetiq/api sources:connect-from-env -- --email owner@kinetiq.test (key đọc từ GARMIN_PERSONAL_API_KEY_OWNER, không in)
+email=owner@kinetiq.test ok=true errorCode=null status=active
+
+# source_connections trong ngữ cảnh RLS của chủ tài khoản (không in key)
+ source | status | last_error_code | enc_len | iv_len | checked 
+--------+--------+-----------------+---------+--------+---------
+ garmin | active |                 |     149 |     12 | t
+(1 row)
+
+# encrypted_key có chứa bản rõ không?
+encrypted_key (298 ký tự hex) không chứa bản rõ — ĐẠT
+
+# Role kinetiq_app không có ngữ cảnh thấy bao nhiêu dòng?
+0

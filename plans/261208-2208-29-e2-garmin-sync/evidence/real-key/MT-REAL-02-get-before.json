@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/sources/garmin",
+    "headers": {
+      "cookie": "[redacted]",
+      "origin": "http://localhost:4211"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:23:11.429Z",
+      "lastSyncedAt": null,
+      "errorCode": null,
+      "historyBackfill": null
+    }
+  }
+}
