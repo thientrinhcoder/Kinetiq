@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.0.0** · Soạn 14/11/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.1.0** · Soạn 14/11/2026, cập nhật 22/11/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 Tài liệu này là nguồn chuẩn duy nhất để đội phát triển cài đặt `packages/scoring` và lớp luật khuyến
@@ -396,12 +396,14 @@ Không gợi ý calo, thực đơn, thực phẩm bổ sung hay liều lượng 
 
 ### 10.6 Căng thẳng
 
-- Gói Personal không có chuỗi stress theo giờ. Luật v1: stress trung bình ngày hôm qua
-  (`stress.avg`) ≥ μ + 1σ (nền 28 ngày) hoặc tỷ lệ thời gian stress cao ≥ μ + 1σ: gợi ý thở chậm 5
-  phút (khoảng 6 nhịp thở/phút) vào giữa buổi chiều. Khi có nguồn trả chuỗi stress thì đổi sang
-  khung giờ cụ thể (đổi MINOR).
-- Năng lượng trong ngày: dùng Body Battery của Garmin nếu thiết bị có, nếu không hiện "Thiết bị
-  không hỗ trợ".
+- Dùng điểm Căng thẳng tự tính (mục 16), vì gói Personal không trả chuỗi stress theo giờ của Garmin.
+  Khi Căng thẳng trung bình ngày hôm qua ≥ μ + 1σ (nền 28 ngày) hoặc tỷ lệ thời gian dải "cao" ≥
+  μ + 1σ: gợi ý thở chậm 5 phút (khoảng 6 nhịp thở/phút) vào khung giờ có Căng thẳng trung bình cao
+  nhất trong 7 ngày gần nhất (khung 1 giờ, chỉ xét 08:00–20:00). Chưa đủ 7 ngày thì gợi ý giữa buổi
+  chiều.
+- Năng lượng trong ngày: dùng Năng lượng tự tính (mục 17). Năng lượng lúc 14:00 dưới 30: gợi ý nghỉ
+  10–20 phút, không gợi ý tập cường độ cao trong ngày. Body Battery của Garmin hiển thị phụ để đối
+  chiếu.
 - Khung tập trung tốt (ước tính theo nhịp sinh học): từ giờ dậy + 2 giờ đến giờ dậy + 5 giờ; khung
   trũng: giờ dậy + 7 giờ đến + 9 giờ. Giấc ngủ < 70% thì ghi "khung tập trung có thể ngắn hơn".
 
@@ -420,7 +422,7 @@ Với mỗi thói quen h trong 90 ngày gần nhất (thói quen ngày D ảnh h
 Chỉ đưa thói quen "rõ" vào khuyến nghị, kèm số mẫu: "Trong 7 lần uống bia gần nhất, HRV sáng hôm
 sau thấp hơn trung bình 9 ms." Không nói nhân quả.
 
-## 11. Bảng tham số v1.0.0
+## 11. Bảng tham số v1.1.0
 
 Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring` (ví dụ
 `packages/scoring/src/params/v1.ts`), không rải trong code.
@@ -445,6 +447,15 @@ Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring
 | EWMA cấp tính · mãn tính | 7 · 28 ngày | 7 |
 | Nước | 30 ml/kg + 600 ml/giờ vận động | 10.5 |
 | Hạn cà phê · ăn tối | 8 · 3 giờ trước ngủ | 10.5 |
+| Căng thẳng: cửa sổ làm mịn | trung vị 5 mẫu (10 phút) | 16.1 |
+| Căng thẳng: x0 · x1 · ngưỡng vận động | 0,04 · 0,26 · 0,30 | 16.1 |
+| Căng thẳng: loại sau buổi tập | 30 phút | 16.1 |
+| Căng thẳng: ngưỡng dải | 25 · 50 · 75 | 16.2 |
+| Năng lượng: nạp khi ngủ | 80 điểm cho đủ nhu cầu ngủ, nhân (0,5 + 0,5·R/100) | 17.1 |
+| Năng lượng: nạp khi nghỉ · hệ số ngủ trưa | 1,5 điểm/giờ · 0,5 | 17.1 |
+| Năng lượng: rút nền d0 · theo stress d1 · theo vận động d2 | 2,0 · 4,0 · 20 điểm/giờ | 17.1 |
+| Năng lượng: sàn · khởi tạo · số ngày hiệu chỉnh | 5 · 50 · 3 | 17.1 |
+| Tuổi Kinetiq: cửa sổ · ngày tính lại | 90 ngày · thứ Hai | 15.3 |
 
 ## 12. Quản lý phiên bản và thay đổi công thức
 
@@ -473,6 +484,10 @@ Mỗi dòng `scores` lưu `algo_version`. Không trộn hai phiên bản trên c
 | Tỷ lệ dải Hồi phục mỗi người | xanh 35–55%, vàng 30–50%, đỏ 10–20% | `c`, rồi `k` |
 | Tương quan hạng (Spearman) Hồi phục ↔ năng lượng tự đánh giá 1–5 | ≥ 0,30 | trọng số 4.1 |
 | Spearman Hồi phục ↔ Body Battery sáng hoặc Training Readiness | ≥ 0,50 | trọng số 4.1 |
+| Spearman Căng thẳng trung bình ngày ↔ `stress.avg` của Garmin | ≥ 0,60 | x0, x1 ở 16.1 |
+| Chênh lệch tỷ lệ thời gian dải "cao" so với Garmin | ≤ 10 điểm phần trăm | x1, ngưỡng vận động ở 16.1 |
+| Spearman Năng lượng lúc dậy ↔ Body Battery cao nhất ngày | ≥ 0,60 | hệ số nạp ở 17.1 |
+| Spearman Năng lượng lúc đi ngủ ↔ Body Battery thấp nhất ngày | ≥ 0,50 | d0, d1, d2 ở 17.1 |
 | Strain ngày ít vận động | 2–6 | ngưỡng TRIMP, `c` của thang |
 | Strain buổi chạy 45 phút vùng 2–3 | 8–12 | `a` của thang |
 | Giấc ngủ % trung vị | 75–90 | nền nhu cầu |
@@ -484,7 +499,9 @@ Mỗi dòng `scores` lưu `algo_version`. Không trộn hai phiên bản trên c
 - SRI chuẩn nếu có giai đoạn ngủ theo từng phút.
 - Thêm nhiệt độ da vào Hồi phục khi xác nhận thiết bị có dữ liệu.
 - Hiệu chỉnh `b` của TRIMP và thang Strain theo ngưỡng lactate nếu Garmin trả ngưỡng.
-- Năng lượng trong ngày tự tính cho thiết bị không có Body Battery.
+- Đưa HRV trong ngày và số bước theo khung giờ vào Căng thẳng khi có nguồn trả hai chuỗi này, để
+  tách "đang đi lại" khỏi "đang căng thẳng".
+- Thêm huyết áp và xét nghiệm máu vào Tuổi Kinetiq sau khi tham số được duyệt y khoa (mục 15.2).
 
 ## 13. Test vector (bắt buộc có trong unit test)
 
@@ -537,6 +554,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | Phiên bản | Ngày | Thay đổi |
 |---|---|---|
 | 1.0.0 | 14/11/2026 | Bản đầu. Hợp đồng đầu vào đã khớp dữ liệu Garmin thật (30 ngày); nhiệt độ da và chuỗi stress theo giờ không có nên các luật liên quan dùng phương án thay thế. Hằng số chưa hiệu chỉnh. |
+| 1.1.0 | 22/11/2026 | Thêm Căng thẳng tự tính (mục 16) và Năng lượng tự tính (mục 17) từ chuỗi nhịp tim 2 phút, thay cho việc chỉ hiển thị số của Garmin; luật 10.6 dùng hai điểm mới. Tuổi Kinetiq (mục 15) thêm phân rã theo yếu tố, năm nhóm, mức tin cậy, tính lại mỗi thứ Hai và ba yếu tố lối sống. Lý do: đối chiếu với Bevel (Stress, Energy Bank, Biological Age). Chưa có code nào chạy 1.0.0 nên không cần tính lại lịch sử. Hằng số của hai mục mới chưa hiệu chỉnh. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -565,7 +583,175 @@ Tốc độ lão hoá = clamp(1 + độ dốc hồi quy tuyến tính của Σ �
 Tốc độ lão hoá chỉ hiện khi có ≥ 180 ngày. 1,0× là già đúng theo lịch; 0,8× nghĩa là thói quen 6 tháng
 qua đang làm chậm lại.
 
-## 16. Tài liệu tham khảo
+### 15.1 Phân rã theo yếu tố và nhóm
+
+Màn Tuổi Kinetiq hiện từng `Δᵢ` (làm tròn 0,1 năm, có dấu) để người dùng thấy điều gì đang cộng hay
+trừ tuổi, ví dụ "Bước chân 9.200/ngày: −1,8 năm", "Ngủ 6g20p: +0,5 năm". Các yếu tố gom thành năm
+nhóm; mỗi nhóm hiện tổng `Δ` của nhóm.
+
+| Nhóm | Yếu tố |
+|---|---|
+| Giấc ngủ | Thời gian ngủ, độ đều giấc ngủ |
+| Vận động | Bước chân/ngày, phút vận động ≥ vùng 2/tuần, tập sức mạnh/tuần |
+| Thể lực | VO2 max, nhịp tim nghỉ |
+| Lối sống | Rượu bia, hút thuốc, BMI (mục 15.2) |
+| Xét nghiệm và số đo | Huyết áp, mỡ máu, đường huyết (mục 15.2, chưa có tham số) |
+
+Yếu tố không có dữ liệu: `Δ = 0`, hiện "Chưa có dữ liệu", và làm giảm mức tin cậy (mục 15.4).
+
+### 15.2 Yếu tố lối sống, xét nghiệm và số đo
+
+Nguồn: nhật ký và số đo người dùng nhập. Quy đổi theo cùng cách ở đầu mục 15.
+
+| Yếu tố | Đầu vào | Quy đổi | Trần Δ | Bằng chứng |
+|---|---|---|---|---|
+| Rượu bia | Gam cồn/tuần, trung bình 90 ngày (1 đơn vị = 10 g) | ≤ 100 g: 0; 100–200 g: +0,5 năm; 200–350 g: +1,5 năm; > 350 g: +4 năm | +4 | Wood 2018 |
+| Hút thuốc | Hồ sơ: chưa từng, đã bỏ (số năm), đang hút | Đang hút: +6 năm; đã bỏ dưới 5 năm: +3; đã bỏ 5–15 năm: +1,5; đã bỏ trên 15 năm hoặc chưa từng: 0 | +6 | Jha 2013 |
+| BMI | Cân nặng mới nhất trong 90 ngày, chiều cao trong hồ sơ | Tham chiếu 20–25: 0. Trên 25: HR 1,39 cho mỗi 5 kg/m² → +3,8 năm mỗi 5 đơn vị. Dưới 18,5: +1,5 năm | +4 | Global BMI Mortality Collaboration 2016 |
+
+Ba mức của hút thuốc là giá trị rút gọn từ mức mất khoảng 10 năm tuổi thọ ở người đang hút, đã kẹp
+theo trần chung; cần người có chuyên môn y tế duyệt trước khi hiển thị.
+
+**Huyết áp, mỡ máu, đường huyết**: bảng yếu tố đã có chỗ cho ba chỉ số này nhưng **chưa có tham số**.
+Không hiển thị `Δ` của chúng cho tới khi tham số được người có chuyên môn y tế duyệt và ghi vào bảng
+trên (đổi MINOR). Trong lúc chờ, màn hình chỉ hiện giá trị mới nhất và ngày đo.
+
+### 15.3 Chu kỳ tính lại
+
+Tuổi Kinetiq tính lại mỗi thứ Hai lúc 03:00 từ trung bình 90 ngày và giữ nguyên trong tuần, để con
+số không nhảy theo từng ngày. Bevel dùng trung bình một tháng; Kinetiq giữ 90 ngày vì các tỷ số nguy
+cơ ở trên đo thói quen dài hạn. Màn hình ghi "Cập nhật thứ Hai, 16/11/2026".
+
+### 15.4 Mức tin cậy
+
+```
+độ phủ  = số yếu tố có đủ dữ liệu / tổng số yếu tố có tham số
+          (yếu tố từ Garmin: ≥ 60 ngày hợp lệ trong 90 ngày;
+           cân nặng: đo trong 90 ngày; rượu bia: ≥ 30 ngày có ghi nhật ký trong 90 ngày;
+           hút thuốc: đã khai trong hồ sơ)
+Cao: độ phủ ≥ 0,8      Vừa: 0,5 ≤ độ phủ < 0,8      Thấp: độ phủ < 0,5
+```
+
+Mức "Thấp" vẫn hiện Tuổi Kinetiq nhưng kèm dòng "Cần thêm dữ liệu để ước tính sát hơn" và danh sách
+yếu tố còn thiếu.
+
+## 16. Căng thẳng (0–100)
+
+Ước tính căng thẳng sinh lý trong lúc thức từ nhịp tim, không phải căng thẳng cảm xúc. Thang và dải
+đặt giống Garmin để đối chiếu trực tiếp. Điểm cao nghĩa là nhịp tim đang cao hơn nhiều so với nhịp
+nghỉ nền trong khi không tập luyện.
+
+**Giới hạn của v1**: gói Personal không trả HRV trong ngày và không trả số bước theo khung giờ, nên
+công thức chỉ dùng nhịp tim 2 phút một mẫu và không tách được "đang đi lại nhẹ" khỏi "đang căng
+thẳng". Giao diện luôn ghi "Ước tính từ nhịp tim".
+
+### 16.1 Điểm theo từng mẫu
+
+```
+hr_s(t)  = trung vị của 5 mẫu hr.samples quanh t (10 phút), bỏ mẫu không hợp lệ theo 3.1
+x(t)     = (hr_s(t) − μ_rhr) / (hr_max − μ_rhr)          μ_rhr: nền nhịp nghỉ 28 ngày (2.2)
+loại mẫu = t nằm trong giấc ngủ chính hoặc ngủ trưa
+         | t nằm trong một hoạt động đã ghi, hoặc trong 30 phút sau khi hoạt động kết thúc
+         | x(t) ≥ 0,30                                    (xếp vào "vận động", không tính stress)
+S(t)     = 100 × clamp((x(t) − 0,04) / (0,26 − 0,04), 0, 1)
+```
+
+Ngưỡng 0,30 trùng ngưỡng TRIMP ở 6.2, nên một mẫu hoặc được tính Strain, hoặc được tính Căng thẳng,
+không bao giờ cả hai. Căng thẳng khi ngủ tính cùng công thức trên các mẫu trong giấc ngủ chính và báo
+riêng (`stress.sleep_avg`), không gộp vào điểm ngày.
+
+### 16.2 Dải và kết quả theo ngày
+
+| Dải | S | Màu |
+|---|---|---|
+| Nghỉ | 0–25 | xanh dương |
+| Thấp | 26–50 | vàng nhạt |
+| Vừa | 51–75 | cam |
+| Cao | 76–100 | đỏ cam |
+
+```
+stress.avg        = trung bình S(t) của các mẫu được tính trong ngày sinh lý
+stress.max        = trung bình trượt 30 phút lớn nhất
+stress.duration.* = số mẫu mỗi dải × 2 phút; thêm "vận động" và "không đo"
+stress.series     = S(t) lưu theo ngày để vẽ đường trong ngày
+```
+
+- Độ phủ: mẫu nhịp tim phủ dưới 60% giờ thức thì vẫn tính, gắn nhãn "Thiếu dữ liệu đeo".
+- Nền cá nhân của `stress.avg` theo 2.2; giai đoạn hiệu chỉnh cũng theo 2.2.
+- `μ_rhr` chưa có (n < 7): dùng `profile.hr_rest_used`, gắn nhãn "Tạm tính".
+- Stress của Garmin (`stress.avg`, thời gian theo mức) hiển thị phụ, không làm đầu vào.
+
+## 17. Năng lượng (0–100)
+
+Mức năng lượng còn lại trong ngày: giấc ngủ và lúc nghỉ nạp vào, lúc thức, căng thẳng và vận động
+rút ra. Số dư mang sang ngày sau, không đặt lại mỗi sáng. Tính cùng bước 2 phút với mục 16.
+
+### 17.1 Công thức
+
+```
+R        = điểm Hồi phục của ngày sinh lý chứa giấc ngủ đó (chưa có thì dùng 50)
+nạp_ngủ  = (80 / nhu cầu ngủ tính bằng giờ) × (0,5 + 0,5 × R/100)        điểm/giờ
+
+Với mỗi bước dt = 2 phút (1/30 giờ):
+  đang ngủ giấc chính            ΔE = + nạp_ngủ × dt
+  đang ngủ trưa                  ΔE = + 0,5 × nạp_ngủ × dt
+  thức, S(t) ≤ 25 liên tục ≥ 20 phút   ΔE = + 1,5 × dt
+  thức, mẫu được tính stress     ΔE = − (2,0 + 4,0 × S(t)/100) × dt
+  vận động (x ≥ 0,30 hoặc trong hoạt động)   ΔE = − (2,0 + 20 × x(t)) × dt
+  không có mẫu nhịp tim          ΔE = − 2,0 × dt      (đánh dấu "ước tính")
+
+E(t) = clamp(E(t − dt) + ΔE, 5, 100)
+```
+
+- Khởi tạo: ngày đầu tiên có dữ liệu đặt `E = 50`. Ba ngày đầu gắn nhãn "Đang hiệu chỉnh".
+- Giấc ngủ chính không hợp lệ theo 3.1 vẫn nạp theo thời gian ngủ thực với `R = 50`.
+- Thiếu dữ liệu quá 24 giờ liên tục: đặt lại `E = 50` và hiệu chỉnh lại ba ngày.
+
+### 17.2 Kết quả theo ngày
+
+```
+energy.at_wake   = E tại sleep.end              energy.at_bed    = E tại sleep.start kế tiếp
+energy.min       = E nhỏ nhất lúc thức          energy.charged   = tổng ΔE dương trong ngày sinh lý
+energy.drained   = tổng |ΔE âm|                 energy.series    = E(t) lấy mẫu 10 phút để vẽ
+```
+
+| Dải | E | Nhãn |
+|---|---|---|
+| Đầy | 76–100 | "Dồi dào" |
+| Khá | 51–75 | "Ổn" |
+| Thấp | 26–50 | "Đang cạn" |
+| Cạn | 5–25 | "Cần nghỉ" |
+
+Body Battery của Garmin (cao nhất, thấp nhất, nạp, tiêu, sự kiện) hiển thị phụ để đối chiếu và là
+thước đo hiệu chỉnh ở 12.3, không làm đầu vào.
+
+### 17.3 Test vector
+
+Cùng người dùng mẫu ở mục 13 (HRmax 184, nền nhịp nghỉ 54, nên dự trữ nhịp tim là 130).
+
+```
+Căng thẳng:
+  hr_s = 62  →  x = 8/130  = 0,0615  →  S = 100 × (0,0615 − 0,04)/0,22 = 9,8   → 10, dải Nghỉ
+  hr_s = 78  →  x = 24/130 = 0,1846  →  S = 100 × (0,1846 − 0,04)/0,22 = 65,7  → 66, dải Vừa
+  hr_s = 95  →  x = 41/130 = 0,3154  ≥ 0,30  →  vận động, không tính stress
+
+Năng lượng (nhu cầu ngủ 7g45p = 7,75 giờ, Hồi phục 72%, E lúc đi ngủ = 30,0):
+  nạp_ngủ = (80/7,75) × (0,5 + 0,36) = 8,877 điểm/giờ
+  ngủ 7,2 giờ              +63,9   →  93,9   (energy.at_wake = 94)
+  thức 10 giờ, S = 40      −(2,0 + 1,6) × 10 = −36,0   →  57,9
+  chạy 1 giờ, x = 0,60     −(2,0 + 12,0) × 1 = −14,0   →  43,9
+  thức 5 giờ, S = 30       −(2,0 + 1,2) × 5  = −16,0   →  27,9
+  nghỉ 0,8 giờ, S = 20     +1,5 × 0,8        = +1,2    →  29,1   (energy.at_bed = 29)
+  energy.charged = 65,1    energy.drained = 66,0    energy.min = 27,9
+```
+
+## 18. Tài liệu tham khảo
+
+- Wood AM và cs. (2018). Risk thresholds for alcohol consumption: combined analysis of 599 912 current drinkers. *Lancet*.
+- Jha P và cs. (2013). 21st-century hazards of smoking and benefits of cessation in the United States. *N Engl J Med*.
+- Global BMI Mortality Collaboration (2016). Body-mass index and all-cause mortality: individual-participant-data meta-analysis of 239 prospective studies. *Lancet*.
+- Bevel Help Center, Key Bevel Terms: https://help.bevel.health/en/articles/11251073
+- Bevel Help Center, Understanding Biomarkers: https://help.bevel.health/en/articles/11586433
 
 - Plews DJ và cs. (2013). Training adaptation and heart rate variability in elite endurance athletes. *Sports Med*.
 - Buchheit M. (2014). Monitoring training status with HR measures. *Front Physiol*.

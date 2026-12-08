@@ -1,0 +1,109 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "Khách GET /api/me",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/me",
+        "headers": {
+          "Origin": "http://localhost:4551"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "buoc": "Khách POST /api/sync",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/sync",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "source": "garmin"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "buoc": "Khách reset-password",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/admin/users/reset-password",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "minh.nguyen@kinetiq.local",
+          "temporaryPassword": "***"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "buoc": "Khách list-sessions với mã B",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/auth/list-sessions?userId=kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+        "headers": {
+          "Origin": "http://localhost:4551"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "message": "Unauthorized",
+          "code": "UNAUTHORIZED"
+        }
+      }
+    },
+    {
+      "buoc": "Khách get-session",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/auth/get-session",
+        "headers": {
+          "Origin": "http://localhost:4551"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": null
+      }
+    }
+  ]
+}

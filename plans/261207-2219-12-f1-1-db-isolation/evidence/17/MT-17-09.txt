@@ -1,0 +1,34 @@
+# MT-17-09 kinetiq_scheduler không đọc được cột key mã hoá
+Thời điểm: 07/12/2026 22:59:51 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres → set role kinetiq_scheduler
+
+## Lệnh
+psql_su <<'SQL'
+set role kinetiq_scheduler;
+select encrypted_key from source_connections;
+select key_iv from source_connections;
+select * from source_connections;
+select user_id, source, status from source_connections order by 1;
+select user_id, morning_time from notification_prefs;
+SQL
+
+## Kết quả
+SET
+ERROR:  permission denied for table source_connections
+ERROR:  permission denied for table source_connections
+ERROR:  permission denied for table source_connections
+ user_id | source | status  
+---------+--------+---------
+ u-hoa   | garmin | active
+ u-lan   | garmin | active
+ u-minh  | garmin | active
+ u-tuan  | garmin | invalid
+(4 rows)
+
+ user_id | morning_time 
+---------+--------------
+ u-lan   | 05:45:00
+(1 row)
+
+## Mã thoát (của lệnh cuối trong khối): 0

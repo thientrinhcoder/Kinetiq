@@ -1,0 +1,28 @@
+# Chuẩn bị: tạo lại database kinetiq_f11_qa
+Thời điểm: 07/12/2026 22:54:04 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, docker exec) và kinetiq_owner qua script
+
+## Lệnh
+docker exec kinetiq-postgres psql -U postgres -c 'DROP DATABASE IF EXISTS kinetiq_f11_qa WITH (FORCE)'; echo "drop exit=$?"
+pnpm --filter @kinetiq/db db:setup; echo "db:setup exit=$?"
+pnpm --filter @kinetiq/db migrate; echo "migrate exit=$?"
+
+## Kết quả
+DROP DATABASE
+NOTICE:  database "kinetiq_f11_qa" does not exist, skipping
+drop exit=0
+$ node --env-file-if-exists=../../.env src/scripts/setup-database.ts
+Đã cập nhật role kinetiq_owner
+Đã cập nhật role kinetiq_app
+Đã cập nhật role kinetiq_scheduler (NOLOGIN, thành viên: kinetiq_owner)
+Đã tạo database kinetiq_f11_qa
+Đã cấp quyền DML trên kinetiq_f11_qa cho kinetiq_app
+db:setup exit=0
+$ drizzle-kit migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!migrate exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

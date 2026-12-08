@@ -3,7 +3,7 @@ title: "Kinetiq: ứng dụng theo dõi sức khoẻ gia đình (Garmin)"
 description: "Web app mobile-first kiểu Whoop/Bevel cho gia đình, lấy dữ liệu Garmin Connect, có trợ lý AI riêng từng người và Telegram."
 status: pending
 priority: P1
-effort: "14w"
+effort: "15w"
 tags: [feature, frontend, backend, database, api, auth]
 blockedBy: []
 blocks: []
@@ -38,6 +38,24 @@ lặp lại mà chỉ dẫn chiếu.
   thành viên ở chế độ chỉ đọc, gồm cả hội thoại AI. Không ghi nhật ký audit.
 - Danh mục dữ liệu là hợp của Whoop, Bevel, Garmin Connect+ (mục 4.6 của báo cáo).
 
+## Quyết định đã chốt (22/11/2026): kiến trúc ứng dụng
+
+Các quyết định này thay cho dòng "Web" và "App Store" trong mục 6 của báo cáo brainstorm.
+
+- Back-end là dịch vụ riêng viết bằng NestJS (`apps/api`), không dùng API routes của Next.js. Lý do:
+  sẽ có app iOS và Android gọi cùng API, và sẽ có thêm nguồn dữ liệu ngoài Garmin.
+- Front-end đi hai bước: Next.js PWA (`apps/web`) cho bản gia đình, sau đó app Expo cho iOS và
+  Android ở giai đoạn 7. Không dùng Capacitor bọc web.
+- Web gọi API cùng origin: Next.js chuyển tiếp `/api/*` sang `apps/api`, nên phiên vẫn dùng cookie
+  và đường dẫn `/api/...` trong các giai đoạn giữ nguyên. App mobile sau này gọi thẳng API bằng
+  bearer token.
+- Nguồn dữ liệu thiết kế đa nguồn từ đầu: một interface `HealthSource` trong `packages/sources`,
+  mỗi nền tảng một adapter; bảng `source_connections` và cột `source` trên `raw_payloads`. Bản gia
+  đình chỉ hiện thực adapter Garmin. Apple Health, Health Connect, Huawei, Xiaomi thuộc giai đoạn 7
+  và mỗi nền tảng cần spike riêng.
+- Kiểu và schema của API nằm trong `packages/contracts` (Zod), dùng chung cho `apps/api`,
+  `apps/web` và app mobile; `apps/api` xuất thêm OpenAPI.
+
 ## Goals
 
 | # | Goal | Priority |
@@ -47,7 +65,7 @@ lặp lại mà chỉ dẫn chiếu.
 | 3 | Dữ liệu và trợ lý AI của mỗi người tách biệt hoàn toàn | P1 |
 | 4 | Khuyến nghị chi tiết mỗi sáng trong app và Telegram | P1 |
 | 5 | Admin xem được dữ liệu thành viên khi cần | P2 |
-| 6 | Kiến trúc lên được AWS ECS và App Store mà không viết lại | P2 |
+| 6 | Kiến trúc lên được AWS ECS và App Store mà không viết lại: app Expo dùng lại nguyên API | P2 |
 
 ## Phases
 
@@ -68,7 +86,7 @@ chi tiết lại lúc đó.
 | Giai đoạn | Ước lượng (bán thời gian) |
 |---|---|
 | 1 | 1 tuần |
-| 2 | 3 tuần |
+| 2 | 4 tuần (thêm khung NestJS) |
 | 3 | 3 tuần |
 | 4 | 2 tuần |
 | 5 | 3 tuần |
@@ -80,18 +98,20 @@ chi tiết lại lúc đó.
 ```
 kinetiq/                      gốc repo (hiện là thư mục HealthCare)
 ├── apps/
-│   ├── web/                  @kinetiq/web     Next.js (App Router), TypeScript, Tailwind, shadcn/ui, PWA; UI + API
+│   ├── api/                  @kinetiq/api     NestJS: REST API, xác thực, phân quyền, OpenAPI; nhận dữ liệu thiết bị đẩy lên (giai đoạn 7)
+│   ├── web/                  @kinetiq/web     Next.js (App Router), TypeScript, Tailwind, shadcn/ui, PWA; chỉ giao diện, chuyển tiếp /api/* sang api
 │   └── worker/               @kinetiq/worker  Node: lịch đồng bộ (pg-boss), tính điểm, bot Telegram, tác vụ AI định kỳ
 ├── packages/
 │   ├── db/                   @kinetiq/db      Drizzle schema, migration, chính sách RLS, hàm withUserContext
-│   ├── garmin/               @kinetiq/garmin  GarminSource (adapter Personal API, adapter dự phòng), chuẩn hoá payload
+│   ├── sources/              @kinetiq/sources HealthSource và adapter từng nền tảng (bản gia đình: Garmin Personal), chuẩn hoá payload
+│   ├── contracts/            @kinetiq/contracts Schema Zod và kiểu của API, dùng chung cho api, web, app mobile
 │   ├── scoring/              @kinetiq/scoring Hồi phục, Giấc ngủ, Strain; TypeScript thuần, có unit test, có algo_version
 │   └── agent/                @kinetiq/agent   Trợ lý AI: công cụ, ghi nhớ, sinh khuyến nghị (từ giai đoạn 5)
 ├── tools/garmin-spike/       script kéo thử dữ liệu của giai đoạn 1
 ├── data/                     dữ liệu thô cục bộ, không commit
 ├── plans/                    kế hoạch, báo cáo, nhật ký
 ├── docs/                     tài liệu dự án
-├── docker-compose.yml        postgres, web, worker
+├── docker-compose.yml        postgres, api, web, worker
 ├── .env.example
 ├── package.json              tên gói gốc: kinetiq
 └── pnpm-workspace.yaml
@@ -103,7 +123,7 @@ kinetiq/                      gốc repo (hiện là thư mục HealthCare)
 |---|---|
 | Tên hiển thị (PWA, tiêu đề trang, màn hình đăng nhập) | `Kinetiq` |
 | Tên gói gốc và phạm vi gói | `kinetiq`, `@kinetiq/*` |
-| Tên project Docker Compose | `kinetiq` (container `kinetiq-web`, `kinetiq-worker`, `kinetiq-postgres`) |
+| Tên project Docker Compose | `kinetiq` (container `kinetiq-api`, `kinetiq-web`, `kinetiq-worker`, `kinetiq-postgres`) |
 | Cơ sở dữ liệu và role | database `kinetiq`, role chủ sở hữu `kinetiq_owner`, role ứng dụng `kinetiq_app` |
 | Tiền tố biến môi trường riêng của app | `KINETIQ_` (ví dụ `KINETIQ_ENCRYPTION_KEY`) |
 | Bot Telegram | tên hiển thị `Kinetiq`; username do người dùng chọn khi tạo ở @BotFather |
@@ -112,7 +132,7 @@ kinetiq/                      gốc repo (hiện là thư mục HealthCare)
 Thư mục gốc hiện tên `HealthCare`. Tên thư mục không ảnh hưởng tới code; nếu đổi sang `kinetiq`
 thì đổi trước khi `git init` ở giai đoạn 1.
 
-Luồng dữ liệu: Garmin → `raw_payloads` (JSONB nguyên bản) → bảng chuẩn hoá → `scores` →
+Luồng dữ liệu: nguồn (hiện là Garmin) → `raw_payloads` (JSONB nguyên bản, có cột `source`) → bảng chuẩn hoá → `scores` →
 `recommendations` → màn hình Hôm nay và Telegram.
 
 Quy ước xuyên suốt:
@@ -148,6 +168,7 @@ Quy ước xuyên suốt:
 | Điều khoản Personal không cho gom key của người nhà vào một app | Đã xảy ra theo bản thuật lại điều khoản: chỉ dùng key của chủ dự án; chọn hướng cho người nhà trước khi kết nối Garmin của họ |
 | Điểm tự tính lệch cảm nhận | Lưu payload thô và `algo_version`, tính lại toàn bộ lịch sử khi đổi công thức |
 | Lỗi code làm lộ dữ liệu người khác | RLS ở cơ sở dữ liệu, ứng dụng kết nối bằng role không có quyền bỏ qua RLS, test cách ly chạy trong CI |
+| Better Auth ghép với NestJS không trơn (cookie cho web, bearer cho mobile, passkey) | Spike đầu giai đoạn 2 trước khi viết màn đăng nhập |
 | Trợ lý AI đưa lời khuyên y khoa sai | Giới hạn trong prompt, bộ câu hỏi kiểm thử, dòng miễn trừ, khuyên đi khám khi có dấu hiệu đáng lo |
 
 ## Câu hỏi còn mở

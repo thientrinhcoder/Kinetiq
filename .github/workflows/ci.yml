@@ -1,0 +1,105 @@
+# CI của Kinetiq: chất lượng mã và kiểm cách ly dữ liệu trên Postgres thật.
+# Tên hai job ("Quality", "Isolation") là tên check bắt buộc trong luật bảo vệ nhánh `main`;
+# đổi tên job thì phải đổi luật theo.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Build trước typecheck: typecheck của apps/web cần `dist` của @kinetiq/contracts.
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  isolation:
+    name: Isolation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      KINETIQ_API_PORT: "4100"
+      KINETIQ_AUTH_URL: http://localhost:4100
+      KINETIQ_PASSKEY_RP_ID: localhost
+      KINETIQ_WEB_ORIGIN: http://localhost:4200
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Mật khẩu role và khoá auth chỉ sống trong một lần chạy: sinh ngẫu nhiên, che khỏi log.
+      - name: Tạo bí mật dùng một lần
+        run: |
+          owner_pw=$(openssl rand -hex 24)
+          app_pw=$(openssl rand -hex 24)
+          auth_secret=$(openssl rand -base64 32)
+          echo "::add-mask::$owner_pw"
+          echo "::add-mask::$app_pw"
+          echo "::add-mask::$auth_secret"
+          {
+            echo "KINETIQ_OWNER_PASSWORD=$owner_pw"
+            echo "KINETIQ_APP_PASSWORD=$app_pw"
+            echo "KINETIQ_AUTH_SECRET=$auth_secret"
+            echo "KINETIQ_DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:5432/postgres"
+            echo "KINETIQ_DATABASE_OWNER_URL=postgres://kinetiq_owner:$owner_pw@localhost:5432/kinetiq"
+            echo "KINETIQ_DATABASE_URL=postgres://kinetiq_app:$app_pw@localhost:5432/kinetiq"
+          } >> "$GITHUB_ENV"
+
+      - name: Tạo role và database
+        run: pnpm --filter @kinetiq/db db:setup
+      - name: Chạy migration
+        run: pnpm --filter @kinetiq/db migrate
+      - name: Kiểm RLS phủ đủ bảng cá nhân
+        run: pnpm --filter @kinetiq/db rls:check
+      - name: Kiểm ngữ cảnh RLS không rò qua connection pool
+        run: pnpm --filter @kinetiq/db spike:rls-pool
+      - name: Kiểm cách ly ở tầng API
+        run: pnpm --filter @kinetiq/api isolation:check --out "$RUNNER_TEMP/isolation-check"
+      - name: Lưu kết quả kiểm cách ly
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolation-check
+          path: ${{ runner.temp }}/isolation-check
+          if-no-files-found: ignore
+          retention-days: 14

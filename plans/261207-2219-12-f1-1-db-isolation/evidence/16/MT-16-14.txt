@@ -1,0 +1,24 @@
+# MT-16-14 isolation:check thoát 0 và ghi JSON đã che (đầu ra đầy đủ: isolation-check-output.txt, JSON: isolation-check/)
+Thời điểm: 07/12/2026 22:58:52 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: isolation:check tự dựng app (kinetiq_app qua apps/api/.env); postgres để kiểm dọn
+
+## Lệnh
+echo "exit của isolation:check: $(tail -1 "$EV/16/isolation-check-output.txt")"
+grep -E 'lượt kiểm|TRƯỢT|CHƯA PHÂN LOẠI' "$EV/16/isolation-check-output.txt"
+echo "Số dòng kết quả có '  A  ' và '  khách  ': A=$(grep -cE '^[0-9]+ +A +(GET|POST|PUT|PATCH|DELETE)' "$EV/16/isolation-check-output.txt") khách=$(grep -cE '^[0-9]+ +khách ' "$EV/16/isolation-check-output.txt") A(DB)=$(grep -cE '^[0-9]+ +A \(DB\)' "$EV/16/isolation-check-output.txt")"
+echo "Số tệp JSON: $(ls "$EV/16/isolation-check"/*.json | wc -l | tr -d ' ')"
+echo "Số tệp JSON chứa token/mật khẩu chưa che: $(grep -lE 'Bearer [^*]|"(token|password|newPassword|temporaryPassword|sessionToken)": "[^*]' "$EV/16/isolation-check"/*.json | wc -l | tr -d ' ')"
+psql_q -Atc "select count(*) from \"user\" where email like '%@isolation-check.kinetiq.local'"
+lsof -i :4551 -sTCP:LISTEN; echo "cổng trống=$?"
+
+## Kết quả
+exit của isolation:check: exit=0
+59 route, 127 lượt kiểm: 127 đạt, 0 trượt, 0 chưa phân loại.
+Số dòng kết quả có '  A  ' và '  khách  ': A=59 khách=59 A(DB)=9
+Số tệp JSON: 128
+Số tệp JSON chứa token/mật khẩu chưa che: 0
+0
+cổng trống=1
+
+## Mã thoát (của lệnh cuối trong khối): 0

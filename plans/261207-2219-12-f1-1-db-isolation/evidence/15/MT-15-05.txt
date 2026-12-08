@@ -1,0 +1,55 @@
+# MT-15-05 (AC 2) Truy vấn thiếu ngữ cảnh nhận 0 dòng
+Thời điểm: 07/12/2026 22:55:37 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật), không ngữ cảnh rồi ngữ cảnh A trong một phiên
+
+## Lệnh
+psql_app <<'SQL'
+select nullif(current_setting('app.user_id', true), '') as user_id, app_role() as role;
+select count(*) as sleeps_khong_ngu_canh from sleeps;
+select count(*) as raw_khong_ngu_canh from raw_payloads;
+begin;
+select set_config('app.user_id', 'u-lan', true), set_config('app.role', 'member', true);
+select count(*) as trong_transaction_cua_a from sleeps;
+commit;
+select app_user_id() as sau_commit, count(*) as sleeps_sau_commit from sleeps;
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('u-lan', '2026-12-08', '2026-12-07 23:00+07', '2026-12-08 06:00+07', 25200);
+SQL
+
+## Kết quả
+ user_id | role 
+---------+------
+         | 
+(1 row)
+
+ sleeps_khong_ngu_canh 
+-----------------------
+                     0
+(1 row)
+
+ raw_khong_ngu_canh 
+--------------------
+                  0
+(1 row)
+
+BEGIN
+ set_config | set_config 
+------------+------------
+ u-lan      | member
+(1 row)
+
+ trong_transaction_cua_a 
+-------------------------
+                       2
+(1 row)
+
+COMMIT
+ sau_commit | sleeps_sau_commit 
+------------+-------------------
+            |                 0
+(1 row)
+
+ERROR:  new row violates row-level security policy for table "sleeps"
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,32 @@
+{
+  "index": 57,
+  "caller": "A",
+  "method": "GET",
+  "url": "/api/auth/list-accounts?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/list-accounts?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": [
+      {
+        "accountId": "HBgJaWJHVXELi3vrdh2lcgraic3W3uOy",
+        "providerId": "credential",
+        "userId": "HBgJaWJHVXELi3vrdh2lcgraic3W3uOy",
+        "createdAt": "2026-12-07T15:58:40.186Z",
+        "updatedAt": "2026-12-07T15:58:40.186Z",
+        "id": "wx32OSyvcRkpr9AtvU13BkNR3O8vpSx0",
+        "scopes": []
+      }
+    ]
+  }
+}

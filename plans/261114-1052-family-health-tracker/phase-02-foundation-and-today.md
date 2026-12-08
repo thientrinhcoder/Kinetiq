@@ -2,7 +2,7 @@
 title: "Phase 2: Nền tảng và màn hình Hôm nay"
 status: todo
 priority: P1
-effort: "3w"
+effort: "4w"
 dependencies: [1]
 ---
 
@@ -37,7 +37,15 @@ và gọi `set_config('app.user_id', …, true)` cùng `set_config('app.role', �
 ghi: chỉ `user_id = app.user_id`. Worker dùng cùng cơ chế, đặt `app.user_id` theo người đang được
 đồng bộ. Migration chạy bằng role chủ sở hữu `kinetiq_owner` trên database `kinetiq`.
 
-**Bảng trong giai đoạn này.** `users`, `garmin_connections`, `sync_runs`, `raw_payloads`,
+**Tách API.** `apps/api` (NestJS) giữ toàn bộ REST API, xác thực và phân quyền; mỗi miền một
+module (`auth`, `sources`, `sync`, `today`). Controller mỏng: kiểm tra đầu vào bằng schema Zod của
+`packages/contracts`, gọi hàm trong `packages/*`, trả kết quả. `apps/web` không chứa API; Next.js
+chuyển tiếp `/api/*` sang `kinetiq-api` nên trình duyệt chỉ thấy một origin.
+
+**Nguồn dữ liệu.** `packages/sources` định nghĩa `HealthSource`; giai đoạn này chỉ có adapter
+Garmin Personal. `source_connections` và `raw_payloads` có cột `source` (hiện chỉ nhận `garmin`).
+
+**Bảng trong giai đoạn này.** `users`, `source_connections`, `sync_runs`, `raw_payloads`,
 `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `scores`, `notification_prefs`.
 
 **Đồng bộ.** pg-boss lên lịch cron theo múi giờ `Asia/Ho_Chi_Minh`; mỗi mốc sinh một job cho mỗi
@@ -55,30 +63,36 @@ người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diệ
 
 ## Files to Create
 
-- Create: `docker-compose.yml`, `.env.example`, `Dockerfile.web`, `Dockerfile.worker`
+- Create: `docker-compose.yml`, `.env.example`, `Dockerfile.api`, `Dockerfile.web`, `Dockerfile.worker`
 - Create: `packages/db/` (schema Drizzle, migration, `rls.sql`, `with-user-context.ts`)
-- Create: `packages/garmin/` (`garmin-source.ts`, `personal-api-adapter.ts`, `normalize.ts`,
-  `fallback-adapter.ts` nếu giai đoạn 1 yêu cầu)
+- Create: `packages/sources/` (`health-source.ts`, `garmin/personal-api-adapter.ts`,
+  `garmin/normalize.ts`, `garmin/fallback-adapter.ts` nếu giai đoạn 1 yêu cầu)
+- Create: `packages/contracts/` (schema Zod và kiểu của từng endpoint, dữ liệu mẫu ẩn danh)
+- Create: `apps/api/` (NestJS: `auth`, `sources`, `sync`, `today`, `health`; lọc lỗi, giới hạn
+  tần suất, OpenAPI)
 - Create: `packages/scoring/` (`recovery.ts`, `sleep.ts`, `strain.ts`, `baseline.ts`, `config.ts`, test)
 - Create: `apps/worker/` (`schedule.ts`, `sync-user.ts`, `recompute-scores.ts`)
 - Create: `apps/web/` (Next.js: đăng nhập, `/` Hôm nay, `/toi` Cài đặt và kết nối Garmin,
-  `/api/sync`, manifest PWA, service worker)
+  chuyển tiếp `/api/*` sang `apps/api`, manifest PWA, service worker)
 - Create: `apps/web/src/components/score-ring.tsx`, `today-recommendation-card.tsx`,
   `metric-tile.tsx`, `bottom-nav.tsx`, `sync-button.tsx`
 
 ## Implementation Steps
 
 1. Dựng monorepo pnpm với các gói `@kinetiq/*`, TypeScript, ESLint, Vitest; `docker-compose.yml`
-   tên project `kinetiq` với Postgres, web, worker, theo quy ước đặt tên trong [plan.md](./plan.md).
+   tên project `kinetiq` với Postgres, api, web, worker, theo quy ước đặt tên trong [plan.md](./plan.md).
+   Dựng khung NestJS `apps/api` (kiểm tra đầu vào bằng Zod, lọc lỗi, giới hạn tần suất, OpenAPI,
+   `GET /api/health`) và cấu hình Next.js chuyển tiếp `/api/*`.
 2. Viết schema Drizzle và migration đầu; tạo role `kinetiq_app`, bật RLS và viết chính sách cho từng bảng.
 3. Viết `withUserContext` và test cách ly: hai người dùng, mỗi người chỉ đọc và ghi được dòng của
    mình; admin đọc được cả hai nhưng không ghi được dòng của người khác.
-4. Tích hợp Better Auth: email, mật khẩu, passkey, vai trò; trang Admin tạo tài khoản.
-5. Viết `GarminSource` và adapter Personal theo danh sách endpoint của giai đoạn 1; mã hoá key; trang
+4. Spike rồi tích hợp Better Auth trong `apps/api`: email, mật khẩu, passkey, vai trò; phiên cookie
+   cho web, sẵn đường bearer token cho app mobile; trang Admin tạo tài khoản.
+5. Viết `HealthSource` và adapter Garmin Personal theo danh sách endpoint của giai đoạn 1; mã hoá key; trang
    kết nối Garmin có nút "Kiểm tra kết nối".
 6. Viết worker: lịch 6 mốc, job trước tin sáng, `sync-user` ghi `raw_payloads` rồi chuẩn hoá, ghi
    `sync_runs`, xử lý lỗi và 429 bằng lùi thời gian.
-7. Viết `POST /api/sync` với giãn cách 5 phút và giao diện trạng thái.
+7. Viết `POST /api/sync` trong `apps/api` với giãn cách 5 phút và giao diện trạng thái.
 8. Viết `packages/scoring` cùng unit test trên dữ liệu thật đã ẩn danh từ giai đoạn 1 (một bộ
    tài khoản dùng Fenix khi tập và Cirqa khi ngủ; thêm bộ của thành viên khác khi có).
 9. Dựng màn hình Hôm nay: chọn ngày, ba vòng điểm, thẻ khuyến nghị (bản 1 lấy theo vùng hồi phục),
@@ -90,6 +104,7 @@ người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diệ
 ## Todo
 
 - [ ] Monorepo và Docker Compose chạy được
+- [ ] Khung NestJS `apps/api` và chuyển tiếp `/api/*` từ web
 - [ ] Schema, RLS, test cách ly
 - [ ] Đăng nhập, vai trò, Admin tạo tài khoản
 - [ ] Adapter Garmin và lưu key mã hoá

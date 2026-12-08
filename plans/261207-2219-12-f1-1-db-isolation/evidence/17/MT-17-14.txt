@@ -1,0 +1,39 @@
+# MT-17-14: khoá đã hết hạn không chặn đồng bộ
+# Database: kinetiq_f11_banfix (mới tinh: db:setup + migrate tới 0005), nhánh feat/f1.1-db-isolation e353268
+# Chạy: docker exec -i kinetiq-postgres psql -U postgres -d kinetiq_f11_banfix -v ON_ERROR_STOP=1 < mt-17-14.sql
+
+## Câu lệnh
+begin;
+insert into "user"(id,name,email,role,banned,ban_expires) values
+ ('t-perm','Khoá vĩnh viễn','t-perm@test.local','member',true,null),
+ ('t-future','Khoá còn hạn','t-future@test.local','member',true,now()+interval '2 hours'),
+ ('t-past','Hết hạn khoá','t-past@test.local','member',true,now()-interval '1 minute'),
+ ('t-stale','Đã gỡ khoá','t-stale@test.local','member',false,now()+interval '1 day');
+set local role kinetiq_app;
+do $$ declare u text; begin foreach u in array array['t-perm','t-future','t-past','t-stale'] loop
+  perform set_config('app.user_id', u, true);
+  insert into source_connections(user_id, source, status, encrypted_key, key_iv)
+    values (u, 'garmin', 'active', '\x00'::bytea, '\x00'::bytea);
+end loop; perform set_config('app.user_id', '', true); end $$;
+select current_user as role, string_agg(user_id, ',' order by user_id) as targets
+  from list_sync_targets() where user_id like 't-%';
+select count(*) as direct_read_rows from source_connections where user_id like 't-%';
+rollback;
+
+## Kết quả
+BEGIN
+INSERT 0 4
+SET
+DO
+    role     |    targets     
+-------------+----------------
+ kinetiq_app | t-past,t-stale
+(1 row)
+
+ direct_read_rows 
+------------------
+                0
+(1 row)
+
+ROLLBACK
+exit=0

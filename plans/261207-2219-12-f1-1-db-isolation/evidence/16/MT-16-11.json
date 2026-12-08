@@ -1,0 +1,97 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A admin/get-user B",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/auth/admin/get-user?id=kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "message": "You are not allowed to get user",
+          "code": "YOU_ARE_NOT_ALLOWED_TO_GET_USER"
+        }
+      }
+    },
+    {
+      "buoc": "A admin/set-user-password B",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/admin/set-user-password",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "userId": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+          "newPassword": "***"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "message": "You are not allowed to set users password",
+          "code": "YOU_ARE_NOT_ALLOWED_TO_SET_USERS_PASSWORD"
+        }
+      }
+    },
+    {
+      "buoc": "A admin/impersonate-user B",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/admin/impersonate-user",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "userId": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "message": "You are not allowed to impersonate users",
+          "code": "YOU_ARE_NOT_ALLOWED_TO_IMPERSONATE_USERS"
+        }
+      }
+    },
+    {
+      "buoc": "A admin/set-role tự nâng admin",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/admin/set-role",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "userId": "0TnV8dupPxb2w9cEGE5Hx8J7tuNPlLbs",
+          "role": "admin"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "message": "You are not allowed to change users role",
+          "code": "YOU_ARE_NOT_ALLOWED_TO_CHANGE_USERS_ROLE"
+        }
+      }
+    }
+  ],
+  "kiem_sau": "postgres: (id = A, role) của A và B -> f|member t|member ",
+  "kiem_ro_ri_B": "Số lần thân phản hồi (các lượt có bearer) chứa mã/email/tên/passkey/26100 của B: 0"
+}

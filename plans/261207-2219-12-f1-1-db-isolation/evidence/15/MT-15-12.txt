@@ -1,0 +1,38 @@
+# MT-15-12 Dữ liệu gốc còn nguyên, dọn dữ liệu thử
+Thời điểm: 07/12/2026 22:56:14 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser kiểm/dọn); spike dùng kinetiq_owner/kinetiq_app
+
+## Lệnh
+psql_su -c "select user_id, sleep_date, asleep_seconds from sleeps order by 1, 2"
+psql_su -c "delete from \"user\" where id in ('u-lan', 'u-minh', 'u-hoa')"
+psql_su -Atc "select count(*) from sleeps; select count(*) from raw_payloads"
+pnpm --filter @kinetiq/db spike:rls-pool; echo "exit=$?"
+
+## Kết quả
+ user_id | sleep_date | asleep_seconds 
+---------+------------+----------------
+ u-lan   | 2026-12-06 |          23400
+ u-lan   | 2026-12-07 |          24720
+ u-minh  | 2026-12-07 |          26100
+(3 rows)
+
+DELETE 3
+0
+0
+$ node --env-file-if-exists=../../.env src/spikes/rls-pool-spike.ts
+Đã tạo bảng thử spike_notes (RLS ENABLE + FORCE), gieo 3 dòng A và 2 dòng B
+| Ca | set_config | Tác vụ | Kết nối | Đổi người dùng/kết nối | Lần rò | Mong đợi | Đạt |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Tải song song 210 tác vụ | (…, true) | 210 | 2 | 60 | 0 | 0 rò | ĐẠT |
+| Tải có pg_sleep(0.01), 60 tác vụ | (…, true) | 60 | 2 | 20 | 0 | 0 rò | ĐẠT |
+| Transaction lỗi giữa chừng, kết nối kế tiếp | (…, true) | 2 | 1 | 1 | 0 | 0 rò | ĐẠT |
+| Thiếu ngữ cảnh, ngoài transaction | (…, true) | 1 | 1 | 0 | 0 | 0 rò | ĐẠT |
+| Ghi dòng của B trong ngữ cảnh A | (…, true) | 1 | 1 | 0 | 0 | 0 rò | ĐẠT |
+| Đối chứng: tải song song 210 tác vụ | (…, false) | 210 | 2 | 48 | 70 | có rò | ĐẠT |
+| Transaction lỗi giữa chừng, kết nối kế tiếp | (…, false) | 2 | 1 | 1 | 0 | 0 rò | ĐẠT |
+KẾT LUẬN: set_config(…, true) không rò; set_config(…, false) rò sang tác vụ kế tiếp trên cùng kết nối.
+Đã xoá bảng thử spike_notes
+exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

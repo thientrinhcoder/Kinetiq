@@ -1,0 +1,31 @@
+# MT-13-05 Thiếu KINETIQ_DATABASE_URL thì dừng trước khi tạo bảng
+Thời điểm: 07/12/2026 22:54:18 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (biến rỗng) / postgres cho câu kiểm
+
+## Lệnh
+KINETIQ_DATABASE_URL= pnpm --filter @kinetiq/db spike:rls-pool; echo "exit=$?"
+psql_dev -c "select count(*) from pg_tables where tablename = 'spike_notes'"
+
+## Kết quả
+$ node --env-file-if-exists=../../.env src/spikes/rls-pool-spike.ts
+file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/src/spikes/rls-pool-spike.ts:80
+  if (!value) throw new Error(`Thiếu ${key} (xem .env.example ở gốc repo)`);
+                    ^
+
+Error: Thiếu KINETIQ_DATABASE_URL (xem .env.example ở gốc repo)
+    at required (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/src/spikes/rls-pool-spike.ts:80:21)
+    at runSpike (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/src/spikes/rls-pool-spike.ts:300:18)
+    at file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/src/spikes/rls-pool-spike.ts:329:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:345:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+
+Node.js v22.20.0
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 spike:rls-pool: `node --env-file-if-exists=../../.env src/spikes/rls-pool-spike.ts`
+Exit status 1
+exit=1
+0
+
+## Mã thoát (của lệnh cuối trong khối): 0

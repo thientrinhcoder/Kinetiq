@@ -1,0 +1,41 @@
+{
+  "index": 91,
+  "caller": "A",
+  "method": "POST",
+  "url": "/api/auth/send-verification-email",
+  "displayUrl": "/api/auth/send-verification-email",
+  "origin": "better-auth",
+  "access": "public",
+  "status": 400,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "message": "Verification email isn't enabled",
+      "code": "VERIFICATION_EMAIL_NOT_ENABLED"
+    }
+  }
+}
