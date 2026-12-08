@@ -25,8 +25,15 @@ describe("createAuth: khoá tạm trên /sign-in/email", () => {
 });
 
 describe("createAuth: chặn tạo người dùng và mật khẩu yếu", () => {
-  it.todo("chỉ /admin/create-user tạo được người dùng; tạo từ đường khác bị databaseHooks từ chối 403 FORBIDDEN");
+  it.todo("chỉ lời gọi phía server auth.api.createUser tạo được người dùng; tạo từ đường khác hoặc từ request HTTP bị databaseHooks từ chối 403 FORBIDDEN");
   it.todo("POST /api/auth/change-password bị tắt (404), đổi mật khẩu đi qua POST /api/me/password");
-  it.todo("lỗi: /admin/create-user với mật khẩu \"abcdefghij\" (không có số) trả 400 WEAK_PASSWORD");
-  it.todo("lỗi: /admin/set-user-password với newPassword \"0123456789\" trả 400 WEAK_PASSWORD");
+  it.todo("lỗi: auth.api.createUser với mật khẩu \"abcdefghij\" (không có số) trả 400 WEAK_PASSWORD");
+});
+
+describe("createAuth: đường ghi của plugin admin bị tắt qua HTTP", () => {
+  it.todo("POST /api/auth/admin/create-user với role admin trả 404, không tạo Admin thứ hai");
+  it.todo("POST /api/auth/admin/create-user với data.mustChangePassword false trả 404, không tạo tài khoản");
+  it.todo("POST /api/auth/admin/set-role, impersonate-user, set-user-password, update-user, ban-user, remove-user trả 404 kể cả khi Admin gọi");
+  it.todo("seed:admin vẫn tạo được Admin đầu tiên qua auth.api.createUser phía server");
+  it.todo("POST /api/admin/users vẫn tạo được thành viên qua auth.api.createUser phía server");
 });

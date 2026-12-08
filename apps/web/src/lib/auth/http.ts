@@ -3,7 +3,10 @@ import type { AuthFailure } from "./types";
 
 export type AuthFetch = typeof fetch;
 
-export type AuthResponse = { ok: true; status: number; body: unknown } | { ok: false; failure: AuthFailure };
+/** Nhánh lỗi giữ `status` và `body` thô cho người gọi cần đọc thêm (ví dụ `VALIDATION_FAILED` kèm `details`). */
+export type AuthResponse =
+  | { ok: true; status: number; body: unknown }
+  | { ok: false; failure: AuthFailure; status?: number; body?: unknown };
 
 function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
@@ -48,6 +51,8 @@ export async function authRequest(
   if (response.ok) return { ok: true, status: response.status, body };
   return {
     ok: false,
+    status: response.status,
+    body,
     failure: toAuthFailure({
       kind: "http",
       status: response.status,

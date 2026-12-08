@@ -17,13 +17,32 @@ const DAY_SECONDS = 24 * 60 * 60;
 
 /** Đường đăng nhập bằng mật khẩu (tương đối với basePath); khoá tạm chỉ áp ở đây, passkey không bị chặn. */
 export const SIGN_IN_EMAIL_PATH = "/sign-in/email";
-/** Đường duy nhất được tạo người dùng: plugin admin (Admin gọi qua HTTP hoặc `seed:admin` gọi phía server). */
+/**
+ * Đường duy nhất được tạo người dùng, và chỉ qua lời gọi phía server `auth.api.createUser`
+ * (`seed:admin` và `POST /api/admin/users`); đường HTTP của nó đã tắt.
+ */
 export const CREATE_USER_PATH = "/admin/create-user";
-/** Trường mật khẩu mới của các đường đặt mật khẩu còn mở; phải đạt quy tắc 4. */
-const PASSWORD_FIELD_BY_PATH: Record<string, string> = {
-  [CREATE_USER_PATH]: "password",
-  "/admin/set-user-password": "newPassword",
-};
+
+/**
+ * Đường ghi của plugin admin bị tắt qua HTTP (Better Auth trả 404): chúng bỏ qua quy tắc tài khoản
+ * (tạo Admin thứ hai hoặc bỏ `mustChangePassword`, đổi vai trò, mạo danh, đặt mật khẩu mà không thu hồi
+ * phiên, sửa, khoá, xoá người dùng). `disabledPaths` chỉ chặn HTTP, nên `auth.api.createUser` phía server
+ * vẫn chạy. Tạo thành viên đi qua `POST /api/admin/users`, đặt mật khẩu tạm qua
+ * `POST /api/admin/users/reset-password`.
+ */
+export const DISABLED_ADMIN_PLUGIN_PATHS = [
+  CREATE_USER_PATH,
+  "/admin/set-role",
+  "/admin/update-user",
+  "/admin/set-user-password",
+  "/admin/impersonate-user",
+  "/admin/stop-impersonating",
+  "/admin/ban-user",
+  "/admin/unban-user",
+  "/admin/revoke-user-session",
+  "/admin/revoke-user-sessions",
+  "/admin/remove-user",
+] as const;
 
 function bodyField(body: unknown, key: string): unknown {
   return typeof body === "object" && body !== null ? (body as Record<string, unknown>)[key] : undefined;
@@ -46,8 +65,9 @@ export function createAuth(env: AuthEnv, db: Database) {
       maxPasswordLength: PASSWORD_MAX_LENGTH,
     },
     // Đổi mật khẩu đi qua `POST /api/me/password` (kiểm mật khẩu hiện tại theo hợp đồng, xoá
-    // mustChangePassword); đường của Better Auth bỏ qua cả hai nên tắt.
-    disabledPaths: ["/change-password"],
+    // mustChangePassword); đường của Better Auth bỏ qua cả hai nên tắt. Đường ghi của plugin admin
+    // cũng tắt (xem DISABLED_ADMIN_PLUGIN_PATHS).
+    disabledPaths: ["/change-password", ...DISABLED_ADMIN_PLUGIN_PATHS],
     // Quy tắc 6: phiên 30 ngày, gia hạn tối đa một lần mỗi ngày.
     session: { expiresIn: 30 * DAY_SECONDS, updateAge: DAY_SECONDS },
     user: {
@@ -58,18 +78,19 @@ export function createAuth(env: AuthEnv, db: Database) {
     databaseHooks: {
       user: {
         create: {
-          // Quy tắc 1: chặn mọi đường tạo người dùng (đăng ký, OAuth, plugin sau này) trừ plugin admin.
+          // Quy tắc 1: chặn mọi đường tạo người dùng (đăng ký, OAuth, plugin sau này) trừ lời gọi phía
+          // server `auth.api.createUser`; lời gọi đến từ request HTTP bị từ chối dù đường đã tắt.
           before: async (_user, ctx) => {
-            if (ctx?.path !== CREATE_USER_PATH) throw authApiError("FORBIDDEN");
+            if (ctx?.path !== CREATE_USER_PATH || ctx.request) throw authApiError("FORBIDDEN");
           },
         },
       },
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        const passwordField = PASSWORD_FIELD_BY_PATH[ctx.path];
-        if (passwordField) {
-          const password = bodyField(ctx.body, passwordField);
+        if (ctx.path === CREATE_USER_PATH) {
+          // Quy tắc 4 cho mọi người dùng tạo mới, kể cả lời gọi phía server.
+          const password = bodyField(ctx.body, "password");
           if (typeof password === "string" && !PasswordSchema.safeParse(password).success) {
             throw authApiError("WEAK_PASSWORD");
           }

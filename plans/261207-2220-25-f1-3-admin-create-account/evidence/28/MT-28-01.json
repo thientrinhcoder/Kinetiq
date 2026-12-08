@@ -1,0 +1,166 @@
+{
+  "402x874": {
+    "caseId": "MT-28-01",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:38.112Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "ofF9njMIineF6yPKuedw7dIf7523NPu6",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "users": [
+              {
+                "id": "ofF9njMIineF6yPKuedw7dIf7523NPu6",
+                "email": "admin@kinetiq.local",
+                "name": "Nguyễn Minh Anh",
+                "role": "admin",
+                "mustChangePassword": false,
+                "createdAt": "2026-12-08T14:56:35.455Z"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "extra": {
+      "memberCountAtStart": 1,
+      "rows": [
+        "A |  | Nguyễn Minh Anh |  | admin@kinetiq.local |  | Admin |  | Tạo ngày 08/12/2026"
+      ]
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-01",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:58.433Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "WXE4pMChdJXCQ24ropR8XV13TkCYhS44",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "users": [
+              {
+                "id": "WXE4pMChdJXCQ24ropR8XV13TkCYhS44",
+                "email": "admin@kinetiq.local",
+                "name": "Nguyễn Minh Anh",
+                "role": "admin",
+                "mustChangePassword": false,
+                "createdAt": "2026-12-08T14:56:55.783Z"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "extra": {
+      "memberCountAtStart": 1,
+      "rows": [
+        "A |  | Nguyễn Minh Anh |  | admin@kinetiq.local |  | Admin |  | Tạo ngày 08/12/2026"
+      ]
+    }
+  }
+}

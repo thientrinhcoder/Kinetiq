@@ -62,3 +62,11 @@ describe("resolveRoute: quyết định chặn tuyến", () => {
     it.todo("máy chủ lỗi khi kiểm phiên thì hiện trạng thái lỗi có nút thử lại, không chuyển về đăng nhập");
   });
 });
+
+describe("resolveRoute với '/quan-tri'", () => {
+  it.todo("chưa đăng nhập: chuyển '/dang-nhap?tiep=%2Fquan-tri'");
+  it.todo("đăng nhập xong từ '/dang-nhap?tiep=%2Fquan-tri' thì quay về '/quan-tri'");
+  it.todo("tài khoản còn mustChangePassword: chuyển '/doi-mat-khau'");
+  it.todo("Admin và member đều được hiện trang; phân quyền nằm ở màn /quan-tri");
+  it.todo("'/quan-tri' không phải trang công khai (isPublicPath trả false)");
+});
