@@ -220,6 +220,33 @@ listSyncTargets(db: Database): Promise<SyncTarget[]>
 `withUserContext`), kiểm từng dòng trả về và ném lỗi gốc của Postgres khi có. Worker dùng qua
 `loadSyncTargets(db)` trong [`list-sync-targets.ts`](../apps/worker/src/list-sync-targets.ts).
 
+## Mã hoá key API của nguồn
+
+`source_connections.encrypted_key` và `key_iv` không bao giờ chứa bản rõ. Mã hoá ở tầng ứng dụng
+([`secret-cipher.ts`](../packages/db/src/secret-cipher.ts)):
+
+- AES-256-GCM, khoá ứng dụng 32 byte đọc từ `KINETIQ_ENCRYPTION_KEY` (base64, tạo bằng
+  `openssl rand -base64 32`). API và worker dùng cùng một khoá; thiếu, sai base64 hay sai độ dài thì
+  `loadEncryptionKey()` ném lỗi tiếng Việt chỉ nêu số byte, không nêu giá trị.
+- IV 12 byte ngẫu nhiên mỗi lần ghi (`key_iv`); `encrypted_key` = bản mã ‖ auth tag 16 byte.
+- AAD = `user_id:source`: chép bản mã sang dòng của người khác hay nguồn khác thì giải mã hỏng.
+- Đổi khoá ứng dụng làm mọi key đã lưu không giải mã được; người dùng phải dán lại key.
+
+Phía TypeScript, gọi trong `withUserContext` của chính người sở hữu key
+([`source-keys.ts`](../packages/db/src/source-keys.ts)):
+
+```ts
+loadEncryptionKey(env?: NodeJS.ProcessEnv): Buffer
+saveSourceKey(tx, { userId, source, apiKey }, encryptionKey: Buffer): Promise<void>
+// upsert theo (user_id, source); status về 'unverified', last_checked_at về null
+readSourceKey(tx, { userId, source }, encryptionKey: Buffer): Promise<{ apiKey; status } | null>
+```
+
+`pnpm --filter @kinetiq/db secrets:check` chạy bằng `kinetiq_app` trên database thật: tạo hai người
+dùng tạm, lưu key giả, tìm bản rõ (UTF-8, base64, hex) trong `encrypted_key` và mọi cột
+text/varchar/json/jsonb của schema `public`, thử giải mã với AAD sai, khoá sai và bản mã chép sang
+người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `apps/api/.env`, thoát mã 1 khi có bước trượt.
+
 ## Migration
 
 | Tệp | Nội dung |
