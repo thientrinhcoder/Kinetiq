@@ -3,8 +3,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { SpikeDataStore, type StoredResponse } from "./data-store.ts";
+import { withLateHeartRate, withoutActivitiesOn } from "./late-data.ts";
 import { withOverlappingActivities } from "./overlap-activity.ts";
-import { ModeParseError, ModeState, NORMAL_MODE, parseMode } from "./modes.ts";
+import { ModeParseError, ModeState, NORMAL_MODE, parseMode, type ModeSpec } from "./modes.ts";
 
 export const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
 const MAX_LOG_ENTRIES = 500;
@@ -161,11 +162,15 @@ export class GarminFakeServer {
       this.reply(req, res, url, keyId, { status: 401, body: { message: "Unauthorized" } });
       return;
     }
-    this.reply(req, res, url, keyId, this.route(url, this.modeFor(keyId).spec.overlapActivity));
+    this.reply(req, res, url, keyId, this.route(url, this.modeFor(keyId).spec));
   }
 
-  /** Ánh xạ đường dẫn Garmin sang dữ liệu spike; `overlapActivity` chèn buổi trùng giờ của thiết bị thứ hai. */
-  private route(url: URL, overlapActivity = false): StoredResponse {
+  /**
+   * Ánh xạ đường dẫn Garmin sang dữ liệu spike, áp chế độ dữ liệu của `spec`: `overlapActivity` chèn
+   * buổi trùng giờ của thiết bị thứ hai, `lateHeartRateDate` đổi nhịp tim của một ngày,
+   * `dropActivityDate` bỏ buổi tập của một ngày.
+   */
+  private route(url: URL, spec: ModeSpec = NORMAL_MODE): StoredResponse {
     const p = url.pathname;
     const q = (name: string): string => url.searchParams.get(name) ?? "";
     let m: RegExpMatchArray | null;
@@ -175,19 +180,22 @@ export class GarminFakeServer {
     if (p === "/wellness-service/wellness/bodyBattery/reports/daily") return this.store.range("body-battery", q("startDate"), q("endDate"));
     if ((m = p.match(/^\/hrv-service\/hrv\/daily\/([\d-]+)\/([\d-]+)$/))) return this.store.range("hrv-summaries", m[1]!, m[2]!);
     if (p === "/sleep-service/sleep/dailySleep") return this.store.perDay("sleep-daily", q("date"));
-    if (p === "/wellness-service/wellness/dailyHeartRate") return this.store.perDay("heart-rate-daily", q("date"));
+    if (p === "/wellness-service/wellness/dailyHeartRate") {
+      const r = this.store.perDay("heart-rate-daily", q("date"));
+      return spec.lateHeartRateDate !== null && spec.lateHeartRateDate === q("date") && r.status === 200
+        ? { ...r, body: withLateHeartRate(r.body) }
+        : r;
+    }
     if ((m = p.match(/^\/hrv-service\/hrv\/(\d{4}-\d{2}-\d{2})$/))) return this.store.perDay("hrv-daily", m[1]!);
     if (p === "/activitylist-service/activities/search/activities") {
       const offset = Number(q("start") || "0");
       const limit = Number(q("limit") || "20");
       if (!Number.isInteger(offset) || !Number.isInteger(limit) || offset < 0 || limit < 1) return { status: 400, body: {} };
-      return this.store.activities(
-        q("startDate"),
-        q("endDate"),
-        offset,
-        limit,
-        overlapActivity ? withOverlappingActivities : undefined,
-      );
+      const dropDate = spec.dropActivityDate;
+      return this.store.activities(q("startDate"), q("endDate"), offset, limit, (items) => {
+        const kept = dropDate === null ? [...items] : withoutActivitiesOn(items, dropDate);
+        return spec.overlapActivity ? withOverlappingActivities(kept) : kept;
+      });
     }
     if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return this.store.activityDetail(m[1]!);
     return { status: 404, body: { message: "Máy chủ giả lập chưa hỗ trợ endpoint này" } };

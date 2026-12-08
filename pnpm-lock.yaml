@@ -136,6 +136,9 @@ importers:
       '@kinetiq/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@kinetiq/sources':
         specifier: workspace:*
         version: link:../../packages/sources

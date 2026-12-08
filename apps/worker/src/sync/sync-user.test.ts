@@ -40,9 +40,23 @@ describe("syncUser: chuẩn hoá", () => {
   it.todo("chuẩn hoá từ các dòng raw_payloads đọc lại từ database, không từ đối tượng trong bộ nhớ");
   it.todo("upsert daily_metrics, sleeps, hr_samples, activities theo khoá chống trùng, mỗi dòng có raw_payload_id");
   it.todo("đồng bộ cùng khoảng hai lần: số dòng bốn bảng không đổi");
-  it.todo("trả counts gồm rawPayloads và số dòng từng bảng");
+  it.todo("trả counts gồm rawPayloads, rawPayloadsChanged và số dòng từng bảng");
   it.todo("người B không đọc được dòng nào của người A sau khi A đồng bộ (RLS)");
   it.todo("không cần pg-boss: tham số hàng đợi để trống vẫn chạy đủ");
+});
+
+describe("syncUser: dữ liệu về muộn", () => {
+  it.todo("đồng bộ lần đầu cửa sổ 10–12/11: changedDays gồm mọi ngày có dữ liệu, kể cả 09/11 (mẫu trước giờ dậy 10/11), một job recompute-scores");
+  it.todo("đồng bộ lại cùng cửa sổ, nguồn không đổi: rawPayloadsChanged 0, changedDays rỗng, recomputeJobId null, không job mới");
+  it.todo("nhịp tim buổi chiều 10/11 đổi: changedDays đúng [2026-11-10], đúng một job với dates ['2026-11-10']");
+  it.todo("buổi tập 10/11 bị xoá trên Garmin: dòng activities bị xoá, changedDays có 10/11");
+  it.todo("cửa sổ trượt 11–13/11 sau 10–12/11, ngày chung không đổi: changedDays chỉ có ngày mới (13/11 và ngày sinh lý 12/11 nếu mẫu sáng 13/11 trước giờ dậy)");
+  it.todo("payload đổi băm nhưng không đổi cột chuẩn hoá nào: changedDays rỗng, không job");
+  it.todo("job recompute-scores có id = jobIdFromKey('recompute-scores', '<user>:<run>') và dates tăng dần không trùng");
+  it.todo("job được ghi trong cùng transaction với dữ liệu: xếp job lỗi thì sync_runs failed, raw_payloads và bảng chuẩn hoá không đổi, lần sau phát hiện lại ngày đổi");
+  it.todo("không truyền hàng đợi (lệnh dev): vẫn trả changedDays, recomputeJobId null");
+  it.todo("mọi trigger (schedule, morning, manual, backfill) đều xếp job khi có ngày đổi");
+  it.todo("upsertRawPayloads trả written và changed: dòng mới và dòng băm khác được đếm, dòng băm trùng không");
 });
 
 describe("syncUser: key hết hạn", () => {

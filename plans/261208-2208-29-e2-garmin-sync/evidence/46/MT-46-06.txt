@@ -1,0 +1,30 @@
+# MT-46-06 Cửa sổ trượt 11–13/11 (hôm sau): ngày chung không đổi thì không vào job
+$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-11 --to 2026-11-13
+Nguồn garmin: http://127.0.0.1:4646
+Đồng bộ mt46-owner từ 2026-11-11 tới 2026-11-13…
+sync_runs 8c606c6f-8a43-4baa-9309-06601a600f71: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 5      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2083   │
+│ activities           │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (2): 2026-11-12, 2026-11-13
+Job recompute-scores: a04f7c18-e639-55a3-9b23-35a04f76a87f
+exit=0
+$ counts mt46-owner
+BEGIN
+SET
+raw_payloads|16
+daily_metrics|4
+sleeps|4
+hr_samples|2683
+activities|4
+sync_runs|6
+ROLLBACK
+$ jobs mt46-owner (mới nhất)
+a04f7c18-e639-55a3-9b23-35a04f76a87f|created|mt46-owner|["2026-11-12", "2026-11-13"]|mt46-owner:8c606c6f-8a43-4baa-9309-06601a600f71

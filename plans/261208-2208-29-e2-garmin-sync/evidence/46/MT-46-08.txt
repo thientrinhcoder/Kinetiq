@@ -1,0 +1,26 @@
+# MT-46-08 Worker chạy handler recompute-scores: mỗi job gọi recomputeScores và ghi log có cấu trúc các ngày nhận được
+$ (apps/worker) node --env-file-if-exists=.env <build>/main.js   (PID 80757, chạy nền)
+$ log worker: dòng khởi động, scores.recompute và recompute-scores của mt46-owner
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-09","2026-11-10","2026-11-11","2026-11-12"],"recomputedDays":4,"scoring":"pending"}
+[worker] recompute-scores: job 5c3281fb-7012-521a-bf28-7544691dba78 xong 4 ngày
+[worker] đã chạy, pid 80757, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+[worker] recompute-scores: job ebc18501-292e-5a13-932c-81a9bc839c8c xong 1 ngày
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+[worker] recompute-scores: job a25bd8d5-3113-53c1-9f39-5fc0f8fb0b16 xong 1 ngày
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+[worker] recompute-scores: job eed73aa6-c21c-5e59-a8a9-1d672db04a2f xong 1 ngày
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-12","2026-11-13"],"recomputedDays":2,"scoring":"pending"}
+[worker] recompute-scores: job a04f7c18-e639-55a3-9b23-35a04f76a87f xong 2 ngày
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-03","2026-11-04","2026-11-05","2026-11-06"],"recomputedDays":4,"scoring":"pending"}
+[worker] recompute-scores: job f55514c1-540a-5f54-9e0c-04adac3e7c8b xong 4 ngày
+{"event":"scores.recompute","userId":"mt46-owner","dates":["2026-11-05","2026-11-06"],"recomputedDays":2,"scoring":"pending"}
+[worker] recompute-scores: job 0da73e3e-931f-55f7-9d04-a4f09b0cd7a1 xong 2 ngày
+$ jobs mt46-owner: id|state|userId|dates|singleton_key
+5c3281fb-7012-521a-bf28-7544691dba78|completed|mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|mt46-owner:760c6585-13b1-4eb6-8f00-c0855ef925a8
+ebc18501-292e-5a13-932c-81a9bc839c8c|completed|mt46-owner|["2026-11-10"]|mt46-owner:d2ec543e-0386-4399-9e20-6290995ebf2b
+a25bd8d5-3113-53c1-9f39-5fc0f8fb0b16|completed|mt46-owner|["2026-11-10"]|mt46-owner:17a326fb-2679-43d1-bdd7-1d6ad8e30d50
+eed73aa6-c21c-5e59-a8a9-1d672db04a2f|completed|mt46-owner|["2026-11-10"]|mt46-owner:d89fc2cf-afd4-48f6-86d9-f049c5d4e15a
+a04f7c18-e639-55a3-9b23-35a04f76a87f|completed|mt46-owner|["2026-11-12", "2026-11-13"]|mt46-owner:8c606c6f-8a43-4baa-9309-06601a600f71
+f55514c1-540a-5f54-9e0c-04adac3e7c8b|completed|mt46-owner|["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"]|mt46-owner:8c965b25-95b2-4c7b-a150-034665161265
+0da73e3e-931f-55f7-9d04-a4f09b0cd7a1|completed|mt46-owner|["2026-11-05", "2026-11-06"]|mt46-owner:3ad0a1e8-a533-446a-84e0-b8268662ac70

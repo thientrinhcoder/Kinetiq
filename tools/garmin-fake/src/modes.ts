@@ -7,6 +7,8 @@
 //   server-error-after=N    N lời gọi kế tiếp bình thường, sau đó trả 503
 //   overlap-activity        chế độ dữ liệu: chèn một buổi stop_watch trùng giờ sau mỗi buổi tập
 //                           (thiết bị thứ hai), xem overlap-activity.ts; không phải lỗi
+//   late-hr=YYYY-MM-DD      chế độ dữ liệu: nhịp tim của ngày đó khác bản spike (dữ liệu về muộn)
+//   drop-activity=YYYY-MM-DD chế độ dữ liệu: bỏ buổi tập của ngày đó (bị xoá trên Garmin); xem late-data.ts
 // Chuỗi rỗng hoặc `normal` là chạy bình thường.
 
 export interface ModeSpec {
@@ -20,6 +22,10 @@ export interface ModeSpec {
   serverErrorAfter: number | null;
   /** Chèn buổi tập trùng giờ từ thiết bị thứ hai vào kết quả tìm hoạt động. */
   overlapActivity: boolean;
+  /** Ngày có nhịp tim đổi so với spike; `null` là tắt. */
+  lateHeartRateDate: string | null;
+  /** Ngày bị bỏ mọi buổi tập; `null` là tắt. */
+  dropActivityDate: string | null;
 }
 
 export const NORMAL_MODE: ModeSpec = {
@@ -30,6 +36,8 @@ export const NORMAL_MODE: ModeSpec = {
   failAfter: null,
   serverErrorAfter: null,
   overlapActivity: false,
+  lateHeartRateDate: null,
+  dropActivityDate: null,
 };
 
 export class ModeParseError extends Error {
@@ -41,6 +49,13 @@ const parseCount = (name: string, raw: string | undefined): number => {
     throw new ModeParseError(`Chế độ ${name} cần số nguyên không âm, ví dụ ${name}=3.`);
   }
   return Number(raw);
+};
+
+const parseDate = (name: string, raw: string | undefined): string => {
+  if (raw === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(`${raw}T00:00:00Z`))) {
+    throw new ModeParseError(`Chế độ ${name} cần ngày dạng YYYY-MM-DD, ví dụ ${name}=2026-11-10.`);
+  }
+  return raw;
 };
 
 export function parseMode(input: string): ModeSpec {
@@ -71,9 +86,15 @@ export function parseMode(input: string): ModeSpec {
       case "overlap-activity":
         spec.overlapActivity = true;
         break;
+      case "late-hr":
+        spec.lateHeartRateDate = parseDate(name, raw);
+        break;
+      case "drop-activity":
+        spec.dropActivityDate = parseDate(name, raw);
+        break;
       default:
         throw new ModeParseError(
-          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, retry-after-date, fail-after=N, server-error-after=N, overlap-activity.`,
+          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, retry-after-date, fail-after=N, server-error-after=N, overlap-activity, late-hr=YYYY-MM-DD, drop-activity=YYYY-MM-DD.`,
         );
     }
   }

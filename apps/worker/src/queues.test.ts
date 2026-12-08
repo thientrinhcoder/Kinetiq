@@ -5,7 +5,7 @@ describe("worker: hàng đợi pg-boss", () => {
   it.todo("sync-schedule: policy standard, thử lại 2 lần cách 10 giây, hết hạn 120 giây, giữ 1 ngày");
   it.todo("SyncUserJob theo lịch mang runTrigger 'schedule' hoặc 'morning' khớp sync_runs.trigger");
   it.todo("sync-user: policy standard, thử lại 3 lần, lùi luỹ thừa từ 60 giây, trần 1800 giây, hết hạn 900 giây");
-  it.todo("recompute-scores: policy short để mỗi <user>:<ngày> chỉ một job đang chờ");
+  it.todo("recompute-scores: policy short, thử lại 3 lần, lùi luỹ thừa từ 30 giây, hết hạn 300 giây");
   it.todo("ensureQueues tạo hàng đợi còn thiếu và trả tên vừa tạo; chạy lần hai trả mảng rỗng");
   it.todo("lỗi: assertQueuesExist thiếu hàng đợi thì ném lỗi chỉ lệnh queue:migrate");
   it.todo("sendSyncUser theo lịch gửi id = jobIdFromKey('sync-user', '<user>:<mốc>') và singletonKey '<user>:<mốc>'");
@@ -17,7 +17,13 @@ describe("worker: hàng đợi pg-boss", () => {
   it.todo("sendSyncUserRetry gửi lần hai cùng id job đầu và cùng lần trả null, không sinh job trùng");
   it.todo("sendSyncUserRetry giữ runId, trigger, runTrigger, slot của job gốc trong payload");
   it.todo("sendSyncUserRetry của job thủ công giữ priority 10; job theo lịch không đặt priority");
-  it.todo("sendRecomputeScores gửi singletonKey '<user>:<ngày>'; job thứ hai khi job đầu còn chờ trả null");
+  it.todo("sendRecomputeScores gửi { userId, dates } với id = jobIdFromKey('recompute-scores', '<user>:<run>') và singletonKey '<user>:<run>'");
+  it.todo("sendRecomputeScores gửi lần hai cùng người và cùng lần chạy trả null, không sinh job trùng");
+  it.todo("sendRecomputeScores của hai lần chạy khác nhau cùng người khi job đầu còn chờ: cả hai job đều được tạo (không mất ngày)");
+  it.todo("sendRecomputeScores truyền tuỳ chọn db để job được ghi trong transaction của code gọi");
+  it.todo("lỗi: sendRecomputeScores với dates rỗng hoặc ngày sai dạng ném lỗi, không gửi job");
+  it.todo("recomputeScoresKey: userId hoặc runId rỗng thì ném lỗi");
+  it.todo("assertRecomputeScoresJob nhận { userId, dates: ['2026-11-10'] }; từ chối thiếu userId, dates không phải mảng, dates rỗng, ngày '2026-11-1'");
 });
 
 describe("worker: hàng đợi history-backfill", () => {

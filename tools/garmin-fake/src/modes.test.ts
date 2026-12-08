@@ -6,6 +6,8 @@ describe("parseMode", () => {
   it.todo("ghép nhiều mục cách nhau bởi dấu phẩy, bỏ khoảng trắng thừa");
   it.todo("retry-after=none bỏ header Retry-After");
   it.todo("đọc overlap-activity; mặc định (chuỗi rỗng) là tắt");
+  it.todo("đọc late-hr=2026-11-10 và drop-activity=2026-11-10; mặc định cả hai là null");
+  it.todo("late-hr hoặc drop-activity thiếu ngày, sai dạng (2026-11-1) ném ModeParseError tiếng Việt");
   it.todo("retry-after-date: 429 gửi Retry-After dạng ngày giờ HTTP 'Wed, 09 Dec 2026 07:02:00 GMT' = bây giờ + S giây");
   it.todo("số âm, số thập phân hoặc thiếu số ném ModeParseError tiếng Việt");
   it.todo("tên chế độ lạ ném ModeParseError liệt kê các chế độ hợp lệ");

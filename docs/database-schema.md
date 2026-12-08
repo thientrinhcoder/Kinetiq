@@ -136,6 +136,8 @@ Một lần đồng bộ (`syncUser` trong [`apps/worker/src/sync/sync-user.ts`]
 
 1. Mở `sync_runs`: nhận dòng `queued` có sẵn hoặc tạo dòng mới, đặt `running` và `started_at`.
 2. Đọc key bằng `readSourceKey`, kéo dữ liệu bằng `HealthSource.fetchWindow` (adapter từ registry).
+   Endpoint theo khoảng (`daily-summaries`, `activities-search`) luôn cho một payload, kể cả rỗng
+   (`[]`), để payload đó thay bản cũ của cùng cửa sổ; endpoint theo ngày bỏ ngày không có dữ liệu.
 3. Ghi `raw_payloads`, upsert theo `(user_id, source, endpoint, window_start)`. `payload_hash` là
    SHA-256 hex của JSON đã sắp khoá ở mọi tầng, nên cùng nội dung cho cùng băm dù thứ tự khoá khác.
    Đồng bộ lại cùng khoá không thêm dòng: băm trùng thì chỉ `fetched_at` (và `window_end` theo lần kéo
@@ -146,9 +148,21 @@ Một lần đồng bộ (`syncUser` trong [`apps/worker/src/sync/sync-user.ts`]
    `normalizeGarmin` của `@kinetiq/sources`
    ([`normalize.ts`](../packages/sources/src/garmin/normalize.ts)). Chuẩn hoá luôn đi từ dòng đã lưu,
    không từ đối tượng trong bộ nhớ, nên chuẩn hoá lại cho kết quả giống hệt.
-5. Upsert `daily_metrics`, `sleeps`, `hr_samples`, `activities` theo khoá chống trùng, chỉ các dòng
-   thuộc `[from, to]`, mỗi dòng có `raw_payload_id`. Bước 3–5 và đóng `sync_runs` (`succeeded`) nằm
-   trong một transaction; lỗi ở đâu cũng đóng `failed` kèm `error_message` tiếng Việt.
+5. Thay các dòng chuẩn hoá của `[from, to]` (`replaceNormalizedRange` trong
+   [`normalized-store.ts`](../apps/worker/src/sync/normalized-store.ts)): upsert `daily_metrics`,
+   `sleeps`, `hr_samples`, `activities` theo khoá chống trùng, mỗi dòng có `raw_payload_id` và
+   `updated_at = now()`; rồi xoá dòng trong khoảng mà bước này không ghi (`updated_at < now()`), tức
+   dòng đã biến mất khỏi nguồn (buổi tập bị xoá trên Garmin Connect). Dòng còn nguyên giữ `id`.
+6. Dữ liệu về muộn: so kết quả chuẩn hoá của bản thô trước và sau lần ghi, cộng dòng vừa xoá, ra các
+   ngày sinh lý có dữ liệu đổi (`changedPhysiologicalDays` trong
+   [`changed-days.ts`](../apps/worker/src/sync/changed-days.ts)): giấc ngủ gắn ngày thức dậy (giờ dậy
+   đổi thì thêm ngày trước), mẫu nhịp tim và buổi tập theo ngày sinh lý `[giờ dậy D, giờ dậy D + 1)`,
+   thiếu giấc ngủ chính thì mốc 04:00 (buổi qua mốc chạm cả hai ngày). Có ngày đổi thì xếp một job
+   `recompute-scores` `{ userId, dates }`, id `jobIdFromKey("recompute-scores", "<user>:<run>")`, ngay
+   trong transaction (pg-boss ghi job qua tuỳ chọn `db`): dữ liệu commit thì job có; không có gì đổi
+   thì không xếp. Handler gọi `recomputeScores` của `@kinetiq/scoring` (hiện chỉ ghi log có cấu trúc).
+   Bước 3–6 và đóng `sync_runs` (`succeeded`) nằm trong một transaction; lỗi ở đâu cũng đóng `failed`
+   kèm `error_message` tiếng Việt.
 
 Quy tắc chuẩn hoá Garmin (theo [quy tắc nhiều thiết bị](./garmin-multi-device-rules.md)):
 
@@ -160,14 +174,17 @@ Quy tắc chuẩn hoá Garmin (theo [quy tắc nhiều thiết bị](./garmin-mu
 | `activities` | `activities-search` | Mỗi `activityId` một dòng; `startTimeGMT` không có hậu tố hiểu là UTC; buổi chồng nhau đều lưu |
 
 Trường vắng để null, không gán 0. Hai payload cùng ghi một khoá thì payload có `fetched_at` mới hơn
-thắng (hoà thì xếp theo `endpoint`, `window_start`, `id` cho ổn định). "Thuộc khoảng `[from, to]`":
+thắng (hoà thì xếp theo `endpoint`, `window_start`, `id` cho ổn định). Payload theo khoảng kéo sau là
+bản đầy đủ của mọi ngày trong cửa sổ của nó: phần tử của ngày đó trong payload cũ chồng ngày bị bỏ
+(ngày của buổi tập theo `startTimeLocal`). "Thuộc khoảng `[from, to]`":
 `metric_date`, `sleep_date` trong khoảng; `hr_samples.ts`, `activities.start_at` trong
 `[00:00 ngày from, 00:00 ngày sau to)` giờ Việt Nam.
 
 Lệnh vận hành (nạp `.env` gốc, `apps/api/.env`, rồi `apps/worker/.env`):
 
 ```sh
-# Đồng bộ một lần (trigger manual), in số dòng theo bảng; Garmin lấy từ GARMIN_PERSONAL_API_BASE_URL
+# Đồng bộ một lần (trigger manual), in số dòng theo bảng, ngày đổi và id job recompute-scores đã xếp
+# (cần queue:migrate); Garmin lấy từ GARMIN_PERSONAL_API_BASE_URL
 pnpm --filter @kinetiq/worker sync:once -- --user <id> --from 2026-11-10 --to 2026-11-12
 # Xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ raw_payloads (không gọi nguồn), trong một
 # transaction. --compare in băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau,

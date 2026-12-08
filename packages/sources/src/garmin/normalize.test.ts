@@ -66,6 +66,15 @@ describe("normalizeGarmin: activities", () => {
   it.todo("cùng activityId trong hai payload: dòng theo payload kéo sau");
 });
 
+describe("normalizeGarmin: payload theo khoảng kéo sau thay payload cũ chồng ngày", () => {
+  it.todo("buổi tập ngày 11/11 có ở payload 10–12/11 nhưng vắng ở payload 11–13/11 kéo sau thì không có dòng activities");
+  it.todo("buổi tập ngày 10/11 chỉ có ở payload 10–12/11 vẫn giữ khi payload kéo sau là 11–13/11 (ngoài cửa sổ của payload sau)");
+  it.todo("ngày của buổi tập theo startTimeLocal; thiếu startTimeLocal thì theo ngày Việt Nam của startTimeGMT");
+  it.todo("daily-summaries: ngày 11/11 vắng ở payload kéo sau phủ 11/11 thì không lấy giá trị từ payload cũ");
+  it.todo("endpoint theo ngày (sleep-daily, hrv-daily, heart-rate-daily) không bị ảnh hưởng bởi quy tắc này");
+  it.todo("hai payload cùng fetched_at: payload có window_start sau được coi là kéo sau (thứ tự ổn định)");
+});
+
 describe("normalizeGarmin: lọc theo khoảng ngày", () => {
   it.todo("range 2026-11-10..2026-11-12 chỉ giữ metric_date, sleep_date trong khoảng, gồm hai đầu");
   it.todo("hr_samples và activities giữ theo ngày lịch Việt Nam của ts, start_at: 00:00 ngày đầu tới trước 00:00 ngày sau ngày cuối");

@@ -1,0 +1,34 @@
+# MT-46-03 Máy chủ giả đổi nhịp tim buổi chiều của hôm kia (10/11): đúng một job với dates [2026-11-10]
+$ POST /__fake/mode {"mode":"late-hr=2026-11-10"} (request/response: MT-46-03.json)
+$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-10 --to 2026-11-12
+Nguồn garmin: http://127.0.0.1:4646
+Đồng bộ mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs d2ec543e-0386-4399-9e20-6290995ebf2b: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 4      │
+└──────────────────────┴────────┘
+Ngày đổi (1): 2026-11-10
+Job recompute-scores: ebc18501-292e-5a13-932c-81a9bc839c8c
+exit=0
+$ raw_payloads đổi ở lần này: endpoint|window_start
+heart-rate-daily|2026-11-10
+$ counts mt46-owner
+BEGIN
+SET
+raw_payloads|11
+daily_metrics|3
+sleeps|3
+hr_samples|2012
+activities|4
+sync_runs|3
+ROLLBACK
+$ jobs mt46-owner
+5c3281fb-7012-521a-bf28-7544691dba78|created|mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|mt46-owner:760c6585-13b1-4eb6-8f00-c0855ef925a8
+ebc18501-292e-5a13-932c-81a9bc839c8c|created|mt46-owner|["2026-11-10"]|mt46-owner:d2ec543e-0386-4399-9e20-6290995ebf2b

@@ -234,10 +234,13 @@ export class GarminPersonalApiAdapter implements HealthSource {
     { from, to }: FetchWindow,
   ): Promise<RawSourcePayload[]> {
     const { key, shape } = endpoint;
+    // Endpoint theo khoảng luôn trả một payload, kể cả rỗng (204 thành mảng rỗng): payload này thay
+    // bản cũ của cùng cửa sổ, nên phần tử đã biến mất khỏi Garmin (buổi tập bị xoá, kể cả buổi cuối
+    // cùng của cửa sổ) cũng biến mất khi chuẩn hoá. Endpoint theo ngày vẫn bỏ ngày không có dữ liệu.
     switch (shape.kind) {
       case "range": {
-        const payload = await this.getJson(credentials, shape.build(from, to));
-        return isEmptyPayload(payload) ? [] : [{ endpoint: key, windowStart: from, windowEnd: to, payload }];
+        const payload = (await this.getJson(credentials, shape.build(from, to))) ?? [];
+        return [{ endpoint: key, windowStart: from, windowEnd: to, payload }];
       }
       case "per-day": {
         const out: RawSourcePayload[] = [];
@@ -258,7 +261,7 @@ export class GarminPersonalApiAdapter implements HealthSource {
           items.push(...body);
           if (body.length < ACTIVITY_PAGE_SIZE) break;
         }
-        return items.length === 0 ? [] : [{ endpoint: key, windowStart: from, windowEnd: to, payload: items }];
+        return [{ endpoint: key, windowStart: from, windowEnd: to, payload: items }];
       }
     }
   }

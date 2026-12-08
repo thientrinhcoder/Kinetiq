@@ -1,0 +1,43 @@
+# MT-46-07 Buổi tập qua nửa đêm 05/11 → 06/11 bị xoá: job gồm cả hai ngày sinh lý
+$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-04 --to 2026-11-06
+Nguồn garmin: http://127.0.0.1:4646
+Đồng bộ mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs 8c965b25-95b2-4c7b-a150-034665161265: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 11     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 2      │
+│ hr_samples           │ 1963   │
+│ activities           │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-03, 2026-11-04, 2026-11-05, 2026-11-06
+Job recompute-scores: f55514c1-540a-5f54-9e0c-04adac3e7c8b
+exit=0
+$ buổi tập 05/11: ngày bắt đầu|ngày kết thúc (giờ Việt Nam, bỏ giờ phút) | có giấc ngủ chính 06/11 không
+2026-11-05|2026-11-06|f
+$ POST /__fake/mode {"mode":"drop-activity=2026-11-05"} (MT-46-07.json)
+$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-04 --to 2026-11-06
+Nguồn garmin: http://127.0.0.1:4646
+Đồng bộ mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs 3ad0a1e8-a533-446a-84e0-b8268662ac70: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 2      │
+│ hr_samples           │ 1963   │
+│ activities           │ 0      │
+└──────────────────────┴────────┘
+Ngày đổi (2): 2026-11-05, 2026-11-06
+Job recompute-scores: 0da73e3e-931f-55f7-9d04-a4f09b0cd7a1
+exit=0
+$ activities theo ngày (sau)
+2026-11-10|3
+2026-11-12|1
+$ jobs mt46-owner (mới nhất)
+0da73e3e-931f-55f7-9d04-a4f09b0cd7a1|created|mt46-owner|["2026-11-05", "2026-11-06"]|mt46-owner:3ad0a1e8-a533-446a-84e0-b8268662ac70

@@ -21,7 +21,9 @@ describe("GarminPersonalApiAdapter.fetchWindow", () => {
   it.todo("kéo 1 ngày: daily-summaries, sleep-daily, hrv-daily, heart-rate-daily, activities-search");
   it.todo("endpoint khoảng ngày trả một payload với windowStart = from và windowEnd = to");
   it.todo("endpoint theo ngày trả một payload mỗi ngày với windowStart = windowEnd = ngày đó");
-  it.todo("bỏ qua phản hồi 204, rỗng, mảng rỗng hoặc object rỗng");
+  it.todo("endpoint theo ngày: bỏ qua phản hồi 204, rỗng, mảng rỗng hoặc object rỗng");
+  it.todo("endpoint theo khoảng: vẫn trả một payload khi nguồn trả mảng rỗng; 204 hoặc thân rỗng thành payload []");
+  it.todo("activities-search không có buổi nào trong cửa sổ trả một payload [] (thay bản cũ có buổi đã bị xoá)");
   it.todo("gộp mọi trang activities-search thành một payload mảng, dừng khi trang ngắn hơn cỡ trang");
   it.todo("dừng phân trang ở số trang tối đa khi nguồn trả trang đầy mãi");
   it.todo("dùng lại token đã cache cho mọi lời gọi trong hạn, không đổi token mỗi lần");

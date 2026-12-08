@@ -1,0 +1,34 @@
+import { describe, it } from "vitest";
+
+describe("physiologicalDateOf", () => {
+  it.todo("10/11 07:30 giờ Việt Nam, giờ dậy 10/11 là 06:10: thuộc ngày 10/11");
+  it.todo("10/11 05:00 giờ Việt Nam, giờ dậy 10/11 là 06:10: thuộc ngày 09/11");
+  it.todo("không có giấc ngủ chính ngày 10/11: mốc 04:00, 03:59 thuộc 09/11 và 04:00 thuộc 10/11");
+  it.todo("10/11 23:59 thuộc 10/11 dù chưa biết giờ dậy 11/11");
+});
+
+describe("physiologicalDatesOfSpan", () => {
+  it.todo("buổi tập 18:00–19:00 ngày 10/11 chỉ chạm 10/11");
+  it.todo("buổi tập 23:30 ngày 10/11 dài 7.200 giây (kết thúc 01:30 ngày 11/11, trước mốc 04:00) chỉ chạm 10/11");
+  it.todo("buổi tập 03:00–05:00 ngày 11/11, mốc 04:00: chạm 10/11 và 11/11");
+  it.todo("buổi thời lượng 0 chỉ chạm ngày của giờ bắt đầu");
+  it.todo("kết thúc đúng giờ dậy (nửa mở) không chạm ngày sau");
+});
+
+describe("changedPhysiologicalDays", () => {
+  it.todo("before và after giống hệt, không xoá dòng: trả mảng rỗng");
+  it.todo("before rỗng (đồng bộ lần đầu): mọi ngày có dữ liệu trong after");
+  it.todo("chỉ khác rawPayloadId (cùng giá trị từ payload cửa sổ khác): không tính là đổi");
+  it.todo("daily_metrics ngày 10/11 đổi bước chân: trả ['2026-11-10']");
+  it.todo("giấc ngủ 10/11 đổi Sleep Score, giữ giờ dậy: chỉ 10/11");
+  it.todo("giấc ngủ 10/11 đổi giờ dậy: 09/11 và 10/11 (ranh giới ngày sinh lý dời)");
+  it.todo("giấc ngủ chính 10/11 mới xuất hiện hoặc biến mất: 09/11 và 10/11");
+  it.todo("mẫu nhịp tim 10/11 14:00 đổi nhịp: 10/11; mẫu 10/11 02:00 (trước giờ dậy) đổi: 09/11");
+  it.todo("mẫu nhịp tim chỉ có ở before (bị xoá) được tính theo giờ dậy của before");
+  it.todo("buổi tập đổi giờ bắt đầu từ 10/11 sang 11/11: cả hai ngày");
+  it.todo("buổi tập qua nửa đêm (23:00 10/11 – 05:00 11/11, giờ dậy 11/11 06:00) chỉ chạm 10/11");
+  it.todo("buổi tập mới chỉ có ở after: các ngày nó chạm");
+  it.todo("removed (dòng bị xoá khỏi bảng) cộng thêm ngày của chúng; giấc ngủ bị xoá thêm ngày trước");
+  it.todo("kết quả tăng dần, không trùng, dạng YYYY-MM-DD");
+  it.todo("không đọc đồng hồ hay môi trường: cùng đầu vào cho cùng đầu ra");
+});

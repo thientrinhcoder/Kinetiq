@@ -1,0 +1,26 @@
+# MT-46-10 Nạp lịch sử qua worker (trigger backfill): mỗi khúc có dữ liệu đổi xếp một job recompute đúng ngày của khúc
+$ enqueueHistoryBackfill(boss, {"userId":"mt46-other","source":"garmin","endDate":"2026-11-14"})
+{"action":"created","jobId":"a2daaee4-4665-5d5e-af5a-b4e071266718"}
+$ history_backfills mt46-other: status|days_loaded|days_total|window_from|window_to
+done|28|28|2026-10-18|2026-11-14
+$ sync_runs mt46-other: id|trigger|status
+fa20d39c-6d80-4229-9a8e-31913aaaaf1b|backfill|succeeded
+e873b627-2c4c-4ebe-aba9-02fae3804de8|backfill|succeeded
+0042e033-f234-4085-ac44-3b1181cc66ce|backfill|succeeded
+3a145c58-3415-4592-a64d-373d7af00acc|backfill|succeeded
+$ jobs mt46-other: id|state|userId|dates|singleton_key
+51ad6046-e365-52ee-bf3d-4c5a7b0a2ac2|completed|mt46-other|["2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24"]|mt46-other:fa20d39c-6d80-4229-9a8e-31913aaaaf1b
+f70a3d49-cfd8-5f12-a058-d61e8f16e08b|completed|mt46-other|["2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31"]|mt46-other:e873b627-2c4c-4ebe-aba9-02fae3804de8
+d02babd4-3c46-5b86-ae12-1a593570c60b|completed|mt46-other|["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"]|mt46-other:0042e033-f234-4085-ac44-3b1181cc66ce
+65f0f7a3-39d1-5c50-b761-e1bed15d6e02|completed|mt46-other|["2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]|mt46-other:3a145c58-3415-4592-a64d-373d7af00acc
+$ log worker PID 80757: history-backfill và recompute-scores của mt46-other
+{"event":"scores.recompute","userId":"mt46-other","dates":["2026-10-18","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-24"],"recomputedDays":7,"scoring":"pending"}
+[worker] recompute-scores: job 51ad6046-e365-52ee-bf3d-4c5a7b0a2ac2 xong 7 ngày
+{"event":"scores.recompute","userId":"mt46-other","dates":["2026-10-24","2026-10-25","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-10-31"],"recomputedDays":8,"scoring":"pending"}
+[worker] recompute-scores: job f70a3d49-cfd8-5f12-a058-d61e8f16e08b xong 8 ngày
+{"event":"scores.recompute","userId":"mt46-other","dates":["2026-11-01","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-07"],"recomputedDays":7,"scoring":"pending"}
+[worker] recompute-scores: job d02babd4-3c46-5b86-ae12-1a593570c60b xong 7 ngày
+[history-backfill] mt46-other: xong 28/28 ngày, lần này 4 khúc
+{"event":"scores.recompute","userId":"mt46-other","dates":["2026-11-07","2026-11-08","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-14"],"recomputedDays":8,"scoring":"pending"}
+[worker] recompute-scores: job 65f0f7a3-39d1-5c50-b761-e1bed15d6e02 xong 8 ngày
+$ worker PID 80757 dừng bằng SIGTERM sau MT-46-10
