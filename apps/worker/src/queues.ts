@@ -8,6 +8,7 @@ export const QUEUES = {
   recomputeScores: "recompute-scores",
   /** Job "nhịp" do `schedule()` sinh (6 mốc cố định và nhịp mỗi phút cho mốc trước tin sáng); xem `schedule/`. */
   syncSchedule: "sync-schedule",
+  historyBackfill: "history-backfill",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -44,10 +45,22 @@ export interface RecomputeScoresJob {
   date: string;
 }
 
+/** Job nạp lịch sử lần đầu (28 ngày, khúc 7 ngày) của một người với một nguồn. */
+export interface HistoryBackfillJob {
+  userId: string;
+  source: SyncTarget["source"];
+  /**
+   * Ngày cuối của cửa sổ `YYYY-MM-DD` (giờ Việt Nam), chỉ dùng khi tạo tiến độ lần đầu; bỏ trống là
+   * hôm nay. Tiến độ đã có thì giữ cửa sổ cũ.
+   */
+  endDate?: string;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
   [QUEUES.syncSchedule]: SyncScheduleJob;
+  [QUEUES.historyBackfill]: HistoryBackfillJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -60,6 +73,9 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `recompute-scores`: policy `short` (mỗi `singletonKey` `<user>:<ngày>` chỉ một job đang chờ).
  * - `sync-schedule`: job nhịp của lịch; chạy lại an toàn (job đồng bộ có id cố định) nên hết hạn sau
  *   120 giây để job treo được thử lại sớm; giữ 1 ngày vì nhịp mỗi phút sinh ~1.446 job/ngày.
+ * - `history-backfill`: id cố định từ `<user>:<nguồn>:backfill` (mỗi người một job); job chạy cả bốn
+ *   khúc nên hạn 1 giờ, nhưng có heartbeat 30 giây: worker bị giết thì job được thử lại sau khoảng
+ *   một phút và tiếp tục từ điểm dừng; thử lại 5 lần, lùi luỹ thừa từ 60 giây, trần 30 phút.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -85,6 +101,16 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     retryDelay: 10,
     expireInSeconds: 120,
     deleteAfterSeconds: 24 * 3600,
+  },
+  [QUEUES.historyBackfill]: {
+    policy: "standard",
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    expireInSeconds: 3600,
+    heartbeatSeconds: 30,
+    deleteAfterSeconds: 30 * 24 * 3600,
   },
 };
 
@@ -157,4 +183,39 @@ export async function sendSyncUserRetry(
     },
     delaySec,
   );
+}
+
+/** Khoá chống trùng của job nạp lịch sử: `<user>:<nguồn>:backfill`. */
+export function historyBackfillKey(userId: string, source: string): string {
+  if (!userId.trim() || !source.trim()) throw new Error("Khoá nạp lịch sử cần userId và nguồn");
+  return `${userId}:${source}:backfill`;
+}
+
+export type EnqueueHistoryBackfillOutcome =
+  /** Job mới vừa được xếp. */
+  | { action: "created"; jobId: string }
+  /** Job cũ đã thất bại hết lượt thử: đưa lại vào hàng đợi, tiếp tục từ điểm dừng. */
+  | { action: "retried"; jobId: string }
+  /** Job đang chờ, đang chạy hoặc đã xong: không làm gì. */
+  | { action: "exists"; jobId: string; state: string | null };
+
+/**
+ * Xếp job nạp lịch sử với id cố định `jobIdFromKey("history-backfill", <user>:<nguồn>:backfill)`:
+ * gửi nhiều lần (bấm kết nối lại, API chạy lại) vẫn chỉ một job. Job cùng id đã `failed` (hết lượt
+ * thử, ví dụ key hết hạn) thì `retry` để người dùng dán key mới là nạp tiếp.
+ */
+export async function enqueueHistoryBackfill(
+  boss: Pick<PgBoss, "send" | "getJobById" | "retry">,
+  job: HistoryBackfillJob,
+): Promise<EnqueueHistoryBackfillOutcome> {
+  const key = historyBackfillKey(job.userId, job.source);
+  const id = jobIdFromKey(QUEUES.historyBackfill, key);
+  const created = await boss.send(QUEUES.historyBackfill, job, { id, singletonKey: key });
+  if (created) return { action: "created", jobId: created };
+  const existing = await boss.getJobById(QUEUES.historyBackfill, id);
+  if (existing?.state === "failed") {
+    await boss.retry(QUEUES.historyBackfill, id);
+    return { action: "retried", jobId: id };
+  }
+  return { action: "exists", jobId: id, state: existing?.state ?? null };
 }

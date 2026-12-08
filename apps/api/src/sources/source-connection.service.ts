@@ -9,17 +9,22 @@ import {
 } from "@kinetiq/contracts";
 import {
   deleteSourceConnection,
+  ensureHistoryBackfill,
+  readHistoryBackfill,
   readSourceConnectionState,
   readSourceKey,
   recordSourceCheck,
   saveSourceKey,
+  vietnamToday,
   type ConnectionStatus,
   type DataSource,
+  type HistoryBackfillState,
   type SourceConnectionState,
   type SourceErrorCodeValue,
   type UserTransaction,
 } from "@kinetiq/db";
 import type { ConnectionCheckOutcome, HealthSourceRegistry } from "@kinetiq/sources";
+import type { HistoryBackfillQueue } from "./history-backfill.queue.js";
 
 /** Người dùng mà thao tác chạy dưới ngữ cảnh RLS của chính họ. */
 export interface SourceUser {
@@ -36,6 +41,13 @@ export interface SourceConnectionServiceDeps {
   registry: HealthSourceRegistry;
   /** Khoá ứng dụng từ `loadEncryptionKey()`. */
   encryptionKey: Buffer;
+  /**
+   * Hàng đợi nạp lịch sử lần đầu. Có thì lần kết nối thành công đầu tiên (chưa có tiến độ `done`)
+   * tạo tiến độ `pending` và xếp job; bỏ trống (lệnh dev) thì không tạo gì.
+   */
+  historyBackfill?: HistoryBackfillQueue;
+  /** Báo lỗi không chặn kết nối (xếp job thất bại); API ghi log, không chứa key. */
+  reportError?: (message: string, error: unknown) => void;
   now?: () => Date;
 }
 
@@ -68,15 +80,27 @@ function retryAfter(outcome: ConnectionCheckOutcome): number | null {
   return Number.isFinite(seconds) && seconds >= 1 ? seconds : null;
 }
 
-export function toSourceConnection(source: DataSource, state: SourceConnectionState | null): SourceConnection {
+/** Tiến độ nạp lịch sử theo hợp đồng; null khi chưa kết nối hoặc chưa có tiến độ. */
+export function toHistoryBackfill(
+  backfill: HistoryBackfillState | null,
+): SourceConnection["historyBackfill"] {
+  if (!backfill) return null;
+  return { status: backfill.status, daysLoaded: backfill.daysLoaded, daysTotal: backfill.daysTotal };
+}
+
+export function toSourceConnection(
+  source: DataSource,
+  state: SourceConnectionState | null,
+  backfill: HistoryBackfillState | null = null,
+): SourceConnection {
   return SourceConnectionSchema.parse({
     source,
     status: state?.status ?? "not_connected",
     lastCheckedAt: state?.lastCheckedAt?.toISOString() ?? null,
     lastSyncedAt: state?.lastSyncedAt?.toISOString() ?? null,
     errorCode: state?.lastErrorCode ?? null,
-    // Tiến độ nạp lịch sử do luồng nạp lịch sử bổ sung.
-    historyBackfill: null,
+    // Chưa kết nối thì không có tiến độ (kể cả khi tiến độ cũ còn sau khi ngắt kết nối).
+    historyBackfill: state ? toHistoryBackfill(backfill) : null,
   });
 }
 
@@ -89,8 +113,12 @@ export class SourceConnectionService {
 
   /** Kết nối của chính người gọi; chưa có thì `not_connected`. Không bao giờ chứa key. */
   async get(user: SourceUser, source: DataSource): Promise<SourceConnection> {
-    const state = await this.deps.runAsUser(user, (tx) => readSourceConnectionState(tx, { userId: user.id, source }));
-    return toSourceConnection(source, state);
+    const ref = { userId: user.id, source };
+    const [state, backfill] = await this.deps.runAsUser(user, async (tx) => [
+      await readSourceConnectionState(tx, ref),
+      await readHistoryBackfill(tx, ref),
+    ] as const);
+    return toSourceConnection(source, state, backfill);
   }
 
   /** Lưu key mới (thay key cũ, về `unverified`) rồi kiểm tra ngay với nguồn. */
@@ -100,7 +128,32 @@ export class SourceConnectionService {
     );
     const result = await this.check(user, source);
     if (!result) throw new Error("Kết nối vừa lưu đã biến mất trước khi kiểm tra");
-    return result;
+    if (!result.ok || !this.deps.historyBackfill) return result;
+    const historyBackfill = await this.startHistoryBackfill(user, source);
+    return ConnectionCheckResultSchema.parse({
+      ...result,
+      connection: { ...result.connection, historyBackfill: toHistoryBackfill(historyBackfill) },
+    });
+  }
+
+  /**
+   * Kết nối thành công: tạo tiến độ `pending` (28 ngày tới hôm nay giờ Việt Nam) nếu chưa có, rồi
+   * xếp job `history-backfill` id cố định `<user>:<nguồn>:backfill` khi tiến độ chưa `done`. Gửi trùng
+   * không sinh job thứ hai; job cũ đã thất bại hết lượt thì được thử lại. Xếp job lỗi không làm hỏng
+   * kết nối: tiến độ ở `pending`, lần kết nối sau xếp lại.
+   */
+  private async startHistoryBackfill(user: SourceUser, source: DataSource): Promise<HistoryBackfillState> {
+    const ref = { userId: user.id, source };
+    const backfill = await this.deps.runAsUser(user, (tx) =>
+      ensureHistoryBackfill(tx, { ...ref, endDate: vietnamToday(this.now()) }),
+    );
+    if (backfill.status === "done") return backfill;
+    try {
+      await this.deps.historyBackfill!.enqueue(ref);
+    } catch (error) {
+      this.deps.reportError?.("Không xếp được job nạp lịch sử", error);
+    }
+    return backfill;
   }
 
   /**
@@ -130,7 +183,7 @@ export class SourceConnectionService {
     const checkedAt = this.now();
     const errorCode: SourceErrorCodeValue | null = outcome.ok ? null : outcome.errorCode;
 
-    const state = await this.deps.runAsUser(user, async (tx) => {
+    const [state, backfill] = await this.deps.runAsUser(user, async (tx) => {
       await recordSourceCheck(tx, {
         ...ref,
         keyIv: loaded.state.keyIv,
@@ -138,7 +191,7 @@ export class SourceConnectionService {
         errorCode,
         checkedAt,
       });
-      return readSourceConnectionState(tx, ref);
+      return [await readSourceConnectionState(tx, ref), await readHistoryBackfill(tx, ref)] as const;
     });
 
     return ConnectionCheckResultSchema.parse({
@@ -147,7 +200,7 @@ export class SourceConnectionService {
       message: outcome.ok ? null : outcome.message,
       retryAfterSec: retryAfter(outcome),
       checkedAt: checkedAt.toISOString(),
-      connection: toSourceConnection(source, state),
+      connection: toSourceConnection(source, state, backfill),
     });
   }
 

@@ -25,6 +25,7 @@ describe("sync: POST /api/sync", () => {
 });
 
 describe("sync: GET /api/sync/status", () => {
+  it.todo("latestRun bỏ qua các khúc nạp lịch sử (trigger backfill): ngay sau khi kết nối, 4 dòng backfill không làm nút hiện Đang đồng bộ");
   it.todo("chưa có lần chạy nào: latestRun null, lastSucceededAt null, cooldownRemainingSec 0, nextAllowedAt null");
   it.todo("vừa bấm: latestRun queued, cooldownRemainingSec ≈ 300, nextAllowedAt = requestedAt + 5 phút");
   it.todo("latestRun là lần mới nhất theo requested_at của mọi trigger (schedule, manual, morning)");

@@ -24,7 +24,9 @@
     "spike:pgboss": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/spikes/pgboss-restart-spike.js",
     "sync:once": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/sync-once.js",
     "renormalize": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/renormalize.js",
-    "strain-input:show": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/strain-input-show.js"
+    "strain-input:show": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/strain-input-show.js",
+    "sync:verify-idempotent": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/verify-idempotent.js",
+    "backfill:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/backfill-run.js"
   },
   "dependencies": {
     "@kinetiq/db": "workspace:*",

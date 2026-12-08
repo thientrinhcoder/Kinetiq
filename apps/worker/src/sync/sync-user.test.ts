@@ -29,7 +29,9 @@ describe("syncUser: raw_payloads", () => {
   it.todo("mỗi payload của fetchWindow thành một dòng theo (user_id, source, endpoint, window_start)");
   it.todo("payload_hash là SHA-256 hex 64 ký tự của JSON chuẩn hoá thứ tự khoá");
   it.todo("hai payload cùng nội dung nhưng khác thứ tự khoá có cùng payload_hash");
-  it.todo("đồng bộ lại cùng khoảng: cập nhật payload, payload_hash, window_end, fetched_at; không thêm dòng");
+  it.todo("đồng bộ lại cùng khoảng, băm trùng: chỉ cập nhật fetched_at; id, payload, payload_hash, updated_at giữ nguyên; không thêm dòng");
+  it.todo("đồng bộ lại cùng khoảng, băm khác (dữ liệu về muộn): thay payload, payload_hash, updated_at; không thêm dòng");
+  it.todo("trigger backfill (khúc nạp lịch sử) được CHECK của sync_runs chấp nhận");
   it.todo("cửa sổ 10/11–12/11/2026 với máy chủ giả lập: 11 dòng (daily-summaries 1, sleep/hrv/heart-rate mỗi loại 3, activities 1)");
   it.todo("ngày nguồn không có dữ liệu (204) không sinh dòng");
 });

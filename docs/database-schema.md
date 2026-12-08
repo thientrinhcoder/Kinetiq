@@ -41,16 +41,17 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Chín bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Mười bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng chín bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
 |---|---|---|
 | `source_connections` | Key API của nguồn, mã hoá AES-256-GCM | `(user_id, source)` |
 | `sync_runs` | Mỗi lần đồng bộ: nguồn kích hoạt, trạng thái, thời điểm, lỗi | khoá chính `id` (mỗi lần chạy là một dòng mới) |
+| `history_backfills` | Tiến độ và điểm dừng của lần nạp lịch sử 28 ngày đầu tiên | `(user_id, source)` |
 | `raw_payloads` | Payload nguồn nguyên bản trước khi chuẩn hoá | `(user_id, source, endpoint, window_start)` |
 | `daily_metrics` | Chỉ số theo ngày sinh lý | `(user_id, source, metric_date)` |
 | `sleeps` | Giấc ngủ chính của đêm | `(user_id, source, sleep_date)` |
@@ -85,9 +86,19 @@ tạo bản trùng.
 ở [Trạng thái kết nối nguồn](#trạng-thái-kết-nối-nguồn).
 
 **`sync_runs`**: `source`; `trigger` (`schedule` theo lịch, `manual` từ nút "Đồng bộ ngay",
-`morning` trước tin sáng); `status` (`queued` mặc định, `running`, `succeeded`, `failed`);
+`morning` trước tin sáng, `backfill` cho từng khúc nạp lịch sử); `status` (`queued` mặc định, `running`, `succeeded`, `failed`);
 `requested_at`, `started_at`, `finished_at` (không sớm hơn `started_at`); `error_message`. Index
 `(user_id, requested_at desc)` cho truy vấn lần đồng bộ gần nhất.
+
+**`history_backfills`**: `source`; `status` (`pending` mặc định, `running`, `done`, `failed`, trùng
+`HistoryBackfill.status` của hợp đồng); cửa sổ cố định `window_from`, `window_to` (ngày giờ Việt Nam,
+gồm hai đầu) và `days_total` (bằng số ngày của cửa sổ, 28); `chunk_days` (7); `days_loaded`;
+`next_chunk_from` (điểm dừng: ngày đầu của khúc chưa xong, null khi và chỉ khi đã nạp đủ); `attempts`;
+`last_error` (lời tiếng Việt của lần lỗi gần nhất); `last_run_id` (`sync_runs` của khúc gần nhất);
+`started_at`, `finished_at`. CHECK giữ tiến độ nhất quán (`days_loaded` trong `0…days_total`,
+`next_chunk_from` nằm trong cửa sổ, `done` thì không còn điểm dừng). Tách khỏi `source_connections` để
+ngắt kết nối (xoá dòng key) không làm mất tiến độ: kết nối lại khi đã `done` thì không nạp lại. Xem
+[Nạp lịch sử lần đầu](#nạp-lịch-sử-lần-đầu).
 
 **`raw_payloads`**: `source`; `endpoint` (ví dụ `sleep-daily`); `window_start`, `window_end` (khoảng
 ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-256 hex); `fetched_at`.
@@ -127,7 +138,9 @@ Một lần đồng bộ (`syncUser` trong [`apps/worker/src/sync/sync-user.ts`]
 2. Đọc key bằng `readSourceKey`, kéo dữ liệu bằng `HealthSource.fetchWindow` (adapter từ registry).
 3. Ghi `raw_payloads`, upsert theo `(user_id, source, endpoint, window_start)`. `payload_hash` là
    SHA-256 hex của JSON đã sắp khoá ở mọi tầng, nên cùng nội dung cho cùng băm dù thứ tự khoá khác.
-   Đồng bộ lại thì ghi đè `payload`, `payload_hash`, `window_end`, `fetched_at`.
+   Đồng bộ lại cùng khoá không thêm dòng: băm trùng thì chỉ `fetched_at` (và `window_end` theo lần kéo
+   mới, cùng cửa sổ thì không đổi) được cập nhật, `payload`, `updated_at` giữ nguyên; băm khác thì thay
+   `payload`, `payload_hash`, `updated_at`.
 4. Đọc lại từ database các dòng `raw_payloads` có khoảng ngày giao `[from − 1, to + 1]` (nới một ngày
    để giấc ngủ, HRV của payload ngày giáp ranh vẫn vào đúng ngày), rồi chuẩn hoá bằng hàm thuần
    `normalizeGarmin` của `@kinetiq/sources`
@@ -160,12 +173,52 @@ pnpm --filter @kinetiq/worker sync:once -- --user <id> --from 2026-11-10 --to 20
 # transaction. --compare in băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau,
 # khác nhau thì mã thoát 1.
 pnpm --filter @kinetiq/worker renormalize -- --user <id> --from 2026-11-10 --to 2026-11-12 --compare
+# Chống trùng: đồng bộ cùng cửa sổ hai lần, in số dòng sáu bảng trước, sau lần 1, sau lần 2. Đạt khi
+# năm bảng dữ liệu không đổi giữa hai lần, sync_runs thêm đúng một dòng mỗi lần và bản thô trong cửa sổ
+# giữ id, băm (chỉ fetched_at mới hơn); không đạt thì mã thoát 1.
+pnpm --filter @kinetiq/worker sync:verify-idempotent -- --user <id> --from 2026-11-10 --to 2026-11-12
+```
+
+## Nạp lịch sử lần đầu
+
+`runHistoryBackfill` ([`history-backfill.ts`](../apps/worker/src/sync/history-backfill.ts)) nạp 28 ngày
+tới hôm nay (giờ Việt Nam) theo khúc 7 ngày, từ khúc cũ nhất:
+
+1. `ensureHistoryBackfill` tạo dòng `history_backfills` `pending` với cửa sổ cố định nếu chưa có; đã có
+   thì giữ nguyên cửa sổ và điểm dừng. Dòng `done` thì dừng, không gọi nguồn.
+2. Đóng `sync_runs` trigger `backfill` còn `running` của người đó (khúc bị bỏ dở khi tiến trình chết)
+   thành `failed` kèm lời "Khúc nạp lịch sử bị ngắt giữa chừng …"; đặt `running`, tăng `attempts`. Với khúc `[next_chunk_from, +6 ngày]` (cắt ở `window_to`), gọi
+   `syncUser` trigger `backfill`: bản thô, bốn bảng và `sync_runs` của khúc nằm trong một transaction.
+3. Khúc thành công: transaction sau ghi điểm dừng (`days_loaded` += 7, `next_chunk_from` sang khúc kế;
+   hết cửa sổ thì `done`). Điểm dừng chỉ dời khi `next_chunk_from` còn đúng ngày đầu khúc vừa xong, nên
+   ghi lặp không cộng hai lần.
+4. Khúc lỗi (nguồn ngắt, 429, key hết hạn): `failed` kèm `last_error`, điểm dừng giữ nguyên.
+
+Chạy lại sau khi bị ngắt (lỗi nguồn hay tiến trình bị giết) bắt đầu từ `next_chunk_from` với đúng ranh
+giới khúc cũ, nên khoá `raw_payloads (endpoint, window_start)` trùng với lần trước và không sinh dòng mới.
+Khúc đã ghi dữ liệu nhưng tiến trình chết trước khi ghi điểm dừng thì được kéo lại; upsert theo khoá nên
+số dòng vẫn không đổi.
+
+Kích hoạt: `PUT /api/sources/garmin` kiểm tra key đạt mà chưa có tiến độ `done` thì tạo tiến độ
+`pending` và gửi job `history-backfill` với id cố định `jobIdFromKey("history-backfill",
+"<user>:garmin:backfill")` (gửi lại không sinh job thứ hai; job cũ đã `failed` hết lượt thử thì được
+`retry`). Worker xử lý bằng handler `history-backfill` (thử lại 5 lần, lùi luỹ thừa từ 60 giây;
+heartbeat 30 giây nên worker bị giết thì job được thử lại sau khoảng một phút). `GET
+/api/sources/garmin` trả `historyBackfill: { status, daysLoaded, daysTotal }` từ bảng này (null khi chưa
+kết nối hoặc chưa có tiến độ).
+
+```sh
+# Chạy hoặc tiếp tục nạp lịch sử ngay trong tiến trình (không qua pg-boss), in tiến độ từng khúc.
+# --end-date chỉ có tác dụng khi chưa có tiến độ; dữ liệu máy chủ giả lập chỉ tới 14/11/2026.
+pnpm --filter @kinetiq/worker backfill:run -- --user <id> --end-date 2026-11-14
 ```
 
 ## RLS và ngữ cảnh người dùng
 
 Migration [`0003_rls_personal_tables.sql`](../packages/db/drizzle/0003_rls_personal_tables.sql) bật
-`ENABLE` và `FORCE ROW LEVEL SECURITY` trên chín bảng cá nhân. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+`ENABLE` và `FORCE ROW LEVEL SECURITY` trên chín bảng cá nhân;
+[`0008_history_backfills.sql`](../packages/db/drizzle/0008_history_backfills.sql) làm y hệt cho bảng thứ
+mười `history_backfills`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -348,6 +401,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0005_scheduler_ban_expiry.sql` | `list_sync_targets()` bỏ qua khoá đã hết hạn; `kinetiq_scheduler` đọc thêm cột `user.ban_expires` |
 | `0006_source_needs_reauth.sql` | `source_connections.status` nhận thêm `needs_reauth`; cột `last_error_code` có CHECK theo mã lỗi nguồn; `list_sync_targets()` giữ nguyên (đã chỉ chọn `active`) |
 | `0007_daily_metrics_nap_seconds.sql` | Cột `daily_metrics.nap_seconds` (null được, ≥ 0) cho ngủ trưa của ngày không có giấc ngủ chính |
+| `0008_history_backfills.sql` | Bảng `history_backfills` (tiến độ, điểm dừng nạp lịch sử) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; `sync_runs.trigger` nhận thêm `backfill` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

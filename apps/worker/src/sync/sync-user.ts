@@ -115,12 +115,20 @@ function defaultEncryptionKey(): Buffer {
   return sharedEncryptionKey;
 }
 
-/** Ghi hoặc cập nhật bản thô theo khoá `(user_id, source, endpoint, window_start)`. */
+/**
+ * Ghi hoặc cập nhật bản thô theo khoá `(user_id, source, endpoint, window_start)`. Đồng bộ lại cùng
+ * cửa sổ không thêm dòng: băm trùng thì chỉ cập nhật `fetched_at` (payload và `updated_at` giữ
+ * nguyên); băm khác thì thay payload và `updated_at`. `window_end` luôn theo lần kéo mới nhất (cùng
+ * cửa sổ thì không đổi).
+ */
 export async function upsertRawPayloads(
   tx: UserTransaction,
   owner: { userId: string; source: DataSource },
   payloads: readonly RawSourcePayload[],
 ): Promise<number> {
+  // Tên cột viết đầy đủ `raw_payloads.` để không nhập nhằng với `excluded.` trong `on conflict`.
+  const keepIfUnchanged = (column: string, changed = `excluded.${column}`) =>
+    sql.raw(`case when raw_payloads.payload_hash = excluded.payload_hash then raw_payloads.${column} else ${changed} end`);
   for (const p of payloads) {
     const row = {
       userId: owner.userId,
@@ -137,11 +145,11 @@ export async function upsertRawPayloads(
       .onConflictDoUpdate({
         target: [rawPayloads.userId, rawPayloads.source, rawPayloads.endpoint, rawPayloads.windowStart],
         set: {
-          windowEnd: row.windowEnd,
-          payload: row.payload,
-          payloadHash: row.payloadHash,
+          windowEnd: sql`excluded.window_end`,
+          payload: keepIfUnchanged("payload"),
+          payloadHash: sql`excluded.payload_hash`,
           fetchedAt: sql`now()`,
-          updatedAt: sql`now()`,
+          updatedAt: keepIfUnchanged("updated_at", "now()"),
         },
       });
   }

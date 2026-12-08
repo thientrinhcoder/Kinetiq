@@ -72,3 +72,33 @@ export function parseStrainInputArgs(argv: readonly string[], usage: string): St
   }
   return { userId: values.user, source: values.source as DataSource, date: values.date };
 }
+
+export interface BackfillCliArgs {
+  userId: string;
+  source: DataSource;
+  /** Ngày cuối cửa sổ khi tạo tiến độ lần đầu; bỏ trống là hôm nay giờ Việt Nam. */
+  endDate?: string;
+}
+
+/** `pnpm … -- --user <id> [--end-date YYYY-MM-DD] [--source garmin]`. */
+export function parseBackfillArgs(argv: readonly string[], usage: string): BackfillCliArgs {
+  const args = argv.filter((a, i) => !(a === "--" && i === argv.indexOf("--")));
+  const { values } = parseArgs({
+    args,
+    options: {
+      user: { type: "string" },
+      source: { type: "string", default: "garmin" },
+      "end-date": { type: "string" },
+    },
+    strict: true,
+  });
+  if (!values.user) throw new Error(`Thiếu tham số. Cách dùng: ${usage}`);
+  if (!dataSources.includes(values.source as DataSource)) {
+    throw new Error(`Nguồn "${values.source}" chưa được hỗ trợ (chỉ: ${dataSources.join(", ")}).`);
+  }
+  return {
+    userId: values.user,
+    source: values.source as DataSource,
+    ...(values["end-date"] ? { endDate: values["end-date"] } : {}),
+  };
+}

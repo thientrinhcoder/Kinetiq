@@ -1,7 +1,7 @@
 import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { SyncStatusSchema, type SyncRequest, type SyncRun, type SyncStatus } from "@kinetiq/contracts";
 import { sourceConnections, syncRuns, type UserTransaction } from "@kinetiq/db";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
@@ -80,7 +80,7 @@ export class SyncService {
     return toSyncRun(row, computeCooldown({ requestedAt: row.requestedAt, elapsedSec: 0 }));
   }
 
-  /** Lần chạy mới nhất (mọi nguồn kích hoạt), lần thành công gần nhất và giãn cách hiện tại. */
+  /** Lần chạy mới nhất (trừ các khúc nạp lịch sử, có tiến độ riêng trong `historyBackfill`), lần thành công gần nhất và giãn cách hiện tại. */
   async status(session: UserContextSession, source: SyncSource): Promise<SyncStatus> {
     const userId = session.user.id;
     return this.userContext.run(session, async (tx) => {
@@ -88,7 +88,7 @@ export class SyncService {
       const [latest] = await tx
         .select(runColumns)
         .from(syncRuns)
-        .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source)))
+        .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source), ne(syncRuns.trigger, "backfill")))
         .orderBy(desc(syncRuns.requestedAt), desc(syncRuns.createdAt))
         .limit(1);
       const [succeeded] = await tx

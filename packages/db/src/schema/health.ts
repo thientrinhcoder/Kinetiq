@@ -1,4 +1,4 @@
-// Chín bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -36,7 +36,8 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 export const dataSources = ["garmin"] as const;
 export type DataSource = (typeof dataSources)[number];
 
-export const syncTriggers = ["schedule", "manual", "morning"] as const;
+/** `backfill`: một khúc của lần nạp lịch sử lần đầu (`history_backfills`). */
+export const syncTriggers = ["schedule", "manual", "morning", "backfill"] as const;
 export type SyncTrigger = (typeof syncTriggers)[number];
 
 export const syncStatuses = ["queued", "running", "succeeded", "failed"] as const;
@@ -52,6 +53,10 @@ export type ConnectionStatus = (typeof connectionStatuses)[number];
 /** Mã lỗi kết nối, trùng `SourceErrorCode` của `@kinetiq/contracts`. */
 export const sourceErrorCodes = ["INVALID_KEY", "KEY_EXPIRED", "RATE_LIMITED", "UPSTREAM_UNAVAILABLE"] as const;
 export type SourceErrorCodeValue = (typeof sourceErrorCodes)[number];
+
+/** Trạng thái nạp lịch sử lần đầu; trùng `HistoryBackfillStatus` của `@kinetiq/contracts`. */
+export const historyBackfillStatuses = ["pending", "running", "done", "failed"] as const;
+export type HistoryBackfillStatusValue = (typeof historyBackfillStatuses)[number];
 
 export const scoreKinds = ["recovery", "sleep", "strain"] as const;
 export type ScoreKind = (typeof scoreKinds)[number];
@@ -129,6 +134,50 @@ export const syncRuns = pgTable(
       "sync_runs_finished_after_started_check",
       sql`${t.finishedAt} is null or ${t.startedAt} is null or ${t.finishedAt} >= ${t.startedAt}`,
     ),
+  ],
+);
+
+/**
+ * Nạp lịch sử lần đầu của một nguồn: cửa sổ cố định `[window_from, window_to]` (28 ngày) chia khúc
+ * 7 ngày, kéo lần lượt từ ngày cũ nhất. `next_chunk_from` là điểm dừng: ngày đầu của khúc chưa xong,
+ * null khi đã xong hết. Tách khỏi `source_connections` để ngắt kết nối (xoá key) không làm mất tiến độ.
+ */
+export const historyBackfills = pgTable(
+  "history_backfills",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    status: text("status").notNull().default("pending"),
+    windowFrom: date("window_from", { mode: "string" }).notNull(),
+    windowTo: date("window_to", { mode: "string" }).notNull(),
+    daysTotal: integer("days_total").notNull(),
+    daysLoaded: integer("days_loaded").notNull().default(0),
+    chunkDays: integer("chunk_days").notNull().default(7),
+    nextChunkFrom: date("next_chunk_from", { mode: "string" }),
+    /** Số lần chạy (gồm lần tiếp tục sau khi bị ngắt). */
+    attempts: integer("attempts").notNull().default(0),
+    /** Lời tiếng Việt của lần chạy lỗi gần nhất; xoá khi chạy lại. */
+    lastError: text("last_error"),
+    /** `sync_runs` của khúc gần nhất. */
+    lastRunId: uuid("last_run_id"),
+    startedAt: timestamptz("started_at"),
+    finishedAt: timestamptz("finished_at"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("history_backfills_user_source_key").on(t.userId, t.source),
+    check("history_backfills_source_check", oneOf(t.source, dataSources)),
+    check("history_backfills_status_check", oneOf(t.status, historyBackfillStatuses)),
+    check("history_backfills_window_check", sql`${t.windowTo} >= ${t.windowFrom}`),
+    check("history_backfills_days_total_check", sql`${t.daysTotal} = ${t.windowTo} - ${t.windowFrom} + 1`),
+    check("history_backfills_chunk_days_check", sql`${t.chunkDays} between 1 and 30`),
+    check("history_backfills_days_loaded_check", sql`${t.daysLoaded} between 0 and ${t.daysTotal}`),
+    check(
+      "history_backfills_cursor_check",
+      sql`(${t.nextChunkFrom} is null) = (${t.daysLoaded} = ${t.daysTotal}) and (${t.nextChunkFrom} is null or ${t.nextChunkFrom} between ${t.windowFrom} and ${t.windowTo})`,
+    ),
+    check("history_backfills_done_check", sql`${t.status} <> 'done' or ${t.nextChunkFrom} is null`),
   ],
 );
 
@@ -332,10 +381,11 @@ export const notificationPrefs = pgTable("notification_prefs", {
   ...timestamps(),
 });
 
-/** Chín bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Mười bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
+  historyBackfills,
   rawPayloads,
   dailyMetrics,
   sleeps,
