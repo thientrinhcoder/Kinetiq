@@ -28,6 +28,10 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
   "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình" },
+  "GET /api/sources/garmin": { access: "session", note: "kết nối Garmin của chính mình, không nhận mã từ ngoài" },
+  "PUT /api/sources/garmin": { access: "session", note: "dán key cho chính mình; thân không có apiKey nên 400" },
+  "POST /api/sources/garmin/check": { access: "session", note: "kiểm key của chính mình; A chưa kết nối nên 404" },
+  "DELETE /api/sources/garmin": { access: "session", note: "xoá kết nối của chính mình; dòng của B phải còn nguyên" },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

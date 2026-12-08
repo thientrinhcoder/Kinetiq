@@ -33,7 +33,8 @@ function toSyncTarget(row: SyncTargetRow): SyncTarget {
 }
 
 /**
- * Danh sách người không bị khoá có kết nối nguồn `active`, kèm giờ tin sáng, cho scheduler.
+ * Danh sách người không bị khoá có kết nối nguồn `active`, kèm giờ tin sáng, cho scheduler. Kết nối
+ * `unverified`, `invalid` và `needs_reauth` (key hết hạn, chờ dán lại) không được đồng bộ.
  * Khoá có hạn (`ban_expires`) đã qua thì người đó được đồng bộ lại, dù cờ `banned` chỉ được Better
  * Auth gỡ ở lần đăng nhập kế tiếp.
  *

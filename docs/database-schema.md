@@ -77,8 +77,11 @@ tạo bản trùng.
 
 ### Cột chính
 
-**`source_connections`**: `source`; `status` (`unverified` mặc định, `active`, `invalid`);
-`encrypted_key` (`bytea`, bản mã nối auth tag GCM 16 byte); `key_iv` (`bytea`); `last_checked_at`.
+**`source_connections`**: `source`; `status` (`unverified` mặc định, `active`, `invalid`,
+`needs_reauth`); `encrypted_key` (`bytea`, bản mã nối auth tag GCM 16 byte); `key_iv` (`bytea`);
+`last_checked_at`; `last_error_code` (`INVALID_KEY`, `KEY_EXPIRED`, `RATE_LIMITED`,
+`UPSTREAM_UNAVAILABLE` hoặc null, khớp `SourceErrorCode` của `@kinetiq/contracts`). Vòng đời trạng thái
+ở [Trạng thái kết nối nguồn](#trạng-thái-kết-nối-nguồn).
 
 **`sync_runs`**: `source`; `trigger` (`schedule` theo lịch, `manual` từ nút "Đồng bộ ngay",
 `morning` trước tin sáng); `status` (`queued` mặc định, `running`, `succeeded`, `failed`);
@@ -192,7 +195,8 @@ list_sync_targets() returns table (user_id text, source text, morning_time time)
 
 - `SECURITY DEFINER`, chủ là `kinetiq_scheduler`, `SET search_path = public, pg_temp`, mọi tên bảng
   trong thân hàm ghi kèm schema `public`.
-- Trả người không đang bị khoá và có kết nối `source_connections.status = 'active'`, kèm
+- Trả người không đang bị khoá và có kết nối `source_connections.status = 'active'` (kết nối
+  `unverified`, `invalid` và `needs_reauth` không được đồng bộ), kèm
   `notification_prefs.morning_time` (mặc định `06:30` khi chưa có dòng), sắp theo `user_id`, `source`.
 - "Đang bị khoá" là `banned = true` và `ban_expires` trống hoặc còn ở tương lai. Khoá có hạn đã qua
   thì người đó được đồng bộ lại, dù Better Auth chỉ gỡ cờ `banned` ở lần đăng nhập kế tiếp
@@ -227,6 +231,34 @@ listSyncTargets(db: Database): Promise<SyncTarget[]>
 `withUserContext`), kiểm từng dòng trả về và ném lỗi gốc của Postgres khi có. Worker dùng qua
 `loadSyncTargets(db)` trong [`list-sync-targets.ts`](../apps/worker/src/list-sync-targets.ts).
 
+## Trạng thái kết nối nguồn
+
+| Trạng thái | Khi nào | `last_error_code` |
+|---|---|---|
+| `unverified` | Vừa dán key (`saveSourceKey`), chưa kiểm tra xong; lần kiểm gặp 429 hay lỗi Garmin cũng giữ nguyên | null, hoặc `RATE_LIMITED`/`UPSTREAM_UNAVAILABLE` |
+| `active` | Kiểm tra hoặc đồng bộ gần nhất thành công | null, hoặc lỗi tạm thời của lần kiểm sau đó |
+| `invalid` | Garmin từ chối key khi dán hoặc khi kiểm tra một key chưa từng chạy; key đã lưu không giải mã được | `INVALID_KEY` |
+| `needs_reauth` | Key từng `active` bị Garmin từ chối (hết hạn, bị thu hồi) khi kiểm tra hoặc khi worker đổi token lúc đồng bộ | `KEY_EXPIRED` |
+
+Lỗi tạm thời (`RATE_LIMITED`, `UPSTREAM_UNAVAILABLE`) chỉ ghi mã lỗi và `last_checked_at`, không đổi
+`status`. Dán key mới đưa mọi trạng thái về `unverified`, `last_error_code` về null.
+
+Phía TypeScript, gọi trong `withUserContext` của chính người sở hữu kết nối
+([`source-connections.ts`](../packages/db/src/source-connections.ts)):
+
+```ts
+readSourceConnectionState(tx, { userId, source }): Promise<{ status; lastCheckedAt; lastErrorCode; lastSyncedAt; keyIv } | null>
+recordSourceCheck(tx, { userId, source, keyIv, status, errorCode, checkedAt }): Promise<boolean>
+// chỉ ghi khi key_iv còn khớp: key được dán lại trong lúc kiểm thì kết quả cũ bị bỏ
+markSourceNeedsReauth(tx, { userId, source }): Promise<boolean>
+// chỉ đổi dòng đang 'active' → 'needs_reauth', 'KEY_EXPIRED'; gọi lặp lại trả false
+deleteSourceConnection(tx, { userId, source }): Promise<boolean>
+```
+
+Worker gọi `markSourceNeedsReauth` khi đổi key lấy token bị 401/403 với kết nối `active` (adapter báo
+`KEY_EXPIRED` khi nhận `previouslyActive: true`), rồi dừng đồng bộ của người đó, không thử lại.
+`list_sync_targets()` không trả người đó nữa cho tới khi họ dán key mới và kiểm tra đạt.
+
 ## Mã hoá key API của nguồn
 
 `source_connections.encrypted_key` và `key_iv` không bao giờ chứa bản rõ. Mã hoá ở tầng ứng dụng
@@ -237,7 +269,10 @@ listSyncTargets(db: Database): Promise<SyncTarget[]>
   `loadEncryptionKey()` ném lỗi tiếng Việt chỉ nêu số byte, không nêu giá trị.
 - IV 12 byte ngẫu nhiên mỗi lần ghi (`key_iv`); `encrypted_key` = bản mã ‖ auth tag 16 byte.
 - AAD = `user_id:source`: chép bản mã sang dòng của người khác hay nguồn khác thì giải mã hỏng.
-- Đổi khoá ứng dụng làm mọi key đã lưu không giải mã được; người dùng phải dán lại key.
+- Đổi khoá ứng dụng làm mọi key đã lưu không giải mã được; "Kiểm tra kết nối" khi đó trả
+  `INVALID_KEY` kèm lời nhắc dán lại, `status` về `invalid`.
+- API đọc khoá một lần khi dựng module `sources`; thiếu hay sai thì API dừng ngay lúc khởi động với lời
+  "API không khởi động được: …".
 
 Phía TypeScript, gọi trong `withUserContext` của chính người sở hữu key
 ([`source-keys.ts`](../packages/db/src/source-keys.ts)):
@@ -245,7 +280,7 @@ Phía TypeScript, gọi trong `withUserContext` của chính người sở hữu
 ```ts
 loadEncryptionKey(env?: NodeJS.ProcessEnv): Buffer
 saveSourceKey(tx, { userId, source, apiKey }, encryptionKey: Buffer): Promise<void>
-// upsert theo (user_id, source); status về 'unverified', last_checked_at về null
+// upsert theo (user_id, source); status về 'unverified', last_checked_at và last_error_code về null
 readSourceKey(tx, { userId, source }, encryptionKey: Buffer): Promise<{ apiKey; status } | null>
 ```
 
@@ -264,6 +299,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
 | `0004_scheduler_context.sql` | Quyền cột và policy `SELECT` riêng cho `kinetiq_scheduler`; hàm `list_sync_targets()` |
 | `0005_scheduler_ban_expiry.sql` | `list_sync_targets()` bỏ qua khoá đã hết hạn; `kinetiq_scheduler` đọc thêm cột `user.ban_expires` |
+| `0006_source_needs_reauth.sql` | `source_connections.status` nhận thêm `needs_reauth`; cột `last_error_code` có CHECK theo mã lỗi nguồn; `list_sync_targets()` giữ nguyên (đã chỉ chọn `active`) |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

@@ -12,8 +12,12 @@ describe("schema health: cột chung của chín bảng cá nhân", () => {
 describe("schema health: source_connections", () => {
   it.todo("mỗi người chỉ một kết nối cho mỗi nguồn: unique (user_id, source)");
   it.todo("encrypted_key và key_iv là bytea, ghi rồi đọc lại đúng từng byte");
-  it.todo("status mặc định 'unverified', chỉ nhận 'unverified', 'active', 'invalid'");
+  it.todo("status mặc định 'unverified', chỉ nhận 'unverified', 'active', 'invalid', 'needs_reauth'");
+  it.todo("lỗi: status 'expired' hay chuỗi lạ bị CHECK source_connections_status_check từ chối (23514)");
+  it.todo("last_error_code chỉ nhận 'INVALID_KEY', 'KEY_EXPIRED', 'RATE_LIMITED', 'UPSTREAM_UNAVAILABLE' hoặc null");
+  it.todo("lỗi: last_error_code 'invalid_key' (chữ thường) bị CHECK source_connections_last_error_code_check từ chối");
   it.todo("biên: last_checked_at cho phép null khi chưa kiểm tra key lần nào");
+  it.todo("migration 0006 chạy trên database đã có dòng 0002: dòng cũ giữ status, last_error_code là null");
 });
 
 describe("schema health: sync_runs", () => {

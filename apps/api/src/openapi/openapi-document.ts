@@ -3,8 +3,11 @@ import {
   ApiErrorSchema,
   AuthApiErrorSchema,
   ChangePasswordRequestSchema,
+  ConnectionCheckResultSchema,
+  GarminConnectRequestSchema,
   HealthResponseSchema,
   MeResponseSchema,
+  SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
 } from "@kinetiq/contracts";
@@ -112,6 +115,64 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "401": unauthenticated,
             "403": authErrorResponse("FORBIDDEN (không phải Admin) hoặc PASSWORD_CHANGE_REQUIRED"),
             "404": authErrorResponse("MEMBER_NOT_FOUND"),
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/sources/garmin": {
+        get: {
+          operationId: "getGarminConnection",
+          summary: "Kết nối Garmin của chính mình; không bao giờ chứa key. needs_reauth đi kèm errorCode KEY_EXPIRED",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Trạng thái kết nối (not_connected khi chưa dán key)", ...json(SourceConnectionSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+        put: {
+          operationId: "connectGarmin",
+          summary: "Dán key Personal API (thay key cũ): lưu mã hoá AES-256-GCM rồi kiểm tra ngay với Garmin",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(GarminConnectRequestSchema) },
+          responses: {
+            "200": {
+              description: "Kết quả kiểm tra; key sai vẫn là 200 với ok = false và errorCode INVALID_KEY",
+              ...json(ConnectionCheckResultSchema),
+            },
+            "400": errorResponse("Key quá ngắn, quá dài hoặc thiếu (VALIDATION_FAILED)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+        delete: {
+          operationId: "disconnectGarmin",
+          summary: "Ngắt kết nối Garmin: chỉ xoá key đã lưu (đồng bộ dừng), giữ dữ liệu đã đồng bộ; chưa kết nối cũng trả 204",
+          security: sessionSecurity,
+          responses: {
+            "204": { description: "Đã xoá kết nối" },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/sources/garmin/check": {
+        post: {
+          operationId: "checkGarminConnection",
+          summary: "Kiểm tra lại key đang lưu với Garmin và cập nhật trạng thái kết nối",
+          security: sessionSecurity,
+          responses: {
+            "200": {
+              description:
+                "Kết quả kiểm tra; ok = false kèm errorCode (INVALID_KEY, KEY_EXPIRED, RATE_LIMITED kèm retryAfterSec, UPSTREAM_UNAVAILABLE) và lời tiếng Việt",
+              ...json(ConnectionCheckResultSchema),
+            },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("Chưa kết nối Garmin (NOT_FOUND)"),
             "429": rateLimited,
           },
         },

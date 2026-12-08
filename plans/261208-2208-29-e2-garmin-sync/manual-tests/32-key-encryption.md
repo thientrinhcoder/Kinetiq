@@ -146,7 +146,40 @@ Kết quả mong đợi:
 - Evidence chỉ chứa số đếm và tên tệp, không chứa giá trị khoá hay key giả.
 
 Ghi chú: ở đợt này API và worker chưa có luồng nào dùng key (route kết nối Garmin là phase 2), nên
-phần log API/worker là kiểm hồi quy; chạy lại MT-32-04 sau khi phase 2 có log thật.
+phần log API/worker là kiểm hồi quy; log API thật của phase 2 được kiểm ở MT-32-06.
+
+## MT-32-06: log API thật khi dán, kiểm tra, xoá key Garmin không chứa key, khoá, token hay cookie
+
+Chạy sau [33-garmin-connect-api.md](./33-garmin-connect-api.md) (MT-33A-01 … MT-33A-17) và
+[34-needs-reauth.md](./34-needs-reauth.md), trước bước dọn dẹp: log API nằm ở `$JARS/api.log` (Terminal
+B đã `tee`), log giả lập ở `$JARS/fake.log`. Các biến `K1`, `K2`, `JARS` lấy từ kịch bản 33.
+
+Bước:
+
+```bash
+E=plans/261208-2208-29-e2-garmin-sync/evidence/32/MT-32-06.txt
+APP_KEY="$(grep '^KINETIQ_ENCRYPTION_KEY=' apps/api/.env | cut -d= -f2-)"
+COOKIES="$(awk '$6 ~ /session_token/ {print $7}' "$JARS"/*.jar | sed 's/\..*//' | sort -u)"
+{
+  for f in "$JARS/api.log" "$JARS/fake.log"; do
+    echo "$(basename "$f"): $(wc -l < "$f") dòng"
+    echo "  key K1: $(grep -cF -- "$K1" "$f"), key K2: $(grep -cF -- "$K2" "$f"), key sai: $(grep -cF -- fake-key-wrong "$f")"
+    echo "  khoá ứng dụng: $(grep -cF -- "$APP_KEY" "$f"), token Bearer/JWT: $(grep -cE 'Bearer |eyJ[A-Za-z0-9_-]{10,}' "$f")"
+    echo "  cookie phiên: $(for c in $COOKIES; do grep -cF -- "$c" "$f"; done | paste -sd+ - | bc)"
+  done
+  echo "dòng ERROR trong log API: $(grep -c 'ERROR' "$JARS/api.log")"
+} | tee "$E"
+unset APP_KEY COOKIES
+```
+
+Kết quả mong đợi:
+
+- Mọi số đếm key, khoá, token, cookie là `0` ở cả hai tệp (giả lập chỉ ghi mã key 8 ký tự SHA-256).
+- `dòng ERROR trong log API: 0` (key sai, 429, 5xx, hết hạn là kết quả 200, không phải lỗi máy chủ).
+- Evidence chỉ chứa số đếm và tên tệp.
+
+Đầu ra của lệnh dev `sources:connect-from-env` được đếm riêng ở MT-33A-17 (dòng cuối phải là
+`K2 trong output: 0; key sai trong output: 0`).
 
 ## MT-32-05: biến môi trường mẫu có hướng dẫn tạo khoá
 

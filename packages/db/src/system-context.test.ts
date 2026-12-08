@@ -11,6 +11,7 @@ describe("listSyncTargets: ngữ cảnh hệ thống cho scheduler", () => {
     it.todo("biên: ban_expires đúng bằng now() coi như đã hết hạn, người đó có trong danh sách");
     it.todo("giữ người có banned = false dù ban_expires còn giá trị cũ");
     it.todo("bỏ kết nối status = 'unverified' hoặc 'invalid'");
+    it.todo("bỏ người có kết nối status = 'needs_reauth' (key hết hạn), có lại sau khi dán key mới và kiểm tra đạt");
     it.todo("thứ tự ổn định theo userId rồi source");
     it.todo("database chưa có người dùng nào thì trả mảng rỗng");
   });
