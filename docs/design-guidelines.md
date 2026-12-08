@@ -12,6 +12,7 @@ trỏ tới nguồn chi tiết thay vì chép lại:
 | Chuyển động | [`docs/design/motion.md`](design/motion.md), `apps/web/src/styles/motion.css` |
 | Biểu tượng app, màn chờ | [`docs/design/pwa-assets.md`](design/pwa-assets.md) |
 | Hướng dẫn "Thêm vào MH chính" | [`docs/design/add-to-home-screen-guide.md`](design/add-to-home-screen-guide.md) |
+| Nút "Đồng bộ ngay" | [`docs/design/sync-button.md`](design/sync-button.md), trang thử `/thu-dong-bo` |
 | Bộ định dạng số, ngày, thời lượng | `apps/web/src/lib/format/` (import `@/lib/format`) |
 | Thành phần cơ bản | `apps/web/src/components/ui/` |
 | Bốn trạng thái dữ liệu | `apps/web/src/components/states/` |
@@ -314,9 +315,10 @@ và luôn kèm chữ hoặc `aria-busy`.
 
 ### 4.11 Thành phần miền (chưa có trong bộ cơ bản)
 
-Vòng điểm, thẻ khuyến nghị, ô chỉ số, nút đồng bộ đầu trang là thành phần miền, dựng trong
+Vòng điểm, thẻ khuyến nghị, ô chỉ số là thành phần miền, dựng trong
 `apps/web/src/components/<miền>/` từ bộ cơ bản: ô chỉ số = `cardVariants({ interactive: true })` +
-`font-numeric`; thẻ khuyến nghị = `Card` + `RecoveryBadge`; nút đồng bộ = `IconButton` `loading`.
+`font-numeric`; thẻ khuyến nghị = `Card` + `RecoveryBadge`. Nút đồng bộ đã có: `SyncButton` trong
+`apps/web/src/components/sync/`, đặt dưới tiêu đề màn Hôm nay ([`sync-button.md`](design/sync-button.md)).
 Vòng điểm theo hướng dẫn SVG ở [`motion.md`](design/motion.md) và màu nét trên `ring-track`.
 
 ## 5. Bốn trạng thái dữ liệu
