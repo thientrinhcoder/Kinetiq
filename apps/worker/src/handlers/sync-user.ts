@@ -30,7 +30,7 @@ export async function processSyncUserJob(db: Database, job: SyncUserJob, now = n
   const result = await syncUser(db, undefined, {
     userId: job.userId,
     source: job.source,
-    trigger: job.trigger === "manual" ? "manual" : "schedule",
+    trigger: job.trigger === "manual" ? "manual" : (job.runTrigger ?? "schedule"),
     ...syncWindow(now),
     ...(job.runId ? { runId: job.runId } : {}),
   });

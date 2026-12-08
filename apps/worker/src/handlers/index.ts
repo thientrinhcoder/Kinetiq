@@ -1,8 +1,9 @@
 import type { HandlerRegistration } from "./define-handler.js";
 import { recomputeScoresHandler } from "./recompute-scores.js";
+import { syncScheduleHandler } from "./sync-schedule.js";
 import { syncUserHandler } from "./sync-user.js";
 
 export * from "./define-handler.js";
 
 /** Mọi handler worker đăng ký lúc khởi động. Luồng thêm hàng đợi mới thì thêm một dòng ở đây. */
-export const HANDLERS: readonly HandlerRegistration[] = [syncUserHandler, recomputeScoresHandler];
+export const HANDLERS: readonly HandlerRegistration[] = [syncUserHandler, recomputeScoresHandler, syncScheduleHandler];

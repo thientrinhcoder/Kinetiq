@@ -177,6 +177,25 @@ SECURITY DEFINER. Worker chính, spike (cả tạo/xoá hàng đợi `spike-*`, 
 - Trả `runId` cho FE: dùng id job trả về hoặc id lần chạy riêng của #49; nếu `send` trả `null` thì coi như
   đã có lần chạy đang chờ.
 
+## Đã áp dụng ở #44 (lịch đồng bộ)
+
+Mã ở `apps/worker/src/schedule/`, handler `handlers/sync-schedule.ts`, hàng đợi nhịp `sync-schedule`
+(`standard`, thử lại 2 lần cách 10 giây, hết hạn 120 giây, giữ 1 ngày; tạo bằng `queue:migrate`).
+
+- Bảy lịch trong `pgboss.schedule`, tất cả `tz: Asia/Ho_Chi_Minh`, `missed: 'once'`, đăng ký (upsert theo
+  `(name, key)`) mỗi lần worker khởi động, lịch có khoá lạ bị gỡ: `slot-0200` … `slot-2200`
+  (`0 2 * * *` … `0 22 * * *`, cộng lại là `0 2,6,10,14,18,22 * * *`, `data.time` giữ giờ danh nghĩa) và
+  `morning` (`* * * * *`). Khoá lịch chỉ nhận chữ, số, `_`, `-`, `.`, `/` (không nhận `:`).
+- Mốc cố định: lần gần nhất của `data.time` không muộn hơn `createdOn`, nên job bù sau nửa đêm của mốc
+  22:00 vẫn mang mốc 22:00 hôm trước. Job `sync-user`: khoá `<user>:<mốc>` qua `sendSyncUser`.
+- Mốc trước tin sáng: nhịp mỗi phút gửi job cho người có `morning_time − 15 phút` trong `(nhịp − 15 phút,
+  nhịp]`; khoá `<user>:<mốc>:morning` (khác khoá mốc cố định nên tin 06:15 vẫn đủ 7 job). Id cố định nên
+  gửi lại trong cửa sổ không sinh job trùng.
+- `SyncUserJob.runTrigger` (`schedule` hoặc `morning`) cho `sync_runs.trigger`.
+- Kiểm tra: `pnpm --filter @kinetiq/worker schedule:preview -- --date <ngày>` (bảng job dự kiến) và
+  `schedule:simulate -- --date <ngày>` (đồng hồ giả, gửi vào pg-boss thật, đếm job theo người). Kịch bản:
+  `plans/261208-2208-29-e2-garmin-sync/manual-tests/44-sync-schedule.md`.
+
 ## Giới hạn
 
 - Một lần đo trên máy dev, một worker mỗi lúc; chưa đo nhiều worker chạy song song (pg-boss chốt lượt cron

@@ -8,3 +8,6 @@ export * from "./queues.js";
 export * from "./sync/sync-user.js";
 export * from "./sync/renormalize.js";
 export * from "./sync/normalized-store.js";
+export * from "./schedule/fan-out.js";
+export * from "./schedule/register.js";
+export * from "./schedule/slots.js";

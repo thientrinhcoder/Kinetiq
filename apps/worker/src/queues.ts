@@ -6,6 +6,8 @@ import { jobIdFromKey, syncUserKey } from "./job-keys.js";
 export const QUEUES = {
   syncUser: "sync-user",
   recomputeScores: "recompute-scores",
+  /** Job "nhịp" do `schedule()` sinh (6 mốc cố định và nhịp mỗi phút cho mốc trước tin sáng); xem `schedule/`. */
+  syncSchedule: "sync-schedule",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -20,7 +22,15 @@ export interface SyncUserJob {
   slot?: string;
   /** Mã dòng `sync_runs` mà API đã tạo cho job thủ công (POST /api/sync); handler cập nhật trạng thái dòng này. */
   runId?: string;
+  /**
+   * Loại lần chạy theo lịch, khớp `sync_runs.trigger`: `schedule` (6 mốc cố định) hoặc `morning`
+   * (15 phút trước tin sáng). Job thủ công và job cũ không có trường này.
+   */
+  runTrigger?: "schedule" | "morning";
 }
+
+/** Job nhịp của hàng đợi `sync-schedule`: dữ liệu tĩnh của lịch, giữ giờ danh nghĩa của mốc cố định. */
+export type SyncScheduleJob = { kind: "schedule"; time: string } | { kind: "morning" };
 
 /** Job tính lại điểm của một người cho một ngày (giờ Việt Nam). */
 export interface RecomputeScoresJob {
@@ -32,6 +42,7 @@ export interface RecomputeScoresJob {
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
+  [QUEUES.syncSchedule]: SyncScheduleJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -42,6 +53,8 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `sync-user`: policy `standard`; chống trùng bằng `id` cố định từ khoá `<user>:<mốc>`; thử lại 3 lần,
  *   lùi luỹ thừa từ 60 giây, trần 30 phút; job chạy quá 15 phút coi như treo và thử lại.
  * - `recompute-scores`: policy `short` (mỗi `singletonKey` `<user>:<ngày>` chỉ một job đang chờ).
+ * - `sync-schedule`: job nhịp của lịch; chạy lại an toàn (job đồng bộ có id cố định) nên hết hạn sau
+ *   120 giây để job treo được thử lại sớm; giữ 1 ngày vì nhịp mỗi phút sinh ~1.446 job/ngày.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -60,6 +73,13 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     retryBackoff: true,
     expireInSeconds: 300,
     deleteAfterSeconds: 7 * 24 * 3600,
+  },
+  [QUEUES.syncSchedule]: {
+    policy: "standard",
+    retryLimit: 2,
+    retryDelay: 10,
+    expireInSeconds: 120,
+    deleteAfterSeconds: 24 * 3600,
   },
 };
 
