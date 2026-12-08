@@ -10,3 +10,9 @@ describe("sync: hợp đồng POST /api/sync", () => {
   it.todo("từ chối cooldownRemainingSec âm, lớn hơn 300 hoặc không phải số nguyên");
   it.todo("từ chối trạng thái failed mà thiếu thông báo lỗi");
 });
+
+describe("sync: trạng thái và lỗi giãn cách", () => {
+  it.todo("SyncStatus chấp nhận latestRun = null khi chưa đồng bộ lần nào");
+  it.todo("SyncCooldownError có retryAfterSec từ 1 tới 300");
+  it.todo("SyncCooldownError từ chối code khác RATE_LIMITED");
+});

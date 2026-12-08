@@ -36,3 +36,36 @@ export const SyncRunSchema = z
   })
   .meta({ id: "SyncRun" });
 export type SyncRun = z.infer<typeof SyncRunSchema>;
+
+/**
+ * Thân 429 của `POST /api/sync`: theo khuôn lỗi chung, thêm số giây chờ để giao diện hiện
+ * "Thử lại sau 04:12". Header `Retry-After` mang cùng giá trị.
+ */
+export const SyncCooldownErrorSchema = z
+  .object({
+    error: z.object({
+      code: z.literal("RATE_LIMITED"),
+      message: z.string().min(1),
+      retryAfterSec: z.number().int().min(1).max(SYNC_COOLDOWN_SEC),
+      nextAllowedAt: IsoDateTimeSchema,
+    }),
+  })
+  .meta({ id: "SyncCooldownError" });
+export type SyncCooldownError = z.infer<typeof SyncCooldownErrorSchema>;
+
+/**
+ * Trạng thái đồng bộ hiện tại của người đang đăng nhập; trả từ `GET /api/sync/status`.
+ * Giao diện hỏi lại endpoint này (hoặc `GET /api/sync/:runId`) cho tới khi lần chạy kết thúc.
+ */
+export const SyncStatusSchema = z
+  .object({
+    source: SyncSourceSchema,
+    /** Lần chạy mới nhất (mọi nguồn kích hoạt: lịch, nút bấm, trước tin sáng); `null` nếu chưa có. */
+    latestRun: SyncRunSchema.nullable(),
+    /** Thời điểm lần chạy thành công gần nhất kết thúc, cho dòng "Cập nhật lúc 14:02". */
+    lastSucceededAt: IsoDateTimeSchema.nullable(),
+    cooldownRemainingSec: z.number().int().min(0).max(SYNC_COOLDOWN_SEC),
+    nextAllowedAt: IsoDateTimeSchema.nullable(),
+  })
+  .meta({ id: "SyncStatus" });
+export type SyncStatus = z.infer<typeof SyncStatusSchema>;

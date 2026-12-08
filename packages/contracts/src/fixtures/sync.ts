@@ -1,4 +1,4 @@
-import { SyncRunSchema } from "../sync.js";
+import { SyncCooldownErrorSchema, SyncRunSchema, SyncStatusSchema } from "../sync.js";
 
 /** Vừa bấm "Đồng bộ ngay": job đã xếp hàng, phải chờ 5 phút cho lần kế tiếp. */
 export const syncQueuedFixture = SyncRunSchema.parse({
@@ -34,4 +34,23 @@ export const syncFailedFixture = SyncRunSchema.parse({
   errorMessage: "Garmin tạm thời từ chối yêu cầu, hệ thống sẽ thử lại sau.",
   cooldownRemainingSec: 0,
   nextAllowedAt: "2026-12-01T06:35:00+07:00",
+});
+
+/** Trạng thái đồng bộ sau lần chạy thành công lúc 14:04. */
+export const syncStatusIdleFixture = SyncStatusSchema.parse({
+  source: "garmin",
+  latestRun: syncSucceededFixture,
+  lastSucceededAt: "2026-12-01T14:04:45+07:00",
+  cooldownRemainingSec: 135,
+  nextAllowedAt: "2026-12-01T14:07:00+07:00",
+});
+
+/** Bấm lại khi còn 4 phút 12 giây chờ. */
+export const syncCooldownErrorFixture = SyncCooldownErrorSchema.parse({
+  error: {
+    code: "RATE_LIMITED",
+    message: "Bạn vừa đồng bộ. Thử lại sau 04:12.",
+    retryAfterSec: 252,
+    nextAllowedAt: "2026-12-01T14:07:00+07:00",
+  },
 });
