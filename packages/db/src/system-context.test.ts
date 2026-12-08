@@ -5,7 +5,11 @@ describe("listSyncTargets: ngữ cảnh hệ thống cho scheduler", () => {
     it.todo("trả đủ người có kết nối status = 'active', mỗi phần tử gồm userId, source, morningTime");
     it.todo("morningTime lấy từ notification_prefs, ví dụ Trần Thị Lan đặt 05:45 thì trả \"05:45:00\"");
     it.todo("người chưa có dòng notification_prefs nhận morningTime mặc định \"06:30:00\"");
-    it.todo("bỏ người bị khoá (user.banned = true) dù kết nối vẫn active");
+    it.todo("bỏ người bị khoá vĩnh viễn (banned = true, ban_expires null) dù kết nối vẫn active");
+    it.todo("bỏ người đang bị khoá có hạn (banned = true, ban_expires sau now()) dù kết nối vẫn active");
+    it.todo("giữ người đã hết hạn khoá (banned = true, ban_expires trước now()) dù Better Auth chưa gỡ cờ banned");
+    it.todo("biên: ban_expires đúng bằng now() coi như đã hết hạn, người đó có trong danh sách");
+    it.todo("giữ người có banned = false dù ban_expires còn giá trị cũ");
     it.todo("bỏ kết nối status = 'unverified' hoặc 'invalid'");
     it.todo("thứ tự ổn định theo userId rồi source");
     it.todo("database chưa có người dùng nào thì trả mảng rỗng");
