@@ -185,15 +185,18 @@ list_sync_targets() returns table (user_id text, source text, morning_time time)
 
 - `SECURITY DEFINER`, chủ là `kinetiq_scheduler`, `SET search_path = public, pg_temp`, mọi tên bảng
   trong thân hàm ghi kèm schema `public`.
-- Trả người có `user.banned = false` và kết nối `source_connections.status = 'active'`, kèm
+- Trả người không đang bị khoá và có kết nối `source_connections.status = 'active'`, kèm
   `notification_prefs.morning_time` (mặc định `06:30` khi chưa có dòng), sắp theo `user_id`, `source`.
+- "Đang bị khoá" là `banned = true` và `ban_expires` trống hoặc còn ở tương lai. Khoá có hạn đã qua
+  thì người đó được đồng bộ lại, dù Better Auth chỉ gỡ cờ `banned` ở lần đăng nhập kế tiếp
+  ([`0005_scheduler_ban_expiry.sql`](../packages/db/drizzle/0005_scheduler_ban_expiry.sql)).
 - `REVOKE ALL … FROM PUBLIC`; chỉ `kinetiq_app` có `EXECUTE`.
 
 Quyền của `kinetiq_scheduler` chỉ gồm `USAGE` trên schema `public` và `SELECT` theo cột:
 
 | Bảng | Cột đọc được |
 |---|---|
-| `user` | `id`, `banned` |
+| `user` | `id`, `banned`, `ban_expires` |
 | `source_connections` | `user_id`, `source`, `status` |
 | `notification_prefs` | `user_id`, `morning_time` |
 
@@ -226,6 +229,7 @@ listSyncTargets(db: Database): Promise<SyncTarget[]>
 | `0002_health_tables.sql` | Chín bảng cá nhân |
 | `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
 | `0004_scheduler_context.sql` | Quyền cột và policy `SELECT` riêng cho `kinetiq_scheduler`; hàm `list_sync_targets()` |
+| `0005_scheduler_ban_expiry.sql` | `list_sync_targets()` bỏ qua khoá đã hết hạn; `kinetiq_scheduler` đọc thêm cột `user.ban_expires` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

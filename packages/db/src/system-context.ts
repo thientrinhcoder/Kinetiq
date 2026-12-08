@@ -34,9 +34,11 @@ function toSyncTarget(row: SyncTargetRow): SyncTarget {
 
 /**
  * Danh sách người không bị khoá có kết nối nguồn `active`, kèm giờ tin sáng, cho scheduler.
+ * Khoá có hạn (`ban_expires`) đã qua thì người đó được đồng bộ lại, dù cờ `banned` chỉ được Better
+ * Auth gỡ ở lần đăng nhập kế tiếp.
  *
  * Không cần và không dùng ngữ cảnh người dùng: hàm SQL `list_sync_targets()` chạy `SECURITY DEFINER`
- * dưới role `kinetiq_scheduler`, role chỉ đọc được `user(id, banned)`,
+ * dưới role `kinetiq_scheduler`, role chỉ đọc được `user(id, banned, ban_expires)`,
  * `source_connections(user_id, source, status)` và `notification_prefs(user_id, morning_time)`.
  * Kết nối `kinetiq_app` chỉ có quyền EXECUTE hàm, không đọc thêm được bảng cá nhân nào. Lỗi của
  * Postgres (ví dụ chưa chạy migration) được ném lại nguyên vẹn.

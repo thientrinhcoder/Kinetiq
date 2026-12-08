@@ -36,6 +36,13 @@
       "when": 1796658029916,
       "tag": "0004_scheduler_context",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796737543263,
+      "tag": "0005_scheduler_ban_expiry",
+      "breakpoints": true
     }
   ]
 }
