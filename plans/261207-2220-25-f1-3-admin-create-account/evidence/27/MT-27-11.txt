@@ -1,0 +1,4 @@
+SQL: select email, role, must_change_password from "user" where email='lan.tran@kinetiq.local'
+Kết quả (exit 0):
+lan.tran@kinetiq.local | member | t
+

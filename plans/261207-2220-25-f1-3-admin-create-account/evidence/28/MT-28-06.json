@@ -1,0 +1,90 @@
+{
+  "402x874": {
+    "caseId": "MT-28-06",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:41.711Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Phạm Quốc Hoàng",
+            "email": "hoang.pham@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "xzxN6kQalQCCv4NRC70uZY0Uqn40Gz7z",
+              "email": "hoang.pham@kinetiq.local",
+              "name": "Phạm Quốc Hoàng",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:56:41.622Z"
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "memberCountBefore": 3
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-06",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:02.215Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Phạm Quốc Hoàng",
+            "email": "hoang.pham@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "tVup3meHmG2ZauROcNusM1bFnVqM3wis",
+              "email": "hoang.pham@kinetiq.local",
+              "name": "Phạm Quốc Hoàng",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:57:02.123Z"
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "memberCountBefore": 3
+    }
+  }
+}

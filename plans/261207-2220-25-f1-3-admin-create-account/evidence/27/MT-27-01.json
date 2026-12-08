@@ -1,0 +1,74 @@
+{
+  "case": "MT-27-01",
+  "title": "Seed Admin, danh sách ban đầu chỉ có Admin",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/sign-in/email",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "admin@kinetiq.local",
+          "password": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "set-auth-token": "<đã che>"
+        },
+        "body": {
+          "redirect": false,
+          "token": "<đã che>",
+          "user": {
+            "name": "Nguyễn Minh Anh",
+            "email": "admin@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-08T14:44:17.542Z",
+            "updatedAt": "2026-12-08T14:44:17.542Z",
+            "role": "admin",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": false,
+            "id": "wXqaSEKsnkmpaptq1EqSrfbV2BGwAyD6"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "users": [
+            {
+              "id": "wXqaSEKsnkmpaptq1EqSrfbV2BGwAyD6",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "createdAt": "2026-12-08T14:44:17.542Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

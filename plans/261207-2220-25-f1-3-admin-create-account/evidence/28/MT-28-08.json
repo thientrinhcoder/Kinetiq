@@ -1,0 +1,178 @@
+{
+  "402x874": {
+    "caseId": "MT-28-08",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:48.278Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "LRC75v3YqN9HHnkth7QSEfEJj3Hvek5D",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "context.request (member)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          }
+        },
+        "response": {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này."
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (member)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Thử",
+            "email": "thu@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "browserListRequests": [],
+      "listStatus": 403,
+      "createStatus": 403,
+      "sinceMark": 3
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-08",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:08.613Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "i2WSshCyVi681Wb2YUlaR7sC9XKX0f5U",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "context.request (member)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          }
+        },
+        "response": {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này."
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (member)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Thử",
+            "email": "thu@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 403,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "FORBIDDEN",
+              "message": "Bạn không có quyền thực hiện thao tác này."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "browserListRequests": [],
+      "listStatus": 403,
+      "createStatus": 403,
+      "sinceMark": 3
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case": "MT-27-13",
+  "title": "Không có đăng ký công khai",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/sign-up/email",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "hung.pham@kinetiq.local",
+          "name": "Phạm Văn Hùng",
+          "password": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "message": "Email and password sign up is not enabled",
+          "code": "EMAIL_PASSWORD_SIGN_UP_DISABLED"
+        }
+      }
+    }
+  ]
+}

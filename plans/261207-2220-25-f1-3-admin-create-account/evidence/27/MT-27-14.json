@@ -1,0 +1,121 @@
+{
+  "case": "MT-27-14",
+  "title": "Đường plugin admin bị khép",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/admin/create-user",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "email": "admin2@kinetiq.local",
+          "name": "Admin Hai",
+          "password": "<đã che>",
+          "role": "admin"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8"
+        },
+        "body": "Not Found"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/admin/create-user",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "email": "hung.pham@kinetiq.local",
+          "name": "Phạm Văn Hùng",
+          "password": "<đã che>",
+          "data": {
+            "mustChangePassword": false
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8"
+        },
+        "body": "Not Found"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/admin/set-role",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "userId": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm",
+          "role": "admin"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8"
+        },
+        "body": "Not Found"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/admin/impersonate-user",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "userId": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8"
+        },
+        "body": "Not Found"
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/admin/set-user-password",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "userId": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm",
+          "newPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-type": "text/plain;charset=UTF-8"
+        },
+        "body": "Not Found"
+      }
+    }
+  ]
+}

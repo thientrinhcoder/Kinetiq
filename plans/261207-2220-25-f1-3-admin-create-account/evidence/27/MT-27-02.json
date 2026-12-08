@@ -1,0 +1,38 @@
+{
+  "case": "MT-27-02",
+  "title": "Admin tạo thành viên Trần Thị Lan",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Trần Thị Lan",
+          "email": "lan.tran@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "user": {
+            "id": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm",
+            "email": "lan.tran@kinetiq.local",
+            "name": "Trần Thị Lan",
+            "role": "member",
+            "mustChangePassword": true,
+            "createdAt": "2026-12-08T14:45:43.855Z"
+          }
+        }
+      }
+    }
+  ]
+}

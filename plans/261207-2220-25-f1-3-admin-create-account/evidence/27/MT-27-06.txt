@@ -1,0 +1,4 @@
+SQL: select count(*) from "user"
+Kết quả (exit 0):
+3
+
