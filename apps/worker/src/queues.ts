@@ -1,5 +1,5 @@
 import type { SyncTarget } from "@kinetiq/db";
-import type { PgBoss, Queue } from "pg-boss";
+import type { PgBoss, Queue, SendOptions } from "pg-boss";
 import { jobIdFromKey, syncUserKey } from "./job-keys.js";
 
 /** Tên hàng đợi; đổi tên là đổi hợp đồng giữa API (gửi job) và worker (xử lý job). */
@@ -38,11 +38,11 @@ export interface SyncUserJob {
 /** Job nhịp của hàng đợi `sync-schedule`: dữ liệu tĩnh của lịch, giữ giờ danh nghĩa của mốc cố định. */
 export type SyncScheduleJob = { kind: "schedule"; time: string } | { kind: "morning" };
 
-/** Job tính lại điểm của một người cho một ngày (giờ Việt Nam). */
+/** Job tính lại điểm của một người cho các ngày sinh lý có dữ liệu vừa đổi. */
 export interface RecomputeScoresJob {
   userId: string;
-  /** Ngày `YYYY-MM-DD`. */
-  date: string;
+  /** Ngày `YYYY-MM-DD` (giờ Việt Nam), tăng dần, không trùng, ít nhất một ngày. */
+  dates: string[];
 }
 
 /** Job nạp lịch sử lần đầu (28 ngày, khúc 7 ngày) của một người với một nguồn. */
@@ -70,7 +70,9 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * Cấu hình hàng đợi, do `queue:migrate` tạo bằng `kinetiq_owner`.
  * - `sync-user`: policy `standard`; chống trùng bằng `id` cố định từ khoá `<user>:<mốc>`; thử lại 3 lần,
  *   lùi luỹ thừa từ 60 giây, trần 30 phút; job chạy quá 15 phút coi như treo và thử lại.
- * - `recompute-scores`: policy `short` (mỗi `singletonKey` `<user>:<ngày>` chỉ một job đang chờ).
+ * - `recompute-scores`: policy `short`; mỗi lần đồng bộ có dữ liệu đổi gửi một job với id và
+ *   `singletonKey` cố định từ `<user>:<run>` (xem `sendRecomputeScores`). Khoá theo lần chạy, không theo
+ *   người: với `short`, hai job chờ cùng khoá thì job sau bị bỏ, sẽ mất ngày của lần đồng bộ sau.
  * - `sync-schedule`: job nhịp của lịch; chạy lại an toàn (job đồng bộ có id cố định) nên hết hạn sau
  *   120 giây để job treo được thử lại sớm; giữ 1 ngày vì nhịp mỗi phút sinh ~1.446 job/ngày.
  * - `history-backfill`: id cố định từ `<user>:<nguồn>:backfill` (mỗi người một job); job chạy cả bốn
@@ -156,9 +158,52 @@ export async function sendSyncUser(boss: PgBoss, job: SyncUserJob): Promise<stri
   return boss.send(QUEUES.syncUser, job, { id: jobIdFromKey(QUEUES.syncUser, key), singletonKey: key });
 }
 
-/** Xếp job tính lại điểm; trả `null` khi đã có job đang chờ cho cùng người và ngày. */
-export async function sendRecomputeScores(boss: PgBoss, job: RecomputeScoresJob): Promise<string | null> {
-  return boss.send(QUEUES.recomputeScores, job, { singletonKey: `${job.userId}:${job.date}` });
+/** Hàng đợi tối thiểu để gửi job (khớp `PgBoss#send`). */
+export interface JobSender {
+  send(name: string, data: object, options?: SendOptions): Promise<string | null>;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Khoá chống trùng của job tính lại điểm: `<user>:<run>` (một job cho mỗi lần đồng bộ có dữ liệu đổi). */
+export function recomputeScoresKey(userId: string, runId: string): string {
+  if (!userId.trim() || !runId.trim()) throw new Error("Khoá tính lại điểm cần userId và runId");
+  return `${userId}:${runId}`;
+}
+
+/** Kiểm dữ liệu job `recompute-scores` (từ hàng đợi hoặc code gọi); sai thì ném lỗi tiếng Việt. */
+export function assertRecomputeScoresJob(data: unknown): asserts data is RecomputeScoresJob {
+  const job = data as Partial<RecomputeScoresJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) {
+    throw new TypeError("Job tính lại điểm thiếu userId");
+  }
+  if (!Array.isArray(job.dates) || job.dates.length === 0) {
+    throw new TypeError("Job tính lại điểm cần ít nhất một ngày");
+  }
+  for (const date of job.dates) {
+    if (typeof date !== "string" || !ISO_DATE.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+      throw new TypeError(`Ngày "${String(date)}" của job tính lại điểm phải có dạng YYYY-MM-DD`);
+    }
+  }
+}
+
+/**
+ * Xếp job tính lại điểm cho một lần đồng bộ: `id = jobIdFromKey("recompute-scores", <user>:<run>)`,
+ * nên gửi lại cho cùng lần chạy trả `null` thay vì sinh job thứ hai. `db` (xem `transactionExecutor`)
+ * ghi job trong transaction đang mở của lần đồng bộ.
+ */
+export async function sendRecomputeScores(
+  boss: JobSender,
+  job: RecomputeScoresJob,
+  options: { runId: string; db?: SendOptions["db"] },
+): Promise<string | null> {
+  assertRecomputeScoresJob(job);
+  const key = recomputeScoresKey(job.userId, options.runId);
+  return boss.send(QUEUES.recomputeScores, job, {
+    id: jobIdFromKey(QUEUES.recomputeScores, key),
+    singletonKey: key,
+    ...(options.db ? { db: options.db } : {}),
+  });
 }
 
 /**

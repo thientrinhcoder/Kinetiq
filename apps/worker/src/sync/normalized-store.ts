@@ -91,13 +91,53 @@ function chunks<T>(rows: readonly T[]): T[][] {
   return out;
 }
 
+/** Chuẩn hoá các dòng thô của khoảng trong bộ nhớ (không ghi), lọc đúng `[from, to]`. */
+export function normalizeRows(scope: UserSourceRange, rows: GarminRawPayloadRow[]): NormalizedGarminData {
+  return NORMALIZERS[scope.source](rows, scope);
+}
+
+/** Dòng chuẩn hoá đã bị xoá vì không còn trong kết quả chuẩn hoá của khoảng (chỉ cột cần để tìm ngày). */
+export interface RemovedNormalizedRows {
+  dailyMetrics: { metricDate: string }[];
+  sleeps: { sleepDate: string; sleepEnd: Date }[];
+  hrSamples: { ts: Date }[];
+  activities: { startAt: Date; durationSeconds: number }[];
+}
+
+export interface ReplacedNormalizedRange {
+  /** Số dòng đã ghi mỗi bảng. */
+  counts: NormalizedCounts;
+  /** Kết quả chuẩn hoá vừa ghi. */
+  data: NormalizedGarminData;
+  removed: RemovedNormalizedRows;
+}
+
 /**
- * Chuẩn hoá các dòng thô đã lưu của khoảng rồi upsert bốn bảng theo khoá chống trùng, kèm
- * `raw_payload_id`. Trả số dòng đã ghi mỗi bảng.
+ * Chuẩn hoá các dòng thô đã lưu của khoảng rồi thay đúng các dòng chuẩn hoá của khoảng đó: upsert bốn
+ * bảng theo khoá chống trùng (kèm `raw_payload_id`, `updated_at = now()`), sau đó xoá dòng trong khoảng
+ * không được ghi ở bước này (`updated_at` trước `now()` của transaction), tức dòng đã biến mất khỏi nguồn.
+ * Dòng còn nguyên giữ `id` và `created_at`; số dòng không đổi khi nguồn không đổi.
  */
+export async function replaceNormalizedRange(
+  tx: UserTransaction,
+  scope: UserSourceRange,
+): Promise<ReplacedNormalizedRange> {
+  const data = normalizeRows(scope, await readRawPayloads(tx, scope));
+  const counts = await upsertNormalized(tx, scope, data);
+  const removed = await deleteStaleNormalized(tx, scope);
+  return { counts, data, removed };
+}
+
+/** Như `replaceNormalizedRange` nhưng chỉ trả số dòng đã ghi mỗi bảng. */
 export async function normalizeStoredRange(tx: UserTransaction, scope: UserSourceRange): Promise<NormalizedCounts> {
-  const raw = await readRawPayloads(tx, scope);
-  const data = NORMALIZERS[scope.source](raw, scope);
+  return (await replaceNormalizedRange(tx, scope)).counts;
+}
+
+async function upsertNormalized(
+  tx: UserTransaction,
+  scope: UserSourceRange,
+  data: NormalizedGarminData,
+): Promise<NormalizedCounts> {
   const owner = { userId: scope.userId, source: scope.source };
 
   for (const part of chunks(data.dailyMetrics)) {
@@ -174,6 +214,33 @@ function rangeWhere(scope: UserSourceRange) {
       lt(activities.startAt, end),
     ),
   } satisfies Record<NormalizedTable, SQL | undefined>;
+}
+
+/**
+ * Xoá dòng chuẩn hoá trong khoảng mà transaction hiện tại chưa ghi (`updated_at < now()`; mọi dòng vừa
+ * upsert có `updated_at = now()`, cố định trong transaction).
+ */
+async function deleteStaleNormalized(tx: UserTransaction, scope: UserSourceRange): Promise<RemovedNormalizedRows> {
+  const where = rangeWhere(scope);
+  const stale = (column: PgColumn, cond: SQL | undefined) => and(cond, lt(column, sql`now()`));
+  return {
+    dailyMetrics: await tx
+      .delete(dailyMetrics)
+      .where(stale(dailyMetrics.updatedAt, where.daily_metrics))
+      .returning({ metricDate: dailyMetrics.metricDate }),
+    sleeps: await tx
+      .delete(sleeps)
+      .where(stale(sleeps.updatedAt, where.sleeps))
+      .returning({ sleepDate: sleeps.sleepDate, sleepEnd: sleeps.sleepEnd }),
+    hrSamples: await tx
+      .delete(hrSamples)
+      .where(stale(hrSamples.updatedAt, where.hr_samples))
+      .returning({ ts: hrSamples.ts }),
+    activities: await tx
+      .delete(activities)
+      .where(stale(activities.updatedAt, where.activities))
+      .returning({ startAt: activities.startAt, durationSeconds: activities.durationSeconds }),
+  };
 }
 
 /** Xoá dòng chuẩn hoá của khoảng ở bốn bảng (bản thô giữ nguyên). */

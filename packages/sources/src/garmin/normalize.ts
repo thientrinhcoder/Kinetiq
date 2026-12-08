@@ -258,11 +258,39 @@ function mergeDaily(date: string, contributions: DailyContribution[]): Normalize
   return row;
 }
 
+// --- payload theo khoảng ------------------------------------------------------------------------
+
+/** Endpoint một payload phủ nhiều ngày: payload kéo sau là bản đầy đủ của mọi ngày trong cửa sổ của nó. */
+const WINDOW_ENDPOINTS = new Set(["daily-summaries", "activities-search"]);
+
+/**
+ * Phần tử ngày `date` của payload theo khoảng ở `rows[index]` đã bị thay: một payload cùng endpoint kéo
+ * sau có cửa sổ chứa `date`. Payload kéo sau không còn phần tử đó (buổi tập bị xoá trên Garmin) thì
+ * phần tử cũ không quay lại từ payload cũ chồng ngày.
+ */
+function supersededLater(rows: readonly GarminRawPayloadRow[], index: number, date: string | null): boolean {
+  if (!date) return false;
+  const endpoint = rows[index]!.endpoint;
+  for (let j = index + 1; j < rows.length; j++) {
+    const later = rows[j]!;
+    if (later.endpoint === endpoint && later.windowStart <= date && date <= later.windowEnd) return true;
+  }
+  return false;
+}
+
+/** Ngày Garmin dùng để lọc buổi tập theo khoảng: ngày của `startTimeLocal`, thiếu thì ngày Việt Nam của giờ bắt đầu. */
+function activityWindowDate(item: unknown, startAt: Date): string {
+  const local = pick(item, "startTimeLocal");
+  return (typeof local === "string" ? dateStr(local.slice(0, 10)) : null) ?? vietnamDateOf(startAt);
+}
+
 // --- chuẩn hoá ---------------------------------------------------------------------------------
 
 /**
  * Chuẩn hoá các dòng `raw_payloads` của Garmin. Endpoint lạ bị bỏ qua; payload sai hình thức thì
- * phần sai bị bỏ, không ném lỗi. Đầu ra sắp theo khoá chống trùng của từng bảng.
+ * phần sai bị bỏ, không ném lỗi. Đầu ra sắp theo khoá chống trùng của từng bảng. Với payload theo
+ * khoảng (`daily-summaries`, `activities-search`), mỗi ngày lấy từ payload kéo sau cùng có cửa sổ chứa
+ * ngày đó: phần tử đã biến mất khỏi nguồn không được payload cũ chồng ngày đưa trở lại.
  */
 export function normalizeGarmin(
   rawPayloads: readonly GarminRawPayloadRow[],
@@ -282,12 +310,15 @@ export function normalizeGarmin(
     daily.set(date, list);
   };
 
-  for (const row of rows) {
+  for (const [index, row] of rows.entries()) {
     const p = row.payload;
+    const superseded = (date: string | null) => WINDOW_ENDPOINTS.has(row.endpoint) && supersededLater(rows, index, date);
     switch (row.endpoint) {
       case "daily-summaries":
         for (const item of dailySummaryItems(p)) {
-          contribute(dateStr(pick(item, "calendarDate")), {
+          const calendarDate = dateStr(pick(item, "calendarDate"));
+          if (superseded(calendarDate)) continue;
+          contribute(calendarDate, {
             endpoint: row.endpoint,
             rawPayloadId: row.id,
             fields: {
@@ -387,6 +418,7 @@ export function normalizeGarmin(
             parseGarminInstant(pick(item, "startTimeGMT")) ?? parseGarminInstant(pick(item, "beginTimestamp"));
           const duration = num(pick(item, "duration"));
           if (!sourceActivityId || !startAt || duration === null || duration < 0) continue;
+          if (superseded(activityWindowDate(item, startAt))) continue;
           activities.set(sourceActivityId, {
             sourceActivityId,
             rawPayloadId: row.id,

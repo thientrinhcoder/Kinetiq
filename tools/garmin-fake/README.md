@@ -47,6 +47,8 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 | `fail-after=N` | N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi |
 | `server-error-after=N` | N lời gọi kế tiếp bình thường, sau đó trả 503 |
 | `overlap-activity` | Chế độ dữ liệu, không phải lỗi: sau mỗi buổi trong kết quả tìm hoạt động chèn một buổi `stop_watch` của "thiết bị thứ hai" (`activityId` + 1.000.000.000.000, `distance = 0`, bắt đầu sớm 2 phút, dài hơn 7 phút, giây theo vùng giữ nguyên). Dùng cho ca buổi tập trùng giờ (MT-40-14, MT-41) |
+| `late-hr=YYYY-MM-DD` | Chế độ dữ liệu về muộn: `dailyHeartRate` của ngày đó trả bản khác spike (mọi mẫu ở nửa sau mảng, khoảng 12:00–24:00, tăng 1 nhịp/phút), ngày khác giữ nguyên. Tắt chế độ thì về bản spike. Dùng cho MT-46 |
+| `drop-activity=YYYY-MM-DD` | Chế độ dữ liệu: tìm hoạt động bỏ mọi buổi có `startTimeLocal` thuộc ngày đó (giả lập xoá buổi trên Garmin Connect); kết hợp được với `overlap-activity` |
 | `reset` | Bỏ chế độ (không kèm key: bỏ hết; kèm key: bỏ chế độ riêng của key) |
 
 Đặt lúc chạy (chỉ nhận từ máy cục bộ). Có `key` thì chế độ chỉ áp cho key đó, key khác chạy bình thường:
@@ -56,6 +58,7 @@ curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=2,retry-after=
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"expire-after-token","key":"fake-key-owner-0000000000000001"}'
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"overlap-activity"}'   # chèn buổi trùng giờ
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=100,retry-after=20,retry-after-date","key":"fake-key-owner-0000000000000001"}'
+curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"late-hr=2026-11-10,drop-activity=2026-11-10"}'   # hôm kia đổi
 curl -s localhost:4639/__fake/mode            # chế độ hiện tại và bộ đếm
 curl -s localhost:4639/__fake/requests        # lời gọi gần nhất (giờ, đường dẫn, mã, mã key)
 curl -s -XDELETE localhost:4639/__fake/requests

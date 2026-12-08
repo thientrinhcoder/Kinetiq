@@ -22,6 +22,8 @@ describe("GarminFakeServer chế độ lỗi", () => {
   it.todo("chế độ theo key chỉ áp cho key đó, key khác vẫn chạy bình thường");
   it.todo("reset không kèm key xoá mọi chế độ; reset kèm key chỉ xoá chế độ của key đó");
   it.todo("GARMIN_FAKE_MODE áp chế độ chung lúc khởi động");
+  it.todo("late-hr=D: dailyHeartRate?date=D trả payload khác bản spike, ngày khác giữ nguyên; tắt chế độ thì về bản spike");
+  it.todo("drop-activity=D: tìm hoạt động không còn buổi của ngày D, kết hợp được với overlap-activity");
 });
 
 describe("GarminFakeServer quản trị và bảo mật", () => {

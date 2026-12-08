@@ -4,7 +4,7 @@ import { SYNC_TIME_ZONE } from "../job-keys.js";
 import { QUEUES, sendSyncUserRetry, type SyncUserJob } from "../queues.js";
 import { MESSAGE_RETRY_NOT_QUEUED, planRateLimitRetry } from "../sync/rate-limit-backoff.js";
 import { failStaleRuns } from "../sync/run-status.js";
-import { syncUser, type RateLimitedOutcome, type SyncUserResult } from "../sync/sync-user.js";
+import { syncUser, type RateLimitedOutcome, type SyncJobQueue, type SyncUserResult } from "../sync/sync-user.js";
 import { defineHandler } from "./define-handler.js";
 
 /** Cửa sổ đồng bộ thường: hôm nay và hai ngày trước theo giờ Việt Nam, để dữ liệu về muộn được kéo lại. */
@@ -26,10 +26,13 @@ export function syncWindow(now: Date): { from: string; to: string } {
 /** Hàng đợi tối thiểu để xếp lại job sau 429 (khớp `PgBoss#sendAfter`). */
 export type SyncRetryQueue = Parameters<typeof sendSyncUserRetry>[0];
 
+/** Hàng đợi handler cần: xếp lại sau 429 và xếp `recompute-scores` khi dữ liệu đổi. */
+export type SyncUserJobQueue = SyncRetryQueue & SyncJobQueue;
+
 export interface ProcessSyncUserOptions {
   /** Id job pg-boss đang chạy; là gốc của khoá chống trùng cho chuỗi thử lại sau 429. */
   jobId: string;
-  queue: SyncRetryQueue;
+  queue: SyncUserJobQueue;
   now?: Date;
 }
 
@@ -39,6 +42,7 @@ export interface ProcessSyncUserOptions {
  * lịch). Lỗi nguồn đã được ghi vào `sync_runs` nên không ném lại: thử lại mù của pg-boss không tôn trọng
  * `Retry-After` và key hết hạn. Riêng 429: xếp lại job của chính người này sau `Retry-After` (xem
  * `scheduleRateLimitRetry`); job người khác không bị chặn vì job hiện tại kết thúc ngay, không ngủ chờ.
+ * Ngày có dữ liệu đổi được `syncUser` xếp `recompute-scores` qua `queue`.
  */
 export async function processSyncUserJob(
   db: Database,
@@ -56,7 +60,7 @@ export async function processSyncUserJob(
 
   const result = await syncUser(
     db,
-    undefined,
+    queue,
     {
       ...owner,
       trigger: job.trigger === "manual" ? "manual" : (job.runTrigger ?? "schedule"),
@@ -79,7 +83,7 @@ export async function processSyncUserJob(
 async function scheduleRateLimitRetry(
   job: SyncUserJob,
   jobId: string,
-  queue: SyncRetryQueue,
+  queue: SyncUserJobQueue,
   info: { runId: string; retryAfterSec?: number },
 ): Promise<RateLimitedOutcome> {
   const decision = planRateLimitRetry(job.rateLimit?.attempt ?? 0, info.retryAfterSec);

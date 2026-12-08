@@ -1,6 +1,6 @@
 // Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
-// lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi ghi bốn bảng chuẩn hoá, đóng
-// `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
+// lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng,
+// xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn), đóng `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
 // Không phụ thuộc pg-boss: handler của hàng đợi (luồng lịch, `POST /api/sync`, nạp lịch sử) gọi hàm này.
 import {
   loadEncryptionKey,
@@ -23,17 +23,24 @@ import {
   type SourceErrorCode,
 } from "@kinetiq/sources";
 import { and, eq, ne, sql } from "drizzle-orm";
+import { transactionExecutor } from "../boss.js";
+import { sendRecomputeScores, type JobSender } from "../queues.js";
 import { canonicalHash } from "./canonical-json.js";
-import { normalizeStoredRange, type NormalizedCounts } from "./normalized-store.js";
+import { changedPhysiologicalDays } from "./changed-days.js";
+import {
+  normalizeRows,
+  readRawPayloads,
+  replaceNormalizedRange,
+  type NormalizedCounts,
+  type UserSourceRange,
+} from "./normalized-store.js";
 import { assertDateRange } from "./date-range.js";
 
 /**
- * Hàng đợi tối thiểu (khớp `PgBoss#send`) để xếp job tiếp theo. Chưa dùng ở bản này; giữ trong chữ ký
- * để luồng dữ liệu về muộn xếp `recompute-scores` mà không đổi lời gọi.
+ * Hàng đợi tối thiểu (khớp `PgBoss#send`) để xếp `recompute-scores` khi dữ liệu đổi. Bỏ trống (lệnh dev
+ * không có pg-boss) thì vẫn tính ngày đổi nhưng không xếp job.
  */
-export interface SyncJobQueue {
-  send(name: string, data: object, options?: object): Promise<string | null>;
-}
+export type SyncJobQueue = JobSender;
 
 export interface SyncUserInput {
   userId: string;
@@ -68,10 +75,29 @@ export interface SyncUserDeps {
 
 export interface SyncUserCounts extends NormalizedCounts {
   rawPayloads: number;
+  /** Bản thô mới hoặc có băm khác lần trước. */
+  rawPayloadsChanged: number;
+}
+
+export interface RawUpsertResult {
+  written: number;
+  /** Dòng mới hoặc có băm khác (payload và `updated_at` đã thay). */
+  changed: number;
 }
 
 export type SyncUserResult =
-  | { runId: string; status: "succeeded"; counts: SyncUserCounts }
+  | {
+      runId: string;
+      status: "succeeded";
+      counts: SyncUserCounts;
+      /** Ngày sinh lý có dữ liệu chuẩn hoá đổi (thêm, sửa, xoá) ở lần này; rỗng khi không có gì đổi. */
+      changedDays: string[];
+      /**
+       * Id job `recompute-scores` đã xếp cùng transaction; `null` khi không có ngày đổi, không truyền hàng
+       * đợi, hoặc job cùng lần chạy đã có.
+       */
+      recomputeJobId: string | null;
+    }
   | {
       runId: string;
       status: "failed";
@@ -119,13 +145,14 @@ function defaultEncryptionKey(): Buffer {
  * Ghi hoặc cập nhật bản thô theo khoá `(user_id, source, endpoint, window_start)`. Đồng bộ lại cùng
  * cửa sổ không thêm dòng: băm trùng thì chỉ cập nhật `fetched_at` (payload và `updated_at` giữ
  * nguyên); băm khác thì thay payload và `updated_at`. `window_end` luôn theo lần kéo mới nhất (cùng
- * cửa sổ thì không đổi).
+ * cửa sổ thì không đổi). Trả số dòng đã ghi và số dòng mới hoặc đổi băm (`updated_at = now()`).
  */
 export async function upsertRawPayloads(
   tx: UserTransaction,
   owner: { userId: string; source: DataSource },
   payloads: readonly RawSourcePayload[],
-): Promise<number> {
+): Promise<RawUpsertResult> {
+  let changed = 0;
   // Tên cột viết đầy đủ `raw_payloads.` để không nhập nhằng với `excluded.` trong `on conflict`.
   const keepIfUnchanged = (column: string, changed = `excluded.${column}`) =>
     sql.raw(`case when raw_payloads.payload_hash = excluded.payload_hash then raw_payloads.${column} else ${changed} end`);
@@ -139,7 +166,7 @@ export async function upsertRawPayloads(
       payload: p.payload,
       payloadHash: canonicalHash(p.payload),
     };
-    await tx
+    const [written] = await tx
       .insert(rawPayloads)
       .values(row)
       .onConflictDoUpdate({
@@ -151,9 +178,11 @@ export async function upsertRawPayloads(
           fetchedAt: sql`now()`,
           updatedAt: keepIfUnchanged("updated_at", "now()"),
         },
-      });
+      })
+      .returning({ changed: sql<boolean>`raw_payloads.updated_at = now()` });
+    if (written?.changed) changed += 1;
   }
-  return payloads.length;
+  return { written: payloads.length, changed };
 }
 
 /** Chuyển `sync_runs` sang `running`: dòng có sẵn (chưa `succeeded`) hoặc dòng mới. */
@@ -213,10 +242,14 @@ async function finishRun(tx: UserTransaction, runId: string, errorMessage: strin
  * Đồng bộ một người cho khoảng `[from, to]`. Lỗi nguồn, thiếu key hay lỗi khi ghi đều kết thúc
  * `sync_runs` ở `failed` với lời tiếng Việt và được trả trong kết quả (không ném), để handler hàng
  * đợi tự quyết định thử lại. Chỉ ném khi đầu vào sai hoặc không mở được `sync_runs`.
+ *
+ * Ngày sinh lý có dữ liệu đổi (so chuẩn hoá của bản thô trước và sau lần ghi, cộng dòng bị xoá) được
+ * xếp thành một job `recompute-scores` ngay trong transaction ghi dữ liệu: dữ liệu commit thì job có,
+ * transaction huỷ (kể cả khi xếp job lỗi) thì không có cả hai và lần đồng bộ sau phát hiện lại.
  */
 export async function syncUser(
   db: Database,
-  _queue: SyncJobQueue | undefined,
+  queue: SyncJobQueue | undefined,
   input: SyncUserInput,
   deps: SyncUserDeps = {},
 ): Promise<SyncUserResult> {
@@ -240,14 +273,30 @@ export async function syncUser(
       { from: input.from, to: input.to },
     );
 
-    const counts = await withUserContext(db, context, async (tx) => {
+    const written = await withUserContext(db, context, async (tx) => {
       const owner = { userId: input.userId, source: input.source };
+      const scope: UserSourceRange = { ...owner, from: input.from, to: input.to };
+      const previous = await readRawPayloads(tx, scope);
       const raw = await upsertRawPayloads(tx, owner, payloads);
-      const normalized = await normalizeStoredRange(tx, { ...owner, from: input.from, to: input.to });
+      const replaced = await replaceNormalizedRange(tx, scope);
+      const changedDays = changedPhysiologicalDays({
+        before: normalizeRows(scope, previous),
+        after: replaced.data,
+        removed: replaced.removed,
+      });
+      const recomputeJobId =
+        queue && changedDays.length > 0
+          ? await sendRecomputeScores(
+              queue,
+              { userId: input.userId, dates: changedDays },
+              { runId, db: transactionExecutor(tx) },
+            )
+          : null;
       await finishRun(tx, runId, null);
-      return { rawPayloads: raw, ...normalized };
+      const counts: SyncUserCounts = { rawPayloads: raw.written, rawPayloadsChanged: raw.changed, ...replaced.counts };
+      return { counts, changedDays, recomputeJobId };
     });
-    return { runId, status: "succeeded", counts };
+    return { runId, status: "succeeded", ...written };
   } catch (err) {
     let errorMessage = isSourceError(err) || err instanceof SyncFailure ? err.message : MESSAGE_UNEXPECTED;
     let retryQueued = false;

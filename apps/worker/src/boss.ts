@@ -1,4 +1,6 @@
-import { PgBoss, type ConstructorOptions } from "pg-boss";
+import type { UserTransaction } from "@kinetiq/db";
+import { sql, type SQLChunk } from "drizzle-orm";
+import { PgBoss, type ConstructorOptions, type SendOptions } from "pg-boss";
 
 /** Schema chứa bảng của pg-boss trong database ứng dụng; `kinetiq_owner` tạo bằng `queue:migrate`. */
 export const PGBOSS_SCHEMA = "pgboss";
@@ -29,4 +31,32 @@ export const APP_BOSS_DEFAULTS = {
 export function createBoss(connectionString: string, overrides: ConstructorOptions = {}): PgBoss {
   if (!connectionString.trim()) throw new Error("Thiếu chuỗi kết nối cơ sở dữ liệu cho pg-boss");
   return new PgBoss({ ...APP_BOSS_DEFAULTS, ...overrides, connectionString });
+}
+
+/** Bộ thực thi SQL mà `send` của pg-boss nhận qua tuỳ chọn `db`. */
+export type BossExecutor = NonNullable<SendOptions["db"]>;
+
+/**
+ * Cho pg-boss ghi job bằng chính transaction Drizzle đang mở (tuỳ chọn `db` của `send`): job chỉ tồn
+ * tại khi transaction commit, và luôn tồn tại nếu dữ liệu đã commit. Câu SQL của pg-boss dùng tham số
+ * `$1…$n`; mỗi tham số được bind lại bằng `sql.param`, không nối chuỗi giá trị vào câu lệnh.
+ */
+export function transactionExecutor(tx: Pick<UserTransaction, "execute">): BossExecutor {
+  return {
+    async executeSql(text: string, values: unknown[] = []) {
+      const chunks: SQLChunk[] = [];
+      let last = 0;
+      for (const match of text.matchAll(/\$(\d+)/g)) {
+        const index = Number(match[1]) - 1;
+        if (index < 0 || index >= values.length) {
+          throw new Error(`pg-boss gửi câu SQL có tham số $${match[1]} nhưng chỉ có ${values.length} giá trị`);
+        }
+        chunks.push(sql.raw(text.slice(last, match.index)), sql.param(values[index]));
+        last = match.index + match[0].length;
+      }
+      chunks.push(sql.raw(text.slice(last)));
+      const result = await tx.execute(sql.join(chunks));
+      return { rows: result.rows };
+    },
+  };
 }

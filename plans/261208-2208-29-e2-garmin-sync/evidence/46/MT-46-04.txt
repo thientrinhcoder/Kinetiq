@@ -1,0 +1,36 @@
+# MT-46-04 Buổi tập của hôm kia bị xoá trên Garmin: dòng activities 10/11 bị xoá, job [2026-11-10]
+$ POST /__fake/mode {"mode":"late-hr=2026-11-10,drop-activity=2026-11-10"} (MT-46-04.json; nhịp tim giữ như MT-46-03)
+$ activities theo ngày (trước): ngày|số buổi
+2026-11-10|3
+2026-11-12|1
+$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-10 --to 2026-11-12
+Nguồn garmin: http://127.0.0.1:4646
+Đồng bộ mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs 17a326fb-2679-43d1-bdd7-1d6ad8e30d50: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (1): 2026-11-10
+Job recompute-scores: a25bd8d5-3113-53c1-9f39-5fc0f8fb0b16
+exit=0
+$ activities theo ngày (sau)
+2026-11-12|1
+$ counts mt46-owner
+BEGIN
+SET
+raw_payloads|11
+daily_metrics|3
+sleeps|3
+hr_samples|2012
+activities|1
+sync_runs|4
+ROLLBACK
+$ jobs mt46-owner (mới nhất)
+a25bd8d5-3113-53c1-9f39-5fc0f8fb0b16|created|mt46-owner|["2026-11-10"]|mt46-owner:17a326fb-2679-43d1-bdd7-1d6ad8e30d50
