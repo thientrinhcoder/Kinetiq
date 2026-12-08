@@ -1,0 +1,19 @@
+qa-mt40-user đọc lại khớp: true status: unverified
+# MT-40-13 (role kinetiq_owner + set_config trong transaction)
+== lần 1
+Nguồn garmin: http://127.0.0.1:4659
+sync_runs dcba0339-a9e0-48d3-838c-c3890732b85b: succeeded
+exit=0
+so_mau|so_ts|600|600
+sleeps 2026-11-10|1
+activities count|distinct|3|3
+== lần 2
+Nguồn garmin: http://127.0.0.1:4659
+sync_runs 0cd16e18-e963-4401-b537-b50726bb4500: succeeded
+exit=0
+so_mau|so_ts|600|600
+sleeps 2026-11-10|1
+activities count|distinct|3|3
+phần tử khác null của heart-rate-daily/2026-11-10.json: 600
+theo khoảng startTimestampGMT–endTimestampGMT của tệp:
+mẫu trong khoảng của tệp|600

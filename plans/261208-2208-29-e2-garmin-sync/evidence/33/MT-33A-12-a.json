@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-08T17:03:44Z",
+  "method": "DELETE",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 204,
+  "response": null
+}

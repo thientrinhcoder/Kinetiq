@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-08T17:05:51Z",
+  "method": "PUT",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": {
+    "apiKey": "[redacted]"
+  },
+  "status": 200,
+  "response": {
+    "ok": true,
+    "errorCode": null,
+    "message": null,
+    "retryAfterSec": null,
+    "checkedAt": "2026-12-08T17:05:51.166Z",
+    "connection": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T17:05:51.166Z",
+      "lastSyncedAt": "2026-12-07T23:16:00.000Z",
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "pending",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# MT-38-01 · commit ca35a18
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt38-owner từ 2026-11-10 tới 2026-11-12 hai lần…
+Lần 1: sync_runs aa15ab1b-600a-4570-beea-80a11780f47d succeeded
+Lần 2: sync_runs 9ff7cc94-e352-4899-b39a-28d21f24819b succeeded
+┌───────────────┬───────┬───────────┬───────────┬───────────────┬─────────┐
+│ (index)       │ trước │ sau lần 1 │ sau lần 2 │ chênh (2 − 1) │ kết quả │
+├───────────────┼───────┼───────────┼───────────┼───────────────┼─────────┤
+│ raw_payloads  │ 0     │ 11        │ 11        │ 0             │ 'đạt'   │
+│ daily_metrics │ 0     │ 3         │ 3         │ 0             │ 'đạt'   │
+│ sleeps        │ 0     │ 3         │ 3         │ 0             │ 'đạt'   │
+│ hr_samples    │ 0     │ 2012      │ 2012      │ 0             │ 'đạt'   │
+│ activities    │ 0     │ 4         │ 4         │ 0             │ 'đạt'   │
+│ sync_runs     │ 0     │ 1         │ 2         │ 1             │ 'đạt'   │
+└───────────────┴───────┴───────────┴───────────┴───────────────┴─────────┘
+raw_payloads trong cửa sổ: 11 dòng; 11 dòng băm trùng chỉ đổi fetched_at, 0 dòng băm khác (nguồn trả nội dung mới)
+ĐẠT: đồng bộ lại cùng cửa sổ không sinh dòng trùng; sync_runs thêm đúng một dòng mỗi lần.
+exit=0

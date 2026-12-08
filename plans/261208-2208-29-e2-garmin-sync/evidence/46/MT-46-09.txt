@@ -1,17 +1,8 @@
-# MT-46-09 Dữ liệu job sai: handler ném lỗi, pg-boss thử lại rồi đánh dấu failed, không nuốt lỗi
-$ boss.send("recompute-scores", {"userId":"mt46-owner","dates":["2026-11-1"]}, { singletonKey: "mt46-owner:mt46-bad-date" })
-job 9c30fe7f-949f-4b47-934d-6e88c5a792a7
-$ boss.send("recompute-scores", {"userId":"mt46-owner","dates":[]}, { singletonKey: "mt46-owner:mt46-empty" })
-job 9c613272-b414-492f-8e25-1a92a1df5539
-$ log worker PID 80757 (lỗi của hai job trên)
-[worker] recompute-scores: job 9c30fe7f-949f-4b47-934d-6e88c5a792a7 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
-[worker] recompute-scores: job 9c613272-b414-492f-8e25-1a92a1df5539 lỗi: Job tính lại điểm cần ít nhất một ngày
-[worker] recompute-scores: job 9c30fe7f-949f-4b47-934d-6e88c5a792a7 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
-[worker] recompute-scores: job 9c613272-b414-492f-8e25-1a92a1df5539 lỗi: Job tính lại điểm cần ít nhất một ngày
-[worker] recompute-scores: job 9c30fe7f-949f-4b47-934d-6e88c5a792a7 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
-[worker] recompute-scores: job 9c613272-b414-492f-8e25-1a92a1df5539 lỗi: Job tính lại điểm cần ít nhất một ngày
-[worker] recompute-scores: job 9c30fe7f-949f-4b47-934d-6e88c5a792a7 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
-[worker] recompute-scores: job 9c613272-b414-492f-8e25-1a92a1df5539 lỗi: Job tính lại điểm cần ít nhất một ngày
-$ hai job sai: id|state|retry_count|output->>name|output->>message
-9c30fe7f-949f-4b47-934d-6e88c5a792a7|failed|3|TypeError|Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
-9c613272-b414-492f-8e25-1a92a1df5539|failed|3|TypeError|Job tính lại điểm cần ít nhất một ngày
+# MT-46-09
+job ngày sai: 7fbb003b-c5e3-4ce5-9b99-671de92d3f80
+job rỗng: 3c07e88b-1904-474c-a38c-6d7523b4f67b
+qa-mt46-bad-date|failed|3|Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
+qa-mt46-empty|failed|3|Job tính lại điểm cần ít nhất một ngày
+== log worker
+   4 [worker] recompute-scores: job 3c07e88b-1904-474c-a38c-6d7523b4f67b lỗi: Job tính lại điểm cần ít nhất một ngày
+   4 [worker] recompute-scores: job 7fbb003b-c5e3-4ce5-9b99-671de92d3f80 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD

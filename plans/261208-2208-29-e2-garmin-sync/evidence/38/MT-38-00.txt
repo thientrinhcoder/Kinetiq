@@ -1,0 +1,2 @@
+# Chuẩn bị MT-38
+qa-mt38-owner đọc lại khớp: true status: unverified

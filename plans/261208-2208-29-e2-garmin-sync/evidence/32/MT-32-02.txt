@@ -1,0 +1,11 @@
+# MT-32-02 commit ca35a18 db kinetiq_e2_qa; key giả 48 ký tự (giá trị không in)
+--keep: giữ dữ liệu tạm. Xoá sau khi kiểm: delete from "user" where id in ('secrets-check-a-2753ca93-9732-42c0-821e-c058573bfd8b', 'secrets-check-b-2753ca93-9732-42c0-821e-c058573bfd8b');
+secrets:check ĐẠT 12/12 bước; khoá ứng dụng và bản rõ không được in
+                       user_id                        | source |   status   | len_key | len_iv | pos_plain_in_key | pos_b64_in_key | pos_plain_in_row |  key_hex_prefix  
+------------------------------------------------------+--------+------------+---------+--------+------------------+----------------+------------------+------------------
+ secrets-check-a-2753ca93-9732-42c0-821e-c058573bfd8b | garmin | unverified |      64 |     12 |                0 |              0 |                0 | 24e1fd4c80edc1e8
+ secrets-check-b-2753ca93-9732-42c0-821e-c058573bfd8b | garmin | unverified |      64 |     12 |                0 |              0 |                0 | f1a1064c1f5fd5ad
+(2 rows)
+
+## dọn
+DELETE 2

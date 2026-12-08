@@ -1,0 +1,15 @@
+# MT-33A-11 isolation:check cổng 4656 · Nguồn garmin: http://127.0.0.1:4659
+117  A          DELETE  /api/sources/garmin                                                          session  204     ĐẠT      không chứa mã hay dữ liệu của B
+118  khách      DELETE  /api/sources/garmin                                                          session  401     ĐẠT      từ chối (401)
+119  A          GET     /api/sources/garmin?id=<B>&userId=<B>&email=<B>                              session  200     ĐẠT      không chứa mã hay dữ liệu của B
+120  khách      GET     /api/sources/garmin?id=<B>&userId=<B>&email=<B>                              session  401     ĐẠT      từ chối (401)
+121  A          PUT     /api/sources/garmin                                                          session  400     ĐẠT      không chứa mã hay dữ liệu của B
+122  khách      PUT     /api/sources/garmin                                                          session  401     ĐẠT      từ chối (401)
+123  A          POST    /api/sources/garmin/check                                                    session  404     ĐẠT      từ chối (404)
+124  khách      POST    /api/sources/garmin/check                                                    session  401     ĐẠT      từ chối (401)
+131  A (DB)     SQL     UserContextService(A): source_connections của <B>                            rls      -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+65 route, 140 lượt kiểm: 139 đạt, 1 trượt, 0 chưa phân loại.
+== dòng TRƯỢT
+133  A (DB)     SQL     UserContextService(A): history_backfills của <B>                             rls      -       TRƯỢT    đối chứng hỏng: B không thấy dòng của chính mình
+exit=1
+Ghi chú QA: apps/api/src/scripts/isolation-fixtures.ts (seedOwnerData) không chèn dòng history_backfills cho B, nên ca đối chứng tầng DB của bảng mới (0008) luôn hỏng; không phải rò rỉ dữ liệu (A thấy 0 dòng).

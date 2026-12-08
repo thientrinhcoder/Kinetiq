@@ -1,0 +1,19 @@
+# MT-37-06 (đếm lại dưới RLS: lần đầu hàm as_user lọc mất dòng số đếm, chỉ còn ROLLBACK)
+raw_payloads (qa-mt37-other thấy): 0
+daily_metrics (qa-mt37-other thấy): 0
+sleeps (qa-mt37-other thấy): 0
+hr_samples (qa-mt37-other thấy): 0
+activities (qa-mt37-other thấy): 0
+sync_runs (qa-mt37-other thấy): 1
+đối chứng sync_runs (qa-mt37-owner tự thấy): 3
+Chuẩn hoá lại qa-mt37-other (garmin) từ 2026-11-10 tới 2026-11-12…
+┌───────────────┬────────┬────────┐
+│ (index)       │ đã xoá │ đã ghi │
+├───────────────┼────────┼────────┤
+│ daily_metrics │ 0      │ 0      │
+│ sleeps        │ 0      │ 0      │
+│ hr_samples    │ 0      │ 0      │
+│ activities    │ 0      │ 0      │
+└───────────────┴────────┴────────┘
+exit=0
+qa-mt37-owner|2012

@@ -1,0 +1,6 @@
+# MT-33A-01 commit ca35a18 · API http://localhost:4651 · Nguồn garmin: http://127.0.0.1:4659
+qa-admin@kinetiq.local 200
+tạo qa-lan@kinetiq.local 200
+tạo qa-hoa@kinetiq.local 200
+qa-lan@kinetiq.local 200
+qa-hoa@kinetiq.local 200

@@ -1,0 +1,20 @@
+# MT-37-04
+Chuẩn hoá lại qa-mt37-owner (garmin) từ 2026-11-10 tới 2026-11-12…
+┌───────────────┬────────┬────────┬────────────────────┬────────────────────┬───────┐
+│ (index)       │ đã xoá │ đã ghi │ băm trước          │ băm sau            │ giống │
+├───────────────┼────────┼────────┼────────────────────┼────────────────────┼───────┤
+│ daily_metrics │ 3      │ 3      │ 'ff7d98f9ca9cb19f' │ 'ff7d98f9ca9cb19f' │ 'có'  │
+│ sleeps        │ 3      │ 3      │ '7fecb0318707d796' │ '7fecb0318707d796' │ 'có'  │
+│ hr_samples    │ 2012   │ 2012   │ 'be7397ce7077d9f8' │ 'be7397ce7077d9f8' │ 'có'  │
+│ activities    │ 4      │ 4      │ 'a6f4e1f3071dbb8f' │ 'a6f4e1f3071dbb8f' │ 'có'  │
+└───────────────┴────────┴────────┴────────────────────┴────────────────────┴───────┘
+daily_metrics: trước 3 dòng ff7d98f9ca9cb19fea0432df605732b96727f912e42717ec96016a35b515f260
+daily_metrics: sau   3 dòng ff7d98f9ca9cb19fea0432df605732b96727f912e42717ec96016a35b515f260
+sleeps: trước 3 dòng 7fecb0318707d796e34eb6fa67121707aea40c2b75b78af1523c530c9d9dd790
+sleeps: sau   3 dòng 7fecb0318707d796e34eb6fa67121707aea40c2b75b78af1523c530c9d9dd790
+hr_samples: trước 2012 dòng be7397ce7077d9f80752459026fc61449e42cd1ab4d85dd790dee30005d7c3e1
+hr_samples: sau   2012 dòng be7397ce7077d9f80752459026fc61449e42cd1ab4d85dd790dee30005d7c3e1
+activities: trước 4 dòng a6f4e1f3071dbb8fd9508904862feb53bf5e8946e4b36b1ef99fd12ecd90b14f
+activities: sau   4 dòng a6f4e1f3071dbb8fd9508904862feb53bf5e8946e4b36b1ef99fd12ecd90b14f
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.
+exit=0

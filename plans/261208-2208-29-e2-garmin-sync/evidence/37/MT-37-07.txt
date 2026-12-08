@@ -1,0 +1,49 @@
+# MT-37-07
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt37-owner từ 2026-10-17 tới 2026-10-19…
+sync_runs a9484563-d216-44d0-93d7-e6b9abc13730: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 11     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 2      │
+│ hr_samples           │ 1615   │
+│ activities           │ 2      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-10-16, 2026-10-17, 2026-10-18, 2026-10-19
+Job recompute-scores: 96877027-39c3-5360-87c5-2a8c7f8d7c88
+exit=0
+ metric_date | co_ngu_trua 
+-------------+-------------
+ 2026-10-17  | f
+ 2026-10-18  | t
+ 2026-10-19  | f
+(3 rows)
+
+ sleep_date | co_ngu_trua 
+------------+-------------
+ 2026-10-17 | t
+ 2026-10-19 | t
+(2 rows)
+
+Chuẩn hoá lại qa-mt37-owner (garmin) từ 2026-10-17 tới 2026-10-19…
+┌───────────────┬────────┬────────┬────────────────────┬────────────────────┬───────┐
+│ (index)       │ đã xoá │ đã ghi │ băm trước          │ băm sau            │ giống │
+├───────────────┼────────┼────────┼────────────────────┼────────────────────┼───────┤
+│ daily_metrics │ 3      │ 3      │ '9100ffd712089def' │ '9100ffd712089def' │ 'có'  │
+│ sleeps        │ 2      │ 2      │ '84ec8418ae6d05ac' │ '84ec8418ae6d05ac' │ 'có'  │
+│ hr_samples    │ 1615   │ 1615   │ '91724eb449fc5d19' │ '91724eb449fc5d19' │ 'có'  │
+│ activities    │ 2      │ 2      │ '51cd7150ff54f3ef' │ '51cd7150ff54f3ef' │ 'có'  │
+└───────────────┴────────┴────────┴────────────────────┴────────────────────┴───────┘
+daily_metrics: trước 3 dòng 9100ffd712089def793ae37e7b933fa3b325a4113a3d88e99685f19f99f1aa4d
+daily_metrics: sau   3 dòng 9100ffd712089def793ae37e7b933fa3b325a4113a3d88e99685f19f99f1aa4d
+sleeps: trước 2 dòng 84ec8418ae6d05ac498a070fad861b1d46498788e02f72d74ec58e4c4e40b62e
+sleeps: sau   2 dòng 84ec8418ae6d05ac498a070fad861b1d46498788e02f72d74ec58e4c4e40b62e
+hr_samples: trước 1615 dòng 91724eb449fc5d1959961bcf297d8835d94ff769f6b95e8dc4189319c744a0f6
+hr_samples: sau   1615 dòng 91724eb449fc5d1959961bcf297d8835d94ff769f6b95e8dc4189319c744a0f6
+activities: trước 2 dòng 51cd7150ff54f3ef3a46ba3c7e36ac87da435e68b836eb046d2d88a14263469e
+activities: sau   2 dòng 51cd7150ff54f3ef3a46ba3c7e36ac87da435e68b836eb046d2d88a14263469e
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.
+exit=0

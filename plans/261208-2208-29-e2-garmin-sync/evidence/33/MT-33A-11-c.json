@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-08T17:03:37Z",
+  "method": "DELETE",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "hoa",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": {
+    "userId": "lan"
+  },
+  "status": 204,
+  "response": null
+}

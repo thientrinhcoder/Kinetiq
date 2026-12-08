@@ -1,129 +1,124 @@
 [
   {
-    "at": "2026-12-08T16:07:05.215Z",
+    "at": "2026-12-08T18:13:21.865Z",
     "method": "POST",
-    "url": "http://localhost:4621/api/sync",
+    "url": "http://localhost:4651/api/sync",
     "requestHeaders": {
-      "Cookie": "[redacted]",
-      "Origin": "http://localhost:4621"
+      "Cookie": "[redacted]"
     },
     "requestBody": {
       "source": "garmin"
     },
     "status": 202,
     "responseBody": {
-      "runId": "1f494a13-cd99-4a65-bde9-70c4f1bb1bbe",
+      "runId": "9e743df5-8a23-4264-a111-9fe5aff582f8",
       "source": "garmin",
       "status": "queued",
-      "requestedAt": "2026-12-08T16:07:05.176Z",
+      "requestedAt": "2026-12-08T18:13:21.825Z",
       "finishedAt": null,
       "errorMessage": null,
       "cooldownRemainingSec": 300,
-      "nextAllowedAt": "2026-12-08T16:12:05.176Z"
+      "nextAllowedAt": "2026-12-08T18:18:21.825Z"
     }
   },
   {
-    "at": "2026-12-08T16:07:05.245Z",
+    "at": "2026-12-08T18:13:21.897Z",
     "method": "POST",
-    "url": "http://localhost:4621/api/sync",
+    "url": "http://localhost:4651/api/sync",
     "requestHeaders": {
-      "Cookie": "[redacted]",
-      "Origin": "http://localhost:4621"
+      "Cookie": "[redacted]"
     },
     "requestBody": {
       "source": "garmin"
     },
     "status": 202,
     "responseBody": {
-      "runId": "62fc08fa-cb8a-48e0-b48a-a409e66f00a4",
+      "runId": "f168057a-ddf3-4a99-a2e1-14bbc7bcb02d",
       "source": "garmin",
       "status": "queued",
-      "requestedAt": "2026-12-08T16:07:05.233Z",
+      "requestedAt": "2026-12-08T18:13:21.881Z",
       "finishedAt": null,
       "errorMessage": null,
       "cooldownRemainingSec": 300,
-      "nextAllowedAt": "2026-12-08T16:12:05.233Z"
+      "nextAllowedAt": "2026-12-08T18:18:21.881Z"
     }
   },
   {
-    "at": "2026-12-08T16:07:08.492Z",
+    "at": "2026-12-08T18:13:26.652Z",
     "method": "GET",
-    "url": "http://localhost:4621/api/sync/status?source=garmin",
+    "url": "http://localhost:4651/api/sync/status?source=garmin",
     "requestHeaders": {
-      "Cookie": "[redacted]",
-      "Origin": "http://localhost:4621"
+      "Cookie": "[redacted]"
     },
     "requestBody": null,
     "status": 200,
     "responseBody": {
       "source": "garmin",
       "latestRun": {
-        "runId": "1f494a13-cd99-4a65-bde9-70c4f1bb1bbe",
+        "runId": "9e743df5-8a23-4264-a111-9fe5aff582f8",
         "source": "garmin",
         "status": "queued",
-        "requestedAt": "2026-12-08T16:07:05.176Z",
+        "requestedAt": "2026-12-08T18:13:21.825Z",
         "finishedAt": null,
         "errorMessage": null,
-        "cooldownRemainingSec": 297,
-        "nextAllowedAt": "2026-12-08T16:12:05.176Z"
+        "cooldownRemainingSec": 296,
+        "nextAllowedAt": "2026-12-08T18:18:21.825Z"
       },
-      "lastSucceededAt": null,
-      "cooldownRemainingSec": 297,
-      "nextAllowedAt": "2026-12-08T16:12:05.176Z"
+      "lastSucceededAt": "2026-12-08T18:10:13.131Z",
+      "cooldownRemainingSec": 296,
+      "nextAllowedAt": "2026-12-08T18:18:21.825Z"
     }
   },
   {
-    "at": "2026-12-08T16:08:12.043Z",
+    "at": "2026-12-08T18:14:28.131Z",
     "method": "GET",
-    "url": "http://localhost:4621/api/sync/status?source=garmin",
+    "url": "http://localhost:4651/api/sync/status?source=garmin",
     "requestHeaders": {
-      "Cookie": "[redacted]",
-      "Origin": "http://localhost:4621"
+      "Cookie": "[redacted]"
     },
     "requestBody": null,
     "status": 200,
     "responseBody": {
       "source": "garmin",
       "latestRun": {
-        "runId": "1f494a13-cd99-4a65-bde9-70c4f1bb1bbe",
+        "runId": "9e743df5-8a23-4264-a111-9fe5aff582f8",
         "source": "garmin",
         "status": "failed",
-        "requestedAt": "2026-12-08T16:07:05.176Z",
-        "finishedAt": "2026-12-08T16:08:11.519Z",
+        "requestedAt": "2026-12-08T18:13:21.825Z",
+        "finishedAt": "2026-12-08T18:14:27.364Z",
         "errorMessage": "Garmin vẫn giới hạn số lần gọi sau 3 lần thử lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp; bạn cũng có thể bấm Đồng bộ ngay sau ít phút.",
         "cooldownRemainingSec": 234,
-        "nextAllowedAt": "2026-12-08T16:12:05.176Z"
+        "nextAllowedAt": "2026-12-08T18:18:21.825Z"
       },
-      "lastSucceededAt": null,
+      "lastSucceededAt": "2026-12-08T18:10:13.131Z",
       "cooldownRemainingSec": 234,
-      "nextAllowedAt": "2026-12-08T16:12:05.176Z"
+      "nextAllowedAt": "2026-12-08T18:18:21.825Z"
     }
   },
   {
-    "at": "2026-12-08T16:08:12.085Z",
+    "at": "2026-12-08T18:14:28.171Z",
     "method": "GET",
-    "url": "http://localhost:4621/api/sync/status?source=garmin",
+    "url": "http://localhost:4651/api/sync/status?source=garmin",
     "requestHeaders": {
-      "Cookie": "[redacted]",
-      "Origin": "http://localhost:4621"
+      "Cookie": "[redacted]"
     },
     "requestBody": null,
     "status": 200,
     "responseBody": {
       "source": "garmin",
       "latestRun": {
-        "runId": "62fc08fa-cb8a-48e0-b48a-a409e66f00a4",
+        "runId": "f168057a-ddf3-4a99-a2e1-14bbc7bcb02d",
         "source": "garmin",
         "status": "succeeded",
-        "requestedAt": "2026-12-08T16:07:05.233Z",
-        "finishedAt": "2026-12-08T16:07:29.462Z",
+        "requestedAt": "2026-12-08T18:13:21.881Z",
+        "finishedAt": "2026-12-08T18:13:45.277Z",
         "errorMessage": null,
         "cooldownRemainingSec": 234,
-        "nextAllowedAt": "2026-12-08T16:12:05.233Z"
+        "nextAllowedAt": "2026-12-08T18:18:21.881Z"
       },
-      "lastSucceededAt": "2026-12-08T16:07:29.462Z",
+      "lastSucceededAt": "2026-12-08T18:13:45.277Z",
       "cooldownRemainingSec": 234,
-      "nextAllowedAt": "2026-12-08T16:12:05.233Z"
+      "nextAllowedAt": "2026-12-08T18:18:21.881Z"
     }
   }
 ]

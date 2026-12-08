@@ -1,0 +1,2 @@
+# MT-49-09
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"source","message":"Invalid input: expected \"garmin\""}]}} [400]

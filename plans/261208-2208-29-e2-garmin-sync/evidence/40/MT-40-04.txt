@@ -1,0 +1,6 @@
+# MT-40-04 · chỉ đọc data/spike/owner, in số đếm/nhãn
+   4 khac
+   7 uu_tien
+0
+   8 khop co_giac_chinh
+   2 khop khong_co_giac_chinh

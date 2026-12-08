@@ -1,0 +1,9 @@
+Nguồn garmin: http://127.0.0.1:4659
+== lượt 1
+lỗi KEY_EXPIRED; markSourceNeedsReauth lần 1: true, gọi lại: false
+== lượt 2
+bỏ qua: status=needs_reauth
+trạng thái: needs_reauth|KEY_EXPIRED
+list_sync_targets có Lan: 0
+{"path":"/personalapitoken-service/personal-api/personal-api-key/token","status":401}
+K1 trong MT-34-05.txt: 0

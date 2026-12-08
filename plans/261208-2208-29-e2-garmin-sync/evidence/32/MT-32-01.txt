@@ -1,0 +1,17 @@
+$ tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js
+Người dùng tạm: A=secrets-check-a-63dbafb9-6580-489b-8002-84b5e39902a6, B=secrets-check-b-63dbafb9-6580-489b-8002-84b5e39902a6; nguồn=garmin
+ĐẠT   Lưu key giả cho A: một dòng status 'unverified', last_checked_at null | status=unverified, last_checked_at=null
+ĐẠT   encrypted_key = bản mã ‖ tag 16 byte, key_iv 12 byte | length(encrypted_key)=64 (bản rõ 48 byte + 16), length(key_iv)=12
+ĐẠT   encrypted_key, key_iv không chứa bản rõ (UTF-8, base64, hex) | số lần khớp=0
+ĐẠT   Không cột text/varchar/json/jsonb nào của schema public chứa bản rõ | đã quét 67 cột ở 16 bảng, số dòng khớp=0
+ĐẠT   Đối chứng độ nhạy: phép tìm thấy 16 byte lấy từ chính bản mã và thấy user_id của A ở cột text | khớp trong cột key=1, dòng khớp user_id=4
+ĐẠT   readSourceKey của A giải mã ra đúng key đã lưu | khớp=true, độ dài=48
+ĐẠT   Giải mã với AAD đổi nguồn hỏng | AAD secrets-check-a-63dbafb9-6580-489b-8002-84b5e39902a6:apple-health
+ĐẠT   Giải mã với AAD của người B hỏng | AAD secrets-check-b-63dbafb9-6580-489b-8002-84b5e39902a6:garmin
+ĐẠT   Giải mã bằng khoá ứng dụng khác hỏng | khoá ngẫu nhiên 32 byte khác
+ĐẠT   B không thấy dòng của A (RLS) | số dòng B thấy trước khi chép=0
+ĐẠT   Bản mã của A chép sang dòng của B: readSourceKey của B hỏng | AAD gắn user_id nên tag không khớp
+ĐẠT   Lưu lại cùng nguồn: vẫn một dòng, IV mới | số dòng=1, IV đổi=true
+ĐẠT   Dọn dữ liệu tạm: xoá hai người dùng, cascade dòng source_connections | user còn lại=0, source_connections còn lại=0
+secrets:check ĐẠT 13/13 bước; khoá ứng dụng và bản rõ không được in
+exit=0

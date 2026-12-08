@@ -1,0 +1,4 @@
+# MT-40-10 · chỉ đọc data/spike/owner, in số đếm/nhãn
+khop
+30
+  30 garmin

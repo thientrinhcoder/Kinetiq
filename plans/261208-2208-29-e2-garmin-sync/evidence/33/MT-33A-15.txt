@@ -1,0 +1,11 @@
+== import adapter cụ thể trong apps/api/src (mong đợi trống)
+== chỗ lấy adapter
+apps/api/src/scripts/connect-from-env.ts:10:import { createDefaultRegistry, GARMIN_BASE_URL_ENV } from "@kinetiq/sources";
+apps/api/src/scripts/connect-from-env.ts:94:      registry: createDefaultRegistry(process.env),
+apps/api/src/sources/source-connection.service.ts:180:          .get(source)
+apps/api/src/sources/sources.module.ts:2:import { createDefaultRegistry, type HealthSourceRegistry } from "@kinetiq/sources";
+apps/api/src/sources/sources.module.ts:23:    { provide: SOURCE_REGISTRY, useFactory: () => createDefaultRegistry(process.env) },
+
+== chạy lại runtime (điều chỉnh: giả lập thứ hai không được mở cổng khác 4659, nên dừng giả lập 4659 rồi chạy lại chỉ nhận K2; API khởi động lại với GARMIN_PERSONAL_API_BASE_URL=http://localhost:4659, không build lại)
+log giả lập mới: 1 lời gọi token, key  key 435d1c0e 
+git status --short (mã nguồn): 0 tệp đổi

@@ -1,0 +1,16 @@
+# MT-43-04 commit ca35a18 db kinetiq_e2_qa
+         name          |            singleton_key            | so_job 
+-----------------------+-------------------------------------+--------
+ spike-sync-user-naive | spike-user-1:2026-12-08T23:59+07:00 |      2
+(1 row)
+
+ name | moc | count 
+------+-----+-------
+(0 rows)
+
+         name          | so_job | so_khoa 
+-----------------------+--------+---------
+ spike-sync-user       |     12 |      12
+ spike-sync-user-naive |     13 |      12
+(2 rows)
+

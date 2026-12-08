@@ -1,8 +1,7 @@
-# MT-46-02 Đồng bộ lại cùng cửa sổ, nguồn không đổi: không job mới
-$ pnpm --filter @kinetiq/worker sync:once -- --user mt46-owner --from 2026-11-10 --to 2026-11-12
-Nguồn garmin: http://127.0.0.1:4646
-Đồng bộ mt46-owner từ 2026-11-10 tới 2026-11-12…
-sync_runs f100fe96-e2d7-4c1b-aa29-58ed511f2c4e: succeeded
+# MT-46-02
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs ce2881c1-692e-471d-ae1c-0db4bb911e3b: succeeded
 ┌──────────────────────┬────────┐
 │ (index)              │ Values │
 ├──────────────────────┼────────┤
@@ -15,17 +14,11 @@ sync_runs f100fe96-e2d7-4c1b-aa29-58ed511f2c4e: succeeded
 └──────────────────────┴────────┘
 Không có ngày nào đổi: không xếp recompute-scores.
 exit=0
-$ counts mt46-owner
-BEGIN
-SET
 raw_payloads|11
 daily_metrics|3
 sleeps|3
 hr_samples|2012
 activities|4
 sync_runs|2
-ROLLBACK
-$ jobs mt46-owner
-5c3281fb-7012-521a-bf28-7544691dba78|created|mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|mt46-owner:760c6585-13b1-4eb6-8f00-c0855ef925a8
-$ raw_payloads đổi ở lần này (updated_at = fetched_at) | tổng
-0|11
+6dbd0c8e-fb0b-5b70-a825-e43f84dff142|created|qa-mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|qa-mt46-owner:1de3a1b9-0fb4-45e0-84ca-26f188c024ba
+bản thô đổi lần này (updated_at=fetched_at)/tổng: 0/11

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-08T17:03:05Z",
+  "method": "PUT",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": {
+    "apiKey": "[redacted]"
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Dữ liệu gửi lên không hợp lệ.",
+      "details": [
+        {
+          "path": "apiKey",
+          "message": "Key quá dài, hãy chép lại đúng key từ Garmin Connect."
+        }
+      ]
+    }
+  }
+}

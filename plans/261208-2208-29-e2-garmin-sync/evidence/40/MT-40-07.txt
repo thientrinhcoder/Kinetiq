@@ -1,0 +1,5 @@
+# MT-40-07 · chỉ đọc data/spike/owner, in số đếm/nhãn
+{
+  "false": 1,
+  "true": 17
+}

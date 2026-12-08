@@ -1,0 +1,102 @@
+$ pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/spikes/pgboss-restart-spike.js
+$ tsc -p tsconfig.build.json
+[spike] 23:57:51 kết nối bằng kinetiq_app; múi giờ lịch Asia/Ho_Chi_Minh; lượt cron mỗi 10 giây
+[spike] 23:57:51 lịch spike-tick: "* * * * *"; lịch spike-tz: "0 0 * * *" (mong đợi 2026-12-08T17:00:00.000Z)
+[spike] 23:57:51 chạy worker A, pid 86228
+[worker A] 23:57:51 worker A chạy, pid 86228
+[worker A] 23:58:01 tick 2026-12-08T23:58+07:00 (lần thử 1): gửi job đồng bộ cho 3 người
+[worker A] 23:58:01   spike-user-1:2026-12-08T23:58+07:00: đã gửi
+[worker A] 23:58:03   spike-user-2:2026-12-08T23:58+07:00: đã gửi
+[worker A] 23:58:05   spike-user-3:2026-12-08T23:58+07:00: đã gửi
+[spike] 23:58:08 P1 xong: mốc 2026-12-08T23:58+07:00 đã gửi đủ
+[worker A] 23:59:02 tick 2026-12-08T23:59+07:00 (lần thử 1): gửi job đồng bộ cho 3 người
+[worker A] 23:59:02   spike-user-1:2026-12-08T23:59+07:00: đã gửi
+[spike] 23:59:02 worker A (pid 86228) đã dừng bằng SIGKILL, mã thoát null
+[spike] 23:59:02 P2: giết worker A khi mốc 2026-12-08T23:59+07:00 mới gửi 1/3 người
+[spike] 23:59:02 chạy worker B, pid 86671
+[worker B] 23:59:02 worker B chạy, pid 86671
+[worker B] 23:59:20 tick 2026-12-08T23:59+07:00 (lần thử 2): gửi job đồng bộ cho 3 người
+[worker B] 23:59:20   spike-user-1:2026-12-08T23:59+07:00: đã có, bỏ qua
+[worker B] 23:59:22   spike-user-2:2026-12-08T23:59+07:00: đã gửi
+[worker B] 23:59:24   spike-user-3:2026-12-08T23:59+07:00: đã gửi
+[spike] 23:59:27 P2 xong: worker B thử lại job tick treo và gửi nốt
+[worker B] 23:59:27 worker B nhận SIGTERM, tắt êm
+[spike] 23:59:27 worker B (pid 86671) đã dừng bằng SIGTERM, mã thoát 0
+[spike] 23:59:27 chạy worker C, pid 86763
+[worker C] 23:59:27 worker C chạy, pid 86763
+[worker C] 00:00:04 tick 2026-12-09T00:00+07:00 (lần thử 1): gửi job đồng bộ cho 3 người
+[worker C] 00:00:04   spike-user-1:2026-12-09T00:00+07:00: đã gửi
+[worker C] 00:00:06   spike-user-2:2026-12-09T00:00+07:00: đã gửi
+[worker C] 00:00:08   spike-user-3:2026-12-09T00:00+07:00: đã gửi
+[spike] 00:00:10 P3 xong: worker C gửi đủ mốc 2026-12-09T00:00+07:00
+[worker C] 00:00:10 worker C nhận SIGTERM, tắt êm
+[spike] 00:00:10 worker C (pid 86763) đã dừng bằng SIGTERM, mã thoát 0
+[spike] 00:00:10 P4: không có worker; mốc thưa "1 0 * * *" = 2026-12-09T00:01+07:00 rơi vào lúc dừng
+[spike] 00:02:10 chạy worker D, pid 88412
+[worker D] 00:02:11 worker D chạy, pid 88412
+[worker D] 00:02:11 tick 2026-12-09T00:02+07:00 (lần thử 1): gửi job đồng bộ cho 3 người
+[worker D] 00:02:11   spike-user-1:2026-12-09T00:02+07:00: đã gửi
+[worker D] 00:02:13   spike-user-2:2026-12-09T00:02+07:00: đã gửi
+[worker D] 00:02:15   spike-user-3:2026-12-09T00:02+07:00: đã gửi
+[worker D] 00:02:29 worker D nhận SIGTERM, tắt êm
+[spike] 00:02:29 worker D (pid 88412) đã dừng bằng SIGTERM, mã thoát 0
+[spike] 00:02:29 P4 xong
+
+=== Job tick theo mốc (spike-tick, cron * * * * *, missed once) ===
+┌─────────┬──────────────────────────┬────────────┬─────────┬────────────────┬─────────────┐
+│ (index) │ mốc (giờ VN)             │ tạo lúc    │ trễ (s) │ số lần thử lại │ trạng thái  │
+├─────────┼──────────────────────────┼────────────┼─────────┼────────────────┼─────────────┤
+│ 0       │ '2026-12-08T23:58+07:00' │ '23:58:01' │ 1.91    │ 0              │ 'completed' │
+│ 1       │ '2026-12-08T23:59+07:00' │ '23:59:01' │ 1.94    │ 1              │ 'completed' │
+│ 2       │ '2026-12-09T00:00+07:00' │ '00:00:03' │ 3.96    │ 0              │ 'completed' │
+│ 3       │ '2026-12-09T00:02+07:00' │ '00:02:11' │ 11.16   │ 0              │ 'completed' │
+└─────────┴──────────────────────────┴────────────┴─────────┴────────────────┴─────────────┘
+Trễ từ đầu phút của mốc tới lúc tạo job: nhỏ nhất 1.91 s, trung vị 3.96 s, lớn nhất 11.16 s (4 job)
+Mốc phút không có job tick: 2026-12-09T00:01+07:00
+spike-tz: mong đợi mốc 2026-12-09T00:00+07:00; có 1 job [mốc 2026-12-09T00:00+07:00, trễ 3.96 s, completed]
+spike-sparse-once: mong đợi mốc 2026-12-09T00:01+07:00; có 1 job [mốc 2026-12-09T00:02+07:00, trễ 11.16 s, completed]
+spike-sparse-skip: mong đợi mốc 2026-12-09T00:01+07:00; có 0 job
+missed once: bù 1 job lúc 00:02:11, sau mốc 71.2 s, sau lúc chạy lại 0.2 s
+
+=== Số job theo singletonKey <user>:<mốc> ===
+┌─────────┬───────────────────────────────────────┬──────────────────────────────┬──────────────────────────┐
+│ (index) │ singletonKey                          │ spike-sync-user (id cố định) │ naive (chỉ singletonKey) │
+├─────────┼───────────────────────────────────────┼──────────────────────────────┼──────────────────────────┤
+│ 0       │ 'spike-user-1:2026-12-08T23:58+07:00' │ 1                            │ 1                        │
+│ 1       │ 'spike-user-1:2026-12-08T23:59+07:00' │ 1                            │ 2                        │
+│ 2       │ 'spike-user-1:2026-12-09T00:00+07:00' │ 1                            │ 1                        │
+│ 3       │ 'spike-user-1:2026-12-09T00:02+07:00' │ 1                            │ 1                        │
+│ 4       │ 'spike-user-2:2026-12-08T23:58+07:00' │ 1                            │ 1                        │
+│ 5       │ 'spike-user-2:2026-12-08T23:59+07:00' │ 1                            │ 1                        │
+│ 6       │ 'spike-user-2:2026-12-09T00:00+07:00' │ 1                            │ 1                        │
+│ 7       │ 'spike-user-2:2026-12-09T00:02+07:00' │ 1                            │ 1                        │
+│ 8       │ 'spike-user-3:2026-12-08T23:58+07:00' │ 1                            │ 1                        │
+│ 9       │ 'spike-user-3:2026-12-08T23:59+07:00' │ 1                            │ 1                        │
+│ 10      │ 'spike-user-3:2026-12-09T00:00+07:00' │ 1                            │ 1                        │
+│ 11      │ 'spike-user-3:2026-12-09T00:02+07:00' │ 1                            │ 1                        │
+└─────────┴───────────────────────────────────────┴──────────────────────────────┴──────────────────────────┘
+id cố định: 12 khoá / 12 job, khoá trùng 0; naive: 12 khoá / 13 job, khoá trùng 1; mong đợi 12 khoá (4 mốc × 3 người)
+
+=== Diễn biến ===
+23:57:51 kết nối bằng kinetiq_app; múi giờ lịch Asia/Ho_Chi_Minh; lượt cron mỗi 10 giây
+23:57:51 lịch spike-tick: "* * * * *"; lịch spike-tz: "0 0 * * *" (mong đợi 2026-12-08T17:00:00.000Z)
+23:57:51 chạy worker A, pid 86228
+23:58:08 P1 xong: mốc 2026-12-08T23:58+07:00 đã gửi đủ
+23:59:02 worker A (pid 86228) đã dừng bằng SIGKILL, mã thoát null
+23:59:02 P2: giết worker A khi mốc 2026-12-08T23:59+07:00 mới gửi 1/3 người
+23:59:02 chạy worker B, pid 86671
+23:59:27 P2 xong: worker B thử lại job tick treo và gửi nốt
+23:59:27 worker B (pid 86671) đã dừng bằng SIGTERM, mã thoát 0
+23:59:27 chạy worker C, pid 86763
+00:00:10 P3 xong: worker C gửi đủ mốc 2026-12-09T00:00+07:00
+00:00:10 worker C (pid 86763) đã dừng bằng SIGTERM, mã thoát 0
+00:00:10 P4: không có worker; mốc thưa "1 0 * * *" = 2026-12-09T00:01+07:00 rơi vào lúc dừng
+00:02:10 chạy worker D, pid 88412
+00:02:29 worker D (pid 88412) đã dừng bằng SIGTERM, mã thoát 0
+00:02:29 P4 xong
+
+Kết luận: ĐẠT — khởi động lại (SIGKILL giữa lúc gửi, SIGTERM giữa giờ) không sinh job trùng; missed 'skip' bỏ mất mốc thưa rơi vào lúc dừng.
+rc=0
+## QA: ps -p 86228,86671,86763,88412 sau spike
+  PID TTY           TIME CMD
+(không còn tiến trình nào)

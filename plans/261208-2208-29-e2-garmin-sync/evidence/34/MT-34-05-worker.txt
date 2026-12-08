@@ -1,0 +1,23 @@
+# MT-34-05 (bổ sung): đồng bộ thật bằng sync:once của worker
+== lượt 1
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ <id qa-lan> từ 2026-11-14 tới 2026-11-14…
+sync_runs 4fcda29a-387f-46cb-a164-b347c9c27468: failed
+Lỗi: Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp. (KEY_EXPIRED)
+Chi tiết: SourceError: Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/apps/worker:
+exit=1
+== lượt 2
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ <id qa-lan> từ 2026-11-14 tới 2026-11-14…
+sync_runs 0c7ae2d4-d905-4b03-aff4-e902945d0ec7: failed
+Lỗi: Key Garmin đã hết hạn nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect rồi dán lại ở mục Tôi → Garmin.
+Chi tiết: SyncFailure: Key Garmin đã hết hạn nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect rồi dán lại ở mục Tôi → Garmin.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/apps/worker:
+exit=1
+trạng thái: needs_reauth|KEY_EXPIRED
+list_sync_targets có Lan: 0
+lời gọi giả lập:
+{"path":"/personalapitoken-service/personal-api/personal-api-key/token","status":401}
+manual|failed|Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.
+manual|failed|Key Garmin đã hết hạn nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect rồi dán lại ở mục Tôi → Garmin.

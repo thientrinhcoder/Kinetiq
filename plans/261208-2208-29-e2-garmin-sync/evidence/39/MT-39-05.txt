@@ -1,0 +1,13 @@
+# MT-39-05
+GIỐNG: số dòng năm bảng dữ liệu bằng lần nạp không bị ngắt
+raw_payloads|92
+daily_metrics|28
+sleeps|22
+hr_samples|17276
+activities|17
+sync_runs|5
+sync_runs backfill succeeded|4
+sync_runs backfill failed|1
+history_backfills|done|28/28|2026-10-18…2026-11-14|next=-|attempts=2
+trùng ts|0
+trùng khoá thô|0

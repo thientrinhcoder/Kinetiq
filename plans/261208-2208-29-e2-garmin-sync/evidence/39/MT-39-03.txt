@@ -1,0 +1,17 @@
+# MT-39-03 (fail-after=34 cho key K2)
+Nguồn garmin: http://127.0.0.1:4659
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 0/28 ngày; kéo khúc 2026-10-18…2026-10-24
+  xong khúc 2026-10-18…2026-10-24: 7/28 ngày; sync_runs ba440196-37c1-4d34-b77e-e1a00c52715c; raw 23, daily_metrics 7, sleeps 6, hr_samples 4239, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 7/28 ngày; kéo khúc 2026-10-25…2026-10-31
+Dừng ở khúc 2026-10-25…2026-10-31 (sync_runs a0208e9b-5dee-446d-8493-f5b51611be0b); đã lưu 7/28 ngày, khúc tiếp theo 2026-10-25.
+Lỗi: Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không. (UPSTREAM_UNAVAILABLE)
+exit=1
+raw_payloads|23
+daily_metrics|7
+sleeps|6
+hr_samples|4239
+activities|3
+sync_runs|2
+sync_runs backfill succeeded|1
+sync_runs backfill failed|1
+history_backfills|failed|7/28|2026-10-18…2026-11-14|next=2026-10-25|attempts=1

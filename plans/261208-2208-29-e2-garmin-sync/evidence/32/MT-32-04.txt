@@ -1,0 +1,5 @@
+secrets:check exit: 0
+khoá ứng dụng trong log secrets:check: 0
+key giả trong log secrets:check: 0
+secrets:check ĐẠT 13/13 bước; khoá ứng dụng và bản rõ không được in
+(log API/worker thật được đếm ở MT-32-06)

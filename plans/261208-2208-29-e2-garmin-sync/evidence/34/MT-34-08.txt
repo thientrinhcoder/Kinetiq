@@ -1,0 +1,14 @@
+CHECK ((last_error_code = ANY (ARRAY['INVALID_KEY'::text, 'KEY_EXPIRED'::text, 'RATE_LIMITED'::text, 'UPSTREAM_UNAVAILABLE'::text])))
+CHECK ((status = ANY (ARRAY['unverified'::text, 'active'::text, 'invalid'::text, 'needs_reauth'::text])))
+BEGIN
+ERROR:  new row for relation "source_connections" violates check constraint "source_connections_status_check"
+ROLLBACK
+BEGIN
+ERROR:  new row for relation "source_connections" violates check constraint "source_connections_last_error_code_check"
+ROLLBACK
+BEGIN
+UPDATE 2
+ROLLBACK
+BEGIN
+UPDATE 2
+ROLLBACK

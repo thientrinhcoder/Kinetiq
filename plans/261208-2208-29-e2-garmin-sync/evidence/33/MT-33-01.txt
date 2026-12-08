@@ -1,0 +1,28 @@
+# MT-33-01 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+$ GARMIN_PERSONAL_API_KEY=<K1> check --date 2026-11-14
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 5 payload trong 10.1 giây
+  • daily-summaries [2026-11-14 → 2026-11-14] 2977 byte
+  • sleep-daily [2026-11-14 → 2026-11-14] 3019 byte
+  • hrv-daily [2026-11-14 → 2026-11-14] 11489 byte
+  • heart-rate-daily [2026-11-14 → 2026-11-14] 9465 byte
+  • activities-search [2026-11-14 → 2026-11-14] 4604 byte · 2 phần tử
+exit=0
+$ check --date 2026-11-13
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-13
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 5 payload trong 10.0 giây
+  • daily-summaries [2026-11-13 → 2026-11-13] 2463 byte
+  • sleep-daily [2026-11-13 → 2026-11-13] 3056 byte
+  • hrv-daily [2026-11-13 → 2026-11-13] 8204 byte
+  • heart-rate-daily [2026-11-13 → 2026-11-13] 13248 byte
+  • activities-search [2026-11-13 → 2026-11-13] 2 byte · 0 phần tử
+exit=0
+$ check --date 2026-12-01 (ngoài khoảng spike)
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-12-01
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 2 payload trong 10.0 giây
+  • daily-summaries [2026-12-01 → 2026-12-01] 11 byte
+  • activities-search [2026-12-01 → 2026-12-01] 2 byte · 0 phần tử
+exit=0

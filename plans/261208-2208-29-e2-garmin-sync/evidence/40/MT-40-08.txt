@@ -1,0 +1,5 @@
+# MT-40-08 · chỉ đọc data/spike/owner, in số đếm/nhãn
+   4 khac co_hrv
+   6 khong_ngu khong_hrv
+  20 uu_tien co_hrv
+  30 0

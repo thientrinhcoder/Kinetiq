@@ -1,0 +1,5 @@
+# Chuẩn bị MT-49 · commit ca35a18 · API http://localhost:4651 · worker đang chạy · Nguồn garmin: http://127.0.0.1:4659
+tạo <email A> 200
+tạo <email B> 200
+<email A> 200
+<email B> 200

@@ -1,0 +1,8 @@
+# MT-44-09
+== preview --date 2026-02-30
+[schedule:preview] lỗi: Ngày không hợp lệ "2026-02-30" (cần YYYY-MM-DD)
+exit=1
+== simulate --ngay
+[schedule:simulate] lỗi: Tham số không hỗ trợ "--ngay" (dùng --date YYYY-MM-DD, --no-seed)
+exit=1
+chuỗi kết nối trong output: 0

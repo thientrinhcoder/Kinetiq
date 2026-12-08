@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-08T17:03:05Z",
+  "method": "GET",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "source": "garmin",
+    "status": "not_connected",
+    "lastCheckedAt": null,
+    "lastSyncedAt": null,
+    "errorCode": null,
+    "historyBackfill": null
+  }
+}

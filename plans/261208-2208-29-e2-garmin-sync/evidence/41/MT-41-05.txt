@@ -1,0 +1,8 @@
+# MT-41-05
+== lần 1
+│ hr_samples    │ 2432   │ 3153   │ 'fea70b1a780f5a72' │ '2f59e2407e0e5c69' │ 'KHÁC' │
+KHÁC ở: hr_samples
+exit=1
+== lần 2
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.
+exit=0

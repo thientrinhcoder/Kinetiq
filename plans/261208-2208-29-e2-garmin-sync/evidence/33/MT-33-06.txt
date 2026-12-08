@@ -1,0 +1,24 @@
+# MT-33-06 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+[mode] {"mode":"server-error-after=0","key":"<K1>"}
+== 1
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI UPSTREAM_UNAVAILABLE
+  Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không.
+exit=1
+[mode] {"mode":"fail-after=2","key":"<K1>"}
+== 2
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: LỖI UPSTREAM_UNAVAILABLE
+  Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không.
+exit=1
+[mode] {"mode":"server-error-after=3"}
+== 3 (chế độ chung) K2
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: LỖI UPSTREAM_UNAVAILABLE
+  Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không.
+exit=1
+[mode] {"mode":"reset"}
+
+== dòng "dropped" trong log giả lập (đếm lại sau khi lệnh tail lỗi): 1 — "GET /sleep-service/sleep/dailySleep?date=2026-11-14 → dropped [key 236ce6f2]"

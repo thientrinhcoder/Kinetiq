@@ -1,0 +1,8 @@
+# MT-41-04
+Khoảng: 2026-11-12 05:53:50 → 2026-11-13 06:32:15 giờ Việt Nam (đầu: giờ dậy, cuối: giờ dậy)
+DELETE 721
+Khoảng: 2026-11-12 05:53:50 → 2026-11-13 06:32:15 giờ Việt Nam (đầu: giờ dậy, cuối: giờ dậy)
+Buổi tập: 2 · bản ghi chính: 1 · bị loại vì trùng: 1
+Nguồn: activities (dự phòng, nhãn "Chỉ tính buổi tập") · không có mẫu nhịp tim hợp lệ trong ngày
+exit=0
+dự phòng có chèn: bằng

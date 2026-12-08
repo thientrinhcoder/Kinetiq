@@ -1,0 +1,2 @@
+trạng thái: active|null
+list_sync_targets có Lan: 1

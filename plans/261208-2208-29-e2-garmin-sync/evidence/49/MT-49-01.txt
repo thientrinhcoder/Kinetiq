@@ -1,0 +1,4 @@
+# MT-49-01
+HTTP/1.1 409 Conflict
+{"error":{"code":"VALIDATION_FAILED","message":"Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ.","details":[{"path":"source","message":"Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ."}]}}
+sync_runs của A: 0

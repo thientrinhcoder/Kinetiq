@@ -1,0 +1,13 @@
+# MT-40-09 · chỉ đọc data/spike/owner, in số đếm/nhãn
+   8 ACTIVITY khac
+   2 ACTIVITY uu_tien
+   7 NAP khac
+   4 NAP uu_tien
+   8 RECOVERY khac
+   8 RECOVERY uu_tien
+   4 SLEEP khac
+  20 SLEEP uu_tien
+   4 STRESS khac
+   4 STRESS uu_tien
+0
+  30 6

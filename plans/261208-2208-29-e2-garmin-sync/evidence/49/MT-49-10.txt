@@ -1,0 +1,11 @@
+# MT-49-10 isolation:check cổng 4656 (API chính vẫn chạy 4651)
+125  A          POST    /api/sync                                                                    session  409     ĐẠT      không chứa mã hay dữ liệu của B
+126  khách      POST    /api/sync                                                                    session  401     ĐẠT      từ chối (401)
+127  A          GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session  404     ĐẠT      từ chối (404)
+128  khách      GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session  401     ĐẠT      từ chối (401)
+129  A          GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session  200     ĐẠT      không chứa mã hay dữ liệu của B
+130  khách      GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session  401     ĐẠT      từ chối (401)
+132  A (DB)     SQL     UserContextService(A): sync_runs của <B>                                     rls      -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+133  A (DB)     SQL     UserContextService(A): history_backfills của <B>                             rls      -       TRƯỢT    đối chứng hỏng: B không thấy dòng của chính mình
+65 route, 140 lượt kiểm: 139 đạt, 1 trượt, 0 chưa phân loại.
+exit=1

@@ -1,0 +1,21 @@
+# MT-33-02 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+(log giả lập sau 3 lần chạy của MT-33-01; 6 dòng đầu là lần 14/11)
+1 POST /personalapitoken-service/personal-api/personal-api-key/token 200 236ce6f2 
+2 GET /usersummary-service/v2/dailysummaries 200 236ce6f2 2011ms
+3 GET /sleep-service/sleep/dailySleep 200 236ce6f2 2009ms
+4 GET /hrv-service/hrv/2026-11-14 200 236ce6f2 2007ms
+5 GET /wellness-service/wellness/dailyHeartRate 200 236ce6f2 2006ms
+6 GET /activitylist-service/activities/search/activities 200 236ce6f2 2022ms
+7 POST /personalapitoken-service/personal-api/personal-api-key/token 200 236ce6f2 1259ms
+8 GET /usersummary-service/v2/dailysummaries 200 236ce6f2 2010ms
+9 GET /sleep-service/sleep/dailySleep 200 236ce6f2 2010ms
+10 GET /hrv-service/hrv/2026-11-13 200 236ce6f2 2005ms
+11 GET /wellness-service/wellness/dailyHeartRate 200 236ce6f2 2007ms
+12 GET /activitylist-service/activities/search/activities 200 236ce6f2 2005ms
+13 POST /personalapitoken-service/personal-api/personal-api-key/token 200 236ce6f2 1245ms
+14 GET /usersummary-service/v2/dailysummaries 200 236ce6f2 2009ms
+15 GET /sleep-service/sleep/dailySleep 204 236ce6f2 2007ms
+16 GET /hrv-service/hrv/2026-12-01 204 236ce6f2 2004ms
+17 GET /wellness-service/wellness/dailyHeartRate 204 236ce6f2 2004ms
+18 GET /activitylist-service/activities/search/activities 200 236ce6f2 2006ms
+số lời gọi token: 3 · khoảng cách nhỏ nhất: 1245 ms

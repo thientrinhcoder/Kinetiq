@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-08T17:06:07Z",
+  "method": "PUT",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": {
+    "apiKey": "[redacted]"
+  },
+  "status": 200,
+  "response": {
+    "ok": false,
+    "errorCode": "INVALID_KEY",
+    "message": "Garmin không chấp nhận key này. Hãy mở Garmin Connect trên web (Cài đặt → Personal API Key), chép lại toàn bộ key rồi dán lại; nếu không còn thấy key, hãy tạo key mới.",
+    "retryAfterSec": null,
+    "checkedAt": "2026-12-08T17:06:07.670Z",
+    "connection": {
+      "source": "garmin",
+      "status": "invalid",
+      "lastCheckedAt": "2026-12-08T17:06:07.670Z",
+      "lastSyncedAt": "2026-12-07T23:16:00.000Z",
+      "errorCode": "INVALID_KEY",
+      "historyBackfill": {
+        "status": "pending",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+}
