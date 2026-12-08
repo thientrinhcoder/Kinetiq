@@ -2,9 +2,10 @@
 
 import { Activity, CircleUser, House, NotebookPen, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { hidesBottomNav } from "@/lib/navigation/chrome";
 import { getActiveNavHref, NAV_ITEMS, type NavHref } from "@/lib/navigation/nav-items";
+import { useRenderedPathname } from "@/lib/navigation/use-rendered-pathname";
 
 const NAV_ICONS: Record<NavHref, LucideIcon> = {
   "/": House,
@@ -15,7 +16,10 @@ const NAV_ICONS: Record<NavHref, LucideIcon> = {
 };
 
 export function BottomNav() {
-  const activeHref = getActiveNavHref(usePathname());
+  // Trang /offline do service worker trả thay không chọn tab nào, khớp HTML máy chủ.
+  const pathname = useRenderedPathname();
+  if (hidesBottomNav(pathname)) return null;
+  const activeHref = getActiveNavHref(pathname);
 
   return (
     <nav

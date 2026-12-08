@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthSessionProbe } from "./auth-session-probe";
 import { DisplayProbe } from "./display-probe";
 import { InstallGuideProbe } from "./install-guide-probe";
 import { KeyboardProbe } from "./keyboard-probe";
@@ -20,6 +21,7 @@ export default function PwaSpikePage() {
         trang.
       </p>
       <DisplayProbe />
+      <AuthSessionProbe />
       <SessionProbe />
       <PasskeyProbe />
       <InstallGuideProbe />

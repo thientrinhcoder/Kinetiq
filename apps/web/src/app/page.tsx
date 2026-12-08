@@ -1,4 +1,5 @@
 import type { MetricTile, MetricTileKey, TodayResponse } from "@kinetiq/contracts";
+import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
 import { isApiClientError } from "@/lib/api";
 import { getDataSource, resolveMockScenario } from "@/lib/data-source";
 import {
@@ -54,6 +55,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <h1 id="tieu-de-hom-nay" className="text-title-2">
           Hôm nay
         </h1>
+        <PasskeyAdminBanner />
         <div role="alert" className="rounded-lg bg-surface p-4">
           <h2 className="text-headline">Chưa tải được dữ liệu</h2>
           <p className="mt-1 text-footnote text-text-muted">{error.userMessage}</p>
@@ -74,6 +76,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           Cập nhật lúc {formatTime(Date.parse(today.updatedAt))}
         </p>
       </div>
+
+      <PasskeyAdminBanner />
 
       {calibration.status === "learning" && (
         <p className="rounded-lg bg-surface p-4 text-footnote text-text-muted">

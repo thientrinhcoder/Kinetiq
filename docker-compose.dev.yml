@@ -1,0 +1,33 @@
+# Postgres cho môi trường dev.
+#   docker compose -f docker-compose.dev.yml up -d
+#   pnpm --filter @kinetiq/db db:setup   # tạo role kinetiq_owner/kinetiq_app và database của luồng
+#   pnpm --filter @kinetiq/db migrate
+# Mật khẩu đọc từ `.env` ở gốc repo (chép từ `.env.example`). Cổng host 5433 vì 5432 thường đã bận.
+# Role và quyền được tạo bằng `db:setup` từ máy host, không bằng script trong
+# /docker-entrypoint-initdb.d: Docker Desktop không bind mount được repo nằm ngoài thư mục chia sẻ
+# (ví dụ ổ ngoài /Volumes/...), và lệnh chạy lại được bất cứ lúc nào.
+name: kinetiq
+
+services:
+  kinetiq-postgres:
+    image: postgres:18-alpine
+    container_name: kinetiq-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${KINETIQ_POSTGRES_PASSWORD:?Đặt KINETIQ_POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: kinetiq
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Postgres 18 lưu dữ liệu ở /var/lib/postgresql/18/docker, nên gắn volume vào thư mục cha.
+      - kinetiq-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kinetiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  kinetiq-postgres-data:
+    name: kinetiq-postgres-data

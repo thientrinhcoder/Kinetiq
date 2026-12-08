@@ -4,8 +4,9 @@
     "noEmit": false,
     "rootDir": "src",
     "outDir": "dist",
-    "declaration": true,
-    "declarationMap": true,
+    // Ứng dụng, không phải thư viện: không cần .d.ts. Kiểu suy ra của Better Auth (plugin passkey)
+    // trỏ vào gói con của pnpm nên không xuất khai báo được (TS2883).
+    "declaration": false,
     // Bản build dùng đầu ra đã build của các gói @kinetiq/*, giống lúc chạy bằng Node.
     "customConditions": []
   },
