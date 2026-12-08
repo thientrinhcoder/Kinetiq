@@ -109,11 +109,18 @@ export class SpikeDataStore {
     return { status: 200, body: wrap(picked) };
   }
 
-  /** Tìm hoạt động theo khoảng ngày, mới nhất trước, phân trang bằng offset/limit. */
-  activities(start: string, end: string, offset: number, limit: number): StoredResponse {
+  /** Tìm hoạt động theo khoảng ngày, mới nhất trước, phân trang bằng offset/limit; `transform` đổi danh sách trước khi phân trang. */
+  activities(
+    start: string,
+    end: string,
+    offset: number,
+    limit: number,
+    transform: (items: readonly unknown[]) => unknown[] = (items) => [...items],
+  ): StoredResponse {
     const res = this.range("activities-search", start, end);
     if (res.status !== 200 || !Array.isArray(res.body)) return res;
-    const sorted = [...res.body].reverse();
+    // Biến đổi (chế độ overlap-activity) trước khi phân trang để mọi trang nhất quán.
+    const sorted = transform(res.body).reverse();
     return { status: 200, body: sorted.slice(offset, offset + limit) };
   }
 

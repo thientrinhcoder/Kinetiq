@@ -45,6 +45,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 | `retry-after=S` | Số giây trong `Retry-After` (mặc định 60); `none` để không gửi header |
 | `fail-after=N` | N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi |
 | `server-error-after=N` | N lời gọi kế tiếp bình thường, sau đó trả 503 |
+| `overlap-activity` | Chế độ dữ liệu, không phải lỗi: sau mỗi buổi trong kết quả tìm hoạt động chèn một buổi `stop_watch` của "thiết bị thứ hai" (`activityId` + 1.000.000.000.000, `distance = 0`, bắt đầu sớm 2 phút, dài hơn 7 phút, giây theo vùng giữ nguyên). Dùng cho ca buổi tập trùng giờ (MT-40-14, MT-41) |
 | `reset` | Bỏ chế độ (không kèm key: bỏ hết; kèm key: bỏ chế độ riêng của key) |
 
 Đặt lúc chạy (chỉ nhận từ máy cục bộ). Có `key` thì chế độ chỉ áp cho key đó, key khác chạy bình thường:
@@ -52,6 +53,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 ```sh
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"rate-limit=2,retry-after=120"}'
 curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"expire-after-token","key":"fake-key-owner-0000000000000001"}'
+curl -s -XPOST localhost:4639/__fake/mode -d '{"mode":"overlap-activity"}'   # chèn buổi trùng giờ
 curl -s localhost:4639/__fake/mode            # chế độ hiện tại và bộ đếm
 curl -s localhost:4639/__fake/requests        # lời gọi gần nhất (giờ, đường dẫn, mã, mã key)
 curl -s -XDELETE localhost:4639/__fake/requests

@@ -3,6 +3,10 @@
 // cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
 // quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
 // docs/health-metrics-formula-spec.md. Không gán 0 cho trường vắng: thiếu là `null` (hoặc không có dòng).
+// Gộp hai thiết bị cùng tài khoản: nhóm Garmin đã gộp (giấc ngủ chính, HRV, nhịp nghỉ, bước chân, Body
+// Battery) lấy nguyên; mẫu nhịp tim gộp theo `ts` bằng `mergeHrSamples`; mọi `activityId` đều lưu,
+// bản ghi chính chọn lúc đọc (`selectPrimaryActivities` trong merge-devices.ts).
+import { mergeHrSamples, type HrSampleCandidate } from "./merge-devices.js";
 
 /** Một dòng `raw_payloads` đã lưu (chỉ các cột cần cho chuẩn hoá). */
 export interface GarminRawPayloadRow {
@@ -267,7 +271,8 @@ export function normalizeGarmin(
   const rows = [...rawPayloads].sort(compareRows);
   const daily = new Map<string, DailyContribution[]>();
   const sleeps = new Map<string, NormalizedSleep>();
-  const hr = new Map<number, NormalizedHrSample>();
+  // Theo thứ tự payload cũ trước; `mergeHrSamples` giữ mẫu đến sau cho mỗi `ts`.
+  const hrCandidates: Array<HrSampleCandidate & { rawPayloadId: string }> = [];
   const activities = new Map<string, NormalizedActivity>();
 
   const contribute = (date: string | null, c: DailyContribution) => {
@@ -316,10 +321,8 @@ export function normalizeGarmin(
           for (const sample of values) {
             if (!Array.isArray(sample)) continue;
             const ts = parseGarminInstant(sample[0]);
-            const bpm = int(sample[1]);
-            // Mẫu null bị bỏ; cột `bpm > 0`. Mẫu ngoài 30–230 vẫn lưu, tầng tính điểm lọc.
-            if (!ts || bpm === null || bpm <= 0) continue;
-            hr.set(ts.getTime(), { ts, bpm, rawPayloadId: row.id });
+            if (!ts) continue;
+            hrCandidates.push({ ts, bpm: int(sample[1]), rawPayloadId: row.id });
           }
         }
         break;
@@ -424,7 +427,9 @@ export function normalizeGarmin(
   return {
     dailyMetrics,
     sleeps: [...sleeps.values()].filter((s) => inDateRange(s.sleepDate)).sort((a, b) => cmp(a.sleepDate, b.sleepDate)),
-    hrSamples: [...hr.values()].filter((s) => inInstantRange(s.ts)).sort((a, b) => a.ts.getTime() - b.ts.getTime()),
+    hrSamples: mergeHrSamples(hrCandidates)
+      .filter((s) => inInstantRange(s.ts))
+      .map((s): NormalizedHrSample => ({ ts: s.ts, bpm: s.bpm, rawPayloadId: s.rawPayloadId })),
     activities: [...activities.values()]
       .filter((a) => inInstantRange(a.startAt))
       .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
