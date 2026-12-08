@@ -1,0 +1,455 @@
+{
+  "screenDays": [
+    {
+      "t": 1,
+      "screen": "?"
+    },
+    {
+      "t": 1007,
+      "screen": "?"
+    },
+    {
+      "t": 2008,
+      "screen": "?"
+    },
+    {
+      "t": 3015,
+      "screen": "?"
+    },
+    {
+      "t": 4019,
+      "screen": "?"
+    },
+    {
+      "t": 5024,
+      "screen": "?"
+    },
+    {
+      "t": 6031,
+      "screen": "?"
+    },
+    {
+      "t": 7035,
+      "screen": "?"
+    },
+    {
+      "t": 8040,
+      "screen": "?"
+    },
+    {
+      "t": 9047,
+      "screen": "?"
+    },
+    {
+      "t": 10053,
+      "screen": "?"
+    },
+    {
+      "t": 11059,
+      "screen": "?"
+    },
+    {
+      "t": 12065,
+      "screen": "?"
+    },
+    {
+      "t": 13072,
+      "screen": "?"
+    },
+    {
+      "t": 14078,
+      "screen": "?"
+    },
+    {
+      "t": 15085,
+      "screen": "?"
+    },
+    {
+      "t": 16091,
+      "screen": "?"
+    },
+    {
+      "t": 17097,
+      "screen": "?"
+    },
+    {
+      "t": 18104,
+      "screen": "?"
+    },
+    {
+      "t": 19112,
+      "screen": "?"
+    },
+    {
+      "t": 20118,
+      "screen": "?"
+    },
+    {
+      "t": 21124,
+      "screen": "?"
+    },
+    {
+      "t": 22131,
+      "screen": "?"
+    },
+    {
+      "t": 23136,
+      "screen": "?"
+    },
+    {
+      "t": 24141,
+      "screen": "?"
+    },
+    {
+      "t": 25146,
+      "screen": "?"
+    },
+    {
+      "t": 26152,
+      "screen": "?"
+    },
+    {
+      "t": 27157,
+      "screen": "?"
+    },
+    {
+      "t": 28163,
+      "screen": "?"
+    },
+    {
+      "t": 29169,
+      "screen": "?"
+    }
+  ],
+  "getsWhileOnScreen": 10,
+  "intervalsMs": [
+    3024,
+    3023,
+    3029,
+    3020,
+    3022,
+    3022,
+    3026,
+    3023,
+    3022
+  ],
+  "getsAfterLeaving": 1,
+  "apiProgress": [
+    {
+      "t": 2153,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 5177,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 8200,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 11229,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 14249,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 17271,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 20293,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 23319,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 26342,
+      "status": "running",
+      "daysLoaded": 0
+    },
+    {
+      "t": 29364,
+      "status": "running",
+      "daysLoaded": 0
+    }
+  ],
+  "requests": [
+    {
+      "t": 2153,
+      "at": "2026-12-08T16:47:45.328Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 5177,
+      "at": "2026-12-08T16:47:48.352Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 8200,
+      "at": "2026-12-08T16:47:51.375Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 11229,
+      "at": "2026-12-08T16:47:54.404Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 14249,
+      "at": "2026-12-08T16:47:57.424Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 17271,
+      "at": "2026-12-08T16:48:00.446Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 20293,
+      "at": "2026-12-08T16:48:03.468Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 23319,
+      "at": "2026-12-08T16:48:06.494Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 26342,
+      "at": "2026-12-08T16:48:09.517Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 29364,
+      "at": "2026-12-08T16:48:12.539Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    },
+    {
+      "t": 30661,
+      "at": "2026-12-08T16:48:13.836Z",
+      "method": "GET",
+      "url": "/api/sources/garmin",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "running",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    }
+  ]
+}

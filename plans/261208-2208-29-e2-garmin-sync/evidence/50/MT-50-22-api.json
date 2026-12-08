@@ -1,0 +1,133 @@
+[
+  {
+    "t": 41,
+    "at": "2026-12-08T17:33:54.434Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 50,
+    "at": "2026-12-08T17:33:54.443Z",
+    "method": "GET",
+    "url": "/api/sync/status",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "latestRun": {
+        "runId": "44c4daa7-5d18-4cf1-b64e-764fa9344a1f",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:28:52.405Z",
+        "finishedAt": "2026-12-08T17:29:13.111Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 0,
+        "nextAllowedAt": "2026-12-08T17:33:52.405Z"
+      },
+      "lastSucceededAt": "2026-12-08T17:29:13.111Z",
+      "cooldownRemainingSec": 0,
+      "nextAllowedAt": "2026-12-08T17:33:52.405Z"
+    }
+  },
+  {
+    "t": 1124,
+    "at": "2026-12-08T17:33:55.517Z",
+    "method": "POST",
+    "url": "/api/sync",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "source": "garmin"
+    },
+    "status": 202,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "runId": "b3a891d3-052c-4312-82ad-d0b50a95e229",
+      "source": "garmin",
+      "status": "queued",
+      "requestedAt": "2026-12-08T17:33:55.487Z",
+      "finishedAt": null,
+      "errorMessage": null,
+      "cooldownRemainingSec": 300,
+      "nextAllowedAt": "2026-12-08T17:38:55.487Z"
+    }
+  },
+  {
+    "t": 3144,
+    "at": "2026-12-08T17:33:57.537Z",
+    "method": "GET",
+    "url": "/api/sync/b3a891d3-052c-4312-82ad-d0b50a95e229",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "runId": "b3a891d3-052c-4312-82ad-d0b50a95e229",
+      "source": "garmin",
+      "status": "queued",
+      "requestedAt": "2026-12-08T17:33:55.487Z",
+      "finishedAt": null,
+      "errorMessage": null,
+      "cooldownRemainingSec": 298,
+      "nextAllowedAt": "2026-12-08T17:38:55.487Z"
+    }
+  },
+  {
+    "t": 5161,
+    "at": "2026-12-08T17:33:59.554Z",
+    "method": "GET",
+    "url": "/api/sync/b3a891d3-052c-4312-82ad-d0b50a95e229",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 500,
+    "responseHeaders": {},
+    "responseBody": "Internal Server Error"
+  },
+  {
+    "t": 7169,
+    "at": "2026-12-08T17:34:01.562Z",
+    "method": "GET",
+    "url": "/api/sync/b3a891d3-052c-4312-82ad-d0b50a95e229",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 500,
+    "responseHeaders": {},
+    "responseBody": "Internal Server Error"
+  },
+  {
+    "t": 9176,
+    "at": "2026-12-08T17:34:03.569Z",
+    "method": "GET",
+    "url": "/api/sync/b3a891d3-052c-4312-82ad-d0b50a95e229",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 500,
+    "responseHeaders": {},
+    "responseBody": "Internal Server Error"
+  }
+]

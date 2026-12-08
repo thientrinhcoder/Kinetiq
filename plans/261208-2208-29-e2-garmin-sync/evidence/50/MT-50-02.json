@@ -1,0 +1,56 @@
+[
+  {
+    "size": "402x874",
+    "syncLog": [
+      {
+        "ms": 6,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 14:02, 01/12/2026",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 8,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 14:02, 01/12/2026",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 4017,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 23:42",
+        "live": "Đồng bộ xong. Cập nhật lúc 23:42."
+      }
+    ],
+    "rscRequests": [
+      "/?_rsc=q3mOO9BClNZHexY7"
+    ]
+  },
+  {
+    "size": "430x932",
+    "syncLog": [
+      {
+        "ms": 3,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 14:02, 01/12/2026",
+        "live": "",
+        "click": true
+      },
+      {
+        "ms": 4,
+        "button": "Đang đồng bộ…",
+        "line": "Cập nhật lúc 14:02, 01/12/2026",
+        "live": "Đang đồng bộ dữ liệu Garmin…"
+      },
+      {
+        "ms": 4014,
+        "button": "Đồng bộ ngay",
+        "line": "Cập nhật lúc 23:43",
+        "live": "Đồng bộ xong. Cập nhật lúc 23:43."
+      }
+    ],
+    "rscRequests": [
+      "/?_rsc=q3mOO9BClNZHexY7"
+    ]
+  }
+]

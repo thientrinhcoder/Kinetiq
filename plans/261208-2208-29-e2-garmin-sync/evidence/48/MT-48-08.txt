@@ -1,0 +1,2 @@
+402x874: {"focused":true,"dis":"true","text":"Thử lại sau 04:57","ring":"solid 2px rgb(142, 197, 255)","fv":true} | sau Enter: {"focused":true,"text":"Thử lại sau 04:57"}
+430x932: {"focused":true,"dis":"true","text":"Thử lại sau 04:57","ring":"solid 2px rgb(142, 197, 255)","fv":true} | sau Enter: {"focused":true,"text":"Thử lại sau 04:57"}

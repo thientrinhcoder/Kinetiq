@@ -1,0 +1,52 @@
+[
+  {
+    "size": "402x874",
+    "daysSeen": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26
+    ],
+    "progressbarAt12": {
+      "now": "12",
+      "max": "28",
+      "text": "12 trên 28 ngày",
+      "name": null
+    },
+    "finalLine": "Đồng bộ lần cuối 23:30, 08/12/2026"
+  },
+  {
+    "size": "430x932",
+    "daysSeen": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26
+    ],
+    "progressbarAt12": {
+      "now": "12",
+      "max": "28",
+      "text": "12 trên 28 ngày",
+      "name": null
+    },
+    "finalLine": "Đồng bộ lần cuối 23:30, 08/12/2026"
+  }
+]

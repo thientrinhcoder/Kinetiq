@@ -1,0 +1,85 @@
+== 402x874 /toi/garmin?kich-ban=garmin-backfilling
+- main:
+  - link "Tôi":
+    - /url: /toi?kich-ban=garmin-backfilling
+  - region "Đã kết nối Garmin":
+    - status:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Đã kết nối Garmin" [level=1]
+      - paragraph: Kinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp.
+    - paragraph: Đang nạp lịch sử 12/28 ngày
+    - progressbar "Đang nạp lịch sử 12/28 ngày"
+    - paragraph: Hồi phục và Giấc ngủ hiện dần khi đủ dữ liệu. Sau đó Kinetiq tự đồng bộ nhiều lần mỗi ngày.
+    - button "Về Hôm nay"
+  - region "Quản lý kết nối":
+    - heading "Quản lý kết nối" [level=2]
+    - paragraph: Kiểm tra lần cuối 21:14, 08/12/2026
+    - button "Kiểm tra kết nối"
+    - button "Ngắt kết nối Garmin"
+
+== 402x874 /toi/garmin?kich-ban=garmin-invalid
+- main:
+  - link "Tôi":
+    - /url: /toi?kich-ban=garmin-invalid
+  - region "Garmin không nhận key này":
+    - alert:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Garmin không nhận key này" [level=1]
+      - paragraph: Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+    - heading "Cách khắc phục" [level=2]
+    - list:
+      - listitem: Mở Garmin Connect, vào mục Personal API.
+      - listitem: Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+      - listitem: Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+    - button "Nhập lại key"
+    - link "Mở Garmin Connect (mở trang mới)":
+      - /url: https://connect.garmin.com/app/settings/personalApiToken
+  - region "Quản lý kết nối":
+    - heading "Quản lý kết nối" [level=2]
+    - paragraph: Kiểm tra lần cuối 21:12, 08/12/2026
+    - button "Ngắt kết nối Garmin"
+
+== 402x874 tên hàng /toi: Kết nối GarminĐang nạp lịch sử 12/28 ngàyĐã kết nối
+
+== 430x932 /toi/garmin?kich-ban=garmin-backfilling
+- main:
+  - link "Tôi":
+    - /url: /toi?kich-ban=garmin-backfilling
+  - region "Đã kết nối Garmin":
+    - status:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Đã kết nối Garmin" [level=1]
+      - paragraph: Kinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp.
+    - paragraph: Đang nạp lịch sử 12/28 ngày
+    - progressbar "Đang nạp lịch sử 12/28 ngày"
+    - paragraph: Hồi phục và Giấc ngủ hiện dần khi đủ dữ liệu. Sau đó Kinetiq tự đồng bộ nhiều lần mỗi ngày.
+    - button "Về Hôm nay"
+  - region "Quản lý kết nối":
+    - heading "Quản lý kết nối" [level=2]
+    - paragraph: Kiểm tra lần cuối 21:14, 08/12/2026
+    - button "Kiểm tra kết nối"
+    - button "Ngắt kết nối Garmin"
+
+== 430x932 /toi/garmin?kich-ban=garmin-invalid
+- main:
+  - link "Tôi":
+    - /url: /toi?kich-ban=garmin-invalid
+  - region "Garmin không nhận key này":
+    - alert:
+      - paragraph: Bước 4/4 · Kết quả
+      - heading "Garmin không nhận key này" [level=1]
+      - paragraph: Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+    - heading "Cách khắc phục" [level=2]
+    - list:
+      - listitem: Mở Garmin Connect, vào mục Personal API.
+      - listitem: Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+      - listitem: Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+    - button "Nhập lại key"
+    - link "Mở Garmin Connect (mở trang mới)":
+      - /url: https://connect.garmin.com/app/settings/personalApiToken
+  - region "Quản lý kết nối":
+    - heading "Quản lý kết nối" [level=2]
+    - paragraph: Kiểm tra lần cuối 21:12, 08/12/2026
+    - button "Ngắt kết nối Garmin"
+
+== 430x932 tên hàng /toi: Kết nối GarminĐang nạp lịch sử 12/28 ngàyĐã kết nối

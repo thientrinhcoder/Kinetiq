@@ -1,0 +1,259 @@
+[
+  {
+    "run": 1,
+    "post": {
+      "t": 1126,
+      "at": "2026-12-08T17:03:36.562Z",
+      "method": "POST",
+      "url": "/api/sync",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": {
+        "source": "garmin"
+      },
+      "status": 202,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "b5be1940-8e0b-4f98-8f1e-3c6881792d18",
+        "source": "garmin",
+        "status": "queued",
+        "requestedAt": "2026-12-08T17:03:36.544Z",
+        "finishedAt": null,
+        "errorMessage": null,
+        "cooldownRemainingSec": 300,
+        "nextAllowedAt": "2026-12-08T17:08:36.544Z"
+      }
+    },
+    "lastPoll": {
+      "t": 25315,
+      "at": "2026-12-08T17:04:00.751Z",
+      "method": "GET",
+      "url": "/api/sync/b5be1940-8e0b-4f98-8f1e-3c6881792d18",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "b5be1940-8e0b-4f98-8f1e-3c6881792d18",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:03:36.544Z",
+        "finishedAt": "2026-12-08T17:03:59.541Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 276,
+        "nextAllowedAt": "2026-12-08T17:08:36.544Z"
+      }
+    },
+    "pollCount": 12,
+    "intervalsMs": [
+      2009,
+      2009,
+      2008,
+      2018,
+      2018,
+      2019,
+      2016,
+      2021,
+      2017,
+      2018,
+      2023
+    ]
+  },
+  {
+    "run": 1,
+    "post": {
+      "t": 1131,
+      "at": "2026-12-08T17:08:39.682Z",
+      "method": "POST",
+      "url": "/api/sync",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": {
+        "source": "garmin"
+      },
+      "status": 202,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "aedd00c9-dccf-42c7-8370-7e4cd3389968",
+        "source": "garmin",
+        "status": "queued",
+        "requestedAt": "2026-12-08T17:08:39.662Z",
+        "finishedAt": null,
+        "errorMessage": null,
+        "cooldownRemainingSec": 300,
+        "nextAllowedAt": "2026-12-08T17:13:39.662Z"
+      }
+    },
+    "lastPoll": {
+      "t": 23299,
+      "at": "2026-12-08T17:09:01.850Z",
+      "method": "GET",
+      "url": "/api/sync/aedd00c9-dccf-42c7-8370-7e4cd3389968",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "aedd00c9-dccf-42c7-8370-7e4cd3389968",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:08:39.662Z",
+        "finishedAt": "2026-12-08T17:08:59.828Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 278,
+        "nextAllowedAt": "2026-12-08T17:13:39.662Z"
+      }
+    },
+    "pollCount": 11,
+    "intervalsMs": [
+      2012,
+      2018,
+      2019,
+      2016,
+      2017,
+      2014,
+      2019,
+      2008,
+      2008,
+      2017
+    ]
+  },
+  {
+    "run": 2,
+    "post": {
+      "t": 1080,
+      "at": "2026-12-08T17:18:46.002Z",
+      "method": "POST",
+      "url": "/api/sync",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": {
+        "source": "garmin"
+      },
+      "status": 202,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "3e6eafb5-6582-4019-b45e-f3d4e3624bc5",
+        "source": "garmin",
+        "status": "queued",
+        "requestedAt": "2026-12-08T17:18:45.983Z",
+        "finishedAt": null,
+        "errorMessage": null,
+        "cooldownRemainingSec": 300,
+        "nextAllowedAt": "2026-12-08T17:23:45.983Z"
+      }
+    },
+    "lastPoll": {
+      "t": 23279,
+      "at": "2026-12-08T17:19:08.201Z",
+      "method": "GET",
+      "url": "/api/sync/3e6eafb5-6582-4019-b45e-f3d4e3624bc5",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "3e6eafb5-6582-4019-b45e-f3d4e3624bc5",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:18:45.983Z",
+        "finishedAt": "2026-12-08T17:19:06.529Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 278,
+        "nextAllowedAt": "2026-12-08T17:23:45.983Z"
+      }
+    },
+    "pollCount": 11,
+    "intervalsMs": [
+      2017,
+      2022,
+      2018,
+      2016,
+      2017,
+      2019,
+      2015,
+      2014,
+      2018,
+      2020
+    ]
+  },
+  {
+    "run": 3,
+    "post": {
+      "t": 1123,
+      "at": "2026-12-08T17:28:52.430Z",
+      "method": "POST",
+      "url": "/api/sync",
+      "requestHeaders": {
+        "content-type": "application/json"
+      },
+      "requestBody": {
+        "source": "garmin"
+      },
+      "status": 202,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "44c4daa7-5d18-4cf1-b64e-764fa9344a1f",
+        "source": "garmin",
+        "status": "queued",
+        "requestedAt": "2026-12-08T17:28:52.405Z",
+        "finishedAt": null,
+        "errorMessage": null,
+        "cooldownRemainingSec": 300,
+        "nextAllowedAt": "2026-12-08T17:33:52.405Z"
+      }
+    },
+    "lastPoll": {
+      "t": 23320,
+      "at": "2026-12-08T17:29:14.627Z",
+      "method": "GET",
+      "url": "/api/sync/44c4daa7-5d18-4cf1-b64e-764fa9344a1f",
+      "requestHeaders": {},
+      "requestBody": null,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseBody": {
+        "runId": "44c4daa7-5d18-4cf1-b64e-764fa9344a1f",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:28:52.405Z",
+        "finishedAt": "2026-12-08T17:29:13.111Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 278,
+        "nextAllowedAt": "2026-12-08T17:33:52.405Z"
+      }
+    },
+    "pollCount": 11,
+    "intervalsMs": [
+      2019,
+      2018,
+      2016,
+      2019,
+      2012,
+      2020,
+      2017,
+      2020,
+      2016,
+      2011
+    ]
+  }
+]
