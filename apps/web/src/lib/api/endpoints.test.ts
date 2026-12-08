@@ -6,3 +6,14 @@ describe("endpoints", () => {
   it.todo("today là GET /api/today, phản hồi TodayResponseSchema");
   it.todo("mọi path bắt đầu bằng /api/");
 });
+
+describe("endpoints Garmin", () => {
+  it.todo("garminConnection là GET /api/sources/garmin, phản hồi SourceConnectionSchema, không có thân yêu cầu");
+  it.todo("garminConnect là PUT /api/sources/garmin, yêu cầu GarminConnectRequestSchema { apiKey }, phản hồi ConnectionCheckResultSchema");
+  it.todo("garminCheck là POST /api/sources/garmin/check, không có thân, phản hồi ConnectionCheckResultSchema");
+  it.todo("garminDisconnect là DELETE /api/sources/garmin, phản hồi NoContentSchema");
+  it.todo("NoContentSchema nhận thân rỗng (204) và trả undefined");
+  it.todo("NoContentSchema nhận thân là một SourceConnection hợp lệ (not_connected) và vẫn trả undefined");
+  it.todo("NoContentSchema từ chối thân khác, ví dụ { ok: true }, nên client ném ApiClientError kind contract");
+  it.todo("ConnectionCheckResult ok = false vẫn qua schema ở HTTP 200, không bị coi là lỗi gọi");
+});

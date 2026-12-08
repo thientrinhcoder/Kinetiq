@@ -7,5 +7,9 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     getHealth: () => client.call(endpoints.health),
     getToday: ({ date } = {}) => client.call(endpoints.today, { searchParams: { date } }),
     requestSync: (request = { source: "garmin" }) => client.call(endpoints.sync, { body: request }),
+    getGarminConnection: () => client.call(endpoints.garminConnection),
+    connectGarmin: (request) => client.call(endpoints.garminConnect, { body: request }),
+    checkGarminConnection: () => client.call(endpoints.garminCheck),
+    disconnectGarmin: () => client.call(endpoints.garminDisconnect),
   };
 }

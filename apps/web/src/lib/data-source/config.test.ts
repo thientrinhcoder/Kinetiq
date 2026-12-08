@@ -13,4 +13,6 @@ describe("resolveMockScenario", () => {
   it.todo("nhận learning, rate-limited, sync-failed, unauthorized, offline");
   it.todo("kịch bản lạ quay về ready, không làm sập trang");
   it.todo("mảng giá trị query lấy phần tử đầu");
+  it.todo("nhận bốn kịch bản Garmin: garmin-not-connected, garmin-backfilling, garmin-needs-reauth, garmin-invalid");
+  it.todo("kịch bản Garmin không đổi dữ liệu Hôm nay: getToday vẫn trả todayReadyFixture");
 });
