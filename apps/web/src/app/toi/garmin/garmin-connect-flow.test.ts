@@ -12,6 +12,8 @@ describe("hàm chọn màn của luồng kết nối", () => {
 });
 
 describe("GarminConnectFlow (/toi/garmin)", () => {
+  it.todo("gửi key gặp lỗi máy chủ: quay về màn dán key mà khung màn không giành focus khỏi ô key");
+  it.todo("không tải được trạng thái (lỗi hoặc ngoại tuyến): màn có đúng một h1 \"Chưa tải được kết nối Garmin\"");
   describe("ca thường", () => {
     it.todo("mở màn: 'Đang tải kết nối Garmin…' role='status', rồi màn theo GET /api/sources/garmin");
     it.todo("not_connected: màn 1 'Tạo key Garmin'; 'Tôi đã có key' sang màn 2 'Dán key Garmin', con trỏ về đầu màn mới");

@@ -2,7 +2,7 @@
 
 import { GarminConnectRequestSchema } from "@kinetiq/contracts";
 import { Eye, EyeOff, KeyRound, TriangleAlert, WifiOff } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AuthNotice } from "@/components/auth/auth-notice";
 import { useOnStateChange } from "@/components/auth/use-on-state-change";
 import { Button } from "@/components/ui/button";
@@ -99,12 +99,20 @@ export function GarminKeyForm({ state = IDLE, onSubmit, onShowGuide, headingLeve
   const [error, setError] = useState<string>();
   const reauth = state.kind === "needs-reauth";
 
-  // Quay lại vì key sai hoặc gửi không được: con trỏ về ô key, chọn sẵn để dán đè.
-  useOnStateChange(state, (next) => {
+  // Quay lại vì key sai hoặc gửi không được: con trỏ về ô key, chọn sẵn để dán đè. Chạy cả khi màn vừa
+  // được dựng lại với trạng thái lỗi (từ màn "Đang kiểm tra" quay về) lẫn khi trạng thái đổi tại chỗ.
+  const focusKey = (next: GarminKeyFormState) => {
     if (next.kind === "idle") return;
     inputRef.current?.focus();
     inputRef.current?.select();
-  });
+  };
+  useOnStateChange(state, focusKey);
+  const initialState = useRef(state);
+  useEffect(() => {
+    if (initialState.current.kind !== "needs-reauth") focusKey(initialState.current);
+    // Chỉ chạy lúc dựng màn.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

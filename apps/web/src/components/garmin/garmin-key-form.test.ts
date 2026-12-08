@@ -2,6 +2,7 @@ import { describe, it } from "vitest";
 
 describe("GarminKeyForm (màn 2)", () => {
   describe("ca thường", () => {
+    it.todo("dựng lại từ màn Đang kiểm tra với trạng thái server-error hoặc invalid-key: focus ở ô key, chữ được chọn sẵn");
     it.todo("hiện 'Bước 2/4 · Dán key', tiêu đề 'Dán key Garmin', ô 'Key Personal API' và nút 'Kiểm tra kết nối'");
     it.todo("ô key mặc định type='password'; bấm 'Hiện key' đổi sang text, aria-pressed=true, tên nút thành 'Ẩn key'");
     it.todo("gửi key 40 ký tự có khoảng trắng hai đầu gọi onSubmit với apiKey đã bỏ khoảng trắng");

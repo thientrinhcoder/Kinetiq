@@ -6,7 +6,7 @@ Lượt chạy QA giao diện 08–09/12/2026 (giờ Việt Nam) cho các kịch
 Mọi ca chạy bằng Playwright Chromium ở hai cỡ 402×874 và 430×932. Ca đo được thì chấm bằng script
 (chữ, thuộc tính ARIA, kích thước, request); ảnh dùng để người xem đối chiếu.
 
-**Tổng:** 75 ca: **71 đạt, 3 không đạt, 1 bỏ qua**.
+**Tổng:** 75 ca: **71 đạt, 3 không đạt, 1 bỏ qua** ở lượt QA trên `6eaaff0`. Sau khi sửa, MT-35-12 và MT-35-15 chạy lại đạt (xem `35/MT-35-12-15-retest.txt`): **73 đạt, 1 không đạt (MT-48-06, lệch kịch bản trên trang thử), 1 bỏ qua**.
 
 | Story | Số ca | Đạt | Không đạt | Bỏ qua |
 |---|---|---|---|---|
@@ -70,10 +70,10 @@ Mọi ca chạy bằng Playwright Chromium ở hai cỡ 402×874 và 430×932. C
 | MT-35-09 | Key hết hạn (`needs_reauth`): cảnh báo và đường nhập key mới | Đạt | h1 trong `alert`, lời tạm dừng, "lần cuối 22:00, 07/12/2026", chỉ còn "Ngắt kết nối Garmin" ở khối quản lý; "Nhập key mới" → màn 2 đúng tiêu đề; key đúng → nạp 0/28 |
 | MT-35-10 | Garmin giới hạn lượt kiểm tra | Đạt | 2 bước, "Garmin cho kiểm tra lại từ" = giờ + 2 phút; hàng `/toi` chip "Chưa kiểm tra xong"; "Kiểm tra lại" → "Đã kết nối Garmin" |
 | MT-35-11 | Garmin bận | Đạt | Đúng lời "Máy chủ Garmin đang bận…", "Kiểm tra lại"/"Nhập key khác", không có dòng giờ thử lại |
-| MT-35-12 | Máy chủ Kinetiq lỗi và ngoại tuyến | Không đạt | **Lỗi:** A về màn 2 có khối "Máy chủ Kinetiq chưa phản hồi", ô trống nhưng **focus ở `div[tabindex=-1]` chứ không ở ô key**. B ngoại tuyến: không sang màn 3, khối xám, key còn, focus + chọn sẵn; có mạng đi tiếp màn 3 → 4 |
+| MT-35-12 | Máy chủ Kinetiq lỗi và ngoại tuyến | Không đạt → Đạt khi chạy lại sau sửa | **Lỗi:** A về màn 2 có khối "Máy chủ Kinetiq chưa phản hồi", ô trống nhưng **focus ở `div[tabindex=-1]` chứ không ở ô key**. B ngoại tuyến: không sang màn 3, khối xám, key còn, focus + chọn sẵn; có mạng đi tiếp màn 3 → 4 |
 | MT-35-13 | Key không bị lưu | Đạt | localStorage, sessionStorage, URL, DOM không chứa key thử; màn 3/4 không còn ô key (`MT-35-13.json`); ảnh: màn 4 lúc kiểm (chép từ ảnh MT-35-05 cùng thời điểm) |
 | MT-35-14 | Lỗi khi tải trạng thái | Đạt | `alert` "Chưa tải được kết nối Garmin" + "…thử lại sau 2 phút.", "Thử lại" vẫn lỗi; hàng `/toi` "Chưa tải được trạng thái. Mở để thử lại.", `/toi` vẫn dùng được; `offline` cũng ra khối lỗi |
-| MT-35-15 | Bố cục: không cuộn ngang, vùng chạm, Dynamic Island | Không đạt | **Lỗi:** 40 lần đo đều không cuộn ngang, không vùng chạm nhỏ, nút cuối không bị nav che; nhưng màn lỗi tải (`rate-limited`) **không có h1** ở cả hai cỡ (`MT-35-15.json`); ảnh: màn lỗi tải không có h1 (cùng trạng thái MT-35-14) |
+| MT-35-15 | Bố cục: không cuộn ngang, vùng chạm, Dynamic Island | Không đạt → Đạt khi chạy lại sau sửa | **Lỗi:** 40 lần đo đều không cuộn ngang, không vùng chạm nhỏ, nút cuối không bị nav che; nhưng màn lỗi tải (`rate-limited`) **không có h1** ở cả hai cỡ (`MT-35-15.json`); ảnh: màn lỗi tải không có h1 (cùng trạng thái MT-35-14) |
 | MT-35-16 | Focus và bàn phím | Đạt | Mỗi lần đổi màn focus ở `div[tabindex=-1]`; Tab màn 2 đúng thứ tự; vòng focus 2px (`MT-35-16.json`) |
 | MT-35-17 | Nhãn trợ năng (VoiceOver hoặc cây accessibility) | Đạt | `status`/`alert` đúng chỗ, `aria-busy`, `progressbar` 0–28 + `aria-valuetext`, "Mở Garmin Connect (mở trang mới)", `aria-pressed`, `aria-expanded`; tên hàng `/toi` "Kết nối Garmin Đang nạp lịch sử 12/28 ngày Đã kết nối" (`MT-35-17.txt`) |
 | MT-35-18 | Giảm chuyển động | Đạt | reduce: vòng xoay đứng yên, đầu màn 4 chỉ mờ dần (không trượt), thanh tiến độ `transition: none` |

@@ -1,0 +1,1 @@
+- [UI QA Playwright pitfalls](ui-qa-playwright-pitfalls.md) — shared scratchpad, API-mode alert on `/`, aria-disabled clicks, pg-boss backfill after SIGTERM

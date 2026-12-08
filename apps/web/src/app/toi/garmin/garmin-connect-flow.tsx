@@ -226,7 +226,8 @@ export function GarminConnectFlow({ scenario }: { scenario?: MockScenario }) {
       go(stepFromCheckResult(result));
     } catch (error) {
       handleUnauthorized(error);
-      go({ screen: "form", state: formStateForError(error) });
+      // Không qua `go`: màn dán key tự đưa con trỏ về ô key (chọn sẵn để dán đè), không để khung màn giành focus.
+      setStep({ screen: "form", state: formStateForError(error) });
     }
   };
 
@@ -279,12 +280,13 @@ export function GarminConnectFlow({ scenario }: { scenario?: MockScenario }) {
   let content: ReactNode;
   switch (step.screen) {
     case "loading":
-      content = <LoadingState title="Đang tải kết nối Garmin…" layout="page" />;
+      content = <LoadingState title="Đang tải kết nối Garmin…" layout="page" headingLevel={1} />;
       break;
     case "load-error":
       content = step.offline ? (
         <OfflineState
           layout="page"
+          headingLevel={1}
           description="Cần kết nối mạng để xem trạng thái Garmin. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại."
           action={
             <Button variant="secondary" size="sm" icon={<RefreshCw />} onClick={retryLoad}>
@@ -295,6 +297,7 @@ export function GarminConnectFlow({ scenario }: { scenario?: MockScenario }) {
       ) : (
         <ErrorState
           layout="page"
+          headingLevel={1}
           title="Chưa tải được kết nối Garmin"
           description={step.description}
           onRetry={retryLoad}

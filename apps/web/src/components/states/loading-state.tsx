@@ -13,7 +13,7 @@ export type LoadingStateProps = Omit<ComponentProps<"div">, "title"> & {
    * `title` chuyển thành chữ ẩn cho trình đọc màn hình.
    */
   children?: ReactNode;
-  headingLevel?: 2 | 3;
+  headingLevel?: 1 | 2 | 3;
 };
 
 /**

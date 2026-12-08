@@ -1,0 +1,13 @@
+# Chạy lại MT-35-12 (bước A) và MT-35-15 (màn lỗi tải) sau khi sửa, 09/12/2026
+Môi trường: web dev chế độ mock cổng 4637, Chromium của ứng dụng, khung 1024 px; đăng nhập mock.
+
+MT-35-12 bước A: /toi/garmin?kich-ban=garmin-not-connected → "Tôi đã có key" → dán key mẫu lỗi máy chủ
+(`loi-…`) → Enter → chờ 4 giây.
+  document.activeElement = INPUT (ô "Key Personal API")   → trước khi sửa: div[tabindex=-1] của khung màn
+  khối báo: "Máy chủ Kinetiq chưa phản hồi / Key chưa được lưu. Hãy thử lại sau ít phút."
+  Kết quả: Đạt
+
+MT-35-15 màn lỗi tải:
+  ?kich-ban=rate-limited → h1 = ["Chưa tải được kết nối Garmin"], h2 = [], scrollWidth 1024 = clientWidth 1024
+  ?kich-ban=offline      → h1 = ["Chưa tải được kết nối Garmin"], h2 = []
+  Trước khi sửa: không có h1, chỉ có h2. Kết quả: Đạt
