@@ -1,0 +1,432 @@
+// Chuẩn hoá payload thô của Garmin Personal API thành dòng của bốn bảng `daily_metrics`, `sleeps`,
+// `hr_samples`, `activities`. Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
+// cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
+// quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
+// docs/health-metrics-formula-spec.md. Không gán 0 cho trường vắng: thiếu là `null` (hoặc không có dòng).
+
+/** Một dòng `raw_payloads` đã lưu (chỉ các cột cần cho chuẩn hoá). */
+export interface GarminRawPayloadRow {
+  id: string;
+  endpoint: string;
+  /** `YYYY-MM-DD`, gồm cả hai đầu. */
+  windowStart: string;
+  windowEnd: string;
+  /** JSON nguyên bản như đã lưu trong cột `payload`. */
+  payload: unknown;
+  /** Lần kéo gần nhất; payload kéo sau thắng khi hai payload cùng ghi một khoá. */
+  fetchedAt: Date | string;
+}
+
+export interface NormalizedDailyMetric {
+  metricDate: string;
+  rawPayloadId: string;
+  hrvNightAvgMs: number | null;
+  restingHrBpm: number | null;
+  minHrBpm: number | null;
+  maxHrBpm: number | null;
+  steps: number | null;
+  intensityMinutesModerate: number | null;
+  intensityMinutesVigorous: number | null;
+  stressAvg: number | null;
+  bodyBatteryMax: number | null;
+  bodyBatteryMin: number | null;
+  bodyBatteryLatest: number | null;
+  napSeconds: number | null;
+}
+
+export interface NormalizedSleep {
+  sleepDate: string;
+  rawPayloadId: string;
+  sleepStart: Date;
+  sleepEnd: Date;
+  asleepSeconds: number;
+  deepSeconds: number | null;
+  lightSeconds: number | null;
+  remSeconds: number | null;
+  awakeSeconds: number | null;
+  awakeCount: number | null;
+  avgRespirationBrpm: number | null;
+  avgSpo2Pct: number | null;
+  napSeconds: number | null;
+  vendorScore: number | null;
+}
+
+export interface NormalizedHrSample {
+  ts: Date;
+  bpm: number;
+  rawPayloadId: string;
+}
+
+export interface NormalizedActivity {
+  sourceActivityId: string;
+  rawPayloadId: string;
+  activityType: string;
+  name: string | null;
+  startAt: Date;
+  durationSeconds: number;
+  distanceM: number | null;
+  avgHrBpm: number | null;
+  maxHrBpm: number | null;
+  hrZone1Seconds: number | null;
+  hrZone2Seconds: number | null;
+  hrZone3Seconds: number | null;
+  hrZone4Seconds: number | null;
+  hrZone5Seconds: number | null;
+}
+
+export interface NormalizedGarminData {
+  dailyMetrics: NormalizedDailyMetric[];
+  sleeps: NormalizedSleep[];
+  hrSamples: NormalizedHrSample[];
+  activities: NormalizedActivity[];
+}
+
+/** Khoảng ngày lịch giờ Việt Nam `YYYY-MM-DD`, gồm hai đầu. */
+export interface DateRange {
+  from: string;
+  to: string;
+}
+
+export interface NormalizeOptions {
+  /**
+   * Chỉ giữ dòng thuộc khoảng: `metric_date`, `sleep_date` trong khoảng; `hr_samples.ts`,
+   * `activities.start_at` có ngày lịch giờ Việt Nam trong khoảng. Bỏ trống: giữ mọi dòng.
+   */
+  range?: DateRange;
+}
+
+/** Giờ Việt Nam: UTC+7, không có giờ mùa hè. */
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/** Ngày lịch giờ Việt Nam (`YYYY-MM-DD`) của một thời điểm. */
+export function vietnamDateOf(instant: Date): string {
+  return new Date(instant.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** `[00:00 ngày from, 00:00 ngày sau to)` giờ Việt Nam, dạng UTC. */
+export function vietnamDayBounds(range: DateRange): { start: Date; end: Date } {
+  const start = new Date(Date.parse(`${range.from}T00:00:00Z`) - VN_OFFSET_MS);
+  const end = new Date(Date.parse(`${range.to}T00:00:00Z`) + 24 * 60 * 60 * 1000 - VN_OFFSET_MS);
+  return { start, end };
+}
+
+/**
+ * Thời điểm Garmin: số mili giây epoch, hoặc chuỗi `*GMT` không có hậu tố múi giờ
+ * (`2026-11-10T23:10:15.0`, `2026-11-14 02:56:26`) hiểu là UTC. Sai hình thức thì `null`.
+ */
+export function parseGarminInstant(value: unknown): Date | null {
+  if (typeof value === "number") return Number.isFinite(value) ? new Date(value) : null;
+  if (typeof value !== "string") return null;
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/.exec(value.trim());
+  if (!m) return null;
+  const ms = Date.parse(`${m[1]}T${m[2]}${m[3] ?? ""}${m[4] ?? "Z"}`);
+  return Number.isNaN(ms) ? null : new Date(ms);
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function pick(value: unknown, ...path: string[]): unknown {
+  let cur: unknown = value;
+  for (const key of path) {
+    const rec = asRecord(cur);
+    if (!rec) return undefined;
+    cur = rec[key];
+  }
+  return cur;
+}
+
+/** Số hữu hạn hoặc `null`; không bao giờ đổi trường vắng thành 0. */
+function num(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** Như `num` nhưng làm tròn cho cột `integer` (Garmin có lúc trả `131.0`). */
+function int(value: unknown): number | null {
+  const n = num(value);
+  return n === null ? null : Math.round(n);
+}
+
+function str(value: unknown): string | null {
+  return typeof value === "string" && value.trim() !== "" ? value : null;
+}
+
+function dateStr(value: unknown): string | null {
+  return typeof value === "string" && DATE_RE.test(value) ? value : null;
+}
+
+const fetchedMs = (row: GarminRawPayloadRow): number =>
+  row.fetchedAt instanceof Date ? row.fetchedAt.getTime() : Date.parse(row.fetchedAt);
+
+/** Payload cũ trước, payload kéo sau cùng ghi đè (N3); hoà thì theo endpoint, ngày, id cho ổn định. */
+function compareRows(a: GarminRawPayloadRow, b: GarminRawPayloadRow): number {
+  return (
+    fetchedMs(a) - fetchedMs(b) ||
+    cmp(a.endpoint, b.endpoint) ||
+    cmp(a.windowStart, b.windowStart) ||
+    cmp(a.id, b.id)
+  );
+}
+
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// --- daily_metrics -----------------------------------------------------------------------------
+
+type DailyField = Exclude<keyof NormalizedDailyMetric, "metricDate" | "rawPayloadId">;
+
+/** Endpoint nào được chọn làm `raw_payload_id` của dòng ngày khi nhiều endpoint cùng góp. */
+const DAILY_ENDPOINT_PRIORITY = ["daily-summaries", "heart-rate-daily", "hrv-daily", "sleep-daily"];
+
+interface DailyContribution {
+  endpoint: string;
+  rawPayloadId: string;
+  fields: Partial<Record<DailyField, number | null>>;
+}
+
+/**
+ * Nguồn của từng trường theo thứ tự ưu tiên: nhịp tim lấy `heart-rate-daily` trước, thiếu thì
+ * `daily-summaries` (cùng số ở 30/30 ngày spike); còn lại mỗi trường chỉ có một endpoint.
+ */
+const FIELD_ENDPOINT_PRIORITY: Partial<Record<DailyField, string[]>> = {
+  restingHrBpm: ["heart-rate-daily", "daily-summaries"],
+  minHrBpm: ["heart-rate-daily", "daily-summaries"],
+  maxHrBpm: ["heart-rate-daily", "daily-summaries"],
+};
+
+const DAILY_FIELDS: DailyField[] = [
+  "hrvNightAvgMs",
+  "restingHrBpm",
+  "minHrBpm",
+  "maxHrBpm",
+  "steps",
+  "intensityMinutesModerate",
+  "intensityMinutesVigorous",
+  "stressAvg",
+  "bodyBatteryMax",
+  "bodyBatteryMin",
+  "bodyBatteryLatest",
+  "napSeconds",
+];
+
+function dailySummaryItems(payload: unknown): unknown[] {
+  const data = pick(payload, "data");
+  if (Array.isArray(data)) return data;
+  return Array.isArray(payload) ? payload : [];
+}
+
+function mergeDaily(date: string, contributions: DailyContribution[]): NormalizedDailyMetric | null {
+  const row = { metricDate: date } as NormalizedDailyMetric;
+  let hasValue = false;
+  for (const field of DAILY_FIELDS) {
+    const order = FIELD_ENDPOINT_PRIORITY[field];
+    let value: number | null = null;
+    if (order) {
+      for (const endpoint of order) {
+        // Đóng góp đã sắp theo thời gian kéo; trong cùng endpoint, bản sau thắng.
+        const latest = contributions.filter((c) => c.endpoint === endpoint && c.fields[field] !== undefined).at(-1);
+        const v = latest?.fields[field] ?? null;
+        if (v !== null) {
+          value = v;
+          break;
+        }
+      }
+    } else {
+      const latest = contributions.filter((c) => c.fields[field] !== undefined).at(-1);
+      value = latest?.fields[field] ?? null;
+    }
+    row[field] = value;
+    if (value !== null) hasValue = true;
+  }
+  if (!hasValue) return null;
+  const owner = [...contributions].sort(
+    (a, b) => DAILY_ENDPOINT_PRIORITY.indexOf(a.endpoint) - DAILY_ENDPOINT_PRIORITY.indexOf(b.endpoint),
+  );
+  // Trong endpoint ưu tiên nhất, lấy payload kéo sau cùng (sort ổn định giữ thứ tự thời gian).
+  const best = owner.filter((c) => c.endpoint === owner[0]!.endpoint).at(-1)!;
+  row.rawPayloadId = best.rawPayloadId;
+  return row;
+}
+
+// --- chuẩn hoá ---------------------------------------------------------------------------------
+
+/**
+ * Chuẩn hoá các dòng `raw_payloads` của Garmin. Endpoint lạ bị bỏ qua; payload sai hình thức thì
+ * phần sai bị bỏ, không ném lỗi. Đầu ra sắp theo khoá chống trùng của từng bảng.
+ */
+export function normalizeGarmin(
+  rawPayloads: readonly GarminRawPayloadRow[],
+  options: NormalizeOptions = {},
+): NormalizedGarminData {
+  const rows = [...rawPayloads].sort(compareRows);
+  const daily = new Map<string, DailyContribution[]>();
+  const sleeps = new Map<string, NormalizedSleep>();
+  const hr = new Map<number, NormalizedHrSample>();
+  const activities = new Map<string, NormalizedActivity>();
+
+  const contribute = (date: string | null, c: DailyContribution) => {
+    if (!date) return;
+    const list = daily.get(date) ?? [];
+    list.push(c);
+    daily.set(date, list);
+  };
+
+  for (const row of rows) {
+    const p = row.payload;
+    switch (row.endpoint) {
+      case "daily-summaries":
+        for (const item of dailySummaryItems(p)) {
+          contribute(dateStr(pick(item, "calendarDate")), {
+            endpoint: row.endpoint,
+            rawPayloadId: row.id,
+            fields: {
+              restingHrBpm: int(pick(item, "heartRate", "restingValue")),
+              minHrBpm: int(pick(item, "heartRate", "minValue")),
+              maxHrBpm: int(pick(item, "heartRate", "maxValue")),
+              steps: int(pick(item, "movement", "steps", "value")),
+              intensityMinutesModerate: int(pick(item, "intensityMinutes", "moderate")),
+              intensityMinutesVigorous: int(pick(item, "intensityMinutes", "vigorous")),
+              stressAvg: int(pick(item, "stress", "avgLevel")),
+              bodyBatteryMax: int(pick(item, "bodyBattery", "maxValue")),
+              bodyBatteryMin: int(pick(item, "bodyBattery", "minValue")),
+              bodyBatteryLatest: int(pick(item, "bodyBattery", "latestValue")),
+            },
+          });
+        }
+        break;
+
+      case "heart-rate-daily": {
+        contribute(dateStr(pick(p, "calendarDate")) ?? row.windowStart, {
+          endpoint: row.endpoint,
+          rawPayloadId: row.id,
+          fields: {
+            restingHrBpm: int(pick(p, "restingHeartRate")),
+            minHrBpm: int(pick(p, "minHeartRate")),
+            maxHrBpm: int(pick(p, "maxHeartRate")),
+          },
+        });
+        const values = pick(p, "heartRateValues");
+        if (Array.isArray(values)) {
+          for (const sample of values) {
+            if (!Array.isArray(sample)) continue;
+            const ts = parseGarminInstant(sample[0]);
+            const bpm = int(sample[1]);
+            // Mẫu null bị bỏ; cột `bpm > 0`. Mẫu ngoài 30–230 vẫn lưu, tầng tính điểm lọc.
+            if (!ts || bpm === null || bpm <= 0) continue;
+            hr.set(ts.getTime(), { ts, bpm, rawPayloadId: row.id });
+          }
+        }
+        break;
+      }
+
+      case "hrv-daily": {
+        // HRV đêm gắn vào ngày thức dậy của giấc ngủ chính (cùng cách tính `sleep_date`).
+        const wake = parseGarminInstant(pick(p, "sleepEndTimestampGMT"));
+        const date = wake
+          ? vietnamDateOf(wake)
+          : (dateStr(pick(p, "hrvSummary", "calendarDate")) ?? row.windowStart);
+        contribute(date, {
+          endpoint: row.endpoint,
+          rawPayloadId: row.id,
+          fields: { hrvNightAvgMs: num(pick(p, "hrvSummary", "lastNightAvg")) },
+        });
+        break;
+      }
+
+      case "sleep-daily": {
+        const asleep = int(pick(p, "sleepTimeSeconds"));
+        const nap = int(pick(p, "napTimeSeconds"));
+        const start = parseGarminInstant(pick(p, "sleepStartTimestampGMT"));
+        const end = parseGarminInstant(pick(p, "sleepEndTimestampGMT"));
+        const hasMainSleep = asleep !== null && asleep >= 0 && start !== null && end !== null && end > start;
+        if (hasMainSleep) {
+          const sleepDate = vietnamDateOf(end);
+          sleeps.set(sleepDate, {
+            sleepDate,
+            rawPayloadId: row.id,
+            sleepStart: start,
+            sleepEnd: end,
+            asleepSeconds: asleep,
+            deepSeconds: int(pick(p, "deepSleepSeconds")),
+            lightSeconds: int(pick(p, "lightSleepSeconds")),
+            remSeconds: int(pick(p, "remSleepSeconds")),
+            awakeSeconds: int(pick(p, "awakeSleepSeconds")),
+            awakeCount: int(pick(p, "awakeCount")),
+            avgRespirationBrpm: num(pick(p, "averageRespirationValue")),
+            avgSpo2Pct: num(pick(p, "averageSpO2Value")),
+            napSeconds: nap !== null && nap >= 0 ? nap : null,
+            vendorScore: int(pick(p, "sleepScores", "overall", "value")),
+          });
+        } else if (nap !== null && nap >= 0) {
+          // Ngày không có giấc ngủ chính: ngủ trưa lưu ở `daily_metrics.nap_seconds`.
+          contribute(dateStr(pick(p, "calendarDate")) ?? row.windowStart, {
+            endpoint: row.endpoint,
+            rawPayloadId: row.id,
+            fields: { napSeconds: nap },
+          });
+        }
+        break;
+      }
+
+      case "activities-search": {
+        const list = Array.isArray(p) ? p : [];
+        for (const item of list) {
+          const idValue = pick(item, "activityId");
+          const sourceActivityId =
+            typeof idValue === "number" && Number.isSafeInteger(idValue) ? String(idValue) : str(idValue);
+          const startAt =
+            parseGarminInstant(pick(item, "startTimeGMT")) ?? parseGarminInstant(pick(item, "beginTimestamp"));
+          const duration = num(pick(item, "duration"));
+          if (!sourceActivityId || !startAt || duration === null || duration < 0) continue;
+          activities.set(sourceActivityId, {
+            sourceActivityId,
+            rawPayloadId: row.id,
+            activityType: str(pick(item, "activityType", "typeKey")) ?? "unknown",
+            name: str(pick(item, "activityName")),
+            startAt,
+            durationSeconds: duration,
+            distanceM: num(pick(item, "distance")),
+            avgHrBpm: int(pick(item, "averageHR")),
+            maxHrBpm: int(pick(item, "maxHR")),
+            hrZone1Seconds: num(pick(item, "hrTimeInZone_1")),
+            hrZone2Seconds: num(pick(item, "hrTimeInZone_2")),
+            hrZone3Seconds: num(pick(item, "hrTimeInZone_3")),
+            hrZone4Seconds: num(pick(item, "hrTimeInZone_4")),
+            hrZone5Seconds: num(pick(item, "hrTimeInZone_5")),
+          });
+        }
+        break;
+      }
+
+      default:
+        break;
+    }
+  }
+
+  const range = options.range;
+  const inDateRange = (d: string) => !range || (d >= range.from && d <= range.to);
+  const bounds = range ? vietnamDayBounds(range) : null;
+  const inInstantRange = (t: Date) => !bounds || (t >= bounds.start && t < bounds.end);
+
+  const dailyMetrics: NormalizedDailyMetric[] = [];
+  for (const date of [...daily.keys()].sort()) {
+    if (!inDateRange(date)) continue;
+    const merged = mergeDaily(date, daily.get(date)!);
+    if (merged) dailyMetrics.push(merged);
+  }
+
+  return {
+    dailyMetrics,
+    sleeps: [...sleeps.values()].filter((s) => inDateRange(s.sleepDate)).sort((a, b) => cmp(a.sleepDate, b.sleepDate)),
+    hrSamples: [...hr.values()].filter((s) => inInstantRange(s.ts)).sort((a, b) => a.ts.getTime() - b.ts.getTime()),
+    activities: [...activities.values()]
+      .filter((a) => inInstantRange(a.startAt))
+      .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
+  };
+}

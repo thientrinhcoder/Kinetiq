@@ -118,7 +118,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | Tệp | Ai được sửa |
 |---|---|
 | `packages/contracts/src/*` | đợt 0; sau đó chỉ thêm, luồng nào thêm phải ghi trong báo cáo |
-| `packages/db/drizzle/*` (migration) | đợt 2: chỉ `be-connect` (0006); đợt 3: chỉ `be-history` (0007); số khác cần phiên điều phối cấp |
+| `packages/db/drizzle/*` (migration) | đợt 2: `be-connect` (0006), `be-ingest` (0007, cột `nap_seconds`); đợt 3: chỉ `be-history` (0008); số khác cần phiên điều phối cấp |
 | `packages/db/src/schema/health.ts` | cùng luồng sở hữu migration của đợt |
 | `apps/api/src/app.module.ts` | `be-connect` thêm `SourcesModule`, `be-sync-api` sửa `SyncModule`; phiên điều phối gộp |
 | `apps/worker/src/index.ts`, `main.ts` | `be-pgboss` dựng; các luồng sau chỉ đăng ký handler trong tệp của mình |

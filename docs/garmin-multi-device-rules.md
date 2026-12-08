@@ -78,8 +78,9 @@ khoản, (b) không tạo bản trùng khi đồng bộ lại, (c) gộp các kh
    `deviceId`, sau khi bỏ phần nằm trong giấc ngủ chính. Không cộng `napTimeSec` của các giấc chồng nhau.
 3. Giấc trưa thuộc ngày lịch giờ Việt Nam chứa `napStartTimestampGMT` (khớp `calendarDate` của giấc ở
    11/11 giấc trong spike).
-4. Ngày có ngủ trưa nhưng không có giấc ngủ chính: lược đồ hiện tại không lưu được (`sleeps.sleep_start`
-   bắt buộc). Bản thô vẫn giữ. Xem câu hỏi Q2.
+4. Ngày có ngủ trưa nhưng không có giấc ngủ chính: không có dòng `sleeps` (`sleep_start` bắt buộc);
+   `napTimeSeconds` lưu vào `daily_metrics.nap_seconds` của ngày đó (migration 0007, chốt Q2 ngày
+   08/12/2026). Bản thô vẫn giữ.
 
 > **Ví dụ.** Thứ Bảy 12/12/2026, Cirqa ghi ngủ trưa 12:40–13:15, Fenix ghi 12:42–13:10. Hợp hai khoảng
 > là 12:40–13:15 → 35 phút (2.100 giây), không phải 35 + 28 = 63 phút. Nếu Garmin trả
@@ -291,7 +292,7 @@ chứa chính buổi đó; mục 5 chặn rủi ro này.
 | Mã | Câu hỏi | Quyết định tạm cho bản này | Cần gì để chốt |
 |---|---|---|---|
 | Q1 | Hai thiết bị có thể sinh hai `activityId` cho cùng một buổi không (ví dụ Cirqa tự nhận diện buổi chạy trong khi Fenix ghi)? Spike có 0 cặp chồng nhau. | Quy tắc trùng ≥ 50% ở mục 4.3 xử lý phòng hờ. | Một buổi chạy có chủ đích đeo cả hai thiết bị, đồng bộ cả hai, kiểm `activities-search`. |
-| Q2 | Ngủ trưa của ngày không có giấc ngủ chính (2 ngày trong spike) không lưu được vì `sleeps.sleep_start` bắt buộc. Mục 5.1 đặc tả công thức cần tổng ngủ trưa để trừ nhu cầu ngủ. | Giữ trong `raw_payloads`; #41 không đổi lược đồ. | Quyết định E3: thêm `nap_seconds` vào `daily_metrics` hoặc bảng ngủ trưa riêng. |
+| Q2 | Ngủ trưa của ngày không có giấc ngủ chính (2 ngày trong spike) không lưu được vì `sleeps.sleep_start` bắt buộc. Mục 5.1 đặc tả công thức cần tổng ngủ trưa để trừ nhu cầu ngủ. | Đã chốt 08/12/2026 (phương án A): thêm `daily_metrics.nap_seconds`, #37 ghi cột này. | — |
 | Q3 | HRV và nhịp tim khi ngủ của Cirqa và Fenix có lệch hệ thống không? Nếu có, nền chung bị nhiễu khi luân phiên thiết bị. | Dùng nền chung (N6). | ≥ 14 đêm có cả hai thiết bị (Garmin chỉ trả một bản mỗi đêm, nên cần tệp FIT hoặc so sánh theo giai đoạn); xem lại ở mốc 30 ngày theo mục 12.3 đặc tả công thức. |
 | Q4 | Garmin đổi bản giấc ngủ chính sau khi thiết bị thứ hai đồng bộ muộn có xảy ra thật không, và muộn tới đâu? | Ghi đè theo N3; cửa sổ đồng bộ 3 ngày của E2 phủ trường hợp này. | Theo dõi `raw_payloads.payload_hash` của `sleep-daily` đổi qua các lần đồng bộ trong 2 tuần đầu. |
 | Q5 | Buổi tập bắt đầu trước giờ dậy do Garmin chốt (ví dụ chạy 05:30, giờ dậy ghi 05:40) rơi vào ngày sinh lý hôm trước. Spike: 0 buổi chồng giấc ngủ chính. | Theo đúng mục 2.1 đặc tả công thức. | Ý kiến người dùng sau 2 tuần dùng thật. |
