@@ -9,17 +9,18 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json && node dist/openapi/generate-openapi.js",
-    "dev": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources build && tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file-if-exists=.env dist/main.js\"",
+    "dev": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources --filter @kinetiq/worker build && tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file-if-exists=.env dist/main.js\"",
     "start": "node --env-file-if-exists=.env dist/main.js",
-    "seed:admin": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-admin.js",
-    "isolation:check": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/isolation-check.js",
-    "sources:connect-from-env": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/connect-from-env.js"
+    "seed:admin": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources --filter @kinetiq/worker build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-admin.js",
+    "isolation:check": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources --filter @kinetiq/worker build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/isolation-check.js",
+    "sources:connect-from-env": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources --filter @kinetiq/worker build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/connect-from-env.js"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.29",
     "@kinetiq/contracts": "workspace:*",
     "@kinetiq/db": "workspace:*",
     "@kinetiq/sources": "workspace:*",
+    "@kinetiq/worker": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",

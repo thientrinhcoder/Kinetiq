@@ -6,7 +6,10 @@ describe("SourceConnectionService.get", () => {
   it.todo("kết nối needs_reauth trả errorCode KEY_EXPIRED để giao diện hiện cảnh báo nhập lại key");
   it.todo("kết quả khớp SourceConnectionSchema và không có trường nào chứa key, bản mã hay IV");
   it.todo("biên: Admin gọi chỉ thấy kết nối của chính mình dù RLS cho Admin đọc mọi dòng");
-  it.todo("historyBackfill luôn null ở luồng này");
+  it.todo("historyBackfill lấy từ history_backfills: { status, daysLoaded, daysTotal } (ví dụ running 7/28, done 28/28)");
+  it.todo("biên: đã kết nối nhưng chưa có tiến độ (kết nối trước khi có nạp lịch sử) thì historyBackfill null");
+  it.todo("biên: đã ngắt kết nối (not_connected) thì historyBackfill null dù tiến độ cũ còn trong bảng");
+  it.todo("biên: người khác không thấy tiến độ của nhau; Admin chỉ nhận tiến độ của chính mình");
 });
 
 describe("SourceConnectionService.connect", () => {
@@ -19,6 +22,17 @@ describe("SourceConnectionService.connect", () => {
   it.todo("Garmin trả 503 hay đứt kết nối: errorCode UPSTREAM_UNAVAILABLE, status giữ unverified, last_checked_at được ghi");
   it.todo("đổi adapter bằng registry.register(adapter, { replace: true }) không cần sửa service hay controller");
   it.todo("lỗi: registry chưa đăng ký nguồn thì ném UnknownSourceError, key đã lưu vẫn ở unverified");
+});
+
+describe("SourceConnectionService.connect: nạp lịch sử lần đầu", () => {
+  it.todo("kết nối thành công lần đầu: tạo tiến độ pending 0/28 (cửa sổ tới hôm nay giờ Việt Nam) và xếp job history-backfill id cố định <user>:garmin:backfill");
+  it.todo("kết quả PUT trả connection.historyBackfill { status: pending, daysLoaded: 0, daysTotal: 28 }");
+  it.todo("kết nối lại khi tiến độ chưa done: không tạo tiến độ mới, gửi lại job cùng id (job đang chờ hoặc đang chạy thì không thêm job)");
+  it.todo("kết nối lại khi job cũ failed hết lượt thử (ví dụ key hết hạn): retry đúng job đó, tiếp tục từ điểm dừng");
+  it.todo("kết nối lại khi tiến độ đã done: không xếp job, historyBackfill done 28/28");
+  it.todo("biên: key sai (ok false) thì không tạo tiến độ, không xếp job");
+  it.todo("biên: không truyền hàng đợi (lệnh dev sources:connect-from-env) thì không tạo tiến độ");
+  it.todo("lỗi: xếp job thất bại (pg-boss chưa cài) thì PUT vẫn trả kết quả kiểm tra, tiến độ pending, ghi log lỗi không chứa key");
 });
 
 describe("SourceConnectionService.check", () => {
