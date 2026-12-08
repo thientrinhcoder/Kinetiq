@@ -4,6 +4,7 @@ describe("saveSourceKey", () => {
   it.todo("lưu key lần đầu: tạo một dòng source_connections status 'unverified', last_checked_at null");
   it.todo("encrypted_key và mọi cột text của dòng không chứa bản rõ của key");
   it.todo("lưu lại cùng (user_id, source): ghi đè dòng cũ, iv mới, status về 'unverified', last_checked_at về null");
+  it.todo("lưu key mới cho kết nối needs_reauth: status về 'unverified', last_error_code KEY_EXPIRED về null");
   it.todo("biên: key có khoảng trắng hai đầu được cắt trước khi mã hoá");
   it.todo("lỗi: key rỗng hoặc chỉ có khoảng trắng bị từ chối, không ghi dòng nào");
   it.todo("lỗi: ghi key cho người khác (userId khác ngữ cảnh withUserContext) bị RLS chặn với mã 42501");

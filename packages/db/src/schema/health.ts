@@ -42,8 +42,16 @@ export type SyncTrigger = (typeof syncTriggers)[number];
 export const syncStatuses = ["queued", "running", "succeeded", "failed"] as const;
 export type SyncStatus = (typeof syncStatuses)[number];
 
-export const connectionStatuses = ["unverified", "active", "invalid"] as const;
+/**
+ * `invalid`: nguồn từ chối key ngay khi dán hoặc kiểm tra. `needs_reauth`: key từng `active` nay bị
+ * nguồn từ chối (hết hạn, bị thu hồi); đồng bộ dừng tới khi người dùng dán key mới.
+ */
+export const connectionStatuses = ["unverified", "active", "invalid", "needs_reauth"] as const;
 export type ConnectionStatus = (typeof connectionStatuses)[number];
+
+/** Mã lỗi kết nối, trùng `SourceErrorCode` của `@kinetiq/contracts`. */
+export const sourceErrorCodes = ["INVALID_KEY", "KEY_EXPIRED", "RATE_LIMITED", "UPSTREAM_UNAVAILABLE"] as const;
+export type SourceErrorCodeValue = (typeof sourceErrorCodes)[number];
 
 export const scoreKinds = ["recovery", "sleep", "strain"] as const;
 export type ScoreKind = (typeof scoreKinds)[number];
@@ -86,12 +94,15 @@ export const sourceConnections = pgTable(
     keyIv: bytea("key_iv").notNull(),
     /** Lần gần nhất gọi thử nguồn bằng key này; null là chưa kiểm tra. */
     lastCheckedAt: timestamptz("last_checked_at"),
+    /** Mã lỗi của lần kiểm tra hoặc đồng bộ gần nhất; null khi lần đó thành công hoặc chưa kiểm tra. */
+    lastErrorCode: text("last_error_code"),
     ...timestamps(),
   },
   (t) => [
     unique("source_connections_user_source_key").on(t.userId, t.source),
     check("source_connections_source_check", oneOf(t.source, dataSources)),
     check("source_connections_status_check", oneOf(t.status, connectionStatuses)),
+    check("source_connections_last_error_code_check", oneOf(t.lastErrorCode, sourceErrorCodes)),
   ],
 );
 

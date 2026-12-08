@@ -4,6 +4,7 @@ describe("findRouteRule", () => {
   it.todo("GET /api/me, POST /api/me/password, POST /api/sync được phân loại session");
   it.todo("POST /api/admin/users/reset-password và mọi /api/auth/admin/* được phân loại admin");
   it.todo("GET /api/health được phân loại public");
+  it.todo("GET, PUT, DELETE /api/sources/garmin và POST /api/sources/garmin/check được phân loại session");
   it.todo("endpoint Better Auth nhiều method (GET và POST /api/auth/get-session) tra quy tắc theo từng method");
   it.todo("lỗi: route mới GET /api/sleeps chưa có trong bảng thì trả undefined (báo \"chưa phân loại\")");
   it.todo("lỗi: cùng đường dẫn nhưng method khác (DELETE /api/me) không khớp quy tắc của GET /api/me");

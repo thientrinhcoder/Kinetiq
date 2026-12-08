@@ -22,8 +22,8 @@ export interface StoredSourceKey {
 
 /**
  * Mã hoá `apiKey` (đã cắt khoảng trắng hai đầu) rồi upsert theo `(user_id, source)`: dòng mới hoặc
- * dòng cũ đều về `status = 'unverified'`, `last_checked_at = null`, IV mới. `encryptionKey` là khoá
- * ứng dụng từ `loadEncryptionKey()`.
+ * dòng cũ đều về `status = 'unverified'`, `last_checked_at = null`, `last_error_code = null`, IV
+ * mới. `encryptionKey` là khoá ứng dụng từ `loadEncryptionKey()`.
  */
 export async function saveSourceKey(
   tx: UserTransaction,
@@ -43,6 +43,7 @@ export async function saveSourceKey(
       encryptedKey: ciphertext,
       keyIv: iv,
       lastCheckedAt: null,
+      lastErrorCode: null,
     })
     .onConflictDoUpdate({
       target: [sourceConnections.userId, sourceConnections.source],
@@ -51,6 +52,7 @@ export async function saveSourceKey(
         encryptedKey: ciphertext,
         keyIv: iv,
         lastCheckedAt: null,
+        lastErrorCode: null,
         updatedAt: sql`now()`,
       },
     });

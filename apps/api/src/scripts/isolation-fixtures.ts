@@ -84,11 +84,13 @@ async function seedPasskey(db: Database, userId: string, marker: string): Promis
 export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">, marker: string): Promise<SeededData> {
   const passkeyId = await seedPasskey(db, owner.id, marker);
   const encryptedKey = randomBytes(48);
+  // Giờ kiểm tra riêng của lượt chạy: thấy chuỗi ISO này trong GET /api/sources/garmin của A là lộ.
+  const lastCheckedAt = new Date(Date.UTC(2026, 11, 7, 0, 15, 0, randomBytes(2).readUInt16BE() % 1000));
   const rowIds = await withUserContext(db, { userId: owner.id, role: "member" }, async (tx) => {
     const ids: Record<string, string> = {};
     const conn = one(await tx
       .insert(sourceConnections)
-      .values({ userId: owner.id, status: "active", encryptedKey, keyIv: randomBytes(12) })
+      .values({ userId: owner.id, status: "needs_reauth", lastErrorCode: "KEY_EXPIRED", lastCheckedAt, encryptedKey, keyIv: randomBytes(12) })
       .returning({ id: sourceConnections.id }));
     ids.source_connections = conn.id;
     const run = one(await tx
@@ -165,6 +167,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { label: "key mã hoá (base64)", value: encryptedKey.toString("base64") },
       { label: "key mã hoá (hex)", value: encryptedKey.toString("hex") },
       { label: "mã passkey", value: passkeyId },
+      { label: "giờ kiểm tra kết nối Garmin của B", value: lastCheckedAt.toISOString() },
       ...Object.entries(rowIds).map(([table, id]) => ({ label: `mã dòng ${table}`, value: id })),
     ],
   };

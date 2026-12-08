@@ -15,3 +15,10 @@ describe("OpenAPI: auth", () => {
   it.todo("có POST /api/admin/users/reset-password nhận AdminResetPasswordRequest, trả 204, 400, 401, 403, 404");
   it.todo("securitySchemes có cookie kinetiq.session_token và bearer; GET /api/health không yêu cầu bảo mật");
 });
+
+describe("OpenAPI: kết nối Garmin", () => {
+  it.todo("có GET, PUT, DELETE /api/sources/garmin và POST /api/sources/garmin/check, đều yêu cầu phiên");
+  it.todo("components.schemas có SourceConnection, ConnectionCheckResult, GarminConnectRequest, SourceErrorCode với needs_reauth và KEY_EXPIRED");
+  it.todo("PUT khai báo 200 ConnectionCheckResult và 400 ApiError; POST check khai báo 404 ApiError");
+  it.todo("ConnectionCheckResult có retryAfterSec số nguyên ≥ 1 hoặc null");
+});
