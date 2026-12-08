@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Quy tắc, thiết kế, mã hoá, adapter, spike pg-boss"
-status: pending
+status: completed
 priority: P0
 effort: "6 luồng song song"
 dependencies: [0]
@@ -20,7 +20,7 @@ mục 3.2 [báo cáo spike](../261114-1052-family-health-tracker/reports/garmin-
 `data/spike/owner` (đếm `deviceId`, chỉ ghi tên trường, không chép số đo). Mỗi quy tắc có ví dụ với giờ
 Việt Nam. Kịch bản `manual-tests/40-multi-device-rules.md` (đối chiếu quy tắc với dữ liệu spike).
 
-- [ ] Tài liệu quy tắc, có mục "Câu hỏi còn mở" nếu dữ liệu không đủ để chốt
+- [x] Tài liệu quy tắc, có mục "Câu hỏi còn mở" nếu dữ liệu không đủ để chốt
 
 ## `ds-connect` (#31)
 
@@ -40,7 +40,7 @@ Nút "Đồng bộ ngay" bốn trạng thái: đang chạy, "Cập nhật lúc 1
 04:12", đếm lùi), lỗi. Giao: `docs/design/sync-button.md`, `apps/web/src/components/sync/` (trình bày),
 trang thử `/thu-dong-bo`. Kịch bản `manual-tests/48-sync-button-design.md`.
 
-- [ ] Tài liệu thiết kế, thành phần, trang thử
+- [x] Tài liệu thiết kế, thành phần, trang thử
 
 ## `be-crypto` (#32)
 
@@ -76,7 +76,7 @@ lệnh `worker:migrate-queue`; `kinetiq_app` chỉ DML. Spike `apps/worker/src/s
 chứng minh: cron đúng giờ `Asia/Ho_Chi_Minh` với một worker; khởi động lại giữa giờ không sinh job trùng
 (singletonKey). Báo cáo `docs/spikes/pg-boss.md`. Kịch bản `manual-tests/43-pgboss-spike.md`.
 
-- [ ] Spike chạy được, báo cáo có số liệu
+- [x] Spike chạy được, báo cáo có số liệu
 
 ## Verification
 

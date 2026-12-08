@@ -1,7 +1,7 @@
 ---
 title: "E2: Kết nối và đồng bộ Garmin"
 description: "18 story của Epic #29: kết nối key Garmin, lưu thô và chuẩn hoá, lịch đồng bộ pg-boss, nút Đồng bộ ngay."
-status: in-progress
+status: completed
 priority: P0
 effort: "6 đợt agent"
 issue: 29

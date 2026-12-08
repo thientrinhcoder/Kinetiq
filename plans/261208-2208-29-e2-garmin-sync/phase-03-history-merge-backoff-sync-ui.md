@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Chống trùng, lịch sử, gộp thiết bị, 429, nút đồng bộ"
-status: pending
+status: completed
 priority: P0
 effort: "4 luồng song song"
 dependencies: [2]

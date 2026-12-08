@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "API kết nối, lưu thô, lịch, POST /api/sync, màn kết nối"
-status: pending
+status: completed
 priority: P0
 effort: "5 luồng song song"
 dependencies: [1]

@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Manual test, evidence, chạy key thật"
-status: pending
+status: completed
 priority: P0
 effort: "2 agent QA"
 dependencies: [4]
@@ -34,6 +34,6 @@ Quét evidence không còn key, token, cookie, mật khẩu, `KINETIQ_ENCRYPTION
 `evidence/results.md`: bảng `Mã ca | Tên | Kết quả | Ghi chú`, tổng Đạt/Không đạt, môi trường, chỗ kịch
 bản lệch thực tế. Dừng đúng tiến trình đã khởi động. Không sửa code; lỗi giao lại phiên điều phối.
 
-- [ ] qa-api, chạy key thật
-- [ ] qa-ui
-- [ ] results.md, đối chiếu AC 18 story
+- [x] qa-api, chạy key thật
+- [x] qa-ui
+- [x] results.md, đối chiếu AC 18 story

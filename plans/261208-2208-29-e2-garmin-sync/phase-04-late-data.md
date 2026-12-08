@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Dữ liệu về muộn"
-status: pending
+status: completed
 priority: P1
 effort: "1 luồng"
 dependencies: [3]
@@ -15,4 +15,4 @@ hưởng và `send('recompute-scores', {userId, dates})`; handler gọi `recompu
 ngày). Không xếp job khi băm không đổi. Kịch bản `manual-tests/46-late-data-recompute.md` (máy chủ giả lập
 đổi payload của hôm kia).
 
-- [ ] Phát hiện ngày đổi, xếp job đúng ngày, không xếp khi không đổi
+- [x] Phát hiện ngày đổi, xếp job đúng ngày, không xếp khi không đổi
