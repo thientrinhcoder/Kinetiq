@@ -1,0 +1,30 @@
+{
+  "name": "@kinetiq/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "API back-end của Kinetiq (NestJS)",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node dist/openapi/generate-openapi.js",
+    "dev": "pnpm --filter @kinetiq/contracts build && tsc-watch -p tsconfig.build.json --onSuccess \"node dist/main.js\"",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@kinetiq/contracts": "workspace:*",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/throttler": "^6.8.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7",
+    "zod-openapi": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "tsc-watch": "^7.2.1"
+  }
+}

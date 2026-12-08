@@ -1,0 +1,7 @@
+// Hợp đồng dữ liệu dùng chung giữa API, web, worker và app mobile sau này.
+// Chỉ phụ thuộc `zod`; không dùng API của Node, NestJS hay Next.js.
+export * from "./common.js";
+export * from "./errors.js";
+export * from "./health.js";
+export * from "./sync.js";
+export * from "./today.js";

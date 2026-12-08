@@ -1,0 +1,33 @@
+{
+  "name": "@kinetiq/contracts",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Hợp đồng API bằng Zod dùng chung giữa API, web, worker và app mobile",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@kinetiq/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fixtures": {
+      "@kinetiq/source": "./src/fixtures/index.ts",
+      "types": "./dist/fixtures/index.d.ts",
+      "default": "./dist/fixtures/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node dist/fixtures/index.js"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

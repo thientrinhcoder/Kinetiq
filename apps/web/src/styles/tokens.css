@@ -1,0 +1,133 @@
+/*
+ * Token thiết kế Kinetiq: chỉ nền tối.
+ * Tệp này được globals.css import SAU `@import "tailwindcss"`; không tự import tailwindcss ở đây.
+ *
+ * Quy ước:
+ * - Mọi màu là hex đặc. Mỗi cặp chữ–nền được phép dùng có số đo trong
+ *   docs/design/contrast-report.md (chạy `node docs/design/contrast-check.mjs`).
+ * - Bảng màu mặc định của Tailwind bị xoá (`--color-*: initial`) để không lọt màu chưa đo.
+ * - Màu trạng thái hồi phục luôn đi kèm chữ hoặc biểu tượng; màu không là tín hiệu duy nhất.
+ */
+
+@theme static {
+  /* ---------- Màu ---------- */
+  --color-*: initial;
+
+  /* Nền, từ sâu tới nổi */
+  --color-bg: #0a0c0f;
+  --color-surface: #13161b;
+  --color-surface-raised: #1b1f26;
+  --color-surface-pressed: #232831;
+
+  /* Đường viền: --color-border chỉ trang trí (ngăn thẻ, lưới biểu đồ);
+     --color-border-strong cho viền ô nhập và điều khiển, đạt 3:1 */
+  --color-border: #2b313b;
+  --color-border-strong: #6b7584;
+
+  /* Chữ */
+  --color-text: #f3f5f8;
+  --color-text-muted: #a7b0be;
+  --color-text-subtle: #8f99a8;
+
+  /* Hành động chính: viên thuốc sáng chữ tối */
+  --color-action: #f3f5f8;
+  --color-on-action: #0a0c0f;
+  --color-focus: #8ec5ff;
+
+  /* Trạng thái hồi phục (xanh ≥ 67, vàng 34–66, đỏ ≤ 33) */
+  --color-recovery-good: #3ee08f;
+  --color-recovery-fair: #f4c24d;
+  --color-recovery-low: #ff6b66;
+  --color-recovery-good-soft: #10281c;
+  --color-recovery-fair-soft: #2b2413;
+  --color-recovery-low-soft: #2f1716;
+  --color-on-status: #0a0c0f;
+
+  /* Ngữ nghĩa chỉ số */
+  --color-strain: #4fa8ff;
+  --color-sleep: #a68cff;
+  --color-stress: #ff9f5a;
+
+  /* Báo lỗi và thành công trong biểu mẫu dùng chung màu trạng thái */
+  --color-danger: #ff6b66;
+  --color-success: #3ee08f;
+
+  /* Đường nền của vòng điểm và thanh tiến độ */
+  --color-ring-track: #262b33;
+
+  /* ---------- Phông ---------- */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto,
+    "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-numeric:
+    ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI",
+    Roboto, "Noto Sans", sans-serif;
+
+  /* ---------- Cỡ chữ (mỗi bậc kèm chiều cao dòng an toàn cho dấu chồng) ---------- */
+  --text-*: initial;
+  --text-caption: 0.75rem; /* 12px */
+  --text-caption--line-height: 1rem; /* 16px = 1,333 */
+  --text-footnote: 0.8125rem; /* 13px */
+  --text-footnote--line-height: 1.125rem; /* 18px = 1,385 */
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.5rem; /* 24px = 1,5 */
+  --text-headline: 1.0625rem; /* 17px */
+  --text-headline--line-height: 1.5rem; /* 24px = 1,412 */
+  --text-headline--font-weight: 600;
+  --text-title-3: 1.25rem; /* 20px */
+  --text-title-3--line-height: 1.75rem; /* 28px = 1,4 */
+  --text-title-3--font-weight: 600;
+  --text-title-2: 1.5rem; /* 24px */
+  --text-title-2--line-height: 2rem; /* 32px = 1,333 */
+  --text-title-2--font-weight: 700;
+  --text-title-1: 1.75rem; /* 28px */
+  --text-title-1--line-height: 2.25rem; /* 36px = 1,286 */
+  --text-title-1--font-weight: 700;
+  --text-title-1--letter-spacing: -0.01em;
+  /* Chỉ dùng cho con số (không có dấu), nên chiều cao dòng được phép sát */
+  --text-metric: 2.25rem; /* 36px */
+  --text-metric--line-height: 2.5rem;
+  --text-metric--font-weight: 700;
+  --text-metric-xl: 3rem; /* 48px */
+  --text-metric-xl--line-height: 3rem;
+  --text-metric-xl--font-weight: 700;
+  --text-metric-xl--letter-spacing: -0.02em;
+
+  /* ---------- Bo góc ---------- */
+  --radius-*: initial;
+  --radius-xs: 0.375rem; /* 6px: chip nhỏ */
+  --radius-sm: 0.625rem; /* 10px: ô nhập */
+  --radius-md: 0.875rem; /* 14px: nút */
+  --radius-lg: 1.25rem; /* 20px: thẻ */
+  --radius-xl: 1.75rem; /* 28px: tấm trượt đáy */
+
+  /* ---------- Khoảng cách ----------
+     Giữ thang mặc định 4px của Tailwind (p-4 = 16px), thêm vài kích thước đặt tên */
+  --spacing: 0.25rem;
+  --spacing-touch: 2.75rem; /* 44px: vùng chạm tối thiểu, dùng min-h-touch min-w-touch */
+  --spacing-gutter: 1rem; /* 16px: lề trái phải */
+  --spacing-header: 3.25rem; /* 52px: đầu trang, chưa gồm safe-area */
+  --spacing-tabbar: 4rem; /* 64px: thanh đáy, chưa gồm safe-area */
+  --spacing-frame: 30rem; /* 480px: chiều rộng tối đa của cột ứng dụng */
+}
+
+/*
+ * Biến khung ứng dụng. Cần thẻ meta viewport có `viewport-fit=cover` thì env() mới có giá trị.
+ */
+:root {
+  color-scheme: dark;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --touch-min: 44px;
+  --gutter: 16px;
+  --frame-max: 480px;
+
+  --header-height: 52px;
+  --header-total: calc(var(--header-height) + var(--safe-top));
+  --tabbar-height: 64px;
+  --tabbar-total: calc(var(--tabbar-height) + var(--safe-bottom));
+}

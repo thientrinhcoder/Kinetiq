@@ -1,0 +1,29 @@
+import type { NextConfig } from "next";
+
+// Trình duyệt chỉ gọi `/api/*` cùng origin; Next chuyển tiếp sang apps/api.
+// Lưu ý: rewrite được ghi vào bản build, nên đổi KINETIQ_API_URL cần build lại.
+const apiUrl = process.env.KINETIQ_API_URL ?? "http://localhost:3001";
+
+const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  transpilePackages: ["@kinetiq/contracts"],
+  // Service worker không được cache ở trình duyệt/CDN, nếu không bản cập nhật bị kẹt.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+  },
+};
+
+export default nextConfig;

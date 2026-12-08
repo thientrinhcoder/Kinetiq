@@ -1,0 +1,13 @@
+{
+  "name": "@kinetiq/sources",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Bộ nối nguồn dữ liệu sức khoẻ (Garmin Personal API trước tiên)",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@kinetiq/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Tiến trình nền đồng bộ dữ liệu và tính điểm của Kinetiq",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

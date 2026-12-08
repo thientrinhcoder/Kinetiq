@@ -1,0 +1,33 @@
+import { createApiDataSource } from "./api";
+import { resolveDataSourceKind, type DataSourceKind, type MockScenario } from "./config";
+import { createMockDataSource } from "./mock";
+import type { DataSource } from "./types";
+
+// Truy cập trực tiếp `process.env.NEXT_PUBLIC_...` để Next nhúng giá trị lúc build.
+// Giá trị lạ ném lỗi ngay khi module được nạp, nên `next build` và trang đầu tiên của `next dev` hỏng rõ ràng.
+export const DATA_SOURCE_KIND: DataSourceKind = resolveDataSourceKind(
+  process.env.NEXT_PUBLIC_KINETIQ_DATA_SOURCE,
+);
+
+export interface GetDataSourceOptions {
+  /** Chỉ có tác dụng ở chế độ `mock`. */
+  scenario?: MockScenario;
+  delayMs?: number;
+}
+
+/** Điểm vào duy nhất của màn hình để lấy dữ liệu. */
+export function getDataSource(options: GetDataSourceOptions = {}): DataSource {
+  return DATA_SOURCE_KIND === "mock" ? createMockDataSource(options) : createApiDataSource();
+}
+
+export { createApiDataSource } from "./api";
+export {
+  DATA_SOURCE_KINDS,
+  MOCK_SCENARIOS,
+  resolveDataSourceKind,
+  resolveMockScenario,
+  type DataSourceKind,
+  type MockScenario,
+} from "./config";
+export { createMockDataSource, MOCK_RETRY_AFTER_SEC, type MockDataSourceOptions } from "./mock";
+export type { DataSource } from "./types";
