@@ -4,6 +4,8 @@
 //   retry-after=S           số giây trong Retry-After (mặc định 60); `none` để bỏ header
 //   fail-after=N            N lời gọi kế tiếp bình thường, sau đó đóng kết nối mọi lời gọi
 //   server-error-after=N    N lời gọi kế tiếp bình thường, sau đó trả 503
+//   overlap-activity        chế độ dữ liệu: chèn một buổi stop_watch trùng giờ sau mỗi buổi tập
+//                           (thiết bị thứ hai), xem overlap-activity.ts; không phải lỗi
 // Chuỗi rỗng hoặc `normal` là chạy bình thường.
 
 export interface ModeSpec {
@@ -13,6 +15,8 @@ export interface ModeSpec {
   retryAfterSec: number | null;
   failAfter: number | null;
   serverErrorAfter: number | null;
+  /** Chèn buổi tập trùng giờ từ thiết bị thứ hai vào kết quả tìm hoạt động. */
+  overlapActivity: boolean;
 }
 
 export const NORMAL_MODE: ModeSpec = {
@@ -21,6 +25,7 @@ export const NORMAL_MODE: ModeSpec = {
   retryAfterSec: 60,
   failAfter: null,
   serverErrorAfter: null,
+  overlapActivity: false,
 };
 
 export class ModeParseError extends Error {
@@ -56,9 +61,12 @@ export function parseMode(input: string): ModeSpec {
       case "server-error-after":
         spec.serverErrorAfter = parseCount(name, raw);
         break;
+      case "overlap-activity":
+        spec.overlapActivity = true;
+        break;
       default:
         throw new ModeParseError(
-          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, fail-after=N, server-error-after=N.`,
+          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, fail-after=N, server-error-after=N, overlap-activity.`,
         );
     }
   }

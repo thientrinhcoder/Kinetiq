@@ -7,3 +7,4 @@ export * from "./registry.js";
 export * from "./garmin/endpoints.js";
 export * from "./garmin/personal-api-adapter.js";
 export * from "./garmin/normalize.js";
+export * from "./garmin/merge-devices.js";

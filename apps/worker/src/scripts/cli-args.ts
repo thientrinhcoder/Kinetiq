@@ -43,3 +43,32 @@ export function requireDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string
   if (!url) throw new Error("Thiếu KINETIQ_DATABASE_URL (role kinetiq_app); xem apps/worker/.env.example.");
   return url;
 }
+
+export interface StrainInputCliArgs {
+  userId: string;
+  source: DataSource;
+  date: string;
+}
+
+/** `pnpm … -- --user <id> --date YYYY-MM-DD [--source garmin]`. */
+export function parseStrainInputArgs(argv: readonly string[], usage: string): StrainInputCliArgs {
+  const args = argv.filter((a, i) => !(a === "--" && i === argv.indexOf("--")));
+  const { values } = parseArgs({
+    args,
+    options: {
+      user: { type: "string" },
+      source: { type: "string", default: "garmin" },
+      date: { type: "string" },
+    },
+    strict: true,
+  });
+  if (!values.user || !values.date) throw new Error(`Thiếu tham số. Cách dùng: ${usage}`);
+  const parsed = Date.parse(`${values.date}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== values.date) {
+    throw new Error(`Ngày "${values.date}" phải có dạng YYYY-MM-DD. Cách dùng: ${usage}`);
+  }
+  if (!dataSources.includes(values.source as DataSource)) {
+    throw new Error(`Nguồn "${values.source}" chưa được hỗ trợ (chỉ: ${dataSources.join(", ")}).`);
+  }
+  return { userId: values.user, source: values.source as DataSource, date: values.date };
+}

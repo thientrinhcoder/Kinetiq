@@ -3,6 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { SpikeDataStore, type StoredResponse } from "./data-store.ts";
+import { withOverlappingActivities } from "./overlap-activity.ts";
 import { ModeParseError, ModeState, NORMAL_MODE, parseMode } from "./modes.ts";
 
 export const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -155,11 +156,11 @@ export class GarminFakeServer {
       this.reply(req, res, url, keyId, { status: 401, body: { message: "Unauthorized" } });
       return;
     }
-    this.reply(req, res, url, keyId, this.route(url));
+    this.reply(req, res, url, keyId, this.route(url, this.modeFor(keyId).spec.overlapActivity));
   }
 
-  /** Ánh xạ đường dẫn Garmin sang dữ liệu spike. */
-  private route(url: URL): StoredResponse {
+  /** Ánh xạ đường dẫn Garmin sang dữ liệu spike; `overlapActivity` chèn buổi trùng giờ của thiết bị thứ hai. */
+  private route(url: URL, overlapActivity = false): StoredResponse {
     const p = url.pathname;
     const q = (name: string): string => url.searchParams.get(name) ?? "";
     let m: RegExpMatchArray | null;
@@ -175,7 +176,13 @@ export class GarminFakeServer {
       const offset = Number(q("start") || "0");
       const limit = Number(q("limit") || "20");
       if (!Number.isInteger(offset) || !Number.isInteger(limit) || offset < 0 || limit < 1) return { status: 400, body: {} };
-      return this.store.activities(q("startDate"), q("endDate"), offset, limit);
+      return this.store.activities(
+        q("startDate"),
+        q("endDate"),
+        offset,
+        limit,
+        overlapActivity ? withOverlappingActivities : undefined,
+      );
     }
     if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return this.store.activityDetail(m[1]!);
     return { status: 404, body: { message: "Máy chủ giả lập chưa hỗ trợ endpoint này" } };
