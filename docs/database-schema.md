@@ -23,7 +23,14 @@ Chuẩn bị một database mới tinh:
 ```sh
 pnpm --filter @kinetiq/db db:setup   # tạo role (kể cả kinetiq_scheduler), database, cấp quyền (đọc .env ở gốc repo)
 pnpm --filter @kinetiq/db migrate    # áp toàn bộ migration bằng kinetiq_owner
+pnpm --filter @kinetiq/worker queue:migrate   # schema pgboss (hàng đợi pg-boss) bằng kinetiq_owner
 ```
+
+Schema `pgboss` của hàng đợi pg-boss không đi qua migration drizzle: `queue:migrate` dùng chính pg-boss
+tạo hoặc nâng schema (chủ `kinetiq_owner`), tạo hàng đợi rồi chạy
+[`grant-pgboss-privileges.sql`](../apps/worker/sql/grant-pgboss-privileges.sql) để `kinetiq_app` chỉ có
+`USAGE` và DML (không `CREATE`, không sở hữu đối tượng nào). Worker và API chạy pg-boss bằng `kinetiq_app`
+với `migrate: false`. Chi tiết: [spike pg-boss](./spikes/pg-boss.md).
 
 ## Bảng auth (không bật RLS)
 
