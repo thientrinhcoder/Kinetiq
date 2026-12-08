@@ -1,4 +1,4 @@
-**Tổng: 54 Đạt, 0 Không đạt, 1 Không áp dụng (55 ca của 5 story #13–#17).**
+**Tổng: 55 Đạt, 0 Không đạt, 1 Không áp dụng (56 ca của 5 story #13–#17).**
 
 # Kết quả manual test F1.1: Nền cơ sở dữ liệu và cách ly
 
@@ -80,6 +80,7 @@ header đã che, body gửi (mật khẩu và token che `***`), status và body 
 | MT-17-11 | `rls:check` bắt policy sai | Đạt | `2/9`, exit 1; khôi phục xong 9 `ĐẠT`, exit 0 |
 | MT-17-12 | `loadSyncTargets` của worker | Đạt | In đúng chuỗi JSON mong đợi, không có trường key |
 | MT-17-13 | Dọn dữ liệu thử | Đạt | `DELETE 4`; ba số đếm `0` |
+| MT-17-14 | Khoá đã hết hạn không chặn đồng bộ | Đạt | Thêm ngày 08/12/2026 sau bản sửa migration 0005; chạy trên `kinetiq_f11_banfix` mới tinh, `targets = t-past,t-stale` |
 
 ## Đối chiếu tiêu chí chấp nhận
 
@@ -148,3 +149,6 @@ header đã che, body gửi (mật khẩu và token che `***`), status và body 
 - Đã quét lại `evidence/` theo mọi giá trị mật khẩu, secret và chuỗi kết nối trong `.env` của worktree QA:
   không có. Chỉ khớp `KINETIQ_AUTH_URL` và `KINETIQ_PASSKEY_RP_ID` (`localhost`), không phải bí mật.
 - Đã sửa kịch bản MT-15-02, MT-15-10 và ghi chú chạy bằng bash cho kịch bản #16; `plan.md` đã sửa route Admin.
+
+- 08/12/2026: sửa `list_sync_targets()` để khoá có hạn đã qua `ban_expires` không còn chặn đồng bộ
+  (migration 0005, commit `fbc7327`); thêm MT-17-14 và evidence `17/MT-17-14.txt`.

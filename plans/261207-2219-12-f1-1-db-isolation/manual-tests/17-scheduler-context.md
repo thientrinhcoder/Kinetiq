@@ -292,3 +292,39 @@ psql_su -c "select count(*) from source_connections; select count(*) from notifi
 ```
 
 Mong đợi: `DELETE 4`; ba số đếm đều `0` (cascade từ `user`).
+
+## MT-17-14 Khoá đã hết hạn không chặn đồng bộ
+
+Better Auth chỉ gỡ cờ `banned` ở lần đăng nhập kế tiếp, nên `list_sync_targets()` (từ migration 0005) xét cả
+`ban_expires`. Dữ liệu: bốn người, cùng có kết nối `garmin` `active`.
+
+| Người | `banned` | `ban_expires` | Có trong danh sách |
+|---|---|---|---|
+| `t-perm` | true | null | không |
+| `t-future` | true | now() + 2 giờ | không |
+| `t-past` | true | now() − 1 phút | có |
+| `t-stale` | false | now() + 1 ngày | có |
+
+Bước: chạy khối SQL dưới đây bằng superuser (`psql_su`); khối tự `rollback` nên không để lại dữ liệu.
+
+```sql
+begin;
+insert into "user"(id,name,email,role,banned,ban_expires) values
+ ('t-perm','Khoá vĩnh viễn','t-perm@test.local','member',true,null),
+ ('t-future','Khoá còn hạn','t-future@test.local','member',true,now()+interval '2 hours'),
+ ('t-past','Hết hạn khoá','t-past@test.local','member',true,now()-interval '1 minute'),
+ ('t-stale','Đã gỡ khoá','t-stale@test.local','member',false,now()+interval '1 day');
+set local role kinetiq_app;
+do $$ declare u text; begin foreach u in array array['t-perm','t-future','t-past','t-stale'] loop
+  perform set_config('app.user_id', u, true);
+  insert into source_connections(user_id, source, status, encrypted_key, key_iv)
+    values (u, 'garmin', 'active', '\x00'::bytea, '\x00'::bytea);
+end loop; perform set_config('app.user_id', '', true); end $$;
+select current_user as role, string_agg(user_id, ',' order by user_id) as targets
+  from list_sync_targets() where user_id like 't-%';
+select count(*) as direct_read_rows from source_connections where user_id like 't-%';
+rollback;
+```
+
+Mong đợi: `role = kinetiq_app`, `targets = t-past,t-stale`; `direct_read_rows = 0` (RLS vẫn chặn đọc thẳng
+khi không có ngữ cảnh).
