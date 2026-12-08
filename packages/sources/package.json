@@ -4,10 +4,26 @@
   "version": "0.0.0",
   "type": "module",
   "description": "Bộ nối nguồn dữ liệu sức khoẻ (Garmin Personal API trước tiên)",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@kinetiq/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "check:garmin": "pnpm --filter @kinetiq/contracts build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/check-garmin.js"
+  },
+  "dependencies": {
+    "@kinetiq/contracts": "workspace:*"
   }
 }

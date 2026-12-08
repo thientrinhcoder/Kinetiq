@@ -155,7 +155,13 @@ importers:
 
   packages/scoring: {}
 
-  packages/sources: {}
+  packages/sources:
+    dependencies:
+      '@kinetiq/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+
+  tools/garmin-fake: {}
 
   tools/garmin-spike:
     devDependencies:

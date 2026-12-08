@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // Chạy thẳng bằng Node (bỏ kiểu), không build: import ghi đuôi .ts, chỉ dùng cú pháp xoá được.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": [
+    "src"
+  ]
+}

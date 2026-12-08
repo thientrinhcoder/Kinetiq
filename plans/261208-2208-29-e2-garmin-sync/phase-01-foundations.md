@@ -66,7 +66,7 @@ cách ≥ 2 giây mỗi người, 401 → `INVALID_KEY`/`KEY_EXPIRED`, 429 → `
 `GARMIN_FAKE_VALID_KEYS`; chế độ qua header hoặc biến (`expire-after-token`, `rate-limit=N` kèm
 `Retry-After`, `fail-after=N` lần gọi). Kịch bản `manual-tests/33-health-source.md`.
 
-- [ ] Interface, adapter, registry, máy chủ giả lập
+- [x] Interface, adapter, registry, máy chủ giả lập
 
 ## `be-pgboss` (#43)
 
