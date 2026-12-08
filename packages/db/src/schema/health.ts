@@ -185,12 +185,18 @@ export const dailyMetrics = pgTable(
     bodyBatteryMax: integer("body_battery_max"),
     bodyBatteryMin: integer("body_battery_min"),
     bodyBatteryLatest: integer("body_battery_latest"),
+    /**
+     * Tổng ngủ trưa (giây) của ngày **không có giấc ngủ chính**; ngày có giấc ngủ chính thì ngủ trưa
+     * nằm ở `sleeps.nap_seconds` và cột này để null.
+     */
+    napSeconds: integer("nap_seconds"),
     ...timestamps(),
   },
   (t) => [
     unique("daily_metrics_natural_key").on(t.userId, t.source, t.metricDate),
     rawPayloadReference("daily_metrics_raw_payload_fk", t),
     check("daily_metrics_source_check", oneOf(t.source, dataSources)),
+    check("daily_metrics_nap_seconds_check", sql`${t.napSeconds} is null or ${t.napSeconds} >= 0`),
   ],
 );
 

@@ -83,8 +83,9 @@ ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-2
 
 **`daily_metrics`**: `metric_date`; `hrv_night_avg_ms`; `resting_hr_bpm`, `min_hr_bpm`, `max_hr_bpm`;
 `steps`; `intensity_minutes_moderate`, `intensity_minutes_vigorous`; `stress_avg`;
-`body_battery_max`, `body_battery_min`, `body_battery_latest`. Mọi cột chỉ số cho phép null (đêm
-không đeo đồng hồ).
+`body_battery_max`, `body_battery_min`, `body_battery_latest`; `nap_seconds` (tổng ngủ trưa của ngày
+**không có giấc ngủ chính**, không âm; ngày có giấc ngủ chính thì ngủ trưa nằm ở `sleeps.nap_seconds`
+và cột này để null). Mọi cột chỉ số cho phép null (đêm không đeo đồng hồ).
 
 **`sleeps`**: `sleep_date`; `sleep_start`, `sleep_end` (bắt buộc, `sleep_end > sleep_start`);
 `asleep_seconds` (bắt buộc, không âm); `deep_seconds`, `light_seconds`, `rem_seconds`,
@@ -104,6 +105,51 @@ song.
 
 **`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
 `telegram_enabled` (mặc định `false`).
+
+## Từ bản thô tới bảng chuẩn hoá
+
+Một lần đồng bộ (`syncUser` trong [`apps/worker/src/sync/sync-user.ts`](../apps/worker/src/sync/sync-user.ts))
+đi theo thứ tự dưới đây; mọi bước đọc, ghi bảng cá nhân chạy trong `withUserContext` của chính người
+đang đồng bộ:
+
+1. Mở `sync_runs`: nhận dòng `queued` có sẵn hoặc tạo dòng mới, đặt `running` và `started_at`.
+2. Đọc key bằng `readSourceKey`, kéo dữ liệu bằng `HealthSource.fetchWindow` (adapter từ registry).
+3. Ghi `raw_payloads`, upsert theo `(user_id, source, endpoint, window_start)`. `payload_hash` là
+   SHA-256 hex của JSON đã sắp khoá ở mọi tầng, nên cùng nội dung cho cùng băm dù thứ tự khoá khác.
+   Đồng bộ lại thì ghi đè `payload`, `payload_hash`, `window_end`, `fetched_at`.
+4. Đọc lại từ database các dòng `raw_payloads` có khoảng ngày giao `[from − 1, to + 1]` (nới một ngày
+   để giấc ngủ, HRV của payload ngày giáp ranh vẫn vào đúng ngày), rồi chuẩn hoá bằng hàm thuần
+   `normalizeGarmin` của `@kinetiq/sources`
+   ([`normalize.ts`](../packages/sources/src/garmin/normalize.ts)). Chuẩn hoá luôn đi từ dòng đã lưu,
+   không từ đối tượng trong bộ nhớ, nên chuẩn hoá lại cho kết quả giống hệt.
+5. Upsert `daily_metrics`, `sleeps`, `hr_samples`, `activities` theo khoá chống trùng, chỉ các dòng
+   thuộc `[from, to]`, mỗi dòng có `raw_payload_id`. Bước 3–5 và đóng `sync_runs` (`succeeded`) nằm
+   trong một transaction; lỗi ở đâu cũng đóng `failed` kèm `error_message` tiếng Việt.
+
+Quy tắc chuẩn hoá Garmin (theo [quy tắc nhiều thiết bị](./garmin-multi-device-rules.md)):
+
+| Bảng | Nguồn | Quy tắc |
+|---|---|---|
+| `sleeps` | `sleep-daily` | `sleep_date` = ngày giờ Việt Nam của `sleepEndTimestampGMT`; `sleepTimeSeconds` null thì không có dòng; `nap_seconds` = `napTimeSeconds` |
+| `daily_metrics` | `daily-summaries` (`calendarDate`), `heart-rate-daily`, `hrv-daily`, `sleep-daily` | Nhịp nghỉ, thấp, cao lấy `heart-rate-daily` trước, thiếu thì `daily-summaries`; HRV gắn ngày giờ Việt Nam của `sleepEndTimestampGMT` trong `hrv-daily`; ngủ trưa của ngày không có giấc ngủ chính vào `nap_seconds`. Ngày mọi trường đều null thì không có dòng. `raw_payload_id` ưu tiên `daily-summaries`, rồi `heart-rate-daily`, `hrv-daily`, `sleep-daily` |
+| `hr_samples` | `heart-rate-daily: heartRateValues` | Mẫu nhịp null hoặc ≤ 0 bị bỏ; trùng `ts` giữ một |
+| `activities` | `activities-search` | Mỗi `activityId` một dòng; `startTimeGMT` không có hậu tố hiểu là UTC; buổi chồng nhau đều lưu |
+
+Trường vắng để null, không gán 0. Hai payload cùng ghi một khoá thì payload có `fetched_at` mới hơn
+thắng (hoà thì xếp theo `endpoint`, `window_start`, `id` cho ổn định). "Thuộc khoảng `[from, to]`":
+`metric_date`, `sleep_date` trong khoảng; `hr_samples.ts`, `activities.start_at` trong
+`[00:00 ngày from, 00:00 ngày sau to)` giờ Việt Nam.
+
+Lệnh vận hành (nạp `.env` gốc, `apps/api/.env`, rồi `apps/worker/.env`):
+
+```sh
+# Đồng bộ một lần (trigger manual), in số dòng theo bảng; Garmin lấy từ GARMIN_PERSONAL_API_BASE_URL
+pnpm --filter @kinetiq/worker sync:once -- --user <id> --from 2026-11-10 --to 2026-11-12
+# Xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ raw_payloads (không gọi nguồn), trong một
+# transaction. --compare in băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau,
+# khác nhau thì mã thoát 1.
+pnpm --filter @kinetiq/worker renormalize -- --user <id> --from 2026-11-10 --to 2026-11-12 --compare
+```
 
 ## RLS và ngữ cảnh người dùng
 
@@ -257,6 +303,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
 | `0004_scheduler_context.sql` | Quyền cột và policy `SELECT` riêng cho `kinetiq_scheduler`; hàm `list_sync_targets()` |
 | `0005_scheduler_ban_expiry.sql` | `list_sync_targets()` bỏ qua khoá đã hết hạn; `kinetiq_scheduler` đọc thêm cột `user.ban_expires` |
+| `0007_daily_metrics_nap_seconds.sql` | Cột `daily_metrics.nap_seconds` (null được, ≥ 0) cho ngủ trưa của ngày không có giấc ngủ chính |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

@@ -8,9 +8,13 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "sync:once": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/sync-once.js",
+    "renormalize": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/renormalize.js"
   },
   "dependencies": {
-    "@kinetiq/db": "workspace:*"
+    "@kinetiq/db": "workspace:*",
+    "@kinetiq/sources": "workspace:*",
+    "drizzle-orm": "^0.45.4"
   }
 }

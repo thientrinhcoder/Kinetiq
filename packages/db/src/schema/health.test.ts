@@ -39,6 +39,8 @@ describe("schema health: daily_metrics", () => {
   it.todo("khoá chống trùng (user_id, source, metric_date): đồng bộ lại cùng ngày thì ghi đè");
   it.todo("metric_date là ngày lịch giờ Asia/Saigon của lần thức dậy, kiểu date không có giờ");
   it.todo("biên: mọi cột chỉ số cho phép null khi đêm đó không đeo đồng hồ");
+  it.todo("nap_seconds lưu ngủ trưa của ngày không có giấc ngủ chính, null được, 0 được");
+  it.todo("lỗi: nap_seconds âm bị ràng buộc daily_metrics_nap_seconds_check từ chối");
 });
 
 describe("schema health: sleeps", () => {

@@ -1,0 +1,227 @@
+// Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
+// lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi ghi bốn bảng chuẩn hoá, đóng
+// `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
+// Không phụ thuộc pg-boss: handler của hàng đợi (luồng lịch, `POST /api/sync`, nạp lịch sử) gọi hàm này.
+import {
+  loadEncryptionKey,
+  rawPayloads,
+  readSourceKey,
+  syncRuns,
+  withUserContext,
+  type DataSource,
+  type Database,
+  type SyncTrigger,
+  type UserContext,
+  type UserTransaction,
+} from "@kinetiq/db";
+import {
+  createDefaultRegistry,
+  isSourceError,
+  type HealthSourceRegistry,
+  type RawSourcePayload,
+  type SourceErrorCode,
+} from "@kinetiq/sources";
+import { and, eq, ne, sql } from "drizzle-orm";
+import { canonicalHash } from "./canonical-json.js";
+import { normalizeStoredRange, type NormalizedCounts } from "./normalized-store.js";
+import { assertDateRange } from "./date-range.js";
+
+/**
+ * Hàng đợi tối thiểu (khớp `PgBoss#send`) để xếp job tiếp theo. Chưa dùng ở bản này; giữ trong chữ ký
+ * để luồng dữ liệu về muộn xếp `recompute-scores` mà không đổi lời gọi.
+ */
+export interface SyncJobQueue {
+  send(name: string, data: object, options?: object): Promise<string | null>;
+}
+
+export interface SyncUserInput {
+  userId: string;
+  source: DataSource;
+  trigger: SyncTrigger;
+  /** Ngày lịch giờ Việt Nam `YYYY-MM-DD`, gồm hai đầu; tối đa 30 ngày (giới hạn của adapter). */
+  from: string;
+  to: string;
+  /** Dòng `sync_runs` đã tạo sẵn (ví dụ `POST /api/sync` tạo `queued`); bỏ trống thì tạo dòng mới. */
+  runId?: string;
+}
+
+export interface SyncUserDeps {
+  /** Mặc định: registry dùng chung của tiến trình (`GARMIN_PERSONAL_API_BASE_URL`). */
+  registry?: HealthSourceRegistry;
+  /** Mặc định: `loadEncryptionKey()` đọc `KINETIQ_ENCRYPTION_KEY` một lần. */
+  encryptionKey?: Buffer;
+}
+
+export interface SyncUserCounts extends NormalizedCounts {
+  rawPayloads: number;
+}
+
+export type SyncUserResult =
+  | { runId: string; status: "succeeded"; counts: SyncUserCounts }
+  | {
+      runId: string;
+      status: "failed";
+      /** Mã lỗi nguồn khi lỗi đến từ nguồn (`RATE_LIMITED`, `KEY_EXPIRED`, …); lỗi khác là `undefined`. */
+      errorCode?: SourceErrorCode;
+      /** Lời tiếng Việt đã ghi vào `sync_runs.error_message`. */
+      errorMessage: string;
+      /** Giây chờ nguồn yêu cầu khi bị 429 (nếu nguồn báo). */
+      retryAfterSec?: number;
+      /** Lỗi gốc để code gọi ghi log; không chứa key hay token. */
+      cause: unknown;
+    };
+
+/** Lỗi đồng bộ có lời tiếng Việt cho người dùng, không do nguồn trả. */
+export class SyncFailure extends Error {
+  override readonly name = "SyncFailure";
+}
+
+export const MESSAGE_NOT_CONNECTED = "Chưa kết nối Garmin. Hãy dán key Garmin ở mục Tôi → Garmin rồi thử lại.";
+export const MESSAGE_KEY_INVALID =
+  "Key Garmin đã lưu không hợp lệ nên không đồng bộ được. Hãy dán lại key ở mục Tôi → Garmin.";
+export const MESSAGE_UNEXPECTED = "Đồng bộ thất bại do lỗi hệ thống. Kinetiq sẽ thử lại ở lần đồng bộ sau.";
+
+const WORKER_ROLE = "member" as const;
+
+let sharedRegistry: HealthSourceRegistry | undefined;
+let sharedEncryptionKey: Buffer | undefined;
+
+/** Một registry cho cả tiến trình để cache token và giãn cách gọi của adapter có tác dụng. */
+function defaultRegistry(): HealthSourceRegistry {
+  sharedRegistry ??= createDefaultRegistry(process.env);
+  return sharedRegistry;
+}
+
+function defaultEncryptionKey(): Buffer {
+  sharedEncryptionKey ??= loadEncryptionKey();
+  return sharedEncryptionKey;
+}
+
+/** Ghi hoặc cập nhật bản thô theo khoá `(user_id, source, endpoint, window_start)`. */
+export async function upsertRawPayloads(
+  tx: UserTransaction,
+  owner: { userId: string; source: DataSource },
+  payloads: readonly RawSourcePayload[],
+): Promise<number> {
+  for (const p of payloads) {
+    const row = {
+      userId: owner.userId,
+      source: owner.source,
+      endpoint: p.endpoint,
+      windowStart: p.windowStart,
+      windowEnd: p.windowEnd,
+      payload: p.payload,
+      payloadHash: canonicalHash(p.payload),
+    };
+    await tx
+      .insert(rawPayloads)
+      .values(row)
+      .onConflictDoUpdate({
+        target: [rawPayloads.userId, rawPayloads.source, rawPayloads.endpoint, rawPayloads.windowStart],
+        set: {
+          windowEnd: row.windowEnd,
+          payload: row.payload,
+          payloadHash: row.payloadHash,
+          fetchedAt: sql`now()`,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+  return payloads.length;
+}
+
+/** Chuyển `sync_runs` sang `running`: dòng có sẵn (chưa `succeeded`) hoặc dòng mới. */
+async function startRun(tx: UserTransaction, input: SyncUserInput): Promise<string> {
+  if (input.runId) {
+    const [row] = await tx
+      .update(syncRuns)
+      .set({ status: "running", startedAt: sql`now()`, finishedAt: null, errorMessage: null, updatedAt: sql`now()` })
+      .where(
+        and(
+          eq(syncRuns.id, input.runId),
+          eq(syncRuns.userId, input.userId),
+          eq(syncRuns.source, input.source),
+          ne(syncRuns.status, "succeeded"),
+        ),
+      )
+      .returning({ id: syncRuns.id });
+    if (!row) {
+      throw new Error(`sync_runs ${input.runId} không tồn tại, không thuộc người này hoặc đã hoàn tất`);
+    }
+    return row.id;
+  }
+  const [row] = await tx
+    .insert(syncRuns)
+    .values({
+      userId: input.userId,
+      source: input.source,
+      trigger: input.trigger,
+      status: "running",
+      startedAt: sql`now()`,
+    })
+    .returning({ id: syncRuns.id });
+  return row!.id;
+}
+
+async function finishRun(tx: UserTransaction, runId: string, errorMessage: string | null): Promise<void> {
+  await tx
+    .update(syncRuns)
+    .set({
+      status: errorMessage === null ? "succeeded" : "failed",
+      finishedAt: sql`now()`,
+      errorMessage,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(syncRuns.id, runId));
+}
+
+/**
+ * Đồng bộ một người cho khoảng `[from, to]`. Lỗi nguồn, thiếu key hay lỗi khi ghi đều kết thúc
+ * `sync_runs` ở `failed` với lời tiếng Việt và được trả trong kết quả (không ném), để handler hàng
+ * đợi tự quyết định thử lại. Chỉ ném khi đầu vào sai hoặc không mở được `sync_runs`.
+ */
+export async function syncUser(
+  db: Database,
+  _queue: SyncJobQueue | undefined,
+  input: SyncUserInput,
+  deps: SyncUserDeps = {},
+): Promise<SyncUserResult> {
+  assertDateRange(input);
+  const context: UserContext = { userId: input.userId, role: WORKER_ROLE };
+  const runId = await withUserContext(db, context, (tx) => startRun(tx, input));
+
+  try {
+    const encryptionKey = deps.encryptionKey ?? defaultEncryptionKey();
+    const stored = await withUserContext(db, context, (tx) =>
+      readSourceKey(tx, { userId: input.userId, source: input.source }, encryptionKey),
+    );
+    if (!stored) throw new SyncFailure(MESSAGE_NOT_CONNECTED);
+    if (stored.status === "invalid") throw new SyncFailure(MESSAGE_KEY_INVALID);
+
+    const source = (deps.registry ?? defaultRegistry()).get(input.source);
+    const payloads = await source.fetchWindow(
+      { apiKey: stored.apiKey, previouslyActive: stored.status === "active" },
+      { from: input.from, to: input.to },
+    );
+
+    const counts = await withUserContext(db, context, async (tx) => {
+      const owner = { userId: input.userId, source: input.source };
+      const raw = await upsertRawPayloads(tx, owner, payloads);
+      const normalized = await normalizeStoredRange(tx, { ...owner, from: input.from, to: input.to });
+      await finishRun(tx, runId, null);
+      return { rawPayloads: raw, ...normalized };
+    });
+    return { runId, status: "succeeded", counts };
+  } catch (err) {
+    const errorMessage = isSourceError(err) || err instanceof SyncFailure ? err.message : MESSAGE_UNEXPECTED;
+    await withUserContext(db, context, (tx) => finishRun(tx, runId, errorMessage));
+    return {
+      runId,
+      status: "failed",
+      errorMessage,
+      ...(isSourceError(err) ? { errorCode: err.code } : {}),
+      ...(isSourceError(err) && err.retryAfterSec !== undefined ? { retryAfterSec: err.retryAfterSec } : {}),
+      cause: err,
+    };
+  }
+}
