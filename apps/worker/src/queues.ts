@@ -1,0 +1,109 @@
+import type { SyncTarget } from "@kinetiq/db";
+import type { PgBoss, Queue } from "pg-boss";
+import { jobIdFromKey, syncUserKey } from "./job-keys.js";
+
+/** Tên hàng đợi; đổi tên là đổi hợp đồng giữa API (gửi job) và worker (xử lý job). */
+export const QUEUES = {
+  syncUser: "sync-user",
+  recomputeScores: "recompute-scores",
+} as const;
+
+export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
+
+/** Job đồng bộ một người với một nguồn. */
+export interface SyncUserJob {
+  userId: string;
+  source: SyncTarget["source"];
+  /** `scheduled`: do lịch sinh; `manual`: người dùng bấm "Đồng bộ ngay" (POST /api/sync). */
+  trigger: "scheduled" | "manual";
+  /** Mốc theo lịch, dạng `2026-12-08T06:00+07:00` (xem `formatSlot`); job thủ công không có mốc. */
+  slot?: string;
+}
+
+/** Job tính lại điểm của một người cho một ngày (giờ Việt Nam). */
+export interface RecomputeScoresJob {
+  userId: string;
+  /** Ngày `YYYY-MM-DD`. */
+  date: string;
+}
+
+export interface QueuePayloads {
+  [QUEUES.syncUser]: SyncUserJob;
+  [QUEUES.recomputeScores]: RecomputeScoresJob;
+}
+
+/** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
+export const MANUAL_SYNC_PRIORITY = 10;
+
+/**
+ * Cấu hình hàng đợi, do `queue:migrate` tạo bằng `kinetiq_owner`.
+ * - `sync-user`: policy `standard`; chống trùng bằng `id` cố định từ khoá `<user>:<mốc>`; thử lại 3 lần,
+ *   lùi luỹ thừa từ 60 giây, trần 30 phút; job chạy quá 15 phút coi như treo và thử lại.
+ * - `recompute-scores`: policy `short` (mỗi `singletonKey` `<user>:<ngày>` chỉ một job đang chờ).
+ */
+export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
+  [QUEUES.syncUser]: {
+    policy: "standard",
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    expireInSeconds: 900,
+    deleteAfterSeconds: 7 * 24 * 3600,
+  },
+  [QUEUES.recomputeScores]: {
+    policy: "short",
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 7 * 24 * 3600,
+  },
+};
+
+/** Tạo hàng đợi còn thiếu (chỉ `queue:migrate` gọi, bằng `kinetiq_owner`). Trả tên hàng đợi vừa tạo. */
+export async function ensureQueues(boss: PgBoss): Promise<QueueName[]> {
+  const created: QueueName[] = [];
+  for (const [name, options] of Object.entries(QUEUE_OPTIONS) as [QueueName, Omit<Queue, "name">][]) {
+    if (await boss.getQueue(name)) continue;
+    await boss.createQueue(name, options);
+    created.push(name);
+  }
+  return created;
+}
+
+/** Worker gọi lúc khởi động: thiếu hàng đợi thì dừng và chỉ cách sửa, không tự tạo bằng `kinetiq_app`. */
+export async function assertQueuesExist(
+  boss: PgBoss,
+  names: readonly string[] = Object.values(QUEUES),
+): Promise<void> {
+  const missing: string[] = [];
+  for (const name of names) {
+    if (!(await boss.getQueue(name))) missing.push(name);
+  }
+  if (missing.length > 0) {
+    throw new Error(
+      `Thiếu hàng đợi pg-boss: ${missing.join(", ")}. Chạy pnpm --filter @kinetiq/worker queue:migrate`,
+    );
+  }
+}
+
+/**
+ * Gửi job `sync-user`. Trả id job, hoặc `null` khi job theo lịch cùng `<user>:<mốc>` đã có (đã gửi
+ * trước đó, kể cả trước khi worker khởi động lại).
+ * - theo lịch: `id = jobIdFromKey("sync-user", <user>:<mốc>)`, `singletonKey = <user>:<mốc>`;
+ * - thủ công: id ngẫu nhiên, `priority = MANUAL_SYNC_PRIORITY`; giãn cách 5 phút do API kiểm (#49).
+ */
+export async function sendSyncUser(boss: PgBoss, job: SyncUserJob): Promise<string | null> {
+  if (job.trigger === "manual") {
+    return boss.send(QUEUES.syncUser, job, { priority: MANUAL_SYNC_PRIORITY });
+  }
+  if (!job.slot) throw new Error("Job đồng bộ theo lịch cần mốc (slot)");
+  const key = syncUserKey(job.userId, job.slot);
+  return boss.send(QUEUES.syncUser, job, { id: jobIdFromKey(QUEUES.syncUser, key), singletonKey: key });
+}
+
+/** Xếp job tính lại điểm; trả `null` khi đã có job đang chờ cho cùng người và ngày. */
+export async function sendRecomputeScores(boss: PgBoss, job: RecomputeScoresJob): Promise<string | null> {
+  return boss.send(QUEUES.recomputeScores, job, { singletonKey: `${job.userId}:${job.date}` });
+}
