@@ -52,7 +52,7 @@ không in giá trị). Hàm `saveSourceKey(tx, {userId, source, apiKey})` và `r
 `pnpm --filter @kinetiq/db secrets:check` in bằng chứng: cột không chứa bản rõ, đổi AAD thì giải mã hỏng.
 Kịch bản `manual-tests/32-key-encryption.md` (SQL đọc cột, grep log).
 
-- [ ] Mã hoá, lưu/đọc key, lệnh kiểm tra
+- [x] Mã hoá, lưu/đọc key, lệnh kiểm tra
 
 ## `be-source` (#33, phần gói)
 
