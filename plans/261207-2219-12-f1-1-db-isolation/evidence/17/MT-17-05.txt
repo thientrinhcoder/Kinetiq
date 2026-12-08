@@ -1,0 +1,30 @@
+# MT-17-05 Không ngữ cảnh: thấy đủ người active, bỏ người bị khoá và kết nối lỗi
+Thời điểm: 07/12/2026 22:59:51 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật), không ngữ cảnh
+
+## Lệnh
+psql_app <<'SQL'
+select current_setting('app.user_id', true) as app_user_id;
+select * from list_sync_targets();
+select count(*) as source_connections_thay_duoc from source_connections;
+SQL
+
+## Kết quả
+ app_user_id 
+-------------
+ 
+(1 row)
+
+ user_id | source | morning_time 
+---------+--------+--------------
+ u-lan   | garmin | 05:45:00
+ u-minh  | garmin | 06:30:00
+(2 rows)
+
+ source_connections_thay_duoc 
+------------------------------
+                            0
+(1 row)
+
+## Mã thoát (của lệnh cuối trong khối): 0

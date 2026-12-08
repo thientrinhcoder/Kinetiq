@@ -1,0 +1,76 @@
+# MT-15-10 rls:check phát hiện bảng thiếu RLS hoặc thiếu policy
+Thời điểm: 07/12/2026 22:55:58 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser đổi RLS/policy); rls:check đọc catalog
+
+## Lệnh
+psql_su -c "alter table sleeps disable row level security"
+pnpm --filter @kinetiq/db rls:check; echo "exit=$?"
+psql_su -c "alter table sleeps enable row level security"
+psql_su <<'SQL'
+alter table scores no force row level security;
+drop policy hr_samples_delete on hr_samples;
+create table public.probe_notes (id int, user_id text);
+SQL
+pnpm --filter @kinetiq/db rls:check; echo "exit=$?"
+psql_su <<'SQL'
+alter table scores force row level security;
+create policy hr_samples_delete on hr_samples for delete using (user_id = app_user_id());
+drop table public.probe_notes;
+SQL
+pnpm --filter @kinetiq/db rls:check; echo "exit=$?"
+
+## Kết quả
+ALTER TABLE
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   raw_payloads
+ĐẠT   scores
+TRƯỢT sleeps: chưa ENABLE ROW LEVEL SECURITY
+ĐẠT   source_connections
+ĐẠT   sync_runs
+1/9 bảng cá nhân chưa đủ RLS
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 rls:check: `node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts`
+Exit status 1
+exit=1
+ALTER TABLE
+ALTER TABLE
+DROP POLICY
+CREATE TABLE
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+TRƯỢT hr_samples: thiếu policy chung DELETE
+ĐẠT   notification_prefs
+TRƯỢT probe_notes: chưa ENABLE ROW LEVEL SECURITY; chưa FORCE ROW LEVEL SECURITY; thiếu policy chung SELECT, INSERT, UPDATE, DELETE
+ĐẠT   raw_payloads
+TRƯỢT scores: chưa FORCE ROW LEVEL SECURITY
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   sync_runs
+3/10 bảng cá nhân chưa đủ RLS
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 rls:check: `node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts`
+Exit status 1
+exit=1
+ALTER TABLE
+CREATE POLICY
+DROP TABLE
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   raw_payloads
+ĐẠT   scores
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   sync_runs
+RLS phủ đủ 9 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle)
+exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

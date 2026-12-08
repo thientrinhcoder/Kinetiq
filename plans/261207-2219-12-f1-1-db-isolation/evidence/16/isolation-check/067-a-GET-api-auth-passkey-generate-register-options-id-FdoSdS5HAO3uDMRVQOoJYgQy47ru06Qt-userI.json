@@ -1,0 +1,59 @@
+{
+  "index": 67,
+  "caller": "A",
+  "method": "GET",
+  "url": "/api/auth/passkey/generate-register-options?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/passkey/generate-register-options?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "challenge": "hcZDB1VQKwdcCLiH6tWwVeE1ttBCCn7cLnpiaom49rY",
+      "rp": {
+        "name": "Kinetiq",
+        "id": "localhost"
+      },
+      "user": {
+        "id": "bmNsc2FucHpseHQxYXA3a2VibWd2cndoOTJuMG92d2c",
+        "name": "a-member-c152625a5e@isolation-check.kinetiq.local",
+        "displayName": "a-member-c152625a5e@isolation-check.kinetiq.local"
+      },
+      "pubKeyCredParams": [
+        {
+          "alg": -8,
+          "type": "public-key"
+        },
+        {
+          "alg": -7,
+          "type": "public-key"
+        },
+        {
+          "alg": -257,
+          "type": "public-key"
+        }
+      ],
+      "timeout": 60000,
+      "attestation": "none",
+      "excludeCredentials": [],
+      "authenticatorSelection": {
+        "residentKey": "***",
+        "userVerification": "preferred",
+        "requireResidentKey": false
+      },
+      "extensions": {
+        "credProps": true
+      },
+      "hints": []
+    }
+  }
+}

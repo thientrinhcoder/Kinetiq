@@ -1,0 +1,20 @@
+{
+  "index": 18,
+  "caller": "khách",
+  "method": "GET",
+  "url": "/api/auth/admin/list-users?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/admin/list-users?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "admin",
+  "status": 401,
+  "verdict": "ĐẠT",
+  "reason": "route admin từ chối (401)",
+  "requestBody": {
+    "headers": {},
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": null
+  }
+}

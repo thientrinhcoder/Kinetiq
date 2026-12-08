@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PasskeySection } from "./passkey-section";
+import { PasswordSections } from "./password-section";
+import { SignOutButton } from "./sign-out-button";
 
 export const metadata: Metadata = { title: "Tôi" };
 
@@ -15,6 +18,9 @@ export default function ProfilePage() {
           từng người.
         </p>
       </div>
+      <PasskeySection />
+      <PasswordSections />
+      <SignOutButton />
     </section>
   );
 }

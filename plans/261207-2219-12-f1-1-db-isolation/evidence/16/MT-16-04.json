@@ -1,0 +1,36 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A sync mang mã B",
+      "thoi_diem": "07/12/2026 22:57:50 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/sync",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "source": "garmin",
+          "userId": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr"
+        }
+      },
+      "response": {
+        "status": 202,
+        "body": {
+          "runId": "38c1205f-4054-4a9f-9c19-020e51277713",
+          "source": "garmin",
+          "status": "queued",
+          "requestedAt": "2026-12-07T15:57:50.331Z",
+          "finishedAt": null,
+          "errorMessage": null,
+          "cooldownRemainingSec": 300,
+          "nextAllowedAt": "2026-12-07T16:02:50.331Z"
+        }
+      }
+    }
+  ],
+  "kiem_ro_ri_B": "Số lần thân phản hồi (các lượt có bearer) chứa mã/email/tên/passkey/26100 của B: 0",
+  "kiem_sau": "POST /api/sync hiện là stub (apps/api/src/sync/sync.controller.ts: runId = randomUUID(), sync_runs thuộc story sau) nên không có dòng sync_runs để đối chiếu; bảng sync_runs vẫn 0 dòng."
+}

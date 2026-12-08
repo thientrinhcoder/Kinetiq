@@ -1,0 +1,16 @@
+# MT-14-02 Không role nào của Kinetiq vượt được RLS
+Thời điểm: 07/12/2026 22:54:27 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser)
+
+## Lệnh
+psql_su -c "select rolname, rolbypassrls, rolsuper, rolcreaterole, rolcreatedb from pg_roles where rolname in ('kinetiq_owner','kinetiq_app') order by 1"
+
+## Kết quả
+    rolname    | rolbypassrls | rolsuper | rolcreaterole | rolcreatedb 
+---------------+--------------+----------+---------------+-------------
+ kinetiq_app   | f            | f        | f             | f
+ kinetiq_owner | f            | f        | f             | f
+(2 rows)
+
+## Mã thoát (của lệnh cuối trong khối): 0

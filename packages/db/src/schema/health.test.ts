@@ -1,0 +1,81 @@
+import { describe, it } from "vitest";
+
+describe("schema health: cột chung của chín bảng cá nhân", () => {
+  it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
+  it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
+  it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
+  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả chín bảng trong một câu lệnh");
+  it.todo("lỗi: ghi dòng với user_id không tồn tại bị khoá ngoại từ chối");
+  it.todo("lỗi: cột source nhận giá trị ngoài 'garmin' bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: source_connections", () => {
+  it.todo("mỗi người chỉ một kết nối cho mỗi nguồn: unique (user_id, source)");
+  it.todo("encrypted_key và key_iv là bytea, ghi rồi đọc lại đúng từng byte");
+  it.todo("status mặc định 'unverified', chỉ nhận 'unverified', 'active', 'invalid'");
+  it.todo("biên: last_checked_at cho phép null khi chưa kiểm tra key lần nào");
+});
+
+describe("schema health: sync_runs", () => {
+  it.todo("trigger chỉ nhận 'schedule', 'manual', 'morning'");
+  it.todo("status mặc định 'queued', chỉ nhận 'queued', 'running', 'succeeded', 'failed'");
+  it.todo("requested_at mặc định now(); started_at, finished_at, error_message cho phép null");
+  it.todo("lỗi: finished_at sớm hơn started_at bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: raw_payloads", () => {
+  it.todo("đồng bộ lại cùng (user_id, source, endpoint, window_start) thì upsert, không tạo bản trùng");
+  it.todo("payload jsonb giữ nguyên bản JSON gốc từ nguồn");
+  it.todo("lỗi: window_end sớm hơn window_start bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: bảng chuẩn hoá tham chiếu bản thô", () => {
+  it.todo("raw_payload_id cho phép null; khi có thì phải là bản thô của chính user_id đó");
+  it.todo("lỗi: daily_metrics trỏ tới raw_payloads của người khác bị khoá ngoại ghép từ chối");
+  it.todo("lỗi: xoá riêng một raw_payloads đang được tham chiếu bị khoá ngoại từ chối");
+});
+
+describe("schema health: daily_metrics", () => {
+  it.todo("khoá chống trùng (user_id, source, metric_date): đồng bộ lại cùng ngày thì ghi đè");
+  it.todo("metric_date là ngày lịch giờ Asia/Saigon của lần thức dậy, kiểu date không có giờ");
+  it.todo("biên: mọi cột chỉ số cho phép null khi đêm đó không đeo đồng hồ");
+});
+
+describe("schema health: sleeps", () => {
+  it.todo("khoá chống trùng (user_id, source, sleep_date): mỗi ngày một giấc ngủ chính");
+  it.todo("sleep_start, sleep_end, asleep_seconds bắt buộc; các giai đoạn ngủ cho phép null");
+  it.todo("lỗi: sleep_end không sau sleep_start bị ràng buộc CHECK từ chối");
+  it.todo("lỗi: asleep_seconds âm bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: hr_samples", () => {
+  it.todo("khoá chính (user_id, source, ts): đồng bộ lại cùng mẫu thì không tạo bản trùng");
+  it.todo("lỗi: bpm bằng 0 hoặc âm bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: activities", () => {
+  it.todo("khoá chống trùng (user_id, source, source_activity_id): buổi tập đồng bộ lại thì ghi đè");
+  it.todo("hai người có cùng source_activity_id vẫn lưu được (khoá gồm user_id)");
+  it.todo("index (user_id, start_at) phục vụ danh sách buổi tập theo ngày");
+  it.todo("biên: distance_m và hr_zone_*_seconds cho phép null với bài tập sức mạnh");
+});
+
+describe("schema health: scores", () => {
+  it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
+  it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
+  it.todo("kind chỉ nhận 'recovery', 'sleep', 'strain'; confidence chỉ nhận 'provisional', 'full'");
+  it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
+  it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
+});
+
+describe("schema health: notification_prefs", () => {
+  it.todo("user_id là khoá chính: mỗi người một dòng cài đặt");
+  it.todo("morning_time mặc định 06:30, telegram_enabled mặc định false");
+});
+
+describe("quyền của role sau migration", () => {
+  it.todo("kinetiq_owner sở hữu chín bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên chín bảng cá nhân");
+  it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
+  it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
+});

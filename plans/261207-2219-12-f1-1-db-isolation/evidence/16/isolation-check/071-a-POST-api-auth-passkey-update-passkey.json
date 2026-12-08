@@ -1,0 +1,41 @@
+{
+  "index": 71,
+  "caller": "A",
+  "method": "POST",
+  "url": "/api/auth/passkey/update-passkey",
+  "displayUrl": "/api/auth/passkey/update-passkey",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 401,
+  "verdict": "ĐẠT",
+  "reason": "từ chối (401)",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": {
+      "id": "9856333e-88fe-46fe-a6c6-29d388416f32",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "message": "You are not allowed to register this passkey",
+      "code": "YOU_ARE_NOT_ALLOWED_TO_REGISTER_THIS_PASSKEY"
+    }
+  }
+}

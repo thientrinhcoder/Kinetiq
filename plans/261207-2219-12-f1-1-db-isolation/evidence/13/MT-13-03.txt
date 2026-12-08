@@ -1,0 +1,12 @@
+# MT-13-03 Bảng thử được dọn sau khi chạy
+Thời điểm: 07/12/2026 22:54:10 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, docker exec)
+
+## Lệnh
+psql_dev -c "select count(*) from pg_tables where schemaname = 'public' and tablename = 'spike_notes'"
+
+## Kết quả
+0
+
+## Mã thoát (của lệnh cuối trong khối): 0

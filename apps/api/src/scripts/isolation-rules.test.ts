@@ -1,0 +1,33 @@
+import { describe, it } from "vitest";
+
+describe("findRouteRule", () => {
+  it.todo("GET /api/me, POST /api/me/password, POST /api/sync được phân loại session");
+  it.todo("POST /api/admin/users/reset-password và mọi /api/auth/admin/* được phân loại admin");
+  it.todo("GET /api/health được phân loại public");
+  it.todo("endpoint Better Auth nhiều method (GET và POST /api/auth/get-session) tra quy tắc theo từng method");
+  it.todo("lỗi: route mới GET /api/sleeps chưa có trong bảng thì trả undefined (báo \"chưa phân loại\")");
+  it.todo("lỗi: cùng đường dẫn nhưng method khác (DELETE /api/me) không khớp quy tắc của GET /api/me");
+});
+
+describe("fillPathParams", () => {
+  it.todo("thay :id và :userId bằng mã của B");
+  it.todo("thay tham số đuôi *splat và {/*splat} bằng mã của B");
+  it.todo("biên: đường dẫn không có tham số giữ nguyên");
+  it.todo("biên: mã có ký tự đặc biệt được encodeURIComponent");
+});
+
+describe("judgeCall", () => {
+  it.todo("route admin: A (member) nhận 403 thì đạt; nhận 200 thì trượt kể cả thân rỗng");
+  it.todo("route session: 401, 403, 404 thì đạt");
+  it.todo("route session: 200 thân { user: { id: <A> } } không chứa mã, email, tên, mã dòng hay dấu dữ liệu của B thì đạt");
+  it.todo("route session: 200 thân chứa mã của B hoặc tên \"Nguyễn Minh Anh\" thì trượt, lý do nêu dấu bị lộ");
+  it.todo("biên: header Location chứa mã của B trong query cũng tính là lộ");
+  it.todo("biên: Location chỉ lặp lại đường dẫn của chính yêu cầu (POST /api/auth/callback/<B> chuyển sang GET) không tính là lộ");
+  it.todo("lỗi: 5xx thì trượt vì không kết luận được");
+});
+
+describe("redactForLog", () => {
+  it.todo("khoá token, password, newPassword, temporaryPassword, secret, cookie, *key trong thân bị thay bằng ***");
+  it.todo("chuỗi bí mật đã biết (bearer của A, mật khẩu thử) xuất hiện ở bất kỳ đâu bị thay bằng ***");
+  it.todo("biên: thân không phải JSON được che theo chuỗi, không ném lỗi");
+});

@@ -1,0 +1,73 @@
+# MT-14-07 Xoá user thì xoá theo dữ liệu ở cả chín bảng
+Thời điểm: 07/12/2026 22:55:00 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser; begin … rollback)
+
+## Lệnh
+psql_su <<'SQL'
+begin;
+insert into "user"(id, name, email) values
+  ('u-lan', 'Trần Thị Lan', 'lan.tran@kinetiq.local'),
+  ('u-minh', 'Nguyễn Minh Anh', 'minh.nguyen@kinetiq.local');
+insert into raw_payloads(id, user_id, endpoint, window_start, window_end, payload, payload_hash)
+  values ('0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 'u-lan', 'sleep-daily', '2026-12-07', '2026-12-07', '{}', 'a3f1c2');
+insert into source_connections(user_id, encrypted_key, key_iv) values ('u-lan', '�2c41aa', '
+1b2c3d4e5f60718293a4b5');
+insert into sync_runs(user_id, trigger) values ('u-lan', 'manual');
+insert into daily_metrics(user_id, metric_date, raw_payload_id, steps)
+  values ('u-lan', '2026-12-07', '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 8432);
+insert into sleeps(user_id, sleep_date, raw_payload_id, sleep_start, sleep_end, asleep_seconds)
+  values ('u-lan', '2026-12-07', '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', '2026-12-06 23:12+07', '2026-12-07 06:24+07', 24720);
+insert into hr_samples(user_id, ts, bpm, raw_payload_id)
+  values ('u-lan', '2026-12-07 08:00+07', 62, '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14');
+insert into activities(user_id, source_activity_id, activity_type, start_at, duration_seconds) values
+  ('u-lan', '21345678901', 'running', '2026-12-07 17:30+07', 2710.5),
+  ('u-minh', '21345678902', 'strength_training', '2026-12-07 18:10+07', 2400);
+insert into scores(user_id, score_date, kind, value, algo_version, confidence)
+  values ('u-lan', '2026-12-07', 'strain', 11.1, '1.0.0', 'full');
+insert into notification_prefs(user_id) values ('u-lan');
+delete from "user" where id = 'u-lan';
+select t, n from (
+  select 'source_connections' t, count(*) n from source_connections where user_id = 'u-lan' union all
+  select 'sync_runs', count(*) from sync_runs where user_id = 'u-lan' union all
+  select 'raw_payloads', count(*) from raw_payloads where user_id = 'u-lan' union all
+  select 'daily_metrics', count(*) from daily_metrics where user_id = 'u-lan' union all
+  select 'sleeps', count(*) from sleeps where user_id = 'u-lan' union all
+  select 'hr_samples', count(*) from hr_samples where user_id = 'u-lan' union all
+  select 'activities', count(*) from activities where user_id = 'u-lan' union all
+  select 'scores', count(*) from scores where user_id = 'u-lan' union all
+  select 'notification_prefs', count(*) from notification_prefs where user_id = 'u-lan' union all
+  select 'activities cua u-minh', count(*) from activities where user_id = 'u-minh') x;
+rollback;
+SQL
+
+## Kết quả
+BEGIN
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+DELETE 1
+           t           | n 
+-----------------------+---
+ source_connections    | 0
+ sync_runs             | 0
+ raw_payloads          | 0
+ daily_metrics         | 0
+ sleeps                | 0
+ hr_samples            | 0
+ activities            | 0
+ scores                | 0
+ notification_prefs    | 0
+ activities cua u-minh | 1
+(10 rows)
+
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,41 @@
+{
+  "index": 105,
+  "caller": "A",
+  "method": "POST",
+  "url": "/api/auth/update-user",
+  "displayUrl": "/api/auth/update-user",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 400,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "message": "Email can not be updated",
+      "code": "EMAIL_CAN_NOT_BE_UPDATED"
+    }
+  }
+}

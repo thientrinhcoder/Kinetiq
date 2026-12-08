@@ -1,0 +1,61 @@
+# MT-15-03 Dựng dữ liệu A, B, C bằng kinetiq_app dưới FORCE RLS
+Thời điểm: 07/12/2026 22:55:37 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật, FORCE RLS); postgres để dọn trước và kiểm sau
+
+## Lệnh
+psql_su -c "delete from \"user\" where id in ('u-lan', 'u-minh', 'u-hoa')"
+psql_app <<'SQL'
+insert into "user"(id, name, email, role) values
+  ('u-lan',  'Trần Thị Lan',    'lan.tran@kinetiq.local',    'member'),
+  ('u-minh', 'Nguyễn Minh Anh', 'minh.nguyen@kinetiq.local', 'member'),
+  ('u-hoa',  'Lê Văn Hoà',      'hoa.le@kinetiq.local',      'admin');
+begin;
+select set_config('app.user_id', 'u-lan', true), set_config('app.role', 'member', true);
+insert into raw_payloads(id, user_id, endpoint, window_start, window_end, payload, payload_hash)
+  values ('0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 'u-lan', 'sleep-daily', '2026-12-06', '2026-12-07',
+          '{"sleepTimeSeconds": 24720}', 'a3f1c2');
+insert into sleeps(user_id, sleep_date, raw_payload_id, sleep_start, sleep_end, asleep_seconds) values
+  ('u-lan', '2026-12-06', null, '2026-12-05 23:05+07', '2026-12-06 06:10+07', 23400),
+  ('u-lan', '2026-12-07', '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', '2026-12-06 23:12+07', '2026-12-07 06:24+07', 24720);
+commit;
+begin;
+select set_config('app.user_id', 'u-minh', true), set_config('app.role', 'member', true);
+insert into raw_payloads(id, user_id, endpoint, window_start, window_end, payload, payload_hash)
+  values ('7b2e9a40-3c1d-4e8f-a512-6d0c9b3e1f27', 'u-minh', 'sleep-daily', '2026-12-07', '2026-12-07',
+          '{"sleepTimeSeconds": 26100}', 'b81d07');
+insert into sleeps(user_id, sleep_date, raw_payload_id, sleep_start, sleep_end, asleep_seconds) values
+  ('u-minh', '2026-12-07', '7b2e9a40-3c1d-4e8f-a512-6d0c9b3e1f27', '2026-12-06 22:40+07', '2026-12-07 05:55+07', 26100);
+commit;
+SQL
+psql_su -c "select user_id, sleep_date, asleep_seconds, raw_payload_id is not null as co_ban_tho from sleeps order by 1, 2"
+
+## Kết quả
+DELETE 0
+INSERT 0 3
+BEGIN
+ set_config | set_config 
+------------+------------
+ u-lan      | member
+(1 row)
+
+INSERT 0 1
+INSERT 0 2
+COMMIT
+BEGIN
+ set_config | set_config 
+------------+------------
+ u-minh     | member
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+COMMIT
+ user_id | sleep_date | asleep_seconds | co_ban_tho 
+---------+------------+----------------+------------
+ u-lan   | 2026-12-06 |          23400 | f
+ u-lan   | 2026-12-07 |          24720 | t
+ u-minh  | 2026-12-07 |          26100 | t
+(3 rows)
+
+## Mã thoát (của lệnh cuối trong khối): 0

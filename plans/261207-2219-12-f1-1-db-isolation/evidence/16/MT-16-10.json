@@ -1,0 +1,69 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A thu hồi phiên bằng token của B (token gửi đã che ***)",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/revoke-session",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "***"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": true
+        }
+      }
+    },
+    {
+      "buoc": "B kiểm phiên của chính mình còn sống",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/auth/get-session",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "session": {
+            "expiresAt": "2027-01-06T15:57:25.040Z",
+            "token": "***",
+            "createdAt": "2026-12-07T15:57:25.040Z",
+            "updatedAt": "2026-12-07T15:57:25.040Z",
+            "ipAddress": "",
+            "userAgent": "curl/8.7.1",
+            "userId": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+            "impersonatedBy": null,
+            "id": "oeT3e04D0xSK4PFTybVHeMPRhewBz3aH"
+          },
+          "user": {
+            "name": "Nguyễn Minh Anh",
+            "email": "minh.nguyen@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-07T15:57:24.891Z",
+            "updatedAt": "2026-12-07T15:57:24.891Z",
+            "role": "member",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": false,
+            "id": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr"
+          }
+        }
+      }
+    }
+  ]
+}

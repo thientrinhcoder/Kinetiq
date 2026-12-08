@@ -1,0 +1,19 @@
+# MT-16-13 Dọn dữ liệu curl và dừng API (cổng 4551, kịch bản: 4511)
+Thời điểm: 07/12/2026 22:58:32 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser dọn); dừng tiến trình API PID 81402
+
+## Lệnh
+psql_q -c "delete from \"user\" where email in ('lan.tran@kinetiq.local','minh.nguyen@kinetiq.local')"
+psql_q -Atc "select count(*) from sleeps where user_id = 'kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr'; select count(*) from passkey where id = 'pk-minh-anh-iphone'"
+echo "PID đang lắng nghe 4551 trước khi dừng: $(lsof -ti :4551 -sTCP:LISTEN)"
+kill 81402; sleep 2; lsof -i :4551 -sTCP:LISTEN; echo "cổng trống=$?"
+
+## Kết quả
+DELETE 2
+0
+0
+PID đang lắng nghe 4551 trước khi dừng: 81402
+cổng trống=1
+
+## Mã thoát (của lệnh cuối trong khối): 0

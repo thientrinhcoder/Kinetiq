@@ -1,0 +1,29 @@
+# MT-13-04 Hành vi GUC của Postgres
+Thời điểm: 07/12/2026 22:54:17 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, docker exec; một phiên psql)
+
+## Lệnh
+psql_dev \
+  -c "begin" -c "select set_config('app.user_id', 'spike-user-a', true)" -c "commit" \
+  -c "select coalesce(nullif(current_setting('app.user_id', true), ''), '<rỗng>')" \
+  -c "begin" -c "select set_config('app.user_id', 'spike-user-a', false)" -c "commit" \
+  -c "select coalesce(nullif(current_setting('app.user_id', true), ''), '<rỗng>')" \
+  -c "begin" -c "select set_config('app.user_id', 'spike-user-b', false)" -c "rollback" \
+  -c "select current_setting('app.user_id', true)"
+
+## Kết quả
+BEGIN
+spike-user-a
+COMMIT
+<rỗng>
+BEGIN
+spike-user-a
+COMMIT
+spike-user-a
+BEGIN
+spike-user-b
+ROLLBACK
+spike-user-a
+
+## Mã thoát (của lệnh cuối trong khối): 0

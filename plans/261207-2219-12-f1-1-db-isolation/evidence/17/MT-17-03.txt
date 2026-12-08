@@ -1,0 +1,57 @@
+# MT-17-03 Catalog: hàm, quyền cột và policy riêng
+Thời điểm: 07/12/2026 22:59:42 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, đọc catalog)
+
+## Lệnh
+psql_su <<'SQL'
+select proname, pg_get_userbyid(proowner) as owner, prosecdef, provolatile, proconfig, proacl
+  from pg_proc where proname = 'list_sync_targets';
+select pg_get_function_result('list_sync_targets'::regproc) as tra_ve;
+select table_name, privilege_type from information_schema.role_table_grants
+ where grantee = 'kinetiq_scheduler';
+select table_name, column_name from information_schema.column_privileges
+ where grantee = 'kinetiq_scheduler' order by 1, 2;
+select nspacl from pg_namespace where nspname = 'public';
+select tablename, policyname, cmd, roles, qual from pg_policies
+ where policyname like '%scheduler%' order by 1;
+SQL
+
+## Kết quả
+      proname      |       owner       | prosecdef | provolatile |            proconfig            |                                 proacl                                  
+-------------------+-------------------+-----------+-------------+---------------------------------+-------------------------------------------------------------------------
+ list_sync_targets | kinetiq_scheduler | t         | s           | {"search_path=public, pg_temp"} | {kinetiq_scheduler=X/kinetiq_scheduler,kinetiq_app=X/kinetiq_scheduler}
+(1 row)
+
+                                tra_ve                                 
+-----------------------------------------------------------------------
+ TABLE(user_id text, source text, morning_time time without time zone)
+(1 row)
+
+ table_name | privilege_type 
+------------+----------------
+(0 rows)
+
+     table_name     | column_name  
+--------------------+--------------
+ notification_prefs | morning_time
+ notification_prefs | user_id
+ source_connections | source
+ source_connections | status
+ source_connections | user_id
+ user               | banned
+ user               | id
+(7 rows)
+
+                                                               nspacl                                                                
+-------------------------------------------------------------------------------------------------------------------------------------
+ {pg_database_owner=UC/pg_database_owner,=U/pg_database_owner,kinetiq_app=U/pg_database_owner,kinetiq_scheduler=U/pg_database_owner}
+(1 row)
+
+     tablename      |             policyname              |  cmd   |        roles        | qual 
+--------------------+-------------------------------------+--------+---------------------+------
+ notification_prefs | notification_prefs_select_scheduler | SELECT | {kinetiq_scheduler} | true
+ source_connections | source_connections_select_scheduler | SELECT | {kinetiq_scheduler} | true
+(2 rows)
+
+## Mã thoát (của lệnh cuối trong khối): 0

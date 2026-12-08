@@ -1,0 +1,47 @@
+{
+  "index": 117,
+  "caller": "A",
+  "method": "POST",
+  "url": "/api/sync",
+  "displayUrl": "/api/sync",
+  "origin": "nest",
+  "access": "session",
+  "status": 202,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "runId": "f77f62c4-e2fe-4234-960c-ca12cd7cba37",
+      "source": "garmin",
+      "status": "queued",
+      "requestedAt": "2026-12-07T15:58:41.336Z",
+      "finishedAt": null,
+      "errorMessage": null,
+      "cooldownRemainingSec": 300,
+      "nextAllowedAt": "2026-12-07T16:03:41.336Z"
+    }
+  }
+}

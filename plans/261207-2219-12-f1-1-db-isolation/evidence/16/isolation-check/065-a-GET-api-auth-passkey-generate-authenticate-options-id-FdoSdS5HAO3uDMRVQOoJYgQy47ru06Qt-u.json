@@ -1,0 +1,27 @@
+{
+  "index": 65,
+  "caller": "A",
+  "method": "GET",
+  "url": "/api/auth/passkey/generate-authenticate-options?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/passkey/generate-authenticate-options?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "public",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "rpId": "localhost",
+      "challenge": "fSZ0EHvQ9yOecGcVF3ggFAQkNN6snesWUM7PcAtDF2E",
+      "timeout": 60000,
+      "userVerification": "preferred"
+    }
+  }
+}

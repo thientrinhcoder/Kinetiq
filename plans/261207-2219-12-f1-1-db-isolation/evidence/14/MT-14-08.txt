@@ -1,0 +1,81 @@
+# MT-14-08 Ràng buộc CHECK và giá trị mặc định
+Thời điểm: 07/12/2026 22:55:00 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser; begin … rollback)
+
+## Lệnh
+psql_su <<'SQL'
+begin;
+insert into "user"(id, name, email) values ('u-lan', 'Trần Thị Lan', 'lan.tran@kinetiq.local');
+insert into notification_prefs(user_id) values ('u-lan') returning morning_time, telegram_enabled;
+insert into source_connections(user_id, encrypted_key, key_iv)
+  values ('u-lan', '�2c41aa', '
+1b2c3d4e5f60718293a4b5') returning source, status;
+insert into sync_runs(user_id, trigger) values ('u-lan', 'morning') returning status, requested_at is not null as co_requested_at;
+savepoint s; insert into scores(user_id, score_date, kind, value, algo_version, confidence) values ('u-lan', '2026-12-07', 'strain', 21.5, '1.0.0', 'full'); rollback to s;
+savepoint s; insert into scores(user_id, score_date, kind, value, algo_version, confidence) values ('u-lan', '2026-12-07', 'recovery', 101, '1.0.0', 'full'); rollback to s;
+savepoint s; insert into scores(user_id, score_date, kind, value, algo_version, confidence) values ('u-lan', '2026-12-07', 'hrv', 50, '1.0.0', 'full'); rollback to s;
+savepoint s; insert into sync_runs(user_id, trigger) values ('u-lan', 'hourly'); rollback to s;
+savepoint s; insert into daily_metrics(user_id, source, metric_date) values ('u-lan', 'xiaomi', '2026-12-07'); rollback to s;
+savepoint s; insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds) values ('u-lan', '2026-12-07', '2026-12-07 06:24+07', '2026-12-06 23:12+07', 24720); rollback to s;
+savepoint s; insert into hr_samples(user_id, ts, bpm) values ('u-lan', '2026-12-07 08:00+07', 0); rollback to s;
+savepoint s; insert into daily_metrics(user_id, metric_date) values ('u-khong-co', '2026-12-07'); rollback to s;
+rollback;
+SQL
+
+## Kết quả
+BEGIN
+INSERT 0 1
+ morning_time | telegram_enabled 
+--------------+------------------
+ 06:30:00     | f
+(1 row)
+
+INSERT 0 1
+ source |   status   
+--------+------------
+ garmin | unverified
+(1 row)
+
+INSERT 0 1
+ status | co_requested_at 
+--------+-----------------
+ queued | t
+(1 row)
+
+INSERT 0 1
+SAVEPOINT
+ERROR:  new row for relation "scores" violates check constraint "scores_value_range_check"
+DETAIL:  Failing row contains (bd1a2f21-f827-4f32-b39d-bc0375b804a2, u-lan, 2026-12-07, strain, 21.5, 1.0.0, full, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "scores" violates check constraint "scores_value_range_check"
+DETAIL:  Failing row contains (541328db-49f6-4571-99ef-c19d0cbe507f, u-lan, 2026-12-07, recovery, 101, 1.0.0, full, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "scores" violates check constraint "scores_kind_check"
+DETAIL:  Failing row contains (e165a66b-160f-4285-8192-97ffb09caaed, u-lan, 2026-12-07, hrv, 50, 1.0.0, full, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "sync_runs" violates check constraint "sync_runs_trigger_check"
+DETAIL:  Failing row contains (f60615e2-f13c-4b14-9faf-918d714c6864, u-lan, garmin, hourly, queued, 2026-12-07 15:55:00.871285+00, null, null, null, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "daily_metrics" violates check constraint "daily_metrics_source_check"
+DETAIL:  Failing row contains (3d631ebe-a9ff-4479-ac53-b83669c8cc0c, u-lan, xiaomi, 2026-12-07, null, null, null, null, null, null, null, null, null, null, null, null, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "sleeps" violates check constraint "sleeps_window_check"
+DETAIL:  Failing row contains (efbb7aae-3853-4aad-b927-9c1717bc50df, u-lan, garmin, 2026-12-07, null, 2026-12-06 23:24:00+00, 2026-12-06 16:12:00+00, 24720, null, null, null, null, null, null, null, null, null, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  new row for relation "hr_samples" violates check constraint "hr_samples_bpm_check"
+DETAIL:  Failing row contains (u-lan, garmin, 2026-12-07 01:00:00+00, 0, null, 2026-12-07 15:55:00.871285+00, 2026-12-07 15:55:00.871285+00).
+ROLLBACK
+SAVEPOINT
+ERROR:  insert or update on table "daily_metrics" violates foreign key constraint "daily_metrics_user_id_user_id_fk"
+DETAIL:  Key (user_id)=(u-khong-co) is not present in table "user".
+ROLLBACK
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0

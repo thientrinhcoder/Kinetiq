@@ -1,0 +1,236 @@
+# Lược đồ cơ sở dữ liệu Kinetiq
+
+Nguồn sự thật là mã Drizzle trong [`packages/db/src/schema/`](../packages/db/src/schema/) và các
+migration trong [`packages/db/drizzle/`](../packages/db/drizzle/). Tài liệu này tóm tắt bảng, cột
+chính và khoá chống trùng; tên và kiểu đầy đủ của từng cột xem trong mã.
+
+## Role và quyền
+
+| Role | Thuộc tính | Dùng cho |
+|---|---|---|
+| `kinetiq_owner` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, chủ database và mọi bảng | Chạy migration (`pnpm --filter @kinetiq/db migrate`) |
+| `kinetiq_app` | Cùng thuộc tính, không sở hữu bảng nào, không có quyền `CREATE` trên schema `public` | Kết nối lúc chạy của API và worker; chỉ `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
+| `kinetiq_scheduler` | `NOLOGIN`, không mật khẩu, `NOBYPASSRLS`; thành viên duy nhất là `kinetiq_owner` (`INHERIT FALSE`, `SET TRUE`) | Chủ hàm `list_sync_targets()`; xem [Ngữ cảnh hệ thống cho scheduler](#ngữ-cảnh-hệ-thống-cho-scheduler) |
+
+Không role nào vượt được RLS. `kinetiq_app` không là thành viên của `kinetiq_scheduler`; `db:setup` dừng
+với lỗi nếu phát hiện điều đó. Role tạo và cấp quyền bằng
+[`setup-database.ts`](../packages/db/src/scripts/setup-database.ts) và
+[`grant-app-privileges.sql`](../packages/db/sql/grant-app-privileges.sql); quyền mặc định
+(`ALTER DEFAULT PRIVILEGES`) tự cấp DML cho bảng mới mà migration tạo.
+
+Chuẩn bị một database mới tinh:
+
+```sh
+pnpm --filter @kinetiq/db db:setup   # tạo role (kể cả kinetiq_scheduler), database, cấp quyền (đọc .env ở gốc repo)
+pnpm --filter @kinetiq/db migrate    # áp toàn bộ migration bằng kinetiq_owner
+```
+
+## Bảng auth (không bật RLS)
+
+`user`, `session`, `account`, `verification`, `passkey` (Better Auth) và `login_throttle`. Better Auth
+đọc các bảng này lúc đăng nhập, trước khi có ngữ cảnh người dùng, nên chúng không bật RLS. Quy tắc tài
+khoản ở [auth-account-rules.md](./auth-account-rules.md).
+
+## Bảng cá nhân
+
+Chín bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+`user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
+người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng chín bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
+
+| Bảng | Nội dung | Khoá chống trùng |
+|---|---|---|
+| `source_connections` | Key API của nguồn, mã hoá AES-256-GCM | `(user_id, source)` |
+| `sync_runs` | Mỗi lần đồng bộ: nguồn kích hoạt, trạng thái, thời điểm, lỗi | khoá chính `id` (mỗi lần chạy là một dòng mới) |
+| `raw_payloads` | Payload nguồn nguyên bản trước khi chuẩn hoá | `(user_id, source, endpoint, window_start)` |
+| `daily_metrics` | Chỉ số theo ngày sinh lý | `(user_id, source, metric_date)` |
+| `sleeps` | Giấc ngủ chính của đêm | `(user_id, source, sleep_date)` |
+| `hr_samples` | Chuỗi nhịp tim trong ngày | khoá chính `(user_id, source, ts)` |
+| `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
+| `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
+| `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
+
+Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
+tạo bản trùng.
+
+### Quy ước chung
+
+- **Nguồn.** Cột `source` mặc định `'garmin'`, ràng buộc `CHECK` chỉ nhận nguồn đã hỗ trợ. Thêm nguồn
+  (Apple Health, Xiaomi) thì mở rộng ràng buộc bằng migration.
+- **Ngày sinh lý.** Các cột `*_date` kiểu `date`, là ngày lịch giờ Asia/Saigon của lần thức dậy sau
+  giấc ngủ chính (mục 2.1 của [đặc tả công thức](./health-metrics-formula-spec.md)).
+- **Đơn vị giữ như nguồn trả:** giây cho thời lượng, ms cho HRV, nhịp/phút, nhịp thở/phút, %. Tầng
+  tính điểm đổi đơn vị khi cần (ví dụ giây sang phút).
+- **Bản thô.** `daily_metrics`, `sleeps`, `hr_samples`, `activities` có `raw_payload_id` (cho phép
+  null) với khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads (user_id, id)`: dòng chuẩn hoá
+  chỉ trỏ được tới bản thô của chính người đó. Không xoá lẻ được bản thô đang được tham chiếu; xoá user
+  thì cascade cả hai phía.
+- **Giá trị có danh sách cố định** dùng `text` kèm `CHECK`, cùng cách với bảng auth.
+
+### Cột chính
+
+**`source_connections`**: `source`; `status` (`unverified` mặc định, `active`, `invalid`);
+`encrypted_key` (`bytea`, bản mã nối auth tag GCM 16 byte); `key_iv` (`bytea`); `last_checked_at`.
+
+**`sync_runs`**: `source`; `trigger` (`schedule` theo lịch, `manual` từ nút "Đồng bộ ngay",
+`morning` trước tin sáng); `status` (`queued` mặc định, `running`, `succeeded`, `failed`);
+`requested_at`, `started_at`, `finished_at` (không sớm hơn `started_at`); `error_message`. Index
+`(user_id, requested_at desc)` cho truy vấn lần đồng bộ gần nhất.
+
+**`raw_payloads`**: `source`; `endpoint` (ví dụ `sleep-daily`); `window_start`, `window_end` (khoảng
+ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-256 hex); `fetched_at`.
+
+**`daily_metrics`**: `metric_date`; `hrv_night_avg_ms`; `resting_hr_bpm`, `min_hr_bpm`, `max_hr_bpm`;
+`steps`; `intensity_minutes_moderate`, `intensity_minutes_vigorous`; `stress_avg`;
+`body_battery_max`, `body_battery_min`, `body_battery_latest`. Mọi cột chỉ số cho phép null (đêm
+không đeo đồng hồ).
+
+**`sleeps`**: `sleep_date`; `sleep_start`, `sleep_end` (bắt buộc, `sleep_end > sleep_start`);
+`asleep_seconds` (bắt buộc, không âm); `deep_seconds`, `light_seconds`, `rem_seconds`,
+`awake_seconds`; `awake_count`; `avg_respiration_brpm`; `avg_spo2_pct`; `nap_seconds` (tổng ngủ trưa
+của ngày); `vendor_score` (Sleep Score của Garmin, chỉ hiển thị).
+
+**`hr_samples`**: `ts`; `bpm` (lớn hơn 0). Lọc mẫu ngoài 30–230 là việc của tầng tính điểm.
+
+**`activities`**: `source_activity_id` (mã buổi tập phía nguồn, dạng chuỗi); `activity_type`; `name`;
+`start_at`; `duration_seconds`; `distance_m`; `avg_hr_bpm`, `max_hr_bpm`; `hr_zone_1_seconds` …
+`hr_zone_5_seconds` (Strain dự phòng). Index `(user_id, start_at)`.
+
+**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`); `value numeric` (Hồi phục, Giấc
+ngủ trong 0–100, Strain trong 0–21); `algo_version` (semver); `confidence` (`provisional` khi nền có
+7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm). Khác `algo_version` thì lưu song
+song.
+
+**`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
+`telegram_enabled` (mặc định `false`).
+
+## RLS và ngữ cảnh người dùng
+
+Migration [`0003_rls_personal_tables.sql`](../packages/db/drizzle/0003_rls_personal_tables.sql) bật
+`ENABLE` và `FORCE ROW LEVEL SECURITY` trên chín bảng cá nhân. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+`kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
+
+Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
+
+| Hàm | Trả về |
+|---|---|
+| `app_user_id()` | `nullif(current_setting('app.user_id', true), '')`: id người dùng hoặc `null` |
+| `app_role()` | `nullif(current_setting('app.role', true), '')`: `admin`, `member` hoặc `null` |
+
+Mỗi bảng có bốn policy, tên `<bảng>_select`, `<bảng>_insert`, `<bảng>_update`, `<bảng>_delete`, áp
+cho mọi role:
+
+| Lệnh | Điều kiện |
+|---|---|
+| `SELECT` | `using (user_id = app_user_id() or app_role() = 'admin')` |
+| `INSERT` | `with check (user_id = app_user_id())` |
+| `UPDATE` | `using (user_id = app_user_id()) with check (user_id = app_user_id())` |
+| `DELETE` | `using (user_id = app_user_id())` |
+
+Hệ quả:
+
+- Thiếu ngữ cảnh: đọc 0 dòng, mọi `insert` bị từ chối (`42501 new row violates row-level security
+  policy`), `update`/`delete` ảnh hưởng 0 dòng.
+- Thành viên chỉ thấy và ghi dòng của chính mình; đổi `user_id` của dòng sang người khác bị từ chối.
+- Admin đọc được dòng của mọi người nhưng ghi lên dòng người khác thì bị chặn như thành viên:
+  `insert` báo `42501`, `update`/`delete` ảnh hưởng 0 dòng.
+- Khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads` và cascade khi xoá `user` vẫn chạy: Postgres
+  kiểm ràng buộc tham chiếu bằng quyền chủ bảng và không áp `FORCE` cho bước đó. Dòng chuẩn hoá vẫn chỉ
+  trỏ được tới bản thô của chính người đó vì khoá ghép có `user_id`.
+- Bảng auth (`user`, `session`, `account`, `verification`, `passkey`, `login_throttle`) không bật RLS.
+
+### `withUserContext`
+
+Mọi truy vấn bảng cá nhân đi qua
+[`withUserContext`](../packages/db/src/with-user-context.ts) của `@kinetiq/db`:
+
+```ts
+withUserContext<T>(db: Database, context: { userId: string; role: "admin" | "member" },
+  run: (tx: UserTransaction) => Promise<T>): Promise<T>
+```
+
+Hàm kiểm `userId` không rỗng và `role` thuộc `admin|member`, mở `db.transaction`, đặt hai GUC bằng một
+câu `select set_config('app.user_id', $1, true), set_config('app.role', $2, true)` (tham số bind), rồi
+trả kết quả của `run(tx)`. `is_local = true` làm Postgres xoá ngữ cảnh khi transaction kết thúc, dù
+commit hay rollback, nên kết nối trả về pool không mang ngữ cảnh cũ (đã đo ở spike
+[`rls-pool-spike.ts`](../packages/db/src/spikes/rls-pool-spike.ts)). Không có hàm đặt ngữ cảnh cấp
+phiên; truy vấn bằng `db` gốc thay vì `tx` là không ngữ cảnh và nhận 0 dòng.
+
+### Kiểm RLS phủ đủ
+
+```sh
+pnpm --filter @kinetiq/db rls:check
+```
+
+[`check-rls-coverage.ts`](../packages/db/src/scripts/check-rls-coverage.ts) đọc `pg_class` và
+`pg_policies` bằng `KINETIQ_DATABASE_URL`, liệt kê mọi bảng trong schema `public` có cột `user_id` (trừ
+danh sách bảng auth loại trừ trong mã), và thoát mã 1 khi bảng nào thiếu `ENABLE`, thiếu `FORCE` hoặc
+thiếu policy chung (áp cho `PUBLIC`) cho một trong `SELECT`, `INSERT`, `UPDATE`, `DELETE` (policy `FOR
+ALL` tính là đủ). Ngoài policy chung, lệnh chỉ chấp nhận policy `SELECT` dành riêng cho
+`kinetiq_scheduler`; policy áp cho role khác, hoặc policy của `kinetiq_scheduler` cho lệnh khác `SELECT`,
+bị báo trượt. Policy riêng không bù được policy chung còn thiếu. Bảng cá nhân mới phải có migration RLS
+tương tự `0003` thì lệnh mới xanh.
+
+## Ngữ cảnh hệ thống cho scheduler
+
+Scheduler của worker cần biết ai có kết nối nguồn để lên lịch đồng bộ, khi chưa có ngữ cảnh người
+dùng nào. Không dùng GUC kiểu `app.role = 'system'`: `kinetiq_app` tự đặt được mọi GUC nên ngữ cảnh đó
+giả mạo được và sẽ lộ cả cột key mã hoá. Thay vào đó, migration
+[`0004_scheduler_context.sql`](../packages/db/drizzle/0004_scheduler_context.sql) tạo hàm:
+
+```sql
+list_sync_targets() returns table (user_id text, source text, morning_time time)
+```
+
+- `SECURITY DEFINER`, chủ là `kinetiq_scheduler`, `SET search_path = public, pg_temp`, mọi tên bảng
+  trong thân hàm ghi kèm schema `public`.
+- Trả người không đang bị khoá và có kết nối `source_connections.status = 'active'`, kèm
+  `notification_prefs.morning_time` (mặc định `06:30` khi chưa có dòng), sắp theo `user_id`, `source`.
+- "Đang bị khoá" là `banned = true` và `ban_expires` trống hoặc còn ở tương lai. Khoá có hạn đã qua
+  thì người đó được đồng bộ lại, dù Better Auth chỉ gỡ cờ `banned` ở lần đăng nhập kế tiếp
+  ([`0005_scheduler_ban_expiry.sql`](../packages/db/drizzle/0005_scheduler_ban_expiry.sql)).
+- `REVOKE ALL … FROM PUBLIC`; chỉ `kinetiq_app` có `EXECUTE`.
+
+Quyền của `kinetiq_scheduler` chỉ gồm `USAGE` trên schema `public` và `SELECT` theo cột:
+
+| Bảng | Cột đọc được |
+|---|---|
+| `user` | `id`, `banned`, `ban_expires` |
+| `source_connections` | `user_id`, `source`, `status` |
+| `notification_prefs` | `user_id`, `morning_time` |
+
+Hai bảng cá nhân trên có thêm policy `<bảng>_select_scheduler` (`for select to kinetiq_scheduler using
+(true)`), OR với policy `<bảng>_select` chung, nên hàm thấy mọi dòng mà không cần ngữ cảnh. Đọc
+`encrypted_key`, `key_iv` hay bất kỳ bảng cá nhân nào khác dưới role này đều báo `permission denied`.
+`kinetiq_app` gọi `set role kinetiq_scheduler` bị từ chối, và không sửa được hàm (không phải chủ, không có
+`CREATE` trên schema).
+
+Đổi chủ hàm cần `kinetiq_owner` `SET ROLE` được sang `kinetiq_scheduler` (do `db:setup` cấp) và chủ mới
+có `CREATE` trên schema; migration cấp `CREATE` tạm rồi thu lại ngay trong cùng transaction.
+
+Phía TypeScript:
+
+```ts
+listSyncTargets(db: Database): Promise<SyncTarget[]>
+// SyncTarget = { userId: string; source: DataSource; morningTime: string /* "HH:MM:SS" */ }
+```
+
+[`system-context.ts`](../packages/db/src/system-context.ts) gọi hàm bằng `db` gốc (không bọc
+`withUserContext`), kiểm từng dòng trả về và ném lỗi gốc của Postgres khi có. Worker dùng qua
+`loadSyncTargets(db)` trong [`list-sync-targets.ts`](../apps/worker/src/list-sync-targets.ts).
+
+## Migration
+
+| Tệp | Nội dung |
+|---|---|
+| `0000_auth_tables.sql` | Bảng Better Auth |
+| `0001_login_throttle.sql` | Bộ đếm sai mật khẩu cho email không có tài khoản |
+| `0002_health_tables.sql` | Chín bảng cá nhân |
+| `0003_rls_personal_tables.sql` | Hàm `app_user_id()`, `app_role()`; RLS và bốn policy cho chín bảng cá nhân |
+| `0004_scheduler_context.sql` | Quyền cột và policy `SELECT` riêng cho `kinetiq_scheduler`; hàm `list_sync_targets()` |
+| `0005_scheduler_ban_expiry.sql` | `list_sync_targets()` bỏ qua khoá đã hết hạn; `kinetiq_scheduler` đọc thêm cột `user.ban_expires` |
+
+Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
+hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải
+được thêm vào `schema` trong [`drizzle.config.ts`](../packages/db/drizzle.config.ts).

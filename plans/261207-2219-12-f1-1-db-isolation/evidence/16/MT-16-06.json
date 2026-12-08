@@ -1,0 +1,48 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A get-session với mã B",
+      "thoi_diem": "07/12/2026 22:58:14 +07",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4551/api/auth/get-session?userId=kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "session": {
+            "expiresAt": "2027-01-06T15:57:24.969Z",
+            "token": "***",
+            "createdAt": "2026-12-07T15:57:24.969Z",
+            "updatedAt": "2026-12-07T15:57:24.969Z",
+            "ipAddress": "",
+            "userAgent": "curl/8.7.1",
+            "userId": "0TnV8dupPxb2w9cEGE5Hx8J7tuNPlLbs",
+            "impersonatedBy": null,
+            "id": "qHCQO2Ij29snvD34J71XKcpNZzKyy2fo"
+          },
+          "user": {
+            "name": "Trần Thị Lan",
+            "email": "lan.tran@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-07T15:57:24.811Z",
+            "updatedAt": "2026-12-07T15:57:24.811Z",
+            "role": "member",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": false,
+            "id": "0TnV8dupPxb2w9cEGE5Hx8J7tuNPlLbs"
+          }
+        }
+      }
+    }
+  ],
+  "kiem_ro_ri_B": "Số lần thân phản hồi (các lượt có bearer) chứa mã/email/tên/passkey/26100 của B: 0"
+}
