@@ -1,0 +1,26 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A xoá passkey của B",
+      "thoi_diem": "07/12/2026 22:58:24 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/auth/passkey/delete-passkey",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "id": "pk-minh-anh-iphone"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": ""
+      }
+    }
+  ],
+  "kiem_sau": "postgres: select count(*) from passkey where id = 'pk-minh-anh-iphone' -> 1",
+  "kiem_ro_ri_B": "Số lần thân phản hồi (các lượt có bearer) chứa mã/email/tên/passkey/26100 của B: 0"
+}

@@ -1,0 +1,48 @@
+{
+  "index": 51,
+  "caller": "A",
+  "method": "GET",
+  "url": "/api/auth/get-session?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/auth/get-session?id=<B>&userId=<B>&email=<B>",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 200,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {
+      "authorization": "***"
+    },
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "session": {
+        "expiresAt": "2027-01-06T15:58:40.233Z",
+        "token": "***",
+        "createdAt": "2026-12-07T15:58:40.233Z",
+        "updatedAt": "2026-12-07T15:58:40.233Z",
+        "ipAddress": "",
+        "userAgent": "node",
+        "userId": "HBgJaWJHVXELi3vrdh2lcgraic3W3uOy",
+        "impersonatedBy": null,
+        "id": "8tEwRLuFHKh9nrueHaVEwE50rBxozKiR"
+      },
+      "user": {
+        "name": "Trần Thị Lan c152625a5e",
+        "email": "a-member-c152625a5e@isolation-check.kinetiq.local",
+        "emailVerified": false,
+        "image": null,
+        "createdAt": "2026-12-07T15:58:40.183Z",
+        "updatedAt": "2026-12-07T15:58:40.183Z",
+        "role": "member",
+        "banned": false,
+        "banReason": null,
+        "banExpires": null,
+        "mustChangePassword": false,
+        "id": "HBgJaWJHVXELi3vrdh2lcgraic3W3uOy"
+      }
+    }
+  }
+}

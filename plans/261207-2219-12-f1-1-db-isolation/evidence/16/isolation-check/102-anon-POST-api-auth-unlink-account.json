@@ -1,0 +1,39 @@
+{
+  "index": 102,
+  "caller": "khách",
+  "method": "POST",
+  "url": "/api/auth/unlink-account",
+  "displayUrl": "/api/auth/unlink-account",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 400,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {},
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "message": "[body.accountId] Invalid input: expected string, received undefined",
+      "code": "VALIDATION_ERROR"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+# MT-17-11 rls:check vẫn bắt policy sai sau khi chấp nhận policy riêng của scheduler
+Thời điểm: 07/12/2026 23:00:00 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (đổi policy) và rls:check
+
+## Lệnh
+psql_su -c "drop policy source_connections_select on source_connections" </dev/null
+psql_su -c "create policy sleeps_delete_scheduler on sleeps for delete to kinetiq_scheduler using (true)" </dev/null
+pnpm --filter @kinetiq/db rls:check; echo "exit=$?"
+psql_su -c "create policy source_connections_select on source_connections for select using (user_id = app_user_id() or app_role() = 'admin')" </dev/null
+psql_su -c "drop policy sleeps_delete_scheduler on sleeps" </dev/null
+pnpm --filter @kinetiq/db rls:check; echo "exit=$?"
+
+## Kết quả
+DROP POLICY
+CREATE POLICY
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   raw_payloads
+ĐẠT   scores
+TRƯỢT sleeps: policy sleeps_delete_scheduler (DELETE cho kinetiq_scheduler) ngoài quy tắc: chỉ nhận policy chung cho PUBLIC hoặc SELECT riêng cho kinetiq_scheduler
+TRƯỢT source_connections: thiếu policy chung SELECT
+ĐẠT   sync_runs
+2/9 bảng cá nhân chưa đủ RLS
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 rls:check: `node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts`
+Exit status 1
+exit=1
+CREATE POLICY
+DROP POLICY
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   raw_payloads
+ĐẠT   scores
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   sync_runs
+RLS phủ đủ 9 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle)
+exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

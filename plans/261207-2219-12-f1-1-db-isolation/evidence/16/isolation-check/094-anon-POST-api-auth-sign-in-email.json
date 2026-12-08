@@ -1,0 +1,44 @@
+{
+  "index": 94,
+  "caller": "khách",
+  "method": "POST",
+  "url": "/api/auth/sign-in/email",
+  "displayUrl": "/api/auth/sign-in/email",
+  "origin": "better-auth",
+  "access": "public",
+  "status": 401,
+  "verdict": "ĐẠT",
+  "reason": "từ chối (401)",
+  "requestBody": {
+    "headers": {},
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INVALID_CREDENTIALS",
+        "message": "Email hoặc mật khẩu không đúng.",
+        "details": {
+          "attemptsRemaining": 3
+        }
+      }
+    }
+  }
+}

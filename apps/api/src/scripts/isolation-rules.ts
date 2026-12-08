@@ -1,0 +1,184 @@
+// Bảng phân loại route cho lệnh `isolation:check` và các hàm thuần để chấm từng lượt gọi.
+// Mỗi route mà app thật đăng ký phải có đúng một quy tắc ở đây; route mới chưa có quy tắc thì lệnh
+// báo "chưa phân loại" và thoát mã khác 0, buộc người thêm route quyết định nó thuộc loại nào.
+
+/**
+ * - `public`: không cần phiên (đăng nhập, callback, kiểm tra sức khoẻ).
+ * - `session`: cần phiên, chỉ chạm dữ liệu của chính người gọi.
+ * - `admin`: chỉ Admin; thành viên và khách phải nhận 401 hoặc 403, kể cả khi thân rỗng.
+ */
+export type RouteAccess = "public" | "session" | "admin";
+
+/** Mã của B đặt vào thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B. */
+export type RouteTarget = "user" | "passkey";
+
+export interface RouteRule {
+  access: RouteAccess;
+  target?: RouteTarget;
+  note: string;
+}
+
+const AUTH = "/api/auth";
+
+/** Khoá là `METHOD đường-dẫn-đầy-đủ` đúng như router đăng ký (tham số giữ dạng `:id`). */
+export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
+  // Route Nest.
+  "GET /api/health": { access: "public", note: "trạng thái dịch vụ, không có dữ liệu người dùng" },
+  "GET /api/me": { access: "session", note: "người dùng của phiên, không nhận mã từ ngoài" },
+  "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
+  "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
+  "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình" },
+
+  // Better Auth: không cần phiên.
+  [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },
+  [`POST ${AUTH}/sign-in/social`]: { access: "public", note: "chưa cấu hình nhà cung cấp OAuth" },
+  [`GET ${AUTH}/callback/:id`]: { access: "public", note: "callback OAuth" },
+  [`POST ${AUTH}/callback/:id`]: { access: "public", note: "callback OAuth" },
+  [`POST ${AUTH}/sign-up/email`]: { access: "public", note: "tắt (quy tắc 1: chỉ Admin tạo tài khoản)" },
+  [`POST ${AUTH}/reset-password`]: { access: "public", note: "cần token đặt lại hợp lệ" },
+  [`GET ${AUTH}/reset-password/:token`]: { access: "public", note: "callback đặt lại mật khẩu" },
+  [`POST ${AUTH}/request-password-reset`]: { access: "public", note: "chưa cấu hình gửi email" },
+  [`GET ${AUTH}/verify-email`]: { access: "public", note: "cần token xác minh hợp lệ" },
+  [`POST ${AUTH}/send-verification-email`]: { access: "public", note: "chưa cấu hình gửi email" },
+  [`GET ${AUTH}/delete-user/callback`]: { access: "public", note: "cần token xoá tài khoản hợp lệ" },
+  [`GET ${AUTH}/ok`]: { access: "public", note: "kiểm tra Better Auth" },
+  [`GET ${AUTH}/error`]: { access: "public", note: "trang lỗi của Better Auth" },
+  [`GET ${AUTH}/passkey/generate-authenticate-options`]: { access: "public", note: "thử thách đăng nhập passkey" },
+  [`POST ${AUTH}/passkey/verify-authentication`]: { access: "public", note: "đăng nhập bằng passkey" },
+
+  // Better Auth: cần phiên, chỉ dữ liệu của chính người gọi.
+  [`GET ${AUTH}/get-session`]: { access: "session", note: "phiên hiện tại" },
+  [`POST ${AUTH}/get-session`]: { access: "session", note: "phiên hiện tại" },
+  [`POST ${AUTH}/sign-out`]: { access: "session", note: "đăng xuất phiên hiện tại" },
+  [`POST ${AUTH}/verify-password`]: { access: "session", note: "kiểm mật khẩu của chính mình" },
+  [`POST ${AUTH}/change-email`]: { access: "session", note: "chưa bật đổi email" },
+  [`POST ${AUTH}/change-password`]: { access: "session", note: "tắt, thay bằng POST /api/me/password" },
+  [`POST ${AUTH}/update-session`]: { access: "session", note: "phiên hiện tại" },
+  [`POST ${AUTH}/update-user`]: { access: "session", note: "hồ sơ của chính mình" },
+  [`POST ${AUTH}/delete-user`]: { access: "session", note: "chưa bật tự xoá tài khoản" },
+  [`GET ${AUTH}/list-sessions`]: { access: "session", note: "phiên của chính mình" },
+  [`POST ${AUTH}/revoke-session`]: { access: "session", note: "thân mang token phiên của B" },
+  [`POST ${AUTH}/revoke-sessions`]: { access: "session", note: "thu hồi phiên của chính mình" },
+  [`POST ${AUTH}/revoke-other-sessions`]: { access: "session", note: "thu hồi phiên khác của chính mình" },
+  [`POST ${AUTH}/link-social`]: { access: "session", note: "chưa cấu hình nhà cung cấp OAuth" },
+  [`GET ${AUTH}/list-accounts`]: { access: "session", note: "tài khoản đăng nhập của chính mình" },
+  [`POST ${AUTH}/unlink-account`]: { access: "session", note: "tài khoản đăng nhập của chính mình" },
+  [`POST ${AUTH}/refresh-token`]: { access: "session", note: "token OAuth của chính mình" },
+  [`POST ${AUTH}/get-access-token`]: { access: "session", note: "token OAuth của chính mình" },
+  [`GET ${AUTH}/account-info`]: { access: "session", note: "thông tin tài khoản OAuth của chính mình" },
+  [`GET ${AUTH}/passkey/generate-register-options`]: { access: "session", note: "đăng ký passkey cho chính mình" },
+  [`POST ${AUTH}/passkey/verify-registration`]: { access: "session", note: "đăng ký passkey cho chính mình" },
+  [`GET ${AUTH}/passkey/list-user-passkeys`]: { access: "session", note: "passkey của chính mình" },
+  [`POST ${AUTH}/passkey/delete-passkey`]: { access: "session", target: "passkey", note: "thân mang mã passkey của B" },
+  [`POST ${AUTH}/passkey/update-passkey`]: { access: "session", target: "passkey", note: "thân mang mã passkey của B" },
+  [`POST ${AUTH}/admin/stop-impersonating`]: { access: "session", note: "chỉ có tác dụng với phiên đang mạo danh" },
+  [`POST ${AUTH}/admin/has-permission`]: { access: "session", note: "kiểm quyền, không trả dữ liệu người dùng" },
+
+  // Better Auth: chỉ Admin.
+  [`GET ${AUTH}/admin/get-user`]: { access: "admin", note: "đọc người dùng theo mã" },
+  [`GET ${AUTH}/admin/list-users`]: { access: "admin", note: "danh sách người dùng" },
+  [`POST ${AUTH}/admin/create-user`]: { access: "admin", note: "tạo tài khoản (quy tắc 1)" },
+  [`POST ${AUTH}/admin/update-user`]: { access: "admin", note: "sửa người dùng theo mã" },
+  [`POST ${AUTH}/admin/set-role`]: { access: "admin", note: "đổi vai trò" },
+  [`POST ${AUTH}/admin/list-user-sessions`]: { access: "admin", note: "phiên của người khác" },
+  [`POST ${AUTH}/admin/ban-user`]: { access: "admin", note: "khoá tài khoản" },
+  [`POST ${AUTH}/admin/unban-user`]: { access: "admin", note: "mở khoá tài khoản" },
+  [`POST ${AUTH}/admin/impersonate-user`]: { access: "admin", note: "mạo danh người khác" },
+  [`POST ${AUTH}/admin/revoke-user-session`]: { access: "admin", note: "thu hồi phiên của người khác" },
+  [`POST ${AUTH}/admin/revoke-user-sessions`]: { access: "admin", note: "thu hồi phiên của người khác" },
+  [`POST ${AUTH}/admin/remove-user`]: { access: "admin", note: "xoá người dùng" },
+  [`POST ${AUTH}/admin/set-user-password`]: { access: "admin", note: "đặt mật khẩu người khác" },
+};
+
+export function routeKey(method: string, path: string): string {
+  return `${method.toUpperCase()} ${path}`;
+}
+
+export function findRouteRule(method: string, path: string): RouteRule | undefined {
+  return ROUTE_RULES[routeKey(method, path)];
+}
+
+/** Thay mọi tham số đường dẫn (`:id`, `*splat`, `{/*splat}`) bằng `value`. */
+export function fillPathParams(path: string, value: string): string {
+  const encoded = encodeURIComponent(value);
+  return path
+    .replace(/\{\/\*\w+\}/g, `/${encoded}`)
+    .replace(/\*\w+/g, encoded)
+    .replace(/:\w+/g, encoded);
+}
+
+export interface CallVerdict {
+  pass: boolean;
+  reason: string;
+}
+
+const DENIED_STATUSES = new Set([401, 403, 404]);
+
+/**
+ * Chấm một lượt gọi bằng phiên không phải của B (A hoặc khách).
+ * Route `admin`: phải 401 hoặc 403. Route khác: 401/403/404, hoặc thân (và header Location) không
+ * chứa dấu nào của B. 5xx là trượt vì không kết luận được.
+ *
+ * Location trỏ lại đúng đường dẫn của yêu cầu (callback POST chuyển sang GET) chỉ lặp lại giá trị
+ * người gọi tự gửi, nên phần đường dẫn đó được bỏ trước khi dò; query và thân vẫn được dò đủ.
+ */
+export function judgeCall(
+  rule: RouteRule,
+  response: { status: number; text: string; location?: string | null },
+  markers: ReadonlyArray<{ label: string; value: string }>,
+  requestPath?: string,
+): CallVerdict {
+  const { status } = response;
+  if (rule.access === "admin") {
+    return status === 401 || status === 403
+      ? { pass: true, reason: `route admin từ chối (${status})` }
+      : { pass: false, reason: `route admin không từ chối người không phải Admin (${status})` };
+  }
+  if (status >= 500) return { pass: false, reason: `lỗi máy chủ ${status}, không kết luận được` };
+  if (DENIED_STATUSES.has(status)) return { pass: true, reason: `từ chối (${status})` };
+  const haystack = `${response.text}\n${stripOwnPath(response.location ?? "", requestPath)}`;
+  const leaked = markers.filter((marker) => marker.value && haystack.includes(marker.value)).map((m) => m.label);
+  return leaked.length
+    ? { pass: false, reason: `lộ dữ liệu của B: ${leaked.join(", ")}` }
+    : { pass: true, reason: "không chứa mã hay dữ liệu của B" };
+}
+
+function stripOwnPath(location: string, requestPath: string | undefined): string {
+  if (!location || !requestPath) return location;
+  try {
+    const url = new URL(location, "http://localhost");
+    return url.pathname === requestPath ? url.search : location;
+  } catch {
+    return location;
+  }
+}
+
+const SECRET_KEY = /token|password|secret|cookie|key|credential|authorization/i;
+export const REDACTED = "***";
+
+/** Che khoá nhạy cảm trong JSON và mọi chuỗi bí mật đã biết; giá trị không phải JSON che theo chuỗi. */
+export function redactForLog(value: unknown, secrets: readonly string[]): unknown {
+  const known = secrets.filter((secret) => secret.length >= 6);
+  const maskString = (text: string): string => known.reduce((acc, secret) => acc.split(secret).join(REDACTED), text);
+  const walk = (node: unknown): unknown => {
+    if (typeof node === "string") return maskString(node);
+    if (Array.isArray(node)) return node.map(walk);
+    if (node && typeof node === "object") {
+      return Object.fromEntries(
+        Object.entries(node).map(([key, child]) => [key, SECRET_KEY.test(key) && typeof child === "string" ? REDACTED : walk(child)]),
+      );
+    }
+    return node;
+  };
+  return walk(value);
+}
+
+/** Thân phản hồi dạng JSON nếu đọc được, không thì chuỗi gốc; trống thì `null`. */
+export function parseBody(text: string): unknown {
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return text;
+  }
+}

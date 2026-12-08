@@ -1,0 +1,56 @@
+# MT-15-06 (AC 3) Admin đọc được nhưng không ghi được dòng của người khác
+Thời điểm: 07/12/2026 22:55:51 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật), ngữ cảnh C u-hoa/admin
+
+## Lệnh
+psql_app <<'SQL'
+begin;
+select set_config('app.user_id', 'u-hoa', true), set_config('app.role', 'admin', true);
+select user_id, sleep_date, asleep_seconds from sleeps order by 1, 2;
+update sleeps set asleep_seconds = 1 where user_id = 'u-minh';
+delete from sleeps where user_id = 'u-lan';
+savepoint s;
+insert into sleeps(user_id, sleep_date, sleep_start, sleep_end, asleep_seconds)
+  values ('u-minh', '2026-12-08', '2026-12-07 23:00+07', '2026-12-08 06:00+07', 25200);
+rollback to s;
+savepoint s;
+insert into raw_payloads(user_id, endpoint, window_start, window_end, payload, payload_hash)
+  values ('u-lan', 'sleep-daily', '2026-12-08', '2026-12-08', '{}', 'c0ffee');
+rollback to s;
+select user_id, sleep_date, asleep_seconds from sleeps order by 1, 2;
+commit;
+SQL
+
+## Kết quả
+BEGIN
+ set_config | set_config 
+------------+------------
+ u-hoa      | admin
+(1 row)
+
+ user_id | sleep_date | asleep_seconds 
+---------+------------+----------------
+ u-lan   | 2026-12-06 |          23400
+ u-lan   | 2026-12-07 |          24720
+ u-minh  | 2026-12-07 |          26100
+(3 rows)
+
+UPDATE 0
+DELETE 0
+SAVEPOINT
+ERROR:  new row violates row-level security policy for table "sleeps"
+ROLLBACK
+SAVEPOINT
+ERROR:  new row violates row-level security policy for table "raw_payloads"
+ROLLBACK
+ user_id | sleep_date | asleep_seconds 
+---------+------------+----------------
+ u-lan   | 2026-12-06 |          23400
+ u-lan   | 2026-12-07 |          24720
+ u-minh  | 2026-12-07 |          26100
+(3 rows)
+
+COMMIT
+
+## Mã thoát (của lệnh cuối trong khối): 0

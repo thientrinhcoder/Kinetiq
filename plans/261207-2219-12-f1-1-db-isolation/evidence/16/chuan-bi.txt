@@ -1,0 +1,22 @@
+# Chuẩn bị #16: API cổng 4551 (kịch bản: 4511), PID 81402; dọn và seed Admin C
+Thời điểm: 07/12/2026 22:57:16 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (dọn); seed:admin dùng kinetiq_app qua apps/api/.env
+
+## Lệnh
+echo "lsof -i :4551 trước khi khởi động: trống (exit 1). API khởi động bằng 'pnpm --filter @kinetiq/api start', PID node lắng nghe: 81402"
+psql_su -c "delete from \"user\" where email in ('lan.tran@kinetiq.local','minh.nguyen@kinetiq.local')"
+KINETIQ_SEED_ADMIN_EMAIL=hoa.le@kinetiq.local KINETIQ_SEED_ADMIN_NAME='Lê Văn Hoà' \
+  KINETIQ_SEED_ADMIN_PASSWORD="$PASS_C" pnpm --filter @kinetiq/api seed:admin 2>&1 | grep -v '^$' | tail -5; echo "seed exit=${PIPESTATUS[0]}"
+
+## Kết quả
+lsof -i :4551 trước khi khởi động: trống (exit 1). API khởi động bằng 'pnpm --filter @kinetiq/api start', PID node lắng nghe: 81402
+DELETE 0
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build: Done
+../../packages/db build: Done
+Đã tạo tài khoản admin hoa.le@kinetiq.local (id RAjIot5Tf65ZT066PLMDI55c3h53kq2Q).
+seed exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

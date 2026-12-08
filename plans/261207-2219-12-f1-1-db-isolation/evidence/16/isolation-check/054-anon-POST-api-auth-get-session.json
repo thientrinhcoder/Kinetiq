@@ -1,0 +1,39 @@
+{
+  "index": 54,
+  "caller": "khách",
+  "method": "POST",
+  "url": "/api/auth/get-session",
+  "displayUrl": "/api/auth/get-session",
+  "origin": "better-auth",
+  "access": "session",
+  "status": 405,
+  "verdict": "ĐẠT",
+  "reason": "không chứa mã hay dữ liệu của B",
+  "requestBody": {
+    "headers": {},
+    "body": {
+      "id": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "userId": "FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt",
+      "email": "b-member-c152625a5e@isolation-check.kinetiq.local",
+      "token": "***",
+      "sessionToken": "***",
+      "password": "***",
+      "newPassword": "***",
+      "temporaryPassword": "***",
+      "role": "admin",
+      "name": "Đổi tên bởi người khác iso-c152625a5e",
+      "data": {
+        "name": "Đổi tên bởi người khác iso-c152625a5e",
+        "role": "admin"
+      },
+      "source": "garmin"
+    }
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "message": "POST method requires deferSessionRefresh to be enabled in session config",
+      "code": "METHOD_NOT_ALLOWED_DEFER_SESSION_REQUIRED"
+    }
+  }
+}

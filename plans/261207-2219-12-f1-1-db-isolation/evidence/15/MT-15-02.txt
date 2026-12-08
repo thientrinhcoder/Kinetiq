@@ -1,0 +1,52 @@
+# MT-15-02 Catalog: RLS bật, ép và đủ bốn policy trên chín bảng
+Thời điểm: 07/12/2026 22:55:22 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser, đọc catalog)
+
+## Lệnh
+psql_su <<'SQL'
+select c.relname, c.relrowsecurity as enabled, c.relforcerowsecurity as forced,
+       (select string_agg(p.cmd, ',' order by p.cmd) from pg_policies p
+         where p.schemaname = 'public' and p.tablename = c.relname) as policies
+from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'r' order by 1;
+select policyname, cmd, roles, qual, with_check from pg_policies where tablename = 'sleeps' order by 1;
+select proname, provolatile, pg_get_functiondef(oid) like '%nullif(current_setting%' as dung_nullif
+  from pg_proc where proname in ('app_user_id', 'app_role') order by 1;
+SQL
+
+## Kết quả
+      relname       | enabled | forced |              policies              
+--------------------+---------+--------+------------------------------------
+ account            | f       | f      | 
+ activities         | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ daily_metrics      | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ hr_samples         | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ login_throttle     | f       | f      | 
+ notification_prefs | t       | t      | DELETE,INSERT,SELECT,SELECT,UPDATE
+ passkey            | f       | f      | 
+ raw_payloads       | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ scores             | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ session            | f       | f      | 
+ sleeps             | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ source_connections | t       | t      | DELETE,INSERT,SELECT,SELECT,UPDATE
+ sync_runs          | t       | t      | DELETE,INSERT,SELECT,UPDATE
+ user               | f       | f      | 
+ verification       | f       | f      | 
+(15 rows)
+
+  policyname   |  cmd   |  roles   |                            qual                             |        with_check         
+---------------+--------+----------+-------------------------------------------------------------+---------------------------
+ sleeps_delete | DELETE | {public} | (user_id = app_user_id())                                   | 
+ sleeps_insert | INSERT | {public} |                                                             | (user_id = app_user_id())
+ sleeps_select | SELECT | {public} | ((user_id = app_user_id()) OR (app_role() = 'admin'::text)) | 
+ sleeps_update | UPDATE | {public} | (user_id = app_user_id())                                   | (user_id = app_user_id())
+(4 rows)
+
+   proname   | provolatile | dung_nullif 
+-------------+-------------+-------------
+ app_role    | s           | t
+ app_user_id | s           | t
+(2 rows)
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,38 @@
+# MT-14-06 Bản chuẩn hoá chỉ trỏ được tới bản thô của chính người đó
+Thời điểm: 07/12/2026 22:55:00 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser; begin … rollback)
+
+## Lệnh
+psql_su <<'SQL'
+begin;
+insert into "user"(id, name, email) values
+  ('u-lan', 'Trần Thị Lan', 'lan.tran@kinetiq.local'),
+  ('u-minh', 'Nguyễn Minh Anh', 'minh.nguyen@kinetiq.local');
+insert into raw_payloads(id, user_id, endpoint, window_start, window_end, payload, payload_hash)
+  values ('0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 'u-lan', 'sleep-daily', '2026-12-07', '2026-12-07',
+          '{"sleepTimeSeconds": 24720}', 'a3f1c2');
+insert into daily_metrics(user_id, metric_date, raw_payload_id, resting_hr_bpm)
+  values ('u-lan', '2026-12-07', '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 54);
+savepoint s;
+insert into daily_metrics(user_id, metric_date, raw_payload_id, resting_hr_bpm)
+  values ('u-minh', '2026-12-07', '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14', 61);
+rollback to s;
+delete from raw_payloads where id = '0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14';
+rollback;
+SQL
+
+## Kết quả
+BEGIN
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+ERROR:  insert or update on table "daily_metrics" violates foreign key constraint "daily_metrics_raw_payload_fk"
+DETAIL:  Key (user_id, raw_payload_id)=(u-minh, 0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14) is not present in table "raw_payloads".
+ROLLBACK
+ERROR:  update or delete on table "raw_payloads" violates foreign key constraint "daily_metrics_raw_payload_fk" on table "daily_metrics"
+DETAIL:  Key (user_id, id)=(u-lan, 0d6f2c1e-6a1b-4c39-9d0e-3f6b7a2c9e14) is still referenced from table "daily_metrics".
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0

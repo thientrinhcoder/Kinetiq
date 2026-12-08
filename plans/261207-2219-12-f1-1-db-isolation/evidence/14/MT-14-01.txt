@@ -1,0 +1,46 @@
+# MT-14-01 Máy sạch: drop database rồi setup và migrate
+Thời điểm: 07/12/2026 22:54:27 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres (superuser) để drop/kiểm; db:setup dùng KINETIQ_DATABASE_ADMIN_URL; migrate dùng kinetiq_owner
+
+## Lệnh
+docker exec kinetiq-postgres psql -U postgres -c "DROP DATABASE IF EXISTS $DB WITH (FORCE)"
+pnpm --filter @kinetiq/db db:setup; echo "db:setup exit=$?"
+pnpm --filter @kinetiq/db migrate; echo "migrate exit=$?"
+psql_su -Atc "select tablename from pg_tables where schemaname='public' order by 1"
+psql_su -Atc "select count(*) from drizzle.__drizzle_migrations"
+echo "Số mục trong packages/db/drizzle/meta/_journal.json: $(jq '.entries | length' packages/db/drizzle/meta/_journal.json)"
+
+## Kết quả
+DROP DATABASE
+$ node --env-file-if-exists=../../.env src/scripts/setup-database.ts
+Đã cập nhật role kinetiq_owner
+Đã cập nhật role kinetiq_app
+Đã cập nhật role kinetiq_scheduler (NOLOGIN, thành viên: kinetiq_owner)
+Đã tạo database kinetiq_f11_qa
+Đã cấp quyền DML trên kinetiq_f11_qa cho kinetiq_app
+db:setup exit=0
+$ drizzle-kit migrate
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/relaxed-visvesvaraya-03560b/.worktrees/qa/packages/db/drizzle.config.ts'
+Using 'pg' driver for database querying
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!migrate exit=0
+account
+activities
+daily_metrics
+hr_samples
+login_throttle
+notification_prefs
+passkey
+raw_payloads
+scores
+session
+sleeps
+source_connections
+sync_runs
+user
+verification
+5
+Số mục trong packages/db/drizzle/meta/_journal.json: 5
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,20 @@
+# MT-17-12 listSyncTargets qua @kinetiq/db và loadSyncTargets của worker
+Thời điểm: 07/12/2026 23:00:07 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app qua KINETIQ_DATABASE_URL, không bọc withUserContext
+
+## Lệnh
+cd apps/worker
+node --env-file=../../.env --input-type=module -e '
+const { createDatabase } = await import("@kinetiq/db");
+const { loadSyncTargets } = await import(new URL("./src/list-sync-targets.ts", "file://" + process.cwd() + "/").href);
+const { db, pool } = createDatabase(process.env.KINETIQ_DATABASE_URL);
+try { console.log(JSON.stringify(await loadSyncTargets(db))); } finally { await pool.end(); }'
+echo "exit=$?"
+cd ../..
+
+## Kết quả
+[{"userId":"u-lan","source":"garmin","morningTime":"05:45:00"},{"userId":"u-minh","source":"garmin","morningTime":"06:30:00"}]
+exit=0
+
+## Mã thoát (của lệnh cuối trong khối): 0

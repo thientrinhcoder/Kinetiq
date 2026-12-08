@@ -1,0 +1,33 @@
+{
+  "luot_goi": [
+    {
+      "buoc": "A đổi mật khẩu nhắm vào B",
+      "thoi_diem": "07/12/2026 22:57:50 +07",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4551/api/me/password",
+        "headers": {
+          "Origin": "http://localhost:4551",
+          "Authorization": "Bearer ***",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "userId": "kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr",
+          "currentPassword": "***",
+          "newPassword": "***"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": {
+            "code": "WRONG_CURRENT_PASSWORD",
+            "message": "Mật khẩu hiện tại không đúng."
+          }
+        }
+      }
+    }
+  ],
+  "kiem_ro_ri_B": "Số lần thân phản hồi (các lượt có bearer) chứa mã/email/tên/passkey/26100 của B: 0",
+  "kiem_sau": "B đăng nhập lại bằng mật khẩu cũ (POST /api/auth/sign-in/email, không ghi body vì chứa mật khẩu), user.id trả về: kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr (mong đợi mã B: kW5fodZDNHDVUnrcX7QIGfVagBwku7Fr)"
+}

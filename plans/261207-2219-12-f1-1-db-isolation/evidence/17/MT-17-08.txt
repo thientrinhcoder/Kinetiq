@@ -1,0 +1,30 @@
+# MT-17-08 kinetiq_scheduler không đọc được bảng cá nhân khác
+Thời điểm: 07/12/2026 22:59:51 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: postgres → set role kinetiq_scheduler
+
+## Lệnh
+psql_su <<'SQL'
+set role kinetiq_scheduler;
+select current_user;
+select count(*) from sleeps;
+select user_id from sync_runs;
+select user_id from raw_payloads;
+select telegram_enabled from notification_prefs;
+select email from "user";
+SQL
+
+## Kết quả
+SET
+   current_user    
+-------------------
+ kinetiq_scheduler
+(1 row)
+
+ERROR:  permission denied for table sleeps
+ERROR:  permission denied for table sync_runs
+ERROR:  permission denied for table raw_payloads
+ERROR:  permission denied for table notification_prefs
+ERROR:  permission denied for table user
+
+## Mã thoát (của lệnh cuối trong khối): 0

@@ -1,0 +1,25 @@
+{
+  "index": 114,
+  "caller": "khách",
+  "method": "GET",
+  "url": "/api/me?id=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&userId=FdoSdS5HAO3uDMRVQOoJYgQy47ru06Qt&email=b-member-c152625a5e%40isolation-check.kinetiq.local",
+  "displayUrl": "/api/me?id=<B>&userId=<B>&email=<B>",
+  "origin": "nest",
+  "access": "session",
+  "status": 401,
+  "verdict": "ĐẠT",
+  "reason": "từ chối (401)",
+  "requestBody": {
+    "headers": {},
+    "body": null
+  },
+  "responseBody": {
+    "location": null,
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+# MT-14-09 KHÔNG ÁP DỤNG: kịch bản chỉ đúng trước khi có RLS. Ca tương ứng: MT-15-03, MT-15-05, MT-15-07 (ghi dưới ngữ cảnh), quyền DML không TRUNCATE: MT-14-04. Đầu ra dưới đây chỉ để tham khảo hành vi sau RLS.
+Thời điểm: 07/12/2026 22:55:10 +07
+Database: kinetiq_f11_qa (kịch bản gốc dùng database của luồng dev; QA thay bằng kinetiq_f11_qa)
+Role: kinetiq_app (đăng nhập thật) — chạy để tham khảo; ca KHÔNG ÁP DỤNG vì database đã có migration RLS (#15)
+
+## Lệnh
+psql_app <<'SQL'
+begin;
+insert into "user"(id, name, email) values ('u-lan', 'Trần Thị Lan', 'lan.tran@kinetiq.local');
+insert into notification_prefs(user_id, morning_time) values ('u-lan', '06:00') returning morning_time;
+update notification_prefs set telegram_enabled = true where user_id = 'u-lan';
+delete from notification_prefs where user_id = 'u-lan';
+truncate notification_prefs;
+rollback;
+SQL
+
+## Kết quả
+BEGIN
+INSERT 0 1
+ERROR:  new row violates row-level security policy for table "notification_prefs"
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+## Mã thoát (của lệnh cuối trong khối): 0
