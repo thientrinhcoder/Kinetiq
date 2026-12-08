@@ -1,7 +1,9 @@
 import { describe, it } from "vitest";
 
 describe("worker: hàng đợi pg-boss", () => {
-  it.todo("QUEUES gồm đúng sync-user và recompute-scores");
+  it.todo("QUEUES gồm đúng sync-user, recompute-scores và sync-schedule");
+  it.todo("sync-schedule: policy standard, thử lại 2 lần cách 10 giây, hết hạn 120 giây, giữ 1 ngày");
+  it.todo("SyncUserJob theo lịch mang runTrigger 'schedule' hoặc 'morning' khớp sync_runs.trigger");
   it.todo("sync-user: policy standard, thử lại 3 lần, lùi luỹ thừa từ 60 giây, trần 1800 giây, hết hạn 900 giây");
   it.todo("recompute-scores: policy short để mỗi <user>:<ngày> chỉ một job đang chờ");
   it.todo("ensureQueues tạo hàng đợi còn thiếu và trả tên vừa tạo; chạy lần hai trả mảng rỗng");

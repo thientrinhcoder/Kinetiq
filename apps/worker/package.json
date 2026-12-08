@@ -19,6 +19,8 @@
     "dev": "pnpm --filter @kinetiq/db build && tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file-if-exists=.env dist/main.js\"",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "queue:migrate": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/scripts/migrate-queue.js",
+    "schedule:preview": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/schedule-preview.js",
+    "schedule:simulate": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/schedule-simulate.js",
     "spike:pgboss": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/spikes/pgboss-restart-spike.js"
   },
   "dependencies": {

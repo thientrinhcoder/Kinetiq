@@ -30,7 +30,8 @@ Schema `pgboss` của hàng đợi pg-boss không đi qua migration drizzle: `qu
 tạo hoặc nâng schema (chủ `kinetiq_owner`), tạo hàng đợi rồi chạy
 [`grant-pgboss-privileges.sql`](../apps/worker/sql/grant-pgboss-privileges.sql) để `kinetiq_app` chỉ có
 `USAGE` và DML (không `CREATE`, không sở hữu đối tượng nào). Worker và API chạy pg-boss bằng `kinetiq_app`
-với `migrate: false`. Chi tiết: [spike pg-boss](./spikes/pg-boss.md).
+với `migrate: false`. Thêm hàng đợi mới (ví dụ `sync-schedule` của lịch đồng bộ) thì chạy lại
+`queue:migrate` trước khi khởi động worker. Chi tiết: [spike pg-boss](./spikes/pg-boss.md).
 
 ## Bảng auth (không bật RLS)
 

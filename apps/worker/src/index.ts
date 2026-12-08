@@ -5,3 +5,6 @@ export * from "./boss.js";
 export * from "./job-keys.js";
 export * from "./list-sync-targets.js";
 export * from "./queues.js";
+export * from "./schedule/fan-out.js";
+export * from "./schedule/register.js";
+export * from "./schedule/slots.js";
