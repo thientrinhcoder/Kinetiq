@@ -22,3 +22,9 @@ describe("OpenAPI: kết nối Garmin", () => {
   it.todo("PUT khai báo 200 ConnectionCheckResult và 400 ApiError; POST check khai báo 404 ApiError");
   it.todo("ConnectionCheckResult có retryAfterSec số nguyên ≥ 1 hoặc null");
 });
+
+describe("OpenAPI: đồng bộ", () => {
+  it.todo("POST /api/sync khai báo 202 SyncRun, 409, 429 là union SyncCooldownError | ApiError kèm header Retry-After, 500");
+  it.todo("có GET /api/sync/status trả 200 SyncStatus và GET /api/sync/{runId} trả 200 SyncRun, 404 ApiError");
+  it.todo("components.schemas có SyncStatus và SyncCooldownError");
+});

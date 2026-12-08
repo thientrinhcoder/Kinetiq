@@ -18,6 +18,8 @@ export interface SyncUserJob {
   trigger: "scheduled" | "manual";
   /** Mốc theo lịch, dạng `2026-12-08T06:00+07:00` (xem `formatSlot`); job thủ công không có mốc. */
   slot?: string;
+  /** Mã dòng `sync_runs` mà API đã tạo cho job thủ công (POST /api/sync); handler cập nhật trạng thái dòng này. */
+  runId?: string;
 }
 
 /** Job tính lại điểm của một người cho một ngày (giờ Việt Nam). */
