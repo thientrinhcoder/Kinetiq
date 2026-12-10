@@ -41,10 +41,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Mười bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Mười một bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười một bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -59,6 +59,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
 | `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
+| `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ | khoá chính `user_id` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -122,11 +123,19 @@ của ngày); `vendor_score` (Sleep Score của Garmin, chỉ hiển thị).
 
 **`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`); `value numeric` (Hồi phục, Giấc
 ngủ trong 0–100, Strain trong 0–21); `algo_version` (semver); `confidence` (`provisional` khi nền có
-7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm). Khác `algo_version` thì lưu song
+7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm); `components jsonb not null`
+(mặc định `{}`): thành phần, trọng số và cờ chất lượng (`flags`) ghi cùng lúc với điểm để lời giải thích
+luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết định. Khác `algo_version` thì lưu song
 song.
 
 **`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
 `telegram_enabled` (mặc định `false`).
+
+**`profiles`**: `birth_year integer` (null được, CHECK `1900` đến năm hiện tại giờ Asia/Ho_Chi_Minh;
+giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,
+mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút). Chưa có dòng
+thì `GET /api/me/profile` trả mặc định `{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null }`;
+`PUT` upsert trong `withUserContext` của chính người gọi.
 
 ## Từ bản thô tới bảng chuẩn hoá
 
@@ -235,7 +244,10 @@ pnpm --filter @kinetiq/worker backfill:run -- --user <id> --end-date 2026-11-14
 Migration [`0003_rls_personal_tables.sql`](../packages/db/drizzle/0003_rls_personal_tables.sql) bật
 `ENABLE` và `FORCE ROW LEVEL SECURITY` trên chín bảng cá nhân;
 [`0008_history_backfills.sql`](../packages/db/drizzle/0008_history_backfills.sql) làm y hệt cho bảng thứ
-mười `history_backfills`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+mười `history_backfills`;
+[`0009_profiles_and_score_components.sql`](../packages/db/drizzle/0009_profiles_and_score_components.sql)
+làm y hệt cho bảng thứ mười một `profiles` (đọc: chủ dòng hoặc Admin, tức chủ gia đình; ghi: chỉ chủ
+dòng). `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -419,6 +431,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0006_source_needs_reauth.sql` | `source_connections.status` nhận thêm `needs_reauth`; cột `last_error_code` có CHECK theo mã lỗi nguồn; `list_sync_targets()` giữ nguyên (đã chỉ chọn `active`) |
 | `0007_daily_metrics_nap_seconds.sql` | Cột `daily_metrics.nap_seconds` (null được, ≥ 0) cho ngủ trưa của ngày không có giấc ngủ chính |
 | `0008_history_backfills.sql` | Bảng `history_backfills` (tiến độ, điểm dừng nạp lịch sử) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; `sync_runs.trigger` nhận thêm `backfill` |
+| `0009_profiles_and_score_components.sql` | Bảng `profiles` (năm sinh, giới tính, nền nhu cầu ngủ) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; cột `scores.components jsonb not null default '{}'` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

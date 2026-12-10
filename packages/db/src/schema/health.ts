@@ -1,4 +1,4 @@
-// Mười bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười một bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -64,6 +64,13 @@ export type ScoreKind = (typeof scoreKinds)[number];
 /** `provisional`: nền có 7–13 ngày ("Tạm tính"); `full`: từ 14 ngày. Dưới 7 ngày thì không có điểm. */
 export const scoreConfidences = ["provisional", "full"] as const;
 export type ScoreConfidence = (typeof scoreConfidences)[number];
+
+/** Giới tính trong hồ sơ; trùng `Sex` của `@kinetiq/contracts`. */
+export const profileSexes = ["male", "female", "unspecified"] as const;
+export type ProfileSex = (typeof profileSexes)[number];
+
+/** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1); trùng `SLEEP_NEED_BASE_RANGE` của contracts. */
+export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
 
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
@@ -358,6 +365,11 @@ export const scores = pgTable(
     /** Phiên bản công thức dạng semver, ví dụ `1.0.0`. */
     algoVersion: text("algo_version").notNull(),
     confidence: text("confidence").notNull(),
+    /**
+     * Thành phần lúc tính (đầu vào, trọng số, cờ chất lượng `flags`) để lời giải thích luôn khớp điểm
+     * đã lưu, kể cả khi dữ liệu về muộn sau đó. Hình dạng do `@kinetiq/scoring` quyết định.
+     */
+    components: jsonb("components").$type<Record<string, unknown>>().notNull().default({}),
     ...timestamps(),
   },
   (t) => [
@@ -381,7 +393,37 @@ export const notificationPrefs = pgTable("notification_prefs", {
   ...timestamps(),
 });
 
-/** Mười bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Hồ sơ cho công thức điểm, mỗi người một dòng; chưa có dòng thì API trả mặc định (năm sinh null,
+ * giới tính `unspecified`, nền ngủ null) và công thức dùng giá trị mặc định của Spec §11.
+ * Năm sinh chặn trên theo năm hiện tại giờ Asia/Ho_Chi_Minh: chỉ tăng theo thời gian nên dòng đã ghi
+ * không bao giờ trở nên sai ràng buộc.
+ */
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    birthYear: integer("birth_year"),
+    sex: text("sex").notNull().default("unspecified"),
+    sleepNeedBaseMin: integer("sleep_need_base_min"),
+    ...timestamps(),
+  },
+  (t) => [
+    check(
+      "profiles_birth_year_check",
+      sql`${t.birthYear} between 1900 and extract(year from (now() at time zone 'Asia/Ho_Chi_Minh'))::int`,
+    ),
+    check("profiles_sex_check", oneOf(t.sex, profileSexes)),
+    check(
+      "profiles_sleep_need_base_min_check",
+      sql`${t.sleepNeedBaseMin} between ${sql.raw(String(sleepNeedBaseRange.min))} and ${sql.raw(String(sleepNeedBaseRange.max))}`,
+    ),
+  ],
+);
+
+/** Mười một bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -393,4 +435,5 @@ export const healthSchema = {
   activities,
   scores,
   notificationPrefs,
+  profiles,
 };
