@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "url": "http://127.0.0.1:4659/__fake/mode",
+  "body": {
+    "mode": "late-hr=2026-11-10,drop-activity=2026-11-10"
+  },
+  "response": {
+    "global": {
+      "expireAfterToken": false,
+      "rateLimit": 0,
+      "retryAfterSec": 60,
+      "retryAfterAsDate": false,
+      "failAfter": null,
+      "serverErrorAfter": null,
+      "overlapActivity": false,
+      "lateHeartRateDate": "2026-11-10",
+      "dropActivityDate": "2026-11-10",
+      "calls": 0,
+      "rateLimitLeft": 0
+    },
+    "perKey": {}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "pollsFirst10s": 4,
+  "pollsAfter20sAway": 4,
+  "statusGets": 2,
+  "buttonOnReturn": "Đang đồng bộ…",
+  "pollsAfterReturn": 5
+}

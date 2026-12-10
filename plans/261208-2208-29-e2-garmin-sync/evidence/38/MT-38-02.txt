@@ -1,0 +1,14 @@
+# MT-38-02
+Không có ngày nào đổi: không xếp recompute-scores.
+exit=0
+activities-search|2026-11-10 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+daily-summaries|2026-11-10 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+heart-rate-daily|2026-11-10 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+heart-rate-daily|2026-11-11 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+heart-rate-daily|2026-11-12 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+hrv-daily|2026-11-10 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+hrv-daily|2026-11-11 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+hrv-daily|2026-11-12 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+sleep-daily|2026-11-10 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+sleep-daily|2026-11-11 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn
+sleep-daily|2026-11-12 id=giữ hash=giữ updated_at=giữ fetched_at=mới hơn

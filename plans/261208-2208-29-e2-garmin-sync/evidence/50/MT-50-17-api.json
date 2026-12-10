@@ -1,0 +1,27 @@
+[
+  {
+    "t": 14,
+    "at": "2026-12-08T16:53:58.068Z",
+    "method": "POST",
+    "url": "/api/sync",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "source": "garmin"
+    },
+    "status": 429,
+    "responseHeaders": {
+      "retry-after": "273",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "error": {
+        "code": "RATE_LIMITED",
+        "message": "Bạn vừa đồng bộ. Thử lại sau 04:33.",
+        "retryAfterSec": 273,
+        "nextAllowedAt": "2026-12-08T16:58:30.607Z"
+      }
+    }
+  }
+]

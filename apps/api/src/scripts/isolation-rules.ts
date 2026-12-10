@@ -11,8 +11,11 @@
  */
 export type RouteAccess = "public" | "session" | "admin" | "disabled";
 
-/** Mã của B đặt vào thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B. */
-export type RouteTarget = "user" | "passkey";
+/**
+ * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
+ * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`).
+ */
+export type RouteTarget = "user" | "passkey" | "syncRun";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -31,7 +34,13 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
-  "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình" },
+  "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình (A chưa kết nối Garmin: 409)" },
+  "GET /api/sources/garmin": { access: "session", note: "kết nối Garmin của chính mình, không nhận mã từ ngoài" },
+  "PUT /api/sources/garmin": { access: "session", note: "dán key cho chính mình; thân không có apiKey nên 400" },
+  "POST /api/sources/garmin/check": { access: "session", note: "kiểm key của chính mình; A chưa kết nối nên 404" },
+  "DELETE /api/sources/garmin": { access: "session", note: "xoá kết nối của chính mình; dòng của B phải còn nguyên" },
+  "GET /api/sync/status": { access: "session", note: "trạng thái đồng bộ của chính mình" },
+  "GET /api/sync/:runId": { access: "session", target: "syncRun", note: "đường dẫn mang mã lần đồng bộ của B: phải 404" },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

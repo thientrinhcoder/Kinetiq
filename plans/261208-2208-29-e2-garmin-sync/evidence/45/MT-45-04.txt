@@ -1,0 +1,13 @@
+# MT-45-04 (chờ 61 giây để mốc phút khác MT-45-03)
+2026-12-08T18:16:14.981Z IFRYtnqdBAp8BRfPsi2sV5ChChN511Ni: schedule job=d55494a2-4e59-53e4-a4c9-2110c169cf5f run=(worker tạo)
+ status |          finished_at          |                                                            error_message                                                             
+--------+-------------------------------+--------------------------------------------------------------------------------------------------------------------------------------
+ failed | 2026-12-08 18:16:15.504795+00 | Garmin yêu cầu chờ khoảng 20 phút trước khi gọi lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+(1 row)
+
+                  id                  |   state   | rate_limit 
+--------------------------------------+-----------+------------
+ d55494a2-4e59-53e4-a4c9-2110c169cf5f | completed | 
+(1 row)
+
+2026-12-08T18:16:15.502Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e

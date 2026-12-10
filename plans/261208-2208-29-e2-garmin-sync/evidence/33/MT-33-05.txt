@@ -1,0 +1,24 @@
+# MT-33-05 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+[mode] {"mode":"rate-limit=1,retry-after=120","key":"<K1>"}
+== 1
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI RATE_LIMITED · retryAfterSec=120
+  Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm.
+exit=1
+[mode] {"mode":"rate-limit=1,retry-after=none","key":"<K1>"}
+== 2
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI RATE_LIMITED · retryAfterSec=60
+  Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 1 phút; bạn không cần làm gì thêm.
+exit=1
+== 3
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 5 payload trong 10.0 giây
+  • daily-summaries [2026-11-14 → 2026-11-14] 2977 byte
+  • sleep-daily [2026-11-14 → 2026-11-14] 3019 byte
+  • hrv-daily [2026-11-14 → 2026-11-14] 11489 byte
+  • heart-rate-daily [2026-11-14 → 2026-11-14] 9465 byte
+  • activities-search [2026-11-14 → 2026-11-14] 4604 byte · 2 phần tử
+exit=0
+[mode] {"mode":"reset"}

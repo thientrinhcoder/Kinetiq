@@ -1,0 +1,10 @@
+# MT-49-07 (run của B: 0c35b81a-cfab-4272-9af2-dbfcef154ecf)
+A: {"error":{"code":"NOT_FOUND","message":"Không tìm thấy lần đồng bộ này."}} [404]
+Admin: {"error":{"code":"NOT_FOUND","message":"Không tìm thấy lần đồng bộ này."}} [404]
+B: {"runId":"0c35b81a-cfab-4272-9af2-dbfcef154ecf","source":"garmin","status":"succeeded","requestedAt":"2026-12-08T17:37:42.423Z","finishedAt":"2026-12-08T17:38:05.775Z","errorMessage":null,"cooldownRemainingSec":256,"nextAllowedAt":"2026-12-08T17:42:42.423Z"} [200]
+A UUID lạ: {"error":{"code":"NOT_FOUND","message":"Không tìm thấy lần đồng bộ này."}} [404]
+A abc: {"error":{"code":"NOT_FOUND","message":"Không tìm thấy lần đồng bộ này."}} [404]
+khách status: {"error":{"code":"RATE_LIMITED","message":"Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút."}} [429]
+
+== chạy lại ca khách sau 60 giây (lần đầu 429 do vòng hỏi mỗi giây của MT-49-03/06 vượt giới hạn 60 yêu cầu/phút/IP của ThrottlerGuard cho route này)
+khách status: {"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}} [401]

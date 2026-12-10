@@ -2,13 +2,8 @@ import type { MetricTile, MetricTileKey, TodayResponse } from "@kinetiq/contract
 import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
 import { isApiClientError } from "@/lib/api";
 import { getDataSource, resolveMockScenario } from "@/lib/data-source";
-import {
-  formatDelta,
-  formatDuration,
-  formatNumber,
-  formatTime,
-  formatWithUnit,
-} from "@/lib/format";
+import { formatDelta, formatDuration, formatNumber, formatWithUnit } from "@/lib/format";
+import { TodaySync } from "./today-sync";
 
 const METRIC_LABELS: Record<MetricTileKey, string> = {
   hrv_night: "HRV đêm",
@@ -55,6 +50,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <h1 id="tieu-de-hom-nay" className="text-title-2">
           Hôm nay
         </h1>
+        {/* Vẫn cho đồng bộ khi chưa tải được dữ liệu: lần đồng bộ xong sẽ tải lại màn. */}
+        <TodaySync scenario={scenario} fallbackLastSucceededAt={null} />
         <PasskeyAdminBanner />
         <div role="alert" className="rounded-lg bg-surface p-4">
           <h2 className="text-headline">Chưa tải được dữ liệu</h2>
@@ -68,14 +65,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
   return (
     <section aria-labelledby="tieu-de-hom-nay" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 id="tieu-de-hom-nay" className="text-title-2">
-          Hôm nay
-        </h1>
-        <p className="text-caption text-text-muted">
-          Cập nhật lúc {formatTime(Date.parse(today.updatedAt))}
-        </p>
-      </div>
+      <h1 id="tieu-de-hom-nay" className="text-title-2">
+        Hôm nay
+      </h1>
+      {/* Dòng "Cập nhật lúc …" thuộc nút đồng bộ (docs/design/sync-button.md): màn chỉ có một mốc thời gian. */}
+      <TodaySync scenario={scenario} fallbackLastSucceededAt={today.updatedAt} />
 
       <PasskeyAdminBanner />
 

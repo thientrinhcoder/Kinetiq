@@ -18,8 +18,11 @@ export type StateViewProps = Omit<ComponentProps<"div">, "title"> & {
    */
   layout?: StateLayout;
   spinning?: boolean;
-  /** Cấp tiêu đề; mặc định `h2`. Banner dùng `p` vì không mở mục mới. */
-  headingLevel?: 2 | 3;
+  /**
+   * Cấp tiêu đề; mặc định `h2`. Dùng `1` khi trạng thái thay cả màn (màn đó không còn `h1` nào khác).
+   * Banner dùng `p` vì không mở mục mới.
+   */
+  headingLevel?: 1 | 2 | 3;
 };
 
 /** Khung chung của bốn trạng thái dữ liệu. Dùng EmptyState, LoadingState… thay vì gọi trực tiếp. */
@@ -62,7 +65,7 @@ export function StateView({
     );
   }
 
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const Heading = headingLevel === 1 ? "h1" : headingLevel === 2 ? "h2" : "h3";
   return (
     <div
       className={cn(

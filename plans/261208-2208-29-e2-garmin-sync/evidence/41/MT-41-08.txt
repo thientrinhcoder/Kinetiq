@@ -1,0 +1,10 @@
+# MT-41-08
+Ngày "12/11/2026" phải có dạng YYYY-MM-DD. Cách dùng: strain-input:show -- --user <id> --date YYYY-MM-DD [--source garmin]
+exit=1
+Thiếu tham số. Cách dùng: strain-input:show -- --user <id> --date YYYY-MM-DD [--source garmin]
+exit=1
+Unknown option '--from'
+exit=1
+Ngày "2026-02-30" phải có dạng YYYY-MM-DD. Cách dùng: strain-input:show -- --user <id> --date YYYY-MM-DD [--source garmin]
+exit=1
+chuỗi kết nối trong output: 0

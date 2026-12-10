@@ -1,0 +1,5 @@
+# MT-33-09 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+Base URL trỏ tới example.invalid, không phải máy chủ cục bộ. Thêm --real nếu thật sự muốn gọi.
+exit=2
+Thiếu GARMIN_PERSONAL_API_KEY (đặt trong môi trường hoặc packages/sources/.env).
+exit=2

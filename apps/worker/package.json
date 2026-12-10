@@ -4,13 +4,40 @@
   "version": "0.0.0",
   "type": "module",
   "description": "Tiến trình nền đồng bộ dữ liệu và tính điểm của Kinetiq",
+  "exports": {
+    ".": {
+      "@kinetiq/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "pnpm --filter @kinetiq/db build && tsc-watch -p tsconfig.build.json --onSuccess \"node --env-file-if-exists=.env dist/main.js\"",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "queue:migrate": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env dist/scripts/migrate-queue.js",
+    "schedule:preview": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/schedule-preview.js",
+    "schedule:simulate": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/schedule-simulate.js",
+    "spike:pgboss": "pnpm --filter @kinetiq/db build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/spikes/pgboss-restart-spike.js",
+    "sync:once": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/sync-once.js",
+    "renormalize": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/renormalize.js",
+    "strain-input:show": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/strain-input-show.js",
+    "sync:verify-idempotent": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/verify-idempotent.js",
+    "backfill:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/backfill-run.js"
   },
   "dependencies": {
-    "@kinetiq/db": "workspace:*"
+    "@kinetiq/db": "workspace:*",
+    "@kinetiq/scoring": "workspace:*",
+    "@kinetiq/sources": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.41.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsc-watch": "^7.2.1"
   }
 }

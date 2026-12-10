@@ -23,6 +23,11 @@ describe("isolation:check — liệt kê và gọi route", () => {
   it.todo("sau mỗi lượt gọi so trạng thái B (user, mật khẩu băm, passkey, phiên, 9 bảng) với trước đó; đổi thì lượt đó trượt");
   it.todo("A bị thu hồi phiên bởi route của chính A (sign-out, revoke-sessions) thì đăng nhập lại trước lượt kế tiếp");
   it.todo("lỗi: A bị nâng thành admin sau một lượt gọi thì lượt đó trượt");
+  it.todo("GET /api/sources/garmin của A trả not_connected, không chứa giờ kiểm tra hay trạng thái needs_reauth của B");
+  it.todo("DELETE /api/sources/garmin của A trả 204 mà dòng source_connections của B còn nguyên (dấu băm 9 bảng không đổi)");
+  it.todo("PUT /api/sources/garmin với thân nhắm vào B (không có apiKey) trả 400, không tạo hay sửa kết nối của B");
+  it.todo("POST /api/sources/garmin/check của A (chưa kết nối) trả 404, không gọi nguồn bằng key của B");
+  it.todo("khách gọi bốn route /api/sources/garmin nhận 401");
 });
 
 describe("isolation:check — ca tầng DB qua tiến trình API", () => {

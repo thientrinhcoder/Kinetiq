@@ -27,7 +27,7 @@ export interface ApiClientErrorInit {
   /** Thông điệp máy chủ (tiếng Việt) từ thân lỗi. */
   serverMessage?: string;
   details?: ReadonlyArray<ErrorDetail>;
-  /** Số giây nên chờ trước khi thử lại, đọc từ `Retry-After`. */
+  /** Số giây nên chờ trước khi thử lại: `error.retryAfterSec` trong thân 429, không có thì header `Retry-After`. */
   retryAfterSec?: number;
   /** Danh sách chỗ lệch khi kind là `contract`. */
   issues?: ReadonlyArray<SchemaIssue>;
@@ -112,4 +112,16 @@ export function parseRetryAfter(header: string | null, now: number = Date.now())
   const at = Date.parse(value);
   if (Number.isNaN(at)) return undefined;
   return Math.max(0, Math.ceil((at - now) / 1000));
+}
+
+/**
+ * Đọc `error.retryAfterSec` trong thân 429 (ví dụ `SyncCooldownError` của `POST /api/sync`). Chỉ nhận số
+ * nguyên dương; thân khác (không phải JSON, thiếu trường, số âm, số lẻ) trả `undefined` để dùng header.
+ */
+export function retryAfterFromBody(body: unknown): number | undefined {
+  if (typeof body !== "object" || body === null || !("error" in body)) return undefined;
+  const error: unknown = body.error;
+  if (typeof error !== "object" || error === null || !("retryAfterSec" in error)) return undefined;
+  const value: unknown = error.retryAfterSec;
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined;
 }

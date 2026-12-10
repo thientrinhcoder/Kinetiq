@@ -1,0 +1,6 @@
+# MT-33-03 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+$ GARMIN_PERSONAL_API_KEY=<key sai 30 ký tự> check --date 2026-11-14
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: LỖI INVALID_KEY
+  Garmin không chấp nhận key này. Hãy mở Garmin Connect trên web (Cài đặt → Personal API Key), chép lại toàn bộ key rồi dán lại; nếu không còn thấy key, hãy tạo key mới.
+exit=1

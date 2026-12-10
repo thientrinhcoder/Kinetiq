@@ -1,0 +1,7 @@
+# MT-49-03
+HTTP/1.1 202 Accepted
+{"runId":"85c90464-3f0b-4b8b-90e6-ba62bf7a625e","source":"garmin","status":"queued","requestedAt":"2026-12-08T17:37:19.376Z","finishedAt":null,"errorMessage":null,"cooldownRemainingSec":300,"nextAllowedAt":"2026-12-08T17:42:19.376Z"}
+sau 23s: {"source":"garmin","latestRun":{"runId":"85c90464-3f0b-4b8b-90e6-ba62bf7a625e","source":"garmin","status":"succeeded","requestedAt":"2026-12-08T17:37:19.376Z","finishedAt":"2026-12-08T17:37:41.704Z","errorMessage":null,"cooldownRemainingSec":278,"nextAllowedAt":"2026-12-08T17:42:19.376Z"},"lastSucceededAt":"2026-12-08T17:37:41.704Z","cooldownRemainingSec":278,"nextAllowedAt":"2026-12-08T17:42:19.376Z"}
+== GET /api/sync/85c90464-3f0b-4b8b-90e6-ba62bf7a625e
+{"runId":"85c90464-3f0b-4b8b-90e6-ba62bf7a625e","source":"garmin","status":"succeeded","requestedAt":"2026-12-08T17:37:19.376Z","finishedAt":"2026-12-08T17:37:41.704Z","errorMessage":null,"cooldownRemainingSec":278,"nextAllowedAt":"2026-12-08T17:42:19.376Z"}
+10|completed|manual|t

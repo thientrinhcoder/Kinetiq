@@ -1,0 +1,19 @@
+# MT-39-10
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   history_backfills
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   raw_payloads
+ĐẠT   scores
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   sync_runs
+RLS phủ đủ 10 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle)
+t|t
+history_backfills_delete|DELETE
+history_backfills_insert|INSERT
+history_backfills_select|SELECT
+history_backfills_update|UPDATE
+DETAIL:  Failing row contains (fda67a1d-bc45-4492-b810-4d394938faee, qa-mt39-ref, garmin, khac, queued, 2026-12-08 17:31:07.515215+00, null, null, null, 2026-12-08 17:31:07.515215+00, 2026-12-08 17:31:07.515215+00).
+CHECK ((trigger = ANY (ARRAY['schedule'::text, 'manual'::text, 'morning'::text, 'backfill'::text])))

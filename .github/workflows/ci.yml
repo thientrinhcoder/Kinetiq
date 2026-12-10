@@ -67,19 +67,22 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Mật khẩu role và khoá auth chỉ sống trong một lần chạy: sinh ngẫu nhiên, che khỏi log.
+      # Mật khẩu role, khoá auth và khoá mã hoá nguồn dữ liệu chỉ sống trong một lần chạy: sinh ngẫu nhiên, che khỏi log.
       - name: Tạo bí mật dùng một lần
         run: |
           owner_pw=$(openssl rand -hex 24)
           app_pw=$(openssl rand -hex 24)
           auth_secret=$(openssl rand -base64 32)
+          encryption_key=$(openssl rand -base64 32)
           echo "::add-mask::$owner_pw"
           echo "::add-mask::$app_pw"
           echo "::add-mask::$auth_secret"
+          echo "::add-mask::$encryption_key"
           {
             echo "KINETIQ_OWNER_PASSWORD=$owner_pw"
             echo "KINETIQ_APP_PASSWORD=$app_pw"
             echo "KINETIQ_AUTH_SECRET=$auth_secret"
+            echo "KINETIQ_ENCRYPTION_KEY=$encryption_key"
             echo "KINETIQ_DATABASE_ADMIN_URL=postgres://postgres:postgres@localhost:5432/postgres"
             echo "KINETIQ_DATABASE_OWNER_URL=postgres://kinetiq_owner:$owner_pw@localhost:5432/kinetiq"
             echo "KINETIQ_DATABASE_URL=postgres://kinetiq_app:$app_pw@localhost:5432/kinetiq"

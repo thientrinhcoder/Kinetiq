@@ -1,0 +1,4 @@
+# Chuẩn bị MT-39
+qa-mt39-ref đọc lại khớp: true status: unverified
+qa-mt39-cut đọc lại khớp: true status: unverified
+qa-mt39-kill đọc lại khớp: true status: unverified

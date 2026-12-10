@@ -1,0 +1,25 @@
+# MT-46-10
+enqueueHistoryBackfill: { action: 'created', jobId: '076277b3-8e30-58c0-b22f-bb049ab53125' }
+raw_payloads|92
+daily_metrics|28
+sleeps|22
+hr_samples|17276
+activities|17
+sync_runs|4
+sync_runs backfill succeeded|4
+sync_runs backfill failed|0
+history_backfills|done|28/28|2026-10-18…2026-11-14|next=-|attempts=1
+succeeded|backfill
+succeeded|backfill
+succeeded|backfill
+succeeded|backfill
+completed|["2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24"]
+completed|["2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31"]
+completed|["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"]
+completed|["2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"]
+== log scores.recompute của qa-mt46-other: 4 dòng
+[worker] đã chạy, pid 9841, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill
+[history-backfill] qa-mt46-other: xong 28/28 ngày, lần này 4 khúc
+[history-backfill] MYozHesd6rHQ1ziLweglV9lsUL61PJlb: xong 28/28 ngày, lần này 4 khúc
+[history-backfill] TPHPzlBorvt4u0KCNfy2B7C2VDx1qALl: xong 28/28 ngày, lần này 4 khúc
+[history-backfill] Y3PNmYIn5J6CQBPOs17x5s4nYxQqNpVs: xong 28/28 ngày, lần này 4 khúc

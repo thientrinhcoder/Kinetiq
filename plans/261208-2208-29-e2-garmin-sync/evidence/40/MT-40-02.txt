@@ -1,0 +1,19 @@
+# MT-40-02 · chỉ đọc data/spike/owner, in số đếm/nhãn
+sleep-daily 90
+sleep-summaries 95
+daily-summaries 69
+heart-rate-daily 0
+hrv-daily 0
+body-battery 0
+activities-search 0
+activity-detail 0
+daily-steps 0
+heart-rate-zones 0
+  11 [].dailyNapDTOS.[].deviceId
+  30 [].nextSleepNeed.deviceId
+  24 [].sleepAlignment.deviceId
+  30 [].sleepNeed.deviceId
+  69 data.[].bodyBattery.activityEvents.[].deviceId
+  30 nextSleepNeed.deviceId
+  30 sleepAlignment.deviceId
+  30 sleepNeed.deviceId

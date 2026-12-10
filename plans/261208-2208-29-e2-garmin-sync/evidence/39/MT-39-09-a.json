@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-08T17:44:03Z",
+  "method": "GET",
+  "url": "http://localhost:4651/api/sources/garmin",
+  "caller": "hoa",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "source": "garmin",
+    "status": "invalid",
+    "lastCheckedAt": "2026-12-08T17:05:08.538Z",
+    "lastSyncedAt": null,
+    "errorCode": "INVALID_KEY",
+    "historyBackfill": null
+  }
+}

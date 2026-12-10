@@ -1,0 +1,5 @@
+# MT-41-07
+Khoảng: 2026-11-12 04:00:00 → 2026-11-13 04:00:00 giờ Việt Nam (đầu: mốc 04:00, cuối: mốc 04:00)
+Buổi tập: 0 · bản ghi chính: 0 · bị loại vì trùng: 0
+Nguồn: không có (không có mẫu nhịp tim hợp lệ, không buổi tập nào có giây theo vùng).
+exit=0

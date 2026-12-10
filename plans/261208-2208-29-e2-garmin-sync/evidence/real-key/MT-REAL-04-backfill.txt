@@ -1,0 +1,13 @@
+# MT-REAL-04 Nạp lịch sử 28 ngày bằng key thật
+Lệnh: pnpm --filter @kinetiq/worker backfill:run -- --user <id chủ tài khoản thử>
+Nguồn garmin: https://personal.connectapi.garmin.com
+Cửa sổ 2026-11-11…2026-12-08, đã nạp 0/28 ngày; kéo khúc 2026-11-11…2026-11-17
+  xong khúc 2026-11-11…2026-11-17: 7/28 ngày; sync_runs 51ba8e8c-6082-4135-ad91-bb0bc83f81ca; raw 23, daily_metrics 7, sleeps 7, hr_samples 4815, activities 5
+Cửa sổ 2026-11-11…2026-12-08, đã nạp 7/28 ngày; kéo khúc 2026-11-18…2026-11-24
+  xong khúc 2026-11-18…2026-11-24: 14/28 ngày; sync_runs 8c046775-28db-4640-adbe-44684ea6119e; raw 23, daily_metrics 7, sleeps 7, hr_samples 4430, activities 4
+Cửa sổ 2026-11-11…2026-12-08, đã nạp 14/28 ngày; kéo khúc 2026-11-25…2026-12-01
+  xong khúc 2026-11-25…2026-12-01: 21/28 ngày; sync_runs 12375bdf-d8b2-4201-ae1d-7f682c1b0ec1; raw 23, daily_metrics 7, sleeps 7, hr_samples 4711, activities 2
+Cửa sổ 2026-11-11…2026-12-08, đã nạp 21/28 ngày; kéo khúc 2026-12-02…2026-12-08
+  xong khúc 2026-12-02…2026-12-08: 28/28 ngày; sync_runs ba25b4ee-c472-4c1f-9ab0-17f27bab77d9; raw 23, daily_metrics 7, sleeps 6, hr_samples 3957, activities 4
+Xong: 28/28 ngày (2026-11-11…2026-12-08), lần này 4 khúc, tổng 1 lần chạy.
+thời gian: 8.93s user 0.40s system 4% cpu 3:45.78 total

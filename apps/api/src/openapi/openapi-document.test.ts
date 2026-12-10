@@ -19,3 +19,16 @@ describe("OpenAPI: auth", () => {
   it.todo("không có path /api/auth/admin/* trong tài liệu");
   it.todo("securitySchemes có cookie kinetiq.session_token và bearer; GET /api/health không yêu cầu bảo mật");
 });
+
+describe("OpenAPI: kết nối Garmin", () => {
+  it.todo("có GET, PUT, DELETE /api/sources/garmin và POST /api/sources/garmin/check, đều yêu cầu phiên");
+  it.todo("components.schemas có SourceConnection, ConnectionCheckResult, GarminConnectRequest, SourceErrorCode với needs_reauth và KEY_EXPIRED");
+  it.todo("PUT khai báo 200 ConnectionCheckResult và 400 ApiError; POST check khai báo 404 ApiError");
+  it.todo("ConnectionCheckResult có retryAfterSec số nguyên ≥ 1 hoặc null");
+});
+
+describe("OpenAPI: đồng bộ", () => {
+  it.todo("POST /api/sync khai báo 202 SyncRun, 409, 429 là union SyncCooldownError | ApiError kèm header Retry-After, 500");
+  it.todo("có GET /api/sync/status trả 200 SyncStatus và GET /api/sync/{runId} trả 200 SyncRun, 404 ApiError");
+  it.todo("components.schemas có SyncStatus và SyncCooldownError");
+});

@@ -1,0 +1,31 @@
+# MT-45-03
+2026-12-08T18:14:28.602Z IFRYtnqdBAp8BRfPsi2sV5ChChN511Ni: schedule job=630cc0c1-79b6-5114-a903-8f23496b575a run=(worker tạo)
+   2 
+  59 queued
+  49 running
+   1 succeeded
+                  id                  | trigger  |  status   |         requested_at          |          started_at           |          finished_at          | error_message 
+--------------------------------------+----------+-----------+-------------------------------+-------------------------------+-------------------------------+---------------
+ 2c930da8-48a1-4301-ba16-ec2c58852cbc | schedule | succeeded | 2026-12-08 18:14:29.345572+00 | 2026-12-08 18:14:53.374209+00 | 2026-12-08 18:15:13.411621+00 | 
+(1 row)
+
+                  id                  |   state   | priority |          slot          |                             rate_limit                              |                run_id                | delay_s |          started_on           
+--------------------------------------+-----------+----------+------------------------+---------------------------------------------------------------------+--------------------------------------+---------+-------------------------------
+ 630cc0c1-79b6-5114-a903-8f23496b575a | completed |        0 | 2026-12-09T01:14+07:00 |                                                                     |                                      |       0 | 2026-12-08 18:14:29.337455+00
+ 85a13207-c621-534b-ae92-01cc0ef194af | completed |        0 | 2026-12-09T01:14+07:00 | {"attempt": 1, "rootJobId": "630cc0c1-79b6-5114-a903-8f23496b575a"} | 2c930da8-48a1-4301-ba16-ec2c58852cbc |      10 | 2026-12-08 18:14:41.345853+00
+ 0880bfd1-01e0-5443-8cf5-9f165702c6c7 | completed |        0 | 2026-12-09T01:14+07:00 | {"attempt": 2, "rootJobId": "630cc0c1-79b6-5114-a903-8f23496b575a"} | 2c930da8-48a1-4301-ba16-ec2c58852cbc |      10 | 2026-12-08 18:14:53.355909+00
+(3 rows)
+
+2026-12-08T18:14:29.365Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+2026-12-08T18:14:41.375Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+2026-12-08T18:14:53.380Z GET /usersummary-service/v2/dailysummaries 200 key=f4ad220e
+2026-12-08T18:14:55.384Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T18:14:57.386Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T18:14:59.389Z GET /sleep-service/sleep/dailySleep 204 key=f4ad220e
+2026-12-08T18:15:01.393Z GET /hrv-service/hrv/2026-12-07 204 key=f4ad220e
+2026-12-08T18:15:03.395Z GET /hrv-service/hrv/2026-12-08 204 key=f4ad220e
+2026-12-08T18:15:05.398Z GET /hrv-service/hrv/2026-12-09 204 key=f4ad220e
+2026-12-08T18:15:07.400Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T18:15:09.403Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T18:15:11.406Z GET /wellness-service/wellness/dailyHeartRate 204 key=f4ad220e
+2026-12-08T18:15:13.409Z GET /activitylist-service/activities/search/activities 200 key=f4ad220e

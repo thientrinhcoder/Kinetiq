@@ -1,0 +1,43 @@
+[
+  {
+    "t": 54,
+    "at": "2026-12-08T16:53:26.909Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 67,
+    "at": "2026-12-08T16:53:26.922Z",
+    "method": "GET",
+    "url": "/api/sync/status",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "latestRun": null,
+      "lastSucceededAt": "2026-12-08T16:48:27.265Z",
+      "cooldownRemainingSec": 0,
+      "nextAllowedAt": null
+    }
+  }
+]

@@ -1,0 +1,33 @@
+# MT-46-01 · commit ca35a18
+== trước
+raw_payloads|0
+daily_metrics|0
+sleeps|0
+hr_samples|0
+activities|0
+sync_runs|0
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs 1de3a1b9-0fb4-45e0-84ca-26f188c024ba: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 11     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 4      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12
+Job recompute-scores: 6dbd0c8e-fb0b-5b70-a825-e43f84dff142
+exit=0
+== sau
+raw_payloads|11
+daily_metrics|3
+sleeps|3
+hr_samples|2012
+activities|4
+sync_runs|1
+6dbd0c8e-fb0b-5b70-a825-e43f84dff142|created|qa-mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|qa-mt46-owner:1de3a1b9-0fb4-45e0-84ca-26f188c024ba
+id kỳ vọng jobIdFromKey: 6dbd0c8e-fb0b-5b70-a825-e43f84dff142

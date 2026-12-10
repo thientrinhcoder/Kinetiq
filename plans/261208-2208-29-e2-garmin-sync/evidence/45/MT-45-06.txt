@@ -1,0 +1,19 @@
+# MT-45-06
+INSERT 0 3
+2026-12-08T18:16:23.851Z IdNSC3vlBSaxGF6MkfKOiwtHVjb2Pz6K: schedule job=f8c7d48a-d605-56c8-9d13-a63ee5b1b4b1 run=(worker tạo)
+ trigger  |  status   |         requested_at          |          finished_at          |                                                    error_message                                                     
+----------+-----------+-------------------------------+-------------------------------+----------------------------------------------------------------------------------------------------------------------
+ schedule | succeeded | 2026-12-08 18:16:25.500965+00 | 2026-12-08 18:16:45.555428+00 | 
+ manual   | succeeded | 2026-12-08 18:13:21.881947+00 | 2026-12-08 18:13:45.277415+00 | 
+ backfill | succeeded | 2026-12-08 18:12:31.43666+00  | 2026-12-08 18:13:17.472989+00 | 
+ backfill | succeeded | 2026-12-08 18:11:45.366853+00 | 2026-12-08 18:12:31.410664+00 | 
+ backfill | succeeded | 2026-12-08 18:10:59.292785+00 | 2026-12-08 18:11:45.342502+00 | 
+ backfill | succeeded | 2026-12-08 18:10:13.17009+00  | 2026-12-08 18:10:59.268662+00 | 
+ morning  | running   | 2026-12-08 18:06:23.58246+00  |                               | 
+ schedule | failed    | 2026-12-08 17:36:23.58246+00  | 2026-12-08 18:16:25.497133+00 | Lần đồng bộ bị gián đoạn (worker dừng giữa chừng) nên không hoàn tất. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+ manual   | failed    | 2026-12-08 17:31:23.58246+00  | 2026-12-08 18:16:25.497133+00 | Lần đồng bộ bị gián đoạn (worker dừng giữa chừng) nên không hoàn tất. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp.
+(9 rows)
+
+== log worker
+[worker] sync-user: đã đóng 2 lần chạy bị gián đoạn của người IdNSC3vlBSaxGF6MkfKOiwtHVjb2Pz6K
+DELETE 1

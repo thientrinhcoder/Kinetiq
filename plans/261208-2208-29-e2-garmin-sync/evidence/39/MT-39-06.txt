@@ -1,0 +1,14 @@
+# MT-39-06 (người qa-mai, id Y3PNmYIn5J6CQBPOs17x5s4nYxQqNpVs)
+77ce27e5-f069-51db-957f-f5ece0182c56|created|0
+id kỳ vọng 77ce27e5-f069-51db-957f-f5ece0182c56
+00:37:19 {"status":"pending","daysLoaded":0,"daysTotal":28}
+2026-11-12|2026-12-09
+== hỏi tiếp (lần hỏi đầu hết 400 giây khi job còn 'created': hàng đợi history-backfill chạy từng job một, job của qa-mai xếp sau job nạp của người MT-49 và qa-lan)
+00:44:21 {"status":"pending","daysLoaded":0,"daysTotal":28} job=created retry=0
+00:46:28 {"status":"running","daysLoaded":0,"daysTotal":28} job=active retry=0
+00:47:15 {"status":"running","daysLoaded":7,"daysTotal":28} job=active retry=0
+00:48:01 {"status":"running","daysLoaded":14,"daysTotal":28} job=active retry=0
+00:48:47 {"status":"running","daysLoaded":21,"daysTotal":28} job=active retry=0
+00:49:33 {"status":"done","daysLoaded":28,"daysTotal":28} job=completed retry=0
+== sau khi done
+1|completed

@@ -1,0 +1,31 @@
+# MT-33-07 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+$ git status --short packages/sources
+(trống = không sửa mã)
+Đã đăng ký adapter thêm cho nguồn "demo".
+Nguồn: demo · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 1 payload trong 0.0 giây
+  • demo-daily [2026-11-14 → 2026-11-14] 36 byte · 1 phần tử
+exit=0
+file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/packages/sources/dist/registry.js:22
+            throw new UnknownSourceError(source);
+                  ^
+
+UnknownSourceError: Chưa hỗ trợ nguồn dữ liệu "khong-co".
+  source: 'khong-co'
+}
+
+Node.js v22.20.0
+exit=1
+== code gọi trong check-garmin.ts
+1:// Lệnh thử: "Kiểm tra kết nối" rồi kéo 1 ngày qua registry, in kết quả rút gọn (không in key).
+11:// registry (thay adapter cùng nguồn nếu có): chứng minh thêm nguồn hoặc đổi adapter dự phòng không
+18:import { createDefaultRegistry } from "../registry.js";
+32:  typeof (v as HealthSource).checkConnection === "function" &&
+33:  typeof (v as HealthSource).fetchWindow === "function";
+62:  // ---- dựng registry: code gọi bên dưới không biết adapter cụ thể ----
+63:  const registry = createDefaultRegistry({ ...process.env, [GARMIN_BASE_URL_ENV]: baseUrl });
+70:    registry.register(mod.default, { replace: true });
+76:  const source = registry.get(args.source);
+82:    const check = await source.checkConnection(credentials);
+93:    const payloads = await source.fetchWindow(credentials, { from: date, to: date });

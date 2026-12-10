@@ -1,0 +1,17 @@
+# MT-41-03
+true
+Nguồn garmin: http://127.0.0.1:4659
+sync_runs 397d8519-52e8-479f-a059-da7051d33e6d: succeeded
+│ activities           │ 12     │
+exit=0
+24|24|6
+Khoảng: 2026-11-12 05:53:50 → 2026-11-13 06:32:15 giờ Việt Nam (đầu: giờ dậy, cuối: giờ dậy)
+Buổi tập: 2 · bản ghi chính: 1 · bị loại vì trùng: 1
+Nguồn: hr_samples · 721 mẫu hợp lệ (30–230) 
+exit=0
+tổng giây vùng: bằng
+số dòng chính/phụ trong bảng buổi tập: 4
+Khoảng: 2026-11-14 07:55:17 → 2026-11-15 04:00:00 giờ Việt Nam (đầu: giờ dậy, cuối: mốc 04:00)
+Buổi tập: 4 · bản ghi chính: 2 · bị loại vì trùng: 2
+Nguồn: hr_samples · 232 mẫu hợp lệ (30–230) 
+exit=0

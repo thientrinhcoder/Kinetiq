@@ -1,0 +1,5 @@
+# MT-37-09
+fake.log + w.out: 0
+raw chứa key|0
+sync_runs chứa key|0
+payload_hash khớp băm tính lại (JSON sắp khoá, SHA-256): 22/22

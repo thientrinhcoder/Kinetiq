@@ -24,6 +24,17 @@ export const MOCK_SCENARIOS = [
   "rate-limited",
   "unauthorized",
   "offline",
+  // Nút "Đồng bộ ngay" của màn Hôm nay: một lần chạy theo lịch đang dở lúc mở màn; vừa bấm cách đây
+  // 48 giây nên bấm là gặp 429 còn 252 giây (04:12); lần chạy không bao giờ xong (để thấy hết giờ chờ).
+  // "sync-failed" ở trên làm lần chạy kết thúc thất bại.
+  "sync-running",
+  "sync-cooldown",
+  "sync-stuck",
+  // Trạng thái kết nối Garmin lúc mở (các kịch bản khác coi như đã kết nối, nạp xong lịch sử).
+  "garmin-not-connected",
+  "garmin-backfilling",
+  "garmin-needs-reauth",
+  "garmin-invalid",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

@@ -1,0 +1,20 @@
+# MT-45-01
+giờ gọi: Tue, 08 Dec 2026 18:13:21 GMT
+HTTP/1.1 429 Too Many Requests
+Retry-After: Tue, 08 Dec 2026 18:14:51 GMT
+"120"                                  → 120
+"0"                                    → 0
+"Wed, 09 Dec 2026 07:02:00 GMT"        → 120
+"Wednesday, 09-Dec-26 07:02:00 GMT"    → 120
+"Wed Dec  9 07:02:00 2026"             → 120
+"Wed, 09 Dec 2026 06:00:00 GMT"        → 0
+"-5"                                   → undefined
+"1.5"                                  → undefined
+"12/09/2026"                           → undefined
+"abc"                                  → undefined
+""                                     → undefined
+null                                   → undefined
+rate-limit=1,retry-after=45                    → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":45,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 45 giây; bạn không cần làm gì thêm."}
+rate-limit=1,retry-after=90,retry-after-date   → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":90,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 2 phút; bạn không cần làm gì thêm."}
+rate-limit=1,retry-after=none                  → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":60,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 1 phút; bạn không cần làm gì thêm."}
+rate-limit=1,retry-after=0                     → {"ok":false,"errorCode":"RATE_LIMITED","retryAfterSec":1,"message":"Garmin đang giới hạn số lần gọi. Kinetiq sẽ thử lại sau khoảng 1 giây; bạn không cần làm gì thêm."}

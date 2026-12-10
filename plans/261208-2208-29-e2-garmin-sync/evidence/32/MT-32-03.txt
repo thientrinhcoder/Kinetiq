@@ -1,0 +1,33 @@
+== short
+$ tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js
+secrets:check lỗi: KINETIQ_ENCRYPTION_KEY phải là 32 byte sau khi giải base64, đang có 16 byte (tạo bằng `openssl rand -base64 32`)
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 secrets:check: `tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js`
+Exit status 1
+exit=1
+giá trị xuất hiện trong output: 0
+== long
+$ tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js
+secrets:check lỗi: KINETIQ_ENCRYPTION_KEY phải là 32 byte sau khi giải base64, đang có 48 byte (tạo bằng `openssl rand -base64 32`)
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 secrets:check: `tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js`
+Exit status 1
+exit=1
+giá trị xuất hiện trong output: 0
+== notb64
+$ tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js
+secrets:check lỗi: KINETIQ_ENCRYPTION_KEY không phải chuỗi base64 hợp lệ (tạo bằng `openssl rand -base64 32`)
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 secrets:check: `tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js`
+Exit status 1
+exit=1
+giá trị xuất hiện trong output: 0
+== empty
+$ tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js
+secrets:check lỗi: Thiếu KINETIQ_ENCRYPTION_KEY (tạo bằng `openssl rand -base64 32`)
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/dazzling-ritchie-b070de/.worktrees/qa-api/packages/db:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/db@0.0.0 secrets:check: `tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js`
+Exit status 1
+exit=1
+== user tạm còn lại
+0

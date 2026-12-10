@@ -1,0 +1,27 @@
+# MT-46-03
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs ce49c98c-c4fa-4b01-a90d-f7814f8a16dd: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 4      │
+└──────────────────────┴────────┘
+Ngày đổi (1): 2026-11-10
+Job recompute-scores: f9a4b9c5-bc76-5720-94a6-0672e786b95d
+exit=0
+== bản thô đổi ở lần này
+heart-rate-daily|2026-11-10
+raw_payloads|11
+daily_metrics|3
+sleeps|3
+hr_samples|2012
+activities|4
+sync_runs|3
+6dbd0c8e-fb0b-5b70-a825-e43f84dff142|created|qa-mt46-owner|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]|qa-mt46-owner:1de3a1b9-0fb4-45e0-84ca-26f188c024ba
+f9a4b9c5-bc76-5720-94a6-0672e786b95d|created|qa-mt46-owner|["2026-11-10"]|qa-mt46-owner:ce49c98c-c4fa-4b01-a90d-f7814f8a16dd

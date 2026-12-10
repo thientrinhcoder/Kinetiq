@@ -1,0 +1,11 @@
+# MT-39-04
+Nguồn garmin: http://127.0.0.1:4659
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 7/28 ngày; kéo khúc 2026-10-25…2026-10-31
+  xong khúc 2026-10-25…2026-10-31: 14/28 ngày; sync_runs 94577027-42bf-4a64-9be6-7731108132a0; raw 23, daily_metrics 7, sleeps 5, hr_samples 4029, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 14/28 ngày; kéo khúc 2026-11-01…2026-11-07
+  xong khúc 2026-11-01…2026-11-07: 21/28 ngày; sync_runs 445392e3-ce6d-4e4f-87df-4af3dea46c47; raw 23, daily_metrics 7, sleeps 5, hr_samples 4509, activities 4
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 21/28 ngày; kéo khúc 2026-11-08…2026-11-14
+  xong khúc 2026-11-08…2026-11-14: 28/28 ngày; sync_runs aeec00bb-e658-4de8-b64a-9f050182ad92; raw 23, daily_metrics 7, sleeps 6, hr_samples 4499, activities 7
+Xong: 28/28 ngày (2026-10-18…2026-11-14), lần này 3 khúc, tổng 2 lần chạy.
+exit=0
+lời gọi tới ngày của khúc 1 (18–24/10): 0

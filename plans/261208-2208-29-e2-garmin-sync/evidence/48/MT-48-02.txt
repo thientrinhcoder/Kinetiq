@@ -1,0 +1,2 @@
+402x874: {"text":"Đang đồng bộ…","busy":"true","dis":"true","disabledAttr":false,"w":176,"spinner":true,"idleWidth":176,"line":"Cập nhật lúc 14:02"}
+430x932: {"text":"Đang đồng bộ…","busy":"true","dis":"true","disabledAttr":false,"w":176,"spinner":true,"idleWidth":176,"line":"Cập nhật lúc 14:02"}

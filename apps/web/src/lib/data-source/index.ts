@@ -29,5 +29,16 @@ export {
   type DataSourceKind,
   type MockScenario,
 } from "./config";
-export { createMockDataSource, MOCK_RETRY_AFTER_SEC, type MockDataSourceOptions } from "./mock";
+export {
+  createMockDataSource,
+  MOCK_GARMIN_BACKFILL_STEP_DAYS,
+  MOCK_GARMIN_BACKFILL_STEP_MS,
+  MOCK_GARMIN_CHECK_MS,
+  MOCK_GARMIN_KEY_PREFIXES,
+  MOCK_RETRY_AFTER_SEC,
+  MOCK_SYNC_COOLDOWN_ELAPSED_SEC,
+  MOCK_SYNC_QUEUED_MS,
+  MOCK_SYNC_RUN_MS,
+  type MockDataSourceOptions,
+} from "./mock";
 export type { DataSource } from "./types";

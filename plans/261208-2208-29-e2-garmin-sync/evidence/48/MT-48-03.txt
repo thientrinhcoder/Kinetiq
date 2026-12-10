@@ -1,0 +1,4 @@
+402x874: lần 1 {"text":"Thử lại sau 04:12","w":176,"dis":"true","disabledAttr":false}
+402x874: lần 2 {"text":"Thử lại sau 04:09","w":176}
+430x932: lần 1 {"text":"Thử lại sau 04:12","w":176,"dis":"true","disabledAttr":false}
+430x932: lần 2 {"text":"Thử lại sau 04:09","w":176}

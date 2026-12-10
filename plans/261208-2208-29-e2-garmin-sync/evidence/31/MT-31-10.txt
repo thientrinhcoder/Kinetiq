@@ -1,0 +1,201 @@
+== 402x874 mau-key-sai
+Bước 4/4 · Kết quả
+
+Garmin không nhận key này
+
+Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+
+Cách khắc phục
+Mở Garmin Connect, vào mục Personal API.
+Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+Nhập lại key
+Mở Garmin Connect
+(mở trang mới)
+
+== 402x874 mau-key-het-han
+Bước 4/4 · Kết quả
+
+Key Garmin đã hết hạn
+
+Kinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên.
+
+Cách khắc phục
+Mở Garmin Connect, vào mục Personal API.
+Tạo key mới. Nên chọn thời hạn 365 ngày để ít phải nhập lại.
+Dán key mới vào Kinetiq. Không cần làm gì trên đồng hồ.
+
+Đồng bộ thành công lần cuối 22:00, 07/12/2026. Dữ liệu tới lúc đó vẫn giữ nguyên.
+
+Nhập key mới
+Mở Garmin Connect
+(mở trang mới)
+
+== 402x874 mau-gioi-han
+Bước 4/4 · Kết quả
+
+Garmin đang tạm giới hạn lượt kiểm tra
+
+Key của bạn vẫn được giữ. Garmin chỉ cho gọi một số lần trong một khoảng thời gian.
+
+Cách khắc phục
+Đợi vài phút, đừng bấm kiểm tra liên tục.
+Bấm “Kiểm tra lại”. Không cần tạo key mới.
+Kiểm tra lại
+Nhập key khác
+
+== 402x874 mau-garmin-ban
+Bước 4/4 · Kết quả
+
+Chưa kết nối được tới Garmin
+
+Máy chủ Garmin đang bận hoặc bảo trì. Key của bạn vẫn được giữ.
+
+Cách khắc phục
+Thử lại sau ít phút bằng nút “Kiểm tra lại”.
+Nếu vẫn lỗi, mở Garmin Connect xem có đăng nhập được không. Garmin chạy lại thì Kinetiq tự đồng bộ.
+Kiểm tra lại
+Nhập key khác
+
+== 402x874 mau-dan-key-ngoai-tuyen
+Mất mạng
+offline
+
+Bước 2/4 · Dán key
+
+Dán key Garmin
+
+Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+
+Bạn đang ngoại tuyến
+
+Key chưa được gửi đi. Hãy bật Wi-Fi hoặc dữ liệu di động rồi bấm “Kiểm tra kết nối”.
+
+Key Personal API
+
+Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+
+Kiểm tra kết nối
+Xem lại cách tạo key
+
+== 402x874 mau-dan-key-may-chu
+Máy chủ Kinetiq lỗi
+server-error
+
+Bước 2/4 · Dán key
+
+Dán key Garmin
+
+Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+
+Máy chủ Kinetiq chưa phản hồi
+
+Key chưa được lưu. Hãy thử lại sau ít phút.
+
+Key Personal API
+
+Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+
+Kiểm tra kết nối
+Xem lại cách tạo key
+
+== 430x932 mau-key-sai
+Bước 4/4 · Kết quả
+
+Garmin không nhận key này
+
+Key có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác.
+
+Cách khắc phục
+Mở Garmin Connect, vào mục Personal API.
+Xoá key cũ nếu còn, rồi tạo key mới. Mỗi tài khoản Garmin chỉ có một key.
+Chép toàn bộ key ngay khi Garmin hiện và dán lại vào Kinetiq.
+Nhập lại key
+Mở Garmin Connect
+(mở trang mới)
+
+== 430x932 mau-key-het-han
+Bước 4/4 · Kết quả
+
+Key Garmin đã hết hạn
+
+Kinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên.
+
+Cách khắc phục
+Mở Garmin Connect, vào mục Personal API.
+Tạo key mới. Nên chọn thời hạn 365 ngày để ít phải nhập lại.
+Dán key mới vào Kinetiq. Không cần làm gì trên đồng hồ.
+
+Đồng bộ thành công lần cuối 22:00, 07/12/2026. Dữ liệu tới lúc đó vẫn giữ nguyên.
+
+Nhập key mới
+Mở Garmin Connect
+(mở trang mới)
+
+== 430x932 mau-gioi-han
+Bước 4/4 · Kết quả
+
+Garmin đang tạm giới hạn lượt kiểm tra
+
+Key của bạn vẫn được giữ. Garmin chỉ cho gọi một số lần trong một khoảng thời gian.
+
+Cách khắc phục
+Đợi vài phút, đừng bấm kiểm tra liên tục.
+Bấm “Kiểm tra lại”. Không cần tạo key mới.
+Kiểm tra lại
+Nhập key khác
+
+== 430x932 mau-garmin-ban
+Bước 4/4 · Kết quả
+
+Chưa kết nối được tới Garmin
+
+Máy chủ Garmin đang bận hoặc bảo trì. Key của bạn vẫn được giữ.
+
+Cách khắc phục
+Thử lại sau ít phút bằng nút “Kiểm tra lại”.
+Nếu vẫn lỗi, mở Garmin Connect xem có đăng nhập được không. Garmin chạy lại thì Kinetiq tự đồng bộ.
+Kiểm tra lại
+Nhập key khác
+
+== 430x932 mau-dan-key-ngoai-tuyen
+Mất mạng
+offline
+
+Bước 2/4 · Dán key
+
+Dán key Garmin
+
+Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+
+Bạn đang ngoại tuyến
+
+Key chưa được gửi đi. Hãy bật Wi-Fi hoặc dữ liệu di động rồi bấm “Kiểm tra kết nối”.
+
+Key Personal API
+
+Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+
+Kiểm tra kết nối
+Xem lại cách tạo key
+
+== 430x932 mau-dan-key-may-chu
+Máy chủ Kinetiq lỗi
+server-error
+
+Bước 2/4 · Dán key
+
+Dán key Garmin
+
+Dán key bạn vừa chép từ Garmin Connect. Kinetiq kiểm tra key với Garmin ngay sau đó.
+
+Máy chủ Kinetiq chưa phản hồi
+
+Key chưa được lưu. Hãy thử lại sau ít phút.
+
+Key Personal API
+
+Key được mã hoá trước khi lưu. Kinetiq không hiện lại key sau khi bạn rời màn này.
+
+Kiểm tra kết nối
+Xem lại cách tạo key

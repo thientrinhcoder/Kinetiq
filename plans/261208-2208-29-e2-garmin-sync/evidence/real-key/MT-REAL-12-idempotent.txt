@@ -1,0 +1,18 @@
+# MT-REAL-12 Đồng bộ lại cùng cửa sổ 06–08/12 hai lần bằng key thật: số dòng không đổi
+Lệnh: pnpm --filter @kinetiq/worker sync:verify-idempotent -- --user <id> --from 2026-12-06 --to 2026-12-08
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <id chủ tài khoản thử> từ 2026-12-06 tới 2026-12-08 hai lần…
+Lần 1: sync_runs 2d4a2370-1d1f-41bb-8345-ca745602b718 succeeded
+Lần 2: sync_runs 291fcd46-34c6-4f40-b18a-f5faba93adb6 succeeded
+┌───────────────┬───────┬───────────┬───────────┬───────────────┬─────────┐
+│ (index)       │ trước │ sau lần 1 │ sau lần 2 │ chênh (2 − 1) │ kết quả │
+├───────────────┼───────┼───────────┼───────────┼───────────────┼─────────┤
+│ raw_payloads  │ 94    │ 94        │ 94        │ 0             │ 'đạt'   │
+│ daily_metrics │ 28    │ 28        │ 28        │ 0             │ 'đạt'   │
+│ sleeps        │ 27    │ 27        │ 27        │ 0             │ 'đạt'   │
+│ hr_samples    │ 17913 │ 17913     │ 17913     │ 0             │ 'đạt'   │
+│ activities    │ 15    │ 15        │ 15        │ 0             │ 'đạt'   │
+│ sync_runs     │ 5     │ 6         │ 7         │ 1             │ 'đạt'   │
+└───────────────┴───────┴───────────┴───────────┴───────────────┴─────────┘
+raw_payloads trong cửa sổ: 11 dòng; 11 dòng băm trùng chỉ đổi fetched_at, 0 dòng băm khác (nguồn trả nội dung mới)
+ĐẠT: đồng bộ lại cùng cửa sổ không sinh dòng trùng; sync_runs thêm đúng một dòng mỗi lần.

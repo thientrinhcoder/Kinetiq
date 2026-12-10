@@ -1,10 +1,10 @@
 import { describe, it } from "vitest";
 
-describe("schema health: cột chung của chín bảng cá nhân", () => {
+describe("schema health: cột chung của mười bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
-  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả chín bảng trong một câu lệnh");
+  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả mười bảng trong một câu lệnh");
   it.todo("lỗi: ghi dòng với user_id không tồn tại bị khoá ngoại từ chối");
   it.todo("lỗi: cột source nhận giá trị ngoài 'garmin' bị ràng buộc CHECK từ chối");
 });
@@ -12,8 +12,12 @@ describe("schema health: cột chung của chín bảng cá nhân", () => {
 describe("schema health: source_connections", () => {
   it.todo("mỗi người chỉ một kết nối cho mỗi nguồn: unique (user_id, source)");
   it.todo("encrypted_key và key_iv là bytea, ghi rồi đọc lại đúng từng byte");
-  it.todo("status mặc định 'unverified', chỉ nhận 'unverified', 'active', 'invalid'");
+  it.todo("status mặc định 'unverified', chỉ nhận 'unverified', 'active', 'invalid', 'needs_reauth'");
+  it.todo("lỗi: status 'expired' hay chuỗi lạ bị CHECK source_connections_status_check từ chối (23514)");
+  it.todo("last_error_code chỉ nhận 'INVALID_KEY', 'KEY_EXPIRED', 'RATE_LIMITED', 'UPSTREAM_UNAVAILABLE' hoặc null");
+  it.todo("lỗi: last_error_code 'invalid_key' (chữ thường) bị CHECK source_connections_last_error_code_check từ chối");
   it.todo("biên: last_checked_at cho phép null khi chưa kiểm tra key lần nào");
+  it.todo("migration 0006 chạy trên database đã có dòng 0002: dòng cũ giữ status, last_error_code là null");
 });
 
 describe("schema health: sync_runs", () => {
@@ -39,6 +43,8 @@ describe("schema health: daily_metrics", () => {
   it.todo("khoá chống trùng (user_id, source, metric_date): đồng bộ lại cùng ngày thì ghi đè");
   it.todo("metric_date là ngày lịch giờ Asia/Saigon của lần thức dậy, kiểu date không có giờ");
   it.todo("biên: mọi cột chỉ số cho phép null khi đêm đó không đeo đồng hồ");
+  it.todo("nap_seconds lưu ngủ trưa của ngày không có giấc ngủ chính, null được, 0 được");
+  it.todo("lỗi: nap_seconds âm bị ràng buộc daily_metrics_nap_seconds_check từ chối");
 });
 
 describe("schema health: sleeps", () => {
@@ -68,14 +74,28 @@ describe("schema health: scores", () => {
   it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
 });
 
+describe("schema health: history_backfills", () => {
+  it.todo("khoá (user_id, source): mỗi người một tiến độ nạp lịch sử cho một nguồn");
+  it.todo("status chỉ nhận 'pending', 'running', 'done', 'failed'; mặc định pending");
+  it.todo("days_total phải bằng số ngày của [window_from, window_to]; days_loaded trong 0–days_total");
+  it.todo("next_chunk_from null khi và chỉ khi days_loaded = days_total; nếu có thì nằm trong cửa sổ");
+  it.todo("lỗi: status done mà next_chunk_from còn giá trị bị CHECK từ chối");
+  it.todo("RLS ENABLE + FORCE và bốn policy select/insert/update/delete như chín bảng cá nhân; rls:check đạt 10 bảng");
+  it.todo("xoá user thì cascade xoá dòng history_backfills; xoá source_connections thì giữ nguyên");
+});
+
+describe("schema health: sync_runs trigger backfill", () => {
+  it.todo("trigger nhận 'backfill' cho khúc nạp lịch sử; giá trị ngoài schedule/manual/morning/backfill bị CHECK từ chối");
+});
+
 describe("schema health: notification_prefs", () => {
   it.todo("user_id là khoá chính: mỗi người một dòng cài đặt");
   it.todo("morning_time mặc định 06:30, telegram_enabled mặc định false");
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu chín bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên chín bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu mười bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
 });

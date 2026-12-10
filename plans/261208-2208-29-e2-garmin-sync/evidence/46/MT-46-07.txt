@@ -1,0 +1,40 @@
+# MT-46-07
+== nền
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs e5283a1d-9e40-48af-9377-8e9a46b5b90c: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 11     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 2      │
+│ hr_samples           │ 1963   │
+│ activities           │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-03, 2026-11-04, 2026-11-05, 2026-11-06
+Job recompute-scores: 4bcd264e-2dbe-51c4-bf94-e9ed961e0e46
+exit=0
+activities cửa sổ 04–06/11 trước: 1
+== drop-activity=2026-11-05
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-04 tới 2026-11-06…
+sync_runs 528df310-c229-4dff-a620-3fcafad0600a: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 2      │
+│ hr_samples           │ 1963   │
+│ activities           │ 0      │
+└──────────────────────┴────────┘
+Ngày đổi (2): 2026-11-05, 2026-11-06
+Job recompute-scores: a6f6ee1f-741d-5791-a300-e4e9afd41b77
+exit=0
+activities cửa sổ 04–06/11 sau: 0
+payload activities-search mới nhất của cửa sổ: []
+a6f6ee1f-741d-5791-a300-e4e9afd41b77|created|qa-mt46-owner|["2026-11-05", "2026-11-06"]|qa-mt46-owner:528df310-c229-4dff-a620-3fcafad0600a
+== tổng job recompute của qa-mt46-owner: 7

@@ -1,0 +1,8 @@
+# MT-33-08 · commit ca35a18 · Nguồn garmin: http://127.0.0.1:4659
+Đã đăng ký adapter thêm cho nguồn "garmin".
+Nguồn: garmin · máy chủ: 127.0.0.1:4659 · ngày: 2026-11-14
+Kiểm tra kết nối: OK
+Kéo dữ liệu: 1 payload trong 0.0 giây
+  • fallback-daily [2026-11-14 → 2026-11-14] 56 byte
+exit=0
+lời gọi mới tới giả lập: 0

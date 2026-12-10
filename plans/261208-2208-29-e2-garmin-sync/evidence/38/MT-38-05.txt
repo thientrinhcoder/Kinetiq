@@ -1,0 +1,10 @@
+# MT-38-05
+Ngày bắt đầu phải không sau ngày kết thúc.
+exit=1
+sync_runs qa-mt38-owner trước/sau: 6/6
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt38-other từ 2026-11-10 tới 2026-11-12 hai lần…
+Lần 1: sync_runs 1d2a03dc-3bb7-4bef-a29f-5b15283841cf failed
+Lỗi: Chưa kết nối Garmin. Hãy dán key Garmin ở mục Tôi → Garmin rồi thử lại.
+exit=1
+key trong evidence 38: plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-00.txt:0 plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-01.txt:0 plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-02.txt:0 plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-03.txt:0 plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-04.txt:0 plans/261208-2208-29-e2-garmin-sync/evidence/38/MT-38-05.txt:0

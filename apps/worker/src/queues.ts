@@ -1,0 +1,266 @@
+import type { SyncTarget } from "@kinetiq/db";
+import type { PgBoss, Queue, SendOptions } from "pg-boss";
+import { jobIdFromKey, syncUserKey } from "./job-keys.js";
+
+/** Tên hàng đợi; đổi tên là đổi hợp đồng giữa API (gửi job) và worker (xử lý job). */
+export const QUEUES = {
+  syncUser: "sync-user",
+  recomputeScores: "recompute-scores",
+  /** Job "nhịp" do `schedule()` sinh (6 mốc cố định và nhịp mỗi phút cho mốc trước tin sáng); xem `schedule/`. */
+  syncSchedule: "sync-schedule",
+  historyBackfill: "history-backfill",
+} as const;
+
+export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
+
+/** Job đồng bộ một người với một nguồn. */
+export interface SyncUserJob {
+  userId: string;
+  source: SyncTarget["source"];
+  /** `scheduled`: do lịch sinh; `manual`: người dùng bấm "Đồng bộ ngay" (POST /api/sync). */
+  trigger: "scheduled" | "manual";
+  /** Mốc theo lịch, dạng `2026-12-08T06:00+07:00` (xem `formatSlot`); job thủ công không có mốc. */
+  slot?: string;
+  /** Mã dòng `sync_runs` mà API đã tạo cho job thủ công (POST /api/sync); handler cập nhật trạng thái dòng này. */
+  runId?: string;
+  /**
+   * Loại lần chạy theo lịch, khớp `sync_runs.trigger`: `schedule` (6 mốc cố định) hoặc `morning`
+   * (15 phút trước tin sáng). Job thủ công và job cũ không có trường này.
+   */
+  runTrigger?: "schedule" | "morning";
+  /**
+   * Chỉ có ở job thử lại sau 429 (`sendSyncUserRetry`): id job đầu tiên của chuỗi (khoá chống trùng) và
+   * số lần đã lùi, 1..`RATE_LIMIT_MAX_RETRIES`. Job thử lại luôn mang `runId` của dòng `sync_runs` đầu.
+   */
+  rateLimit?: { rootJobId: string; attempt: number };
+}
+
+/** Job nhịp của hàng đợi `sync-schedule`: dữ liệu tĩnh của lịch, giữ giờ danh nghĩa của mốc cố định. */
+export type SyncScheduleJob = { kind: "schedule"; time: string } | { kind: "morning" };
+
+/** Job tính lại điểm của một người cho các ngày sinh lý có dữ liệu vừa đổi. */
+export interface RecomputeScoresJob {
+  userId: string;
+  /** Ngày `YYYY-MM-DD` (giờ Việt Nam), tăng dần, không trùng, ít nhất một ngày. */
+  dates: string[];
+}
+
+/** Job nạp lịch sử lần đầu (28 ngày, khúc 7 ngày) của một người với một nguồn. */
+export interface HistoryBackfillJob {
+  userId: string;
+  source: SyncTarget["source"];
+  /**
+   * Ngày cuối của cửa sổ `YYYY-MM-DD` (giờ Việt Nam), chỉ dùng khi tạo tiến độ lần đầu; bỏ trống là
+   * hôm nay. Tiến độ đã có thì giữ cửa sổ cũ.
+   */
+  endDate?: string;
+}
+
+export interface QueuePayloads {
+  [QUEUES.syncUser]: SyncUserJob;
+  [QUEUES.recomputeScores]: RecomputeScoresJob;
+  [QUEUES.syncSchedule]: SyncScheduleJob;
+  [QUEUES.historyBackfill]: HistoryBackfillJob;
+}
+
+/** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
+export const MANUAL_SYNC_PRIORITY = 10;
+
+/**
+ * Cấu hình hàng đợi, do `queue:migrate` tạo bằng `kinetiq_owner`.
+ * - `sync-user`: policy `standard`; chống trùng bằng `id` cố định từ khoá `<user>:<mốc>`; thử lại 3 lần,
+ *   lùi luỹ thừa từ 60 giây, trần 30 phút; job chạy quá 15 phút coi như treo và thử lại.
+ * - `recompute-scores`: policy `short`; mỗi lần đồng bộ có dữ liệu đổi gửi một job với id và
+ *   `singletonKey` cố định từ `<user>:<run>` (xem `sendRecomputeScores`). Khoá theo lần chạy, không theo
+ *   người: với `short`, hai job chờ cùng khoá thì job sau bị bỏ, sẽ mất ngày của lần đồng bộ sau.
+ * - `sync-schedule`: job nhịp của lịch; chạy lại an toàn (job đồng bộ có id cố định) nên hết hạn sau
+ *   120 giây để job treo được thử lại sớm; giữ 1 ngày vì nhịp mỗi phút sinh ~1.446 job/ngày.
+ * - `history-backfill`: id cố định từ `<user>:<nguồn>:backfill` (mỗi người một job); job chạy cả bốn
+ *   khúc nên hạn 1 giờ, nhưng có heartbeat 30 giây: worker bị giết thì job được thử lại sau khoảng
+ *   một phút và tiếp tục từ điểm dừng; thử lại 5 lần, lùi luỹ thừa từ 60 giây, trần 30 phút.
+ */
+export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
+  [QUEUES.syncUser]: {
+    policy: "standard",
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    expireInSeconds: 900,
+    deleteAfterSeconds: 7 * 24 * 3600,
+  },
+  [QUEUES.recomputeScores]: {
+    policy: "short",
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 7 * 24 * 3600,
+  },
+  [QUEUES.syncSchedule]: {
+    policy: "standard",
+    retryLimit: 2,
+    retryDelay: 10,
+    expireInSeconds: 120,
+    deleteAfterSeconds: 24 * 3600,
+  },
+  [QUEUES.historyBackfill]: {
+    policy: "standard",
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    expireInSeconds: 3600,
+    heartbeatSeconds: 30,
+    deleteAfterSeconds: 30 * 24 * 3600,
+  },
+};
+
+/** Tạo hàng đợi còn thiếu (chỉ `queue:migrate` gọi, bằng `kinetiq_owner`). Trả tên hàng đợi vừa tạo. */
+export async function ensureQueues(boss: PgBoss): Promise<QueueName[]> {
+  const created: QueueName[] = [];
+  for (const [name, options] of Object.entries(QUEUE_OPTIONS) as [QueueName, Omit<Queue, "name">][]) {
+    if (await boss.getQueue(name)) continue;
+    await boss.createQueue(name, options);
+    created.push(name);
+  }
+  return created;
+}
+
+/** Worker gọi lúc khởi động: thiếu hàng đợi thì dừng và chỉ cách sửa, không tự tạo bằng `kinetiq_app`. */
+export async function assertQueuesExist(
+  boss: PgBoss,
+  names: readonly string[] = Object.values(QUEUES),
+): Promise<void> {
+  const missing: string[] = [];
+  for (const name of names) {
+    if (!(await boss.getQueue(name))) missing.push(name);
+  }
+  if (missing.length > 0) {
+    throw new Error(
+      `Thiếu hàng đợi pg-boss: ${missing.join(", ")}. Chạy pnpm --filter @kinetiq/worker queue:migrate`,
+    );
+  }
+}
+
+/**
+ * Gửi job `sync-user`. Trả id job, hoặc `null` khi job theo lịch cùng `<user>:<mốc>` đã có (đã gửi
+ * trước đó, kể cả trước khi worker khởi động lại).
+ * - theo lịch: `id = jobIdFromKey("sync-user", <user>:<mốc>)`, `singletonKey = <user>:<mốc>`;
+ * - thủ công: id ngẫu nhiên, `priority = MANUAL_SYNC_PRIORITY`; giãn cách 5 phút do API kiểm (#49).
+ */
+export async function sendSyncUser(boss: PgBoss, job: SyncUserJob): Promise<string | null> {
+  if (job.trigger === "manual") {
+    return boss.send(QUEUES.syncUser, job, { priority: MANUAL_SYNC_PRIORITY });
+  }
+  if (!job.slot) throw new Error("Job đồng bộ theo lịch cần mốc (slot)");
+  const key = syncUserKey(job.userId, job.slot);
+  return boss.send(QUEUES.syncUser, job, { id: jobIdFromKey(QUEUES.syncUser, key), singletonKey: key });
+}
+
+/** Hàng đợi tối thiểu để gửi job (khớp `PgBoss#send`). */
+export interface JobSender {
+  send(name: string, data: object, options?: SendOptions): Promise<string | null>;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Khoá chống trùng của job tính lại điểm: `<user>:<run>` (một job cho mỗi lần đồng bộ có dữ liệu đổi). */
+export function recomputeScoresKey(userId: string, runId: string): string {
+  if (!userId.trim() || !runId.trim()) throw new Error("Khoá tính lại điểm cần userId và runId");
+  return `${userId}:${runId}`;
+}
+
+/** Kiểm dữ liệu job `recompute-scores` (từ hàng đợi hoặc code gọi); sai thì ném lỗi tiếng Việt. */
+export function assertRecomputeScoresJob(data: unknown): asserts data is RecomputeScoresJob {
+  const job = data as Partial<RecomputeScoresJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) {
+    throw new TypeError("Job tính lại điểm thiếu userId");
+  }
+  if (!Array.isArray(job.dates) || job.dates.length === 0) {
+    throw new TypeError("Job tính lại điểm cần ít nhất một ngày");
+  }
+  for (const date of job.dates) {
+    if (typeof date !== "string" || !ISO_DATE.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
+      throw new TypeError(`Ngày "${String(date)}" của job tính lại điểm phải có dạng YYYY-MM-DD`);
+    }
+  }
+}
+
+/**
+ * Xếp job tính lại điểm cho một lần đồng bộ: `id = jobIdFromKey("recompute-scores", <user>:<run>)`,
+ * nên gửi lại cho cùng lần chạy trả `null` thay vì sinh job thứ hai. `db` (xem `transactionExecutor`)
+ * ghi job trong transaction đang mở của lần đồng bộ.
+ */
+export async function sendRecomputeScores(
+  boss: JobSender,
+  job: RecomputeScoresJob,
+  options: { runId: string; db?: SendOptions["db"] },
+): Promise<string | null> {
+  assertRecomputeScoresJob(job);
+  const key = recomputeScoresKey(job.userId, options.runId);
+  return boss.send(QUEUES.recomputeScores, job, {
+    id: jobIdFromKey(QUEUES.recomputeScores, key),
+    singletonKey: key,
+    ...(options.db ? { db: options.db } : {}),
+  });
+}
+
+/**
+ * Xếp lại job `sync-user` của một người sau khi nguồn trả 429, chạy sau `delaySec` giây. Id cố định từ
+ * khoá `<id job đầu>:429:<lần>`: handler chạy lại (worker chết sau khi gửi) không sinh job trùng, khi
+ * đó trả `null`. Giữ `priority` thủ công để lần thử lại của "Đồng bộ ngay" vẫn chạy trước job theo lịch.
+ * Không dùng `retryDelay` của hàng đợi vì pg-boss không đọc `Retry-After` và mỗi lần ném lỗi tính vào
+ * `retryLimit`.
+ */
+export async function sendSyncUserRetry(
+  boss: Pick<PgBoss, "sendAfter">,
+  job: SyncUserJob & { runId: string; rateLimit: { rootJobId: string; attempt: number } },
+  delaySec: number,
+): Promise<string | null> {
+  const key = `${job.rateLimit.rootJobId}:429:${job.rateLimit.attempt}`;
+  return boss.sendAfter(
+    QUEUES.syncUser,
+    job,
+    {
+      id: jobIdFromKey(QUEUES.syncUser, key),
+      ...(job.trigger === "manual" ? { priority: MANUAL_SYNC_PRIORITY } : {}),
+    },
+    delaySec,
+  );
+}
+
+/** Khoá chống trùng của job nạp lịch sử: `<user>:<nguồn>:backfill`. */
+export function historyBackfillKey(userId: string, source: string): string {
+  if (!userId.trim() || !source.trim()) throw new Error("Khoá nạp lịch sử cần userId và nguồn");
+  return `${userId}:${source}:backfill`;
+}
+
+export type EnqueueHistoryBackfillOutcome =
+  /** Job mới vừa được xếp. */
+  | { action: "created"; jobId: string }
+  /** Job cũ đã thất bại hết lượt thử: đưa lại vào hàng đợi, tiếp tục từ điểm dừng. */
+  | { action: "retried"; jobId: string }
+  /** Job đang chờ, đang chạy hoặc đã xong: không làm gì. */
+  | { action: "exists"; jobId: string; state: string | null };
+
+/**
+ * Xếp job nạp lịch sử với id cố định `jobIdFromKey("history-backfill", <user>:<nguồn>:backfill)`:
+ * gửi nhiều lần (bấm kết nối lại, API chạy lại) vẫn chỉ một job. Job cùng id đã `failed` (hết lượt
+ * thử, ví dụ key hết hạn) thì `retry` để người dùng dán key mới là nạp tiếp.
+ */
+export async function enqueueHistoryBackfill(
+  boss: Pick<PgBoss, "send" | "getJobById" | "retry">,
+  job: HistoryBackfillJob,
+): Promise<EnqueueHistoryBackfillOutcome> {
+  const key = historyBackfillKey(job.userId, job.source);
+  const id = jobIdFromKey(QUEUES.historyBackfill, key);
+  const created = await boss.send(QUEUES.historyBackfill, job, { id, singletonKey: key });
+  if (created) return { action: "created", jobId: created };
+  const existing = await boss.getJobById(QUEUES.historyBackfill, id);
+  if (existing?.state === "failed") {
+    await boss.retry(QUEUES.historyBackfill, id);
+    return { action: "retried", jobId: id };
+  }
+  return { action: "exists", jobId: id, state: existing?.state ?? null };
+}

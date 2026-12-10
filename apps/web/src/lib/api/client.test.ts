@@ -19,6 +19,9 @@ describe("createApiClient: lỗi HTTP có kiểu", () => {
   it.todo("429 có Retry-After dạng ngày HTTP đổi thành số giây còn lại, làm tròn lên");
   it.todo("429 không có Retry-After để retryAfterSec undefined, thông điệp 'thử lại sau ít phút'");
   it.todo("429 có Retry-After rác (chữ, số âm) coi như không có");
+  it.todo("429 có thân SyncCooldownError retryAfterSec 252 đặt retryAfterSec 252, ưu tiên thân hơn header Retry-After");
+  it.todo("429 thân không có retryAfterSec hợp lệ thì dùng header Retry-After");
+  it.todo("429 thân SyncCooldownError vẫn giữ code RATE_LIMITED và message của máy chủ");
   it.todo("thân lỗi đúng ApiErrorSchema thì giữ code, message và details của máy chủ");
   it.todo("thân lỗi không phải JSON hoặc lệch ApiErrorSchema vẫn phân loại theo mã HTTP");
   it.todo("500 ném kind http với thông điệp tiếng Việt chung");

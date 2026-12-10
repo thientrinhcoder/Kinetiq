@@ -1,0 +1,12 @@
+apps/api/.env.example-16-# Khoá mã hoá key API của nguồn (AES-256-GCM): base64 của đúng 32 byte, tạo bằng
+apps/api/.env.example-17-# `openssl rand -base64 32`. API và worker phải dùng cùng một khoá; đổi khoá thì key đã lưu không giải
+apps/api/.env.example-18-# mã được nữa, người dùng phải dán lại key. Không bao giờ in ra log hay commit.
+apps/api/.env.example:19:KINETIQ_ENCRYPTION_KEY=
+--
+apps/worker/.env.example-8-# Khoá mã hoá key API của nguồn (AES-256-GCM): base64 của đúng 32 byte, tạo bằng
+apps/worker/.env.example-9-# `openssl rand -base64 32`. Phải trùng KINETIQ_ENCRYPTION_KEY của apps/api, nếu không worker không
+apps/worker/.env.example-10-# giải mã được key người dùng đã lưu. Không bao giờ in ra log hay commit.
+apps/worker/.env.example:11:KINETIQ_ENCRYPTION_KEY=
+## git check-ignore
+.gitignore:3:.env	apps/api/.env
+.gitignore:3:.env	apps/worker/.env

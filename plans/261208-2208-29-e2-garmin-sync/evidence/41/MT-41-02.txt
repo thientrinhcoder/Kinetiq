@@ -1,0 +1,9 @@
+# MT-41-02
+Nguồn garmin: http://127.0.0.1:4659
+sync_runs ff3ac24b-e34d-4476-8fd4-a39eea8e253e: succeeded
+exit=0
+Khoảng: 2026-11-12 05:53:50 → 2026-11-13 06:32:15 giờ Việt Nam (đầu: giờ dậy, cuối: giờ dậy)
+Buổi tập: 1 · bản ghi chính: 1 · bị loại vì trùng: 0
+Nguồn: hr_samples · 721 mẫu hợp lệ (30–230) 
+exit=0
+dòng "KHÔNG vào Strain ngày": 1

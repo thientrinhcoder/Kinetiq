@@ -35,7 +35,8 @@ Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-head
 
 1. **Đầu trang** cố định (`sticky top-0`), `padding-top: var(--safe-top)`, cao
    `--header-total`, nền `bg` hơi đục khi nội dung cuộn dưới. Chứa: chọn ngày ở giữa, chọn thành
-   viên bên trái (ảnh đại diện 32px trong vùng chạm 44px), nút "Đồng bộ ngay" bên phải.
+   viên bên trái (ảnh đại diện 32px trong vùng chạm 44px). Nút "Đồng bộ ngay" không nằm ở đầu trang
+   mà dưới tiêu đề màn Hôm nay ([`sync-button.md`](sync-button.md)).
 2. **Vùng nội dung** cuộn dọc duy nhất, `padding-inline: var(--gutter)`,
    `padding-bottom: calc(var(--tabbar-total) + 16px)` để thẻ cuối không bị thanh đáy che.
 3. **Thanh điều hướng đáy** cố định (`fixed bottom-0`), cao `--tabbar-total`,
@@ -60,9 +61,10 @@ Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-head
  0 ┌──────────────────────────────────────────┐
    │ ░░░░░░░░░░░ [ Dynamic Island ] ░░░░░░░░░ │  --safe-top ≈ 62
 62 ├──────────────────────────────────────────┤
-   │ (TA)      ‹  Hôm nay, 01/12  ›      (⟳)  │  đầu trang 52, mỗi nút 44×44
+   │ (TA)      ‹  Hôm nay, 01/12  ›           │  đầu trang 52, mỗi nút 44×44
 114├──────────────────────────────────────────┤
    │16│                                     │16│  --gutter
+   │  │  Cập nhật lúc 14:02 [⟳ Đồng bộ ngay]│  │  nút đồng bộ, cao 44 (sync-button.md)
    │  │  ┌─────────┐ ┌─────────┐ ┌─────────┐│  │
    │  │  │   72    │ │  11,4   │ │  7g12p  ││  │  ba vòng điểm
    │  │  │Hồi phục │ │ Strain  │ │ Giấc ngủ││  │

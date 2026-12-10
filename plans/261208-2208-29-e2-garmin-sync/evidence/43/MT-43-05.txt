@@ -1,0 +1,17 @@
+# MT-43-05 · worker pid 15242
+== bước 2
+lần 1: ed618528-3bce-5527-88a7-ae6c18ecc3b2
+== bước 3: kill -TERM 15242
+thoát sau 1s; log: [worker] nhận SIGTERM, đang tắt êm
+worker mới pid 15660
+== bước 4
+lần 1: null
+== bước 5
+           singleton_key            | count |  min  | retry_count |                                                                                                                                         loi                                                                                                                                          |              chi_tiet               
+------------------------------------+-------+-------+-------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------------------
+ qa-user-lan:2026-12-09T06:00+07:00 |     1 | retry |           0 | Failed query: insert into "sync_runs" ("id", "user_id", "source", "trigger", "status", "requested_at", "started_at", "finished_at", "error_message", "created_at", "updated_at") values (default, $1, $2, $3, $4, default, now(), default, default, default, default) returning "id"+| Key is not present in table "user".
+                                    |       |       |             | params: qa-user-lan,garmin,schedule,running                                                                                                                                                                                                                                          | 
+(1 row)
+
+== log worker về job
+(worker4 không in dòng nào cho job này)

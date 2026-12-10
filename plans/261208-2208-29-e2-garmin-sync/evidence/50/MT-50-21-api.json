@@ -1,0 +1,122 @@
+[
+  {
+    "t": 39,
+    "at": "2026-12-08T17:23:47.999Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 49,
+    "at": "2026-12-08T17:23:48.009Z",
+    "method": "GET",
+    "url": "/api/sync/status",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "latestRun": {
+        "runId": "3e6eafb5-6582-4019-b45e-f3d4e3624bc5",
+        "source": "garmin",
+        "status": "succeeded",
+        "requestedAt": "2026-12-08T17:18:45.983Z",
+        "finishedAt": "2026-12-08T17:19:06.529Z",
+        "errorMessage": null,
+        "cooldownRemainingSec": 0,
+        "nextAllowedAt": "2026-12-08T17:23:45.983Z"
+      },
+      "lastSucceededAt": "2026-12-08T17:19:06.529Z",
+      "cooldownRemainingSec": 0,
+      "nextAllowedAt": "2026-12-08T17:23:45.983Z"
+    }
+  },
+  {
+    "t": 1116,
+    "at": "2026-12-08T17:23:49.076Z",
+    "method": "POST",
+    "url": "/api/sync",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "source": "garmin"
+    },
+    "status": 202,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "runId": "ad49940d-c0dc-491d-a763-cf61b20ce113",
+      "source": "garmin",
+      "status": "queued",
+      "requestedAt": "2026-12-08T17:23:49.047Z",
+      "finishedAt": null,
+      "errorMessage": null,
+      "cooldownRemainingSec": 300,
+      "nextAllowedAt": "2026-12-08T17:28:49.047Z"
+    }
+  },
+  {
+    "t": 3137,
+    "at": "2026-12-08T17:23:51.097Z",
+    "method": "GET",
+    "url": "/api/sync/ad49940d-c0dc-491d-a763-cf61b20ce113",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "runId": "ad49940d-c0dc-491d-a763-cf61b20ce113",
+      "source": "garmin",
+      "status": "running",
+      "requestedAt": "2026-12-08T17:23:49.047Z",
+      "finishedAt": null,
+      "errorMessage": null,
+      "cooldownRemainingSec": 298,
+      "nextAllowedAt": "2026-12-08T17:28:49.047Z"
+    }
+  },
+  {
+    "t": 5151,
+    "at": "2026-12-08T17:23:53.111Z",
+    "method": "GET",
+    "url": "/api/sync/ad49940d-c0dc-491d-a763-cf61b20ce113",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "runId": "ad49940d-c0dc-491d-a763-cf61b20ce113",
+      "source": "garmin",
+      "status": "failed",
+      "requestedAt": "2026-12-08T17:23:49.047Z",
+      "finishedAt": "2026-12-08T17:23:52.802Z",
+      "errorMessage": "Không kết nối được tới Garmin (máy chủ Garmin lỗi hoặc mạng gián đoạn). Hãy thử lại sau vài phút; nếu vẫn lỗi, kiểm tra Garmin Connect có đang hoạt động không.",
+      "cooldownRemainingSec": 296,
+      "nextAllowedAt": "2026-12-08T17:28:49.047Z"
+    }
+  }
+]

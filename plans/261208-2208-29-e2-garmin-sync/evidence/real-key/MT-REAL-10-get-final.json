@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-08T16:30:29.434Z",
+  "request": {
+    "method": "GET",
+    "path": "/api/sources/garmin",
+    "headers": {
+      "cookie": "[redacted]",
+      "origin": "http://localhost:4211"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:24:40.290Z",
+      "lastSyncedAt": "2026-12-08T16:29:14.407Z",
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "done",
+        "daysLoaded": 28,
+        "daysTotal": 28
+      }
+    }
+  }
+}

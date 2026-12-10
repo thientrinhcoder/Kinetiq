@@ -1,0 +1,41 @@
+# MT-45-02
+== chuỗi trạng thái A khi hỏi mỗi giây
+  42 latestRun.status=queued
+   1 latestRun.status=failed
+             email             | trigger |  status   |         requested_at          |          finished_at          |                                                                                  error_message                                                                                  
+-------------------------------+---------+-----------+-------------------------------+-------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ <email A>     | manual  | failed    | 2026-12-08 18:13:21.825556+00 | 2026-12-08 18:14:27.364899+00 | Garmin vẫn giới hạn số lần gọi sau 3 lần thử lại nên Kinetiq dừng lần đồng bộ này. Dữ liệu sẽ được kéo lại ở mốc đồng bộ kế tiếp; bạn cũng có thể bấm Đồng bộ ngay sau ít phút.
+ <email B> | manual  | succeeded | 2026-12-08 18:13:21.881947+00 | 2026-12-08 18:13:45.277415+00 | 
+(2 rows)
+
+                  id                  |             email             |   state   | priority |                             rate_limit                              |                run_id                |          created_on           | delay_s |          started_on           |         completed_on          
+--------------------------------------+-------------------------------+-----------+----------+---------------------------------------------------------------------+--------------------------------------+-------------------------------+---------+-------------------------------+-------------------------------
+ 3d6ff9bb-c61f-4bd8-8901-8c6c1a4a3b3b | <email A>     | completed |       10 |                                                                     | 9e743df5-8a23-4264-a111-9fe5aff582f8 | 2026-12-08 18:13:21.832433+00 |       0 | 2026-12-08 18:13:23.214393+00 | 2026-12-08 18:13:23.244032+00
+ 5b6357c3-60cf-471a-a8e3-d0b7bbcfb1c8 | <email B> | completed |       10 |                                                                     | f168057a-ddf3-4a99-a2e1-14bbc7bcb02d | 2026-12-08 18:13:21.887267+00 |       0 | 2026-12-08 18:13:25.216044+00 | 2026-12-08 18:13:45.299049+00
+ dd4ada7b-2a6c-5ebb-bc82-83f97d2176fd | <email A>     | completed |       10 | {"attempt": 1, "rootJobId": "3d6ff9bb-c61f-4bd8-8901-8c6c1a4a3b3b"} | 9e743df5-8a23-4264-a111-9fe5aff582f8 | 2026-12-08 18:13:23.236143+00 |      20 | 2026-12-08 18:13:45.300837+00 | 2026-12-08 18:13:45.318455+00
+ 1f0aaffd-d2fa-5777-9965-648ce2b3ee89 | <email A>     | completed |       10 | {"attempt": 2, "rootJobId": "3d6ff9bb-c61f-4bd8-8901-8c6c1a4a3b3b"} | 9e743df5-8a23-4264-a111-9fe5aff582f8 | 2026-12-08 18:13:45.313489+00 |      20 | 2026-12-08 18:14:05.321929+00 | 2026-12-08 18:14:05.35556+00
+ 49e9ccfe-d774-527a-8748-e40904421e47 | <email A>     | completed |       10 | {"attempt": 3, "rootJobId": "3d6ff9bb-c61f-4bd8-8901-8c6c1a4a3b3b"} | 9e743df5-8a23-4264-a111-9fe5aff582f8 | 2026-12-08 18:14:05.350067+00 |      20 | 2026-12-08 18:14:27.33536+00  | 2026-12-08 18:14:27.36774+00
+(5 rows)
+
+== lời gọi giả lập
+2026-12-08T18:13:23.233Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+2026-12-08T18:13:25.228Z GET /usersummary-service/v2/dailysummaries 200 key=b5607885
+2026-12-08T18:13:27.233Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T18:13:29.238Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T18:13:31.241Z GET /sleep-service/sleep/dailySleep 204 key=b5607885
+2026-12-08T18:13:33.242Z GET /hrv-service/hrv/2026-12-07 204 key=b5607885
+2026-12-08T18:13:35.246Z GET /hrv-service/hrv/2026-12-08 204 key=b5607885
+2026-12-08T18:13:37.250Z GET /hrv-service/hrv/2026-12-09 204 key=b5607885
+2026-12-08T18:13:39.254Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T18:13:41.258Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T18:13:43.263Z GET /wellness-service/wellness/dailyHeartRate 204 key=b5607885
+2026-12-08T18:13:45.266Z GET /activitylist-service/activities/search/activities 200 key=b5607885
+2026-12-08T18:13:45.312Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+2026-12-08T18:14:05.348Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+2026-12-08T18:14:27.363Z GET /usersummary-service/v2/dailysummaries 429 key=f4ad220e
+== log worker
+[worker] sync-user: run 9e743df5-8a23-4264-a111-9fe5aff582f8 bị giới hạn 429, thử lại lần 1 sau 20 giây (job dd4ada7b-2a6c-5ebb-bc82-83f97d2176fd)
+[worker] sync-user: run 9e743df5-8a23-4264-a111-9fe5aff582f8 bị giới hạn 429, thử lại lần 2 sau 20 giây (job 1f0aaffd-d2fa-5777-9965-648ce2b3ee89)
+[worker] sync-user: run 9e743df5-8a23-4264-a111-9fe5aff582f8 bị giới hạn 429, thử lại lần 3 sau 20 giây (job 49e9ccfe-d774-527a-8748-e40904421e47)
+[worker] sync-user: run 9e743df5-8a23-4264-a111-9fe5aff582f8 bị giới hạn 429, dừng thử lại
+[worker] sync-user: run 9e743df5-8a23-4264-a111-9fe5aff582f8 thất bại (RATE_LIMITED)

@@ -1,0 +1,19 @@
+== key hợp lệ
+Đang lưu key mã hoá cho qa-hoa@kinetiq.local và kiểm tra với http://127.0.0.1:4659…
+email=qa-hoa@kinetiq.local ok=true errorCode=null status=active
+== key sai
+Đang lưu key mã hoá cho qa-hoa@kinetiq.local và kiểm tra với http://127.0.0.1:4659…
+email=qa-hoa@kinetiq.local ok=false errorCode=INVALID_KEY status=invalid
+Garmin không chấp nhận key này. Hãy mở Garmin Connect trên web (Cài đặt → Personal API Key), chép lại toàn bộ key rồi dán lại; nếu không còn thấy key, hãy tạo key mới.
+== key qua tham số
+Không nhận key qua tham số dòng lệnh; đặt key trong biến GARMIN_PERSONAL_API_KEY_OWNER.
+Cách dùng: GARMIN_PERSONAL_API_KEY_OWNER=<key> pnpm --filter @kinetiq/api sources:connect-from-env -- --email <email>
+== key quá ngắn
+GARMIN_PERSONAL_API_KEY_OWNER không hợp lệ: Key quá ngắn, hãy chép lại toàn bộ key từ Garmin Connect.
+Cách dùng: GARMIN_PERSONAL_API_KEY_OWNER=<key> pnpm --filter @kinetiq/api sources:connect-from-env -- --email <email>
+== thiếu biến
+Thiếu biến GARMIN_PERSONAL_API_KEY_OWNER
+Cách dùng: GARMIN_PERSONAL_API_KEY_OWNER=<key> pnpm --filter @kinetiq/api sources:connect-from-env -- --email <email>
+== email lạ
+Không có người dùng khong-co@kinetiq.local
+K2 trong output: 0; key sai trong output: 0

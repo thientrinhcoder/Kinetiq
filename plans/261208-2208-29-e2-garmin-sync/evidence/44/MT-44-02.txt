@@ -1,0 +1,10 @@
+# MT-44-02
+Đồng hồ giả: 2026-12-08T23:45+07:00 → 2026-12-09T23:45+07:00 (mỗi phút), 2 kết nối, 14 job dự kiến
+Lần chạy này: 1446 nhịp, gửi mới 14 job, 28 job đã có (bỏ qua)
+
+Job sync-user trong pgboss.job theo người (mốc trong cửa sổ):
+  schedule-test-0630: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:15
+  schedule-test-0700: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:45
+
+Kết luận: ĐẠT, mỗi người đủ 7 job, không job trùng.
+exit=0

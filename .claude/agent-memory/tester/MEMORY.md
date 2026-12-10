@@ -1,0 +1,1 @@
+- [E2 QA pitfalls](project_e2_qa_pitfalls.md) — isolation:check fixture gap, 60/min throttle, serial backfill queue, bash vs zsh

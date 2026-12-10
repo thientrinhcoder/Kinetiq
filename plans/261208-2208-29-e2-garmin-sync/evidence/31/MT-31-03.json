@@ -1,0 +1,158 @@
+[
+  {
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "h1": [
+      "Kết nối Garmin"
+    ],
+    "smallTargets": [],
+    "targets": 43,
+    "live": [
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Garmin không nhận key nàyHãy tạo key mới trên Garmin Connect rồi dán lại toàn bộ key."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Key Garmin đã hết hạnKinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bạn đang ngoại tuyếnKey chưa được gửi đi. Hãy bật Wi-Fi hoặc dữ liệu di động rồi bấm “Kiểm tra kết nối”."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Máy chủ Kinetiq chưa phản hồiKey chưa được lưu. Hãy thử lại sau ít phút."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Đang kiểm tra key với Garmin…Kinetiq gửi key tới Garmin để xin quyền đọc dữ liệu. Việc này thường mất vài giây."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminKinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminKinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminLịch sử đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối, lịch sử chưa nạp xongViệc nạp dữ liệu cũ dừng giữa chừng vì Garmin bận hoặc mất kết nối. Key vẫn đúng, bạn không cần nhập lại."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảGarmin không nhận key nàyKey có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảKey Garmin đã hết hạnKinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảGarmin đang tạm giới hạn lượt kiểm traKey của bạn vẫn được giữ. Garmin chỉ cho gọi một số lần trong một khoảng thời gian."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảChưa kết nối được tới GarminMáy chủ Garmin đang bận hoặc bảo trì. Key của bạn vẫn được giữ."
+      }
+    ]
+  },
+  {
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "h1": [
+      "Kết nối Garmin"
+    ],
+    "smallTargets": [],
+    "targets": 43,
+    "live": [
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Garmin không nhận key nàyHãy tạo key mới trên Garmin Connect rồi dán lại toàn bộ key."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Key Garmin đã hết hạnKinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bạn đang ngoại tuyếnKey chưa được gửi đi. Hãy bật Wi-Fi hoặc dữ liệu di động rồi bấm “Kiểm tra kết nối”."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Máy chủ Kinetiq chưa phản hồiKey chưa được lưu. Hãy thử lại sau ít phút."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Đang kiểm tra key với Garmin…Kinetiq gửi key tới Garmin để xin quyền đọc dữ liệu. Việc này thường mất vài giây."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminKinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminKinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối GarminLịch sử đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."
+      },
+      {
+        "role": "status",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảĐã kết nối, lịch sử chưa nạp xongViệc nạp dữ liệu cũ dừng giữa chừng vì Garmin bận hoặc mất kết nối. Key vẫn đúng, bạn không cần nhập lại."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảGarmin không nhận key nàyKey có thể bị chép thiếu, đã bị xoá trên Garmin Connect, hoặc là key của tài khoản khác."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảKey Garmin đã hết hạnKinetiq đã tạm dừng đồng bộ cho tới khi bạn nhập key mới. Dữ liệu đã đồng bộ vẫn giữ nguyên."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảGarmin đang tạm giới hạn lượt kiểm traKey của bạn vẫn được giữ. Garmin chỉ cho gọi một số lần trong một khoảng thời gian."
+      },
+      {
+        "role": "alert",
+        "live": null,
+        "text": "Bước 4/4 · Kết quảChưa kết nối được tới GarminMáy chủ Garmin đang bận hoặc bảo trì. Key của bạn vẫn được giữ."
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+# MT-46-09
+job ngày sai: 7fbb003b-c5e3-4ce5-9b99-671de92d3f80
+job rỗng: 3c07e88b-1904-474c-a38c-6d7523b4f67b
+qa-mt46-bad-date|failed|3|Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD
+qa-mt46-empty|failed|3|Job tính lại điểm cần ít nhất một ngày
+== log worker
+   4 [worker] recompute-scores: job 3c07e88b-1904-474c-a38c-6d7523b4f67b lỗi: Job tính lại điểm cần ít nhất một ngày
+   4 [worker] recompute-scores: job 7fbb003b-c5e3-4ce5-9b99-671de92d3f80 lỗi: Ngày "2026-11-1" của job tính lại điểm phải có dạng YYYY-MM-DD

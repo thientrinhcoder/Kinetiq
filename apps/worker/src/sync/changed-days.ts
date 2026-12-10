@@ -1,0 +1,120 @@
+// Ngày sinh lý cần tính lại điểm sau một lần đồng bộ. Hàm thuần: so kết quả chuẩn hoá của các bản thô
+// trước và sau lần ghi (cùng khoảng ngày), cộng các dòng chuẩn hoá vừa bị xoá, rồi đổi mỗi dòng khác
+// nhau thành ngày sinh lý nó thuộc về. Ngày sinh lý D là `[giờ dậy D, giờ dậy D + 1)`, thiếu giấc ngủ
+// chính thì mốc 04:00 giờ Việt Nam (`physiologicalDayWindow`).
+import {
+  physiologicalDayWindow,
+  vietnamDateOf,
+  type NormalizedGarminData,
+} from "@kinetiq/sources";
+
+/** Cột tối thiểu của dòng chuẩn hoá để biết nó thuộc ngày nào. */
+export interface DayRows {
+  dailyMetrics: readonly { metricDate: string }[];
+  sleeps: readonly { sleepDate: string; sleepEnd: Date }[];
+  hrSamples: readonly { ts: Date }[];
+  activities: readonly { startAt: Date; durationSeconds: number }[];
+}
+
+export interface ChangedDaysInput {
+  /** Chuẩn hoá các bản thô đã lưu trước lần ghi này (cùng khoảng ngày). */
+  before: NormalizedGarminData;
+  /** Chuẩn hoá các bản thô sau lần ghi này. */
+  after: NormalizedGarminData;
+  /** Dòng chuẩn hoá vừa bị xoá khỏi bảng vì không còn trong `after`. */
+  removed?: DayRows;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const shiftDate = (date: string, days: number): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+type WakeOf = (date: string) => Date | null;
+
+function wakeLookup(rows: readonly { sleepDate: string; sleepEnd: Date }[]): WakeOf {
+  const map = new Map(rows.map((s) => [s.sleepDate, s.sleepEnd]));
+  return (date) => map.get(date) ?? null;
+}
+
+/**
+ * Ngày sinh lý chứa thời điểm `at`: ngày lịch Việt Nam `c` của `at` nếu `at` không trước giờ dậy của
+ * ngày `c` (thiếu thì 04:00), ngược lại là ngày trước đó.
+ */
+export function physiologicalDateOf(at: Date, wakeOf: WakeOf): string {
+  const calendar = vietnamDateOf(at);
+  const { start } = physiologicalDayWindow(calendar, wakeOf(calendar), null);
+  return at.getTime() >= start.getTime() ? calendar : shiftDate(calendar, -1);
+}
+
+/** Mọi ngày sinh lý mà khoảng `[start, start + duration)` chạm vào (buổi tập qua nửa đêm chạm hai ngày). */
+export function physiologicalDatesOfSpan(start: Date, durationSeconds: number, wakeOf: WakeOf): string[] {
+  const first = physiologicalDateOf(start, wakeOf);
+  const endMs = start.getTime() + Math.max(0, durationSeconds) * 1000;
+  const last = endMs > start.getTime() ? physiologicalDateOf(new Date(endMs - 1), wakeOf) : first;
+  const dates: string[] = [];
+  for (let d = first; d <= last; d = shiftDate(d, 1)) dates.push(d);
+  return dates;
+}
+
+/** So nội dung hai dòng, bỏ `rawPayloadId` (cùng giá trị có thể đến từ bản thô khác, ví dụ cửa sổ trượt). */
+function sameContent(a: object, b: object): boolean {
+  return JSON.stringify({ ...a, rawPayloadId: undefined }) === JSON.stringify({ ...b, rawPayloadId: undefined });
+}
+
+/** Dòng chỉ có ở một bên hoặc khác nội dung giữa hai bên, theo khoá chống trùng của bảng. */
+function diffByKey<T extends object>(
+  before: readonly T[],
+  after: readonly T[],
+  key: (row: T) => string,
+): { before: T[]; after: T[] } {
+  const old = new Map(before.map((r) => [key(r), r]));
+  const now = new Map(after.map((r) => [key(r), r]));
+  const changedKeys = new Set<string>();
+  for (const [k, r] of old) {
+    const n = now.get(k);
+    if (!n || !sameContent(r, n)) changedKeys.add(k);
+  }
+  for (const k of now.keys()) if (!old.has(k)) changedKeys.add(k);
+  return {
+    before: before.filter((r) => changedKeys.has(key(r))),
+    after: after.filter((r) => changedKeys.has(key(r))),
+  };
+}
+
+/**
+ * Ngày của một tập dòng. Giấc ngủ gắn vào ngày thức dậy; `wakeShifted` thêm ngày trước đó (ngày sinh
+ * lý trước kết thúc ở giờ dậy này). Nhịp tim và buổi tập theo ngày sinh lý, tính bằng giờ dậy `wakeOf`.
+ */
+function addDaysOf(out: Set<string>, rows: DayRows, wakeOf: WakeOf, wakeShifted: (sleepDate: string) => boolean): void {
+  for (const r of rows.dailyMetrics) out.add(r.metricDate);
+  for (const r of rows.sleeps) {
+    out.add(r.sleepDate);
+    if (wakeShifted(r.sleepDate)) out.add(shiftDate(r.sleepDate, -1));
+  }
+  for (const r of rows.hrSamples) out.add(physiologicalDateOf(r.ts, wakeOf));
+  for (const r of rows.activities) for (const d of physiologicalDatesOfSpan(r.startAt, r.durationSeconds, wakeOf)) out.add(d);
+}
+
+/**
+ * Tập ngày sinh lý (`YYYY-MM-DD`, tăng dần, không trùng) có dữ liệu chuẩn hoá đổi giữa `before` và
+ * `after`, hoặc có dòng bị xoá. Rỗng khi hai bên giống hệt và không xoá dòng nào.
+ */
+export function changedPhysiologicalDays({ before, after, removed }: ChangedDaysInput): string[] {
+  const daily = diffByKey(before.dailyMetrics, after.dailyMetrics, (r) => r.metricDate);
+  const sleep = diffByKey(before.sleeps, after.sleeps, (r) => r.sleepDate);
+  const hr = diffByKey(before.hrSamples, after.hrSamples, (r) => String(r.ts.getTime()));
+  const act = diffByKey(before.activities, after.activities, (r) => r.sourceActivityId);
+
+  const wakeBefore = wakeLookup(before.sleeps);
+  const wakeAfter = wakeLookup(after.sleeps);
+  // Giờ dậy đổi (kể cả thêm hay mất giấc ngủ chính) dời ranh giới giữa ngày D − 1 và D.
+  const wakeShifted = (date: string) => wakeBefore(date)?.getTime() !== wakeAfter(date)?.getTime();
+
+  const out = new Set<string>();
+  addDaysOf(out, { dailyMetrics: daily.before, sleeps: sleep.before, hrSamples: hr.before, activities: act.before }, wakeBefore, wakeShifted);
+  addDaysOf(out, { dailyMetrics: daily.after, sleeps: sleep.after, hrSamples: hr.after, activities: act.after }, wakeAfter, wakeShifted);
+  // Dòng bị xoá luôn dời ranh giới nếu là giấc ngủ: không còn giờ dậy đó.
+  if (removed) addDaysOf(out, removed, wakeAfter, () => true);
+  return [...out].sort();
+}

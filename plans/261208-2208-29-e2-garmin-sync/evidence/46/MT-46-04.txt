@@ -1,0 +1,23 @@
+# MT-46-04
+== activities trước
+2026-11-10|3
+2026-11-12|1
+Nguồn garmin: http://127.0.0.1:4659
+Đồng bộ qa-mt46-owner từ 2026-11-10 tới 2026-11-12…
+sync_runs c4805fb8-9acd-4a44-936e-3fcb490557d1: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 11     │
+│ raw_payloads_changed │ 1      │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 2012   │
+│ activities           │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (1): 2026-11-10
+Job recompute-scores: 8856889f-39ec-5a59-88a7-9aff198c9353
+exit=0
+== activities sau
+2026-11-12|1
+8856889f-39ec-5a59-88a7-9aff198c9353|created|qa-mt46-owner|["2026-11-10"]|qa-mt46-owner:c4805fb8-9acd-4a44-936e-3fcb490557d1

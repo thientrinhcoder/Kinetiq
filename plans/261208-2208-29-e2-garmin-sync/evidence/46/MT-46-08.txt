@@ -1,0 +1,36 @@
+# MT-46-08 · worker pid 9841
+6dbd0c8e-fb0b-5b70-a825-e43f84dff142|completed|["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"]
+f9a4b9c5-bc76-5720-94a6-0672e786b95d|completed|["2026-11-10"]
+8856889f-39ec-5a59-88a7-9aff198c9353|completed|["2026-11-10"]
+b52d9d6d-aee9-5b0e-9f3d-76b4b39ce5a9|completed|["2026-11-10"]
+93eaf912-c1a6-57be-a54e-4aa9cd79083b|completed|["2026-11-12", "2026-11-13"]
+4bcd264e-2dbe-51c4-bf94-e9ed961e0e46|completed|["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"]
+a6f6ee1f-741d-5791-a300-e4e9afd41b77|completed|["2026-11-05", "2026-11-06"]
+== log worker
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-09","2026-11-10","2026-11-11","2026-11-12"],"recomputedDays":4,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-10"],"recomputedDays":1,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-12","2026-11-13"],"recomputedDays":2,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-03","2026-11-04","2026-11-05","2026-11-06"],"recomputedDays":4,"scoring":"pending"}
+{"event":"scores.recompute","userId":"qa-mt46-owner","dates":["2026-11-05","2026-11-06"],"recomputedDays":2,"scoring":"pending"}
+[worker] recompute-scores: job cc0de443-5e1c-5bd3-b4e8-31764b186a6d xong 4 ngày
+[worker] recompute-scores: job 96877027-39c3-5360-87c5-2a8c7f8d7c88 xong 4 ngày
+[worker] recompute-scores: job 380eebbb-e822-564e-ba94-ac904b6f84e4 xong 4 ngày
+[worker] recompute-scores: job 5dff824d-7e12-59cc-be19-8991fda6a76f xong 31 ngày
+[worker] recompute-scores: job e2cf7dd4-9462-52c4-86ff-93752dedd1cd xong 3 ngày
+[worker] recompute-scores: job 98e2759b-3c00-57e8-9667-8a67a1814c3f xong 3 ngày
+[worker] recompute-scores: job 6dbd0c8e-fb0b-5b70-a825-e43f84dff142 xong 4 ngày
+[worker] recompute-scores: job f9a4b9c5-bc76-5720-94a6-0672e786b95d xong 1 ngày
+[worker] recompute-scores: job 8856889f-39ec-5a59-88a7-9aff198c9353 xong 1 ngày
+[worker] recompute-scores: job b52d9d6d-aee9-5b0e-9f3d-76b4b39ce5a9 xong 1 ngày
+[worker] recompute-scores: job 93eaf912-c1a6-57be-a54e-4aa9cd79083b xong 2 ngày
+[worker] recompute-scores: job 4bcd264e-2dbe-51c4-bf94-e9ed961e0e46 xong 4 ngày
+[worker] recompute-scores: job a6f6ee1f-741d-5791-a300-e4e9afd41b77 xong 2 ngày
+[worker] recompute-scores: job ba520ff8-286c-576c-8208-a8091758e54c xong 7 ngày
+[worker] recompute-scores: job 0f6feb7f-8e45-5f4c-a464-e80c4400399c xong 8 ngày
+[worker] recompute-scores: job bfaaead8-30ab-5c12-be17-3443bea80753 xong 7 ngày
+[worker] recompute-scores: job 4e7cb20d-13d8-51e5-bce2-f7e0046f62e5 xong 8 ngày
+[worker] recompute-scores: job 5446783a-8493-5233-9936-5a37a87d659c xong 7 ngày
+[worker] recompute-scores: job 1818d94b-cac7-57a1-a894-423fb48f0f20 xong 8 ngày
+[worker] recompute-scores: job d9da85a1-4021-5d04-856d-e95a62ecf0be xong 7 ngày

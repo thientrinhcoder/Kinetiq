@@ -1,0 +1,91 @@
+== 402x874
+Hướng dẫn tạo key
+not_connected
+
+Bước 1/4 · Tạo key
+
+Tạo key Garmin
+
+Kinetiq đọc dữ liệu từ Garmin Connect bằng key Personal API của bạn. Làm bốn bước dưới đây trên trình duyệt.
+
+1
+
+Mở trang Personal API trên Garmin Connect
+
+Dùng nút bên dưới, đăng nhập bằng tài khoản Garmin đang ghép với đồng hồ của bạn.
+
+2
+
+Tạo key mới
+
+Bấm Create Key. Nếu đã có key cũ mà bạn không còn giữ, hãy xoá key đó trước: mỗi tài khoản chỉ có một key.
+
+3
+
+Chấp nhận điều khoản và chọn thời hạn
+
+Garmin cho chọn 30, 90, 180 hoặc 365 ngày. Chọn 365 ngày để ít phải nhập lại.
+
+4
+
+Chép toàn bộ key ngay
+
+Garmin chỉ hiện key một lần. Đóng trang trước khi chép thì phải tạo key mới.
+
+Mở Garmin Connect
+(mở trang mới)
+
+Một key dùng cho mọi đồng hồ và thiết bị trong cùng tài khoản Garmin. Không cần tạo key cho từng thiết bị.
+
+Kinetiq chỉ đọc dữ liệu sức khoẻ, mã hoá key trước khi lưu và không bao giờ hiện lại key.
+
+Tôi đã có key
+Để sau
+
+LIÊN KẾT: <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener noreferrer" class="relative inline-flex min-w-touch shrink-0 items-center justify-center whitespace-nowrap border font-semibold select-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-raised disabled:text-text-subtle aria-busy:cursor-progress outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus data-[demo-state=focus]:outline-2 data-[demo-state=focus]:outline-solid data-[demo-state=focus]:outline-focus transition-[scale,background-color,color,border-color] duration-(--duration-instant) ease-standard motion-reduce:transition-none active:scale-(--press-scale) data-[demo-state=pressed]:scale-(--press-scale) disabled:active:scale-100 border-border-strong bg-surface-raised text-text active:bg-surface-pressed data-[demo-state=pressed]:bg-surface-pressed h-12 gap-2 rounded-md px-5 text-body [&amp;_svg:not([class*='size-'])]:size-5 w-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link size-5" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Mở Garmin Connect<span class="sr-only"> (mở trang mới)</span></a>
+
+== 430x932
+Hướng dẫn tạo key
+not_connected
+
+Bước 1/4 · Tạo key
+
+Tạo key Garmin
+
+Kinetiq đọc dữ liệu từ Garmin Connect bằng key Personal API của bạn. Làm bốn bước dưới đây trên trình duyệt.
+
+1
+
+Mở trang Personal API trên Garmin Connect
+
+Dùng nút bên dưới, đăng nhập bằng tài khoản Garmin đang ghép với đồng hồ của bạn.
+
+2
+
+Tạo key mới
+
+Bấm Create Key. Nếu đã có key cũ mà bạn không còn giữ, hãy xoá key đó trước: mỗi tài khoản chỉ có một key.
+
+3
+
+Chấp nhận điều khoản và chọn thời hạn
+
+Garmin cho chọn 30, 90, 180 hoặc 365 ngày. Chọn 365 ngày để ít phải nhập lại.
+
+4
+
+Chép toàn bộ key ngay
+
+Garmin chỉ hiện key một lần. Đóng trang trước khi chép thì phải tạo key mới.
+
+Mở Garmin Connect
+(mở trang mới)
+
+Một key dùng cho mọi đồng hồ và thiết bị trong cùng tài khoản Garmin. Không cần tạo key cho từng thiết bị.
+
+Kinetiq chỉ đọc dữ liệu sức khoẻ, mã hoá key trước khi lưu và không bao giờ hiện lại key.
+
+Tôi đã có key
+Để sau
+
+LIÊN KẾT: <a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener noreferrer" class="relative inline-flex min-w-touch shrink-0 items-center justify-center whitespace-nowrap border font-semibold select-none [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-raised disabled:text-text-subtle aria-busy:cursor-progress outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus data-[demo-state=focus]:outline-2 data-[demo-state=focus]:outline-solid data-[demo-state=focus]:outline-focus transition-[scale,background-color,color,border-color] duration-(--duration-instant) ease-standard motion-reduce:transition-none active:scale-(--press-scale) data-[demo-state=pressed]:scale-(--press-scale) disabled:active:scale-100 border-border-strong bg-surface-raised text-text active:bg-surface-pressed data-[demo-state=pressed]:bg-surface-pressed h-12 gap-2 rounded-md px-5 text-body [&amp;_svg:not([class*='size-'])]:size-5 w-full"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link size-5" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Mở Garmin Connect<span class="sr-only"> (mở trang mới)</span></a>

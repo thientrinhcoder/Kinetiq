@@ -1,5 +1,5 @@
 import { ApiErrorSchema } from "@kinetiq/contracts";
-import { ApiClientError, parseRetryAfter, type ApiErrorKind } from "./errors";
+import { ApiClientError, parseRetryAfter, retryAfterFromBody, type ApiErrorKind } from "./errors";
 import type { Endpoint } from "./endpoints";
 
 export interface ApiClientOptions {
@@ -109,9 +109,11 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
           code: apiError?.code,
           serverMessage: apiError?.message,
           details: apiError?.details,
+          // Thân 429 mang số giây chính xác (`SyncCooldownError`); header `Retry-After` là đường dự phòng.
           retryAfterSec:
             kind === "rate_limited"
-              ? parseRetryAfter(response.headers.get("Retry-After"), now())
+              ? ((body.ok ? retryAfterFromBody(body.value) : undefined) ??
+                parseRetryAfter(response.headers.get("Retry-After"), now()))
               : undefined,
         });
         if (kind === "unauthorized") options.onUnauthorized?.(error);

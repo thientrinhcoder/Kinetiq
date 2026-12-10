@@ -1,0 +1,154 @@
+[
+  {
+    "t": 54,
+    "at": "2026-12-08T16:47:34.613Z",
+    "method": "GET",
+    "url": "/api/me",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "user": {
+        "id": "TkqdXkCPviRldjUYII2Yp8VOIJFagLrD",
+        "email": "admin@kinetiq.local",
+        "name": "Nguyễn Minh Anh",
+        "role": "admin",
+        "mustChangePassword": false,
+        "hasPasskey": false
+      }
+    }
+  },
+  {
+    "t": 69,
+    "at": "2026-12-08T16:47:34.628Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "not_connected",
+      "lastCheckedAt": null,
+      "lastSyncedAt": null,
+      "errorCode": null,
+      "historyBackfill": null
+    }
+  },
+  {
+    "t": 1470,
+    "at": "2026-12-08T16:47:36.029Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "not_connected",
+      "lastCheckedAt": null,
+      "lastSyncedAt": null,
+      "errorCode": null,
+      "historyBackfill": null
+    }
+  },
+  {
+    "t": 1608,
+    "at": "2026-12-08T16:47:36.167Z",
+    "method": "PUT",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "apiKey": "<đã che>"
+    },
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "ok": false,
+      "errorCode": "INVALID_KEY",
+      "message": "Garmin không chấp nhận key này. Hãy mở Garmin Connect trên web (Cài đặt → Personal API Key), chép lại toàn bộ key rồi dán lại; nếu không còn thấy key, hãy tạo key mới.",
+      "retryAfterSec": null,
+      "checkedAt": "2026-12-08T16:47:36.155Z",
+      "connection": {
+        "source": "garmin",
+        "status": "invalid",
+        "lastCheckedAt": "2026-12-08T16:47:36.155Z",
+        "lastSyncedAt": null,
+        "errorCode": "INVALID_KEY",
+        "historyBackfill": null
+      }
+    }
+  },
+  {
+    "t": 4736,
+    "at": "2026-12-08T16:47:39.295Z",
+    "method": "PUT",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {
+      "content-type": "application/json"
+    },
+    "requestBody": {
+      "apiKey": "<đã che>"
+    },
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "ok": true,
+      "errorCode": null,
+      "message": null,
+      "retryAfterSec": null,
+      "checkedAt": "2026-12-08T16:47:39.253Z",
+      "connection": {
+        "source": "garmin",
+        "status": "active",
+        "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+        "lastSyncedAt": null,
+        "errorCode": null,
+        "historyBackfill": {
+          "status": "pending",
+          "daysLoaded": 0,
+          "daysTotal": 28
+        }
+      }
+    }
+  },
+  {
+    "t": 7750,
+    "at": "2026-12-08T16:47:42.309Z",
+    "method": "GET",
+    "url": "/api/sources/garmin",
+    "requestHeaders": {},
+    "requestBody": null,
+    "status": 200,
+    "responseHeaders": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "responseBody": {
+      "source": "garmin",
+      "status": "active",
+      "lastCheckedAt": "2026-12-08T16:47:39.253Z",
+      "lastSyncedAt": null,
+      "errorCode": null,
+      "historyBackfill": {
+        "status": "running",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+]

@@ -1,0 +1,363 @@
+{
+  "secondsClickToTimeout": 91.093,
+  "pollsUntilTimeout": 45,
+  "extraPollsAfterTimeout10s": 0,
+  "alert": "Chưa đồng bộ đượcLần đồng bộ lâu hơn thường lệ. Kinetiq vẫn chạy tiếp ở nền, hãy mở lại màn này sau ít phút để xem dữ liệu mới.",
+  "button": "Thử lại sau 03:20",
+  "after": {
+    "status": "running",
+    "line": "Cập nhật lúc 00:08"
+  },
+  "requests": [
+    {
+      "t": 63,
+      "method": "GET",
+      "url": "/api/sync/status",
+      "status": 200,
+      "runStatus": "succeeded"
+    },
+    {
+      "t": 1139,
+      "method": "POST",
+      "url": "/api/sync",
+      "status": 202,
+      "runStatus": "queued"
+    },
+    {
+      "t": 3158,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 5175,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 7192,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 9209,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 11227,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 13247,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 15268,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 17284,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 19301,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 21318,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 23337,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 25355,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 27374,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 29391,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 31408,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 33421,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 35437,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 37454,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 39472,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 41490,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 43506,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 45524,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 47541,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 49556,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 51573,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 53590,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 55607,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 57623,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 59641,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 61658,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 63671,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 65690,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 67706,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 69717,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 71735,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 73751,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 75770,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 77786,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 79801,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 81818,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 83836,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 85856,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 87874,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 89888,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 91907,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "queued"
+    },
+    {
+      "t": 124169,
+      "method": "GET",
+      "url": "/api/sync/status",
+      "status": 200,
+      "runStatus": "running"
+    },
+    {
+      "t": 126190,
+      "method": "GET",
+      "url": "/api/sync/58ca743c-0908-4fd4-8c3f-abd8438eca31",
+      "status": 200,
+      "runStatus": "running"
+    }
+  ],
+  "recheck": {
+    "at": "2026-12-08T17:34:45.394Z",
+    "runId": "58ca743c-0908-4fd4-8c3f-abd8438eca31",
+    "status": "succeeded",
+    "finishedAt": "2026-12-08T17:15:48.363Z",
+    "note": "Kiểm lại lần chạy của ca này sau khi worker bật lại (lượt kiểm sau 20 giây còn running vì một lần đồng bộ mất ~22 giây)"
+  }
+}

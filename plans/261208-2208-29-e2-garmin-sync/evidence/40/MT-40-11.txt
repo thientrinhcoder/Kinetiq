@@ -1,0 +1,11 @@
+# MT-40-11 · chỉ đọc data/spike/owner, in số đếm/nhãn
+DEFAULT
+RUNNING
+0
+18
+   2 boxing
+   2 indoor_cardio
+   2 running
+   5 stop_watch
+   3 strength_training
+   4 trail_running

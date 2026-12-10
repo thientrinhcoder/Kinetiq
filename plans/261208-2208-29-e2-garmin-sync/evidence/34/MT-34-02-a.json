@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-08T17:05:53Z",
+  "method": "POST",
+  "url": "http://localhost:4651/api/sources/garmin/check",
+  "caller": "lan",
+  "headers": {
+    "cookie": "[redacted]",
+    "content-type": "application/json"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+    "ok": false,
+    "errorCode": "KEY_EXPIRED",
+    "message": "Key Garmin đã hết hạn hoặc bị thu hồi nên Kinetiq tạm dừng đồng bộ. Hãy tạo key mới trên Garmin Connect (Cài đặt → Personal API Key) rồi dán lại để đồng bộ tiếp.",
+    "retryAfterSec": null,
+    "checkedAt": "2026-12-08T17:05:53.173Z",
+    "connection": {
+      "source": "garmin",
+      "status": "needs_reauth",
+      "lastCheckedAt": "2026-12-08T17:05:53.173Z",
+      "lastSyncedAt": "2026-12-07T23:16:00.000Z",
+      "errorCode": "KEY_EXPIRED",
+      "historyBackfill": {
+        "status": "pending",
+        "daysLoaded": 0,
+        "daysTotal": 28
+      }
+    }
+  }
+}

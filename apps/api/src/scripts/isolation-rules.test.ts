@@ -6,6 +6,7 @@ describe("findRouteRule", () => {
   it.todo("mọi đường ghi của plugin admin trong DISABLED_ADMIN_PLUGIN_PATHS (create-user, set-role, ban-user, stop-impersonating, ...) được phân loại disabled");
   it.todo("GET /api/admin/users và POST /api/admin/users được phân loại admin: member nhận 403, khách nhận 401");
   it.todo("GET /api/health được phân loại public");
+  it.todo("GET, PUT, DELETE /api/sources/garmin và POST /api/sources/garmin/check được phân loại session");
   it.todo("endpoint Better Auth nhiều method (GET và POST /api/auth/get-session) tra quy tắc theo từng method");
   it.todo("lỗi: route mới GET /api/sleeps chưa có trong bảng thì trả undefined (báo \"chưa phân loại\")");
   it.todo("lỗi: cùng đường dẫn nhưng method khác (DELETE /api/me) không khớp quy tắc của GET /api/me");
@@ -35,4 +36,10 @@ describe("redactForLog", () => {
   it.todo("khoá token, password, newPassword, temporaryPassword, secret, cookie, *key trong thân bị thay bằng ***");
   it.todo("chuỗi bí mật đã biết (bearer của A, mật khẩu thử) xuất hiện ở bất kỳ đâu bị thay bằng ***");
   it.todo("biên: thân không phải JSON được che theo chuỗi, không ném lỗi");
+});
+
+describe("ROUTE_RULES: đồng bộ", () => {
+  it.todo("POST /api/sync, GET /api/sync/status, GET /api/sync/:runId đều là session");
+  it.todo("GET /api/sync/:runId có target syncRun: đường dẫn mang mã dòng sync_runs của B, A phải nhận 404");
+  it.todo("lỗi: phản hồi cho A chứa mã lần đồng bộ của B thì trượt");
 });

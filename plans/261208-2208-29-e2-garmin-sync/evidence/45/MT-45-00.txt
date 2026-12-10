@@ -1,0 +1,9 @@
+# Chuẩn bị MT-45 · commit ca35a18 · API 4651 · giả lập 4659 thư mục dữ liệu rỗng · worker pid 15660
+tạo <email A> 200
+tạo <email B> 200
+<email A> 200
+<email B> 200
+PUT A 200
+PUT B 200
+chờ nạp lịch sử (#39) của A và B xong trước khi đặt chế độ 429 (nạp lịch sử dùng chung key):
+A=done B=done sau 375s

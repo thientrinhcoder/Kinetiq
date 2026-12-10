@@ -1,0 +1,13 @@
+# MT-44-04
+       nguoi        |          moc           |  trigger  |  loai   |                   singleton_key                   
+--------------------+------------------------+-----------+---------+---------------------------------------------------
+ schedule-test-0630 | 2026-12-09T06:15+07:00 | scheduled | morning | schedule-test-0630:2026-12-09T06:15+07:00:morning
+ schedule-test-0700 | 2026-12-09T06:45+07:00 | scheduled | morning | schedule-test-0700:2026-12-09T06:45+07:00:morning
+(2 rows)
+
+      user_id       | morning_time 
+--------------------+--------------
+ schedule-test-0630 | 06:30:00
+ schedule-test-0700 | 07:00:00
+(2 rows)
+
