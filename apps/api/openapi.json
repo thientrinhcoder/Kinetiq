@@ -196,6 +196,136 @@
         }
       }
     },
+    "/api/me/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Hồ sơ cho công thức điểm của chính mình; chưa lưu thì trả mặc định (null, unspecified, null)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateProfile",
+        "summary": "Cập nhật hồ sơ của chính mình (upsert); gửi trường nào đổi trường đó, null là xoá giá trị",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ sau khi lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thân rỗng, không phải đối tượng hoặc trường ngoài miền giá trị",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "operationId": "listMembers",
@@ -965,6 +1095,46 @@
           }
         ]
       },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "birthYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2026
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "sleepNeedBaseMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 390,
+                "maximum": 570
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Sex": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female",
+          "unspecified"
+        ]
+      },
       "CreateMemberRequest": {
         "type": "object",
         "properties": {
@@ -1245,6 +1415,44 @@
           "admin",
           "member"
         ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "birthYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 2026
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "sleepNeedBaseMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 390,
+                "maximum": 570
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "birthYear",
+          "sex",
+          "sleepNeedBaseMin"
+        ],
+        "additionalProperties": false
       },
       "ListMembersResponse": {
         "type": "object",

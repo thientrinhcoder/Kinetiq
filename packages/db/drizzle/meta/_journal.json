@@ -64,6 +64,13 @@
       "when": 1796745164325,
       "tag": "0008_history_backfills",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796896928585,
+      "tag": "0009_profiles_and_score_components",
+      "breakpoints": true
     }
   ]
 }
