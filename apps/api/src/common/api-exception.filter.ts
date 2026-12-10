@@ -31,6 +31,7 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   FORBIDDEN: "Bạn không có quyền thực hiện thao tác này.",
   NOT_FOUND: "Không tìm thấy tài nguyên yêu cầu.",
   RATE_LIMITED: "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
+  SOURCE_NOT_CONNECTED: "Bạn chưa kết nối nguồn dữ liệu.",
   INTERNAL: "Hệ thống đang gặp sự cố, vui lòng thử lại sau.",
 };
 

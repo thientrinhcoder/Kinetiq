@@ -30,7 +30,7 @@ export function stateFromRun(run: SyncRun, lastSucceededAt: string | null): Sync
   switch (run.status) {
     case "queued":
     case "running":
-      return { kind: "running", lastSucceededAt };
+      return { kind: "running", lastSucceededAt, retryNotice: run.retryNotice };
     case "succeeded":
       return { kind: "idle", lastSucceededAt: run.finishedAt ?? lastSucceededAt };
     case "failed":
@@ -58,7 +58,7 @@ export function stateFromStatus(status: SyncStatus): SyncButtonState {
       retryAfterSec: waitSec(status.cooldownRemainingSec),
     };
   }
-  return { kind: "running", lastSucceededAt };
+  return { kind: "running", lastSucceededAt, retryNotice: latestRun.retryNotice };
 }
 
 /**

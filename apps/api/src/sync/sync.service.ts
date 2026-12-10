@@ -126,7 +126,7 @@ function runNotFound(): ApiException {
   return new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", "Không tìm thấy lần đồng bộ này.");
 }
 
-/** Chưa có kết nối hoặc kết nối hỏng: 409 theo khuôn lỗi chung, `details.path = "source"`. */
+/** Chưa có kết nối hoặc kết nối hỏng: 409 `SOURCE_NOT_CONNECTED`, `details.path = "source"`. */
 async function assertConnected(tx: UserTransaction, userId: string, source: string): Promise<void> {
   const [conn] = await tx
     .select({ status: sourceConnections.status })
@@ -137,7 +137,7 @@ async function assertConnected(tx: UserTransaction, userId: string, source: stri
   const message = conn
     ? "Key Garmin không còn dùng được. Vào Tôi › Garmin để nhập lại key rồi đồng bộ."
     : "Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ.";
-  throw new ApiException(HttpStatus.CONFLICT, "VALIDATION_FAILED", message, [{ path: "source", message }]);
+  throw new ApiException(HttpStatus.CONFLICT, "SOURCE_NOT_CONNECTED", message, [{ path: "source", message }]);
 }
 
 /** Giãn cách từ lần thủ công gần nhất của người đó với nguồn đó, đo bằng đồng hồ Postgres. */

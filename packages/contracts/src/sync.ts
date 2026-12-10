@@ -26,6 +26,11 @@ export const SyncRunSchema = z
     requestedAt: IsoDateTimeSchema,
     finishedAt: IsoDateTimeSchema.nullable(),
     errorMessage: z.string().min(1).nullable(),
+    /**
+     * Lời báo khi nguồn bắt chờ và Kinetiq đã hẹn tự thử lại, ví dụ "Garmin đang giới hạn số lần gọi.
+     * Kinetiq sẽ tự thử lại sau 20 giây (lần 1/3)." Chỉ có khi `status` là `queued`.
+     */
+    retryNotice: z.string().min(1).nullable().default(null),
     /** Số giây còn phải chờ trước khi được đồng bộ thủ công lần nữa. */
     cooldownRemainingSec: z.number().int().min(0).max(SYNC_COOLDOWN_SEC),
     nextAllowedAt: IsoDateTimeSchema,
@@ -33,6 +38,10 @@ export const SyncRunSchema = z
   .refine((r) => (r.status === "failed") === (r.errorMessage !== null), {
     message: "errorMessage có khi và chỉ khi status là failed",
     path: ["errorMessage"],
+  })
+  .refine((r) => r.retryNotice === null || r.status === "queued", {
+    message: "retryNotice chỉ đi kèm status queued",
+    path: ["retryNotice"],
   })
   .meta({ id: "SyncRun" });
 export type SyncRun = z.infer<typeof SyncRunSchema>;

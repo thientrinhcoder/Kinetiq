@@ -85,7 +85,12 @@ export function toHistoryBackfill(
   backfill: HistoryBackfillState | null,
 ): SourceConnection["historyBackfill"] {
   if (!backfill) return null;
-  return { status: backfill.status, daysLoaded: backfill.daysLoaded, daysTotal: backfill.daysTotal };
+  return {
+    status: backfill.status,
+    daysLoaded: backfill.daysLoaded,
+    daysTotal: backfill.daysTotal,
+    lastError: backfill.lastError,
+  };
 }
 
 export function toSourceConnection(

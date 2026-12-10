@@ -17,7 +17,12 @@ import { useCountdown } from "./use-countdown";
 export type SyncButtonState =
   | { kind: "idle"; lastSucceededAt: string | null }
   /** Đã bấm hoặc lịch đang chạy: `SyncRun.status` là `queued` hay `running`. */
-  | { kind: "running"; lastSucceededAt: string | null }
+  | {
+      kind: "running";
+      lastSucceededAt: string | null;
+      /** `SyncRun.retryNotice`: nguồn bắt chờ, Kinetiq đã hẹn tự thử lại (ví dụ "… sau 20 giây (lần 1/3)."). */
+      retryNotice?: string | null;
+    }
   /** Bấm trong thời gian chờ: `retryAfterSec` lấy từ 429 `SyncCooldownError`. */
   | { kind: "cooldown"; lastSucceededAt: string | null; retryAfterSec: number }
   /**
@@ -87,6 +92,9 @@ export function SyncButton({ state, onSync, onCooldownEnd, className }: SyncButt
         <div className="flex min-w-0 flex-col">
           <p className="text-caption text-text-muted">{lastSync}</p>
           {view === "cooldown" ? <p className="text-caption text-text-subtle">{SYNC_MESSAGES.cooldownHint}</p> : null}
+          {state.kind === "running" && state.retryNotice ? (
+            <p className="text-caption text-text-subtle">{state.retryNotice}</p>
+          ) : null}
         </div>
         <Button
           variant="secondary"

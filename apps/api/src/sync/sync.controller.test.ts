@@ -14,8 +14,9 @@ describe("sync: POST /api/sync", () => {
   it.todo("biên: hai người khác nhau bấm cùng lúc đều nhận 202 (khoá tư vấn theo người, không chặn nhau)");
   it.todo("biên: Admin bấm khi Admin khác vừa bấm vẫn 202; giãn cách chỉ tính trên dòng của chính người gọi");
   it.todo("biên: chấp nhận body có thêm trường lạ và bỏ qua trường đó");
-  it.todo("lỗi: chưa có source_connections thì 409 VALIDATION_FAILED 'Bạn chưa kết nối Garmin…', details path source, không tạo dòng");
-  it.todo("lỗi: source_connections status invalid thì 409 'Key Garmin không còn dùng được…', không tạo dòng");
+  it.todo("lỗi: chưa có source_connections thì 409 SOURCE_NOT_CONNECTED 'Bạn chưa kết nối Garmin…', details path source, không tạo dòng");
+  it.todo("lỗi: source_connections status invalid thì 409 SOURCE_NOT_CONNECTED 'Key Garmin không còn dùng được…', không tạo dòng");
+  it.todo("GET /api/sync/status: lần chạy queued do worker hẹn thử lại sau 429 trả retryNotice là lời hẹn, errorMessage null");
   it.todo("lỗi: gửi job pg-boss lỗi thì 500 INTERNAL, dòng sync_runs vừa tạo bị xoá nên bấm lại được ngay");
   it.todo("lỗi: body { source: 123 } trả 400 VALIDATION_FAILED, details có path \"source\"");
   it.todo("lỗi: body rỗng hoặc thiếu source trả 400 VALIDATION_FAILED");

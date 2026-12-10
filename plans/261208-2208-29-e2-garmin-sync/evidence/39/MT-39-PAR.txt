@@ -1,0 +1,22 @@
+# MT-39-PAR Nạp lịch sử song song cho 3 người (10/12/2026, DB kinetiq_e2_integ, server giả cổng 4647)
+
+Worker: history-backfill localConcurrency 3. Ba job xếp cùng lúc, cửa sổ 28 ngày kết thúc 2026-11-14.
+
+## pgboss.job
+       nguoi        |   state   | bat_dau  |   xong   
+--------------------+-----------+----------+----------
+ schedule-test-0615 | completed | 10:52:26 | 11:04:37
+ schedule-test-0630 | completed | 10:52:26 | 11:04:39
+ schedule-test-0700 | completed | 10:52:26 | 11:04:41
+(3 rows)
+
+
+## history_backfills (theo từng người, trong withUserContext)
+schedule-test-0615|done|28|28|(không lỗi)
+schedule-test-0630|done|28|28|(không lỗi)
+schedule-test-0700|done|28|28|(không lỗi)
+
+## Server giả
+Tổng lời gọi ghi log: 385; số phản hồi 429: 0
+
+Kết luận: ĐẠT. Ba job chạy cùng lúc (cùng giây bắt đầu), xong trong ~12 phút thay vì ~36 phút nếu lần lượt; không có 429.

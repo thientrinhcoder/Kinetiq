@@ -55,7 +55,7 @@ nói dữ liệu đang hiện là của lúc nào.
 | `state.kind` | Khi nào | Dòng trái | Nút | Thêm |
 |---|---|---|---|---|
 | `idle` | Mặc định; lần chạy mới nhất `succeeded`; chưa chạy lần nào | "Cập nhật lúc 14:02" (hoặc "Chưa đồng bộ lần nào") | "Đồng bộ ngay", biểu tượng `RefreshCw` | — |
-| `running` | Vừa bấm, hoặc `latestRun.status` là `queued`/`running` (kể cả lần do lịch) | Giữ "Cập nhật lúc 14:02" của dữ liệu đang hiện | "Đang đồng bộ…" có vòng xoay, `aria-busy`, chặn bấm lặp, giữ focus | — |
+| `running`, `retryNotice?` | Vừa bấm, hoặc `latestRun.status` là `queued`/`running` (kể cả lần do lịch) | Giữ "Cập nhật lúc 14:02" của dữ liệu đang hiện; có `SyncRun.retryNotice` (Garmin trả 429, worker đã hẹn thử lại) thì thêm dòng phụ `text-subtle`, ví dụ "Garmin đang giới hạn số lần gọi. Kinetiq sẽ tự thử lại sau 20 giây (lần 1/3)." | "Đang đồng bộ…" có vòng xoay, `aria-busy`, chặn bấm lặp, giữ focus | — |
 | `cooldown`, `retryAfterSec` | Bấm trong 5 phút kể từ lần bấm trước (429 `SyncCooldownError`) | "Cập nhật lúc 14:02" và dòng phụ "Đồng bộ thủ công cách nhau 5 phút." (`text-subtle`) | "Thử lại sau 04:12", biểu tượng `Clock`, trông như vô hiệu, đếm lùi mỗi giây | Về 00:00 thì tự trở lại `idle` |
 | `failed`, `message`, `retryAfterSec?` | `latestRun.status` là `failed`, hoặc gọi API lỗi (mạng, 5xx) | Giữ "Cập nhật lúc 14:02" | "Thử lại" (`RefreshCw`); còn thời gian chờ thì "Thử lại sau 03:45" tới khi hết | Khối lỗi đỏ "Chưa đồng bộ được" + lời |
 

@@ -7,6 +7,8 @@ export const ERROR_CODES = [
   "FORBIDDEN",
   "NOT_FOUND",
   "RATE_LIMITED",
+  /** Nguồn dữ liệu chưa kết nối hoặc kết nối không dùng được (key sai, cần nhập lại); HTTP 409. */
+  "SOURCE_NOT_CONNECTED",
   "INTERNAL",
 ] as const;
 

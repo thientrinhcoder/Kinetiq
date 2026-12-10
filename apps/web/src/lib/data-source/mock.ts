@@ -209,6 +209,7 @@ function toSyncRun(run: MockSyncRun, entry: SyncMockEntry, now: number): SyncRun
     requestedAt: new Date(run.requestedAt).toISOString(),
     finishedAt: finished ? new Date(run.requestedAt + MOCK_SYNC_RUN_MS).toISOString() : null,
     errorMessage: status === "failed" ? syncFailedFixture.errorMessage : null,
+    retryNotice: null,
     cooldownRemainingSec: cooldownSec(entry, now),
     nextAllowedAt: new Date(entry.lastManualAt === null ? now : entry.lastManualAt + SYNC_COOLDOWN_SEC * 1000).toISOString(),
   };
@@ -250,7 +251,7 @@ function connectedNow(previous: SourceConnection): SourceConnection {
     lastCheckedAt: nowIso(),
     lastSyncedAt: previous.lastSyncedAt,
     errorCode: null,
-    historyBackfill: { status: "pending", daysLoaded: 0, daysTotal: 28 },
+    historyBackfill: { status: "pending", daysLoaded: 0, daysTotal: 28, lastError: null },
   };
 }
 

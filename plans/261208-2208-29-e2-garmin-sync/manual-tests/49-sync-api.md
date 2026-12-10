@@ -77,7 +77,7 @@ post() { curl -s -i -b $MT/$1.jar -H "Origin: $API" -H 'Content-Type: applicatio
 `db "select count(*) from sync_runs r join \"user\" u on u.id = r.user_id where u.email = '$MEMBER_A_EMAIL'"`.
 
 **Mong đợi:** `HTTP/1.1 409 Conflict`, thân
-`{"error":{"code":"VALIDATION_FAILED","message":"Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ.","details":[{"path":"source",…}]}}`;
+`{"error":{"code":"SOURCE_NOT_CONNECTED","message":"Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ.","details":[{"path":"source",…}]}}`;
 đếm ra `0`.
 
 ## MT-49-02: nối Garmin cho A và B (dữ liệu thử)

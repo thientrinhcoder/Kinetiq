@@ -77,6 +77,8 @@ export function toSyncRun(row: SyncRunRow, cooldown: Cooldown, now: Date = new D
     requestedAt: row.requestedAt.toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
     errorMessage: failed ? (row.errorMessage?.trim() || DEFAULT_FAILED_MESSAGE) : null,
+    // Worker đưa dòng về `queued` kèm lời hẹn thử lại khi nguồn trả 429 (xem worker rate-limit-backoff).
+    retryNotice: row.status === "queued" ? row.errorMessage?.trim() || null : null,
     cooldownRemainingSec: cooldown.remainingSec,
     nextAllowedAt: (cooldown.nextAllowedAt ?? now).toISOString(),
   });

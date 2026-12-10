@@ -48,6 +48,8 @@ export const HistoryBackfillSchema = z
     status: HistoryBackfillStatusSchema,
     daysLoaded: z.number().int().min(0),
     daysTotal: z.number().int().min(1),
+    /** Lời tiếng Việt của lần nạp lỗi gần nhất (ví dụ key hết hạn giữa chừng); `null` khi không lỗi. */
+    lastError: z.string().min(1).nullable().default(null),
   })
   .refine((b) => b.daysLoaded <= b.daysTotal, {
     message: "daysLoaded không vượt daysTotal",

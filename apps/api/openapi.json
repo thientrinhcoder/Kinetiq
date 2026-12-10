@@ -940,6 +940,7 @@
           "FORBIDDEN",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "SOURCE_NOT_CONNECTED",
           "INTERNAL"
         ]
       },
@@ -1172,12 +1173,25 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "lastError": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "status",
           "daysLoaded",
-          "daysTotal"
+          "daysTotal",
+          "lastError"
         ],
         "additionalProperties": false
       },
@@ -1291,6 +1305,18 @@
               }
             ]
           },
+          "retryNotice": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cooldownRemainingSec": {
             "type": "integer",
             "minimum": 0,
@@ -1309,6 +1335,7 @@
           "requestedAt",
           "finishedAt",
           "errorMessage",
+          "retryNotice",
           "cooldownRemainingSec",
           "nextAllowedAt"
         ],
