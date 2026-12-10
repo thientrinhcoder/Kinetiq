@@ -1103,7 +1103,7 @@
               {
                 "type": "integer",
                 "minimum": 1900,
-                "maximum": 2026
+                "maximum": 9007199254740991
               },
               {
                 "type": "null"
@@ -1424,7 +1424,7 @@
               {
                 "type": "integer",
                 "minimum": 1900,
-                "maximum": 2026
+                "maximum": 9007199254740991
               },
               {
                 "type": "null"
