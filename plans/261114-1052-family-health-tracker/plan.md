@@ -27,15 +27,16 @@ lặp lại mà chỉ dẫn chiếu.
 - Nguồn dữ liệu: API chính thức Garmin gói Personal, một key cho một tài khoản Garmin Connect (Garmin
   tự gộp dữ liệu các thiết bị của tài khoản, ví dụ Fenix khi tập và Cirqa khi ngủ). Giai đoạn 1 xác
   nhận đủ dữ liệu, không cần `python-garminconnect`; lớp adapter `GarminSource` vẫn giữ.
-- Điều khoản Personal (22/11/2026): chỉ một người dùng trước. Kinetiq chạy với key của chủ dự án;
-  chưa nhận key của người nhà cho tới khi chọn hướng ở mục 4.4 của
-  [bảng trường Garmin](./reports/garmin-field-matrix.md).
+- Điều khoản Personal (06/12/2026, thay quyết định "chỉ một người dùng trước" ngày 22/11): gia đình
+  chủ dự án (3–4 người) mỗi người tự tạo key Personal và nhập vào Kinetiq, chấp nhận rủi ro Garmin
+  thu hồi key. Mở cho người ngoài gia đình thì chuyển sang gói Starter khi đủ điều kiện. Chi tiết ở
+  mục 4.4 của [bảng trường Garmin](./reports/garmin-field-matrix.md).
 - Chạy Docker Compose trên Mac mini hoặc máy local; sau này đưa lên AWS ECS.
 - Điểm số do công thức cố định tính; trợ lý AI riêng từng người viết khuyến nghị và trò chuyện.
 - Đồng bộ 02:00, 06:00, 10:00, 14:00, 18:00, 22:00 (giờ Việt Nam), thêm một lần 15 phút trước giờ
   tin sáng (mặc định 06:15 cho tin 06:30), và nút "Đồng bộ ngay".
-- Mỗi người một tài khoản, dữ liệu tách biệt ở tầng cơ sở dữ liệu. Admin xem được mọi dữ liệu của
-  thành viên ở chế độ chỉ đọc, gồm cả hội thoại AI. Không ghi nhật ký audit.
+- Mỗi người một tài khoản, dữ liệu tách biệt ở tầng cơ sở dữ liệu. Không ghi nhật ký các lần xem.
+  Ai được đọc dữ liệu của ai: xem mục ngày 06/12/2026.
 - Danh mục dữ liệu là hợp của Whoop, Bevel, Garmin Connect+ (mục 4.6 của báo cáo).
 
 ## Quyết định đã chốt (22/11/2026): kiến trúc ứng dụng
@@ -56,6 +57,19 @@ Các quyết định này thay cho dòng "Web" và "App Store" trong mục 6 c�
 - Kiểu và schema của API nằm trong `packages/contracts` (Zod), dùng chung cho `apps/api`,
   `apps/web` và app mobile; `apps/api` xuất thêm OpenAPI.
 
+## Quyết định đã chốt (06/12/2026): tài khoản và vai trò
+
+Thay quy tắc "Admin tạo tài khoản, Admin xem mọi dữ liệu"; chi tiết ở
+[báo cáo 06/12/2026](../reports/brainstorm-261206-1256-self-signup-and-family-roles.md).
+
+- Người dùng tự đăng ký và đăng nhập bằng Google hoặc mã 6 số gửi qua email; không có mật khẩu
+  hay passkey.
+- Admin hệ thống chỉ xem danh sách tài khoản, vô hiệu hoá và kích hoạt lại; sau này quản lý gói
+  thuê bao. Admin không đọc dữ liệu sức khoẻ.
+- Chủ gia đình mời thành viên bằng email, xoá thành viên, và xem toàn bộ dữ liệu của thành viên ở
+  chế độ chỉ đọc, gồm cả hội thoại AI. Thành viên được báo điều này trước khi chấp nhận lời mời và
+  tự rời gia đình được.
+
 ## Goals
 
 | # | Goal | Priority |
@@ -64,7 +78,7 @@ Các quyết định này thay cho dòng "Web" và "App Store" trong mục 6 c�
 | 2 | Ba điểm số dùng chung công thức cho mọi thành viên, bất kể thiết bị Garmin nào | P1 |
 | 3 | Dữ liệu và trợ lý AI của mỗi người tách biệt hoàn toàn | P1 |
 | 4 | Khuyến nghị chi tiết mỗi sáng trong app và Telegram | P1 |
-| 5 | Admin xem được dữ liệu thành viên khi cần | P2 |
+| 5 | Chủ gia đình xem được dữ liệu thành viên khi cần | P2 |
 | 6 | Kiến trúc lên được AWS ECS và App Store mà không viết lại: app Expo dùng lại nguyên API | P2 |
 
 ## Phases
@@ -76,7 +90,7 @@ Các quyết định này thay cho dòng "Web" và "App Store" trong mục 6 c�
 | 3 | [Chỉ số chi tiết và xu hướng](./phase-03-metrics-and-trends.md) | Pending |
 | 4 | [Nhật ký và Telegram](./phase-04-journal-and-telegram.md) | Pending |
 | 5 | [Trợ lý AI và khuyến nghị chi tiết](./phase-05-ai-coach-and-recommendations.md) | Pending |
-| 6 | [Gia đình và chế độ Audit của Admin](./phase-06-family-and-admin-audit.md) | Pending |
+| 6 | [Gia đình, chế độ xem thay và quản trị](./phase-06-family-and-admin-audit.md) | Pending |
 | 7 | [Mở rộng: AWS ECS, Garmin Starter, App Store](./phase-07-expansion-and-app-store.md) | Pending |
 
 Thứ tự là tuần tự. Giai đoạn 1 là cổng quyết định: kết quả của nó có thể đổi phạm vi dữ liệu của
@@ -143,7 +157,7 @@ Quy ước xuyên suốt:
 
 ## Dependencies
 
-- Chủ dự án có tài khoản Garmin Connect và API key gói Personal. Kết nối Garmin của người nhà hoãn (xem Quyết định đã chốt).
+- Chủ dự án có tài khoản Garmin Connect và API key gói Personal. Người nhà tự tạo key Personal của mình (xem Quyết định đã chốt).
 - Khoá Claude API (giai đoạn 5) và bot Telegram tạo qua @BotFather (giai đoạn 4).
 - Docker trên Mac mini (đã có 27.3.1), Node 22, pnpm.
 
@@ -153,7 +167,7 @@ Quy ước xuyên suốt:
 - [ ] Nút "Đồng bộ ngay" đưa dữ liệu mới lên màn hình trong dưới 60 giây.
 - [ ] Ba điểm số tính được cho mọi thành viên bằng cùng một công thức, kể cả người dùng song song nhiều thiết bị.
 - [ ] Test tự động chứng minh người A không đọc được dữ liệu, hội thoại, ghi nhớ AI của người B, kể cả khi gọi thẳng API.
-- [ ] Admin xem được dữ liệu và hội thoại AI của mọi thành viên ở chế độ chỉ đọc; `member` thì không.
+- [ ] Chủ gia đình xem được dữ liệu và hội thoại AI của thành viên nhà mình ở chế độ chỉ đọc; `member` và Admin hệ thống thì không.
 - [ ] Tin Telegram buổi sáng khớp với màn hình Hôm nay.
 - [ ] Trợ lý AI trả lời có dẫn số liệu thật của đúng người hỏi.
 - [ ] Ghi nhật ký hằng ngày xong trong dưới 30 giây.
@@ -165,16 +179,15 @@ Quy ước xuyên suốt:
 | Rủi ro | Xử lý |
 |---|---|
 | Gói Personal thiếu HRV đêm hoặc nhịp tim trong ngày | Giai đoạn 1 kiểm tra trước; bật adapter dự phòng cho đúng trường thiếu |
-| Điều khoản Personal không cho gom key của người nhà vào một app | Đã xảy ra theo bản thuật lại điều khoản: chỉ dùng key của chủ dự án; chọn hướng cho người nhà trước khi kết nối Garmin của họ |
+| Điều khoản Personal không cho gom key của người nhà vào một app | Đã xảy ra theo bản thuật lại điều khoản: chấp nhận cho 3–4 người trong gia đình; màn Kết nối Garmin báo rủi ro thu hồi key; không nhận key của người ngoài gia đình, họ chờ gói Starter |
 | Điểm tự tính lệch cảm nhận | Lưu payload thô và `algo_version`, tính lại toàn bộ lịch sử khi đổi công thức |
 | Lỗi code làm lộ dữ liệu người khác | RLS ở cơ sở dữ liệu, ứng dụng kết nối bằng role không có quyền bỏ qua RLS, test cách ly chạy trong CI |
-| Better Auth ghép với NestJS không trơn (cookie cho web, bearer cho mobile, passkey) | Spike đầu giai đoạn 2 trước khi viết màn đăng nhập |
+| Better Auth ghép với NestJS không trơn (cookie cho web, bearer cho mobile, Google, mã email) | Spike đầu giai đoạn 2 trước khi viết màn đăng nhập |
 | Trợ lý AI đưa lời khuyên y khoa sai | Giới hạn trong prompt, bộ câu hỏi kiểm thử, dòng miễn trừ, khuyên đi khám khi có dấu hiệu đáng lo |
 
 ## Câu hỏi còn mở
 
 - Gia đình có bao nhiêu thành viên và có ai dưới 18 tuổi không.
-- Thành viên có được thông báo rằng Admin đọc được hội thoại AI của họ hay không.
 - Tên "Kinetiq" chưa được kiểm tra về nhãn hiệu, tên miền và tên trên App Store; cần kiểm tra
   trước giai đoạn 7.
 

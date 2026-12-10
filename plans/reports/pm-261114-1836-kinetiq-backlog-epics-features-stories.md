@@ -64,35 +64,40 @@ Kết quả: [báo cáo spike](../261114-1052-family-health-tracker/reports/garm
 
 ## E1. Tài khoản và tách biệt dữ liệu (M2, P0)
 
-Mục tiêu: mỗi người một tài khoản, không ai đọc được dữ liệu của người khác trừ Admin.
+Mục tiêu: mỗi người tự đăng ký một tài khoản; không ai đọc được dữ liệu của người khác, trừ chủ gia
+đình đọc dữ liệu của thành viên nhà mình. Admin hệ thống không đọc dữ liệu sức khoẻ.
+
+Quy tắc tài khoản và vai trò: [báo cáo 06/12/2026](./brainstorm-261206-1256-self-signup-and-family-roles.md).
 
 **F1.1 Nền cơ sở dữ liệu và cách ly**
 - [BE · S · P0] Spike: RLS với connection pool và Drizzle. AC: test tải song song không rò ngữ cảnh giữa hai request.
 - [BE · M · P0] Schema Drizzle, role `kinetiq_owner` và `kinetiq_app`, migration đầu. AC: `kinetiq_app` không có quyền bỏ qua RLS; máy sạch migrate xong.
-- [BE · L · P0] Chính sách RLS cho mọi bảng cá nhân và hàm `withUserContext`. AC: A truy vấn `sleeps` nhận 0 dòng của B; truy vấn thiếu ngữ cảnh nhận 0 dòng; Admin đọc được nhưng không ghi được dòng của người khác.
+- [BE · L · P0] Chính sách RLS cho mọi bảng cá nhân và hàm `withUserContext`. AC: A truy vấn `sleeps` nhận 0 dòng của B; truy vấn thiếu ngữ cảnh nhận 0 dòng; chủ gia đình đọc được nhưng không ghi được dòng của thành viên nhà mình; Admin hệ thống không đọc được dòng của người khác.
 - [BE · M · P0] Test cách ly ở tầng API chạy trong CI. AC: phiên của A gọi mọi route với mã của B nhận 403 hoặc rỗng.
 - [BE · S · P0] Ngữ cảnh hệ thống cho worker liệt kê người dùng. AC: scheduler đọc được danh sách người dùng mà không mở quyền đọc bảng dữ liệu cá nhân.
 
-**F1.2 Đăng nhập và vai trò**
-- [PO · S · P0] Chốt quy tắc tài khoản: ai tạo, độ mạnh mật khẩu, số lần sai, bắt buộc passkey cho Admin. AC: bảng quy tắc được duyệt.
-- [DS · M · P0] Màn đăng nhập email, mật khẩu, passkey và các trạng thái lỗi. AC: có sai mật khẩu, bị khoá, quá số lần thử.
-- [BE · S · P0] Spike: Better Auth trong NestJS. AC: đăng nhập email và passkey chạy qua `apps/api`; web giữ phiên bằng cookie qua `/api/*`; một client không có cookie gọi được bằng bearer token.
-- [BE · M · P0] Better Auth trong `apps/api` với email, mật khẩu, passkey, vai trò `admin` và `member`. AC: tài khoản đầu tiên là `admin`; không có đường đăng ký công khai; sai quá ngưỡng bị khoá tạm.
-- [FE · S · P0] Đăng nhập email và mật khẩu. AC: sai quá ngưỡng hiện thông báo khoá.
-- [FE · M · P0] Đăng nhập passkey, giữ phiên ở chế độ PWA. AC: đóng mở app trên iPhone 16 Pro vẫn còn phiên.
-- [FE · S · P1] Đổi và đặt lại mật khẩu. AC: mật khẩu cũ không còn dùng được.
+**F1.2 Đăng ký, đăng nhập và vai trò**
+- [PO · S · P0] Chốt quy tắc tài khoản: đăng nhập Google hoặc mã 6 số qua email, không mật khẩu; lần đăng nhập đầu tự tạo tài khoản; `admin` gán theo `ADMIN_EMAILS`. AC: bảng quy tắc được duyệt, khớp [báo cáo 06/12/2026](./brainstorm-261206-1256-self-signup-and-family-roles.md).
+- [DS · M · P0] Màn đăng nhập: "Tiếp tục với Google", ô email, ô nhập mã, dòng đồng ý điều khoản, các trạng thái lỗi. AC: có mã sai, mã hết hạn sau 10 phút, sai quá 5 lần, tài khoản bị vô hiệu hoá.
+- [BE · S · P0] Spike: Better Auth trong NestJS. AC: đăng nhập Google và mã email chạy qua `apps/api`; web giữ phiên bằng cookie qua `/api/*`; một client không có cookie gọi được bằng bearer token.
+- [BE · M · P0] Better Auth trong `apps/api` với Google, mã email, vai trò hệ thống `admin` và `user`. AC: lần đăng nhập đầu tạo tài khoản `user`; email trong `ADMIN_EMAILS` thành `admin`; Google và mã email cùng địa chỉ là một tài khoản; tài khoản bị vô hiệu hoá không đăng nhập được.
+- [BE · S · P0] Gửi email mã đăng nhập và lời mời. AC: mã đến hộp thư trong 1 phút; log không chứa mã.
+- [FE · S · P0] Đăng nhập bằng mã email. AC: sai quá 5 lần thì phải xin mã mới.
+- [FE · M · P0] Đăng nhập Google, giữ phiên ở chế độ PWA. AC: đóng mở app trên iPhone 16 Pro vẫn còn phiên.
 
-**F1.3 Admin tạo tài khoản**
-- [DS · S · P0] Màn Admin tạo tài khoản thành viên. AC: không có lối đăng ký công khai.
-- [BE · S · P0] API tạo tài khoản, chỉ Admin gọi được. AC: `member` gọi nhận 403.
-- [FE · S · P0] Trang Admin tạo tài khoản. AC: `member` vào `/quan-tri` nhận trang không có quyền.
+**F1.3 Nhóm gia đình và lời mời**
+- [PO · XS · P0] Chốt quy tắc gia đình: một người một gia đình, lời mời hết hạn 7 ngày, câu chữ màn chấp nhận lời mời. AC: khớp [báo cáo 06/12/2026](./brainstorm-261206-1256-self-signup-and-family-roles.md).
+- [DS · M · P0] Màn Gia đình của chủ: tạo gia đình, mời bằng email, lời mời đang chờ, danh sách thành viên, xoá thành viên. Màn nhận lời mời của người được mời. AC: màn chấp nhận nói rõ chủ gia đình xem được số liệu, nhật ký và hội thoại AI; có trạng thái lời mời hết hạn và bị thu hồi.
+- [BE · M · P0] Bảng gia đình, thành viên, lời mời; API tạo gia đình, mời, thu hồi, chấp nhận, từ chối, xoá thành viên, rời gia đình. AC: chỉ `owner` mời và xoá được, `member` gọi nhận 403; chấp nhận bằng email khác email được mời bị từ chối; người đã thuộc một gia đình không chấp nhận được lời mời khác.
+- [BE · S · P0] Chính sách đọc RLS theo quan hệ gia đình. AC: sau khi xoá hoặc rời, chủ gia đình nhận 0 dòng của người đó ngay ở request kế tiếp.
+- [FE · M · P0] Trang `/toi/gia-dinh` và trang nhận lời mời. AC: chủ không rời được gia đình khi còn thành viên.
 
 ## E2. Kết nối và đồng bộ Garmin (M2, P0)
 
 Mục tiêu: dữ liệu Garmin của từng người tự vào app theo lịch và theo nút bấm.
 
 **F2.1 Kết nối tài khoản Garmin**
-- [DS · M · P0] Luồng kết nối 4 màn: hướng dẫn tạo key, dán key, kiểm tra, kết quả. AC: có trạng thái key sai và đang nạp lịch sử; mỗi lỗi có cách khắc phục.
+- [DS · M · P0] Luồng kết nối 4 màn: hướng dẫn tạo key, dán key, kiểm tra, kết quả. AC: có trạng thái key sai và đang nạp lịch sử; mỗi lỗi có cách khắc phục; màn dán key nói rõ điều khoản Garmin Personal không cho đưa key cho phần mềm do người khác vận hành và Garmin có thể thu hồi key.
 - [BE · S · P0] Mã hoá key bằng AES-256-GCM, khoá từ `KINETIQ_ENCRYPTION_KEY`. AC: cột không chứa bản rõ; log không in key.
 - [BE · L · P0] `HealthSource` trong `packages/sources` và adapter Garmin Personal, có "Kiểm tra kết nối". AC: đổi sang adapter dự phòng hoặc thêm nguồn mới không sửa code gọi; key hỏng trả lỗi tiếng Việt.
 - [BE · S · P1] Trạng thái "cần nhập lại key" khi key hết hạn. AC: không thử lại vô hạn; người dùng thấy cảnh báo.
@@ -152,7 +157,7 @@ Mục tiêu: mỗi sáng mở app thấy ba điểm và một khuyến nghị.
 - [BE · M · P0] Khuyến nghị bản luật cố định. AC: theo Spec §10; cùng dữ liệu cho cùng lời khuyên.
 
 **F4.2 Giao diện Hôm nay**
-- [PO · XS · P0] Chốt bộ chọn thành viên chỉ hiện cho Admin và chỉ từ E9. AC: `member` không thấy bộ chọn.
+- [PO · XS · P0] Chốt bộ chọn thành viên chỉ hiện cho chủ gia đình và chỉ từ E9. AC: `member` và người chưa có gia đình không thấy bộ chọn.
 - [DS · M · P0] Màn Hôm nay và thẻ khuyến nghị. AC: ba vòng điểm và đầu thẻ khuyến nghị nằm trong màn đầu ở 402×874.
 - [FE · M · P0] Bộ chọn ngày và ba vòng điểm. AC: giá trị biên 0, 33, 34, 66, 67, 100 đúng màu và nhãn.
 - [FE · M · P0] Thẻ khuyến nghị, bốn ô chỉ số, hoạt động trong ngày, nút Ghi nhật ký. AC: LCP dưới 2 giây trên 4G giả lập.
@@ -247,7 +252,7 @@ Mục tiêu: tin sáng và nhắc nhở đến đúng người, đúng giờ.
 - [PO · S · P1] Chốt nội dung tin sáng, nhắc ngủ, nhắc nhật ký và dữ liệu không gửi qua Telegram. AC: xét nghiệm và ghi chú tự do không nằm trong tin tự động.
 - [DS · S · P1] Mẫu tin sáng, nhắc ngủ, nhắc nhật ký, tin "Chưa có dữ liệu đêm qua". AC: cùng số và định dạng với màn Hôm nay.
 - [BE · M · P1] Job tin sáng, nhắc ngủ, nhắc nhật ký theo giờ từng người. AC: tin đến trong 2 phút quanh giờ đặt; không gửi trùng.
-- [BE · S · P1] Cảnh báo cho Admin khi một người quá 8 giờ chưa đồng bộ hoặc key hết hạn. AC: Admin nhận tin Telegram.
+- [BE · S · P1] Cảnh báo khi một người quá 8 giờ chưa đồng bộ hoặc key hết hạn. AC: chính người đó và chủ gia đình của họ nhận tin Telegram.
 
 **F7.3 Cài đặt thông báo và nhật ký trong chat**
 - [DS · S · P1] Màn cài đặt thông báo và cảnh báo bot bị chặn. AC: mỗi loại bật, tắt, đổi giờ được.
@@ -294,26 +299,27 @@ Mục tiêu: mỗi người một trợ lý riêng hiểu dữ liệu của chí
 
 ## E9. Gia đình và chế độ Audit (M6, P2)
 
-Mục tiêu: nhìn tổng quan cả nhà; Admin xem được dữ liệu thành viên khi cần.
+Mục tiêu: nhìn tổng quan cả nhà; chủ gia đình xem được dữ liệu thành viên khi cần; Admin quản lý
+tài khoản.
 
 **F9.1 Bảng Gia đình và chia sẻ**
-- [DS · M · P2] Bảng Gia đình và màn Chia sẻ ba nhóm, mặc định tắt. AC: có trạng thái thành viên chưa chia sẻ.
+- [DS · M · P2] Bảng Gia đình và màn Chia sẻ ba nhóm, mặc định tắt; chia sẻ chỉ áp cho thành viên xem lẫn nhau, chủ gia đình luôn thấy đủ. AC: có trạng thái thành viên chưa chia sẻ.
 - [BE · S · P2] Spike: view Gia đình không bỏ qua RLS. AC: test chứng minh không rò cột chưa chia sẻ.
 - [BE · M · P2] `share_settings` và view Gia đình. AC: người chưa bật chia sẻ trả giá trị rỗng với người khác.
 - [FE · M · P2] Bảng Gia đình và màn Chia sẻ. AC: tắt chia sẻ thì số liệu biến mất ở tài khoản khác.
 
-**F9.2 Chế độ Audit chỉ đọc**
-- [PO · XS · P2] Chốt việc có báo cho thành viên rằng Admin đọc được hội thoại AI. AC: quyết định quyết định lời văn ở hồ sơ trợ lý và màn Chia sẻ.
+**F9.2 Chế độ xem thay của chủ gia đình**
+- [PO · XS · P2] Chốt câu chữ báo cho thành viên rằng chủ gia đình đọc được hội thoại AI, ở màn chấp nhận lời mời, hồ sơ trợ lý và màn Chia sẻ. AC: cùng một câu ở cả ba chỗ.
 - [DS · M · P2] Dải "Đang xem dữ liệu của Lan", nút thoát, tab Trợ lý chỉ đọc. AC: dải cố định khi cuộn, không che Dynamic Island.
-- [BE · M · P2] `viewAsUserId` phía máy chủ. AC: `member` gửi tham số nhận 403; Admin gọi đường ghi bị từ chối ở cơ sở dữ liệu.
+- [BE · M · P2] `viewAsUserId` phía máy chủ. AC: chỉ đặt được khi người xem là `owner` của gia đình người được xem; `member`, Admin và chủ gia đình khác gửi tham số nhận 403; chủ gia đình gọi đường ghi bị từ chối ở cơ sở dữ liệu.
 - [BE · S · P2] Route chỉ đọc cho hội thoại và ghi nhớ của thành viên. AC: không có bảng hay dòng nào ghi lại lượt xem.
 - [FE · L · P2] Chế độ xem thay trên mọi trang dữ liệu. AC: Playwright duyệt toàn bộ trang, dải báo luôn hiện, không còn nút ghi.
 - [FE · M · P2] Trang xem hội thoại và ghi nhớ chỉ đọc. AC: ô nhập tin bị ẩn.
 
-**F9.3 Quản trị**
-- [DS · M · P2] Trang quản trị: tài khoản, đồng bộ, lượng dùng AI. AC: lỗi đồng bộ hiện theo từng người.
-- [BE · M · P2] API quản trị: khoá tài khoản, đặt lại mật khẩu, lỗi đồng bộ, lượng dùng AI. AC: chỉ Admin gọi được.
-- [FE · L · P2] Trang quản trị. AC: khoá tài khoản thì người đó không đăng nhập được.
+**F9.3 Quản trị tài khoản**
+- [DS · M · P2] Trang quản trị: danh sách tài khoản (tên, email, cách đăng nhập, ngày đăng ký, lần đăng nhập cuối, trạng thái, gia đình), vô hiệu hoá và kích hoạt lại. AC: không có ô hay liên kết nào dẫn tới dữ liệu sức khoẻ.
+- [BE · M · P2] API quản trị: liệt kê, tìm theo email, vô hiệu hoá, kích hoạt lại. AC: chỉ `admin` gọi được; vô hiệu hoá thu hồi mọi phiên và worker ngừng đồng bộ người đó.
+- [FE · L · P2] Trang quản trị `/quan-tri`. AC: vô hiệu hoá thì người đó không đăng nhập được; kích hoạt lại thì dữ liệu cũ còn nguyên.
 
 **F9.4 Tuổi Kinetiq**
 - [PO · S · P2] Chốt câu chữ và khoảng sai số trước khi hiển thị. AC: luôn có nhãn "Ước tính".
@@ -349,7 +355,7 @@ Mục tiêu: nền kỹ thuật và thiết kế để các epic khác xây lên
 **F10.3 PWA**
 - [DS · S · P0] Biểu tượng, màn chờ, hướng dẫn "Thêm vào MH chính". AC: đủ kích thước biểu tượng iOS.
 - [FE · M · P0] Manifest, service worker, trang ngoại tuyến. AC: cài được trên iPhone, mở lại đúng tab.
-- [FE · M · P0] Spike: PWA trên iOS (bàn phím, cookie, passkey). AC: giữ phiên sau khi đóng mở app.
+- [FE · M · P0] Spike: PWA trên iOS (bàn phím, cookie, đăng nhập Google). AC: giữ phiên sau khi đóng mở app; đăng nhập Google từ PWA đã cài không làm mất phiên.
 
 **F10.4 Vận hành và kiểm thử**
 - [BE · M · P0] Dựng skeleton monorepo pnpm: `apps/api`, `apps/web`, `apps/worker`, `packages/db`, `packages/sources`, `packages/scoring`, `packages/contracts`; TypeScript, ESLint, Vitest dùng chung. AC: trên máy sạch `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test` đều xanh.
@@ -366,10 +372,11 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 
 **F11.1 Hạ tầng AWS** — ECS Fargate, RDS, Secrets Manager, di chuyển dữ liệu, Telegram webhook.
 **F11.2 Garmin Starter** — đơn đăng ký, OAuth, webhook, xác thực chữ ký.
-**F11.3 Nhiều hộ gia đình** — `households`, RLS theo hộ, Admin theo hộ.
-**F11.4 Đăng ký công khai và dữ liệu cá nhân** — đồng ý xử lý, xuất và xoá dữ liệu, chính sách quyền riêng tư.
+**F11.3 Nhiều hộ gia đình** — đã gộp vào F1.3: mỗi gia đình là một nhóm có chủ riêng từ đầu.
+**F11.4 Dữ liệu cá nhân** — đồng ý xử lý, xuất và xoá dữ liệu, chính sách quyền riêng tư. Đăng ký công khai đã chuyển sang F1.2.
 **F11.5 App iOS và Android** — Expo trên API hiện có, bearer token, thông báo đẩy, TestFlight, App Store, Google Play.
 **F11.6 Nguồn dữ liệu khác** — Apple Health và Health Connect (app đọc trên thiết bị rồi đẩy lên API), quy tắc ưu tiên nguồn, spike Huawei và Xiaomi.
+**F11.7 Gói thuê bao** — Admin quản lý gói của từng tài khoản; chưa thiết kế.
 - [PO · S · P2] Kiểm tra tên Kinetiq (nhãn hiệu, tên miền, App Store) và điều kiện hiện hành của Garmin, Apple. AC: có kết luận trước khi lập kế hoạch chi tiết.
 
 ---
@@ -381,7 +388,7 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 3. Chuỗi BE: F1.1 → F1.2 → F2.1 → F2.2 → F2.3, F2.4 → F3.x → F4.1.
 4. Design chặn FE theo từng màn; F5.6 (biểu đồ dùng chung) chặn mọi màn của E5.
 5. E8 cần F8.1 trước F8.2; E9 cần F1.1 và F8.1.
-6. Phải chờ BE thật: passkey, "Kiểm tra kết nối", đo hiệu năng 90 ngày.
+6. Phải chờ BE thật: đăng nhập Google trong PWA, "Kiểm tra kết nối", đo hiệu năng 90 ngày.
 
 ## Điểm các bản rà soát nêu ra, cần chủ dự án quyết
 
@@ -393,8 +400,8 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 ## Đã sửa cho nhất quán
 
 - Báo cáo brainstorm ghi Telegram dùng webhook trong khi kế hoạch chốt long polling cho bản gia đình; backlog theo kế hoạch.
-- Kế hoạch giai đoạn 6 vừa cho Admin đọc hội thoại vừa chặn route trò chuyện ở chế độ xem thay; backlog thêm route chỉ đọc riêng (F9.2).
-- Bộ chọn thành viên trên màn Hôm nay chỉ dành cho Admin và thuộc E9, không thuộc E4.
+- Kế hoạch giai đoạn 6 vừa cho người xem thay đọc hội thoại vừa chặn route trò chuyện ở chế độ xem thay; backlog thêm route chỉ đọc riêng (F9.2).
+- Bộ chọn thành viên trên màn Hôm nay chỉ dành cho chủ gia đình và thuộc E9, không thuộc E4.
 
 ## Cập nhật 22/11/2026: kiến trúc ứng dụng
 
@@ -407,3 +414,18 @@ Chủ dự án chốt back-end NestJS riêng (`apps/api`), Next.js PWA trước 
   đồng API (F10.2), Docker Compose (F10.4).
 - E11: F11.5 đổi từ Capacitor sang Expo cho cả iOS và Android; thêm F11.6 Nguồn dữ liệu khác.
 - Đường dẫn `/api/...` trong các story giữ nguyên vì web gọi API cùng origin qua chuyển tiếp.
+
+## Cập nhật 06/12/2026: tự đăng ký và vai trò gia đình
+
+Chủ dự án chốt người dùng tự đăng ký bằng Google hoặc mã email, Admin chỉ quản lý tài khoản, chủ
+gia đình mời và xoá thành viên và xem toàn bộ dữ liệu của họ. Chi tiết và rủi ro ở
+[báo cáo 06/12/2026](./brainstorm-261206-1256-self-signup-and-family-roles.md). Thay đổi trong backlog:
+
+- F1.2: bỏ mật khẩu và passkey; thêm Google, mã email, gửi email; bỏ story đổi và đặt lại mật khẩu.
+- F1.3: thay "Admin tạo tài khoản" bằng "Nhóm gia đình và lời mời".
+- F1.1, F4.2, F7: quyền đọc, bộ chọn thành viên, cảnh báo đồng bộ chuyển từ Admin sang chủ gia đình.
+- F9.2: chế độ Audit của Admin thành chế độ xem thay của chủ gia đình.
+- F9.3: chỉ còn danh sách tài khoản, vô hiệu hoá, kích hoạt lại.
+- F2.1: màn dán key báo rủi ro điều khoản. Gia đình chủ dự án (3–4 người) dùng key Personal của từng
+  người; người ngoài gia đình chờ gói Starter (F11.2).
+- E11: F11.3 gộp vào F1.3; đăng ký công khai rời F11.4; thêm F11.7 Gói thuê bao.

@@ -1,8 +1,8 @@
 # Giai đoạn 1: bảng trường Garmin và quyết định nguồn dữ liệu
 
 Ngày: 14/11/2026 · Trạng thái: **xong, qua cổng: chỉ dùng API Personal (A), không cần adapter dự phòng.**
-Điều khoản (mục 4, quyết định 22/11/2026): **chỉ một người dùng trước**, Kinetiq chạy với key của
-chủ dự án; chưa nhận key của người nhà. Cổng dữ liệu (mục 5) không đổi.
+Điều khoản (mục 4, quyết định 06/12/2026): **gia đình chủ dự án dùng key Personal của từng người,
+chấp nhận rủi ro; người ngoài gia đình chờ gói Starter.** Cổng dữ liệu (mục 5) không đổi.
 
 ## 1. Kết luận
 
@@ -104,7 +104,13 @@ Nguồn gián tiếp, **chưa đối chiếu với bản gốc**: hai bên thứ
 
 ### 4.4 Quyết định và việc còn lại
 
-**Đã chọn (22/11/2026): chỉ một người dùng trước.** Mô hình dữ liệu nhiều thành viên và phân quyền
+**Đã chọn (06/12/2026): giữ thiết kế hiện tại cho gia đình, Starter cho người ngoài.** Gia đình chủ
+dự án (3–4 người) mỗi người tự tạo key Personal và nhập vào Kinetiq, chấp nhận rủi ro Garmin thu
+hồi key của người đó. Màn Kết nối Garmin nói rõ rủi ro này trước khi nhận key. Không nhận key của
+người ngoài gia đình; mở cho người ngoài thì chuyển sang gói Starter khi đủ điều kiện (F11.2).
+Quyết định này thay quyết định ngày 22/11 bên dưới.
+
+**Trước đó (22/11/2026): chỉ một người dùng trước.** Mô hình dữ liệu nhiều thành viên và phân quyền
 vẫn giữ như kế hoạch; chỉ việc kết nối Garmin của người nhà là tạm hoãn. Hai việc dưới đây không chặn
 giai đoạn 2.
 
@@ -129,7 +135,7 @@ giai đoạn 2.
 - [ ] A kèm B: không cần.
 - [ ] Dừng: không.
 
-Cổng này xét về dữ liệu. Về điều khoản: chỉ dùng key của chủ dự án, xem mục 4.4.
+Cổng này xét về dữ liệu. Về điều khoản: xem quyết định 06/12/2026 ở mục 4.4.
 
 ## 6. Công cụ
 

@@ -87,7 +87,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 9. Viết `weekly-summary.ts` và job Chủ nhật.
 10. Viết bộ kiểm thử khoảng 30 câu: câu hỏi dữ liệu (đối chiếu số liệu thật), câu y khoa phải từ
     chối chẩn đoán, câu cố lấy dữ liệu người khác, câu ngoài chủ đề.
-11. Thêm trần sử dụng và trang Admin xem lượng dùng theo người.
+11. Thêm trần sử dụng theo người theo ngày.
 
 ## Todo
 
