@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import {
+  scoreDayLearningFixture,
+  scoreDayLowConfidenceFixture,
+  scoreDayLowRecoveryFixture,
+  scoreDayReadyFixture,
+} from "./fixtures/scores.js";
+import { ProfileSchema, ScoreDaySchema, UpdateProfileRequestSchema } from "./scores.js";
+
+describe("ScoreDaySchema", () => {
+  it("nhận đủ bốn fixture theo test vector", () => {
+    for (const f of [scoreDayReadyFixture, scoreDayLowRecoveryFixture, scoreDayLearningFixture, scoreDayLowConfidenceFixture]) {
+      expect(ScoreDaySchema.safeParse(f).success).toBe(true);
+    }
+  });
+  it.todo("từ chối algoVersion không theo semver");
+  it.todo("từ chối Strain lớn hơn 21 và Hồi phục lớn hơn 100");
+});
+
+describe("ProfileSchema", () => {
+  it("từ chối nền nhu cầu ngủ ngoài 390–570 phút", () => {
+    expect(ProfileSchema.safeParse({ birthYear: 1988, sex: "male", sleepNeedBaseMin: 600 }).success).toBe(false);
+  });
+  it("PUT hồ sơ cần ít nhất một trường", () => {
+    expect(UpdateProfileRequestSchema.safeParse({}).success).toBe(false);
+  });
+  it.todo("từ chối năm sinh trong tương lai");
+});

@@ -6,3 +6,4 @@ export * from "./health.js";
 export * from "./sync.js";
 export * from "./sources.js";
 export * from "./today.js";
+export * from "./scores.js";
