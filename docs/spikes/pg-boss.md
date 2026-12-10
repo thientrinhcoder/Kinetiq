@@ -189,7 +189,7 @@ Mã ở `apps/worker/src/schedule/`, handler `handlers/sync-schedule.ts`, hàng 
 - Mốc cố định: lần gần nhất của `data.time` không muộn hơn `createdOn`, nên job bù sau nửa đêm của mốc
   22:00 vẫn mang mốc 22:00 hôm trước. Job `sync-user`: khoá `<user>:<mốc>` qua `sendSyncUser`.
 - Mốc trước tin sáng: nhịp mỗi phút gửi job cho người có `morning_time − 15 phút` trong `(nhịp − 15 phút,
-  nhịp]`; khoá `<user>:<mốc>:morning` (khác khoá mốc cố định nên tin 06:15 vẫn đủ 7 job). Id cố định nên
+  nhịp]`; khoá `<user>:<mốc>:morning`; mốc trước tin sáng trùng mốc cố định (tin 06:15 → 06:00) được gộp vào job mốc cố định, người đó còn 6 job. Id cố định nên
   gửi lại trong cửa sổ không sinh job trùng.
 - `SyncUserJob.runTrigger` (`schedule` hoặc `morning`) cho `sync_runs.trigger`.
 - Kiểm tra: `pnpm --filter @kinetiq/worker schedule:preview -- --date <ngày>` (bảng job dự kiến) và

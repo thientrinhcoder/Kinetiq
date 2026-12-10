@@ -1,7 +1,8 @@
 # Manual test #44: lịch đồng bộ 6 mốc và 15 phút trước tin sáng
 
 Story: [#44](https://github.com/thientrinhcoder/Kinetiq/issues/44). AC: test giả lập đồng hồ thấy đủ 7 job
-mỗi người; ai đặt tin 07:00 thì chạy 06:45. Thiết kế: [docs/spikes/pg-boss.md](../../../docs/spikes/pg-boss.md)
+mỗi người; ai đặt tin 07:00 thì chạy 06:45. Chủ dự án quyết định 10/12/2026: mốc trước tin sáng trùng một
+mốc cố định (tin 06:15 → 06:00) được gộp, người đó còn 6 job (MT-44-10). Thiết kế: [docs/spikes/pg-boss.md](../../../docs/spikes/pg-boss.md)
 mục "Đã áp dụng ở #44". Báo cáo: [reports/be-schedule-report.md](../reports/be-schedule-report.md).
 
 ## Chuẩn bị
@@ -21,8 +22,8 @@ pnpm --filter @kinetiq/worker queue:migrate   # phải in hàng đợi sync-sche
 
 - SQL chạy bằng superuser trong container (chỉ đọc, trừ MT-44-08 có bước đổi giờ tin rồi trả lại):
   `docker exec kinetiq-postgres psql -U postgres -d <database> -c "<SQL>"`.
-- Người thử do lệnh preview/simulate tạo (chạy lại không lỗi): `schedule-test-0630` (tin 06:30) và
-  `schedule-test-0700` (tin 07:00), mỗi người một kết nối `garmin` `active` với key giả đã mã hoá.
+- Người thử do lệnh preview/simulate tạo (chạy lại không lỗi): `schedule-test-0630` (tin 06:30),
+  `schedule-test-0700` (tin 07:00) và `schedule-test-0615` (tin 06:15), mỗi người một kết nối `garmin` `active` với key giả đã mã hoá.
 - Evidence: `plans/261208-2208-29-e2-garmin-sync/evidence/44/MT-44-NN.txt`.
 - Không để worker chạy trong lúc làm MT-44-01..05 (worker không làm sai số đếm, nhưng log dễ lẫn).
 
@@ -33,11 +34,11 @@ pnpm --filter @kinetiq/worker queue:migrate   # phải in hàng đợi sync-sche
 **Kết quả mong đợi**
 
 - Mã thoát 0; tiêu đề `Lịch đồng bộ dự kiến ngày 2026-12-09 (Asia/Ho_Chi_Minh)`.
-- 14 dòng, sắp theo người rồi mốc. `schedule-test-0630`: `02:00`, `06:00`, `06:15` (loại `morning (trước tin
+- 20 dòng, sắp theo người rồi mốc. `schedule-test-0630`: `02:00`, `06:00`, `06:15` (loại `morning (trước tin
   sáng)`), `10:00`, `14:00`, `18:00`, `22:00`; `schedule-test-0700` giống vậy nhưng mốc trước tin sáng là
   `2026-12-09T06:45+07:00`.
 - Cột khoá: mốc cố định `<user>:2026-12-09T06:00+07:00`, mốc trước tin sáng có hậu tố `:morning`.
-- Dòng cuối: `Tổng: 2 người, 14 job (schedule-test-0630: 7, schedule-test-0700: 7)`.
+- Dòng cuối: `Tổng: 3 người, 20 job (schedule-test-0615: 6, schedule-test-0630: 7, schedule-test-0700: 7)`; `schedule-test-0615` không có dòng `morning` (xem MT-44-10).
 
 ## MT-44-02: simulate lần đầu đạt 7 job mỗi người
 
@@ -46,8 +47,8 @@ pnpm --filter @kinetiq/worker queue:migrate   # phải in hàng đợi sync-sche
 
 **Kết quả mong đợi**
 
-- `Đồng hồ giả: 2026-12-08T23:45+07:00 → 2026-12-09T23:45+07:00 (mỗi phút), 2 kết nối, 14 job dự kiến`.
-- `Lần chạy này: 1446 nhịp, gửi mới 14 job, 28 job đã có (bỏ qua)` (1.440 nhịp morning + 6 nhịp mốc cố
+- `Đồng hồ giả: 2026-12-08T23:45+07:00 → 2026-12-09T23:45+07:00 (mỗi phút), 3 kết nối, 20 job dự kiến`.
+- `Lần chạy này: 1446 nhịp, gửi mới 20 job, 28 job đã có (bỏ qua)` (1.440 nhịp morning + 6 nhịp mốc cố
   định; 28 = mỗi người 14 nhịp morning sau mốc của mình gửi lại và bị bỏ qua nhờ id cố định).
 - `schedule-test-0630: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:15`;
   `schedule-test-0700: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:45`.
@@ -74,7 +75,7 @@ select data->>'userId' as nguoi, data->>'slot' as moc, data->>'runTrigger' as lo
 **Kết quả mong đợi**
 
 - Truy vấn 1: mỗi người `so_job` 7, `truoc_tin_sang` 1, `so_id` 7.
-- Truy vấn 2: 14 dòng, mỗi dòng `count` = 1; mốc cố định loại `schedule`, mỗi người đúng một dòng `morning`.
+- Truy vấn 2: 20 dòng, mỗi dòng `count` = 1; mốc cố định loại `schedule`; người tin 06:30 và 07:00 mỗi người đúng một dòng `morning`, người tin 06:15 không có.
 
 ## MT-44-04: người đặt tin 07:00 có job 06:45
 
@@ -102,7 +103,7 @@ select user_id, morning_time from notification_prefs where user_id like 'schedul
 
 **Kết quả mong đợi**
 
-- `Lần chạy này: 1446 nhịp, gửi mới 0 job, 42 job đã có (bỏ qua)`; vẫn `7 job (đúng kế hoạch 7/7)` mỗi người;
+- `Lần chạy này: 1446 nhịp, gửi mới 0 job, 48 job đã có (bỏ qua)`; vẫn đúng kế hoạch (6/6, 7/7, 7/7);
   `ĐẠT`; mã thoát 0.
 - Truy vấn SQL cho đúng số như MT-44-03 (7 mỗi người).
 
@@ -192,6 +193,15 @@ select data->>'userId', data->>'slot', data->>'runTrigger', singleton_key,
 
 **Kết quả mong đợi:** mã thoát khác 0; lần 1 in `[schedule:preview] lỗi: Ngày không hợp lệ "2026-02-30"
 (cần YYYY-MM-DD)`; lần 2 in `[schedule:simulate] lỗi: Tham số không hỗ trợ "--ngay" …`. Không in chuỗi kết nối.
+
+## MT-44-10: tin 06:15 gộp vào mốc 06:00, còn 6 job
+
+**Bước:** `pnpm --filter @kinetiq/worker schedule:preview -- --date 2026-12-11`, rồi
+`pnpm --filter @kinetiq/worker schedule:simulate -- --date 2026-12-11` hai lần.
+
+**Kết quả mong đợi:** preview `Tổng: 3 người, 20 job (schedule-test-0615: 6, schedule-test-0630: 7,
+schedule-test-0700: 7)`; `schedule-test-0615` không có dòng `morning`. Simulate: `schedule-test-0615: 6 job
+(đúng kế hoạch 6/6), trước tin sáng: không có`, kết luận ĐẠT; lần hai `gửi mới 0 job`.
 
 ## Dọn dẹp
 

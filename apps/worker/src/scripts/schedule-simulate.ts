@@ -1,7 +1,7 @@
 // Chạy lịch đồng bộ của một ngày bằng đồng hồ giả: đi từng phút trong cửa sổ của ngày, gọi đúng hàm
 // fan-out của handler `sync-schedule` (mốc cố định ở 6 giờ chẵn, nhịp trước tin sáng mỗi phút), gửi
 // job vào pg-boss thật của database trong apps/worker/.env, rồi đếm job `sync-user` trong `pgboss.job`
-// theo người. Đạt khi mỗi người đủ 7 job đúng như `plannedSlotsForDay`; chạy lại không tăng số job.
+// theo người. Đạt khi mỗi người đủ job đúng như `plannedSlotsForDay` (7, hoặc 6 khi mốc trước tin sáng trùng mốc cố định); chạy lại không tăng số job.
 // Chạy: pnpm --filter @kinetiq/worker schedule:simulate -- --date 2026-12-09
 import { pathToFileURL } from "node:url";
 import { createDatabase, type Database } from "@kinetiq/db";
@@ -121,7 +121,7 @@ async function main(): Promise<void> {
     ok = failures.length === 0 && users.length > 0;
     console.log(
       ok
-        ? `\nKết luận: ĐẠT, mỗi người đủ ${planned.length / Math.max(users.length, 1)} job, không job trùng.`
+        ? `\nKết luận: ĐẠT, mỗi người đủ job theo kế hoạch (${planned.length} job cho ${users.length} người), không job trùng.`
         : `\nKết luận: KHÔNG ĐẠT. ${failures.join("; ") || "không có người nào để đồng bộ"}`,
     );
   } finally {

@@ -1,0 +1,45 @@
+# MT-44-10 Tin 06:15: mốc trước tin sáng trùng 06:00 được gộp, còn 6 job (10/12/2026, DB kinetiq_e2_integ)
+
+## preview --date 2026-12-11
+Lịch đồng bộ dự kiến ngày 2026-12-11 (Asia/Ho_Chi_Minh)
+Người dùng          Nguồn   Tin sáng  Mốc (giờ VN)            Loại                      Khoá chống trùng
+------------------  ------  --------  ----------------------  ------------------------  -------------------------------------------------
+schedule-test-0615  garmin  06:15     2026-12-11T02:00+07:00  schedule                  schedule-test-0615:2026-12-11T02:00+07:00
+schedule-test-0615  garmin  06:15     2026-12-11T06:00+07:00  schedule                  schedule-test-0615:2026-12-11T06:00+07:00
+schedule-test-0615  garmin  06:15     2026-12-11T10:00+07:00  schedule                  schedule-test-0615:2026-12-11T10:00+07:00
+schedule-test-0615  garmin  06:15     2026-12-11T14:00+07:00  schedule                  schedule-test-0615:2026-12-11T14:00+07:00
+schedule-test-0615  garmin  06:15     2026-12-11T18:00+07:00  schedule                  schedule-test-0615:2026-12-11T18:00+07:00
+schedule-test-0615  garmin  06:15     2026-12-11T22:00+07:00  schedule                  schedule-test-0615:2026-12-11T22:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T02:00+07:00  schedule                  schedule-test-0630:2026-12-11T02:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T06:00+07:00  schedule                  schedule-test-0630:2026-12-11T06:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T06:15+07:00  morning (trước tin sáng)  schedule-test-0630:2026-12-11T06:15+07:00:morning
+schedule-test-0630  garmin  06:30     2026-12-11T10:00+07:00  schedule                  schedule-test-0630:2026-12-11T10:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T14:00+07:00  schedule                  schedule-test-0630:2026-12-11T14:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T18:00+07:00  schedule                  schedule-test-0630:2026-12-11T18:00+07:00
+schedule-test-0630  garmin  06:30     2026-12-11T22:00+07:00  schedule                  schedule-test-0630:2026-12-11T22:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T02:00+07:00  schedule                  schedule-test-0700:2026-12-11T02:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T06:00+07:00  schedule                  schedule-test-0700:2026-12-11T06:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T06:45+07:00  morning (trước tin sáng)  schedule-test-0700:2026-12-11T06:45+07:00:morning
+schedule-test-0700  garmin  07:00     2026-12-11T10:00+07:00  schedule                  schedule-test-0700:2026-12-11T10:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T14:00+07:00  schedule                  schedule-test-0700:2026-12-11T14:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T18:00+07:00  schedule                  schedule-test-0700:2026-12-11T18:00+07:00
+schedule-test-0700  garmin  07:00     2026-12-11T22:00+07:00  schedule                  schedule-test-0700:2026-12-11T22:00+07:00
+Tổng: 3 người, 20 job (schedule-test-0615: 6, schedule-test-0630: 7, schedule-test-0700: 7)
+
+## simulate --date 2026-12-11 lần 1
+Đồng hồ giả: 2026-12-10T23:45+07:00 → 2026-12-11T23:45+07:00 (mỗi phút), 3 kết nối, 20 job dự kiến
+Lần chạy này: 1446 nhịp, gửi mới 20 job, 28 job đã có (bỏ qua)
+Job sync-user trong pgboss.job theo người (mốc trong cửa sổ):
+  schedule-test-0615: 6 job (đúng kế hoạch 6/6), trước tin sáng: không có
+  schedule-test-0630: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:15
+  schedule-test-0700: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:45
+Kết luận: ĐẠT, mỗi người đủ <lời kết luận cũ, đã sửa>, không job trùng.
+
+## simulate lần 2 (sau khi sửa lời kết luận; không gửi job mới)
+Đồng hồ giả: 2026-12-10T23:45+07:00 → 2026-12-11T23:45+07:00 (mỗi phút), 3 kết nối, 20 job dự kiến
+Lần chạy này: 1446 nhịp, gửi mới 0 job, 48 job đã có (bỏ qua)
+Job sync-user trong pgboss.job theo người (mốc trong cửa sổ):
+  schedule-test-0615: 6 job (đúng kế hoạch 6/6), trước tin sáng: không có
+  schedule-test-0630: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:15
+  schedule-test-0700: 7 job (đúng kế hoạch 7/7), trước tin sáng: 06:45
+Kết luận: ĐẠT, mỗi người đủ job theo kế hoạch (20 job cho 3 người), không job trùng.

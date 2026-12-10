@@ -6,7 +6,9 @@ describe("worker: mốc đồng bộ theo lịch (hàm thuần)", () => {
   it.todo("plannedSlotsForDay: hai người cho 14 job, sắp theo người rồi theo mốc");
   it.todo("plannedSlotsForDay: danh sách người rỗng trả mảng rỗng");
   it.todo("biên: tin 00:10 ngày 2026-12-09 cho mốc 2026-12-08T23:55+07:00 (ngày hôm trước)");
-  it.todo("biên: tin 06:15 trùng mốc 06:00 vẫn đủ 7 job; job morning có khoá '<user>:<mốc>:morning' khác khoá mốc cố định");
+  it.todo("biên: tin 06:15 có mốc trước tin sáng trùng mốc 06:00 thì gộp vào job mốc cố định, người đó còn 6 job");
+  it.todo("isFixedSlotInstant: 06:00 và 22:00 giờ Việt Nam là mốc cố định; 06:15 và 06:00:30 thì không");
+  it.todo("dueMorningSlots: người tin 06:15 không có job morning ở nhịp 06:00 vì job mốc cố định đã lo");
   it.todo("biên: morning_time có giây (06:30:45) tính như 06:30");
   it.todo("biên: ngày 2026-12-31 với tin 00:05 cho mốc 2026-12-30T23:50+07:00; ngày 2027-01-01 có mốc 02:00 năm mới");
   it.todo("lỗi: ngày '2026-02-30' hoặc '09/12/2026' ném 'Ngày không hợp lệ'");

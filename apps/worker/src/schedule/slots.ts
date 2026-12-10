@@ -94,19 +94,26 @@ export function nominalFixedSlot(at: Date, time: string): Date {
   return slot.getTime() <= at.getTime() ? slot : zonedInstant(addDays(today, -1), time);
 }
 
+/** Mốc `at` có rơi đúng một mốc cố định (02:00, 06:00, …) không. */
+export function isFixedSlotInstant(at: Date): boolean {
+  const date = localDateOf(at);
+  return FIXED_SLOT_TIMES.some((time) => zonedInstant(date, time).getTime() === at.getTime());
+}
+
 /**
  * Job dự kiến cho tin sáng và 6 mốc của ngày `date`: mỗi người 7 job, sắp theo người rồi theo mốc.
  * Mốc trước tin sáng thuộc ngày của tin, nên tin 00:10 cho mốc 23:55 ngày hôm trước. Mốc trước tin
- * sáng trùng một mốc cố định (tin 06:15 → 06:00) vẫn là job riêng: khoá có hậu tố `:morning`
- * (`plannedJobKey`), đủ 7 job.
+ * sáng trùng một mốc cố định (tin 06:15 → 06:00) được gộp vào job mốc cố định: người đó còn 6 job,
+ * để không có hai lần đồng bộ cùng lúc.
  */
 export function plannedSlotsForDay(targets: readonly SyncTarget[], date: string): PlannedSlot[] {
   parseDate(date);
   const fixed = FIXED_SLOT_TIMES.map((time) => zonedInstant(date, time));
   const planned = targets.flatMap((target) => {
+    const morning = morningSlotFor(target.morningTime, date);
     const slots: { at: Date; trigger: PlannedTrigger }[] = [
       ...fixed.map((at) => ({ at, trigger: "schedule" as const })),
-      { at: morningSlotFor(target.morningTime, date), trigger: "morning" as const },
+      ...(isFixedSlotInstant(morning) ? [] : [{ at: morning, trigger: "morning" as const }]),
     ];
     return slots.map(({ at, trigger }) => ({ userId: target.userId, source: target.source, at, trigger }));
   });
@@ -137,7 +144,8 @@ export function dueMorningSlots(targets: readonly SyncTarget[], at: Date): Plann
   for (const target of targets) {
     for (const date of dates) {
       const slot = morningSlotFor(target.morningTime, date).getTime();
-      if (slot <= now && slot > earliest) {
+      // Mốc trùng mốc cố định đã có job của nhịp cố định; không gửi thêm.
+      if (slot <= now && slot > earliest && !isFixedSlotInstant(new Date(slot))) {
         due.push({ userId: target.userId, source: target.source, slot: formatSlot(new Date(slot)), trigger: "morning" });
       }
     }
@@ -153,7 +161,7 @@ export function fixedSlotJobs(targets: readonly SyncTarget[], slotAt: Date): Pla
 
 /**
  * Khoá chống trùng của job theo lịch: `<user>:<mốc>` cho mốc cố định, `<user>:<mốc>:morning` cho mốc
- * trước tin sáng (để mốc trước tin sáng trùng giờ một mốc cố định vẫn là job riêng).
+ * trước tin sáng (mốc trước tin sáng trùng mốc cố định không sinh job, xem `plannedSlotsForDay`).
  */
 export function plannedJobKey(planned: Pick<PlannedSlot, "userId" | "slot" | "trigger">): string {
   const key = syncUserKey(planned.userId, planned.slot);
