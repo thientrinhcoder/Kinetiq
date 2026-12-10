@@ -1,0 +1,142 @@
+# Trạng thái hiệu chỉnh của điểm
+
+Cách vòng điểm và ô chỉ số thể hiện ba trạng thái hiệu chỉnh: **"Đang học cơ thể bạn (5/14 ngày)"**,
+**"Tạm tính"** và **"Độ tin cậy thấp"** (luôn kèm lý do). Quy tắc tính nền và ngưỡng ngày nằm ở
+[đặc tả công thức](../health-metrics-formula-spec.md) §2.2, §3.1; hình dạng dữ liệu ở
+`packages/contracts/src/scores.ts` (`ScoreCalibration`, `ScoreFlag`, `confidence`). Tệp này chỉ nói
+giao diện thể hiện chúng thế nào. Màu và nhãn dải điểm (xanh, vàng, đỏ; Tối ưu, Đủ, Thiếu) thuộc
+[`score-bands.md`](score-bands.md).
+
+| Nội dung | Nguồn |
+|---|---|
+| Vòng điểm | `apps/web/src/components/score/score-ring.tsx` (`ScoreRing`) |
+| Ô chỉ số | `apps/web/src/components/score/metric-tile.tsx` (`MetricTile`) |
+| Chip hiệu chỉnh và dòng lý do dùng chung | `apps/web/src/components/score/calibration-notes.tsx` (`CalibrationNotes`) |
+| Kiểu `ScoreState`, lời hiển thị, lời đọc, ánh xạ từ API | `apps/web/src/components/score/score-state.ts` |
+| Trang thử mọi trạng thái | `/thu-diem` (chạy `pnpm --filter @kinetiq/web dev`) |
+
+Cả hai thành phần chỉ trình bày: nhận `state` và giá trị, không gọi API. Nơi dùng (màn giải thích điểm
+#69, màn Hôm nay E4) lấy `GET /api/scores/:date` rồi gọi `scoreStateFromDetail(detail, calibration)`.
+
+## 1. Ba trạng thái và nguồn dữ liệu
+
+```ts
+type ScoreState =
+  | { kind: "learning"; daysCollected: number; daysRequired?: number }          // mặc định 14
+  | { kind: "provisional"; daysCollected: number; daysRequired?: number; lowConfidence?: LowConfidenceReason[] }
+  | { kind: "full"; lowConfidence?: LowConfidenceReason[] };
+```
+
+| Trạng thái | Khi nào (API) | Điểm hiện? | Chip |
+|---|---|---|---|
+| Đang học | `calibration.stage = "learning"` (nền 0–6 ngày) và điểm `value = null` | Không; vòng hiện tiến độ `5/14 ngày` | "Đang học cơ thể bạn (5/14 ngày)", biểu tượng lịch (`CalendarClock`) |
+| Tạm tính | `confidence = "provisional"` (nền 7–13 ngày) | Có, màu dải bình thường | "Tạm tính", biểu tượng đồng hồ cát (`Hourglass`) |
+| Độ tin cậy thấp | `flags` có ít nhất một cờ ở bảng dưới; đi cùng tạm tính hoặc đủ | Có, màu dải bình thường | "Độ tin cậy thấp", biểu tượng vòng tròn chấm than (`CircleAlert`), **luôn** kèm dòng lý do |
+| Đủ | `confidence = "full"`, không cờ lý do | Có | Không có chip |
+
+Trong giai đoạn học nền, chỉ Hồi phục chưa có điểm; Giấc ngủ và Strain vẫn tính
+(`scoreDayLearningFixture`), nên chúng hiện như "Đủ". Một điểm `null` ngoài giai đoạn học (thiếu dữ
+liệu ngày đó) hiện `—` với lời đọc "chưa có điểm", không phải "Đang học".
+
+Lý do "Độ tin cậy thấp" (thứ tự hiển thị cố định, bỏ trùng; cờ khác như `cap_skin_temp` không phải
+lý do hiển thị ở đây):
+
+| Cờ `components.flags` | Lời hiển thị |
+|---|---|
+| `low_wear_coverage` | Thiếu dữ liệu đeo |
+| `missing_hrv` | Thiếu HRV đêm qua |
+| `activities_only` | Chỉ tính buổi tập |
+
+Nhiều lý do nối bằng ` · `: "Thiếu dữ liệu đeo · Chỉ tính buổi tập". Không có lý do thì không bao giờ
+hiện chip "Độ tin cậy thấp" (không có chip mà thiếu giải thích).
+
+**Vì sao Tạm tính và Độ tin cậy thấp vẫn giữ màu dải:** con số vẫn là kết quả công thức; làm nhạt bằng
+độ đục bị cấm (§2.1 của [hướng dẫn thiết kế](../design-guidelines.md)) và sẽ trượt khỏi bảng tương phản.
+Chữ của chip mang trạng thái, màu không phải tín hiệu duy nhất.
+
+## 2. Vòng điểm (`ScoreRing`)
+
+```tsx
+<ScoreRing kind="recovery" value={detail.value} state={scoreStateFromDetail(detail, day.calibration)} size="lg" order={0} />
+```
+
+| Prop | Ghi chú |
+|---|---|
+| `kind` | `recovery` (thang 100), `sleep` (thang 100), `strain` (thang 21) |
+| `value` | Số thực từ API; `null` khi chưa tính được. Hiển thị: Hồi phục, Giấc ngủ số nguyên (`76`), Strain một chữ số thập phân (`11,1`) |
+| `state` | `ScoreState` |
+| `size` | `lg` 160px (màn giải thích, số `text-metric-xl`), `md` 104px (hàng ba vòng trên Hôm nay, số `text-title-2`) |
+| `order` | 0, 1, 2: vị trí trong hàng ba vòng, trễ `--stagger-ring` × n |
+
+Bố cục từ trên xuống, căn giữa: vòng SVG (số ở giữa) → tên điểm `text-footnote` → nhãn mức hồi phục
+(chỉ Hồi phục có điểm: biểu tượng và chữ "Hồi phục tốt" / "Hồi phục vừa" / "Cần nghỉ ngơi") → chip
+hiệu chỉnh → dòng lý do.
+
+| Trạng thái | Giữa vòng | Cung | Dưới vòng |
+|---|---|---|---|
+| Đủ | `76` + `%` nhỏ (Hồi phục); `86`; `11,1` | Màu dải Hồi phục (`stroke-recovery-*`), `stroke-sleep`, `stroke-strain`; dài theo điểm/thang | Tên, nhãn mức |
+| Đang học | `5/14` + `ngày` (lg `text-title-1` để "13/14" vừa lòng vòng) | `stroke-text-subtle`, dài 5/14 chu vi; 0/14 chỉ có đường nền | Tên, chip "Đang học cơ thể bạn (5/14 ngày)" |
+| Tạm tính | Như Đủ | Như Đủ | Thêm chip "Tạm tính" |
+| Độ tin cậy thấp | Như Đủ | Như Đủ | Thêm chip "Độ tin cậy thấp" và dòng lý do |
+| Chưa có điểm | `—` màu `text-subtle` | Chỉ đường nền | Tên |
+
+Cặp màu: cung trên `ring-track` 4,93–8,58:1 (`stroke-text-subtle` trên `ring-track` 4,93:1 là cặp
+thêm cho trạng thái đang học, đã chạy `contrast-check.mjs --write`); chip `text-muted` và `text` trên
+`surface-raised`; nhãn mức `recovery-*` trên nền trang. Chip được xuống dòng, không cắt chữ, vì cột
+vòng `md` chỉ rộng khoảng 115px ở 402pt.
+
+## 3. Ô chỉ số (`MetricTile`)
+
+```tsx
+<MetricTile label="HRV đêm" value={formatNumber(61)} unit="ms" delta={`${formatDelta(3, "ms")} so với nền`} state={state} href="/chi-so" />
+```
+
+`value` là chuỗi đã định dạng qua `@/lib/format` (không kèm đơn vị), `unit` là phần tử riêng
+`text-footnote text-text-muted`. Có `href` thì cả ô là liên kết `cardVariants({ interactive: true })`
+(nhấn `surface-pressed`, vòng focus); không có thì là khối tĩnh.
+
+| Trạng thái | Số | Dòng dưới số | Chip |
+|---|---|---|---|
+| Đủ | `61 ms` | "+3 ms so với nền" | — |
+| Đang học, có số đo | `61 ms` | Thanh tiến độ 5/14 (`bg-text-subtle` trên `bg-ring-track`, trang trí); **ẩn** dòng so với nền vì chưa có nền | "Đang học cơ thể bạn (5/14 ngày)" |
+| Đang học, ô điểm chưa có số | `5/14 ngày` | Thanh tiến độ | "Đang học cơ thể bạn (5/14 ngày)" |
+| Tạm tính | `53 nhịp/phút` | "−1 nhịp/phút so với nền" | "Tạm tính" |
+| Độ tin cậy thấp | `7g12p`, hoặc `—` khi "Thiếu HRV đêm qua" | Dòng so với nền nếu có | "Độ tin cậy thấp" + dòng lý do |
+| Chưa có dữ liệu | `—` | — | — |
+
+## 4. Trình đọc màn hình
+
+Vòng điểm là `role="img"` với `aria-label` đủ câu (SVG và chữ bên trong không đọc riêng), do
+`describeScore()` sinh:
+
+| Trạng thái | Câu đọc |
+|---|---|
+| Đủ | "Hồi phục 76%, hồi phục tốt." · "Giấc ngủ 86 trên 100." · "Strain 11,1 trên 21." |
+| Đang học | "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu." |
+| Tạm tính | "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày." |
+| Độ tin cậy thấp | "Hồi phục 31%, cần nghỉ ngơi. Độ tin cậy thấp: thiếu HRV đêm qua." |
+| Cả hai | "Strain 9,8 trên 21. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập." |
+| Chưa có điểm | "Giấc ngủ: chưa có điểm." |
+
+Ô chỉ số đọc theo thứ tự nội dung: tên, số, đơn vị, dòng so với nền, chip, rồi "Lý do: …" (chữ
+`sr-only` trước dòng lý do). `—` được ẩn và thay bằng chữ ẩn "Chưa có dữ liệu". Biểu tượng chip và thanh
+tiến độ `aria-hidden`.
+
+## 5. Chuyển động và bản giảm chuyển động
+
+| Chuyển động | Bình thường | `prefers-reduced-motion: reduce` |
+|---|---|---|
+| Cung vòng chạy (`animate-ring-fill`) | Từ 0 tới giá trị cuối trong 1100ms, `ease-ring`; hàng ba vòng lệch 120ms | Tắt; cung hiện ngay giá trị cuối |
+| Cung tiến độ khi đang học | Như trên, chạy tới 5/14 | Hiện ngay |
+| Chip, thanh tiến độ ô chỉ số | Không chuyển động | Như bình thường |
+
+Cung đặt sẵn `stroke-dashoffset: var(--ring-offset)` (giá trị cuối) và `--ring-circumference`; keyframe
+`ring-fill` chỉ khai báo điểm đầu nên vòng đúng khi chuyển động tắt hoặc CSS hoạt ảnh không chạy. Số
+giữa vòng không đếm lên (bản dựng máy chủ hiện ngay số cuối); đếm số là việc tuỳ chọn của luồng FE theo
+[`motion.md`](motion.md).
+
+## 6. Ngoài phạm vi thành phần
+
+Gọi `GET /api/scores/:date`, chọn trạng thái tải, lỗi, ngoại tuyến (dùng `@/components/states`), thay
+khối "Đang học cơ thể bạn" và ba ô điểm hiện có trên `apps/web/src/app/page.tsx` (E4), phần "Vì sao" của
+màn giải thích (#69), và nhãn dải Giấc ngủ, mức Strain ([`score-bands.md`](score-bands.md)).
