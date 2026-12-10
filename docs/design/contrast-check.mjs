@@ -57,6 +57,7 @@ function allowedPairs() {
   for (const stroke of ["recovery-good", "recovery-fair", "recovery-low", "strain", "sleep", "stress"]) {
     pairs.push([stroke, "ring-track", "graphic", "Cung vòng điểm trên đường nền"]);
   }
+  pairs.push(["text-subtle", "ring-track", "graphic", "Cung và thanh tiến độ khi đang học nền (chưa có điểm)"]);
   onEachNeutral("border-strong", "graphic", "Viền ô nhập, công tắc, ô chọn");
   // Vòng tiêu điểm luôn cách thành phần 2px (outline-offset) nên nằm trên nền trung tính,
   // kể cả quanh nút hành động sáng màu.
