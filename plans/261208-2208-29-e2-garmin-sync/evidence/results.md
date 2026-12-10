@@ -23,11 +23,11 @@ Mọi evidence đã quét: không có key Garmin, mật khẩu, cookie, token, `
 | #35 FE | Key sai hiện lỗi kèm hướng dẫn | Đạt (sau sửa focus và h1) | `35/` |
 | #37 BE | Chuẩn hoá lại từ payload thô cho kết quả giống hệt | Đạt | `37/` |
 | #38 BE | Chạy cùng cửa sổ hai lần, số dòng không đổi | Đạt (cả với key thật) | `38/`, `real-key/MT-REAL-12-idempotent.txt` |
-| #39 BE | Ngắt giữa chừng rồi chạy lại không trùng dòng | Đạt | `39/`, `real-key/MT-REAL-04-backfill.txt` |
+| #39 BE | Ngắt giữa chừng rồi chạy lại không trùng dòng | Đạt; từ 10/12 nạp song song tối đa 3 người, không có 429 | `39/`, `39/MT-39-PAR.txt`, `real-key/MT-REAL-04-backfill.txt` |
 | #40 PO | Quy định nguồn cho giấc ngủ, buổi tập, khoảng trùng | Đạt | `40/`, `docs` quy tắc đa thiết bị |
 | #41 BE | Khoảng trùng không bị tính strain hai lần | Đạt | `41/` |
 | #43 BE | Khởi động lại giữa giờ không sinh job trùng | Đạt | `43/` |
-| #44 BE | Đủ 7 job mỗi người; tin 07:00 chạy 06:45 | Đạt | `44/` |
+| #44 BE | Đủ 7 job mỗi người; tin 07:00 chạy 06:45 | Đạt; từ 10/12 mốc trước tin sáng trùng mốc cố định được gộp (tin 06:15 còn 6 job) theo quyết định của chủ dự án | `44/`, `44/MT-44-10.txt` |
 | #45 BE | Tôn trọng `Retry-After`; một người lỗi không chặn người khác | Đạt | `45/` |
 | #46 BE | Payload mới của ngày đã qua làm điểm ngày đó cập nhật | Đạt ở phần xếp job tính lại; cách tính điểm thuộc E3 | `46/` |
 | #48 DS | Đủ bốn trạng thái nút | Đạt (11/12; MT-48-06 lệch kịch bản trên trang thử) | `48/` |
