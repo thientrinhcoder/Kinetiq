@@ -32,3 +32,10 @@ describe("OpenAPI: đồng bộ", () => {
   it.todo("có GET /api/sync/status trả 200 SyncStatus và GET /api/sync/{runId} trả 200 SyncRun, 404 ApiError");
   it.todo("components.schemas có SyncStatus và SyncCooldownError");
 });
+
+describe("OpenAPI: hồ sơ", () => {
+  it.todo("có GET và PUT /api/me/profile, đều yêu cầu phiên; GET trả 200 Profile, PUT nhận UpdateProfileRequest và trả 200 Profile");
+  it.todo("PUT khai báo 400 ApiError; cả hai khai báo 401 UNAUTHENTICATED và 403 PASSWORD_CHANGE_REQUIRED");
+  it.todo("components.schemas có Profile, Sex, UpdateProfileRequest; Sex gồm male, female, unspecified");
+  it.todo("biên: Profile.sleepNeedBaseMin có minimum 390, maximum 570 và cho phép null");
+});
