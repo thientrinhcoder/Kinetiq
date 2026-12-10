@@ -1,0 +1,12 @@
+SQL: select email, role, must_change_password from "user" order by created_at
+Kết quả (exit 0):
+admin@kinetiq.local | admin | f
+lan.tran@kinetiq.local | member | t
+khoi.nguyen@kinetiq.local | member | t
+
+SQL: select u.email, a.provider_id, a.password like '%:%' as hashed from account a join "user" u on u.id = a.user_id order by u.created_at
+Kết quả (exit 0):
+admin@kinetiq.local | credential | t
+lan.tran@kinetiq.local | credential | t
+khoi.nguyen@kinetiq.local | credential | t
+

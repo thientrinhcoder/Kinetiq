@@ -5,7 +5,10 @@ import {
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  CreateMemberRequestSchema,
+  CreateMemberResponseSchema,
   HealthResponseSchema,
+  ListMembersResponseSchema,
   MeResponseSchema,
   SourceConnectionSchema,
   SyncCooldownErrorSchema,
@@ -97,6 +100,38 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               content: { "application/json": { schema: z.union([AuthApiErrorSchema, ApiErrorSchema]) } },
             },
             "401": unauthenticated,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/admin/users": {
+        get: {
+          operationId: "listMembers",
+          summary: "Admin xem mọi tài khoản trong gia đình: Admin trước, rồi theo createdAt tăng dần",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Danh sách tài khoản", ...json(ListMembersResponseSchema) },
+            "401": unauthenticated,
+            "403": authErrorResponse("FORBIDDEN (không phải Admin) hoặc PASSWORD_CHANGE_REQUIRED"),
+            "429": rateLimited,
+          },
+        },
+        post: {
+          operationId: "createMember",
+          summary:
+            "Admin thêm thành viên: luôn vai trò member, mustChangePassword = true; đường tạo tài khoản duy nhất qua HTTP",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(CreateMemberRequestSchema) },
+          responses: {
+            "201": { description: "Đã tạo tài khoản", ...json(CreateMemberResponseSchema) },
+            "400": {
+              description:
+                "WEAK_PASSWORD (AuthApiError); VALIDATION_FAILED (ApiError) khi thiếu trường, email sai định dạng, họ tên rỗng hoặc dài hơn 80 ký tự, hay gửi trường lạ như role",
+              content: { "application/json": { schema: z.union([AuthApiErrorSchema, ApiErrorSchema]) } },
+            },
+            "401": unauthenticated,
+            "403": authErrorResponse("FORBIDDEN (không phải Admin) hoặc PASSWORD_CHANGE_REQUIRED"),
+            "409": authErrorResponse("EMAIL_TAKEN: email đã có tài khoản (không phân biệt hoa thường)"),
             "429": rateLimited,
           },
         },

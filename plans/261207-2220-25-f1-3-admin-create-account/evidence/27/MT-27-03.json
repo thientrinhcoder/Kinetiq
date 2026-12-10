@@ -1,0 +1,38 @@
+{
+  "case": "MT-27-03",
+  "title": "Chuẩn hoá họ tên và email",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "  Nguyễn Minh Khôi  ",
+          "email": " Khoi.Nguyen@Kinetiq.Local ",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "user": {
+            "id": "KBRtTFA9yHQOlBlsNdATAPMcPy76kGo2",
+            "email": "khoi.nguyen@kinetiq.local",
+            "name": "Nguyễn Minh Khôi",
+            "role": "member",
+            "mustChangePassword": true,
+            "createdAt": "2026-12-08T14:45:43.908Z"
+          }
+        }
+      }
+    }
+  ]
+}

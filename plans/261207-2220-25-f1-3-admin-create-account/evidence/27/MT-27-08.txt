@@ -1,0 +1,4 @@
+SQL: select count(*) from "user" where email='hung.pham@kinetiq.local'
+Kết quả (exit 0):
+0
+

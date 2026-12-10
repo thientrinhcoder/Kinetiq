@@ -63,3 +63,44 @@ describe("createMockPasswordService (đổi và đặt lại mật khẩu ở ch
     it.todo("localStorage bị chặn thì đổi mật khẩu vẫn có hiệu lực trong phiên tab, không ném lỗi");
   });
 });
+
+describe("createMockMemberService: quản trị thành viên ở chế độ mock", () => {
+  describe("listMembers, ca thường", () => {
+    it.todo("Admin 'admin@kinetiq.local' nhận Admin trước, rồi Trần Thị Lan, theo createdAt tăng dần");
+    it.todo("mỗi dòng có id, email, name, role, mustChangePassword, createdAt dạng ISO 8601 hợp lệ với MemberSummarySchema");
+    it.todo("thành viên vừa tạo nằm cuối danh sách");
+  });
+  describe("listMembers, ca lỗi", () => {
+    it.todo("chưa đăng nhập trả UNAUTHENTICATED");
+    it.todo("member 'lan.tran@kinetiq.local' đã đổi mật khẩu gọi danh sách trả FORBIDDEN");
+    it.todo("tài khoản còn mustChangePassword trả PASSWORD_CHANGE_REQUIRED trước FORBIDDEN");
+  });
+  describe("createMember, ca thường", () => {
+    it.todo("tạo Nguyễn Minh Khôi 'khoi.nguyen@kinetiq.local': kết quả created, role 'member', mustChangePassword true");
+    it.todo("email 'Khoi.Nguyen@Kinetiq.Local' được lưu dạng chữ thường; họ tên có khoảng trắng hai đầu được cắt");
+    it.todo("người mới đăng nhập được ngay bằng mật khẩu tạm và phiên có mustChangePassword true");
+    it.todo("người mới đổi mật khẩu xong thì mật khẩu tạm không còn đăng nhập được");
+    it.todo("Admin đặt lại mật khẩu được cho người mới tạo");
+  });
+  describe("createMember, ca biên", () => {
+    it.todo("họ tên đúng 80 ký tự (tính theo ký tự, có dấu tiếng Việt) được nhận");
+    it.todo("họ tên 81 ký tự trả validation-failed với lời ở ô name");
+    it.todo("mật khẩu tạm đúng 10 ký tự có chữ và số được nhận");
+  });
+  describe("createMember, ca lỗi", () => {
+    it.todo("email 'LAN.TRAN@kinetiq.local' (khác hoa thường với tài khoản có sẵn) trả EMAIL_TAKEN");
+    it.todo("email trùng người vừa tạo trong cùng phiên trả EMAIL_TAKEN");
+    it.todo("mật khẩu tạm 'abcdefghij' (không có số) trả WEAK_PASSWORD trước cả khi kiểm email trùng");
+    it.todo("email 'khoi.nguyen@' trả validation-failed với lời 'Email không hợp lệ.' ở ô email");
+    it.todo("họ tên chỉ có khoảng trắng trả validation-failed với lời 'Nhập họ tên.' ở ô name");
+    it.todo("member gọi tạo trả FORBIDDEN, danh sách không đổi");
+    it.todo("chưa đăng nhập trả UNAUTHENTICATED");
+  });
+  describe("lưu trữ", () => {
+    it.todo("thành viên đã tạo sống qua lần tải lại trang (applyMockMembers khi nạp module) và vẫn đăng nhập được");
+    it.todo("applyMockMembers chạy trước applyMockPasswordOverrides: mật khẩu người mới đã đổi vẫn có hiệu lực sau khi tải lại");
+    it.todo("dữ liệu kinetiq.mockMembers hỏng hoặc thiếu trường thì bỏ qua mục đó, không ném lỗi");
+    it.todo("mục trong kinetiq.mockMembers trùng email tài khoản mẫu thì bỏ qua");
+    it.todo("localStorage bị chặn thì người mới vẫn dùng được trong phiên tab, không ném lỗi");
+  });
+});

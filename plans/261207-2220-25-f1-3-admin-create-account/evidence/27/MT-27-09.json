@@ -1,0 +1,78 @@
+{
+  "case": "MT-27-09",
+  "title": "Thân không hợp lệ",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "   ",
+          "email": "lan.tran@",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "name",
+                "message": "Nhập họ tên."
+              },
+              {
+                "path": "email",
+                "message": "Email không hợp lệ."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "name",
+                "message": "Họ tên dài tối đa 80 ký tự."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

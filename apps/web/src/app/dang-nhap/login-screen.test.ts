@@ -78,3 +78,8 @@ describe("màn /dang-nhap", () => {
     it.todo("'/dang-nhap?tiep=%2Ftoi&ly-do=het-phien' khi gợi ý nền bị từ chối vẫn giữ 'Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.'");
   });
 });
+
+describe("không có lối đăng ký công khai", () => {
+  it.todo("màn '/dang-nhap' không có liên kết hay nút nào chứa chữ 'Đăng ký' hoặc 'Tạo tài khoản'");
+  it.todo("không có liên kết tới '/dang-ky' hay '/api/auth/sign-up'");
+});

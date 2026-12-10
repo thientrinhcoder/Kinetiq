@@ -1,0 +1,90 @@
+{
+  "case": "MT-27-07",
+  "title": "Mật khẩu tạm yếu",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "WEAK_PASSWORD",
+            "message": "Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "WEAK_PASSWORD",
+            "message": "Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "WEAK_PASSWORD",
+            "message": "Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số."
+          }
+        }
+      }
+    }
+  ]
+}

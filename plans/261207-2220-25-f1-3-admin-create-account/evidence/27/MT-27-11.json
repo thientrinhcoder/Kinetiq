@@ -1,0 +1,95 @@
+{
+  "case": "MT-27-11",
+  "title": "Người mới đăng nhập phải đổi mật khẩu",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/auth/sign-in/email",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "lan.tran@kinetiq.local",
+          "password": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "set-auth-token": "<đã che>"
+        },
+        "body": {
+          "redirect": false,
+          "token": "<đã che>",
+          "user": {
+            "name": "Trần Thị Lan",
+            "email": "lan.tran@kinetiq.local",
+            "emailVerified": false,
+            "image": null,
+            "createdAt": "2026-12-08T14:45:43.855Z",
+            "updatedAt": "2026-12-08T14:45:43.855Z",
+            "role": "member",
+            "banned": false,
+            "banReason": null,
+            "banExpires": null,
+            "mustChangePassword": true,
+            "id": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4341/api/me",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "user": {
+            "id": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm",
+            "email": "lan.tran@kinetiq.local",
+            "name": "Trần Thị Lan",
+            "role": "member",
+            "mustChangePassword": true,
+            "hasPasskey": false
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "PASSWORD_CHANGE_REQUIRED",
+            "message": "Bạn cần đặt mật khẩu mới trước khi tiếp tục."
+          }
+        }
+      }
+    }
+  ]
+}

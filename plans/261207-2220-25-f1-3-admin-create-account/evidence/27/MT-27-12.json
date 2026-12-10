@@ -1,0 +1,77 @@
+{
+  "case": "MT-27-12",
+  "title": "member gọi API Admin nhận 403",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/me/password",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "currentPassword": "<đã che>",
+          "newPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {},
+        "body": null
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Bạn không có quyền thực hiện thao tác này."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "Bạn không có quyền thực hiện thao tác này."
+          }
+        }
+      }
+    }
+  ]
+}

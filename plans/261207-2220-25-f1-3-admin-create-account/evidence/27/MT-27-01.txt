@@ -1,0 +1,3 @@
+Seed (chạy trước khi ghi evidence, đầu ra thật của lệnh seed:)
+Đã tạo tài khoản admin admin@kinetiq.local (id wXqaSEKsnkmpaptq1EqSrfbV2BGwAyD6).
+

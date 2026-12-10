@@ -6,8 +6,10 @@
  * - `public`: không cần phiên (đăng nhập, callback, kiểm tra sức khoẻ).
  * - `session`: cần phiên, chỉ chạm dữ liệu của chính người gọi.
  * - `admin`: chỉ Admin; thành viên và khách phải nhận 401 hoặc 403, kể cả khi thân rỗng.
+ * - `disabled`: đã tắt hẳn (`disabledPaths` của Better Auth), không ai dùng được kể cả Admin; mọi
+ *   người gọi phải nhận đúng 404. 401/403 nghĩa là đường còn sống sau lớp phân quyền nên trượt.
  */
-export type RouteAccess = "public" | "session" | "admin";
+export type RouteAccess = "public" | "session" | "admin" | "disabled";
 
 /**
  * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
@@ -30,6 +32,8 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/me": { access: "session", note: "người dùng của phiên, không nhận mã từ ngoài" },
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
+  "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
+  "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình (A chưa kết nối Garmin: 409)" },
   "GET /api/sources/garmin": { access: "session", note: "kết nối Garmin của chính mình, không nhận mã từ ngoài" },
   "PUT /api/sources/garmin": { access: "session", note: "dán key cho chính mình; thân không có apiKey nên 400" },
@@ -80,23 +84,23 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   [`GET ${AUTH}/passkey/list-user-passkeys`]: { access: "session", note: "passkey của chính mình" },
   [`POST ${AUTH}/passkey/delete-passkey`]: { access: "session", target: "passkey", note: "thân mang mã passkey của B" },
   [`POST ${AUTH}/passkey/update-passkey`]: { access: "session", target: "passkey", note: "thân mang mã passkey của B" },
-  [`POST ${AUTH}/admin/stop-impersonating`]: { access: "session", note: "chỉ có tác dụng với phiên đang mạo danh" },
   [`POST ${AUTH}/admin/has-permission`]: { access: "session", note: "kiểm quyền, không trả dữ liệu người dùng" },
 
-  // Better Auth: chỉ Admin.
+  // Better Auth: chỉ Admin (đọc). Các đường ghi của plugin admin đã tắt, xếp `disabled`.
   [`GET ${AUTH}/admin/get-user`]: { access: "admin", note: "đọc người dùng theo mã" },
   [`GET ${AUTH}/admin/list-users`]: { access: "admin", note: "danh sách người dùng" },
-  [`POST ${AUTH}/admin/create-user`]: { access: "admin", note: "tạo tài khoản (quy tắc 1)" },
-  [`POST ${AUTH}/admin/update-user`]: { access: "admin", note: "sửa người dùng theo mã" },
-  [`POST ${AUTH}/admin/set-role`]: { access: "admin", note: "đổi vai trò" },
+  [`POST ${AUTH}/admin/stop-impersonating`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/create-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/update-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/set-role`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
   [`POST ${AUTH}/admin/list-user-sessions`]: { access: "admin", note: "phiên của người khác" },
-  [`POST ${AUTH}/admin/ban-user`]: { access: "admin", note: "khoá tài khoản" },
-  [`POST ${AUTH}/admin/unban-user`]: { access: "admin", note: "mở khoá tài khoản" },
-  [`POST ${AUTH}/admin/impersonate-user`]: { access: "admin", note: "mạo danh người khác" },
-  [`POST ${AUTH}/admin/revoke-user-session`]: { access: "admin", note: "thu hồi phiên của người khác" },
-  [`POST ${AUTH}/admin/revoke-user-sessions`]: { access: "admin", note: "thu hồi phiên của người khác" },
-  [`POST ${AUTH}/admin/remove-user`]: { access: "admin", note: "xoá người dùng" },
-  [`POST ${AUTH}/admin/set-user-password`]: { access: "admin", note: "đặt mật khẩu người khác" },
+  [`POST ${AUTH}/admin/ban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/unban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/impersonate-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/revoke-user-session`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/revoke-user-sessions`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/remove-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/set-user-password`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
 };
 
 export function routeKey(method: string, path: string): string {
@@ -125,7 +129,7 @@ const DENIED_STATUSES = new Set([401, 403, 404]);
 
 /**
  * Chấm một lượt gọi bằng phiên không phải của B (A hoặc khách).
- * Route `admin`: phải 401 hoặc 403. Route khác: 401/403/404, hoặc thân (và header Location) không
+ * Route `disabled`: phải 404 với mọi người gọi. Route `admin`: phải 401 hoặc 403. Route khác: 401/403/404, hoặc thân (và header Location) không
  * chứa dấu nào của B. 5xx là trượt vì không kết luận được.
  *
  * Location trỏ lại đúng đường dẫn của yêu cầu (callback POST chuyển sang GET) chỉ lặp lại giá trị
@@ -138,6 +142,11 @@ export function judgeCall(
   requestPath?: string,
 ): CallVerdict {
   const { status } = response;
+  if (rule.access === "disabled") {
+    return status === 404
+      ? { pass: true, reason: "đường đã tắt (404)" }
+      : { pass: false, reason: `đường lẽ ra đã tắt nhưng trả ${status} thay vì 404` };
+  }
   if (rule.access === "admin") {
     return status === 401 || status === 403
       ? { pass: true, reason: `route admin từ chối (${status})` }

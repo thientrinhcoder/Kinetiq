@@ -1,12 +1,16 @@
 import {
   accountLockedMessage,
   AUTH_ERROR_MESSAGES,
+  CreateMemberRequestSchema,
   invalidCredentialsMessage,
   PasswordSchema,
+  SessionUserSchema,
   type AdminResetPasswordRequest,
   type AuthApiError,
   type AuthErrorCode,
   type ChangePasswordRequest,
+  type CreateMemberRequest,
+  type MemberSummary,
   type SessionUser,
 } from "@kinetiq/contracts";
 import {
@@ -19,7 +23,10 @@ import type {
   AdminResetPasswordResult,
   AuthClient,
   ChangePasswordResult,
+  CreateMemberFieldErrors,
+  CreateMemberResult,
   EmailCredentials,
+  ListMembersResult,
   SessionResult,
   SignInResult,
   SignOutResult,
@@ -36,12 +43,25 @@ export const MOCK_ADMIN_PASSWORD = "QuanTri2026kq";
 export interface MockAccount {
   user: SessionUser;
   password: string;
+  /** Thời điểm tạo (ISO 8601) cho danh sách ở /quan-tri; thiếu thì coi như `MOCK_SEED_CREATED_AT`. */
+  createdAt?: string;
 }
 
-export const MOCK_ACCOUNTS: readonly MockAccount[] = [
-  { user: meAdminFixture.user, password: MOCK_ADMIN_PASSWORD },
+/** Thời điểm tạo mặc định của tài khoản giả có sẵn. */
+export const MOCK_SEED_CREATED_AT = "2026-11-14T02:00:00.000Z";
+
+/**
+ * Tài khoản giả dùng chung cho phiên, mật khẩu và quản trị. Không `readonly`: thành viên Admin tạo
+ * ở chế độ mock được thêm vào đây để đăng nhập được ngay bằng mật khẩu tạm.
+ */
+export const MOCK_ACCOUNTS: MockAccount[] = [
+  { user: meAdminFixture.user, password: MOCK_ADMIN_PASSWORD, createdAt: MOCK_SEED_CREATED_AT },
   // Thành viên vừa được Admin đặt mật khẩu tạm: đăng nhập xong phải sang /doi-mat-khau.
-  { user: meMemberMustChangePasswordFixture.user, password: changePasswordRequestFixture.currentPassword },
+  {
+    user: meMemberMustChangePasswordFixture.user,
+    password: changePasswordRequestFixture.currentPassword,
+    createdAt: "2026-12-07T01:15:00.000Z",
+  },
 ];
 
 export const MOCK_AUTH_STORAGE_KEY = "kinetiq.mockAuth";
@@ -311,5 +331,150 @@ export function createMockPasswordService({
   };
 }
 
-// Mật khẩu đã đổi phải có hiệu lực ngay từ lần đăng nhập đầu sau khi tải lại trang.
+/** Thành viên Admin đã tạo ở chế độ mock (mật khẩu tạm lúc tạo); sống qua lần tải lại trang. */
+export const MOCK_MEMBERS_STORAGE_KEY = "kinetiq.mockMembers";
+
+interface StoredMember {
+  user: SessionUser;
+  password: string;
+  createdAt: string;
+}
+
+function parseStoredMembers(raw: string | null): StoredMember[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    const clean: StoredMember[] = [];
+    for (const entry of value) {
+      const { user, password, createdAt } = (entry ?? {}) as Record<string, unknown>;
+      const parsedUser = SessionUserSchema.safeParse(user);
+      if (!parsedUser.success || typeof password !== "string" || typeof createdAt !== "string") continue;
+      clean.push({ user: parsedUser.data, password, createdAt });
+    }
+    return clean;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Thêm thành viên đã tạo (lưu ở localStorage) vào danh sách tài khoản giả, bỏ qua email đã có.
+ * Gọi trước `applyMockPasswordOverrides` để mật khẩu họ đã đổi được áp lên.
+ */
+export function applyMockMembers(accounts: MockAccount[] = MOCK_ACCOUNTS, storage: MockStorage = browserStorage): void {
+  for (const member of parseStoredMembers(storage.read(MOCK_MEMBERS_STORAGE_KEY))) {
+    const key = normalizeEmail(member.user.email);
+    if (accounts.some((account) => normalizeEmail(account.user.email) === key)) continue;
+    accounts.push({ user: member.user, password: member.password, createdAt: member.createdAt });
+  }
+}
+
+function toMemberSummary({ user, createdAt }: MockAccount): MemberSummary {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    mustChangePassword: user.mustChangePassword,
+    createdAt: createdAt ?? MOCK_SEED_CREATED_AT,
+  };
+}
+
+/** Lời lỗi theo trường từ các vấn đề Zod; mỗi trường giữ lời đầu tiên. */
+function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: string }[]): CreateMemberFieldErrors {
+  const fields: CreateMemberFieldErrors = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if ((field === "name" || field === "email" || field === "temporaryPassword") && !fields[field]) {
+      fields[field] = issue.message;
+    }
+  }
+  return fields;
+}
+
+/** Mã tài khoản giả. `getRandomValues` có cả ở trang http qua mạng LAN, khác `randomUUID`. */
+function mockUserId(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(8));
+  return `usr_mock_${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export interface MockMemberService {
+  listMembers(): Promise<ListMembersResult>;
+  createMember(request: CreateMemberRequest): Promise<CreateMemberResult>;
+}
+
+/**
+ * `GET`/`POST /api/admin/users` ở chế độ mock, theo đúng thứ tự kiểm của API: chưa đăng nhập
+ * `UNAUTHENTICATED`; đang dùng mật khẩu tạm `PASSWORD_CHANGE_REQUIRED`; không phải Admin `FORBIDDEN`;
+ * mật khẩu tạm yếu `WEAK_PASSWORD`; thân sai `VALIDATION_FAILED`; email đã có (không phân biệt hoa
+ * thường) `EMAIL_TAKEN`. Người mới là `member`, `mustChangePassword = true`, đăng nhập được ngay
+ * bằng mật khẩu tạm. Danh sách: Admin trước, rồi theo thời điểm tạo tăng dần.
+ */
+export function createMockMemberService({
+  accounts = MOCK_ACCOUNTS,
+  now = Date.now,
+  delayMs = 0,
+  storage = browserStorage,
+  newId = mockUserId,
+}: Pick<MockAuthClientOptions, "now" | "delayMs" | "storage"> & {
+  accounts?: MockAccount[];
+  newId?: () => string;
+} = {}): MockMemberService {
+  applyMockMembers(accounts, storage);
+  applyMockPasswordOverrides(accounts, storage);
+
+  const wait = async () => {
+    if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+  };
+  const findAccount = (email: string) => accounts.find((account) => normalizeEmail(account.user.email) === email);
+  /** Quyền gọi API quản trị; trả mã lỗi nếu bị chặn. */
+  const guard = (): AuthErrorCode | undefined => {
+    const { sessionEmail } = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
+    const account = sessionEmail ? findAccount(sessionEmail) : undefined;
+    if (!account) return "UNAUTHENTICATED";
+    if (account.user.mustChangePassword) return "PASSWORD_CHANGE_REQUIRED";
+    if (account.user.role !== "admin") return "FORBIDDEN";
+    return undefined;
+  };
+
+  return {
+    async listMembers() {
+      await wait();
+      const blocked = guard();
+      if (blocked) return rejected(blocked);
+      const users = accounts
+        .map(toMemberSummary)
+        .sort(
+          (a, b) =>
+            Number(a.role !== "admin") - Number(b.role !== "admin") ||
+            a.createdAt.localeCompare(b.createdAt) ||
+            a.id.localeCompare(b.id),
+        );
+      return { kind: "listed", users };
+    },
+
+    async createMember(request) {
+      await wait();
+      const blocked = guard();
+      if (blocked) return rejected(blocked);
+      if (!PasswordSchema.safeParse(request.temporaryPassword).success) return rejected("WEAK_PASSWORD");
+      const parsed = CreateMemberRequestSchema.safeParse(request);
+      if (!parsed.success) return { kind: "validation-failed", fields: fieldErrors(parsed.error.issues) };
+      const { name, email, temporaryPassword } = parsed.data;
+      if (findAccount(email)) return rejected("EMAIL_TAKEN");
+
+      const createdAt = new Date(now()).toISOString();
+      const user: SessionUser = { id: newId(), email, name, role: "member", mustChangePassword: true, hasPasskey: false };
+      const account: MockAccount = { user, password: temporaryPassword, createdAt };
+      accounts.push(account);
+      const stored = parseStoredMembers(storage.read(MOCK_MEMBERS_STORAGE_KEY));
+      storage.write(MOCK_MEMBERS_STORAGE_KEY, JSON.stringify([...stored, { user, password: temporaryPassword, createdAt }]));
+      return { kind: "created", user: toMemberSummary(account) };
+    },
+  };
+}
+
+// Thành viên đã tạo và mật khẩu đã đổi phải có hiệu lực ngay từ lần đăng nhập đầu sau khi tải lại trang.
+applyMockMembers();
 applyMockPasswordOverrides();

@@ -1,0 +1,224 @@
+{
+  "402x874": {
+    "caseId": "MT-28-12",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:48.939Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "UNAUTHENTICATED",
+              "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "rpId": "localhost",
+            "challenge": "Y_3RheA3wO4M1e12YWehZBvuj-JTVAjCcj2dXwSPvXs",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "UNAUTHENTICATED",
+              "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "rpId": "localhost",
+            "challenge": "mabpbsnDq3Wkahp5gVnuy_FkJgcbiV6b5o_n5fvKSy8",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        }
+      }
+    ],
+    "extra": {
+      "dangKyStatus": 404
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-12",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:09.260Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": null
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "UNAUTHENTICATED",
+              "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "rpId": "localhost",
+            "challenge": "TwMd08mvvhPviuPxdFAWQJj6tyQ7oXHqkcyHPrl-GMI",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 401,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "UNAUTHENTICATED",
+              "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/generate-authenticate-options",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "rpId": "localhost",
+            "challenge": "v6TZ4ms_J5ULd43U9fTLWc2H5XN075vh4szvZNCLL3g",
+            "timeout": 60000,
+            "userVerification": "preferred"
+          }
+        }
+      }
+    ],
+    "extra": {
+      "dangKyStatus": 404
+    }
+  }
+}

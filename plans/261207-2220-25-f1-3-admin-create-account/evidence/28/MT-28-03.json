@@ -1,0 +1,332 @@
+{
+  "402x874": {
+    "caseId": "MT-28-03",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:41.078Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>"
+          },
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "ofF9njMIineF6yPKuedw7dIf7523NPu6",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>"
+          },
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "users": [
+              {
+                "id": "ofF9njMIineF6yPKuedw7dIf7523NPu6",
+                "email": "admin@kinetiq.local",
+                "name": "Nguyễn Minh Anh",
+                "role": "admin",
+                "mustChangePassword": false,
+                "createdAt": "2026-12-08T14:56:35.455Z"
+              },
+              {
+                "id": "LRC75v3YqN9HHnkth7QSEfEJj3Hvek5D",
+                "email": "khoi.nguyen@kinetiq.local",
+                "name": "Nguyễn Minh Khôi",
+                "role": "member",
+                "mustChangePassword": true,
+                "createdAt": "2026-12-08T14:56:40.081Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "lan.tran@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "SIgApezv33rV8lEWT2qjEWpAVk95rrn4",
+              "email": "lan.tran@kinetiq.local",
+              "name": "Trần Thị Lan",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:56:40.889Z"
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "LAN.TRAN@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "EMAIL_TAKEN",
+              "message": "Email này đã có tài khoản trong gia đình."
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "LAN.TRAN@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "EMAIL_TAKEN",
+              "message": "Email này đã có tài khoản trong gia đình."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "lanTemporaryPasswordRecorded": true,
+      "apiStatus": 409
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-03",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:01.582Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>"
+          },
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "WXE4pMChdJXCQ24ropR8XV13TkCYhS44",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>"
+          },
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "users": [
+              {
+                "id": "WXE4pMChdJXCQ24ropR8XV13TkCYhS44",
+                "email": "admin@kinetiq.local",
+                "name": "Nguyễn Minh Anh",
+                "role": "admin",
+                "mustChangePassword": false,
+                "createdAt": "2026-12-08T14:56:55.783Z"
+              },
+              {
+                "id": "i2WSshCyVi681Wb2YUlaR7sC9XKX0f5U",
+                "email": "khoi.nguyen@kinetiq.local",
+                "name": "Nguyễn Minh Khôi",
+                "role": "member",
+                "mustChangePassword": true,
+                "createdAt": "2026-12-08T14:57:00.402Z"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "lan.tran@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 201,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "Thlx5CTYx7FxMjwHQSvrAZptCyLfpgND",
+              "email": "lan.tran@kinetiq.local",
+              "name": "Trần Thị Lan",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:57:01.245Z"
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "cookie": "<redacted>",
+            "origin": "http://localhost:4451",
+            "content-type": "application/json"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "LAN.TRAN@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "EMAIL_TAKEN",
+              "message": "Email này đã có tài khoản trong gia đình."
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Trần Thị Lan",
+            "email": "LAN.TRAN@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 409,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "EMAIL_TAKEN",
+              "message": "Email này đã có tài khoản trong gia đình."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "lanTemporaryPasswordRecorded": true,
+      "apiStatus": 409
+    }
+  }
+}

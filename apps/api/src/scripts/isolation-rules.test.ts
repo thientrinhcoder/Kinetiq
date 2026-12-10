@@ -2,7 +2,9 @@ import { describe, it } from "vitest";
 
 describe("findRouteRule", () => {
   it.todo("GET /api/me, POST /api/me/password, POST /api/sync được phân loại session");
-  it.todo("POST /api/admin/users/reset-password và mọi /api/auth/admin/* được phân loại admin");
+  it.todo("POST /api/admin/users/reset-password và các đường đọc /api/auth/admin/get-user, list-users, list-user-sessions được phân loại admin");
+  it.todo("mọi đường ghi của plugin admin trong DISABLED_ADMIN_PLUGIN_PATHS (create-user, set-role, ban-user, stop-impersonating, ...) được phân loại disabled");
+  it.todo("GET /api/admin/users và POST /api/admin/users được phân loại admin: member nhận 403, khách nhận 401");
   it.todo("GET /api/health được phân loại public");
   it.todo("GET, PUT, DELETE /api/sources/garmin và POST /api/sources/garmin/check được phân loại session");
   it.todo("endpoint Better Auth nhiều method (GET và POST /api/auth/get-session) tra quy tắc theo từng method");
@@ -19,6 +21,9 @@ describe("fillPathParams", () => {
 
 describe("judgeCall", () => {
   it.todo("route admin: A (member) nhận 403 thì đạt; nhận 200 thì trượt kể cả thân rỗng");
+  it.todo("route disabled: A và khách nhận 404 thì đạt");
+  it.todo("lỗi: route disabled nhận 401, 403 hoặc 200 thì trượt vì đường còn sống sau lớp phân quyền");
+  it.todo("biên: route disabled nhận 404 vẫn bị lượt trượt nếu làm đổi trạng thái của B");
   it.todo("route session: 401, 403, 404 thì đạt");
   it.todo("route session: 200 thân { user: { id: <A> } } không chứa mã, email, tên, mã dòng hay dấu dữ liệu của B thì đạt");
   it.todo("route session: 200 thân chứa mã của B hoặc tên \"Nguyễn Minh Anh\" thì trượt, lý do nêu dấu bị lộ");

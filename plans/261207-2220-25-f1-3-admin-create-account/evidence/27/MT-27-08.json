@@ -1,0 +1,76 @@
+{
+  "case": "MT-27-08",
+  "title": "Gửi kèm role hoặc trường lạ",
+  "calls": [
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>",
+          "role": "admin"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "",
+                "message": "Không nhận trường: role."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "content-type": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": {
+          "name": "Phạm Văn Hùng",
+          "email": "hung.pham@kinetiq.local",
+          "temporaryPassword": "<đã che>",
+          "mustChangePassword": false
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "",
+                "message": "Không nhận trường: mustChangePassword."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

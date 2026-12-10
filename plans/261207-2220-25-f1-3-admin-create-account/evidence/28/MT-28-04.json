@@ -1,0 +1,80 @@
+{
+  "402x874": {
+    "caseId": "MT-28-04",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:41.187Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Nguyễn Minh Khôi",
+            "email": "khoi.nguyen@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "WEAK_PASSWORD",
+              "message": "Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "apiStatus": 400,
+      "apiCode": "WEAK_PASSWORD"
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-04",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:01.691Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Nguyễn Minh Khôi",
+            "email": "khoi.nguyen@kinetiq.local",
+            "temporaryPassword": "<redacted>"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "WEAK_PASSWORD",
+              "message": "Mật khẩu cần ít nhất 10 ký tự, gồm cả chữ và số."
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "apiStatus": 400,
+      "apiCode": "WEAK_PASSWORD"
+    }
+  }
+}

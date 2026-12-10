@@ -1,0 +1,51 @@
+{
+  "case": "MT-27-04",
+  "title": "Danh sách: Admin trước, rồi theo thời điểm tạo",
+  "calls": [
+    {
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4341/api/admin/users",
+        "headers": {
+          "Accept": "application/json",
+          "Authorization": "<đã che>"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "users": [
+            {
+              "id": "wXqaSEKsnkmpaptq1EqSrfbV2BGwAyD6",
+              "email": "admin@kinetiq.local",
+              "name": "Nguyễn Minh Anh",
+              "role": "admin",
+              "mustChangePassword": false,
+              "createdAt": "2026-12-08T14:44:17.542Z"
+            },
+            {
+              "id": "KTDaxtsIMlJ7B8MRGZvQE1Hoa23BhzWm",
+              "email": "lan.tran@kinetiq.local",
+              "name": "Trần Thị Lan",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:45:43.855Z"
+            },
+            {
+              "id": "KBRtTFA9yHQOlBlsNdATAPMcPy76kGo2",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": true,
+              "createdAt": "2026-12-08T14:45:43.908Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

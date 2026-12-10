@@ -1,0 +1,224 @@
+{
+  "402x874": {
+    "caseId": "MT-28-09",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:48.728Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "LRC75v3YqN9HHnkth7QSEfEJj3Hvek5D",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "LRC75v3YqN9HHnkth7QSEfEJj3Hvek5D",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/sign-out",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "success": true
+          }
+        }
+      }
+    ],
+    "extra": {}
+  },
+  "430x932": {
+    "caseId": "MT-28-09",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:09.048Z",
+    "traffic": [
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "i2WSshCyVi681Wb2YUlaR7sC9XKX0f5U",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/me",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "user": {
+              "id": "i2WSshCyVi681Wb2YUlaR7sC9XKX0f5U",
+              "email": "khoi.nguyen@kinetiq.local",
+              "name": "Nguyễn Minh Khôi",
+              "role": "member",
+              "mustChangePassword": false,
+              "hasPasskey": false
+            }
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/passkey/list-user-passkeys",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {},
+          "body": null
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/sign-out",
+        "origin": "trình duyệt",
+        "request": {
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {}
+        },
+        "response": {
+          "status": 200,
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": {
+            "success": true
+          }
+        }
+      }
+    ],
+    "extra": {}
+  }
+}

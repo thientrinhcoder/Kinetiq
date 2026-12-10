@@ -1,0 +1,94 @@
+{
+  "402x874": {
+    "caseId": "MT-28-05",
+    "viewport": "402x874",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:56:41.414Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Nguyễn Minh Khôi",
+            "email": "khoi.nguyen@kinetiq.local",
+            "temporaryPassword": "<redacted>",
+            "role": "admin"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "",
+                  "message": "Không nhận trường: role."
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "apiStatus": 400,
+      "apiCode": "VALIDATION_FAILED"
+    }
+  },
+  "430x932": {
+    "caseId": "MT-28-05",
+    "viewport": "430x932",
+    "apiMode": "api (NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api)",
+    "capturedAt": "2026-12-08T14:57:01.917Z",
+    "traffic": [
+      {
+        "method": "POST",
+        "path": "/api/admin/users",
+        "origin": "context.request (cùng cookie phiên trình duyệt)",
+        "request": {
+          "headers": {
+            "origin": "http://localhost:4451"
+          },
+          "body": {
+            "name": "Nguyễn Minh Khôi",
+            "email": "khoi.nguyen@kinetiq.local",
+            "temporaryPassword": "<redacted>",
+            "role": "admin"
+          }
+        },
+        "response": {
+          "status": 400,
+          "headers": {
+            "content-type": "application/json; charset=utf-8"
+          },
+          "body": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "",
+                  "message": "Không nhận trường: role."
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "extra": {
+      "apiStatus": 400,
+      "apiCode": "VALIDATION_FAILED"
+    }
+  }
+}

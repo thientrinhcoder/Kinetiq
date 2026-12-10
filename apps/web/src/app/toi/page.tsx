@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { resolveMockScenario } from "@/lib/data-source";
 import { GarminConnectionRow } from "./garmin-connection-row";
 import { scenarioQuery } from "./garmin/scenario-query";
+import { AdminLink } from "./admin-link";
 import { PasskeySection } from "./passkey-section";
 import { PasswordSections } from "./password-section";
 import { SignOutButton } from "./sign-out-button";
@@ -32,6 +33,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/toi">) {
           </li>
         </ul>
       </section>
+      <AdminLink />
       <PasskeySection />
       <PasswordSections />
       <SignOutButton />
