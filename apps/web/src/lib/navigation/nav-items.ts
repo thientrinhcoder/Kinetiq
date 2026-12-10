@@ -15,15 +15,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/toi", label: "Tôi" },
 ];
 
+/** Trang con của Hôm nay nằm ngoài tiền tố `/`: màn giải thích điểm `/diem/2026-12-01/hoi-phuc`. */
+const TODAY_CHILD_PREFIXES = ["/diem/"] as const;
+
 /**
  * Mục đang chọn theo tiền tố đường dẫn: `/chi-so/giac-ngu` → `/chi-so`.
- * `/` chỉ khớp chính xác. Trả về `null` khi không thuộc mục nào.
+ * `/` chỉ khớp chính xác, trừ trang con của Hôm nay (`/diem/…`). Trả về `null` khi không thuộc mục nào.
  */
 export function getActiveNavHref(pathname: string | null | undefined): NavHref | null {
   if (!pathname) return null;
   const path = pathname.split(/[?#]/, 1)[0] ?? "";
   if (!path.startsWith("/")) return null;
   const normalized = path.replace(/\/+$/, "") || "/";
+  if (TODAY_CHILD_PREFIXES.some((prefix) => normalized.startsWith(prefix))) return "/";
 
   for (const { href } of NAV_ITEMS) {
     if (href === "/") {
