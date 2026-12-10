@@ -1,6 +1,8 @@
 import { describe, it } from "vitest";
 
 describe("handler history-backfill", () => {
+  it.todo("đăng ký với localConcurrency 3: ba người kết nối cùng lúc được nạp song song, người thứ tư chờ một chỗ trống");
+  it.todo("hai job của cùng một người không bao giờ chạy cùng lúc (id cố định <user>:garmin:backfill)");
   it.todo("job { userId, source: garmin } chạy runHistoryBackfill với database của worker và hoàn tất khi tiến độ done");
   it.todo("HANDLERS có history-backfill; worker kiểm hàng đợi history-backfill tồn tại trước khi work");
   it.todo("biên: tiến độ đã done thì job hoàn tất ngay, không gọi nguồn");

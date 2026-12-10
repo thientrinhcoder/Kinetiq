@@ -7,9 +7,18 @@ import { defineHandler } from "./define-handler.js";
  * ném lời tiếng Việt để pg-boss thử lại theo `QUEUE_OPTIONS` (lùi luỹ thừa); lần thử lại bắt đầu từ
  * điểm dừng. Worker bị giết giữa chừng: heartbeat dừng, pg-boss thử lại job và cũng tiếp từ điểm dừng.
  */
+/**
+ * Số người được nạp lịch sử cùng lúc trên một worker. Mỗi người có key Garmin riêng và mỗi người chỉ có
+ * một job (id cố định), nên các job chạy song song không bao giờ dùng chung một key: nhịp gọi trên từng
+ * key giữ như khi chạy lần lượt. Giới hạn ở 3 để tổng lời gọi từ một máy chủ vẫn nhỏ (đo 14/11/2026:
+ * 186 lời gọi liền một key không gặp 429). Nếu Garmin vẫn trả 429, khúc đó lỗi, pg-boss thử lại sau ít
+ * nhất 60 giây và chạy tiếp từ điểm dừng, không mất hay trùng dữ liệu.
+ */
+export const HISTORY_BACKFILL_CONCURRENCY = 3;
+
 export const historyBackfillHandler = defineHandler<HistoryBackfillJob>(
   QUEUES.historyBackfill,
-  {},
+  { localConcurrency: HISTORY_BACKFILL_CONCURRENCY },
   ({ boss, database }) =>
     async (jobs) => {
       for (const job of jobs) {
