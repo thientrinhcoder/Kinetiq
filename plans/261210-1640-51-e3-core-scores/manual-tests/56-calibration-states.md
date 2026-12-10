@@ -34,7 +34,7 @@ sleep 5; WEB_PID=$(lsof -ti :$PORT -sTCP:LISTEN); echo "WEB_PID=$WEB_PID"
 | `mau-vong-hoc-0` | Vòng lg | Đang học 0/14 |
 | `mau-vong-hoc-13` | Vòng lg | Đang học 13/14 |
 | `mau-vong-tam-tinh` | Vòng lg | Hồi phục 58,2, tạm tính 9/14 |
-| `mau-vong-thieu-hrv` | Vòng lg | Hồi phục 31,4, độ tin cậy thấp: thiếu HRV |
+| `mau-vong-thieu-hrv` | Vòng lg | Hồi phục không tính được: thiếu HRV đêm qua (Spec §3.1) |
 | `mau-vong-thieu-deo` | Vòng lg | Giấc ngủ 71,6, độ tin cậy thấp: thiếu dữ liệu đeo |
 | `mau-vong-hai-ly-do` | Vòng lg | Strain 9,79, tạm tính 9/14 kèm thiếu dữ liệu đeo, chỉ tính buổi tập |
 | `mau-vong-trong` | Vòng lg | Giấc ngủ chưa có điểm |
@@ -120,12 +120,14 @@ sleep 5; WEB_PID=$(lsof -ti :$PORT -sTCP:LISTEN); echo "WEB_PID=$WEB_PID"
 
 ### MT-56-07 Độ tin cậy thấp luôn kèm lý do
 
-- **Dữ liệu:** `mau-vong-thieu-hrv`, `mau-vong-thieu-deo`, `mau-vong-hai-ly-do`, `mau-o-thieu-hrv`,
-  `mau-o-thieu-deo`, `mau-o-hai-ly-do`, vòng Strain trong `mau-hang-tam-tinh`.
-- **Kết quả mong đợi:** mỗi mẫu có chip "Độ tin cậy thấp" (biểu tượng vòng tròn chấm than) và ngay dưới
-  là dòng lý do đúng chữ: "Thiếu HRV đêm qua"; "Thiếu dữ liệu đeo"; "Thiếu dữ liệu đeo · Chỉ tính buổi
-  tập". Mẫu hai lý do có cả chip "Tạm tính" đứng trước. Ô `mau-o-thieu-hrv` hiện `—`. Không mẫu nào có chip
-  "Độ tin cậy thấp" mà thiếu dòng lý do.
+- **Dữ liệu:** `mau-vong-thieu-deo`, `mau-vong-hai-ly-do`, `mau-o-thieu-deo`, `mau-o-hai-ly-do`, vòng
+  Strain trong `mau-hang-tam-tinh`; riêng `mau-vong-thieu-hrv`, `mau-o-thieu-hrv` cho trạng thái không
+  tính được.
+- **Kết quả mong đợi:** mỗi mẫu độ tin cậy thấp có chip "Độ tin cậy thấp" (biểu tượng vòng tròn chấm than)
+  và ngay dưới là dòng lý do đúng chữ: "Thiếu dữ liệu đeo"; "Thiếu dữ liệu đeo · Chỉ tính buổi tập". Mẫu
+  hai lý do có cả chip "Tạm tính" đứng trước. Không mẫu nào có chip "Độ tin cậy thấp" mà thiếu dòng lý do.
+  Hai mẫu thiếu HRV (Spec §3.1: Hồi phục không tính) hiện `—`, không vẽ cung, một chip "Thiếu HRV đêm qua"
+  biểu tượng vòng gạch chéo và **không** có chip "Độ tin cậy thấp".
 - **Evidence:** ảnh các mẫu ở 402 và 430.
 
 ### MT-56-08 Ca lỗi: chưa có điểm, chưa có dữ liệu
@@ -142,9 +144,8 @@ sleep 5; WEB_PID=$(lsof -ti :$PORT -sTCP:LISTEN); echo "WEB_PID=$WEB_PID"
 - **Kết quả mong đợi:** mỗi vòng là một phần tử ảnh với nhãn đúng câu, ví dụ:
   - `mau-vong-du`: "Hồi phục 76%, hồi phục tốt."
   - `mau-vong-hoc`: "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu."
-  - `mau-vong-thieu-hrv`: "Hồi phục 31%, cần nghỉ ngơi. Độ tin cậy thấp: thiếu HRV đêm qua." (giữ
-    chữ hoa "HRV")
-  - `mau-vong-hai-ly-do`: "Strain 9,8 trên 21. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy
+  - `mau-vong-thieu-hrv`: "Hồi phục: chưa có điểm. Thiếu HRV đêm qua." (giữ chữ hoa "HRV")
+  - `mau-vong-hai-ly-do`: "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy
     thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
   - `mau-vong-trong`: "Giấc ngủ: chưa có điểm."
   VoiceOver không đọc riêng số giữa vòng hay biểu tượng. Ô `mau-o-hai-ly-do` đọc "… Độ tin cậy thấp, Lý do:

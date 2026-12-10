@@ -34,10 +34,10 @@ const RING_SPECIMENS: (ScoreRingProps & { id: string; caption: string })[] = [
   { id: "mau-vong-tam-tinh", caption: "Tạm tính, nền 9/14 ngày", kind: "recovery", value: 58.2, state: { kind: "provisional", daysCollected: 9 } },
   {
     id: "mau-vong-thieu-hrv",
-    caption: "Độ tin cậy thấp, thiếu HRV",
+    caption: "Không tính được, thiếu HRV đêm qua",
     kind: "recovery",
-    value: 31.4,
-    state: { kind: "full", lowConfidence: ["missing_hrv"] },
+    value: null,
+    state: { kind: "unscored", reasons: ["missing_hrv"] },
   },
   {
     id: "mau-vong-thieu-deo",
@@ -76,7 +76,7 @@ const TILE_SPECIMENS: (MetricTileProps & { id: string })[] = [
     delta: `${formatDelta(-1, "nhịp/phút")} so với nền`,
     state: { kind: "provisional", daysCollected: 9 },
   },
-  { id: "mau-o-thieu-hrv", label: "HRV đêm", value: null, unit: "ms", state: { kind: "full", lowConfidence: ["missing_hrv"] } },
+  { id: "mau-o-thieu-hrv", label: "HRV đêm", value: null, unit: "ms", state: { kind: "unscored", reasons: ["missing_hrv"] } },
   {
     id: "mau-o-thieu-deo",
     label: "Thời lượng ngủ",
@@ -124,7 +124,8 @@ export default function ScoreShowcasePage() {
         </Badge>
         <h1 className="text-title-1 text-text">Trạng thái điểm</h1>
         <p className="text-body text-text-muted">
-          Vòng điểm và ô chỉ số khi Kinetiq đang học cơ thể bạn, khi điểm còn tạm tính và khi độ tin cậy thấp.
+          Vòng điểm và ô chỉ số khi Kinetiq đang học cơ thể bạn, khi điểm còn tạm tính, khi độ tin cậy thấp và
+          khi hôm nay không tính được điểm.
           Thành phần chỉ trình bày, dữ liệu là mẫu cố định.
         </p>
         <nav aria-label="Mục trong trang" className="-mx-1 flex min-w-0 flex-wrap gap-1">

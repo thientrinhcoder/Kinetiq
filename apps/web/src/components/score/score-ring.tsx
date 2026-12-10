@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
-import { getRecoveryLevel, RECOVERY_LEVELS, type RecoveryLevel } from "@/components/ui/badge";
+import { createElement, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { CalibrationNotes } from "./calibration-notes";
+import { SCORE_COLOR_CLASSES, scoreBand, scoreBandIcon, type ScoreBandInfo } from "./score-bands";
 import {
   dayProgress,
   describeScore,
@@ -14,6 +14,7 @@ import {
 
 /*
  * Vòng điểm SVG, chỉ trình bày: nhận `value` và `state`, không gọi API.
+ * Màu cung và nhãn dải lấy từ `scoreBand()` (docs/design/score-bands.md), xếp dải theo số đã làm tròn.
  * Chuyển động theo docs/design/motion.md: cung đặt sẵn giá trị cuối, `animate-ring-fill` chỉ khai báo
  * điểm đầu nên khi giảm chuyển động vòng hiện ngay giá trị cuối. Mô tả: docs/design/score-states.md.
  */
@@ -23,27 +24,30 @@ const RADIUS = 52;
 const STROKE = 10;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-const RECOVERY_STROKE: Record<RecoveryLevel, string> = {
-  good: "stroke-recovery-good",
-  fair: "stroke-recovery-fair",
-  low: "stroke-recovery-low",
-};
-
-const RECOVERY_TEXT: Record<RecoveryLevel, string> = {
-  good: "text-recovery-good",
-  fair: "text-recovery-fair",
-  low: "text-recovery-low",
-};
-
-/** Nhãn mức hồi phục có biểu tượng, được xuống dòng (cột hẹp không cắt "Cần nghỉ ngơi"). */
-function RecoveryLevelLabel({ level }: { level: RecoveryLevel }) {
-  const { label, icon: Icon } = RECOVERY_LEVELS[level];
+/** Nhãn dải có biểu tượng, được xuống dòng (cột hẹp không cắt "Cần nghỉ ngơi"). */
+function BandLabel({ kind, info }: { kind: ScoreKind; info: ScoreBandInfo }) {
+  // createElement: biểu tượng tra theo dải lúc chạy, không khai báo thành phần mới trong lúc dựng.
+  const icon = createElement(scoreBandIcon(kind, info.band), {
+    "aria-hidden": true,
+    strokeWidth: 2.25,
+    className: "mt-0.5 size-3.5 shrink-0",
+  });
   return (
-    <span className={cn("inline-flex min-w-0 items-start gap-1 text-caption font-semibold", RECOVERY_TEXT[level])}>
-      <Icon aria-hidden="true" strokeWidth={2.25} className="mt-0.5 size-3.5 shrink-0" />
-      <span className="min-w-0">{label}</span>
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-start gap-1 text-caption font-semibold",
+        SCORE_COLOR_CLASSES[info.colorToken].text,
+      )}
+    >
+      {icon}
+      <span className="min-w-0">{info.label}</span>
     </span>
   );
+}
+
+/** Nhãn dải đưa vào câu đọc: "hồi phục tốt", "mức Tối ưu", "mức Vừa". */
+function spokenBand(kind: ScoreKind, info: ScoreBandInfo): string {
+  return kind === "recovery" ? info.label : `mức ${info.label}`;
 }
 
 const SIZE = {
@@ -63,19 +67,14 @@ export interface ScoreRingProps {
   className?: string;
 }
 
-function strokeClass(kind: ScoreKind, value: number | null, state: ScoreState): string {
-  if (state.kind === "learning") return "stroke-text-subtle";
-  if (kind === "recovery") return value === null ? "" : RECOVERY_STROKE[getRecoveryLevel(value)];
-  return kind === "sleep" ? "stroke-sleep" : "stroke-strain";
-}
-
 export function ScoreRing({ kind, value, state, size = "lg", order = 0, className }: ScoreRingProps) {
-  const scored = state.kind !== "learning" && value !== null && Number.isFinite(value);
+  const scored = state.kind !== "learning" && state.kind !== "unscored" && value !== null && Number.isFinite(value);
   const shownValue = scored ? value : null;
-  const level = kind === "recovery" && shownValue !== null ? getRecoveryLevel(shownValue) : null;
+  const band = scored ? scoreBand(kind, shownValue) : null;
   const fraction = ringFraction(kind, shownValue, state);
   const sizes = SIZE[size];
-  const label = describeScore(kind, shownValue, state, level ? RECOVERY_LEVELS[level].label : undefined);
+  const label = describeScore(kind, shownValue, state, band ? spokenBand(kind, band) : undefined);
+  const stroke = state.kind === "learning" ? "stroke-text-subtle" : band ? SCORE_COLOR_CLASSES[band.colorToken].stroke : "";
 
   const arcStyle = {
     "--ring-circumference": `${CIRCUMFERENCE}`,
@@ -104,7 +103,7 @@ export function ScoreRing({ kind, value, state, size = "lg", order = 0, classNam
               fill="none"
               strokeWidth={STROKE}
               strokeLinecap="round"
-              className={cn("animate-ring-fill", strokeClass(kind, shownValue, state))}
+              className={cn("animate-ring-fill", stroke)}
               style={arcStyle}
             />
           ) : null}
@@ -128,7 +127,7 @@ export function ScoreRing({ kind, value, state, size = "lg", order = 0, classNam
         </div>
       </div>
       <span className="text-footnote font-semibold text-text-muted">{SCORE_LABELS[kind]}</span>
-      {level ? <RecoveryLevelLabel level={level} /> : null}
+      {band ? <BandLabel kind={kind} info={band} /> : null}
       <CalibrationNotes state={state} align="center" />
     </div>
   );
