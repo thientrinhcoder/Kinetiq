@@ -7,7 +7,7 @@ const apiUrl = process.env.KINETIQ_API_URL ?? "http://localhost:3001";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@kinetiq/contracts"],
+  transpilePackages: ["@kinetiq/contracts", "@kinetiq/scoring"],
   // Service worker không được cache ở trình duyệt/CDN, nếu không bản cập nhật bị kẹt.
   async headers() {
     return [
