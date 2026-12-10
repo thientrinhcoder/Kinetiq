@@ -87,6 +87,9 @@ importers:
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
