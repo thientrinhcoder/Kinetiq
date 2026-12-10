@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Hợp đồng và nhánh tích hợp"
-status: pending
+status: completed
 priority: P0
 effort: "phiên điều phối"
 dependencies: []
@@ -25,6 +25,6 @@ Phiên điều phối làm trên `feat/e3-core-scores`, commit trước khi mở
   (ngày thường 76% xanh; HRV giảm 15% đỏ; đang học 5/14; tạm tính; độ tin cậy thấp).
 - Plan, phase, thư mục `manual-tests/`, `evidence/`, `reports/`.
 
-- [ ] `params/v1.ts`, `types.ts`
-- [ ] `contracts/scores.ts` và fixture
-- [ ] Bốn lệnh kiểm tra xanh, commit
+- [x] `params/v1.ts`, `types.ts`
+- [x] `contracts/scores.ts` và fixture
+- [x] Bốn lệnh kiểm tra xanh, commit

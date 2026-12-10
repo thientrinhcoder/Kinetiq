@@ -112,8 +112,8 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | [Hợp đồng và nhánh tích hợp](./phase-00-contracts.md) | Pending |
-| 1 | [Đặc tả, thiết kế, hồ sơ](./phase-01-spec-design-profile.md) | Pending |
+| 0 | [Hợp đồng và nhánh tích hợp](./phase-00-contracts.md) | Done |
+| 1 | [Đặc tả, thiết kế, hồ sơ](./phase-01-spec-design-profile.md) | In progress |
 | 2 | [Nền cá nhân, giao diện giải thích](./phase-02-baseline-explain-ui.md) | Pending |
 | 3 | [Bốn công thức](./phase-03-formulas.md) | Pending |
 | 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | Pending |
