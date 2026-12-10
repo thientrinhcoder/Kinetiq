@@ -18,8 +18,9 @@ Liên kết: [kết quả spike](./reports/garmin-field-matrix.md) (sinh ra ở 
 
 ## Requirements
 
-- [ ] Admin tạo tài khoản cho thành viên; không có đăng ký công khai. Đăng nhập bằng email, mật khẩu và passkey.
-- [ ] Vai trò `admin` và `member`; tài khoản đầu tiên là `admin`.
+- [ ] Người dùng tự đăng ký và đăng nhập bằng Google hoặc mã 6 số qua email; không có mật khẩu. Quy tắc ở [báo cáo 06/12/2026](../reports/brainstorm-261206-1256-self-signup-and-family-roles.md).
+- [ ] Vai trò hệ thống `admin` và `user`; `admin` gán theo `ADMIN_EMAILS`.
+- [ ] Nhóm gia đình: chủ mời bằng email, thu hồi lời mời, xoá thành viên; thành viên chấp nhận, từ chối, tự rời.
 - [ ] Mỗi người tự dán API key Garmin của mình; key được mã hoá AES-256-GCM khi lưu.
 - [ ] Mọi bảng dữ liệu cá nhân có `user_id` và chính sách RLS; ứng dụng kết nối bằng role không bỏ qua được RLS.
 - [ ] Worker đồng bộ lúc 02:00, 06:00, 10:00, 14:00, 18:00, 22:00 giờ Việt Nam và 15 phút trước giờ tin sáng của từng người (mặc định 06:15).
@@ -33,7 +34,8 @@ Liên kết: [kết quả spike](./reports/garmin-field-matrix.md) (sinh ra ở 
 
 **Cách ly dữ liệu.** Role Postgres `kinetiq_app` không có `BYPASSRLS`. Mỗi request mở một transaction
 và gọi `set_config('app.user_id', …, true)` cùng `set_config('app.role', …, true)` qua hàm
-`withUserContext`. Chính sách đọc: `user_id = app.user_id` hoặc `app.role = 'admin'`. Chính sách
+`withUserContext`. Chính sách đọc: `user_id = app.user_id`, hoặc `user_id` là `member` của gia đình mà `app.user_id`
+là `owner`. Admin hệ thống không có nhánh đọc riêng. Chính sách
 ghi: chỉ `user_id = app.user_id`. Worker dùng cùng cơ chế, đặt `app.user_id` theo người đang được
 đồng bộ. Migration chạy bằng role chủ sở hữu `kinetiq_owner` trên database `kinetiq`.
 
@@ -85,9 +87,9 @@ người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diệ
    `GET /api/health`) và cấu hình Next.js chuyển tiếp `/api/*`.
 2. Viết schema Drizzle và migration đầu; tạo role `kinetiq_app`, bật RLS và viết chính sách cho từng bảng.
 3. Viết `withUserContext` và test cách ly: hai người dùng, mỗi người chỉ đọc và ghi được dòng của
-   mình; admin đọc được cả hai nhưng không ghi được dòng của người khác.
-4. Spike rồi tích hợp Better Auth trong `apps/api`: email, mật khẩu, passkey, vai trò; phiên cookie
-   cho web, sẵn đường bearer token cho app mobile; trang Admin tạo tài khoản.
+   mình; chủ gia đình đọc được dòng của thành viên nhưng không ghi được; Admin không đọc được.
+4. Spike rồi tích hợp Better Auth trong `apps/api`: Google, mã email, vai trò, gia đình và lời mời;
+   phiên cookie cho web, sẵn đường bearer token cho app mobile; gửi email mã và lời mời.
 5. Viết `HealthSource` và adapter Garmin Personal theo danh sách endpoint của giai đoạn 1; mã hoá key; trang
    kết nối Garmin có nút "Kiểm tra kết nối".
 6. Viết worker: lịch 6 mốc, job trước tin sáng, `sync-user` ghi `raw_payloads` rồi chuẩn hoá, ghi
@@ -106,7 +108,7 @@ người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diệ
 - [ ] Monorepo và Docker Compose chạy được
 - [ ] Khung NestJS `apps/api` và chuyển tiếp `/api/*` từ web
 - [ ] Schema, RLS, test cách ly
-- [ ] Đăng nhập, vai trò, Admin tạo tài khoản
+- [ ] Đăng ký, đăng nhập, vai trò, nhóm gia đình và lời mời
 - [ ] Adapter Garmin và lưu key mã hoá
 - [ ] Worker đồng bộ theo lịch và trước tin sáng
 - [ ] Nút Đồng bộ ngay
@@ -134,5 +136,5 @@ người. Nút bấm gọi `POST /api/sync`, tạo job ưu tiên cao, giao diệ
 ## Security Considerations
 
 - Khoá mã hoá key Garmin nằm trong biến môi trường, không trong cơ sở dữ liệu.
-- Cookie phiên `HttpOnly`, `Secure`, `SameSite=Lax`; giới hạn số lần đăng nhập sai.
+- Cookie phiên `HttpOnly`, `Secure`, `SameSite=Lax`; mã email hết hạn sau 10 phút, sai 5 lần phải xin mã mới; giới hạn tần suất gửi mã theo email và IP.
 - Sao lưu `pg_dump` hằng đêm ra thư mục ngoài container.

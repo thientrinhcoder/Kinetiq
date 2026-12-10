@@ -144,6 +144,9 @@ con số đó cùng lịch sử cá nhân để viết khuyến nghị có lý d
 
 ### 4.4 Tài khoản, tách biệt dữ liệu, quyền Admin
 
+> Đã thay bởi [báo cáo 06/12/2026](./brainstorm-261206-1256-self-signup-and-family-roles.md): tự
+> đăng ký, Admin chỉ quản lý tài khoản, chủ gia đình xem dữ liệu thành viên.
+
 - Mỗi thành viên một tài khoản đăng nhập riêng, một kết nối Garmin riêng, một liên kết Telegram
   riêng.
 - Mọi bảng dữ liệu có cột `user_id`. Tách biệt được ép ở tầng cơ sở dữ liệu bằng Row-Level

@@ -35,7 +35,7 @@ Sở hữu: `apps/web/src/app/manifest.ts`, `apps/web/public/sw.js`, `apps/web/s
 
 1. #205: manifest tên và tên ngắn `Kinetiq`, service worker, trang ngoại tuyến, thẻ meta Apple,
    ghi nhớ tab cuối để mở lại đúng tab.
-2. #206: trang thử `/thu-pwa` cho bàn phím, cookie, passkey; `docs/spikes/ios-pwa.md` là checklist
+2. #206: trang thử `/thu-pwa` cho bàn phím, cookie, đăng nhập Google; `docs/spikes/ios-pwa.md` là checklist
    để chủ dự án chạy trên iPhone thật và ghi kết quả.
 
 ## Luồng `ds-components` (Design): #193 → #195

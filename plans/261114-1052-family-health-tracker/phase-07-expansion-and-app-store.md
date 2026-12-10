@@ -40,9 +40,8 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - [ ] Di chuyển dữ liệu gia đình lên RDS không mất dòng nào.
 - [ ] Bot Telegram chuyển sang webhook.
 - [ ] Adapter Garmin Starter: OAuth để người dùng cấp quyền, nhận webhook, xác thực chữ ký.
-- [ ] Nhiều hộ gia đình: bảng `households`, Admin theo hộ, RLS theo hộ cho quyền đọc của Admin.
-- [ ] Đăng ký công khai, đồng ý xử lý dữ liệu, xuất và xoá toàn bộ dữ liệu cá nhân, chính sách quyền riêng tư, miễn trừ y tế.
-- [ ] App iOS và Android bằng Expo: thông báo đẩy, đăng nhập passkey, dùng lại API hiện có.
+- [ ] Đồng ý xử lý dữ liệu, xuất và xoá toàn bộ dữ liệu cá nhân, chính sách quyền riêng tư, miễn trừ y tế.
+- [ ] App iOS và Android bằng Expo: thông báo đẩy, đăng nhập Google, Apple và mã email, dùng lại API hiện có.
 - [ ] Nguồn Apple Health và Health Connect: app đọc trên thiết bị, đẩy lên endpoint nhận dữ liệu
   của `apps/api`; adapter mới sau `HealthSource`.
 - [ ] Quy tắc ưu tiên khi hai nguồn cùng báo một chỉ số (ví dụ giấc ngủ từ Garmin và Apple Watch).
@@ -59,9 +58,8 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 4. Chuyển bot Telegram sang webhook.
 5. Nộp đơn gói Starter dưới tên tổ chức; khi được duyệt viết adapter OAuth và webhook sau
    `HealthSource`.
-6. Sao lưu, rồi thêm `households` và đổi chính sách RLS: Admin chỉ đọc được thành viên cùng hộ; mở
-   rộng test cách ly giữa các hộ.
-7. Viết luồng đăng ký, đồng ý, xuất và xoá dữ liệu; soạn chính sách quyền riêng tư.
+6. Mở rộng test cách ly giữa các gia đình với dữ liệu nhiều hộ thật.
+7. Viết luồng đồng ý, xuất và xoá dữ liệu; soạn chính sách quyền riêng tư.
 8. Viết app Expo cho iOS và Android trên API hiện có, thêm thông báo đẩy; kiểm tra trên iOS
    Simulator, máy ảo Android và máy thật.
 9. Thêm endpoint nhận dữ liệu thiết bị đẩy lên và adapter Apple Health, Health Connect; chốt quy
@@ -86,7 +84,7 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 - App chạy trên ECS với cùng mã nguồn, chỉ khác biến môi trường; số dòng mỗi bảng sau di chuyển
   khớp trước di chuyển.
 - Một người dùng ngoài gia đình đăng ký, kết nối Garmin qua OAuth và thấy điểm số sau đêm đầu tiên.
-- Admin của hộ A không đọc được dữ liệu hộ B (có test).
+- Chủ gia đình A không đọc được dữ liệu gia đình B (có test).
 - Người dùng tự xuất và xoá được toàn bộ dữ liệu của mình.
 - Bản dựng được App Store chấp nhận.
 
@@ -102,4 +100,4 @@ Liên kết: [báo cáo brainstorm](../reports/brainstorm-261114-1705-family-hea
 
 - Đánh giá bảo mật độc lập trước khi nhận người dùng ngoài: xác thực, RLS theo hộ, webhook, bí mật.
 - Dữ liệu trên RDS mã hoá khi lưu; bí mật chỉ nằm trong Secrets Manager.
-- Quyền đọc hội thoại AI của Admin phải được nêu rõ trong điều khoản khi có hộ gia đình ngoài.
+- Quyền đọc hội thoại AI của chủ gia đình phải được nêu rõ trong điều khoản và chính sách quyền riêng tư.
