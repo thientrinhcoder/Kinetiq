@@ -24,5 +24,8 @@ describe("ProfileSchema", () => {
   it("PUT hồ sơ cần ít nhất một trường", () => {
     expect(UpdateProfileRequestSchema.safeParse({}).success).toBe(false);
   });
-  it.todo("từ chối năm sinh trong tương lai");
+  it("từ chối năm sinh trong tương lai theo giờ Việt Nam", () => {
+    const nextYear = new Date().getUTCFullYear() + 2;
+    expect(ProfileSchema.safeParse({ birthYear: nextYear, sex: "male", sleepNeedBaseMin: null }).success).toBe(false);
+  });
 });

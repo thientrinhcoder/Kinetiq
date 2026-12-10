@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LocalDateSchema } from "./common.js";
+import { DEFAULT_TIMEZONE, LocalDateSchema } from "./common.js";
 import { BASELINE_DAYS_REQUIRED, RecoveryZoneSchema } from "./today.js";
 
 // Hồ sơ người dùng cho công thức điểm (`GET/PUT /api/me/profile`) và điểm của một ngày kèm phần
@@ -11,9 +11,20 @@ export type Sex = z.infer<typeof SexSchema>;
 /** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1). */
 export const SLEEP_NEED_BASE_RANGE = { min: 390, max: 570 } as const;
 
+/** Năm hiện tại theo giờ Việt Nam, tính ở mỗi lần kiểm để API chạy qua giao thừa vẫn đúng. */
+function currentYearInVietnam(now: Date = new Date()): number {
+  return Number(new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIMEZONE, year: "numeric" }).format(now));
+}
+
+const BirthYearSchema = z
+  .number()
+  .int()
+  .min(1900)
+  .refine((year) => year <= currentYearInVietnam(), { message: "Năm sinh không được ở tương lai" });
+
 export const ProfileSchema = z
   .object({
-    birthYear: z.number().int().min(1900).max(new Date().getUTCFullYear()).nullable(),
+    birthYear: BirthYearSchema.nullable(),
     sex: SexSchema,
     sleepNeedBaseMin: z
       .number()
