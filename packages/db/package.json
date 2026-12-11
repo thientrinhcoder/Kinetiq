@@ -28,6 +28,7 @@
     "migrate": "drizzle-kit migrate",
     "spike:rls-pool": "node --env-file-if-exists=../../.env src/spikes/rls-pool-spike.ts",
     "rls:check": "node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts",
+    "seed:days": "node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env src/scripts/seed-days.ts",
     "secrets:check": "tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env dist/scripts/check-secret-storage.js"
   },
   "dependencies": {
