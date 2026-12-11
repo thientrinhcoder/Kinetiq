@@ -1,0 +1,56 @@
+{
+  "id": "MT-76-22",
+  "note": "CDP latency 2000 ms delays the whole navigation response; no fallback observed in polls. Harness limit, not a pass.",
+  "polls": [
+    {
+      "url": "",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "status": true,
+      "hidden": false
+    }
+  ],
+  "shotDuringBusy": false,
+  "pass": false
+}

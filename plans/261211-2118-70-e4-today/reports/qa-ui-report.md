@@ -2,15 +2,22 @@
 
 Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/results-ui.md). Phạm vi: `feat/e4-today` tại `d3cc5cc`, bản `next start` cổng 4853, API thật cổng 4852, database `kinetiq_e4_qaui`. Không sửa code sản phẩm.
 
-## Tóm tắt
+## Tình trạng sau lượt 2 (sau khi sửa)
 
-- D-01 và D-02 (mức cao): khi API không phản hồi, màn mất bộ chọn ngày và hàng đồng bộ, và nút "Thử lại" không khôi phục dữ liệu sau khi API lên lại. Ảnh hưởng MT-76-21 và MT-77-19.
-- D-03 (mức trung bình): phiên không hợp lệ chuyển về đăng nhập thiếu `ly-do=het-phien`. Ảnh hưởng MT-77-18.
-- D-04 (mức trung bình): không thấy khung xương đang tải trong lúc chờ 2 giây. Ảnh hưởng MT-76-22.
-- D-05 (cần quyết định): người "đang học" có 5 ngày dữ liệu nhưng màn hiện 4/14. Kịch bản kỳ vọng 5/14. Chưa rõ kỳ vọng sai hay định nghĩa đếm sai.
-- D-06 và D-07 (mức thấp, cần xác nhận): 401 trong console ở màn mẫu, và một biểu tượng Strain hiển thị gần như vô hình.
+| Mã | Mức | Tình trạng | Ghi chú kiểm lại |
+|---|---|---|---|
+| D-01 | cao | Không phải lỗi (hành vi E1). Kịch bản đã tách | MT-76-21b: API dừng hẳn, bộ chặn tuyến hiện khối session, đúng theo E1. MT-76-21: chỉ /api/today lỗi, stepper và đồng bộ còn hiện |
+| D-02 | cao | Đã sửa | MT-76-21 và MT-76-21b: một Thử lại sau khi API lên, màn đủ dữ liệu |
+| D-03 | trung bình | Không phải lỗi (hành vi E1, tab mới) với ca (a); ca (b) chuyển thành D-08 | MT-77-18 (a1, a2): không có ly-do, đạt |
+| D-04 | trung bình | Đã sửa trong mã, chưa kết luận bằng công cụ | MT-76-22 (lượt 2): độ trễ CDP làm chậm cả phản hồi, không quan sát được khung xương. Khung xương có xuất hiện trong ca D-08 |
+| D-05 | cần quyết định | Không phải lỗi (công thức đặc tả §2.2: n không tính đêm của ngày đang xem) | MT-76-13 lượt 2: 4/14, còn 10 đêm, đạt |
+| D-06 | thấp | Còn mở | 401 trong console ở màn mẫu /thu-hom-nay |
+| D-07 | thấp | Không đổi (thiết kế E3) | Biểu tượng Strain, theo thiết kế |
+| D-08 | cao | Còn mở (lỗi mới, lượt 2) | MT-77-18 (b): xem mục dưới |
 
-## D-01: API dừng làm mất bộ chọn ngày và hàng đồng bộ
+Ghi chú lượt 2: các số đo và ảnh lượt 2 có hậu tố `-rerun`. Lượt 1 giữ nguyên để so sánh.
+
+## D-01: API dừng làm mất bộ chọn ngày và hàng đồng bộ (lượt 1; không phải lỗi, theo E1)
 
 - Mức: cao. Ca liên quan: MT-76-21, MT-77-19.
 - Tái hiện: đăng nhập tài khoản A, mở `/` khi API chạy (cổng 4852), dừng API, tải lại `/` ở 402×874.
@@ -18,7 +25,7 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 - Thực tế: chỉ còn khối "Chưa kiểm tra được phiên đăng nhập" với dòng "Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút." và nút "Thử lại". Không có h1, không có stepper, không có hàng đồng bộ (`data-slot` rỗng). Nguồn: `apps/web/src/components/routing/auth-gate.tsx` dòng 61 chặn cả trang khi không kiểm được phiên.
 - Evidence: `evidence/76/MT-76-21-402x874-down.png`, `evidence/76/MT-76-21.json` (khối `apiDown`, cả hai cỡ).
 
-## D-02: "Thử lại" không khôi phục dữ liệu sau khi API trở lại
+## D-02: "Thử lại" không khôi phục dữ liệu sau khi API trở lại (ĐÃ SỬA, lượt 1 ghi nhận lỗi)
 
 - Mức: cao. Ca liên quan: MT-76-21, MT-77-19. Tái hiện hai lần.
 - Tái hiện: như D-01, sau đó khởi động lại API (cùng lệnh `pnpm --filter @kinetiq/api start`), đợi cổng 4852 nhận kết nối (curl trả mã khác 000), rồi bấm "Thử lại" trên cùng trang.
@@ -26,7 +33,7 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 - Thực tế: sau 8 giây, khối "Không tải được dữ liệu / Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại." vẫn hiện. Lần khác sau 3 giây cũng vậy. Trong cùng thời điểm, `curl` tới `http://localhost:4853/` với cookie của A trả về trang đã có đủ dữ liệu ("Hôm nay, 11/12", không có chữ lỗi). Vì vậy máy chủ đã phục vụ đúng; lỗi nằm ở đường thử lại phía client, hoặc ở việc chưa tải lại dữ liệu sau `router.refresh()`. Chưa xác định nguyên nhân.
 - Evidence: `evidence/76/MT-76-21-402x874-after-retry.png`, `evidence/76/MT-76-21.json` (khối `retry.after`).
 
-## D-03: chuyển về đăng nhập thiếu lý do hết phiên
+## D-03: chuyển về đăng nhập thiếu lý do hết phiên (lượt 1; ca tab mới là hành vi E1)
 
 - Mức: trung bình. Ca liên quan: MT-77-18.
 - Tái hiện: mở `http://localhost:4853/?ngay=2026-11-20` với cookie `kinetiq.session_token` có giá trị sai (không phải token thật).
@@ -35,7 +42,7 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 - Ghi chú: ca này dùng token sai, không phải phiên đã hết hạn thật. Chưa kiểm được đường đi của phiên hết hạn thật, nên lỗi này có thể chỉ xảy ra ở một nhánh.
 - Evidence: `evidence/77/MT-77-18.json`, `evidence/77/MT-77-18-402x874.png`.
 
-## D-04: không quan sát được khung xương khi đang tải
+## D-04: không quan sát được khung xương khi đang tải (ĐÃ SỬA trong mã)
 
 - Mức: trung bình. Ca liên quan: MT-76-22.
 - Tái hiện: mở `/` với tài khoản A, bật độ trễ mạng 2000 ms bằng CDP, bấm `‹`. Chụp và kiểm 6 lần, mỗi lần cách 500 ms.
@@ -44,7 +51,7 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 - Cần xem: `apps/web/src/app/(today)/loading.tsx` có được Next dùng khi điều hướng bằng `Link` trong cùng nhóm route không. Chưa xác định.
 - Evidence: `evidence/76/MT-76-22.json`, `evidence/76/MT-76-22-402x874.png`.
 
-## D-05: số ngày đang học lệch với kịch bản (cần quyết định)
+## D-05: số ngày đang học lệch với kịch bản (KHÔNG PHẢI LỖI, công thức §2.2)
 
 - Mức: cần quyết định. Ca liên quan: MT-76-13, MT-77-09, MT-78-05.
 - Dữ liệu: người N có 5 dòng `daily_metrics` có HRV, từ 07/12 đến 11/12/2026 (`hrv_night_avg_ms` khác null). Màn và `calibration` của `/api/today?date=2026-12-11` báo `daysCollected: 4`, `daysRequired: 14`. Người B có 9 ngày seed và báo 8.
@@ -90,3 +97,13 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 2. D-02: nguyên nhân khiến "Thử lại" không tải lại dữ liệu. Cần người phát triển `fe-wire` xem `TodayError` và `router.refresh()`.
 3. D-01: màn có nên giữ bộ chọn ngày và hàng đồng bộ khi kiểm phiên thất bại, theo đặc tả MT-76-21? Hiện `auth-gate` thay cả trang.
 4. D-03: đường đi của phiên hết hạn thật có thêm `ly-do=het-phien` không? Cần một phiên đã hết hạn thật để kiểm.
+
+## D-08: phiên bị xoá ở máy chủ, bấm ‹ làm trang kẹt ở khung xương rồi trắng (MỚI, còn mở)
+
+- Mức: cao. Ca liên quan: MT-77-18 (b).
+- Tái hiện: đăng nhập tài khoản A, mở `/`, xoá các dòng `session` của người dùng A trong `kinetiq_e4_qaui`, rồi bấm `‹` (ngày trước) ở 402×874. Theo dõi 8 giây, mỗi giây một lần.
+- Mong đợi: chuyển tới `/dang-nhap?tiep=%2F%3Fngay%3D2026-12-10&ly-do=het-phien`, không có khối lỗi (MT-77-18 (b)).
+- Thực tế: URL vẫn `/`, khung xương bật `aria-busy="true"` suốt 8 giây; tới giây thứ tám tiêu đề `h1` không còn chữ. Không có chuyển hướng tới đăng nhập. Lỗi xảy ra cả khi chạy hai lần (lần đầu poll không ổn định, lần sau theo dõi đều đặn).
+- Bằng chứng: `evidence/77/MT-77-18-rerun.json` (khối `bDeletedSessionFixedPoll`), `evidence/77/MT-77-18-b-402x874-rerun.png` (khung xương).
+- Gợi ý điều tra (không sửa): điều hướng client khi RSC trả 401 có thể không tới bộ chặn tuyến, và trang bị treo ở Suspense. Cần xem `auth-gate` và đường xử lý 401 của `loadToday`.
+- Ghi chú: ca này dùng `DELETE FROM session` nên phiên bị vô hiệu ở máy chủ thay vì hết hạn tự nhiên. Chưa kiểm phiên hết hạn thật.
