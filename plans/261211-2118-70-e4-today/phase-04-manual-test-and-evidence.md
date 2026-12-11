@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Manual test và evidence"
-status: todo
+status: done
 priority: P0
 effort: "2 luồng QA song song"
 dependencies: [3]
@@ -20,7 +20,7 @@ tái hiện, evidence. Phiên điều phối giao sửa cho luồng sở hữu t
 request/response (header cookie đã che), `.txt` SQL và log, `evidence/72/p95.txt` (500 request,
 p50/p95/p99, cấu hình máy), `evidence/72/explain-*.txt`. Tổng hợp `evidence/results-api.md`.
 
-- [ ] Chạy đủ ca, tổng hợp
+- [x] Chạy đủ ca, tổng hợp
 
 ## `qa-ui`
 
@@ -31,10 +31,10 @@ kiểm không cuộn ngang, không bị Dynamic Island che, vùng chạm ≥ 44�
 trình đọc màn hình của vòng điểm; đo màn đầu (vị trí đáy đầu thẻ khuyến nghị so với đỉnh thanh điều
 hướng) lưu `.json`; LCP lưu `evidence/78/lcp-qa.json`. Tổng hợp `evidence/results-ui.md`.
 
-- [ ] Chạy đủ ca, tổng hợp
+- [x] Chạy đủ ca, tổng hợp
 
 ## Đóng plan
 
-- [ ] Bốn lệnh kiểm tra xanh trên `feat/e4-today`
-- [ ] `evidence/results.md` tổng hợp AC từng story: đạt hay không, đường dẫn evidence
-- [ ] Đồng bộ checkbox mọi phase, `status: completed`
+- [x] Bốn lệnh kiểm tra xanh trên `feat/e4-today`
+- [x] `evidence/results.md` tổng hợp AC từng story: đạt hay không, đường dẫn evidence
+- [x] Đồng bộ checkbox mọi phase, `status: completed`

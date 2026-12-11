@@ -14,7 +14,7 @@ Nhánh tích hợp `feat/e4-today`, ngày 11/12/2026 (Asia/Ho_Chi_Minh). Chi ti�
 | #75 Bộ chọn thành viên | Đạt cho member, người không có gia đình và Admin: không có bộ chọn | MT-75-01 (chủ gia đình có thành viên) thuộc E9 | `75/` |
 | #76 Thiết kế màn | Đạt bố cục, màn đầu, không cuộn ngang, vùng chạm, tương phản, các trạng thái Đầy đủ, Tạm tính, Đang học, thiếu HRV, lỗi, đang tải | VoiceOver (MT-76-23), phóng 200% (MT-76-26) | `76/` |
 | #77 Bộ chọn ngày, ba vòng | Đạt nhãn ngày, URL, biên điểm, API thật theo ngày, lỗi API, hết phiên | MT-77-10 trên API thật (đã kiểm bằng dữ liệu mẫu) | `77/` |
-| #78 Khuyến nghị, chỉ số, hoạt động | Đạt luật hiển thị, cảnh báo, ô Đang học chỉ có thanh tiến độ, chip lý do theo cờ, hoạt động, LCP | VoiceOver (MT-78-11) | `78/`, `78/lcp-qa.json` |
+| #78 Khuyến nghị, chỉ số, hoạt động | Đạt luật hiển thị, cảnh báo, ô Đang học chỉ có thanh tiến độ, chip lý do theo cờ, hoạt động, LCP | VoiceOver (MT-78-11) | `78/`, `78/lcp-qa-rerun.json` (đo lại sau khi đổi sang tải theo ngày: trung vị 1884 ms, cao nhất 1948 ms, ngưỡng 2000 ms; màn đầu vẫn đạt ở hai cỡ) |
 
 ## Lỗi tìm thấy và đã xử lý
 

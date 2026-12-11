@@ -1,7 +1,7 @@
 ---
 title: "E4: Màn hình Hôm nay"
 description: "6 story của Epic #70: tóm tắt ngày và GET /api/today, khuyến nghị bản luật cố định, chốt bộ chọn thành viên, thiết kế và giao diện màn Hôm nay."
-status: in-progress
+status: completed
 priority: P0
 effort: "5 đợt agent"
 issue: 70
@@ -117,7 +117,7 @@ mở đợt sau từ đầu nhánh tích hợp.
 | 1 | [Thiết kế, luật khuyến nghị, cân nặng](./phase-01-design-rules-weight.md) | Done |
 | 2 | [API Hôm nay, giao diện bằng fixture](./phase-02-today-api-and-ui.md) | Done |
 | 3 | [Ghép màn với API thật](./phase-03-wire-today.md) | Done |
-| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Todo |
+| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Done |
 
 ## Sở hữu tệp dùng chung
 
