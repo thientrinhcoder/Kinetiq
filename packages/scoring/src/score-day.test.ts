@@ -1,7 +1,7 @@
 import {
-  RecoveryScoreDetailSchema,
-  SleepScoreDetailSchema,
-  StrainScoreDetailSchema,
+  StoredRecoveryComponentsSchema,
+  StoredSleepComponentsSchema,
+  StoredStrainComponentsSchema,
 } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { computeLoad } from "./load.js";
@@ -165,11 +165,11 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
     expect(strain.components.target).toEqual({ min: target.range.min, max: target.range.max, cap: target.cap });
   });
 
-  it("components đúng dạng ScoreDaySchema bỏ value và confidence", () => {
+  it("components đúng dạng Stored*ComponentsSchema của hợp đồng (không thừa khoá)", () => {
     const shapes = {
-      recovery: RecoveryScoreDetailSchema.omit({ value: true, confidence: true }).strict(),
-      sleep: SleepScoreDetailSchema.omit({ value: true, confidence: true }).strict(),
-      strain: StrainScoreDetailSchema.omit({ value: true, confidence: true }).strict(),
+      recovery: StoredRecoveryComponentsSchema.strict(),
+      sleep: StoredSleepComponentsSchema.strict(),
+      strain: StoredStrainComponentsSchema.strict(),
     };
     for (const r of result.records) expect(() => shapes[r.kind].parse(r.components)).not.toThrow();
   });
