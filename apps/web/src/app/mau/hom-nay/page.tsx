@@ -47,7 +47,7 @@ const SAMPLES: Record<string, TodayResponse> = {
   "no-activities": { ...todayReadyFixture, activities: [] },
   insufficient: {
     ...todayReadyFixture,
-    scores: { ...todayReadyFixture.scores, recovery: { value: null, zone: null } },
+    scores: { ...todayReadyFixture.scores, recovery: { value: null, zone: null, flags: [] } },
     metrics: todayReadyFixture.metrics.map((tile) => (tile.key === "hrv_night" ? { ...tile, value: null, deltaFromBaseline: null } : tile)),
     recommendation: {
       ...todayReadyFixture.recommendation,

@@ -7,9 +7,9 @@ export const todayReadyFixture = TodayResponseSchema.parse({
   timezone: DEFAULT_TIMEZONE,
   algoVersion: "1.0.0",
   scores: {
-    recovery: { value: 72, zone: "green" },
-    sleep: { value: 84 },
-    strain: { value: 12.4 },
+    recovery: { value: 72, zone: "green", flags: [] },
+    sleep: { value: 84, flags: [] },
+    strain: { value: 12.4, flags: [] },
   },
   metrics: [
     { key: "hrv_night", value: 58, unit: "ms", deltaFromBaseline: 4 },
@@ -76,9 +76,9 @@ export const todayLearningFixture = TodayResponseSchema.parse({
   timezone: DEFAULT_TIMEZONE,
   algoVersion: "1.0.0",
   scores: {
-    recovery: { value: null, zone: null },
-    sleep: { value: 68 },
-    strain: { value: 8.7 },
+    recovery: { value: null, zone: null, flags: [] },
+    sleep: { value: 68, flags: [] },
+    strain: { value: 8.7, flags: [] },
   },
   metrics: [
     { key: "hrv_night", value: 41, unit: "ms", deltaFromBaseline: null },
@@ -129,9 +129,9 @@ export const todayProvisionalFixture = TodayResponseSchema.parse({
   timezone: DEFAULT_TIMEZONE,
   algoVersion: "1.0.0",
   scores: {
-    recovery: { value: 58, zone: "yellow" },
-    sleep: { value: 76 },
-    strain: { value: 9.3 },
+    recovery: { value: 58, zone: "yellow", flags: [] },
+    sleep: { value: 76, flags: [] },
+    strain: { value: 9.3, flags: [] },
   },
   metrics: [
     { key: "hrv_night", value: 47, unit: "ms", deltaFromBaseline: -3 },
@@ -186,9 +186,9 @@ export const todayAlertFixture = TodayResponseSchema.parse({
   timezone: DEFAULT_TIMEZONE,
   algoVersion: "1.0.0",
   scores: {
-    recovery: { value: 49, zone: "yellow" },
-    sleep: { value: 71 },
-    strain: { value: 6.8 },
+    recovery: { value: 49, zone: "yellow", flags: [] },
+    sleep: { value: 71, flags: [] },
+    strain: { value: 6.8, flags: [] },
   },
   metrics: [
     { key: "hrv_night", value: 49, unit: "ms", deltaFromBaseline: -9 },
