@@ -63,7 +63,7 @@ Quy ước worktree, kiểm thử và evidence kế thừa từ [E2](../261208-2
 |---|---|
 | `ALGO_VERSION = "1.1.0"` trong `packages/scoring/src/params/v1.ts`; mọi hằng số §11 nằm ở tệp này | Chủ dự án chọn theo đặc tả (10/12); chưa code nào chạy 1.0.0 (changelog §14) |
 | PO (#53, #54): agent soạn mục ca biên trong đặc tả và checklist duyệt `reports/po-spec-signoff.md`; chủ dự án ký | Agent không ký thay PO; BE làm tiếp trên bản nháp, PR chờ chữ ký |
-| Bảng `profiles` (`user_id` PK, `birth_year`, `sex` `male/female/unspecified`, `sleep_need_base_min` 390–570, RLS) và `GET/PUT /api/me/profile`, không UI | Chủ dự án chọn (10/12). Thiếu thì mặc định: `b` 1,80, nền ngủ 450 phút, HRmax từ `daily_metrics.max_hr_bpm` (Garmin), không có thì `208 − 0,7 × tuổi`, không có tuổi thì nhịp cao nhất 28 ngày |
+| Bảng `profiles` (`user_id` PK, `birth_year`, `sex` `male/female/unspecified`, `sleep_need_base_min` 390–570, RLS) và `GET/PUT /api/me/profile`, không UI | Chủ dự án chọn (10/12). Thiếu thì mặc định: `b` 1,80, nền ngủ 450 phút, HRmax xem dòng 11/12 bên dưới |
 | Cột `scores.components jsonb` ghi thành phần lúc tính | Lời giải thích luôn khớp điểm đã lưu, kể cả khi dữ liệu về muộn sau đó |
 | Hàm thuần nhận đầu vào chéo qua tham số: Hồi phục nhận `sleepPct`, Giấc ngủ nhận `strainYesterday`, Strain mục tiêu nhận `recovery` và chuỗi TRIMP ngày | Bốn luồng công thức làm song song; thứ tự tính trong ngày do `recompute-scores` sắp |
 | Thứ tự tính một ngày D: Strain D−1 → Giấc ngủ D → Hồi phục D → Strain D; tải 7/28 từ chuỗi TRIMP | Theo phụ thuộc trong §4.1, §5.1 |
@@ -73,6 +73,10 @@ Quy ước worktree, kiểm thử và evidence kế thừa từ [E2](../261208-2
 | Tính lại lịch sử (#67): hàng đợi `recompute-history` mỗi job một lô 14 ngày của một người, xong lô xếp lô kế tiếp với con trỏ ngày; upsert theo khoá tự nhiên nên chạy lại an toàn | Không cần bảng mới; điểm phiên bản cũ giữ nguyên vì khoá có `algo_version` |
 | Đọc điểm: API trả phiên bản hiện hành nếu có, không thì phiên bản mới nhất đã có, kèm `algoVersion` | "Điểm cũ vẫn xem được" trong lúc tính lại |
 | Spike #68: dữ liệu thật của chủ dự án trên `kinetiq_e3_real`, so Spearman với `sleeps.vendor_score` và Body Battery; tệp mẫu `cam-nhan.csv` để chủ dự án tự điền năng lượng 1–5 | Chủ dự án chọn (10/12); nhật ký chưa có |
+| HRmax và vùng nhịp tim từ Garmin `heart-rate-zones` (`maxHeartRateUsed`, `restingHeartRateUsed`, `zone1..5Floor`), đồng bộ mới và bảng `source_hr_profiles` (migration 0010, luồng `be-hrzones`); thiếu thì `208 − 0,7 × tuổi`, thiếu tuổi thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used` | Chủ dự án chọn (11/12); `daily_metrics.max_hr_bpm` là nhịp cao nhất trong ngày, không phải HRmax |
+| Giấc ngủ chính của ngày D là bản `sleeps` Garmin chọn gắn ngày dậy D, không lọc khung 03:00–14:00; không có thì ranh giới 04:00 | Chủ dự án (11/12): "không có làm ca đêm nhé, nên giấc ngủ chính là theo garmin thôi"; giữ 1.1.0 vì chưa có điểm nào lưu |
+| Strain ngày D cắt ở `sleep_start` của bản `sleeps` D+1, không có thì 04:00 D+1 | Theo Spec §2.1; chủ dự án không đổi (11/12) |
+| Xếp dải trên số đã làm tròn; ranh giới mức Strain < 6 · < 10 · < 14 · < 18 · ≥ 18; ACWR Tối ưu 0,8–1,3 gồm biên, Cao ≤ 1,5 | Chủ dự án duyệt (11/12) |
 
 ## Quy ước kiểm thử
 
@@ -92,7 +96,8 @@ nhận), `.txt` cho SQL, lệnh và log, `.png` cho UI.
 | 1 | `ds-calibration`, `feat/e3-ds-calibration` | #56 | hợp đồng | web 4731 |
 | 1 | `ds-score-bands`, `feat/e3-ds-score-bands` | #59 | hợp đồng | web 4732 |
 | 1 | `be-profile`, `feat/e3-be-profile` | hồ sơ, migration 0009 (phục vụ #55, #61, #63) | hợp đồng | `kinetiq_e3_profile`, api 4721 |
-| 2 | `be-baseline`, `feat/e3-be-baseline` | #55 | #53, #54 (nháp) | — (hàm thuần) |
+| 2 | `be-baseline`, `feat/e3-be-baseline` | #55 | #53, #54 (nháp) | `kinetiq_e3_baseline` |
+| 2 | `be-hrzones`, `feat/e3-be-hrzones` | đồng bộ `heart-rate-zones`, migration 0010 (phục vụ #63, #64) | 0009 | `kinetiq_e3_hrzones`, giả lập 4729 |
 | 2 | `fe-explain`, `feat/e3-fe-explain` | #69 (giao diện bằng fixture) | #56, #59 | web 4734 |
 | 3 | `be-recovery`, `feat/e3-be-recovery` | #58 | #55 | — |
 | 3 | `be-sleep`, `feat/e3-be-sleep` | #61 | #55 | — |
@@ -113,8 +118,8 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | # | Phase | Status |
 |---|---|---|
 | 0 | [Hợp đồng và nhánh tích hợp](./phase-00-contracts.md) | Done |
-| 1 | [Đặc tả, thiết kế, hồ sơ](./phase-01-spec-design-profile.md) | In progress |
-| 2 | [Nền cá nhân, giao diện giải thích](./phase-02-baseline-explain-ui.md) | Pending |
+| 1 | [Đặc tả, thiết kế, hồ sơ](./phase-01-spec-design-profile.md) | Done (chờ chủ dự án ký #53) |
+| 2 | [Nền cá nhân, giao diện giải thích](./phase-02-baseline-explain-ui.md) | In progress (#69 giao diện xong) |
 | 3 | [Bốn công thức](./phase-03-formulas.md) | Pending |
 | 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | Pending |
 | 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | Pending |
@@ -127,7 +132,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | `packages/scoring/src/types.ts`, `params/v1.ts` | đợt 0; sau đó chỉ thêm, ghi trong báo cáo luồng |
 | `packages/scoring/src/index.ts` | mỗi luồng thêm đúng một dòng `export`; phiên điều phối gộp |
 | `packages/contracts/src/*` | đợt 0; sau đó chỉ thêm |
-| `packages/db/drizzle/*`, `schema/health.ts` | chỉ `be-profile` (0009); số khác cần phiên điều phối cấp |
+| `packages/db/drizzle/*`, `schema/health.ts` | `be-profile` (0009), `be-hrzones` (0010); số khác cần phiên điều phối cấp |
 | `docs/health-metrics-formula-spec.md` | chỉ `po-spec` |
 | `apps/api/src/app.module.ts` | `be-profile` sửa `MeModule`, `be-scores-api` thêm `ScoresModule` |
 | `apps/worker/src/queues.ts`, `handlers/index.ts` | `be-recompute` (đợt 4), `be-history` thêm `recompute-history` (đợt 5) |

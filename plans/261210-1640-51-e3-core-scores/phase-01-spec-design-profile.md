@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Đặc tả, thiết kế, hồ sơ"
-status: pending
+status: completed
 priority: P0
 effort: "4 luồng song song"
 dependencies: [0]
@@ -23,8 +23,8 @@ với dữ liệu Garmin đã chuẩn hoá trong `packages/db/src/schema/health.
 quyết, dòng ký "Người duyệt / ngày". Sửa AC "v1.0.0" thành `1.1.0` trong ghi chú. Kịch bản
 `manual-tests/53-54-spec-review.md` (đối chiếu từng ca biên với hàm và dữ liệu mẫu).
 
-- [ ] Mục ca biên trong đặc tả
-- [ ] Checklist ký duyệt
+- [x] Mục ca biên trong đặc tả
+- [x] Checklist ký duyệt
 
 ## `ds-calibration` (#56)
 
@@ -35,7 +35,7 @@ Giao: `docs/design/score-states.md`; thành phần trình bày `apps/web/src/com
 thái. Theo `docs/design-guidelines.md`, `docs/design/motion.md` và tiêu chí chấp nhận chung của
 backlog. Kịch bản `manual-tests/56-calibration-states.md`, ca chụp 402×874 và 430×932.
 
-- [ ] Tài liệu, thành phần, trang thử
+- [x] Tài liệu, thành phần, trang thử
 
 ## `ds-score-bands` (#59)
 
@@ -48,7 +48,7 @@ token màu kiểm tương phản bằng `docs/design/contrast-check.mjs`. Hàm `
 liệu, trang thử dùng mục riêng `apps/web/src/app/thu-diem/bands-section.tsx`. Kịch bản
 `manual-tests/59-score-bands.md`.
 
-- [ ] Tài liệu, `score-bands.ts`, mục trang thử
+- [x] Tài liệu, `score-bands.ts`, mục trang thử
 
 ## `be-profile` (hồ sơ, phục vụ #55, #61, #63)
 
@@ -59,5 +59,5 @@ default '{}'`. Cập nhật `schema/health.ts`, `healthSchema`, test cách ly hi
 `docs/database-schema.md`. API `GET/PUT /api/me/profile` trong `MeModule` theo `ProfileSchema`, lỗi
 tiếng Việt. Kịch bản `manual-tests/profile-api.md` (người A không đọc, không ghi hồ sơ người B).
 
-- [ ] Migration, schema, RLS, test cách ly
-- [ ] API hồ sơ
+- [x] Migration, schema, RLS, test cách ly
+- [x] API hồ sơ

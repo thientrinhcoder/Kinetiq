@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Nền cá nhân, giao diện giải thích"
-status: pending
+status: in-progress
 priority: P0
 effort: "2 luồng song song"
 dependencies: [1]
@@ -30,4 +30,20 @@ có từng buổi tập và Strain mục tiêu. Dữ liệu từ fixture `@kinet
 `apps/web/src/lib/scores/load-score-day.ts` (đợt 4 đổi sang API). Dùng thành phần của #56, #59. Kịch bản
 `manual-tests/69-score-explain.md`, ca chụp 402×874 và 430×932.
 
-- [ ] Màn giải thích bằng fixture
+- [x] Màn giải thích bằng fixture
+
+## `be-hrzones` (thêm 11/12/2026, phục vụ #63, #64)
+
+Đồng bộ endpoint Garmin `heart-rate-zones` (tĩnh, một lần mỗi lần đồng bộ), lưu `raw_payloads`, chuẩn
+hoá vào bảng `source_hr_profiles` (migration 0010, RLS), máy chủ giả lập phát lại, hàm
+`readHrProfile` trả `hrMaxBpm` và `hrZoneFloorsBpm` cho `ProfileInput`. Kịch bản
+`manual-tests/hr-zones-sync.md`.
+
+- [ ] Đồng bộ, bảng, chuẩn hoá, hàm đọc
+
+## Ghi chú sau `fe-explain`
+
+- URL sai hiện trang không tìm thấy nhưng trả HTTP 200 (Next.js 16 stream layout trước `notFound()`);
+  ghi ở MT-69-09, chưa sửa.
+- Fixture "thiếu HRV" và "trần an toàn" đang ở `apps/web/src/lib/scores/score-samples.ts`; luồng
+  `be-scores-api` chuyển vào `packages/contracts/src/fixtures/scores.ts`.
