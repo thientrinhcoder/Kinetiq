@@ -4,6 +4,7 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận ba điểm Hồi phục 0–100, Giấc ngủ 0–100, Strain 0–21 kèm algoVersion");
   it.todo("chấp nhận đúng bốn ô chỉ số: HRV đêm, nhịp tim nghỉ, thời gian ngủ, số bước");
   it.todo("chấp nhận trạng thái \"đang học cơ thể bạn\" với 5/14 ngày và điểm Hồi phục null");
+  it.todo("chấp nhận cờ lý do missing_hrv ở Hồi phục khi điểm null; từ chối cờ không có trong danh sách; thiếu trường flags thì lỗi");
   it.todo("chấp nhận khuyến nghị ready kèm driver, câu mở đầu, các mục theo thứ tự và facts có cấu trúc");
   it.todo("chấp nhận khuyến nghị insufficient_data khi chưa có điểm Hồi phục, không có Strain mục tiêu");
   it.todo("chấp nhận cảnh báo hrv_low_streak với chuỗi HRV [58, 52, 49] ms");
