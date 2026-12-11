@@ -13,5 +13,13 @@ describe("calibrationFor", () => {
   it.todo("dòng recovery full, 11 ngày: full 14/14");
   it.todo("dòng recovery provisional, 9 ngày: provisional 9/14; 3 ngày thì kẹp lên 7");
   it.todo("không có dòng recovery (thiếu HRV), 15 ngày: full theo số ngày");
+  it.todo("dòng recovery confidence null (thiếu HRV), 15 ngày: chọn giai đoạn theo số ngày, full 14/14, không ném lỗi");
+  it.todo("dòng recovery confidence null, 9 ngày: provisional 9/14");
   it.todo("biên: số ngày âm hoặc lẻ được cắt về số nguyên không âm");
+});
+
+describe("toScoreRow", () => {
+  it.todo("dòng có value và confidence 'full': giữ nguyên");
+  it.todo("biên: value null và confidence null (ngày không tính được Hồi phục) được nhận, không ném lỗi");
+  it.todo("lỗi: confidence 'high' ném lỗi không hợp lệ");
 });

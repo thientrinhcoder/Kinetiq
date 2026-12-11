@@ -119,15 +119,21 @@ export const scoreDayCappedFixture: ScoreDay = ScoreDaySchema.parse({
   strain: { ...scoreDayReadyFixture.strain, target: { min: 11.6, max: 14.6, cap: 8 } },
 });
 
-/** Tách một ngày điểm thành các dòng `scores` như luồng tính lại ghi (bỏ loại không có điểm). */
+/**
+ * Tách một ngày điểm thành các dòng `scores` như luồng tính lại ghi. Loại không có điểm và không có cờ
+ * lý do thì không có dòng; loại không có điểm nhưng có cờ (thiếu HRV) vẫn có dòng với `value` null.
+ */
 function rowsOfDay(day: ScoreDay): ScoreRow[] {
   const kinds: ScoreKind[] = ["recovery", "sleep", "strain"];
   return kinds.flatMap((kind) => {
     const { value, confidence, ...components } = day[kind];
-    if (value === null || confidence === null) return [];
+    if (value === null && components.flags.length === 0) return [];
     return [{ kind, value, confidence, algoVersion: day.algoVersion, components }];
   });
 }
 
 /** Ba dòng `scores` (recovery, sleep, strain) của ngày 01/12/2026 trong `scoreDayReadyFixture`. */
 export const scoreRowsReadyFixture: ScoreRow[] = rowsOfDay(scoreDayReadyFixture);
+
+/** Các dòng `scores` của `scoreDayMissingHrvFixture`: dòng `recovery` có `value` và `confidence` null, cờ `missing_hrv`. */
+export const scoreRowsMissingHrvFixture: ScoreRow[] = rowsOfDay(scoreDayMissingHrvFixture);

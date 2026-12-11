@@ -50,9 +50,11 @@ export class ScoresService {
 
 type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;
 
-/** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. */
-function toScoreRow(row: SelectedRow): ScoreRow {
-  const confidence = row.confidence === "full" || row.confidence === "provisional" ? row.confidence : null;
-  if (confidence === null) throw new Error(`ScoresService: confidence không hợp lệ "${row.confidence}"`);
+/** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. `confidence` null là hợp lệ. */
+export function toScoreRow(row: SelectedRow): ScoreRow {
+  const { confidence } = row;
+  if (confidence !== null && confidence !== "full" && confidence !== "provisional") {
+    throw new Error(`ScoresService: confidence không hợp lệ "${confidence}"`);
+  }
   return { ...row, kind: ScoreKindSchema.parse(row.kind), confidence };
 }

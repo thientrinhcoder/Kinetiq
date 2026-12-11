@@ -43,15 +43,16 @@ const STAGE_RANGE = {
  * Trạng thái hiệu chỉnh của một ngày. `daysWithData`: số ngày có `sleeps` hoặc `daily_metrics` trong 28
  * ngày trước ngày đó.
  * - Chưa có dòng điểm nào: `learning`, `daysCollected` = `daysWithData` chặn trên 14.
- * - Có dòng Hồi phục: giai đoạn theo `confidence` của dòng đó (điểm đã tính với nền nào thì giải thích
- *   theo nền đó); không có thì theo số ngày (`calibrationStage` của `@kinetiq/scoring`).
+ * - Có dòng Hồi phục với `confidence`: giai đoạn theo `confidence` của dòng đó (điểm đã tính với nền nào
+ *   thì giải thích theo nền đó); không có dòng, hoặc dòng không điểm (`confidence` null) thì theo số ngày
+ *   (`calibrationStage` của `@kinetiq/scoring`).
  *   `daysCollected` kẹp vào khoảng của giai đoạn để chip "x/14 ngày" không mâu thuẫn với giai đoạn.
  */
 export function calibrationFor(rows: ReadonlyArray<Pick<ScoreRow, "kind" | "confidence">>, daysWithData: number): ScoreCalibration {
   const days = Math.max(0, Math.min(Math.trunc(daysWithData), BASELINE_DAYS_REQUIRED));
   if (rows.length === 0) return { stage: "learning", daysCollected: days, daysRequired: BASELINE_DAYS_REQUIRED };
   const recovery = rows.find((row) => row.kind === "recovery");
-  const stage = recovery ? recovery.confidence : calibrationStage(days);
+  const stage = recovery?.confidence ?? calibrationStage(days);
   const range = STAGE_RANGE[stage];
   return {
     stage,

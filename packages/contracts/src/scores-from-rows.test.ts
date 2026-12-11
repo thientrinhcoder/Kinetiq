@@ -3,6 +3,7 @@ import {
   scoreDayCappedFixture,
   scoreDayMissingHrvFixture,
   scoreDayReadyFixture,
+  scoreRowsMissingHrvFixture,
   scoreRowsReadyFixture,
 } from "./fixtures/scores.js";
 import {
@@ -98,4 +99,16 @@ describe("scoreDayFromRows", () => {
   it("lỗi: value ngoài miền (Strain 22) bị ScoreDaySchema từ chối", () => {
     expect(() => scoreDayFromRows("2026-12-01", [{ ...rowOf("strain"), value: 22 }], FULL)).toThrow();
   });
+
+  it("dòng recovery value null, confidence null, cờ missing_hrv ghép đúng scoreDayMissingHrvFixture", () => {
+    expect(scoreRowsMissingHrvFixture.find((row) => row.kind === "recovery")).toMatchObject({
+      value: null,
+      confidence: null,
+    });
+    expect(scoreDayFromRows("2026-12-01", scoreRowsMissingHrvFixture, FULL)).toEqual(scoreDayMissingHrvFixture);
+  });
+
+  it.todo("bình thường: dòng sleep, strain có confidence null (nền đang học) vẫn ghép được, giữ nguyên value");
+  it.todo("biên: dòng recovery null có cờ main_sleep_too_short hoặc no_main_sleep ghép thành Hồi phục null kèm đúng cờ");
+  it.todo("lỗi: dòng recovery value null mà components sai dạng vẫn bị từ chối");
 });

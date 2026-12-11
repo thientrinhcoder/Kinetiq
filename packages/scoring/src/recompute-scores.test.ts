@@ -155,6 +155,7 @@ describe("recomputeScores", () => {
   });
 
   it.todo("ngày đã có điểm nhưng lần tính lại không còn bản ghi kind đó: scope.dates gồm ngày đó để lớp lưu xoá dòng cùng algo_version");
+  it.todo("ngày thiếu HRV: save nhận dòng recovery value null, confidence null, components.flags có missing_hrv");
   it.todo("load ném lỗi: không gọi save, lỗi được ném lại cho handler");
   it.todo("save ném lỗi: lỗi được ném lại, không ghi log thành công");
   it.todo("không ghi log giá trị đo sức khoẻ, chỉ userId, ngày và số đếm");

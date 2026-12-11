@@ -13,9 +13,12 @@
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
 // đêm trước tính lại từ dữ liệu.
 //
-// Quy tắc ghi: nền HRV n < 7 hoặc không tính được Hồi phục thì không có bản ghi `recovery`; không có giấc
-// ngủ chính thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi
-// `strain`. `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), còn lại `full`.
+// Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
+// chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
+// n < 7 mà không có lý do nào trong ba lý do đó thì không có bản ghi `recovery`. Không có giấc ngủ chính
+// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`.
+// `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
+// (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
 import { computeLoad } from "./load.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
@@ -143,9 +146,10 @@ export interface StoredStrainComponents {
 }
 
 interface RecordBase {
-  /** Số thực, không làm tròn. */
-  value: number;
-  confidence: ScoreConfidence;
+  /** Số thực, không làm tròn; `null` khi ngày có bản ghi nhưng không tính được điểm. */
+  value: number | null;
+  /** `null` khi không có điểm hoặc nền HRV còn đang học (n < 7). */
+  confidence: ScoreConfidence | null;
 }
 
 export type ScoreDayRecord =
@@ -174,6 +178,9 @@ const dateOf = (day: number): LocalDate => new Date(day * DAY_MS).toISOString().
 
 const confidenceOf = (flags: readonly ScoreFlag[]): ScoreConfidence =>
   flags.includes("provisional") ? "provisional" : "full";
+
+/** Lý do Hồi phục không tính được mà người dùng cần thấy (Spec §3.1); có một trong ba thì ghi dòng null. */
+const UNSCORED_FLAGS: readonly ScoreFlag[] = ["missing_hrv", "main_sleep_too_short", "no_main_sleep"];
 
 /** Bảng theo ngày, chỉ giữ ngày trong `[lo, hi]` (số ngày); cùng ngày giữ bản sau. */
 function byDay<T extends { date: LocalDate }>(rows: readonly T[], lo: number, hi: number): Map<number, T> {
@@ -344,7 +351,12 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const dayToday = validated.get(today)!;
   const baselines = baselinesAt(today);
   const recovery = computeRecovery({ day: dayToday, baselines, sleepPct: sleep.value });
-  const recoveryWritten = recovery.value !== null && baselines.lnHrv.stage !== "learning";
+  const hrvLearning = baselines.lnHrv.stage === "learning";
+  const recoveryWritten = recovery.value !== null && !hrvLearning;
+  const recoveryUnscored = !recoveryWritten && recovery.flags.some((flag) => UNSCORED_FLAGS.includes(flag));
+  // Sleep, Strain tính khi nền HRV còn học thì chưa nói được độ tin cậy.
+  const confidenceWhenScored = (flags: readonly ScoreFlag[]): ScoreConfidence | null =>
+    hrvLearning ? null : confidenceOf(flags);
 
   // 6. Strain D. 7. Tải từ chuỗi TRIMP, bắt đầu ở ngày đầu tiên có dữ liệu.
   const strainToday = strains.get(today);
@@ -373,11 +385,19 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
       components: { band: recovery.band, cap: recovery.cap, components: recovery.components, flags: recovery.flags },
     });
   }
+  if (recoveryUnscored) {
+    records.push({
+      kind: "recovery",
+      value: null,
+      confidence: null,
+      components: { band: null, cap: null, components: recovery.components, flags: recovery.flags },
+    });
+  }
   if (sleep.value !== null) {
     records.push({
       kind: "sleep",
       value: sleep.value,
-      confidence: confidenceOf(sleep.flags),
+      confidence: confidenceWhenScored(sleep.flags),
       components: {
         band: sleep.band,
         need: { totalMin: sleep.needMin, ...sleep.needParts },
@@ -394,7 +414,7 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
     records.push({
       kind: "strain",
       value: result.value,
-      confidence: confidenceOf(result.flags),
+      confidence: confidenceWhenScored(result.flags),
       components: {
         trimp: result.trimp,
         activities: day.activities.map((a, i) => ({
