@@ -9,7 +9,8 @@ import { connect } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import type { Database } from "@kinetiq/db";
+import { session, type Database } from "@kinetiq/db";
+import { desc, eq } from "drizzle-orm";
 import type { Auth } from "../auth/auth.js";
 import { AUTH_BASE_PATH } from "../auth/auth.js";
 import { AUTH, DATABASE } from "../auth/auth.module.js";
@@ -22,6 +23,7 @@ import {
   diffSnapshots,
   randomPassword,
   seedOwnerData,
+  seedPasskey,
   snapshotProtectedState,
   testEmail,
   type SeededData,
@@ -132,41 +134,57 @@ async function signIn(http: HttpClient, email: string, password: string): Promis
   return { bearer: result.authToken, sessionToken: body.token };
 }
 
+/** Token phiên thô mới nhất của người dùng (Better Auth lưu ở bảng `session`). */
+async function latestSessionToken(db: Database, userId: string): Promise<string> {
+  const [row] = await db
+    .select({ token: session.token })
+    .from(session)
+    .where(eq(session.userId, userId))
+    .orderBy(desc(session.createdAt))
+    .limit(1);
+  if (!row) throw new Error(`Không thấy phiên của ${userId}`);
+  return row.token;
+}
+
+/** Mở link mời qua HTTP như trang `/moi`; trả bearer (header `set-auth-token`) và token phiên thô. */
+async function acceptInvite(http: HttpClient, db: Database, userId: string, inviteUrl: string): Promise<{ bearer: string; sessionToken: string }> {
+  const token = new URL(inviteUrl).hash.slice(1);
+  const result = await http({ method: "POST", path: `${AUTH_BASE_PATH}/invite/accept`, body: { token } });
+  if (result.status !== 200 || !result.authToken) throw new Error(`Nhận link mời của ${userId} thất bại (${result.status})`);
+  return { bearer: result.authToken, sessionToken: await latestSessionToken(db, userId) };
+}
+
+/** Admin C cấp link mới cho thành viên rồi mở link: dùng khi phiên của A bị chính A thu hồi giữa chừng. */
+async function reenter(http: HttpClient, db: Database, c: TestAccount, member: TestAccount): Promise<{ bearer: string; sessionToken: string }> {
+  const result = await http({ method: "POST", path: `/api/admin/users/${encodeURIComponent(member.id)}/invite`, bearer: c.bearer });
+  const body = parseBody(result.text) as { invite?: { url?: unknown } } | null;
+  if (result.status !== 201 || typeof body?.invite?.url !== "string") throw new Error(`Cấp lại link cho ${member.email} thất bại (${result.status})`);
+  return acceptInvite(http, db, member.id, body.invite.url);
+}
+
 /**
  * C qua API server của Better Auth (như seed:admin); A và B qua đường duy nhất của Admin là
- * `POST /api/admin/users` bằng bearer của C. Thành viên mới mang mật khẩu tạm và bị chặn ở mọi route
- * Nest cho đến khi đổi mật khẩu, nên mỗi người đổi qua `POST /api/me/password` rồi đăng nhập lại:
- * các lượt gọi sau đó phản ánh một thành viên bình thường, không phải một phiên bị chặn sớm.
+ * `POST /api/admin/users` bằng bearer của C, rồi mở link mời qua `POST /api/auth/invite/accept`. Thành
+ * viên chưa có passkey bị chặn ở mọi route Nest, nên mỗi người được gắn một passkey giả: các lượt gọi
+ * sau đó phản ánh một thành viên bình thường, không phải một phiên bị chặn sớm.
  */
-async function createAccounts(auth: Auth, http: HttpClient, runId: string): Promise<{ a: TestAccount; b: TestAccount; c: TestAccount }> {
+async function createAccounts(auth: Auth, http: HttpClient, db: Database, runId: string): Promise<{ a: TestAccount; b: TestAccount; c: TestAccount }> {
   const cInput = { email: testEmail("c-admin", runId), name: `Lê Văn Hoà ${runId}`, password: randomPassword() };
   const created = await auth.api.createUser({ body: { ...cInput, role: "admin" } });
   const c: TestAccount = { id: created.user.id, role: "admin", ...cInput, ...(await signIn(http, cInput.email, cInput.password)) };
 
   const createMember = async (label: string, name: string): Promise<TestAccount> => {
     const email = testEmail(label, runId);
-    const temporaryPassword = randomPassword();
-    const result = await http({
-      method: "POST",
-      path: "/api/admin/users",
-      bearer: c.bearer,
-      body: { name, email, temporaryPassword },
-    });
-    const body = parseBody(result.text) as { user?: { id?: unknown } } | null;
-    if (result.status !== 201 || typeof body?.user?.id !== "string") {
+    const result = await http({ method: "POST", path: "/api/admin/users", bearer: c.bearer, body: { name, email } });
+    const body = parseBody(result.text) as { user?: { id?: unknown }; invite?: { url?: unknown } } | null;
+    if (result.status !== 201 || typeof body?.user?.id !== "string" || typeof body.invite?.url !== "string") {
       throw new Error(`Admin tạo ${email} thất bại (${result.status})`);
     }
     const id = body.user.id;
-    const temporary = await signIn(http, email, temporaryPassword);
-    const password = randomPassword();
-    const changed = await http({
-      method: "POST",
-      path: "/api/me/password",
-      bearer: temporary.bearer,
-      body: { currentPassword: temporaryPassword, newPassword: password },
-    });
-    if (changed.status !== 204) throw new Error(`Đổi mật khẩu tạm của ${email} thất bại (${changed.status})`);
-    return { id, role: "member", email, name, password, ...(await signIn(http, email, password)) };
+    const entered = await acceptInvite(http, db, id, body.invite.url);
+    // Dấu riêng, không chứa dấu lượt chạy của B: A đọc passkey của chính mình không bị tính là lộ.
+    await seedPasskey(db, id, `${label}-${randomBytes(4).toString("hex")}`);
+    return { id, role: "member", email, name, ...entered };
   };
   const a = await createMember("a-member", `Trần Thị Lan ${runId}`);
   const b = await createMember("b-member", `Nguyễn Minh Anh ${runId}`);
@@ -351,11 +369,14 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
     if (stale > 0) console.log(`Đã dọn ${stale} tài khoản thử còn sót của lượt trước.`);
 
     const runId = randomBytes(5).toString("hex");
-    accounts = await createAccounts(auth, http, runId);
+    accounts = await createAccounts(auth, http, db, runId);
     const { a, b, c } = accounts;
     const seeded = await seedOwnerData(db, b, `iso-${runId}`);
     const attackPassword = randomPassword();
-    const secrets = [a, b, c].flatMap((acc) => [acc.password, acc.bearer, acc.sessionToken]).concat(attackPassword);
+    const secrets = [a, b, c]
+      .flatMap((acc) => [acc.password, acc.bearer, acc.sessionToken])
+      .filter((value): value is string => value !== undefined)
+      .concat(attackPassword);
     const markers = [
       { label: "mã người dùng B", value: b.id },
       { label: "email B", value: b.email },
@@ -395,8 +416,8 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
             requestBody: redactForLog({ headers: caller === "A" ? { authorization: `Bearer ${REDACTED}` } : {}, body: attack.body ?? null }, secrets),
             responseBody: redactForLog({ location: result.location, body: parseBody(result.text) }, secrets),
           });
-          // Route của chính A (sign-out, revoke-sessions) có thể thu hồi phiên A: đăng nhập lại.
-          if (caller === "A" && !(await sessionAlive(auth, a.bearer))) Object.assign(a, await signIn(http, a.email, a.password));
+          // Route của chính A (sign-out, revoke-sessions) có thể thu hồi phiên A: vào lại bằng link mới.
+          if (caller === "A" && !(await sessionAlive(auth, a.bearer))) Object.assign(a, await reenter(http, db, c, a));
         }
       }
       for (const record of await checkDatabaseLayer(app, auth, a, b)) records.push({ ...record, index: records.length + 1 });

@@ -12,7 +12,9 @@ describe("OpenAPI sinh từ schema Zod", () => {
 describe("OpenAPI: auth", () => {
   it.todo("có POST /api/auth/sign-in/email với 401, 403, 423 dùng AuthApiError");
   it.todo("có POST /api/me/password nhận ChangePasswordRequest, trả 204, 400 và 401");
-  it.todo("có POST /api/admin/users/reset-password nhận AdminResetPasswordRequest, trả 204, 400, 401, 403, 404");
+  it.todo("có POST /api/admin/users/{id}/invite trả IssueInviteResponse 201, 400, 401, 403, 404");
+  it.todo("có POST /api/auth/invite/accept nhận AcceptInviteRequest, trả AcceptInviteResponse 200 và 410 INVITE_INVALID");
+  it.todo("không còn POST /api/admin/users/reset-password; CreateMemberRequest không có temporaryPassword");
   it.todo("có GET /api/admin/users trả 200 ListMembersResponse, 401, 403");
   it.todo("có POST /api/admin/users nhận CreateMemberRequest, trả 201 CreateMemberResponse, 400, 401, 403, 409 dùng AuthApiError");
   it.todo("components.schemas có MemberSummary, CreateMemberRequest, CreateMemberResponse, ListMembersResponse; AuthErrorCode có EMAIL_TAKEN");

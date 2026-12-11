@@ -7,5 +7,7 @@ describe("AuthGuard", () => {
   it.todo("mustChangePassword: GET /api/me và POST /api/me/password vẫn cho qua");
   it.todo("lỗi: không cookie, không bearer thì 401 UNAUTHENTICATED");
   it.todo("lỗi: bearer sai chữ ký, phiên bị thu hồi hoặc hết hạn thì 401 UNAUTHENTICATED");
-  it.todo("lỗi: mustChangePassword mà gọi POST /api/sync hoặc POST /api/admin/users/reset-password thì 403 PASSWORD_CHANGE_REQUIRED");
+  it.todo("lỗi: mustChangePassword mà gọi POST /api/sync hoặc GET /api/admin/users thì 403 PASSWORD_CHANGE_REQUIRED");
+  it.todo("lỗi: thành viên không mật khẩu, chưa có passkey gọi GET /api/me/profile thì 403 PASSKEY_REQUIRED; GET /api/me vẫn 200");
+  it.todo("thành viên có ít nhất một passkey, hoặc Admin chưa có passkey, đi qua cổng passkey");
 });

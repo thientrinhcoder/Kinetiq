@@ -9,8 +9,9 @@ describe("isolation:check — tham số và cổng", () => {
 
 describe("isolation:check — dựng dữ liệu", () => {
   it.todo("tạo C admin qua API server của Better Auth, A và B member qua POST /api/admin/users bằng bearer của C");
-  it.todo("thành viên A và B đổi mật khẩu tạm qua POST /api/me/password rồi đăng nhập lại, nên mustChangePassword = false khi bị chấm");
-  it.todo("lỗi: POST /api/admin/users không trả 201 hoặc đổi mật khẩu tạm không trả 204 thì dừng với thông báo nêu mã trạng thái");
+  it.todo("thành viên A và B vào bằng link mời qua POST /api/auth/invite/accept và được gắn passkey giả, nên không bị chặn PASSKEY_REQUIRED khi bị chấm");
+  it.todo("A tự thu hồi phiên giữa chừng thì C cấp link mới và A vào lại, các lượt sau vẫn chấm bằng phiên sống");
+  it.todo("lỗi: POST /api/admin/users không trả 201 kèm invite.url hoặc mở link không trả 200 thì dừng với thông báo nêu mã trạng thái");
   it.todo("chèn một dòng của B vào đủ 12 bảng cá nhân (kể cả profiles, source_hr_profiles) bằng withUserContext của B, kèm dấu dữ liệu riêng của lượt chạy");
   it.todo("biên: chạy lại liên tiếp không lỗi trùng email vì email ngẫu nhiên và tài khoản thử cũ được dọn trước");
   it.todo("mật khẩu thử sinh ngẫu nhiên, không xuất hiện trong stdout hay tệp JSON");

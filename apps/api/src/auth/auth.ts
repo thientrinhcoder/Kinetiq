@@ -7,6 +7,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { admin, bearer } from "better-auth/plugins";
 import type { AuthEnv } from "./auth-env.js";
+import { lastPasskeyGuardPlugin, memberInvitePlugin, type SessionReader } from "./member-invite-plugin.js";
 import { findActiveLock, recordFailedSignIn, resetFailedSignIns } from "./sign-in-lockout.js";
 import { accountLockedError, authApiError, invalidCredentialsError } from "./sign-in-errors.js";
 
@@ -23,12 +24,13 @@ export const SIGN_IN_EMAIL_PATH = "/sign-in/email";
  */
 export const CREATE_USER_PATH = "/admin/create-user";
 
+
 /**
  * Đường ghi của plugin admin bị tắt qua HTTP (Better Auth trả 404): chúng bỏ qua quy tắc tài khoản
  * (tạo Admin thứ hai hoặc bỏ `mustChangePassword`, đổi vai trò, mạo danh, đặt mật khẩu mà không thu hồi
  * phiên, sửa, khoá, xoá người dùng). `disabledPaths` chỉ chặn HTTP, nên `auth.api.createUser` phía server
- * vẫn chạy. Tạo thành viên đi qua `POST /api/admin/users`, đặt mật khẩu tạm qua
- * `POST /api/admin/users/reset-password`.
+ * vẫn chạy. Tạo thành viên đi qua `POST /api/admin/users`, cấp lại link mời qua
+ * `POST /api/admin/users/{id}/invite`.
  */
 export const DISABLED_ADMIN_PLUGIN_PATHS = [
   CREATE_USER_PATH,
@@ -50,7 +52,9 @@ function bodyField(body: unknown, key: string): unknown {
 
 /** Cấu hình Better Auth theo docs/auth-account-rules.md. */
 export function createAuth(env: AuthEnv, db: Database) {
-  return betterAuth({
+  // Gán sau khi tạo xong instance để hook trong plugin gọi được `auth.api.getSession`.
+  let readSession: SessionReader = async () => null;
+  const auth = betterAuth({
     appName: "Kinetiq",
     baseURL: env.authUrl,
     basePath: AUTH_BASE_PATH,
@@ -89,7 +93,7 @@ export function createAuth(env: AuthEnv, db: Database) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path === CREATE_USER_PATH) {
-          // Quy tắc 4 cho mọi người dùng tạo mới, kể cả lời gọi phía server.
+          // Quy tắc 4 cho người dùng tạo mới có mật khẩu (Admin từ seed), kể cả lời gọi phía server.
           const password = bodyField(ctx.body, "password");
           if (typeof password === "string" && !PasswordSchema.safeParse(password).success) {
             throw authApiError("WEAK_PASSWORD");
@@ -135,8 +139,12 @@ export function createAuth(env: AuthEnv, db: Database) {
         // Trình duyệt chạy WebAuthn ở origin của web (qua rewrite) hoặc gọi thẳng API.
         origin: [env.webOrigin, env.authUrl],
       }),
+      memberInvitePlugin(db),
+      lastPasskeyGuardPlugin(db, (headers) => readSession(headers)),
     ],
   });
+  readSession = (headers) => auth.api.getSession({ headers });
+  return auth;
 }
 
 export type Auth = ReturnType<typeof createAuth>;

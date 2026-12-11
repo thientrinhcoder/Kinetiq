@@ -17,21 +17,20 @@ describe("auth: quy tắc mật khẩu PasswordSchema", () => {
   it.todo("từ chối dài hơn 128 ký tự");
 });
 
-describe("auth: ChangePasswordRequest và AdminResetPasswordRequest", () => {
+describe("auth: ChangePasswordRequest và AcceptInviteRequest", () => {
   it.todo("chấp nhận { currentPassword, newPassword } hợp lệ");
   it.todo("từ chối currentPassword rỗng");
   it.todo("từ chối newPassword yếu với lời của quy tắc 4");
   it.todo("từ chối newPassword trùng currentPassword, lỗi ở path newPassword");
-  it.todo("chấp nhận { email: \"lan.tran@kinetiq.local\", temporaryPassword } đạt quy tắc mật khẩu");
-  it.todo("từ chối temporaryPassword yếu hoặc thiếu với lời của quy tắc 4");
-  it.todo("lỗi: từ chối thiếu email hoặc email sai định dạng \"lan.tran@\" với lời \"Email không hợp lệ.\"");
+  it.todo("AcceptInviteRequest chấp nhận token 43 ký tự base64url \"q8Zt3VbN1xR7mK2pL9sW4yHc6Fj0Ud5Ga_EiOn-Te3A\"");
+  it.todo("lỗi: AcceptInviteRequest từ chối token 42 hoặc 44 ký tự, hay có ký tự ngoài base64url như \"+\", \"/\", \"=\"");
 });
 
 describe("auth: mã lỗi và thân lỗi AuthApiErrorSchema", () => {
-  it.todo("liệt kê đủ mười mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, WEAK_PASSWORD, UNAUTHENTICATED, FORBIDDEN, WRONG_CURRENT_PASSWORD, MEMBER_NOT_FOUND, CANNOT_RESET_OWN_PASSWORD, EMAIL_TAKEN");
-  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 400, 401, 403, 400, 404, 400, 409 theo đúng bảng mã lỗi");
+  it.todo("liệt kê đủ mười ba mã INVALID_CREDENTIALS, ACCOUNT_LOCKED, PASSWORD_CHANGE_REQUIRED, PASSKEY_REQUIRED, WEAK_PASSWORD, INVITE_INVALID, UNAUTHENTICATED, FORBIDDEN, WRONG_CURRENT_PASSWORD, MEMBER_NOT_FOUND, CANNOT_INVITE_ADMIN, LAST_PASSKEY, EMAIL_TAKEN");
+  it.todo("AUTH_ERROR_STATUS: 401, 423, 403, 403, 400, 410, 401, 403, 400, 404, 400, 400, 409 theo đúng bảng mã lỗi");
   it.todo("AUTH_ERROR_MESSAGES: EMAIL_TAKEN là \"Email này đã có tài khoản trong gia đình.\"");
-  it.todo("AUTH_ERROR_MESSAGES: WRONG_CURRENT_PASSWORD là \"Mật khẩu hiện tại không đúng.\", MEMBER_NOT_FOUND là \"Không tìm thấy thành viên có email này trong gia đình.\"");
+  it.todo("AUTH_ERROR_MESSAGES: WRONG_CURRENT_PASSWORD là \"Mật khẩu hiện tại không đúng.\", MEMBER_NOT_FOUND là \"Không tìm thấy thành viên này trong gia đình.\", INVITE_INVALID là \"Link mời không còn dùng được. Hãy nhờ Admin gửi link mới.\"");
   it.todo("chấp nhận INVALID_CREDENTIALS kèm details.attemptsRemaining = 1");
   it.todo("chấp nhận ACCOUNT_LOCKED kèm details.retryAfterSeconds = 690");
   it.todo("từ chối ACCOUNT_LOCKED thiếu retryAfterSeconds");

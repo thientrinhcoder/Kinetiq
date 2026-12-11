@@ -34,9 +34,9 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "GET /api/me/profile": { access: "session", note: "hồ sơ của chính mình; A nhận mặc định của A, không thấy hồ sơ B" },
   "PUT /api/me/profile": { access: "session", note: "thân mang userId của B và không có trường hồ sơ nên 400; dòng hồ sơ B phải còn nguyên" },
-  "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
+  "POST /api/admin/users/:id/invite": { access: "admin", note: "Admin cấp link mời mới cho B (quy tắc 9)" },
   "POST /api/sync": { access: "session", note: "yêu cầu đồng bộ của chính mình (A chưa kết nối Garmin: 409)" },
   "GET /api/sources/garmin": { access: "session", note: "kết nối Garmin của chính mình, không nhận mã từ ngoài" },
   "PUT /api/sources/garmin": { access: "session", note: "dán key cho chính mình; thân không có apiKey nên 400" },
@@ -66,6 +66,7 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   [`GET ${AUTH}/error`]: { access: "public", note: "trang lỗi của Better Auth" },
   [`GET ${AUTH}/passkey/generate-authenticate-options`]: { access: "public", note: "thử thách đăng nhập passkey" },
   [`POST ${AUTH}/passkey/verify-authentication`]: { access: "public", note: "đăng nhập bằng passkey" },
+  [`POST ${AUTH}/invite/accept`]: { access: "public", note: "mở link mời; thân mang token phiên của B, không phải mã mời nên 410" },
 
   // Better Auth: cần phiên, chỉ dữ liệu của chính người gọi.
   [`GET ${AUTH}/get-session`]: { access: "session", note: "phiên hiện tại" },
@@ -97,18 +98,18 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   // Better Auth: chỉ Admin (đọc). Các đường ghi của plugin admin đã tắt, xếp `disabled`.
   [`GET ${AUTH}/admin/get-user`]: { access: "admin", note: "đọc người dùng theo mã" },
   [`GET ${AUTH}/admin/list-users`]: { access: "admin", note: "danh sách người dùng" },
-  [`POST ${AUTH}/admin/stop-impersonating`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/create-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/update-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/set-role`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/stop-impersonating`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/create-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/update-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/set-role`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
   [`POST ${AUTH}/admin/list-user-sessions`]: { access: "admin", note: "phiên của người khác" },
-  [`POST ${AUTH}/admin/ban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/unban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/impersonate-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/revoke-user-session`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/revoke-user-sessions`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/remove-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
-  [`POST ${AUTH}/admin/set-user-password`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và reset-password cho Admin" },
+  [`POST ${AUTH}/admin/ban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/unban-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/impersonate-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/revoke-user-session`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/revoke-user-sessions`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/remove-user`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
+  [`POST ${AUTH}/admin/set-user-password`]: { access: "disabled", note: "đã tắt, chỉ còn POST /api/admin/users và cấp lại link mời cho Admin" },
 };
 
 export function routeKey(method: string, path: string): string {

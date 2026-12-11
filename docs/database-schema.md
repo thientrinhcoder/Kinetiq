@@ -35,8 +35,9 @@ với `migrate: false`. Thêm hàng đợi mới (ví dụ `sync-schedule` của
 
 ## Bảng auth (không bật RLS)
 
-`user`, `session`, `account`, `verification`, `passkey` (Better Auth) và `login_throttle`. Better Auth
-đọc các bảng này lúc đăng nhập, trước khi có ngữ cảnh người dùng, nên chúng không bật RLS. Quy tắc tài
+`user`, `session`, `account`, `verification`, `passkey` (Better Auth), `login_throttle` và `member_invite`
+(link mời thành viên: chỉ SHA-256 của mã, dùng một lần, hết hạn 24 giờ, mỗi thành viên tối đa một link còn
+hiệu lực). Các bảng này được đọc lúc đăng nhập hoặc mở link, trước khi có ngữ cảnh người dùng, nên không bật RLS. Quy tắc tài
 khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
@@ -295,7 +296,7 @@ Hệ quả:
 - Khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads` và cascade khi xoá `user` vẫn chạy: Postgres
   kiểm ràng buộc tham chiếu bằng quyền chủ bảng và không áp `FORCE` cho bước đó. Dòng chuẩn hoá vẫn chỉ
   trỏ được tới bản thô của chính người đó vì khoá ghép có `user_id`.
-- Bảng auth (`user`, `session`, `account`, `verification`, `passkey`, `login_throttle`) không bật RLS.
+- Bảng auth (`user`, `session`, `account`, `verification`, `passkey`, `login_throttle`, `member_invite`) không bật RLS.
 
 ### `withUserContext`
 
@@ -451,6 +452,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0008_history_backfills.sql` | Bảng `history_backfills` (tiến độ, điểm dừng nạp lịch sử) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; `sync_runs.trigger` nhận thêm `backfill` |
 | `0009_profiles_and_score_components.sql` | Bảng `profiles` (năm sinh, giới tính, nền nhu cầu ngủ) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; cột `scores.components jsonb not null default '{}'` |
 | `0010_source_hr_profiles.sql` | Bảng `source_hr_profiles` (HRmax, nhịp nghỉ, LTHR, mốc năm vùng từ `heart-rate-zones`, khoá `(user_id, source)`, CHECK khoảng bpm và thứ tự mốc) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003 |
+| `0012_member_invite.sql` | Bảng `member_invite` (link mời thành viên): `token_hash` unique, index unique một phần "một link còn hiệu lực mỗi thành viên", CHECK `expires_at > created_at`; không RLS |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải
