@@ -1,4 +1,4 @@
-import { CalendarClock, CircleAlert, Hourglass } from "lucide-react";
+import { CalendarClock, CircleAlert, CircleSlash, Hourglass } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -6,6 +6,8 @@ import {
   dayProgress,
   LOW_CONFIDENCE_REASON_LABELS,
   lowConfidenceReasons,
+  UNSCORED_REASON_LABELS,
+  unscoredReasons,
   type ScoreState,
 } from "./score-state";
 
@@ -38,7 +40,10 @@ export interface CalibrationNotesProps {
   className?: string;
 }
 
-/** Chip "Đang học cơ thể bạn (5/14 ngày)", "Tạm tính", "Độ tin cậy thấp" và dòng lý do. Đủ tin cậy thì không hiện gì. */
+/**
+ * Chip "Đang học cơ thể bạn (5/14 ngày)", "Tạm tính", "Độ tin cậy thấp" và dòng lý do; điểm không tính
+ * được thì một chip nêu thẳng lý do ("Thiếu HRV đêm qua"). Đủ tin cậy thì không hiện gì.
+ */
 export function CalibrationNotes({ state, align = "start", className }: CalibrationNotesProps) {
   const reasons = lowConfidenceReasons(state);
   const chips: ReactNode[] = [];
@@ -49,6 +54,16 @@ export function CalibrationNotes({ state, align = "start", className }: Calibrat
         {CALIBRATION_MESSAGES.learning(dayProgress(state))}
       </Chip>,
     );
+  }
+  if (state.kind === "unscored") {
+    const missing = unscoredReasons(state);
+    if (missing.length > 0) {
+      chips.push(
+        <Chip key="unscored" emphasis icon={<CircleSlash strokeWidth={2.25} />}>
+          {missing.map((reason) => UNSCORED_REASON_LABELS[reason]).join(" · ")}
+        </Chip>,
+      );
+    }
   }
   if (state.kind === "provisional") {
     chips.push(

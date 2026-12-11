@@ -3,7 +3,8 @@ import { describe, it } from "vitest";
 describe("ScoreRing", () => {
   describe("đủ tin cậy", () => {
     it.todo("Hồi phục 75,7: số '76' cỡ text-metric-xl, '%' tách phần tử riêng, cung stroke-recovery-good dài 75,7% chu vi");
-    it.todo("Hồi phục có nhãn mức kèm biểu tượng ('Hồi phục tốt', 'Hồi phục vừa', 'Cần nghỉ ngơi'), màu không là tín hiệu duy nhất");
+    it.todo("màu cung và nhãn dải lấy từ scoreBand(): Hồi phục 66,5 hiện '67' và cung xanh (dải theo số đã làm tròn)");
+    it.todo("mọi điểm có nhãn dải kèm biểu tượng: 'Hồi phục tốt', 'Hồi phục vừa', 'Cần nghỉ ngơi'; Giấc ngủ 'Tối ưu', 'Đủ', 'Thiếu'; Strain 'Ít vận động' … 'Rất cao'");
     it.todo("Giấc ngủ dùng stroke-sleep, Strain dùng stroke-strain và thang 21");
     it.todo("không hiện chip hiệu chỉnh nào");
   });
@@ -20,6 +21,12 @@ describe("ScoreRing", () => {
     it.todo("độ tin cậy thấp: chip 'Độ tin cậy thấp' và dòng lý do 'Thiếu dữ liệu đeo · Chỉ tính buổi tập'");
     it.todo("provisional kèm độ tin cậy thấp: hai chip cạnh nhau, xuống dòng trong cột hẹp, không cắt chữ");
     it.todo("ca lỗi: lowConfidence rỗng thì không hiện chip 'Độ tin cậy thấp' và không có dòng lý do trống");
+  });
+
+  describe("không tính được (unscored)", () => {
+    it.todo("thiếu HRV: giữa vòng '—', không vẽ cung, không nhãn dải, chip 'Thiếu HRV đêm qua' biểu tượng vòng gạch chéo");
+    it.todo("không hiện chip 'Độ tin cậy thấp'; nhãn đọc 'Hồi phục: chưa có điểm. Thiếu HRV đêm qua.'");
+    it.todo("ca lỗi: unscored có value số vẫn hiện '—' và không vẽ cung");
   });
 
   describe("ca lỗi", () => {

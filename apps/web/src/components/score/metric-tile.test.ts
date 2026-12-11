@@ -14,7 +14,8 @@ describe("MetricTile", () => {
 
   describe("provisional và độ tin cậy thấp", () => {
     it.todo("provisional: giữ số và dòng so với nền, thêm chip 'Tạm tính'");
-    it.todo("độ tin cậy thấp 'Thiếu HRV đêm qua': chip 'Độ tin cậy thấp' và dòng lý do, có chữ ẩn 'Lý do:' cho trình đọc màn hình");
+    it.todo("độ tin cậy thấp 'Thiếu dữ liệu đeo': chip 'Độ tin cậy thấp' và dòng lý do, có chữ ẩn 'Lý do:' cho trình đọc màn hình");
+    it.todo("unscored thiếu HRV: số '—' kèm chữ ẩn 'Chưa có dữ liệu', chip 'Thiếu HRV đêm qua', không có chip 'Độ tin cậy thấp'");
     it.todo("ba lý do cùng lúc xuống dòng trong ô rộng 179px, không cuộn ngang");
   });
 
