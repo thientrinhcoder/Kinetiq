@@ -188,7 +188,7 @@ importers:
         version: 0.31.11
 
   packages/scoring:
-    devDependencies:
+    dependencies:
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../contracts

@@ -73,7 +73,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
       <PasskeyAdminBanner />
 
-      {calibration.status === "learning" && (
+      {calibration.stage === "learning" && (
         <p className="rounded-lg bg-surface p-4 text-footnote text-text-muted">
           {`Đang học cơ thể bạn (${calibration.daysCollected}/${calibration.daysRequired} ngày)`}
         </p>

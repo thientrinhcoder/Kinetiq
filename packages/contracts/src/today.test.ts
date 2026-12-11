@@ -4,6 +4,11 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận ba điểm Hồi phục 0–100, Giấc ngủ 0–100, Strain 0–21 kèm algoVersion");
   it.todo("chấp nhận đúng bốn ô chỉ số: HRV đêm, nhịp tim nghỉ, thời gian ngủ, số bước");
   it.todo("chấp nhận trạng thái \"đang học cơ thể bạn\" với 5/14 ngày và điểm Hồi phục null");
+  it.todo("chấp nhận khuyến nghị ready kèm driver, câu mở đầu, các mục theo thứ tự và facts có cấu trúc");
+  it.todo("chấp nhận khuyến nghị insufficient_data khi chưa có điểm Hồi phục, không có Strain mục tiêu");
+  it.todo("chấp nhận cảnh báo hrv_low_streak với chuỗi HRV [58, 52, 49] ms");
+  it.todo("chấp nhận hoạt động có strain null khi ngày chưa có điểm Strain");
+  it.todo("chấp nhận trạng thái hiệu chỉnh Tạm tính 9/14 ngày");
   it.todo("recoveryZoneOf trả green khi ≥ 67, yellow khi 34–66, red khi ≤ 33");
   it.todo("biên: chấp nhận Hồi phục 0 và 100, Strain 0 và 21, ngày học 14/14");
   it.todo("biên: recoveryZoneOf(67) là green, recoveryZoneOf(66) là yellow, recoveryZoneOf(33) là red");
@@ -11,5 +16,9 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("từ chối vùng hồi phục không khớp điểm, ví dụ 72 điểm mà vùng red");
   it.todo("từ chối số ô chỉ số khác 4 hoặc trùng key");
   it.todo("từ chối daysCollected lớn hơn daysRequired hoặc trạng thái ready khi chưa đủ ngày");
+  it.todo("từ chối khuyến nghị ready không có dải Hồi phục hoặc recoveryZone lệch recoveryScore");
+  it.todo("từ chối khuyến nghị insufficient_data có driver khác none hoặc có Strain mục tiêu");
+  it.todo("từ chối giờ khuyến nghị sai dạng HH:mm, ví dụ 25:70");
+  it.todo("từ chối activities không sắp theo startAt hoặc strain 21,5");
   it.todo("từ chối date không đúng dạng YYYY-MM-DD hoặc updatedAt thiếu độ lệch múi giờ");
 });

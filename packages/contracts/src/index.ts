@@ -7,5 +7,6 @@ export * from "./errors.js";
 export * from "./health.js";
 export * from "./sync.js";
 export * from "./sources.js";
+export * from "./score-common.js";
 export * from "./today.js";
 export * from "./scores.js";

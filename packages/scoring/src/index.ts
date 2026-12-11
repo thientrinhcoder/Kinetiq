@@ -15,3 +15,4 @@ export * from "./hr-zones.js";
 export * from "./sleep.js";
 export * from "./strain.js";
 export * from "./score-day.js";
+export * from "./recommend/types.js";

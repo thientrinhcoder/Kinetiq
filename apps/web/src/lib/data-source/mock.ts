@@ -6,6 +6,7 @@ import {
   type SyncRun,
   type SyncRunStatus,
   type SyncStatus,
+  type TodayResponse,
 } from "@kinetiq/contracts";
 import {
   garminActiveFixture,
@@ -16,7 +17,9 @@ import {
   healthOkFixture,
   rateLimitedErrorFixture,
   syncFailedFixture,
+  todayAlertFixture,
   todayLearningFixture,
+  todayProvisionalFixture,
   todayReadyFixture,
 } from "@kinetiq/contracts/fixtures";
 import { ApiClientError } from "@/lib/api";
@@ -259,6 +262,13 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
   return { ...previous, status, errorCode, lastCheckedAt: nowIso() };
 }
 
+/** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
+const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
+  learning: todayLearningFixture,
+  provisional: todayProvisionalFixture,
+  alert: todayAlertFixture,
+};
+
 /** Nguồn dữ liệu mẫu: trả fixture của `@kinetiq/contracts`, không gọi mạng. */
 export function createMockDataSource({
   scenario = "ready",
@@ -319,7 +329,7 @@ export function createMockDataSource({
 
   return {
     getHealth: () => respond(healthOkFixture),
-    getToday: () => respond(scenario === "learning" ? todayLearningFixture : todayReadyFixture),
+    getToday: () => respond(TODAY_FIXTURES[scenario] ?? todayReadyFixture),
     requestSync: () =>
       respondLater(() => {
         const entry = readSync();

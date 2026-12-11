@@ -27,7 +27,7 @@
     "sleep:demo": "tsc -p tsconfig.build.json && node dist/scripts/sleep-demo.js",
     "strain:demo": "tsc -p tsconfig.build.json && node dist/scripts/strain-demo.js"
   },
-  "devDependencies": {
+  "dependencies": {
     "@kinetiq/contracts": "workspace:*"
   }
 }
