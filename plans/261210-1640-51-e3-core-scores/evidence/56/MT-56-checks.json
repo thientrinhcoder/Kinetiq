@@ -1,0 +1,1213 @@
+[
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "h1 = 1 và tiêu đề \"Trạng thái điểm\" (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Trạng thái điểm\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "không cuộn ngang 402×874",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "không có lỗi Console 402×874",
+    "pass": true,
+    "detail": "0 lỗi"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-10",
+    "check": "vùng chạm ≥ 44×44 402×874",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-12",
+    "check": "không có undefined/NaN/null 402×874",
+    "pass": false,
+    "detail": "null / null / null"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-12",
+    "check": "không có \"vào null\" 402×874",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "h1 = 1 và tiêu đề \"Trạng thái điểm\" (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Trạng thái điểm\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "không cuộn ngang 430×932",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-01",
+    "check": "không có lỗi Console 430×932",
+    "pass": true,
+    "detail": "0 lỗi"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-10",
+    "check": "vùng chạm ≥ 44×44 430×932",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-12",
+    "check": "không có undefined/NaN/null 430×932",
+    "pass": false,
+    "detail": "null / null / null"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-12",
+    "check": "không có \"vào null\" 430×932",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-09",
+    "check": "nhãn vòng mau-vong-du",
+    "pass": true,
+    "detail": "thực tế: \"Hồi phục 76%, hồi phục tốt.\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-09",
+    "check": "nhãn vòng mau-vong-hoc",
+    "pass": true,
+    "detail": "thực tế: \"Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-09",
+    "check": "nhãn vòng mau-vong-thieu-hrv",
+    "pass": true,
+    "detail": "thực tế: \"Hồi phục: chưa có điểm. Thiếu HRV đêm qua.\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-09",
+    "check": "nhãn vòng mau-vong-hai-ly-do",
+    "pass": true,
+    "detail": "thực tế: \"Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập.\""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-09",
+    "check": "nhãn vòng mau-vong-trong",
+    "pass": true,
+    "detail": "thực tế: \"Giấc ngủ: chưa có điểm.\""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "full (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "full (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (402×874) chứa \"76\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (402×874) chứa \"Hồi phục tốt\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (402×874) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-du (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (430×932) chứa \"76\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (430×932) chứa \"Hồi phục tốt\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-du (430×932) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-du (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (402×874) chứa \"5/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (402×874) chứa \"ngày\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (402×874) chứa \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (402×874) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (430×932) chứa \"5/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (430×932) chứa \"ngày\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (430×932) chứa \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc (430×932) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (402×874) chứa \"0/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (402×874) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (402×874) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc-0 (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (430×932) chứa \"0/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (430×932) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-0 (430×932) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc-0 (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (402×874) chứa \"13/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (402×874) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (402×874) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc-13 (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (430×932) chứa \"13/14\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (430×932) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hoc-13 (430×932) không chứa \"%\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hoc-13 (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-hang-hoc (402×874) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-hang-hoc (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-hang-hoc (430×932) chứa \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-hang-hoc (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (402×874) chứa \"61\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (402×874) chứa \"ms\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (402×874) chứa \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (402×874) không chứa \"so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hoc (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (430×932) chứa \"61\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (430×932) chứa \"ms\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (430×932) chứa \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc (430×932) không chứa \"so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hoc (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc-diem (402×874) chứa \"5/14 ngày\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hoc-diem (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hoc-diem (430×932) chứa \"5/14 ngày\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hoc-diem (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (402×874) chứa \"58\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (402×874) chứa \"Hồi phục vừa\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (402×874) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-tam-tinh (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (430×932) chứa \"58\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (430×932) chứa \"Hồi phục vừa\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (430×932) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-tam-tinh (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-tam-tinh (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (402×874) chứa \"53\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (402×874) chứa \"nhịp/phút\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (402×874) chứa \"−1 nhịp/phút so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (402×874) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-tam-tinh (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (430×932) chứa \"53\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (430×932) chứa \"nhịp/phút\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (430×932) chứa \"−1 nhịp/phút so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (430×932) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-tam-tinh (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-tam-tinh (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-hang-tam-tinh (402×874) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-hang-tam-tinh (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-hang-tam-tinh (430×932) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-hang-tam-tinh (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-deo (402×874) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-deo (402×874) chứa \"Thiếu dữ liệu đeo\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-thieu-deo (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-deo (430×932) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-deo (430×932) chứa \"Thiếu dữ liệu đeo\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-thieu-deo (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (402×874) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (402×874) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (402×874) chứa \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hai-ly-do (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (430×932) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (430×932) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-hai-ly-do (430×932) chứa \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-hai-ly-do (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (402×874) chứa \"7g12p\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (402×874) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (402×874) chứa \"Thiếu dữ liệu đeo\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-thieu-deo (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (430×932) chứa \"7g12p\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (430×932) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-deo (430×932) chứa \"Thiếu dữ liệu đeo\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-thieu-deo (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (402×874) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (402×874) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (402×874) chứa \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hai-ly-do (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (430×932) chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (430×932) chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-hai-ly-do (430×932) chứa \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-hai-ly-do (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-hrv (402×874) chứa \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-hrv (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-thieu-hrv (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-hrv (430×932) chứa \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-thieu-hrv (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-thieu-hrv (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (402×874) chứa \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (402×874) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-thieu-hrv (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (430×932) chứa \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (430×932) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-thieu-hrv (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-thieu-hrv (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (402×874) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (402×874) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (402×874) không chứa \"Đang học\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-trong (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (430×932) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (430×932) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-vong-trong (430×932) không chứa \"Đang học\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-vong-trong (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (402×874) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (402×874) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (402×874) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-trong (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (430×932) chứa \"—\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (430×932) không chứa \"Tạm tính\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-trong (430×932) không chứa \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-trong (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (402×874) chứa \"61\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (402×874) chứa \"ms\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (402×874) chứa \"+3 ms so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-du (402×874) không cuộn ngang",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (430×932) chứa \"61\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (430×932) chứa \"ms\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "MT-56-04..08",
+    "check": "mau-o-du (430×932) chứa \"+3 ms so với nền\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "56",
+    "id": "shot",
+    "check": "mau-o-du (430×932) không cuộn ngang",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-10",
+    "check": "thứ tự Tab tới ô mau-o-du",
+    "pass": true,
+    "detail": "A Vòng điểm | A Hàng ba vòng | A Ô chỉ số | A Dải điểm | A HRV đêm61ms+3 ms so với nền | A Hôm nay | A Chỉ số | A Trợ lý | A Nhật ký | A Tôi | BODY KinetiqHệ thống thiết kế · điể | A Vòng điểm"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-10",
+    "check": "nhấn giữ ô mau-o-du đổi nền",
+    "pass": true,
+    "detail": "trước: rgb(19, 22, 27); khi nhấn: rgb(35, 40, 49)"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-11",
+    "check": "giảm chuyển động: ringAnimation = [none]",
+    "pass": true,
+    "detail": "[\"none\"]"
+  },
+  {
+    "story": "56",
+    "id": "MT-56-11",
+    "check": "không giảm chuyển động: ringAnimation = [ring-fill]",
+    "pass": true,
+    "detail": "[\"ring-fill\"]"
+  }
+]

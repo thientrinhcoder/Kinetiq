@@ -1,0 +1,154 @@
+{
+  "sizes": {
+    "402x874": {
+      "viewport": "402x874",
+      "scrollWidth": 402,
+      "clientWidth": 402,
+      "noHorizontalScroll": true,
+      "smallTargets": [],
+      "h1": 1,
+      "h1Text": "Trạng thái điểm",
+      "rings": [
+        {
+          "id": "mau-vong-du",
+          "label": "Hồi phục 76%, hồi phục tốt."
+        },
+        {
+          "id": "mau-vong-hoc",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-hoc-0",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 0 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-hoc-13",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 13 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-tam-tinh",
+          "label": "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày."
+        },
+        {
+          "id": "mau-vong-thieu-hrv",
+          "label": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua."
+        },
+        {
+          "id": "mau-vong-thieu-deo",
+          "label": "Giấc ngủ 72 trên 100, mức Đủ. Độ tin cậy thấp: thiếu dữ liệu đeo."
+        },
+        {
+          "id": "mau-vong-hai-ly-do",
+          "label": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+        },
+        {
+          "id": "mau-vong-trong",
+          "label": "Giấc ngủ: chưa có điểm."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Giấc ngủ 86 trên 100, mức Tối ưu."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Strain 11,1 trên 21, mức Vừa."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Giấc ngủ 86 trên 100, mức Tối ưu."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+        }
+      ],
+      "ringAnimation": [
+        "ring-fill"
+      ],
+      "consoleErrors": 0
+    },
+    "430x932": {
+      "viewport": "430x932",
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "noHorizontalScroll": true,
+      "smallTargets": [],
+      "h1": 1,
+      "h1Text": "Trạng thái điểm",
+      "rings": [
+        {
+          "id": "mau-vong-du",
+          "label": "Hồi phục 76%, hồi phục tốt."
+        },
+        {
+          "id": "mau-vong-hoc",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-hoc-0",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 0 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-hoc-13",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 13 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-vong-tam-tinh",
+          "label": "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày."
+        },
+        {
+          "id": "mau-vong-thieu-hrv",
+          "label": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua."
+        },
+        {
+          "id": "mau-vong-thieu-deo",
+          "label": "Giấc ngủ 72 trên 100, mức Đủ. Độ tin cậy thấp: thiếu dữ liệu đeo."
+        },
+        {
+          "id": "mau-vong-hai-ly-do",
+          "label": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+        },
+        {
+          "id": "mau-vong-trong",
+          "label": "Giấc ngủ: chưa có điểm."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Giấc ngủ 86 trên 100, mức Tối ưu."
+        },
+        {
+          "id": "mau-hang-hoc",
+          "label": "Strain 11,1 trên 21, mức Vừa."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Giấc ngủ 86 trên 100, mức Tối ưu."
+        },
+        {
+          "id": "mau-hang-tam-tinh",
+          "label": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+        }
+      ],
+      "ringAnimation": [
+        "ring-fill"
+      ],
+      "consoleErrors": 0
+    }
+  }
+}

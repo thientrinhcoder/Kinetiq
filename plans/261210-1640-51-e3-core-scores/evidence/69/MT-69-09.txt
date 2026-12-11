@@ -1,0 +1,11 @@
+# MT-69-09: đường dẫn sai (curl tới web cổng 4753; ghi mã HTTP và dấu hiệu 404 trong HTML)
+/diem/2026-13-01/hoi-phuc | HTTP 200 | marker404=1 | textKhongTimThay=0
+/diem/2026-02-30/strain | HTTP 200 | marker404=1 | textKhongTimThay=0
+/diem/01-12-2026/giac-ngu | HTTP 200 | marker404=1 | textKhongTimThay=0
+/diem/2026-12-01/recovery | HTTP 200 | marker404=1 | textKhongTimThay=0
+/diem/2028-02-29/strain | HTTP 200 | marker404=0 | textKhongTimThay=0
+/diem/2026-11-07/hoi-phuc?mau=khong-co | HTTP 200 | marker404=0 | textKhongTimThay=0
+Ghi chú: bốn đường dẫn sai trả HTTP 200 kèm dấu hiệu NEXT_HTTP_ERROR_FALLBACK;404 (đúng như kịch bản nói về
+việc Next.js gửi phần đầu trang trước khi gọi notFound()). Nhưng nội dung hiện ra là trang mặc định của Next.js:
+chữ tiếng Anh "This page could not be found." và tiêu đề 404. Không có chữ tiếng Việt "không tìm thấy", nên ca này
+không đạt yêu cầu giao diện tiếng Việt. Đường dẫn 2028-02-29 (năm nhuận) và mẫu lạ khong-co không có dấu hiệu 404.
