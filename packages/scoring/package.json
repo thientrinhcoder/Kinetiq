@@ -20,6 +20,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "baseline:demo": "tsc -p tsconfig.build.json && node dist/scripts/baseline-demo.js"
   }
 }

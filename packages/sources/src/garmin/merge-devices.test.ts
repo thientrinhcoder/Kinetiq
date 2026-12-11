@@ -1,4 +1,6 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { physiologicalDayWindow, strainDayWindow } from "./merge-devices.js";
+import { vietnamDateOf } from "./normalize.js";
 
 // Mười ca bắt buộc của docs/garmin-multi-device-rules.md (mục 8), viết dạng cho/khi/thì.
 describe("gộp hai thiết bị: ca bắt buộc", () => {
@@ -76,6 +78,40 @@ describe("primaryZoneWeights", () => {
   it.todo("buổi sau giao với hai buổi trước chồng nhau: phần giao tính trên hợp, không trừ hai lần");
   it.todo("buổi không có vùng (mọi hrZone null) cho giây theo vùng toàn 0");
   it.todo("buổi thời lượng 0 có hệ số 1");
+});
+
+// Giờ Việt Nam `YYYY-MM-DDTHH:mm` đổi sang thời điểm UTC.
+const vn = (local: string) => new Date(`${local}:00+07:00`);
+
+describe("ca ngủ 23:30–06:10 gắn vào ngày thức dậy (Spec §2.1)", () => {
+  // Đêm 10→11/12/2026 ngủ 23:30–06:10; Garmin ghi bản `sleeps` có sleep_date = 2026-12-11.
+  const bedtime = vn("2026-12-10T23:30");
+  const wake = vn("2026-12-11T06:10");
+
+  it("giấc ngủ thuộc ngày thức dậy 11/12, không thuộc ngày bắt đầu ngủ 10/12", () => {
+    expect(vietnamDateOf(wake)).toBe("2026-12-11");
+    expect(vietnamDateOf(bedtime)).toBe("2026-12-10");
+  });
+
+  it("ngày sinh lý 11/12 bắt đầu lúc dậy 06:10 ngày 11/12", () => {
+    expect(physiologicalDayWindow("2026-12-11", wake, null).start).toEqual(vn("2026-12-11T06:10"));
+  });
+
+  it("ngày sinh lý 10/12 kéo tới giờ dậy 06:10 ngày 11/12, nhưng cửa sổ Strain 10/12 cắt ở giờ ngủ 23:30", () => {
+    const wake10 = vn("2026-12-10T06:05");
+    expect(physiologicalDayWindow("2026-12-10", wake10, wake)).toEqual({ start: wake10, end: wake });
+    expect(strainDayWindow("2026-12-10", wake10, bedtime)).toEqual({ start: wake10, end: vn("2026-12-10T23:30") });
+  });
+});
+
+describe("strainDayWindow", () => {
+  it.todo("có giờ dậy D và giờ ngủ đêm D (sleep_start của bản sleeps D + 1): khoảng [dậy D, ngủ đêm D)");
+  it.todo("không có bản sleeps ngày D + 1: kết thúc 04:00 giờ Việt Nam ngày D + 1");
+  it.todo("không có bản sleeps ngày D: bắt đầu 04:00 giờ Việt Nam ngày D");
+  it.todo("ngủ đêm D sau nửa đêm (01:15 ngày D + 1): cửa sổ kéo tới 01:15 ngày D + 1");
+  it.todo("giờ ngủ trước giờ dậy (dữ liệu lệch): cửa sổ rỗng, end = start");
+  it.todo("không lọc giấc ngủ theo khung 03:00–14:00: giấc 08:00–15:30 vẫn là ranh giới");
+  it.todo("ngày sai dạng ném RangeError tiếng Việt như physiologicalDayWindow");
 });
 
 describe("physiologicalDayWindow", () => {
