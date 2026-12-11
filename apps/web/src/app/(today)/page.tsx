@@ -1,5 +1,6 @@
 import type { TodayResponse } from "@kinetiq/contracts";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
 import { ActivityList } from "@/components/today/activity-list";
 import { DateStepper } from "@/components/today/date-stepper";
@@ -8,9 +9,10 @@ import { MetricGrid } from "@/components/today/metric-grid";
 import { RecommendationCard } from "@/components/today/recommendation-card";
 import { ScoreRow } from "@/components/today/score-row";
 import { TodayError } from "@/components/today/today-error";
+import { TodayDayLoading } from "@/components/today/today-skeleton";
 import { isApiClientError } from "@/lib/api";
 import { signInHref } from "@/lib/auth/route-guard";
-import { resolveMockScenario } from "@/lib/data-source";
+import { type MockScenario, resolveMockScenario } from "@/lib/data-source";
 import { loadToday } from "@/lib/today/load-today";
 import { currentVnDate, dateHref, parseViewedDate, recommendationHeading } from "@/lib/today/today-date";
 import { TodaySync } from "../today-sync";
@@ -30,6 +32,26 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
   if (viewed.kind === "redirect") redirect(dateHref(today, today, carry));
   const { date } = viewed;
 
+  return (
+    <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
+      <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
+      {/* Khoá theo ngày: đổi ngày hiện khung xương ngay, không giữ màn ngày cũ tới khi dữ liệu về. */}
+      <Suspense key={date} fallback={<TodayDayLoading date={date} today={today} />}>
+        <TodayDay date={date} today={today} scenario={scenario} carry={carry} />
+      </Suspense>
+    </section>
+  );
+}
+
+interface TodayDayProps {
+  date: string;
+  today: string;
+  scenario: MockScenario;
+  carry: Record<string, string> | undefined;
+}
+
+/** Phần dữ liệu của một ngày: hàng đồng bộ, banner, các khối 3–7, hoặc khối lỗi thay các khối 3–7. */
+async function TodayDay({ date, today, scenario, carry }: TodayDayProps) {
   let data: TodayResponse;
   try {
     data = await loadToday(date, { scenario });
@@ -38,21 +60,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     // Phiên hết hạn: về đăng nhập, sau đăng nhập quay lại đúng ngày đang xem.
     if (error.kind === "unauthorized") redirect(signInHref(dateHref(date, today, carry), "expired"));
     return (
-      <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
-        <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
+      <>
         {/* Vẫn cho đồng bộ khi chưa tải được dữ liệu: lần đồng bộ xong sẽ tải lại màn. */}
         <div data-slot="sync">
           <TodaySync scenario={scenario} fallbackLastSucceededAt={null} />
         </div>
         <PasskeyAdminBanner />
         <TodayError message={error.userMessage} />
-      </section>
+      </>
     );
   }
 
   return (
-    <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
-      <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
+    <>
       {/* Dòng "Cập nhật lúc …" thuộc nút đồng bộ (docs/design/sync-button.md): màn chỉ có một mốc thời gian. */}
       <div data-slot="sync">
         <TodaySync scenario={scenario} fallbackLastSucceededAt={data.updatedAt} />
@@ -63,6 +83,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       <MetricGrid metrics={data.metrics} calibration={data.calibration} />
       <ActivityList activities={data.activities} isToday={date === today} />
       <JournalButton />
-    </section>
+    </>
   );
 }
