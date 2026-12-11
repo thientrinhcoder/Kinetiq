@@ -29,7 +29,7 @@ function withAlerts(base: TodayResponse, alerts: TodayResponse["recommendation"]
 
 // Có `baseline` thì câu thêm "dưới nền 61 ms của bạn"; không có thì chỉ chuỗi số.
 const alertWithBaseline = { ...alertFirst, baseline: 61 };
-const alertWithoutBaseline = { code: alertFirst.code, series: alertFirst.series, unit: alertFirst.unit };
+const alertWithoutBaseline = { ...alertFirst, baseline: null };
 
 const SAMPLES: Record<string, TodayResponse> = {
   ready: todayReadyFixture,
@@ -39,9 +39,9 @@ const SAMPLES: Record<string, TodayResponse> = {
   "alert-baseline": withAlerts(todayAlertFixture, [alertWithBaseline]),
   "alert-no-baseline": withAlerts(todayAlertFixture, [alertWithoutBaseline]),
   "alert-multi": withAlerts(todayAlertFixture, [
-    { code: "resp_high", series: [16.9, 17.2], unit: "brpm" },
-    { code: "rhr_high_streak", series: [57, 58, 60], unit: "bpm" },
-    { code: "illness", series: [], unit: null },
+    { code: "resp_high", series: [16.9, 17.2], unit: "brpm", baseline: 15.1 },
+    { code: "rhr_high_streak", series: [57, 58, 60], unit: "bpm", baseline: 52 },
+    { code: "illness", series: [], unit: null, baseline: null },
     alertWithoutBaseline,
   ]),
   "no-activities": { ...todayReadyFixture, activities: [] },

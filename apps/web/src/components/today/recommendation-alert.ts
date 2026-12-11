@@ -40,15 +40,9 @@ const ILLNESS_DESCRIPTION = "HRV thấp và nhịp tim nghỉ cao cùng sáng na
 const UNIT_VISIBLE = { ms: "ms", bpm: "bpm", brpm: "lần/phút" } as const;
 const UNIT_SPOKEN = { ms: "mi-li-giây", bpm: "nhịp mỗi phút", brpm: "lần mỗi phút" } as const;
 
-/**
- * Nền cá nhân đi kèm cảnh báo. Trường `baseline` được hợp đồng thêm sau; đọc hẹp để mã dựng được
- * cả trước lẫn sau khi có trường, và chỉ thêm đoạn "dưới nền" khi có số.
- */
+/** Nền cá nhân đi kèm cảnh báo; chỉ thêm đoạn "dưới nền" khi có số. */
 export function alertBaseline(alert: RecommendationAlert): number | null {
-  if ("baseline" in alert && typeof alert.baseline === "number" && Number.isFinite(alert.baseline)) {
-    return alert.baseline;
-  }
-  return null;
+  return alert.baseline !== null && Number.isFinite(alert.baseline) ? alert.baseline : null;
 }
 
 function titleFor(alert: RecommendationAlert): string {
