@@ -9,11 +9,11 @@ Ngày: 11/12/2026. Kết quả từng ca: [evidence/results-ui.md](../evidence/r
 | D-01 | cao | Không phải lỗi (hành vi E1). Kịch bản đã tách | MT-76-21b: API dừng hẳn, bộ chặn tuyến hiện khối session, đúng theo E1. MT-76-21: chỉ /api/today lỗi, stepper và đồng bộ còn hiện |
 | D-02 | cao | Đã sửa | MT-76-21 và MT-76-21b: một Thử lại sau khi API lên, màn đủ dữ liệu |
 | D-03 | trung bình | Không phải lỗi (hành vi E1, tab mới) với ca (a); ca (b) chuyển thành D-08 | MT-77-18 (a1, a2): không có ly-do, đạt |
-| D-04 | trung bình | Đã sửa trong mã, chưa kết luận bằng công cụ | MT-76-22 (lượt 2): độ trễ CDP làm chậm cả phản hồi, không quan sát được khung xương. Khung xương có xuất hiện trong ca D-08 |
+| D-04 | trung bình | Đã sửa (lượt 3 xác nhận bằng khoá DB) | MT-76-22 (lượt 3): khoá `daily_metrics` 6 s ở máy chủ, ở 338 ms có nhãn mới, aria-busy, chữ ẩn và khung xương; khi nhả khoá có dữ liệu. Lượt 2 dùng độ trễ CDP không đo được |
 | D-05 | cần quyết định | Không phải lỗi (công thức đặc tả §2.2: n không tính đêm của ngày đang xem) | MT-76-13 lượt 2: 4/14, còn 10 đêm, đạt |
 | D-06 | thấp | Còn mở | 401 trong console ở màn mẫu /thu-hom-nay |
 | D-07 | thấp | Không đổi (thiết kế E3) | Biểu tượng Strain, theo thiết kế |
-| D-08 | cao | Còn mở (lỗi mới, lượt 2) | MT-77-18 (b): xem mục dưới |
+| D-08 | cao | Đã sửa (bb4889b), lượt 3 xác nhận | MT-77-18 (b): chuyển về ly-do=het-phien, đăng nhập lại về đúng ngày |
 
 Ghi chú lượt 2: các số đo và ảnh lượt 2 có hậu tố `-rerun`. Lượt 1 giữ nguyên để so sánh.
 
@@ -98,7 +98,7 @@ Ghi chú lượt 2: các số đo và ảnh lượt 2 có hậu tố `-rerun`. L
 3. D-01: màn có nên giữ bộ chọn ngày và hàng đồng bộ khi kiểm phiên thất bại, theo đặc tả MT-76-21? Hiện `auth-gate` thay cả trang.
 4. D-03: đường đi của phiên hết hạn thật có thêm `ly-do=het-phien` không? Cần một phiên đã hết hạn thật để kiểm.
 
-## D-08: phiên bị xoá ở máy chủ, bấm ‹ làm trang kẹt ở khung xương rồi trắng (MỚI, còn mở)
+## D-08: phiên bị xoá ở máy chủ, bấm ‹ làm trang kẹt ở khung xương rồi trắng (ĐÃ SỬA, lượt 3 xác nhận)
 
 - Mức: cao. Ca liên quan: MT-77-18 (b).
 - Tái hiện: đăng nhập tài khoản A, mở `/`, xoá các dòng `session` của người dùng A trong `kinetiq_e4_qaui`, rồi bấm `‹` (ngày trước) ở 402×874. Theo dõi 8 giây, mỗi giây một lần.
@@ -107,3 +107,9 @@ Ghi chú lượt 2: các số đo và ảnh lượt 2 có hậu tố `-rerun`. L
 - Bằng chứng: `evidence/77/MT-77-18-rerun.json` (khối `bDeletedSessionFixedPoll`), `evidence/77/MT-77-18-b-402x874-rerun.png` (khung xương).
 - Gợi ý điều tra (không sửa): điều hướng client khi RSC trả 401 có thể không tới bộ chặn tuyến, và trang bị treo ở Suspense. Cần xem `auth-gate` và đường xử lý 401 của `loadToday`.
 - Ghi chú: ca này dùng `DELETE FROM session` nên phiên bị vô hiệu ở máy chủ thay vì hết hạn tự nhiên. Chưa kiểm phiên hết hạn thật.
+
+## Kiểm lại lượt 3 (sau bb4889b)
+
+- D-08: MT-77-18 (b) đạt. Sau khi xoá phiên ở máy chủ và bấm ‹, trang chuyển tới `/dang-nhap?tiep=%2F%3Fngay%3D2026-12-10&ly-do=het-phien` với thông báo "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại." Đăng nhập qua biểu mẫu thì quay lại `/?ngay=2026-12-10`. Evidence: `evidence/77/MT-77-18-rerun2.json`.
+- D-04: MT-76-22 đạt. Khoá `daily_metrics` ở máy chủ 6 giây (COMMIT sau đó, không còn khoá treo). Ở 338 ms sau khi bấm ‹: nhãn "Hôm qua, 10/12", vùng role=status có aria-busy=true, chữ ẩn "Đang tải dữ liệu ngày 10/12…", 14 khối xương. Khi khoá được nhả thì có dữ liệu. Evidence: `evidence/76/MT-76-22-rerun2.json`, `evidence/76/MT-76-22-402x874-rerun.png`.
+- MT-76-21 (sanity, sau thay đổi 401): vẫn đạt ở 402 và 430. Evidence: `evidence/76/MT-76-21-rerun2.json`.
