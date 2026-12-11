@@ -8,3 +8,9 @@ describe("GARMIN_WINDOW_ENDPOINTS", () => {
   it.todo("activities-search đặt start là offset và limit là cỡ trang");
   it.todo("key endpoint là duy nhất và khớp giá trị cột raw_payloads.endpoint");
 });
+
+describe("GARMIN_WINDOW_ENDPOINTS: heart-rate-zones", () => {
+  it.todo("có heart-rate-zones dạng static, đường dẫn /biometric-service/heartRateZones/v2, phục vụ source_hr_profiles");
+  it.todo("đường dẫn static không phụ thuộc ngày: build() luôn trả cùng một chuỗi");
+  it.todo("key heart-rate-zones trùng key trong tools/garmin-spike/garmin-endpoints.ts");
+});

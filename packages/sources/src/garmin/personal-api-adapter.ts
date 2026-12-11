@@ -83,6 +83,12 @@ const isValidDate = (s: string): boolean =>
 const addDays = (isoDate: string, days: number): string =>
   new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 
+/** Giờ Việt Nam: UTC+7, không có giờ mùa hè. */
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/** Ngày lịch giờ Việt Nam (`YYYY-MM-DD`) của một mốc epoch ms. */
+const vietnamToday = (nowMs: number): string => new Date(nowMs + VN_OFFSET_MS).toISOString().slice(0, 10);
+
 const datesBetween = (start: string, end: string): string[] => {
   const out: string[] = [];
   for (let d = start; d <= end; d = addDays(d, 1)) out.push(d);
@@ -237,6 +243,7 @@ export class GarminPersonalApiAdapter implements HealthSource {
     // Endpoint theo khoảng luôn trả một payload, kể cả rỗng (204 thành mảng rỗng): payload này thay
     // bản cũ của cùng cửa sổ, nên phần tử đã biến mất khỏi Garmin (buổi tập bị xoá, kể cả buổi cuối
     // cùng của cửa sổ) cũng biến mất khi chuẩn hoá. Endpoint theo ngày vẫn bỏ ngày không có dữ liệu.
+    // Endpoint tĩnh (`heart-rate-zones`) gọi một lần cho cả lần kéo, không theo khoảng ngày.
     switch (shape.kind) {
       case "range": {
         const payload = (await this.getJson(credentials, shape.build(from, to))) ?? [];
@@ -249,6 +256,14 @@ export class GarminPersonalApiAdapter implements HealthSource {
           if (!isEmptyPayload(payload)) out.push({ endpoint: key, windowStart: day, windowEnd: day, payload });
         }
         return out;
+      }
+      case "static": {
+        // Không theo ngày: gọi đúng một lần, gắn với ngày giờ Việt Nam lúc kéo. Rỗng (204, `[]`) thì bỏ,
+        // để bản chụp hôm trước vẫn là hồ sơ hiện hành.
+        const payload = await this.getJson(credentials, shape.build());
+        if (isEmptyPayload(payload)) return [];
+        const today = vietnamToday(this.now());
+        return [{ endpoint: key, windowStart: today, windowEnd: today, payload }];
       }
       case "paged-range": {
         const items: unknown[] = [];

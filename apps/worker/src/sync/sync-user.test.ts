@@ -64,3 +64,11 @@ describe("syncUser: key hết hạn", () => {
   it.todo("nguồn trả KEY_EXPIRED thì chuyển kết nối sang needs_reauth đúng một lần và không thử lại");
 });
 
+
+describe("syncUser: hồ sơ nhịp tim từ heart-rate-zones", () => {
+  it.todo("đồng bộ qua máy chủ giả lập ghi một dòng raw_payloads heart-rate-zones và một dòng source_hr_profiles");
+  it.todo("đồng bộ lại cùng ngày không thêm dòng raw_payloads heart-rate-zones hay source_hr_profiles");
+  it.todo("hồ sơ nhịp tim ghi trong cùng transaction với bản thô; transaction huỷ thì không có cả hai");
+  it.todo("đổi hồ sơ nhịp tim không xếp recompute-scores cho ngày nào (changedDays chỉ theo bốn bảng chuẩn hoá)");
+  it.todo("biên: nguồn không trả heart-rate-zones thì đồng bộ vẫn succeeded, dòng source_hr_profiles cũ giữ nguyên");
+});

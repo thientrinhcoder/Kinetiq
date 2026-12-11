@@ -93,3 +93,17 @@ describe("vietnamDateOf, vietnamDayBounds", () => {
   it.todo("2026-11-10T17:00:00Z là ngày 2026-11-11 giờ Việt Nam");
   it.todo("khoảng 2026-11-10..2026-11-12 là [2026-11-09T17:00:00Z, 2026-11-12T17:00:00Z)");
 });
+
+describe("normalizeGarminHrProfile", () => {
+  it.todo("chọn bộ sport = DEFAULT dù bộ RUNNING đứng trước trong mảng");
+  it.todo("không có DEFAULT thì chọn bộ chung (sport null hoặc thiếu)");
+  it.todo("chỉ có bộ theo môn (RUNNING, CYCLING) thì trả null: không dùng vùng của một môn cho cả ngày");
+  it.todo("đổi maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed, zone1Floor..zone5Floor sang cột bpm, làm tròn số thực 172.0");
+  it.todo("rawPayloadId là id của dòng raw_payloads đã chọn");
+  it.todo("nhiều dòng heart-rate-zones: dòng có fetchedAt mới nhất thắng; hoà thì theo windowStart rồi id");
+  it.todo("bỏ qua dòng của endpoint khác (sleep-daily, heart-rate-daily)");
+  it.todo("biên: trường vắng thành null, không thành 0");
+  it.todo("biên: HRmax 99 hoặc 241, nhịp nghỉ 24 hoặc 121, LTHR 79 hoặc 241 ngoài khoảng hợp lý thì thành null");
+  it.todo("biên: mốc vùng không tăng dần (zone3Floor ≤ zone2Floor) thì cả năm mốc thành null, HRmax giữ nguyên");
+  it.todo("lỗi: payload không phải mảng (object, chuỗi, null) thì trả null, không ném");
+});

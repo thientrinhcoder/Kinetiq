@@ -1,4 +1,4 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 11 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 12 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
@@ -16,6 +16,7 @@ import {
   session,
   sleeps,
   sourceConnections,
+  sourceHrProfiles,
   syncRuns,
   user,
   withUserContext,
@@ -57,7 +58,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 11 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 12 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -159,6 +160,18 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
     ids.scores = score.id;
     await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
     await tx.insert(profiles).values({ userId: owner.id, birthYear: 1987, sex: "female", sleepNeedBaseMin: 495 });
+    await tx.insert(sourceHrProfiles).values({
+      userId: owner.id,
+      rawPayloadId: raw.id,
+      hrMaxUsedBpm: 186,
+      hrRestUsedBpm: 56,
+      lthrBpm: 167,
+      zone1FloorBpm: 93,
+      zone2FloorBpm: 112,
+      zone3FloorBpm: 130,
+      zone4FloorBpm: 149,
+      zone5FloorBpm: 168,
+    });
     const backfill = one(await tx
       .insert(historyBackfills)
       .values({
@@ -221,7 +234,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 11 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 12 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -260,7 +273,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "11 bảng của B": bTables,
+    "12 bảng của B": bTables,
   };
 }
 

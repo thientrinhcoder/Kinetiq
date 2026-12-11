@@ -71,6 +71,13 @@
       "when": 1796896928585,
       "tag": "0009_profiles_and_score_components",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796974410793,
+      "tag": "0010_source_hr_profiles",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 // Endpoint Garmin Connect Personal API mà Kinetiq cần cho bảng chuẩn hoá.
 // Đường dẫn lấy từ tools/garmin-spike/garmin-endpoints.ts (đã chạy với Garmin thật, 14/11/2026);
-// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`.
+// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles`.
 
 export const GARMIN_DEFAULT_BASE_URL = "https://personal.connectapi.garmin.com";
 export const GARMIN_TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -15,7 +15,8 @@ export type GarminEndpointKey =
   | "sleep-daily"
   | "hrv-daily"
   | "heart-rate-daily"
-  | "activities-search";
+  | "activities-search"
+  | "heart-rate-zones";
 
 export type GarminEndpointShape =
   /** Một lời gọi cho cả khoảng ngày. */
@@ -23,7 +24,13 @@ export type GarminEndpointShape =
   /** Một lời gọi mỗi ngày. */
   | { kind: "per-day"; build: (date: string) => string }
   /** Một lời gọi mỗi trang cho cả khoảng; các trang gộp thành một payload mảng. */
-  | { kind: "paged-range"; build: (start: string, end: string, offset: number, limit: number) => string };
+  | { kind: "paged-range"; build: (start: string, end: string, offset: number, limit: number) => string }
+  /**
+   * Endpoint tĩnh, không theo ngày (cấu hình hiện tại của người dùng trên nguồn): một lời gọi mỗi lần
+   * đồng bộ. Payload mang cửa sổ là ngày giờ Việt Nam lúc kéo, nên đồng bộ lại cùng ngày ghi đè đúng một
+   * dòng `raw_payloads`, mỗi ngày đồng bộ giữ một bản chụp.
+   */
+  | { kind: "static"; build: () => string };
 
 export interface GarminEndpoint {
   key: GarminEndpointKey;
@@ -69,5 +76,11 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
       build: (s, e, offset, limit) =>
         `/activitylist-service/activities/search/activities?start=${offset}&limit=${limit}&startDate=${s}&endDate=${e}`,
     },
+  },
+  {
+    // HRmax, nhịp nghỉ, LTHR và mốc dưới năm vùng nhịp tim người dùng đặt trên Garmin (Spec §3, §6.1).
+    key: "heart-rate-zones",
+    feeds: ["source_hr_profiles"],
+    shape: { kind: "static", build: () => "/biometric-service/heartRateZones/v2" },
   },
 ];

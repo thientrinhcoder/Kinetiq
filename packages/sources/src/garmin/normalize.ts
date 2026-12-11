@@ -1,5 +1,6 @@
 // Chuẩn hoá payload thô của Garmin Personal API thành dòng của bốn bảng `daily_metrics`, `sleeps`,
-// `hr_samples`, `activities`. Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
+// `hr_samples`, `activities` (theo khoảng ngày), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
+// không theo ngày). Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
 // cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
 // quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
 // docs/health-metrics-formula-spec.md. Không gán 0 cho trường vắng: thiếu là `null` (hoặc không có dòng).
@@ -465,5 +466,84 @@ export function normalizeGarmin(
     activities: [...activities.values()]
       .filter((a) => inInstantRange(a.startAt))
       .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
+  };
+}
+
+// --- source_hr_profiles -------------------------------------------------------------------------
+
+/** Endpoint tĩnh chứa HRmax và vùng nhịp tim người dùng đặt trên Garmin. */
+export const HR_ZONES_ENDPOINT = "heart-rate-zones";
+
+/**
+ * Khoảng nhịp/phút hợp lý của từng trường hồ sơ nhịp tim, gồm hai đầu. Giá trị ngoài khoảng thành null
+ * để tầng tính điểm dùng mặc định (Spec §6.1: Tanaka; §8: Karvonen). Phải khớp CHECK của bảng
+ * `source_hr_profiles` (migration 0010).
+ */
+export const HR_PROFILE_BPM_RANGES = {
+  hrMax: { min: 100, max: 240 },
+  hrRest: { min: 25, max: 120 },
+  lthr: { min: 80, max: 240 },
+  zoneFloor: { min: 30, max: 240 },
+} as const;
+
+export interface NormalizedHrProfile {
+  rawPayloadId: string;
+  hrMaxUsedBpm: number | null;
+  hrRestUsedBpm: number | null;
+  lthrBpm: number | null;
+  zone1FloorBpm: number | null;
+  zone2FloorBpm: number | null;
+  zone3FloorBpm: number | null;
+  zone4FloorBpm: number | null;
+  zone5FloorBpm: number | null;
+}
+
+/** Số nguyên trong `[min, max]`, ngoài khoảng hoặc vắng thì `null`. */
+function bpmIn(value: unknown, range: { min: number; max: number }): number | null {
+  const n = int(value);
+  return n !== null && n >= range.min && n <= range.max ? n : null;
+}
+
+/**
+ * Bộ vùng dùng cho cả ngày. Garmin trả một bộ cho mỗi môn (`sport`: `DEFAULT`, `RUNNING`, `CYCLING`, …).
+ * Quy tắc chọn: bộ `sport = "DEFAULT"`; không có thì bộ chung (`sport` null hoặc vắng); không có cả hai
+ * thì không chọn bộ nào. Không lấy bộ của một môn cụ thể vì Strain tính nhịp tim cả ngày, không riêng
+ * buổi chạy hay đạp xe.
+ */
+function pickGeneralZoneSet(payload: unknown): Record<string, unknown> | null {
+  if (!Array.isArray(payload)) return null;
+  const sets = payload.map(asRecord).filter((r): r is Record<string, unknown> => r !== null);
+  return (
+    sets.find((r) => r.sport === "DEFAULT") ??
+    sets.find((r) => r.sport === null || r.sport === undefined) ??
+    null
+  );
+}
+
+/**
+ * Chuẩn hoá hồ sơ nhịp tim từ các dòng `raw_payloads` `heart-rate-zones` (dòng endpoint khác bị bỏ qua).
+ * Dòng kéo sau cùng thắng (hoà thì theo `window_start`, `id`). Trả `null` khi không có dòng nào hoặc dòng
+ * mới nhất không có bộ `DEFAULT` hay bộ chung. Trường vắng hay ngoài `HR_PROFILE_BPM_RANGES` thành null;
+ * năm mốc vùng không tăng dần thì cả năm mốc thành null (vùng hỏng không dùng được), các trường khác giữ.
+ */
+export function normalizeGarminHrProfile(rawPayloads: readonly GarminRawPayloadRow[]): NormalizedHrProfile | null {
+  const latest = rawPayloads.filter((r) => r.endpoint === HR_ZONES_ENDPOINT).sort(compareRows).at(-1);
+  if (!latest) return null;
+  const set = pickGeneralZoneSet(latest.payload);
+  if (!set) return null;
+  const floors = [1, 2, 3, 4, 5].map((i) => bpmIn(set[`zone${i}Floor`], HR_PROFILE_BPM_RANGES.zoneFloor));
+  const present = floors.filter((f): f is number => f !== null);
+  const ascending = present.every((f, i) => i === 0 || f > present[i - 1]!);
+  const floor = (i: number) => (ascending ? floors[i]! : null);
+  return {
+    rawPayloadId: latest.id,
+    hrMaxUsedBpm: bpmIn(set.maxHeartRateUsed, HR_PROFILE_BPM_RANGES.hrMax),
+    hrRestUsedBpm: bpmIn(set.restingHeartRateUsed, HR_PROFILE_BPM_RANGES.hrRest),
+    lthrBpm: bpmIn(set.lactateThresholdHeartRateUsed, HR_PROFILE_BPM_RANGES.lthr),
+    zone1FloorBpm: floor(0),
+    zone2FloorBpm: floor(1),
+    zone3FloorBpm: floor(2),
+    zone4FloorBpm: floor(3),
+    zone5FloorBpm: floor(4),
   };
 }
