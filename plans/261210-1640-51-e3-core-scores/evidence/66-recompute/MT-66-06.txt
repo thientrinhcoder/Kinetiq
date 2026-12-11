@@ -1,0 +1,7 @@
+│ dong_ghi      │ 2      │
+│ dong_xoa      │ 1      │
+exit=0
+12/11|recovery 1.0.9, sleep 1.1.0, strain 1.1.0
+nội dung trước|65|ac321e100a6bd110345e0d78712135e5
+nội dung sau|65|ac321e100a6bd110345e0d78712135e5
+ĐẠT: dữ liệu gốc trở lại cho cùng nội dung bảng

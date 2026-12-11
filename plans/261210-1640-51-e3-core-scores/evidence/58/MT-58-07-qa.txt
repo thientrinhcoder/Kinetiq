@@ -1,0 +1,8 @@
+# MT-58-07 (lệnh: pnpm --filter @kinetiq/scoring recovery:demo)
+[MT-58-07] Thiếu HRV đêm qua
+  hrv          giá trị — ms · nền 58 · z — · w — · đóng góp —
+  resting_hr   giá trị 53 bpm · nền 54 · z 0,5 · w 0,25 · đóng góp —
+  sleep        giá trị 92 pct · nền — · z 0,467 · w 0,15 · đóng góp —
+  respiration  giá trị 14,5 brpm · nền 14,6 · z 0 · w 0,1 · đóng góp —
+  Z = — · Hồi phục = — → không có điểm · giai đoạn full · trần — · dấu hiệu sắp ốm: (không)
+  cờ: missing_hrv

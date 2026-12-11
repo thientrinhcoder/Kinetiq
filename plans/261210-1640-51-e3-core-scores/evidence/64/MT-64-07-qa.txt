@@ -1,0 +1,3 @@
+# MT-64-07 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-07] ACWR 1,35 > 1,3: trừ 2
+  tâm 11,1 · khoảng 9,6–12,6 · trần —

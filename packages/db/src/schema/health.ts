@@ -1,4 +1,4 @@
-// Mười bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười hai bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -64,6 +64,13 @@ export type ScoreKind = (typeof scoreKinds)[number];
 /** `provisional`: nền có 7–13 ngày ("Tạm tính"); `full`: từ 14 ngày. Dưới 7 ngày thì không có điểm. */
 export const scoreConfidences = ["provisional", "full"] as const;
 export type ScoreConfidence = (typeof scoreConfidences)[number];
+
+/** Giới tính trong hồ sơ; trùng `Sex` của `@kinetiq/contracts`. */
+export const profileSexes = ["male", "female", "unspecified"] as const;
+export type ProfileSex = (typeof profileSexes)[number];
+
+/** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1); trùng `SLEEP_NEED_BASE_RANGE` của contracts. */
+export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
 
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
@@ -353,11 +360,20 @@ export const scores = pgTable(
     userId: userId(),
     scoreDate: date("score_date", { mode: "string" }).notNull(),
     kind: text("kind").notNull(),
-    /** Hồi phục, Giấc ngủ: 0–100; Strain: 0–21. Lưu số thực, chỉ làm tròn khi hiển thị. */
-    value: numeric("value", { mode: "number" }).notNull(),
+    /**
+     * Hồi phục, Giấc ngủ: 0–100; Strain: 0–21. Lưu số thực, chỉ làm tròn khi hiển thị. `null` khi ngày có
+     * dòng nhưng không tính được điểm (ví dụ Hồi phục thiếu HRV), lý do nằm ở `components.flags`.
+     */
+    value: numeric("value", { mode: "number" }),
     /** Phiên bản công thức dạng semver, ví dụ `1.0.0`. */
     algoVersion: text("algo_version").notNull(),
-    confidence: text("confidence").notNull(),
+    /** `provisional` (nền 7–13 ngày), `full`; `null` khi không có điểm hoặc nền còn đang học (n < 7). */
+    confidence: text("confidence"),
+    /**
+     * Thành phần lúc tính (đầu vào, trọng số, cờ chất lượng `flags`) để lời giải thích luôn khớp điểm
+     * đã lưu, kể cả khi dữ liệu về muộn sau đó. Hình dạng do `@kinetiq/scoring` quyết định.
+     */
+    components: jsonb("components").$type<Record<string, unknown>>().notNull().default({}),
     ...timestamps(),
   },
   (t) => [
@@ -381,7 +397,100 @@ export const notificationPrefs = pgTable("notification_prefs", {
   ...timestamps(),
 });
 
-/** Mười bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Hồ sơ cho công thức điểm, mỗi người một dòng; chưa có dòng thì API trả mặc định (năm sinh null,
+ * giới tính `unspecified`, nền ngủ null) và công thức dùng giá trị mặc định của Spec §11.
+ * Năm sinh chặn trên theo năm hiện tại giờ Asia/Ho_Chi_Minh: chỉ tăng theo thời gian nên dòng đã ghi
+ * không bao giờ trở nên sai ràng buộc.
+ */
+export const profiles = pgTable(
+  "profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    birthYear: integer("birth_year"),
+    sex: text("sex").notNull().default("unspecified"),
+    sleepNeedBaseMin: integer("sleep_need_base_min"),
+    ...timestamps(),
+  },
+  (t) => [
+    check(
+      "profiles_birth_year_check",
+      sql`${t.birthYear} between 1900 and extract(year from (now() at time zone 'Asia/Ho_Chi_Minh'))::int`,
+    ),
+    check("profiles_sex_check", oneOf(t.sex, profileSexes)),
+    check(
+      "profiles_sleep_need_base_min_check",
+      sql`${t.sleepNeedBaseMin} between ${sql.raw(String(sleepNeedBaseRange.min))} and ${sql.raw(String(sleepNeedBaseRange.max))}`,
+    ),
+  ],
+);
+
+/**
+ * Khoảng nhịp/phút hợp lý của hồ sơ nhịp tim nguồn, gồm hai đầu; trùng `HR_PROFILE_BPM_RANGES` của
+ * `@kinetiq/sources` (chuẩn hoá đổi giá trị ngoài khoảng thành null nên không bao giờ chạm CHECK).
+ */
+export const hrProfileBpmRanges = {
+  hrMax: { min: 100, max: 240 },
+  hrRest: { min: 25, max: 120 },
+  lthr: { min: 80, max: 240 },
+  zoneFloor: { min: 30, max: 240 },
+} as const;
+
+/** `<cột> is null or <cột> between min and max`; số là hằng trong mã nên ghép chuỗi an toàn. */
+function bpmBetween(column: PgColumn, range: { min: number; max: number }): SQL {
+  return sql`${column} is null or ${column} between ${sql.raw(String(range.min))} and ${sql.raw(String(range.max))}`;
+}
+
+/**
+ * Hồ sơ nhịp tim người dùng đặt trên nguồn (Garmin `heart-rate-zones`, bộ `DEFAULT` hoặc bộ chung), mỗi
+ * người một dòng cho mỗi nguồn, upsert mỗi lần đồng bộ. HRmax và mốc vùng là đầu vào Strain (Spec §6.1)
+ * và vùng khuyến nghị (Spec §8); thiếu thì tầng tính điểm dùng mặc định. Mọi cột bpm cho phép null.
+ */
+export const sourceHrProfiles = pgTable(
+  "source_hr_profiles",
+  {
+    userId: userId(),
+    source: source(),
+    hrMaxUsedBpm: integer("hr_max_used_bpm"),
+    hrRestUsedBpm: integer("hr_rest_used_bpm"),
+    /** Nhịp ngưỡng lactate (Garmin chia vùng theo LTHR khi `trainingMethod = LACTATE_THRESHOLD`). */
+    lthrBpm: integer("lthr_bpm"),
+    /** Mốc dưới vùng 1–5, tăng dần. */
+    zone1FloorBpm: integer("zone1_floor_bpm"),
+    zone2FloorBpm: integer("zone2_floor_bpm"),
+    zone3FloorBpm: integer("zone3_floor_bpm"),
+    zone4FloorBpm: integer("zone4_floor_bpm"),
+    zone5FloorBpm: integer("zone5_floor_bpm"),
+    rawPayloadId: rawPayloadId(),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({ name: "source_hr_profiles_pkey", columns: [t.userId, t.source] }),
+    rawPayloadReference("source_hr_profiles_raw_payload_fk", t),
+    check("source_hr_profiles_source_check", oneOf(t.source, dataSources)),
+    check("source_hr_profiles_hr_max_check", bpmBetween(t.hrMaxUsedBpm, hrProfileBpmRanges.hrMax)),
+    check("source_hr_profiles_hr_rest_check", bpmBetween(t.hrRestUsedBpm, hrProfileBpmRanges.hrRest)),
+    check("source_hr_profiles_lthr_check", bpmBetween(t.lthrBpm, hrProfileBpmRanges.lthr)),
+    check(
+      "source_hr_profiles_zone_floor_check",
+      sql.join(
+        [t.zone1FloorBpm, t.zone2FloorBpm, t.zone3FloorBpm, t.zone4FloorBpm, t.zone5FloorBpm].map(
+          (c) => sql`(${bpmBetween(c, hrProfileBpmRanges.zoneFloor)})`,
+        ),
+        sql` and `,
+      ),
+    ),
+    // Hai mốc liền nhau cùng có giá trị thì mốc sau lớn hơn (null ở giữa thì bỏ qua cặp đó).
+    check(
+      "source_hr_profiles_zone_order_check",
+      sql`(${t.zone2FloorBpm} is null or ${t.zone1FloorBpm} is null or ${t.zone2FloorBpm} > ${t.zone1FloorBpm}) and (${t.zone3FloorBpm} is null or ${t.zone2FloorBpm} is null or ${t.zone3FloorBpm} > ${t.zone2FloorBpm}) and (${t.zone4FloorBpm} is null or ${t.zone3FloorBpm} is null or ${t.zone4FloorBpm} > ${t.zone3FloorBpm}) and (${t.zone5FloorBpm} is null or ${t.zone4FloorBpm} is null or ${t.zone5FloorBpm} > ${t.zone4FloorBpm})`,
+    ),
+  ],
+);
+
+/** Mười hai bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -393,4 +502,6 @@ export const healthSchema = {
   activities,
   scores,
   notificationPrefs,
+  profiles,
+  sourceHrProfiles,
 };

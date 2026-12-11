@@ -22,6 +22,8 @@ describe("changedPhysiologicalDays", () => {
   it.todo("daily_metrics ngày 10/11 đổi bước chân: trả ['2026-11-10']");
   it.todo("giấc ngủ 10/11 đổi Sleep Score, giữ giờ dậy: chỉ 10/11");
   it.todo("giấc ngủ 10/11 đổi giờ dậy: 09/11 và 10/11 (ranh giới ngày sinh lý dời)");
+  it.todo("giấc ngủ 10/11 đổi giờ đi ngủ (23:30 thành 23:50), giữ giờ dậy: 09/11 và 10/11 (cửa sổ Strain 09/11 cắt ở giờ ngủ)");
+  it.todo("ngủ 23:30 ngày 10/11 dậy 06:10 ngày 11/11: mẫu nhịp tim 23:45 ngày 10/11 đổi đánh dấu 10/11 (ngày sinh lý chứa nó)");
   it.todo("giấc ngủ chính 10/11 mới xuất hiện hoặc biến mất: 09/11 và 10/11");
   it.todo("mẫu nhịp tim 10/11 14:00 đổi nhịp: 10/11; mẫu 10/11 02:00 (trước giờ dậy) đổi: 09/11");
   it.todo("mẫu nhịp tim chỉ có ở before (bị xoá) được tính theo giờ dậy của before");
@@ -31,4 +33,11 @@ describe("changedPhysiologicalDays", () => {
   it.todo("removed (dòng bị xoá khỏi bảng) cộng thêm ngày của chúng; giấc ngủ bị xoá thêm ngày trước");
   it.todo("kết quả tăng dần, không trùng, dạng YYYY-MM-DD");
   it.todo("không đọc đồng hồ hay môi trường: cùng đầu vào cho cùng đầu ra");
+});
+
+describe("tính lại 28 ngày khi hồ sơ nhịp tim đổi", () => {
+  it.todo("hrProfileChanged: HRmax 186 → 184 là đổi; chỉ đổi nhịp nghỉ hoặc LTHR của Garmin là không đổi");
+  it.todo("hrProfileChanged: chưa có dòng trước, nay có hồ sơ là đổi; lần này không ghi hồ sơ (after null) là không đổi");
+  it.todo("recentDays('2026-12-11') trả 28 ngày 2026-11-14 … 2026-12-11 tăng dần");
+  it.todo("mergeDays gộp ngày dữ liệu đổi với 28 ngày hồ sơ, tăng dần, không trùng");
 });

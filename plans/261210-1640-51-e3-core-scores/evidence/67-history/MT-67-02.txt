@@ -1,0 +1,75 @@
+$ NODE_ENV=production KINETIQ_DEV_ALGO_VERSION=1.1.1 pnpm --filter @kinetiq/worker start
+[worker] không khởi động được: KINETIQ_DEV_ALGO_VERSION chỉ dùng khi phát triển, không đặt trong môi trường production.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/be-history/apps/worker:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/worker@0.0.0 start: `node --env-file-if-exists=.env dist/main.js`
+Exit status 1
+exit=
+
+$ KINETIQ_DEV_ALGO_VERSION=1.1 pnpm --filter @kinetiq/worker scores:recompute-all
+KINETIQ_DEV_ALGO_VERSION="1.1" phải có dạng X.Y.Z, ví dụ 1.1.1.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/be-history/apps/worker:
+Exit status 1
+exit=
+(không còn worker)
+
+$ KINETIQ_DEV_ALGO_VERSION=1.1.1 pnpm --filter @kinetiq/worker start  (đang chạy, log dưới đây)
+[worker] đã chạy, pid 57106, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+[worker] tính lại lịch sử v1.1.1: bắt đầu 2/2 người
+[recompute-history] job <id> 2026-10-16…2026-11-14 v1.1.1: 14 ngày, ghi 29 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-10-16…2026-11-14 v1.1.1: 14 ngày, ghi 29 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.1: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.1: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.1: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.1: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+
+-- mỗi 0,4 giây: số dòng 1.1.0 và 1.1.1 của người A (đọc dưới RLS) cho tới khi 1.1.1 đủ
+lần 1: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 2: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 3: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 4: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 5: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 6: dòng 1.1.0 | dòng 1.1.1 = 71 | 0
+lần 7: dòng 1.1.0 | dòng 1.1.1 = 71 | 29
+lần 8: dòng 1.1.0 | dòng 1.1.1 = 71 | 29
+lần 9: dòng 1.1.0 | dòng 1.1.1 = 71 | 29
+lần 10: dòng 1.1.0 | dòng 1.1.1 = 71 | 29
+lần 11: dòng 1.1.0 | dòng 1.1.1 = 71 | 65
+lần 12: dòng 1.1.0 | dòng 1.1.1 = 71 | 65
+lần 13: dòng 1.1.0 | dòng 1.1.1 = 71 | 65
+lần 14: dòng 1.1.0 | dòng 1.1.1 = 71 | 65
+lần 15: dòng 1.1.0 | dòng 1.1.1 = 71 | 71
+
+trước|-- trước: băm nội dung theo phiên bản (bỏ id, created_at)
+trước|a|1.1.0|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+trước|b|1.1.0|71|ef03e62ab7c7c60675346f4a7527df30
+
+-- sau: băm nội dung theo phiên bản
+a|1.1.0|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+a|1.1.1|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+b|1.1.0|71|ef03e62ab7c7c60675346f4a7527df30
+b|1.1.1|71|ef03e62ab7c7c60675346f4a7527df30
+
+a|1.1.0|recovery|17
+a|1.1.0|sleep|24
+a|1.1.0|strain|30
+a|1.1.1|recovery|17
+a|1.1.1|sleep|24
+a|1.1.1|strain|30
+a|1.1.0|tổng|71|cặp (ngày,kind) khác nhau 71
+a|1.1.1|tổng|71|cặp (ngày,kind) khác nhau 71
+b|1.1.0|recovery|17
+b|1.1.0|sleep|24
+b|1.1.0|strain|30
+b|1.1.1|recovery|17
+b|1.1.1|sleep|24
+b|1.1.1|strain|30
+b|1.1.0|tổng|71|cặp (ngày,kind) khác nhau 71
+b|1.1.1|tổng|71|cặp (ngày,kind) khác nhau 71
+
+-- job 1.1.1
+A|completed|2026-10-16|v1.1.1
+A|completed|2026-10-30|v1.1.1
+A|completed|2026-11-13|v1.1.1
+B|completed|2026-10-16|v1.1.1
+B|completed|2026-10-30|v1.1.1
+B|completed|2026-11-13|v1.1.1

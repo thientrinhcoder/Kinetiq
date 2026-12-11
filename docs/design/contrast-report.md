@@ -22,6 +22,22 @@ không mang thông tin, nên không nằm trong bảng với vai trò nét chín
 | 34–66 | `--color-recovery-fair` | Hồi phục vừa | gạch ngang trong vòng tròn |
 | 0–33 | `--color-recovery-low` | Cần nghỉ ngơi | chấm than trong tam giác |
 
+## Dải Giấc ngủ và mức Strain không chỉ dựa vào màu
+
+Giấc ngủ giữ màu `--color-sleep`, Strain giữ màu `--color-strain` ở mọi dải; dải phân biệt bằng
+chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-bands.md).
+
+| Điểm | Token | Chữ đi kèm | Biểu tượng |
+|---|---|---|---|
+| Giấc ngủ 85–100 | `--color-sleep` | Tối ưu | dấu tích trong vòng tròn |
+| Giấc ngủ 70–84 | `--color-sleep` | Đủ | gạch ngang trong vòng tròn |
+| Giấc ngủ 0–69 | `--color-sleep` | Thiếu | chấm than trong tam giác |
+| Strain 18,0–21,0 | `--color-strain` | Rất cao | bốn vạch sóng |
+| Strain 14,0–17,9 | `--color-strain` | Cao | ba vạch sóng |
+| Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |
+| Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |
+| Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |
+
 ## Bảng cặp màu
 
 | Chữ / nét | Nền | Loại | Tỉ lệ | Ngưỡng | Kết quả | Dùng cho |
@@ -86,6 +102,7 @@ không mang thông tin, nên không nằm trong bảng với vai trò nét chín
 | `strain` #4fa8ff | `ring-track` #262b33 | Phi văn bản | 5,67:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `sleep` #a68cff | `ring-track` #262b33 | Phi văn bản | 5,29:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `stress` #ff9f5a | `ring-track` #262b33 | Phi văn bản | 7,01:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `text-subtle` #8f99a8 | `ring-track` #262b33 | Phi văn bản | 4,93:1 | 3,00:1 | Đạt | Cung và thanh tiến độ khi đang học nền (chưa có điểm) |
 | `border-strong` #6b7584 | `bg` #0a0c0f | Phi văn bản | 4,19:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface` #13161b | Phi văn bản | 3,88:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface-raised` #1b1f26 | Phi văn bản | 3,54:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
@@ -95,4 +112,4 @@ không mang thông tin, nên không nằm trong bảng với vai trò nét chín
 | `focus` #8ec5ff | `surface-raised` #1b1f26 | Phi văn bản | 9,11:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-pressed` #232831 | Phi văn bản | 8,15:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 
-Tổng: 68 cặp, 68 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
+Tổng: 69 cặp, 69 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.

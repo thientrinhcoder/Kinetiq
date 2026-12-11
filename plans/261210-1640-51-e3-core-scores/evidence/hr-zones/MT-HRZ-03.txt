@@ -1,0 +1,2 @@
+ĐẠT: không đổi số dòng, id, băm, updated_at bản thô, created_at hồ sơ
+profile updated_at > created_at|true

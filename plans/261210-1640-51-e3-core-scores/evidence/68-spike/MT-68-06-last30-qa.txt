@@ -1,0 +1,19 @@
+Người dùng: <đã che>; algo_version 1.1.0
+Khoảng ngày có điểm: 2026-11-12 … 2026-12-11 (30 ngày); đủ cả ba loại: 29 ngày
+Hồi phục: có điểm 29, không tính được 1, không có dòng 0
+Giấc ngủ: có điểm 29, không tính được 0, không có dòng 1
+Strain: có điểm 30, không tính được 0, không có dòng 0
+Độ tin cậy Hồi phục: full 29
+Strain gắn cờ strain_not_computable (loại khỏi chỉ tiêu Strain): 0
+Cảm nhận năng lượng: chưa có số liệu
+
+Chỉ tiêu | Kết quả | n | Mục tiêu | Đánh giá
+Dải xanh Hồi phục | 31,0% | 29 | 35–55% | lệch
+Dải vàng Hồi phục | 37,9% | 29 | 30–50% | đạt
+Dải đỏ Hồi phục | 31,0% | 29 | 10–20% | lệch
+Spearman Hồi phục ↔ Body Battery sáng (cao nhất ngày) | 0,88 | 29 | ≥ 0,50 | đạt
+Giấc ngủ % trung vị | 83,9 | 29 | 75–90 | đạt
+Strain ngày ít vận động (ngày không có buổi tập), trung vị | 0,4 | 17 | 2–6 | lệch
+Strain buổi chạy 35–55 phút, trung vị | 4,4 | 2 | 8–12 | lệch
+Strain mọi buổi chạy, trung vị | 4,8 | 4 | 8–12 | tham khảo
+Spearman Giấc ngủ ↔ vendor_score của Garmin | 0,62 | 29 | không có trong 12.3 | tham khảo

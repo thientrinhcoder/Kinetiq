@@ -13,9 +13,10 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
 
 /**
  * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
- * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`).
+ * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
+ * (tham số `:date`).
  */
-export type RouteTarget = "user" | "passkey" | "syncRun";
+export type RouteTarget = "user" | "passkey" | "syncRun" | "scoreDate";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -31,6 +32,8 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/health": { access: "public", note: "trạng thái dịch vụ, không có dữ liệu người dùng" },
   "GET /api/me": { access: "session", note: "người dùng của phiên, không nhận mã từ ngoài" },
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
+  "GET /api/me/profile": { access: "session", note: "hồ sơ của chính mình; A nhận mặc định của A, không thấy hồ sơ B" },
+  "PUT /api/me/profile": { access: "session", note: "thân mang userId của B và không có trường hồ sơ nên 400; dòng hồ sơ B phải còn nguyên" },
   "POST /api/admin/users/reset-password": { access: "admin", note: "Admin đặt mật khẩu tạm theo email" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
@@ -41,6 +44,11 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "DELETE /api/sources/garmin": { access: "session", note: "xoá kết nối của chính mình; dòng của B phải còn nguyên" },
   "GET /api/sync/status": { access: "session", note: "trạng thái đồng bộ của chính mình" },
   "GET /api/sync/:runId": { access: "session", target: "syncRun", note: "đường dẫn mang mã lần đồng bộ của B: phải 404" },
+  "GET /api/scores/:date": {
+    access: "session",
+    target: "scoreDate",
+    note: "đường dẫn mang ngày B có điểm: A nhận learning của A, không thấy điểm, thành phần hay buổi tập của B",
+  },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

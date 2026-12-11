@@ -246,6 +246,22 @@ export function physiologicalDayWindow(
   return { start, end };
 }
 
+/**
+ * Cửa sổ Strain của ngày D (quyết định chủ dự án 11/12/2026): từ giờ dậy ngày D tới giờ đi ngủ đêm D,
+ * tức `sleep_start` của bản `sleeps` có `sleep_date = D + 1`; thiếu bản đó thì tới 04:00 giờ Việt Nam
+ * ngày D + 1. Đầu cửa sổ như `physiologicalDayWindow` (thiếu giờ dậy D thì 04:00 ngày D). Khoảng nửa
+ * mở `[start, end)`; giờ ngủ trước giờ dậy (dữ liệu lệch) cho cửa sổ rỗng `end = start`.
+ */
+export function strainDayWindow(
+  date: string,
+  wakeOfDay: Date | null,
+  bedtimeOfNight: Date | null,
+): { start: Date; end: Date } {
+  const day = physiologicalDayWindow(date, wakeOfDay, null);
+  const end = bedtimeOfNight ?? day.end;
+  return { start: day.start, end: end.getTime() < day.start.getTime() ? day.start : end };
+}
+
 /** Mẫu nhịp tim hợp lệ cho Strain (mục 3.1 đặc tả công thức). */
 export const VALID_HR_BPM = { min: 30, max: 230 } as const;
 

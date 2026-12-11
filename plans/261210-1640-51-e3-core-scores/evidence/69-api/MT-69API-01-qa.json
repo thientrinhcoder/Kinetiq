@@ -1,0 +1,48 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-01",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 403,
+  "responseBody": "{\"error\":{\"code\":\"PASSWORD_CHANGE_REQUIRED\",\"message\":\"Bạn cần đặt mật khẩu mới trước khi tiếp tục.\"}}"
+}
+{
+  "method": "POST",
+  "url": "http://localhost:4751/api/me/password",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"currentPassword\":\"<đã che>\",\"newPassword\":\"<đã che>\"}",
+  "status": 204,
+  "responseBody": ""
+}
+{
+  "method": "POST",
+  "url": "http://localhost:4751/api/me/password",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"currentPassword\":\"<đã che>\",\"newPassword\":\"<đã che>\"}",
+  "status": 204,
+  "responseBody": ""
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-01",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 200,
+  "responseBody": "{\"date\":\"2026-12-01\",\"algoVersion\":\"1.1.0\",\"calibration\":{\"stage\":\"learning\",\"daysCollected\":0,\"daysRequired\":14},\"recovery\":{\"value\":null,\"band\":null,\"cap\":null,\"confidence\":null,\"components\":[],\"flags\":[]},\"sleep\":{\"value\":null,\"band\":null,\"need\":{\"totalMin\":0,\"baseMin\":0,\"strainBonusMin\":0,\"debtMin\":0,\"napDeductionMin\":0},\"secondary\":{\"efficiencyPct\":null,\"consistency\":null,\"restorativePct\":null,\"debtMin\":0},\"bedtime\":null,\"confidence\":null,\"components\":[],\"flags\":[]},\"strain\":{\"value\":null,\"trimp\":null,\"activities\":[],\"target\":null,\"load\":null,\"confidence\":null,\"components\":[],\"flags\":[]}}"
+}

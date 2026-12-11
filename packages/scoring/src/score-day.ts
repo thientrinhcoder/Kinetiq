@@ -1,0 +1,440 @@
+// Điểm của một ngày sinh lý D cho một người, từ dữ liệu chuẩn hoá đã đọc (hàm thuần, không I/O).
+//
+// Thứ tự tính (plan E3, Spec §4.1, §5.1, §6, §7):
+//   1. Nền 28 ngày (ln HRV, nhịp nghỉ, nhịp thở) cho mọi ngày trong cửa sổ, từ `validateDay` từng ngày.
+//   2. Strain từng ngày D − 31 … D (HRrest = μ nền nhịp nghỉ của ngày đó), trong đó có Strain D − 1 cho
+//      bù strain.
+//   3. Chuỗi nhu cầu ngủ từ đêm D − 31 tới đêm D: nợ ngủ của mỗi đêm dùng nhu cầu và ngủ thực của 3 đêm
+//      trước nó, đêm đầu chuỗi không có nợ.
+//   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
+//   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm).
+//
+// Chỉ dùng dữ liệu trong `[D − 31, D + 1]`, nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
+// hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
+// đêm trước tính lại từ dữ liệu.
+//
+// Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
+// chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
+// n < 7 mà không có lý do nào trong ba lý do đó thì không có bản ghi `recovery`. Không có giấc ngủ chính
+// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`.
+// `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
+// (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
+import { computeBaseline } from "./baseline.js";
+import { computeLoad } from "./load.js";
+import { ALERTS, BASELINE } from "./params/v1.js";
+import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./recovery.js";
+import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
+import { computeDayStrain } from "./strain.js";
+import { targetStrain } from "./target-strain.js";
+import type {
+  ActivityInput,
+  BaselineValue,
+  DayHrInput,
+  LoadBand,
+  LocalDate,
+  NightInput,
+  ProfileInput,
+  RecoveryResult,
+  ScoreComponent,
+  ScoreFlag,
+  SleepResult,
+  StrainResult,
+} from "./types.js";
+import { validateDay, type DayValidationResult } from "./validate.js";
+
+/** Số ngày trước D mà điểm ngày D đọc tới: nền 28 ngày, nợ ngủ 3 đêm. */
+export const SCORE_DAY_LOOKBACK_DAYS = 31;
+
+const DAY_MS = 86_400_000;
+
+/** Giấc ngủ chính Garmin chọn của ngày (bản `sleeps` có `sleep_date = date`). */
+export interface ScoreDaySleepRow {
+  date: LocalDate;
+  sleepStart: Date;
+  sleepEnd: Date;
+  asleepMin: number;
+  stageMin: NightInput["stageMin"];
+  awakeCount: number | null;
+  respirationBrpm: number | null;
+  spo2SleepAvgPct: number | null;
+  vendorSleepScore: number | null;
+  /** Phút ngủ trưa Garmin ghi cho ngày lịch này (`sleeps.nap_seconds` / 60). */
+  napMin: number | null;
+}
+
+/** Số đo theo ngày (`daily_metrics`). */
+export interface ScoreDayMetricsRow {
+  date: LocalDate;
+  hrvNightMs: number | null;
+  restingHrBpm: number | null;
+  /** Phút ngủ trưa của ngày không có giấc ngủ chính (`daily_metrics.nap_seconds` / 60). */
+  napMin: number | null;
+}
+
+/** Buổi tập kèm tên hiển thị. `id` là mã ổn định của buổi tập (mã phía nguồn). */
+export interface ScoreDayActivity extends ActivityInput {
+  name: string | null;
+}
+
+/** Cửa sổ Strain `[dậy D, ngủ đêm D)`, mẫu nhịp tim đã gộp và buổi tập chính của ngày. */
+export interface ScoreDayHrRow extends DayHrInput {
+  activities: readonly ScoreDayActivity[];
+}
+
+/** Nhịp cao nhất (30–230) của các mẫu trong ngày lịch, cho dự phòng HRmax 28 ngày. */
+export interface ScoreDayMaxHr {
+  date: LocalDate;
+  bpm: number;
+}
+
+/** Dữ liệu đã đọc của một người; nên phủ `[D − 31, D + 1]` của mọi ngày cần tính. */
+export interface ScoreDataset {
+  profile: ProfileInput;
+  /** Cân nặng cho bài không tạ; chưa có nguồn thì `null`. */
+  bodyWeightKg: number | null;
+  sleeps: readonly ScoreDaySleepRow[];
+  metrics: readonly ScoreDayMetricsRow[];
+  hrDays: readonly ScoreDayHrRow[];
+  dailyMaxHr: readonly ScoreDayMaxHr[];
+}
+
+export interface ScoreDayInput extends ScoreDataset {
+  date: LocalDate;
+}
+
+export type ScoreConfidence = "provisional" | "full";
+
+/** `components` của dòng `recovery` (khớp `RecoveryScoreDetail` bỏ `value`, `confidence`). */
+export interface StoredRecoveryComponents {
+  band: RecoveryResult["band"];
+  cap: number | null;
+  components: ScoreComponent[];
+  flags: ScoreFlag[];
+}
+
+/** `components` của dòng `sleep` (khớp `SleepScoreDetail` bỏ `value`, `confidence`). */
+export interface StoredSleepComponents {
+  band: SleepResult["band"];
+  need: { totalMin: number; baseMin: number; strainBonusMin: number; debtMin: number; napDeductionMin: number };
+  secondary: SleepResult["secondary"];
+  /** Giờ nên đi ngủ tối nay `HH:mm` giờ Việt Nam; `null` khi chưa có giờ dậy nào. */
+  bedtime: string | null;
+  components: ScoreComponent[];
+  flags: ScoreFlag[];
+}
+
+export interface StoredStrainActivity {
+  activityId: string;
+  type: string;
+  name: string | null;
+  /** ISO 8601 UTC. */
+  startAt: string;
+  durationMin: number;
+  trimp: number;
+  strain: number;
+  muscularLoadKg: number;
+}
+
+/** `components` của dòng `strain` (khớp `StrainScoreDetail` bỏ `value`, `confidence`). */
+export interface StoredStrainComponents {
+  trimp: number | null;
+  activities: StoredStrainActivity[];
+  target: { min: number; max: number; cap: number | null } | null;
+  load: { acute: number; chronic: number; acwr: number; diffPct: number; band: LoadBand } | null;
+  components: ScoreComponent[];
+  flags: ScoreFlag[];
+}
+
+interface RecordBase {
+  /** Số thực, không làm tròn; `null` khi ngày có bản ghi nhưng không tính được điểm. */
+  value: number | null;
+  /** `null` khi không có điểm hoặc nền HRV còn đang học (n < 7). */
+  confidence: ScoreConfidence | null;
+}
+
+export type ScoreDayRecord =
+  | (RecordBase & { kind: "recovery"; components: StoredRecoveryComponents })
+  | (RecordBase & { kind: "sleep"; components: StoredSleepComponents })
+  | (RecordBase & { kind: "strain"; components: StoredStrainComponents });
+
+export type ScoreKind = ScoreDayRecord["kind"];
+
+export interface ScoreDayResult {
+  date: LocalDate;
+  /** Tối đa ba bản ghi, thứ tự `recovery`, `sleep`, `strain`. */
+  records: ScoreDayRecord[];
+}
+
+/** Số ngày từ 1970-01-01; ném `RangeError` tiếng Việt khi sai dạng hoặc không có thật. */
+function dayNumber(date: LocalDate): number {
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
+  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
+    throw new RangeError(`Ngày tính điểm "${date}" phải có dạng YYYY-MM-DD và là ngày có thật.`);
+  }
+  return ms / DAY_MS;
+}
+
+const dateOf = (day: number): LocalDate => new Date(day * DAY_MS).toISOString().slice(0, 10);
+
+const confidenceOf = (flags: readonly ScoreFlag[]): ScoreConfidence =>
+  flags.includes("provisional") ? "provisional" : "full";
+
+/** Lý do Hồi phục không tính được mà người dùng cần thấy (Spec §3.1); có một trong ba thì ghi dòng null. */
+const UNSCORED_FLAGS: readonly ScoreFlag[] = ["missing_hrv", "main_sleep_too_short", "no_main_sleep"];
+
+/** Bảng theo ngày, chỉ giữ ngày trong `[lo, hi]` (số ngày); cùng ngày giữ bản sau. */
+function byDay<T extends { date: LocalDate }>(rows: readonly T[], lo: number, hi: number): Map<number, T> {
+  const out = new Map<number, T>();
+  for (const r of rows) {
+    const d = dayNumber(r.date);
+    if (d >= lo && d <= hi) out.set(d, r);
+  }
+  return out;
+}
+
+interface DayStrain {
+  result: StrainResult;
+  /** Có mẫu nhịp tim hoặc buổi tập: ngày được ghi điểm Strain và vào chuỗi TRIMP. */
+  hasData: boolean;
+}
+
+/** Điểm ngày `input.date`. Ném `RangeError` khi ngày sai dạng. */
+export function scoreDay(input: ScoreDayInput): ScoreDayResult {
+  const today = dayNumber(input.date);
+  const lo = today - SCORE_DAY_LOOKBACK_DAYS;
+  const sleeps = byDay(input.sleeps, lo, today + 1);
+  const metrics = byDay(input.metrics, lo, today + 1);
+  const hrDays = byDay(input.hrDays, lo, today);
+  const maxHr = byDay(input.dailyMaxHr, lo, today);
+  const { profile } = input;
+
+  // 1. Hợp lệ từng ngày và giá trị vào nền.
+  const validated = new Map<number, DayValidationResult>();
+  for (let d = lo; d <= today; d += 1) {
+    const sleep = sleeps.get(d) ?? null;
+    const m = metrics.get(d) ?? null;
+    validated.set(
+      d,
+      validateDay({
+        mainSleep: sleep ? { asleepMin: sleep.asleepMin } : null,
+        hrvNightMs: m?.hrvNightMs ?? null,
+        restingHrBpm: m?.restingHrBpm ?? null,
+        respirationBrpm: sleep?.respirationBrpm ?? null,
+      }),
+    );
+  }
+  const series = (pick: (v: DayValidationResult) => number | null): BaselineValue[] => {
+    const out: BaselineValue[] = [];
+    for (const [d, v] of validated) {
+      const value = pick(v);
+      if (value !== null) out.push({ date: dateOf(d), value });
+    }
+    return out;
+  };
+  const lnHrvValues = series((v) => v.baseline.lnHrv);
+  const restingValues = series((v) => v.baseline.restingHr);
+  const respirationValues = series((v) => v.baseline.respiration);
+  const baselinesAt = (d: number): RecoveryBaselines => ({
+    lnHrv: computeBaseline(lnHrvValues, dateOf(d), BASELINE.sigmaFloor.lnHrv),
+    restingHr: computeBaseline(restingValues, dateOf(d), BASELINE.sigmaFloor.restingHr),
+    respiration: computeBaseline(respirationValues, dateOf(d), BASELINE.sigmaFloor.respiration),
+  });
+
+  // 2. Strain từng ngày trong cửa sổ.
+  const maxHr28d = (d: number): number | null => {
+    let best: number | null = null;
+    for (let k = d - BASELINE.windowDays; k < d; k += 1) {
+      const bpm = maxHr.get(k)?.bpm;
+      if (bpm !== undefined && Number.isFinite(bpm) && (best === null || bpm > best)) best = bpm;
+    }
+    return best;
+  };
+  const strains = new Map<number, DayStrain>();
+  for (let d = lo; d <= today; d += 1) {
+    const day = hrDays.get(d);
+    if (!day) continue;
+    const result = computeDayStrain({
+      day,
+      profile,
+      hrRestBpm: computeBaseline(restingValues, dateOf(d), BASELINE.sigmaFloor.restingHr).mu,
+      maxHr28dBpm: maxHr28d(d),
+      bodyWeightKg: input.bodyWeightKg,
+    });
+    strains.set(d, { result, hasData: day.samples.length > 0 || day.activities.length > 0 });
+  }
+  const strainValue = (d: number): number | null => {
+    const s = strains.get(d);
+    return s?.hasData ? s.result.value : null;
+  };
+
+  // 3. Chuỗi nhu cầu ngủ. Ngủ trưa của ngày sinh lý trước đêm N trừ vào nhu cầu đêm N.
+  const napOf = (d: number): number => {
+    const sleep = sleeps.get(d);
+    const nap = sleep ? sleep.napMin : (metrics.get(d)?.napMin ?? null);
+    return nap !== null && Number.isFinite(nap) ? nap : 0;
+  };
+  const needs = new Map<number, SleepNeed>();
+  const previousNights = (n: number): PreviousNightNeed[] => {
+    const out: PreviousNightNeed[] = [];
+    for (let k = n - 1; k >= n - 3 && needs.has(k); k -= 1) {
+      out.push({ needMin: needs.get(k)!.needMin, asleepMin: sleeps.get(k)?.asleepMin ?? null });
+    }
+    return out;
+  };
+  for (let n = lo; n <= today; n += 1) {
+    needs.set(
+      n,
+      sleepNeed({
+        date: dateOf(n),
+        profile,
+        strainYesterday: strainValue(n - 1),
+        previousNights: previousNights(n),
+        napMin: napOf(n - 1),
+      }),
+    );
+  }
+
+  // 4. Giấc ngủ D.
+  const mainSleep = sleeps.get(today) ?? null;
+  const metricsToday = metrics.get(today) ?? null;
+  const night: NightInput | null = mainSleep
+    ? {
+        date: input.date,
+        sleepStart: mainSleep.sleepStart,
+        sleepEnd: mainSleep.sleepEnd,
+        asleepMin: mainSleep.asleepMin,
+        stageMin: mainSleep.stageMin,
+        awakeCount: mainSleep.awakeCount,
+        hrvNightMs: metricsToday?.hrvNightMs ?? null,
+        restingHrBpm: metricsToday?.restingHrBpm ?? null,
+        respirationBrpm: mainSleep.respirationBrpm,
+        spo2SleepAvgPct: mainSleep.spo2SleepAvgPct,
+        napMin: napOf(today - 1),
+        vendorSleepScore: mainSleep.vendorSleepScore,
+      }
+    : null;
+  const previousNightTimes: NightTimes[] = [];
+  for (let k = today - 1; k >= lo && previousNightTimes.length < 7; k -= 1) {
+    const s = sleeps.get(k);
+    if (s) previousNightTimes.push({ sleepStart: s.sleepStart, sleepEnd: s.sleepEnd });
+  }
+  const sleep = scoreSleep({
+    date: input.date,
+    night,
+    profile,
+    strainYesterday: strainValue(today - 1),
+    previousNights: previousNights(today),
+    previousNightTimes,
+    napMin: napOf(today - 1),
+  });
+
+  // Giờ nên đi ngủ tối nay: nhu cầu đêm D + 1 với Strain hôm nay, nợ ngủ tính cả đêm D.
+  const recentWakes: Date[] = [];
+  for (let k = today; k >= lo && recentWakes.length < 7; k -= 1) {
+    const s = sleeps.get(k);
+    if (s) recentWakes.push(s.sleepEnd);
+  }
+  const tonight = bedtime({
+    date: input.date,
+    profile,
+    expectedStrainToday: strainValue(today),
+    previousNights: [
+      { needMin: sleep.needMin, asleepMin: mainSleep?.asleepMin ?? null },
+      ...previousNights(today).slice(0, 2),
+    ],
+    napMin: napOf(today),
+    alarm: null,
+    recentWakes,
+  });
+
+  // 5. Hồi phục D.
+  const dayToday = validated.get(today)!;
+  const baselines = baselinesAt(today);
+  const recovery = computeRecovery({ day: dayToday, baselines, sleepPct: sleep.value });
+  const hrvLearning = baselines.lnHrv.stage === "learning";
+  const recoveryWritten = recovery.value !== null && !hrvLearning;
+  const recoveryUnscored = !recoveryWritten && recovery.flags.some((flag) => UNSCORED_FLAGS.includes(flag));
+  // Sleep, Strain tính khi nền HRV còn học thì chưa nói được độ tin cậy.
+  const confidenceWhenScored = (flags: readonly ScoreFlag[]): ScoreConfidence | null =>
+    hrvLearning ? null : confidenceOf(flags);
+
+  // 6. Strain D. 7. Tải từ chuỗi TRIMP, bắt đầu ở ngày đầu tiên có dữ liệu.
+  const strainToday = strains.get(today);
+  const trimpSeries: number[] = [];
+  for (let d = lo; d <= today; d += 1) {
+    const s = strains.get(d);
+    if (trimpSeries.length === 0 && !s?.hasData) continue;
+    trimpSeries.push(s?.hasData ? s.result.trimp : 0);
+  }
+  const load = computeLoad(trimpSeries);
+
+  // 8. Strain mục tiêu.
+  const target = targetStrain({
+    recovery: recoveryWritten ? recovery.value : null,
+    acwr: load?.acwr ?? null,
+    sickJournal: false,
+    illnessSigns: illnessSignsForDay(dayToday, baselines).length >= ALERTS.illnessSigns.minSigns,
+  });
+
+  const records: ScoreDayRecord[] = [];
+  if (recoveryWritten) {
+    records.push({
+      kind: "recovery",
+      value: recovery.value!,
+      confidence: confidenceOf(recovery.flags),
+      components: { band: recovery.band, cap: recovery.cap, components: recovery.components, flags: recovery.flags },
+    });
+  }
+  if (recoveryUnscored) {
+    records.push({
+      kind: "recovery",
+      value: null,
+      confidence: null,
+      components: { band: null, cap: null, components: recovery.components, flags: recovery.flags },
+    });
+  }
+  if (sleep.value !== null) {
+    records.push({
+      kind: "sleep",
+      value: sleep.value,
+      confidence: confidenceWhenScored(sleep.flags),
+      components: {
+        band: sleep.band,
+        need: { totalMin: sleep.needMin, ...sleep.needParts },
+        secondary: sleep.secondary,
+        bedtime: tonight,
+        components: sleep.components,
+        flags: sleep.flags,
+      },
+    });
+  }
+  if (strainToday?.hasData) {
+    const day = hrDays.get(today)!;
+    const { result } = strainToday;
+    records.push({
+      kind: "strain",
+      value: result.value,
+      confidence: confidenceWhenScored(result.flags),
+      components: {
+        trimp: result.trimp,
+        activities: day.activities.map((a, i) => ({
+          activityId: a.id,
+          type: a.type,
+          name: a.name,
+          startAt: a.start.toISOString(),
+          durationMin: a.durationSec / 60,
+          trimp: result.activities[i]!.trimp,
+          strain: result.activities[i]!.strain,
+          muscularLoadKg: result.activities[i]!.muscularLoadKg,
+        })),
+        target: target ? { min: target.range.min, max: target.range.max, cap: target.cap } : null,
+        load: load
+          ? { acute: load.acute, chronic: load.chronic, acwr: load.acwr, diffPct: load.diffPct, band: load.band }
+          : null,
+        components: result.components,
+        flags: result.flags,
+      },
+    });
+  }
+  return { date: input.date, records };
+}

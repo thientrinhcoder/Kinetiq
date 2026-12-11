@@ -83,6 +83,7 @@ FROM manifests AS web-build
 RUN pnpm install --frozen-lockfile --filter "@kinetiq/web..."
 COPY tsconfig.base.json ./
 COPY packages/contracts/ packages/contracts/
+COPY packages/scoring/ packages/scoring/
 COPY apps/web/ apps/web/
 ARG NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api
 ARG KINETIQ_API_URL=http://kinetiq-api:3001
@@ -90,7 +91,7 @@ ENV NEXT_PUBLIC_KINETIQ_DATA_SOURCE=${NEXT_PUBLIC_KINETIQ_DATA_SOURCE} \
     KINETIQ_API_URL=${KINETIQ_API_URL} \
     KINETIQ_WEB_STANDALONE=1 \
     NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @kinetiq/contracts build && pnpm --filter @kinetiq/web build
+RUN pnpm --filter @kinetiq/contracts build && pnpm --filter @kinetiq/scoring build && pnpm --filter @kinetiq/web build
 
 FROM runtime AS web
 ENV NEXT_TELEMETRY_DISABLED=1 \

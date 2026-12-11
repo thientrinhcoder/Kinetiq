@@ -1,0 +1,36 @@
+# MT-64-01..13 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+$ pnpm --filter @kinetiq/scoring load:demo
+$ tsc -p tsconfig.build.json && node dist/scripts/load-demo.js
+== Tải 7/28 ngày (Spec §7) ==
+[MT-64-01] EWMA trên chuỗi 8 ngày tự tính tay
+  8 ngày · cấp tính 85,7143 · mãn tính 75 · ACWR 1,1429 · chênh 7/28 14,29% · Tối ưu (optimal) · độ đơn điệu 1,3608
+[MT-64-02] Mãn tính dưới sàn 10: một ngày TRIMP 5
+  1 ngày · cấp tính 5 · mãn tính 5 · ACWR 0,5 · chênh 7/28 -50% · Tải đang giảm (decreasing) · độ đơn điệu —
+[MT-64-03] Tải ổn định 28 ngày (TRIMP 60) rồi 7 ngày nghỉ
+  35 ngày · cấp tính 8,009 · mãn tính 36,3841 · ACWR 0,2201 · chênh 7/28 -77,99% · Tải đang giảm (decreasing) · độ đơn điệu —
+[MT-64-04] Tải ổn định 28 ngày (TRIMP 60) rồi 7 ngày tập nặng (TRIMP 150)
+  35 ngày · cấp tính 137,9865 · mãn tính 95,4239 · ACWR 1,446 · chênh 7/28 44,6% · Cao (high) · độ đơn điệu —
+
+== Nhãn ACWR (Spec §7, biên duyệt 11/12/2026) ==
+  0,7999 → Tải đang giảm · 0,8 → Tối ưu · 1,3 → Tối ưu · 1,3001 → Cao · 1,5 → Cao · 1,5001 → Tăng quá nhanh
+
+== Strain mục tiêu (Spec §6.5) ==
+[MT-64-06] Test vector §13: Recovery 76, ACWR 0,82
+  tâm 13,1 · khoảng 11,6–14,6 · trần —
+[MT-64-07] ACWR 1,35 > 1,3: trừ 2
+  tâm 11,1 · khoảng 9,6–12,6 · trần —
+[MT-64-08] ACWR 0,7 < 0,8 và Recovery 70: cộng 1
+  tâm 13,4 · khoảng 11,9–14,9 · trần —
+[MT-64-09] Nhật ký ốm/mệt, Recovery 80: trần 8
+  tâm 8 · khoảng 8–8 · trần 8
+[MT-64-10] Dải đỏ, Recovery 15: trần 10
+  tâm 5,8 · khoảng 4,3–7,3 · trần 10
+[MT-64-11] Chưa có Recovery
+  không có Strain mục tiêu (chưa có Hồi phục)
+
+== Vùng nhịp tim (Spec §8) ==
+[MT-64-12] Karvonen: HRrest 54, HRmax 184
+  nguồn karvonen · vùng 1: 119–132 · vùng 2: 132–145 · vùng 3: 145–158 · vùng 4: 158–171 · vùng 5: 171–184
+[MT-64-13] Vùng Garmin người dùng đặt
+  nguồn garmin · vùng 1: 98–117 · vùng 2: 117–136 · vùng 3: 136–155 · vùng 4: 155–174 · vùng 5: 174–184
+EXIT=0

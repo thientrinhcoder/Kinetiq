@@ -1,0 +1,12 @@
+Tính lại lịch sử, algo_version 1.1.3 (--force)…
+người 1/1: bắt đầu 2026-10-16…2026-11-14, 3 lô, job đầu 2f7bc84b-102e-56a8-9217-b8efd26b01bd
+exit=0
+job A (1.1.3) completed
+│ ngay_tinh_lai │ 30     │
+│ dong_ghi      │ 77     │
+│ dong_xoa      │ 0      │
+exit=0
+A1=A2 ; A2=A3: bằng ; B1=B2: bằng
+A1=A2=A3: ĐẠT
+B1=B2: ĐẠT
+dòng 1.1.3 của A có updated_at sau lúc xếp job mới|77/77

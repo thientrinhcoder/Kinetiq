@@ -225,7 +225,8 @@ export function discoverRoutes(app: NestExpressApplication, auth: Auth): Discove
 function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string) {
   const targetId =
     rule?.target === "passkey" ? seeded.passkeyId : rule?.target === "syncRun" ? (seeded.rowIds.sync_runs ?? b.id) : b.id;
-  const path = fillPathParams(route.path, rule?.target === "syncRun" ? targetId : b.id);
+  const pathValue = rule?.target === "syncRun" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
+  const path = fillPathParams(route.path, pathValue);
   if (route.method === "GET") return { path, query: { id: targetId, userId: b.id, email: b.email } };
   return {
     path,
@@ -363,7 +364,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       ...seeded.secretsInData,
       ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
-    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 9 bảng.`);
+    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 12 bảng.`);
 
     const routes = discoverRoutes(app, auth);
     const records: CallRecord[] = [];

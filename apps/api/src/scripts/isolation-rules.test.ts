@@ -43,3 +43,9 @@ describe("ROUTE_RULES: đồng bộ", () => {
   it.todo("GET /api/sync/:runId có target syncRun: đường dẫn mang mã dòng sync_runs của B, A phải nhận 404");
   it.todo("lỗi: phản hồi cho A chứa mã lần đồng bộ của B thì trượt");
 });
+
+describe("quy tắc GET /api/scores/:date", () => {
+  it.todo("được phân loại session với target scoreDate");
+  it.todo("A gọi /api/scores/2026-12-07 (ngày B có điểm) nhận 200 learning của A: đạt vì thân không chứa điểm Hồi phục riêng hay tên buổi tập mang dấu của B");
+  it.todo("lỗi: thân trả cho A chứa tên 'Chạy bộ Hồ Tây <dấu>' của B thì trượt, lý do 'dấu dữ liệu của lượt chạy'");
+});

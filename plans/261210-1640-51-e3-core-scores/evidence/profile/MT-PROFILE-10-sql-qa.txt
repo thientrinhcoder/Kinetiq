@@ -1,0 +1,15 @@
+# A (member) đọc, sửa, xoá, chèn hồ sơ B
+0
+UPDATE 0
+DELETE 0
+ERROR:  new row violates row-level security policy for table "profiles"
+# Admin đọc được hồ sơ B nhưng không sửa được
+1
+UPDATE 0
+# Không có ngữ cảnh
+0
+t|t
+profiles_delete|DELETE|{public}
+profiles_insert|INSERT|{public}
+profiles_select|SELECT|{public}
+profiles_update|UPDATE|{public}

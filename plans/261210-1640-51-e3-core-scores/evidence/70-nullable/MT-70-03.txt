@@ -1,0 +1,18 @@
+# MT-70-03 input: xoá HRV đêm 2026-11-08 của người A (UPDATE daily_metrics SET hrv_night_avg_ms = NULL), rồi scores:recompute 28 ngày
+## trước
+2026-11-08|recovery|30.922545282403636|full|[]
+đã xoá HRV ngày 2026-11-08
+UPDATE 1
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+exit=
+## sau: dòng recovery ngày 2026-11-08 và ngày thường cùng kỳ
+2026-11-07|recovery|71.20241797965204|full|[]|band green|cap null
+2026-11-07|sleep|90.23861171366593|full|[]|band optimal|cap null
+2026-11-07|strain|14.997675187844443|full|[]|band null|cap null
+2026-11-08|recovery|null|null|["missing_hrv"]|band null|cap null
+2026-11-08|sleep|87.95098917149024|full|[]|band optimal|cap null
+2026-11-08|strain|8.243366639157632|full|[]|band null|cap null
+số dòng recovery value null|7
+dòng recovery null mà không có cờ lý do|0

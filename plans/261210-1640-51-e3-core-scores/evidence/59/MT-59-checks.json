@@ -1,0 +1,387 @@
+[
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "h1 \"Dải điểm\", một h1 (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Dải điểm\""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "robots noindex, nofollow (402×874)",
+    "pass": true,
+    "detail": "noindex, nofollow"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "không có trong thanh điều hướng đáy (402×874)",
+    "pass": true,
+    "detail": "[\"/\",\"/chi-so\",\"/tro-ly\",\"/nhat-ky\",\"/toi\"]"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-11/12",
+    "check": "không cuộn ngang 402×874",
+    "pass": true,
+    "detail": "402/402"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-11/12",
+    "check": "vùng chạm ≥ 44×44 402×874",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Cần nghỉ ngơi\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Hồi phục vừa\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Hồi phục tốt\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Ít vận động\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Nhẹ\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Vừa\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Cao\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Rất cao\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Tối ưu\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Đủ\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Thiếu\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Chưa có điểm\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 66,5\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 84,5\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 9,96\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"10,0\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"21,0\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"67–100\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"14,0–17,9\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-12",
+    "check": "không có \"vào null\" (mục không có điểm)",
+    "pass": false,
+    "detail": "số lần: 3"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-06",
+    "check": "Strain một chữ số thập phân, không dấu chấm (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-12",
+    "check": "không có lỗi Console 402×874",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "h1 \"Dải điểm\", một h1 (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Dải điểm\""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "robots noindex, nofollow (430×932)",
+    "pass": true,
+    "detail": "noindex, nofollow"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-01",
+    "check": "không có trong thanh điều hướng đáy (430×932)",
+    "pass": true,
+    "detail": "[\"/\",\"/chi-so\",\"/tro-ly\",\"/nhat-ky\",\"/toi\"]"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-11/12",
+    "check": "không cuộn ngang 430×932",
+    "pass": true,
+    "detail": "430/430"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-11/12",
+    "check": "vùng chạm ≥ 44×44 430×932",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Cần nghỉ ngơi\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Hồi phục vừa\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Hồi phục tốt\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Ít vận động\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Nhẹ\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Vừa\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Cao\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Rất cao\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Tối ưu\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Đủ\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Thiếu\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"Chưa có điểm\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 66,5\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 84,5\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"vào 9,96\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"10,0\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"21,0\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"67–100\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-02..07",
+    "check": "chữ \"14,0–17,9\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-12",
+    "check": "không có \"vào null\" (mục không có điểm)",
+    "pass": false,
+    "detail": "số lần: 3"
+  },
+  {
+    "story": "59",
+    "id": "MT-59-06",
+    "check": "Strain một chữ số thập phân, không dấu chấm (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-12",
+    "check": "không có lỗi Console 430×932",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "59",
+    "id": "MT-59-08",
+    "check": "giả lập mù màu: vẫn có chữ dải (Cần nghỉ ngơi/Hồi phục tốt)",
+    "pass": true,
+    "detail": ""
+  }
+]

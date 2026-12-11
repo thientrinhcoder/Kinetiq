@@ -1,0 +1,10 @@
+# MT-69API-01 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+call A GET /api/scores/2026-12-01
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+call A POST /api/me/password "{\"currentPassword\":\"$MEMBER_A_TMP\",\"newPassword\":\"$MEMBER_A_PW\"}" | tail -1
+HTTP 204
+call B POST /api/me/password "{\"currentPassword\":\"$MEMBER_B_TMP\",\"newPassword\":\"$MEMBER_B_PW\"}" | tail -1
+HTTP 204
+call A GET /api/scores/2026-12-01 | tail -1
+HTTP 200

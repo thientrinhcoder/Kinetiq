@@ -1,0 +1,18 @@
+# MT-70-07 input: PUT /api/me/profile bằng phiên thành viên; worker không chạy nên job giữ trạng thái created
+## trước
+job recompute-scores|0|-
+## PUT /api/me/profile  {"birthYear":1988,"sex":"female","sleepNeedBaseMin":480}
+{"birthYear":1988,"sex":"female","sleepNeedBaseMin":480}
+HTTP 200
+## sau
+job recompute-scores|1|created
+singletonKey|<user>:profile-2af964b7-3aff-4c65-83a4-ec501fba1fde|priority|0
+dữ liệu job|dates 28|đầu 2026-11-14|cuối 2026-12-11|khoá dates,userId
+dates liền nhau, tăng dần|true
+## ngày hôm nay giờ Việt Nam: 2026-12-11
+## PUT sai thân {"sleepNeedBaseMin":100} thì không xếp thêm job
+HTTP 400
+job recompute-scores|1|created
+## PUT lần hai cùng thân: xếp thêm một job (khoá theo lần gọi)
+HTTP 200
+job recompute-scores|2|created

@@ -1,0 +1,4 @@
+# MT-61-10 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-10] Không báo thức, chưa có giờ dậy nào: không có giờ nên đi ngủ · ngày 11/12/2026
+  báo thức — · 0 giờ dậy gần đây · Strain dự kiến 12 → giờ nên đi ngủ — (chưa có giờ dậy mục tiêu)
+EXIT=0

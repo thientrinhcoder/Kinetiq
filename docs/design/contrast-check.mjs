@@ -57,6 +57,7 @@ function allowedPairs() {
   for (const stroke of ["recovery-good", "recovery-fair", "recovery-low", "strain", "sleep", "stress"]) {
     pairs.push([stroke, "ring-track", "graphic", "Cung vòng điểm trên đường nền"]);
   }
+  pairs.push(["text-subtle", "ring-track", "graphic", "Cung và thanh tiến độ khi đang học nền (chưa có điểm)"]);
   onEachNeutral("border-strong", "graphic", "Viền ô nhập, công tắc, ô chọn");
   // Vòng tiêu điểm luôn cách thành phần 2px (outline-offset) nên nằm trên nền trung tính,
   // kể cả quanh nút hành động sáng màu.
@@ -146,6 +147,22 @@ function renderReport(rows) {
     "| 67–100 | `--color-recovery-good` | Hồi phục tốt | dấu tích trong vòng tròn |",
     "| 34–66 | `--color-recovery-fair` | Hồi phục vừa | gạch ngang trong vòng tròn |",
     "| 0–33 | `--color-recovery-low` | Cần nghỉ ngơi | chấm than trong tam giác |",
+    "",
+    "## Dải Giấc ngủ và mức Strain không chỉ dựa vào màu",
+    "",
+    "Giấc ngủ giữ màu `--color-sleep`, Strain giữ màu `--color-strain` ở mọi dải; dải phân biệt bằng",
+    "chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-bands.md).",
+    "",
+    "| Điểm | Token | Chữ đi kèm | Biểu tượng |",
+    "|---|---|---|---|",
+    "| Giấc ngủ 85–100 | `--color-sleep` | Tối ưu | dấu tích trong vòng tròn |",
+    "| Giấc ngủ 70–84 | `--color-sleep` | Đủ | gạch ngang trong vòng tròn |",
+    "| Giấc ngủ 0–69 | `--color-sleep` | Thiếu | chấm than trong tam giác |",
+    "| Strain 18,0–21,0 | `--color-strain` | Rất cao | bốn vạch sóng |",
+    "| Strain 14,0–17,9 | `--color-strain` | Cao | ba vạch sóng |",
+    "| Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |",
+    "| Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |",
+    "| Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |",
     "",
     "## Bảng cặp màu",
     "",

@@ -1,0 +1,8 @@
+# MT-69API-08 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+score $A_ID 2026-12-04 recovery 50 1.1.0 full '{}'
+INSERT 0 1
+call A GET /api/scores/2026-12-04
+{"error":{"code":"INTERNAL","message":"Hệ thống đang gặp sự cố, vui lòng thử lại sau."}}
+HTTP 500
+db "delete from scores where user_id = '$A_ID' and score_date = '2026-12-04'"
+DELETE 1

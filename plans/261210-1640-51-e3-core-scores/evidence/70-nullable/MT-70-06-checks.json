@@ -1,0 +1,282 @@
+[
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): chữ \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): chữ \"Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): chữ \"Thiếu HRV đêm qua, không tính Hồi phục\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): chữ \"1.1.0\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): không có \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua, Chưa có giấc ngủ chính đêm qua."
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): chữ \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): chữ \"Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): chữ \"Thiếu HRV đêm qua, không tính Hồi phục\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): chữ \"1.1.0\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): không có \"Độ tin cậy thấp\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua, Chưa có giấc ngủ chính đêm qua."
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): chữ \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): chữ \"Chưa có giấc ngủ chính đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua, Chưa có giấc ngủ chính đêm qua."
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): chữ \"Thiếu HRV đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): chữ \"Chưa có giấc ngủ chính đêm qua\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "thieu-hrv-giac-ngu (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua, Chưa có giấc ngủ chính đêm qua."
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (402×874): chữ \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 4 trên 14 ngày dữ liệu."
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (430×932): chữ \"Đang học cơ thể bạn\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "70-nullable",
+    "id": "MT-70-06",
+    "check": "dang-hoc (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 4 trên 14 ngày dữ liệu."
+  }
+]

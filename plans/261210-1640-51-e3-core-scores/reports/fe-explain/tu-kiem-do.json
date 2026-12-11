@@ -1,0 +1,630 @@
+{
+  "402x874-hoi-phuc-du": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-hoi-phuc-thap": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 15%, cần nghỉ ngơi.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 49 ms, thấp hơn nền 9 msKéo điểm xuống nhiềuTrọng số 50% · đóng góp −0,84",
+      "HRV đêm qua 49 ms, thấp hơn nền 9 ms",
+      "Kéo điểm xuống nhiềuTrọng số 50% · đóng góp −0,84",
+      "Nhịp tim nghỉ 57 nhịp/phút, cao hơn nền 3 nhịp/phútKéo điểm xuốngTrọng số 25% · đóng góp −0,38",
+      "Nhịp tim nghỉ 57 nhịp/phút, cao hơn nền 3 nhịp/phút",
+      "Kéo điểm xuốngTrọng số 25% · đóng góp −0,38",
+      "Giấc ngủ đêm qua 82%Gần như không đổi điểmTrọng số 15% · đóng góp −0,03"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-hoi-phuc-dang-hoc": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Kinetiq đang học nền cá nhân của bạn: đã có 5/14 ngày. Từ ngày thứ 7 có điểm tạm tính, đủ 14 ngày có điểm đầy đủ."
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-hoi-phuc-tin-cay-thap": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-hoi-phuc-thieu-hrv": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua.",
+    "ringAnimation": [],
+    "why": [
+      "Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai."
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-hoi-phuc-tran-an-toan": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 40%, hồi phục vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-giac-ngu-du": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Giấc ngủ",
+    "h1Top": 108,
+    "ring": "Giấc ngủ 86 trên 100, mức Tối ưu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Giấc ngủ là thời gian ngủ thực chia cho nhu cầu ngủ đêm đó, tối đa 100%.",
+      "Ngủ thực 7g12p",
+      "Ngủ thực 7g12p",
+      "Nhu cầu ngủ 8g20p",
+      "Nhu cầu ngủ 8g20p"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-giac-ngu-dang-hoc": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Giấc ngủ",
+    "h1Top": 108,
+    "ring": "Giấc ngủ 86 trên 100, mức Tối ưu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Giấc ngủ là thời gian ngủ thực chia cho nhu cầu ngủ đêm đó, tối đa 100%.",
+      "Ngủ thực 7g12p",
+      "Ngủ thực 7g12p",
+      "Nhu cầu ngủ 8g20p",
+      "Nhu cầu ngủ 8g20p"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-strain-du": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-strain-dang-hoc": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-strain-tin-cay-thap": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402x874-strain-tran-an-toan": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "402-404/diem/2026-13-01/hoi-phuc": 200,
+  "402-404/diem/2026-02-30/strain": 200,
+  "402-404/diem/01-12-2026/giac-ngu": 200,
+  "402-404/diem/2026-12-01/recovery": 200,
+  "402x874-consoleErrors": [],
+  "430x932-hoi-phuc-du": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-thap": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 15%, cần nghỉ ngơi.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 49 ms, thấp hơn nền 9 msKéo điểm xuống nhiềuTrọng số 50% · đóng góp −0,84",
+      "HRV đêm qua 49 ms, thấp hơn nền 9 ms",
+      "Kéo điểm xuống nhiềuTrọng số 50% · đóng góp −0,84",
+      "Nhịp tim nghỉ 57 nhịp/phút, cao hơn nền 3 nhịp/phútKéo điểm xuốngTrọng số 25% · đóng góp −0,38",
+      "Nhịp tim nghỉ 57 nhịp/phút, cao hơn nền 3 nhịp/phút",
+      "Kéo điểm xuốngTrọng số 25% · đóng góp −0,38",
+      "Giấc ngủ đêm qua 82%Gần như không đổi điểmTrọng số 15% · đóng góp −0,03"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-dang-hoc": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Kinetiq đang học nền cá nhân của bạn: đã có 5/14 ngày. Từ ngày thứ 7 có điểm tạm tính, đủ 14 ngày có điểm đầy đủ."
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-tin-cay-thap": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-thieu-hrv": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục: chưa có điểm. Thiếu HRV đêm qua.",
+    "ringAnimation": [],
+    "why": [
+      "Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai."
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-tran-an-toan": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 40%, hồi phục vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-giac-ngu-du": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Giấc ngủ",
+    "h1Top": 108,
+    "ring": "Giấc ngủ 86 trên 100, mức Tối ưu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Giấc ngủ là thời gian ngủ thực chia cho nhu cầu ngủ đêm đó, tối đa 100%.",
+      "Ngủ thực 7g12p",
+      "Ngủ thực 7g12p",
+      "Nhu cầu ngủ 8g20p",
+      "Nhu cầu ngủ 8g20p"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-giac-ngu-dang-hoc": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Giấc ngủ",
+    "h1Top": 108,
+    "ring": "Giấc ngủ 86 trên 100, mức Tối ưu.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Giấc ngủ là thời gian ngủ thực chia cho nhu cầu ngủ đêm đó, tối đa 100%.",
+      "Ngủ thực 7g12p",
+      "Ngủ thực 7g12p",
+      "Nhu cầu ngủ 8g20p",
+      "Nhu cầu ngủ 8g20p"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-strain-du": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-strain-dang-hoc": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-strain-tin-cay-thap": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-strain-tran-an-toan": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Strain",
+    "h1Top": 108,
+    "ring": "Strain 11,1 trên 21, mức Vừa.",
+    "ringAnimation": [
+      "ring-fill"
+    ],
+    "why": [
+      "Strain đo tải tim mạch cả ngày trên thang 0–21, từ nhịp tim so với dự trữ nhịp tim của bạn.",
+      "Tải tim mạch cả ngày (TRIMP) 112",
+      "Tải tim mạch cả ngày (TRIMP) 112"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430-404/diem/2026-13-01/hoi-phuc": 200,
+  "430-404/diem/2026-02-30/strain": 200,
+  "430-404/diem/01-12-2026/giac-ngu": 200,
+  "430-404/diem/2026-12-01/recovery": 200,
+  "430x932-consoleErrors": [],
+  "402x874-hoi-phuc-du-giam-chuyen-dong": {
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt.",
+    "ringAnimation": [
+      "none"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  },
+  "430x932-hoi-phuc-du-giam-chuyen-dong": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "noHorizontalScroll": true,
+    "overflow": [],
+    "smallTargets": [],
+    "h1": 1,
+    "h1Text": "Hồi phục",
+    "h1Top": 108,
+    "ring": "Hồi phục 76%, hồi phục tốt.",
+    "ringAnimation": [
+      "none"
+    ],
+    "why": [
+      "Hồi phục so số đo đêm qua với nền 28 ngày của chính bạn. Thành phần có trọng số lớn hơn tác động nhiều hơn.",
+      "HRV đêm qua 61 ms, cao hơn nền 3 msKéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+      "Kéo điểm lênTrọng số 50% · đóng góp +0,25",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phútKéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Nhịp tim nghỉ 53 nhịp/phút, thấp hơn nền 1 nhịp/phút",
+      "Kéo điểm lênTrọng số 25% · đóng góp +0,13",
+      "Giấc ngủ đêm qua 92%Kéo điểm lênTrọng số 15% · đóng góp +0,07"
+    ],
+    "algo": "algo_version 1.1.0",
+    "activeTab": "Hôm nay",
+    "back": "/"
+  }
+}

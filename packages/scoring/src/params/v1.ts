@@ -1,0 +1,144 @@
+// Bảng tham số công thức điểm, theo docs/health-metrics-formula-spec.md mục 11.
+// Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
+
+/** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
+export const ALGO_VERSION = "1.1.0";
+
+/** Nền cá nhân (Spec §2.2). */
+export const BASELINE = {
+  windowDays: 28,
+  /** Dưới số ngày này: "Đang học cơ thể bạn", không có điểm. */
+  provisionalMinDays: 7,
+  /** Từ số ngày này: điểm đầy đủ; 7–13 ngày là "Tạm tính". */
+  fullMinDays: 14,
+  /** Hệ số đổi MAD sang σ cho phân phối chuẩn. */
+  madToSigma: 1.4826,
+  /** Sàn σ nhân hệ số này trong giai đoạn tạm tính. */
+  provisionalFloorMultiplier: 1.5,
+  zClamp: 3,
+  /** Sàn σ theo chỉ số. */
+  sigmaFloor: {
+    lnHrv: 0.08,
+    restingHr: 1.5,
+    respiration: 0.3,
+    skinTemp: 0.15,
+  },
+} as const;
+
+/** Kiểm tra hợp lệ đầu vào (Spec §3.1). */
+export const VALIDITY = {
+  mainSleepMinMinutes: 180,
+  hrvMs: { min: 10, max: 250 },
+  restingHrBpm: { min: 30, max: 110 },
+  respirationBrpm: { min: 8, max: 30 },
+  hrSampleBpm: { min: 30, max: 230 },
+  /** Mẫu nhịp tim phủ ít nhất tỷ lệ này của giờ thức, không thì gắn cờ "Thiếu dữ liệu đeo". */
+  wearCoverageMin: 0.6,
+} as const;
+
+/** Ngày sinh lý (Spec §2.1): giấc ngủ chính là bản giấc ngủ nguồn chọn, gắn vào ngày thức dậy. */
+export const PHYSIOLOGICAL_DAY = {
+  /** Ranh giới ngày khi không có giấc ngủ. */
+  defaultBoundaryHour: 4,
+  timezone: "Asia/Ho_Chi_Minh",
+} as const;
+
+/** Hồi phục (Spec §4). */
+export const RECOVERY = {
+  weights: { hrv: 0.5, restingHr: 0.25, sleep: 0.15, respiration: 0.1 },
+  /** z_sleep = clamp((SP − center) / scale, −3, 3). */
+  sleepZ: { center: 85, scale: 15 },
+  /** Nhịp thở chỉ phạt khi cao hơn nền quá ngưỡng σ này. */
+  respirationPenaltyFromSigma: 1,
+  k: 1.0,
+  c: 0.25,
+  clamp: { min: 1, max: 99 },
+  /** Trần an toàn (Spec §4.3). */
+  caps: { skinTemp: 50, journalSick: 50, illnessSigns: 40 },
+  skinTempCapDeltaC: 1.0,
+  /** Dải màu (Spec §4.4). */
+  bands: { greenMin: 67, yellowMin: 34 },
+} as const;
+
+/** Giấc ngủ (Spec §5). */
+export const SLEEP = {
+  /** Nền nhu cầu ngủ theo tuổi, phút. */
+  baseNeedMinutes: { teen: 510, adult: 450, senior: 420 },
+  ageBands: { teenMax: 17, adultMax: 64 },
+  /** Người dùng chỉnh nền trong khoảng này. */
+  baseNeedRange: { min: 390, max: 570 },
+  strainBonus: { perPointAbove: 4, threshold: 10, max: 44 },
+  sleepDebt: { weights: [0.5, 0.3, 0.2] as const, max: 60 },
+  napDeductionMax: 90,
+  fallAsleepMinutes: 15,
+  /** Dải (Spec §5.2). */
+  bands: { optimalMin: 85, sufficientMin: 70 },
+  /** Độ đều (Spec §5.3): số đêm so sánh và mẫu số phút. */
+  consistency: { nights: 7, scaleMinutes: 90 },
+  /** Giờ dậy mục tiêu khi không đặt báo thức: trung vị số ngày này. */
+  wakeTargetMedianDays: 7,
+} as const;
+
+/** Strain (Spec §6). */
+export const STRAIN = {
+  /** HRmax = intercept − slope × tuổi (Tanaka 2001). */
+  hrMaxFormula: { intercept: 208, slope: 0.7 },
+  trimpMinReserve: 0.3,
+  trimpFactor: 0.64,
+  trimpB: { male: 1.92, female: 1.67, unspecified: 1.8 },
+  maxSampleGapMinutes: 5,
+  /** Strain = clamp(a × ln(1 + TRIMP / c), 0, max). */
+  scale: { a: 6.5, c: 25, max: 21 },
+  /** Bài không tạ: khối lượng = lần × hệ số × cân nặng cơ thể. */
+  bodyweightFactor: 0.5,
+} as const;
+
+/** Strain mục tiêu (Spec §6.5). */
+export const TARGET_STRAIN = {
+  centerBase: 4,
+  centerPerRecovery: 0.12,
+  halfRange: 1.5,
+  acwrHigh: { above: 1.3, adjust: -2 },
+  acwrLow: { below: 0.8, minRecovery: 67, adjust: 1 },
+  caps: { redBand: 10, sickOrIllnessSigns: 8 },
+} as const;
+
+/** Tải luyện tập (Spec §7). */
+export const LOAD = {
+  acuteDays: 7,
+  chronicDays: 28,
+  chronicFloor: 10,
+  bands: { decreasingBelow: 0.8, optimalMax: 1.3, highMax: 1.5 },
+  monotonyDays: 7,
+  monotonyHigh: 2.0,
+} as const;
+
+/** Vùng nhịp tim Karvonen (Spec §8), theo % dự trữ nhịp tim. */
+export const HR_ZONES = [
+  { zone: 1, from: 0.5, to: 0.6 },
+  { zone: 2, from: 0.6, to: 0.7 },
+  { zone: 3, from: 0.7, to: 0.8 },
+  { zone: 4, from: 0.8, to: 0.9 },
+  { zone: 5, from: 0.9, to: 1.0 },
+] as const;
+
+/** Cảnh báo lệch nền (Spec §9); `illness_signs` dùng cho trần Hồi phục 40 (Spec §4.3). */
+export const ALERTS = {
+  /** `hrv_low_streak`: z_hrv ≤ −1,0 trong 3 ngày liên tiếp. */
+  hrvLowStreak: { zMax: -1.0, days: 3 },
+  /** `rhr_high_streak`: rhr ≥ μ + max(2σ, 5) trong 3 ngày liên tiếp. */
+  rhrHighStreak: { sigmaMultiplier: 2, minDeltaBpm: 5, days: 3 },
+  /** `resp_high`: resp ≥ μ + 1,5 nhịp thở/phút trong 2 đêm liên tiếp. */
+  respHigh: { deltaBrpm: 1.5, nights: 2 },
+  /** `temp_high`: skin_temp.delta_c ≥ +0,5 trong 2 đêm liên tiếp. */
+  tempHigh: { deltaC: 0.5, nights: 2 },
+  /** `illness_signs`: ít nhất 2 trong 4 dấu hiệu trên cùng một ngày (dấu hiệu tính theo ngày, không cần đủ chuỗi). */
+  illnessSigns: { minSigns: 2 },
+  /** `rhr_very_high`: rhr ≥ μ + 10 trong 3 ngày liên tiếp, khuyên đi khám. */
+  rhrVeryHigh: { deltaBpm: 10, days: 3 },
+  /** `spo2_low`: SpO2 khi ngủ < 90% trong 2 đêm liên tiếp, khuyên đi khám. */
+  spo2Low: { belowPct: 90, nights: 2 },
+} as const;
+
+/** Sai số cho phép khi so test vector (Spec §13). */
+export const TEST_TOLERANCE = { recovery: 0.5, strain: 0.05, minutes: 1 } as const;

@@ -1,29 +1,69 @@
-// Tính lại điểm của một người cho các ngày sinh lý có dữ liệu vừa đổi (dữ liệu về muộn, đồng bộ lại).
-// Bản này chưa có công thức: chỉ kiểm đầu vào, ghi một dòng log có cấu trúc các ngày nhận được và trả
-// số ngày. Công thức điểm (epic E3) thay thân `recomputeScores`, giữ nguyên chữ ký.
+// Tính lại điểm của một người cho các ngày sinh lý có dữ liệu vừa đổi (dữ liệu về muộn, đồng bộ lại,
+// hồ sơ đổi). Phần thuần: kiểm đầu vào, gọi `deps.load` một lần cho mọi ngày, `scoreDay` từng ngày theo
+// thứ tự tăng dần, rồi `deps.save` một lần. Đọc, ghi DB do lớp gọi (worker) cung cấp qua `deps`.
+//
+// Tất định: cùng dữ liệu đọc được cho cùng các dòng ghi, vì `scoreDay` chỉ dùng dữ liệu trong
+// `[D − 31, D + 1]` và không đọc điểm đã lưu.
+import { ALGO_VERSION } from "./params/v1.js";
+import { scoreDay, type ScoreDataset, type ScoreDayRecord } from "./score-day.js";
 
 export interface RecomputeScoresInput {
   userId: string;
   /** Ngày sinh lý `YYYY-MM-DD` (giờ Việt Nam). */
   dates: readonly string[];
+  /**
+   * Nhãn `algo_version` của các dòng ghi; mặc định `ALGO_VERSION`. Chỉ để tính lại lịch sử cho một
+   * phiên bản đã chọn (job `recompute-history`); công thức luôn là bản hiện hành.
+   */
+  algoVersion?: string;
 }
 
 export interface RecomputeScoresResult {
   /** Số ngày (không trùng) đã xử lý. */
   recomputedDays: number;
+  /** Số dòng `scores` đã ghi (upsert). */
+  savedRows: number;
 }
 
-/** Bản ghi log có cấu trúc của một lần tính lại điểm. */
+/** Một dòng bảng `scores` (khoá `user_id, score_date, kind, algo_version`). */
+export interface ScoreRow {
+  userId: string;
+  scoreDate: string;
+  kind: ScoreDayRecord["kind"];
+  algoVersion: string;
+  /** Số thực, không làm tròn; `null` khi ngày có dòng nhưng không tính được điểm. */
+  value: number | null;
+  confidence: ScoreDayRecord["confidence"];
+  components: ScoreDayRecord["components"];
+}
+
+/**
+ * Phạm vi một lần ghi: mọi ngày đã tính lại. Lớp lưu upsert `rows`, rồi xoá dòng cùng `algoVersion` của
+ * các ngày này mà kind không còn trong `rows` (ví dụ ngày mất HRV), để bảng `scores` luôn khớp lần tính
+ * mới nhất.
+ */
+export interface SaveScoresScope {
+  userId: string;
+  /** Tăng dần, không trùng. */
+  dates: readonly string[];
+  algoVersion: string;
+}
+
+/** Bản ghi log có cấu trúc của một lần tính lại điểm; không chứa số đo sức khoẻ. */
 export interface RecomputeScoresLogEntry {
   event: "scores.recompute";
   userId: string;
   dates: string[];
   recomputedDays: number;
-  /** `pending`: công thức điểm chưa có, chưa ghi bảng `scores`. */
-  scoring: "pending";
+  savedRows: number;
+  algoVersion: string;
 }
 
 export interface RecomputeScoresDeps {
+  /** Đọc dữ liệu của người đó phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]`. `dates` tăng dần, không trùng. */
+  load(userId: string, dates: readonly string[]): Promise<ScoreDataset>;
+  /** Ghi các dòng của mọi ngày trong `scope.dates` trong một transaction. */
+  save(rows: readonly ScoreRow[], scope: SaveScoresScope): Promise<void>;
   /** Mặc định: một dòng JSON ra stdout. */
   log?: (entry: RecomputeScoresLogEntry) => void;
 }
@@ -41,12 +81,13 @@ const defaultLog = (entry: RecomputeScoresLogEntry): void => {
 };
 
 /**
- * Tính lại điểm cho `dates` của `userId`. Ngày trùng chỉ tính một lần. Ném `RangeError` khi thiếu
- * `userId`, danh sách ngày rỗng hoặc có ngày sai dạng (lỗi của code gọi, không bỏ qua lặng lẽ).
+ * Tính lại điểm cho `dates` của `userId` và ghi bằng `deps.save`. Ngày trùng chỉ tính một lần. Ném
+ * `RangeError` khi thiếu `userId`, danh sách ngày rỗng hoặc có ngày sai dạng (lỗi của code gọi, không
+ * bỏ qua lặng lẽ); lỗi của `load`, `save` được ném lại.
  */
 export async function recomputeScores(
   input: RecomputeScoresInput,
-  deps: RecomputeScoresDeps = {},
+  deps: RecomputeScoresDeps,
 ): Promise<RecomputeScoresResult> {
   if (typeof input.userId !== "string" || !input.userId.trim()) {
     throw new RangeError("Tính lại điểm cần userId.");
@@ -58,13 +99,34 @@ export async function recomputeScores(
   if (invalid !== undefined) {
     throw new RangeError(`Ngày "${String(invalid)}" phải có dạng YYYY-MM-DD và là ngày có thật.`);
   }
+  const algoVersion = input.algoVersion ?? ALGO_VERSION;
+  if (!algoVersion.trim()) throw new RangeError("Tính lại điểm cần algoVersion không rỗng.");
   const dates = [...new Set(input.dates)].sort();
+  const dataset = await deps.load(input.userId, dates);
+
+  const rows: ScoreRow[] = [];
+  for (const date of dates) {
+    for (const record of scoreDay({ ...dataset, date }).records) {
+      rows.push({
+        userId: input.userId,
+        scoreDate: date,
+        kind: record.kind,
+        algoVersion,
+        value: record.value,
+        confidence: record.confidence,
+        components: record.components,
+      });
+    }
+  }
+  await deps.save(rows, { userId: input.userId, dates, algoVersion });
+
   (deps.log ?? defaultLog)({
     event: "scores.recompute",
     userId: input.userId,
     dates,
     recomputedDays: dates.length,
-    scoring: "pending",
+    savedRows: rows.length,
+    algoVersion,
   });
-  return { recomputedDays: dates.length };
+  return { recomputedDays: dates.length, savedRows: rows.length };
 }

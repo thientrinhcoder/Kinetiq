@@ -1,10 +1,10 @@
 import { describe, it } from "vitest";
 
-describe("schema health: cột chung của mười bảng cá nhân", () => {
+describe("schema health: cột chung của mười hai bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
-  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả mười bảng trong một câu lệnh");
+  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả mười hai bảng trong một câu lệnh");
   it.todo("lỗi: ghi dòng với user_id không tồn tại bị khoá ngoại từ chối");
   it.todo("lỗi: cột source nhận giá trị ngoài 'garmin' bị ràng buộc CHECK từ chối");
 });
@@ -72,6 +72,32 @@ describe("schema health: scores", () => {
   it.todo("kind chỉ nhận 'recovery', 'sleep', 'strain'; confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
   it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
+  it.todo("components jsonb not null mặc định {}; dòng có trước migration 0009 nhận {}");
+  it.todo("components giữ nguyên cấu trúc lồng, ví dụ { hrv: { value: 41.7, z: -0.8 }, flags: [\"missing_hrv\"] }");
+  it.todo("lỗi: ghi components null bị NOT NULL từ chối (23502)");
+});
+
+describe("schema health: profiles", () => {
+  it.todo("user_id là khoá chính tham chiếu user(id) on delete cascade: mỗi người tối đa một hồ sơ");
+  it.todo("chỉ ghi user_id thì nhận mặc định birth_year null, sex 'unspecified', sleep_need_base_min null");
+  it.todo("biên: birth_year 1900 và năm hiện tại giờ Asia/Ho_Chi_Minh được nhận; 00:30 ngày 01/01 giờ Việt Nam đã nhận năm mới");
+  it.todo("biên: sleep_need_base_min 390 và 570 được nhận");
+  it.todo("lỗi: birth_year 1899 hoặc năm sau bị CHECK profiles_birth_year_check từ chối (23514)");
+  it.todo("lỗi: sex 'nam' hoặc 'Male' bị CHECK profiles_sex_check từ chối (23514)");
+  it.todo("lỗi: sleep_need_base_min 389 hoặc 571 bị CHECK profiles_sleep_need_base_min_check từ chối (23514)");
+  it.todo("RLS ENABLE + FORCE: thành viên chỉ đọc và ghi dòng của mình; Admin đọc được mọi dòng nhưng không ghi dòng người khác");
+  it.todo("xoá user thì cascade xoá dòng profiles");
+});
+
+describe("schema health: source_hr_profiles", () => {
+  it.todo("khoá (user_id, source): mỗi người một hồ sơ nhịp tim cho mỗi nguồn; đồng bộ lại thì upsert");
+  it.todo("mọi cột bpm cho phép null; raw_payload_id trỏ bản thô của chính người đó (khoá ngoại ghép)");
+  it.todo("biên: hr_max_used_bpm 100 và 240, hr_rest_used_bpm 25 và 120, lthr_bpm 80 và 240, mốc vùng 30 và 240 được nhận");
+  it.todo("lỗi: hr_max_used_bpm 99 hoặc 241 bị CHECK source_hr_profiles_hr_max_check từ chối (23514)");
+  it.todo("lỗi: zone3_floor_bpm không lớn hơn zone2_floor_bpm bị CHECK source_hr_profiles_zone_order_check từ chối");
+  it.todo("lỗi: source ngoài 'garmin' bị CHECK source_hr_profiles_source_check từ chối");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 12 bảng");
+  it.todo("xoá user thì cascade xoá dòng source_hr_profiles");
 });
 
 describe("schema health: history_backfills", () => {
@@ -94,8 +120,8 @@ describe("schema health: notification_prefs", () => {
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu mười bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu mười hai bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười hai bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
 });

@@ -1,0 +1,4 @@
+profiles_sex_check
+profiles_birth_year_check
+profiles_sleep_need_base_min_check
+jsonb|NO|'{}'::jsonb

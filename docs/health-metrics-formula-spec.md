@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.1.0** · Soạn 14/11/2026, cập nhật 22/11/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.1.0** · Soạn 14/11/2026, cập nhật 11/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 Tài liệu này là nguồn chuẩn duy nhất để đội phát triển cài đặt `packages/scoring` và lớp luật khuyến
@@ -31,14 +31,17 @@ riêng của Garmin chỉ hiển thị để đối chiếu.
 
 ### 2.1 Ngày sinh lý
 
-- Múi giờ `Asia/Ho_Chi_Minh`. "Ngày D" bắt đầu lúc **thức dậy sau giấc ngủ chính** kết thúc trong
-  ngày lịch D và kéo dài tới lần thức dậy kế tiếp.
-- Giấc ngủ chính của đêm là đoạn ngủ dài nhất kết thúc trong khoảng 03:00–14:00 ngày D. Các đoạn
-  ngủ khác là **ngủ trưa**.
-- Không có giấc ngủ (quên đeo): ranh giới ngày mặc định là 04:00.
-- Điểm Hồi phục và Giấc ngủ của ngày D dùng giấc ngủ chính kết thúc sáng D. Strain của ngày D gồm
-  mọi phút từ lúc thức dậy ngày D tới lúc ngủ đêm đó.
+- Múi giờ `Asia/Ho_Chi_Minh`. "Ngày D" bắt đầu lúc **thức dậy sau giấc ngủ chính** của ngày D và
+  kéo dài tới lần thức dậy sau giấc ngủ chính của ngày D + 1.
+- Giấc ngủ chính của ngày D là giấc ngủ Garmin chọn cho đêm đó (`sleep-daily`, một dòng `sleeps`),
+  gắn vào ngày lịch giờ Việt Nam của giờ thức dậy, **ở bất kỳ giờ nào** (quyết định 11/12/2026: gia đình
+  không làm ca đêm, v1 theo giấc Garmin chọn). Các đoạn ngủ khác là **ngủ trưa**.
+- Không có dòng `sleeps` của ngày D (quên đeo): ranh giới ngày D mặc định là 04:00.
+- Điểm Hồi phục và Giấc ngủ của ngày D dùng giấc ngủ chính của ngày D. Strain của ngày D gồm mọi phút
+  từ lúc thức dậy ngày D tới **lúc đi ngủ đêm D**, tức `sleep_start` của dòng `sleeps` ngày D + 1;
+  không có dòng đó thì tới 04:00 ngày D + 1 (duyệt 11/12/2026).
 - Hoạt động thuộc ngày sinh lý chứa giờ bắt đầu của nó.
+- Ca biên (đêm thiếu dữ liệu, ngủ trưa, ca đêm, đi xa, đổi thiết bị): mục 3.2.
 
 ### 2.2 Nền cá nhân (baseline)
 
@@ -63,7 +66,7 @@ Dùng trung vị và MAD thay cho trung bình và độ lệch chuẩn để m�
 | ≥ 14 | Điểm đầy đủ | Như trên |
 
 **Đổi thiết bị** (ví dụ Cirqa sang Fenix): đánh dấu điểm gián đoạn, coi như bắt đầu lại giai đoạn
-hiệu chỉnh; dữ liệu cũ vẫn giữ để xem xu hướng.
+hiệu chỉnh; dữ liệu cũ vẫn giữ để xem xu hướng. Cách phát hiện và điểm nào bị ảnh hưởng: mục 3.2.5.
 
 ### 2.3 Trung bình trượt hàm mũ (EWMA)
 
@@ -85,6 +88,10 @@ Stegun 26.2.17), có unit test.
 - Tính bằng số thực, chỉ làm tròn khi hiển thị: Hồi phục, Giấc ngủ làm tròn số nguyên; Strain một chữ
   số thập phân (`11,0`).
 - Định dạng Việt Nam: `7g12p`, `58 ms`, `54 nhịp/phút`, `14/11/2026`, dấu phẩy thập phân.
+- *(Bổ sung 10/12/2026, duyệt 11/12/2026.)* Dải màu và nhãn mức (mục 4.4, 5.2, 6.3) xếp trên **giá
+  trị đã làm tròn hiển thị**, để số và màu luôn khớp nhau: Hồi phục 66,5 hiện `67%` và vào dải xanh;
+  Giấc ngủ 84,6 hiện `85%` và vào dải Tối ưu; Strain 5,96 hiện `6,0` và vào mức Nhẹ. Cột `scores.value`
+  vẫn lưu số thực.
 
 ## 3. Hợp đồng dữ liệu đầu vào
 
@@ -115,11 +122,16 @@ Một tài khoản Garmin có thể dùng nhiều thiết bị; Garmin đã gộ
 | `intensity_min.{moderate,vigorous}` | phút | `daily-summaries: data[].intensityMinutes.*` | Không | Tuổi Kinetiq |
 | `vo2max` | ml/kg/phút | `vo2max: [].generic.vo2MaxPreciseValue` | Không | Tuổi Kinetiq |
 | `weight_kg` | kg | `weight` (tài khoản chưa có dữ liệu) hoặc nhập tay | Không | Nước, hồ sơ |
-| `profile.{hr_max, hr_rest_used, lthr, zones}` | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed, zone1Floor..zone5Floor}` | Có | Strain, vùng nhịp tim |
+| `profile.{hr_max, hr_rest_used, lthr, zones}` | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed, zone1Floor..zone5Floor}` | Có** | Strain, vùng nhịp tim |
 | `profile.{birth_year, sex}` | — | **không có trong API**, người dùng nhập trong Kinetiq | Có | TRIMP, nhu cầu ngủ, Tuổi Kinetiq |
 
 \* Cần một trong hai: chuỗi nhịp tim trong ngày, hoặc thời gian theo vùng của từng hoạt động. Dữ liệu
 thật có cả hai.
+
+\*\* Thiếu `heart-rate-zones` thì dùng chuỗi dự phòng của mục 6.1: `208 − 0,7 × tuổi`, thiếu cả tuổi
+thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used`. **Không** dùng nhịp cao nhất của một ngày
+(`heart-rate-daily: maxHeartRate`, cột `daily_metrics.max_hr_bpm`) làm HRmax: cột này chỉ để hiển thị
+(quyết định 11/12/2026).
 
 Garmin cũng trả các chỉ số tự tính (Sleep Score, nhu cầu ngủ, HRV Status, Body Battery, Fitness Age,
 Training Load từng buổi). Kinetiq lưu và hiển thị phụ để đối chiếu, **không** dùng làm đầu vào
@@ -135,6 +147,157 @@ công thức, để công thức chạy được với nguồn khác (Apple Heal
 | `resp.sleep_brpm` | 8–30 | Bỏ thành phần nhịp thở |
 | `hr.samples` | 30–230 | Bỏ mẫu |
 | Độ phủ đeo | mẫu nhịp tim phủ ≥ 60% giờ thức | Strain vẫn tính, gắn nhãn "Thiếu dữ liệu đeo" |
+
+### 3.2 Ca biên
+
+Mục này làm rõ cách áp mục 2.1, 2.2 và 3.1 cho các ca hay gặp; không thêm tham số, không đổi con số
+nào. Mọi giờ là giờ Việt Nam (`Asia/Ho_Chi_Minh`, UTC+7). Số đo trong ví dụ là số minh hoạ. Nhu cầu ngủ
+trong ví dụ là 450 phút (nền người lớn, không bù strain, không nợ ngủ) trừ khi ghi khác.
+
+**Giấc ngủ chính trong dữ liệu v1.** Garmin trả mỗi ngày đúng một giấc ngủ chính (`sleep-daily`, lưu ở
+`sleeps`) và tổng ngủ trưa (`nap_seconds`); Kinetiq không lưu từng giấc trưa và không tự chọn lại giấc
+ngủ chính (quy tắc nhiều thiết bị, N2). Quyết định 11/12/2026: gia đình không làm ca đêm, v1 theo giấc
+Garmin chọn.
+
+1. Dòng `sleeps` có `sleep_date = D` (ngày Việt Nam của giờ dậy) là **giấc ngủ chính** của ngày D, ở
+   bất kỳ giờ nào và kể cả khi ngắn hơn 180 phút. Giờ dậy của nó là ranh giới đầu ngày sinh lý D.
+2. Không có dòng `sleeps` của ngày D thì ngày D không có giấc ngủ chính, ranh giới 04:00. Đây là trường
+   hợp **duy nhất** dùng mốc 04:00.
+3. Ngủ trưa trừ vào nhu cầu ngủ của đêm kế tiếp (mục 5.1): đêm N kết thúc sáng D + 1 trừ ngủ trưa của
+   ngày sinh lý D, tối đa 90 phút.
+4. Strain ngày D tính từ giờ dậy ngày D (hoặc 04:00 ngày D) tới `sleep_start` của dòng `sleeps` ngày
+   D + 1 (hoặc 04:00 ngày D + 1 nếu không có dòng đó). Độ phủ đeo (mục 3.1) tính trên đúng khoảng này.
+
+**Nhãn dùng trong mục này.** Hồi phục không tính được thì hiện "Thiếu HRV đêm qua" (mục 3.1), phần "Vì
+sao" nêu lý do cụ thể. Giấc ngủ không có giấc ngủ chính thì hiện "Chưa có giấc ngủ chính đêm qua".
+Strain giữ hai nhãn của mục 3.1 và 6.2: "Thiếu dữ liệu đeo", "Chỉ tính buổi tập". Giai đoạn hiệu chỉnh
+giữ "Đang học cơ thể bạn (n/14 ngày)" và "Tạm tính" (mục 2.2).
+
+#### 3.2.1 Đêm thiếu dữ liệu
+
+| Ca | Quy tắc | Hồi phục | Giấc ngủ | Strain ngày D | Nền 28 ngày |
+|---|---|---|---|---|---|
+| Không đeo khi ngủ (không có bản `sleeps`) | Ngày D không có giấc ngủ chính, ranh giới 04:00 | Không tính, "Thiếu HRV đêm qua" | Không tính, "Chưa có giấc ngủ chính đêm qua" | Tính từ 04:00 ngày D; ngày D − 1 cắt ở 04:00 ngày D | Đêm này không vào nền HRV, nhịp thở; nhịp nghỉ vào nền nếu hợp lệ (30–110) |
+| Có giấc ngủ, thiếu HRV hoặc HRV ngoài 10–250 ms | Giấc ngủ chính hợp lệ nếu ≥ 180 phút | Không tính, "Thiếu HRV đêm qua" | Tính bình thường | Tính từ giờ dậy | Đêm này không vào nền HRV; chỉ số khác vào nền nếu hợp lệ |
+| Giấc ngủ chính < 180 phút | Vẫn là giấc ngủ chính (ranh giới ngày theo giờ dậy) nhưng không hợp lệ cho Hồi phục | Không tính, "Thiếu HRV đêm qua"; "Vì sao": "Giấc ngủ chính dưới 3 giờ" | Tính bình thường, thường rơi dải Thiếu | Tính từ giờ dậy | Đêm này không vào nền HRV, nhịp thở |
+
+- Mỗi ngày tính lại `n` của từng chỉ số trên cửa sổ 28 ngày (mục 2.2). Nhiều đêm thiếu liền nhau làm
+  `n` giảm, nên điểm có thể quay về "Tạm tính" (n 7–13) hoặc "Đang học cơ thể bạn" (n < 7).
+- Strain mục tiêu (mục 6.5) cần Hồi phục: ngày không có Hồi phục thì không hiện Strain mục tiêu.
+
+> **Ví dụ không đeo.** Đêm 17→18/12/2026 sạc đồng hồ, chỉ đeo lại lúc 07:15. Ngày 18/12: không có Hồi
+> phục ("Thiếu HRV đêm qua"), không có Giấc ngủ ("Chưa có giấc ngủ chính đêm qua", cờ `no_main_sleep`).
+> Strain 18/12 tính mẫu từ 04:00 ngày 18/12 tới giờ đi ngủ đêm 18→19/12 (ví dụ 22:45); mẫu 04:00–07:15
+> không có nên độ phủ có thể dưới 60%, khi đó thêm "Thiếu dữ liệu đeo". Ngày sinh lý và Strain của
+> 17/12 kết thúc lúc 04:00 ngày 18/12.
+>
+> **Ví dụ giấc ngắn.** Ngày 17/12/2026 ngủ 02:30–05:20, ngủ thực 160 phút (2g40p). Garmin ghi giấc này
+> cho ngày 17/12 nên là giấc ngủ chính, ngày sinh lý 17/12 bắt đầu 05:20. Giấc ngủ = 160 / 450 =
+> 35,6 → 36%, dải Thiếu. Hồi phục không tính dù có HRV: hiện "Thiếu HRV đêm qua", "Vì sao" ghi "Giấc ngủ
+> chính 2g40p, dưới 3 giờ nên chưa tính Hồi phục".
+
+#### 3.2.2 Ngủ trưa
+
+| Ca | Quy tắc | Điểm bị ảnh hưởng |
+|---|---|---|
+| Ngủ trưa thường (giấc ngoài giấc ngủ chính) | Thuộc ngày sinh lý chứa giờ bắt đầu; trừ tối đa 90 phút vào nhu cầu ngủ đêm kế tiếp | Giấc ngủ đêm sau (nhu cầu giảm). Hồi phục, Strain không đổi; mẫu nhịp tim lúc ngủ trưa vẫn vào Strain ngày |
+| Ngủ trưa dài hơn giấc ngủ chính | Không đổi vai: giấc ngủ chính là giấc Garmin chọn (quy tắc 1), không xét độ dài | Như trên; giấc ngủ chính ngắn thì áp 3.2.1 |
+| Ngủ trưa trong ngày không có giấc ngủ chính | Tổng ở `daily_metrics.nap_seconds`; vẫn trừ vào nhu cầu đêm kế tiếp | Giấc ngủ đêm sau |
+
+Không có nhãn riêng. Phần "Vì sao" của Giấc ngủ ghi phần trừ, ví dụ "Đã trừ 1g30p ngủ trưa hôm qua".
+
+> **Ví dụ ngủ trưa dài hơn giấc chính.** Đêm 14→15/12/2026 ngủ 00:30–03:10 (ngủ thực 155 phút), chiều
+> 15/12 ngủ 13:00–16:30 (210 phút). Garmin chọn giấc 00:30–03:10 làm giấc ngủ chính ngày 15/12: Giấc
+> ngủ 15/12 = 155 / 450 = 34%, Hồi phục 15/12 không tính (dưới 180 phút). Giấc 13:00–16:30 là ngủ trưa
+> của ngày sinh lý 15/12: nhu cầu đêm 15→16/12 trừ min(210, 90) = 90 phút.
+>
+> Nếu Garmin chọn giấc dài hơn làm giấc chính (ví dụ chọn 13:00–16:30), Kinetiq theo đúng bản đó: giấc
+> 13:00–16:30 là giấc ngủ chính ngày 15/12 và ngày sinh lý 15/12 bắt đầu 16:30.
+
+#### 3.2.3 Ca đêm và ngủ ban ngày
+
+Gia đình không làm ca đêm; v1 theo giấc Garmin chọn (quyết định 11/12/2026). Kinetiq không có quy tắc
+riêng cho ca đêm: giấc ngủ ban ngày Garmin chọn làm giấc chính vẫn là giấc ngủ chính của ngày thức dậy.
+
+| Ca | Quy tắc | Hồi phục | Giấc ngủ | Strain |
+|---|---|---|---|---|
+| Garmin chọn giấc ban ngày (ví dụ 08:00–15:30) | Giấc ngủ chính của ngày D (quy tắc 1); ngày D bắt đầu lúc dậy 15:30 | Tính nếu ≥ 180 phút và có HRV | Tính bình thường | Ngày D − 1 kéo tới 08:00 ngày D; ngày D từ 15:30 |
+| Ngủ hai đoạn (ví dụ 08:00–12:00 và 17:00–19:30) | Đoạn Garmin chọn là giấc ngủ chính, đoạn kia là ngủ trưa | Tính nếu đoạn chính ≥ 180 phút và có HRV | Chỉ ngủ thực của đoạn chính; đoạn kia trừ vào nhu cầu đêm sau | Ngày D từ giờ dậy của đoạn chính |
+| Ngủ hai đoạn ban đêm Garmin tách riêng (ví dụ 21:30–00:30 và 02:00–06:00) | Đoạn 02:00–06:00 là giấc ngủ chính; đoạn 21:30–00:30 là ngủ trưa của ngày sinh lý trước | Tính nếu đoạn chính ≥ 180 phút và có HRV | Đoạn đầu trừ vào nhu cầu của chính đêm này | Không đổi |
+
+> **Ví dụ ngủ ban ngày.** Thứ Ba 15/12/2026 thức trắng tới sáng, ngủ 08:00–15:30 (ngủ thực 420 phút),
+> Garmin ghi giấc này cho ngày 15/12. Giấc ngủ 15/12 = 420 / 450 = 93%, dải Tối ưu; Hồi phục 15/12 tính
+> nếu có HRV. Strain ngày 14/12 kéo từ giờ dậy 14/12 tới 08:00 ngày 15/12 (gồm cả phần thức đêm); ngày
+> sinh lý 15/12 bắt đầu 15:30.
+>
+> **Ví dụ hai đoạn.** Ngày 16/12/2026 ngủ 08:00–12:00 (240 phút) và 17:00–19:30 (150 phút), Garmin chọn
+> đoạn đầu. Giấc ngủ 16/12 = 240 / 450 = 53%, dải Thiếu; Hồi phục 16/12 tính bình thường nếu có HRV.
+> Ngày sinh lý 16/12 bắt đầu 12:00; đoạn 17:00–19:30 trừ 90 phút vào nhu cầu đêm sau.
+>
+> **Ví dụ hai đoạn ban đêm.** Đêm 16→17/12/2026, Garmin ghi 02:00–06:00 (240 phút) là giấc ngủ chính
+> và 21:30–00:30 là ngủ trưa của ngày sinh lý 16/12. Nhu cầu đêm này = 450 − 90 = 360 phút, Giấc ngủ
+> 17/12 = 240 / 360 = 66,7 → 67%, dải Thiếu (dưới 70 dù xét trên số thực hay số hiển thị). Nếu Garmin gộp thành một
+> giấc 21:30–06:00 thì là một giấc ngủ chính bình thường.
+
+#### 3.2.4 Lệch múi giờ khi đi xa
+
+Quy tắc v1: ngày của giấc ngủ chính là ngày lịch **giờ Việt Nam** của giờ dậy, và mốc 04:00 (khi không có
+giấc ngủ) cũng là giờ Việt Nam, **không** theo giờ nơi người dùng đang ở. Kinetiq v1 không phát hiện
+chuyến đi và không có nhãn riêng. Garmin lưu thời điểm dạng GMT nên không mất dữ liệu, chỉ việc gắn ngày
+bị lệch. Vì giấc ngủ chính theo giấc Garmin chọn ở bất kỳ giờ nào (mục 2.1), các đêm đi xa vẫn có điểm.
+
+| Nơi đến (tháng 12) | Ngủ giờ địa phương | Đổi sang giờ Việt Nam | Kết quả |
+|---|---|---|---|
+| Tokyo (UTC+9) | 23:30–06:30 | 21:30–04:30 | Giấc ngủ chính ngày D; mọi điểm tính |
+| Paris (UTC+1) | 00:30–08:30 | 06:30–14:30 | Giấc ngủ chính ngày D; mọi điểm tính, ngày sinh lý bắt đầu 14:30 giờ Việt Nam |
+| San Francisco (UTC−8) | 23:00–07:00 | 14:00–22:00 | Giấc ngủ chính ngày D (ngày Việt Nam của 22:00); mọi điểm tính, ngày sinh lý bắt đầu 22:00 giờ Việt Nam |
+| Honolulu (UTC−10) | dậy 06:30 ngày 20/12, rồi dậy 07:30 ngày 21/12 | dậy 23:30 ngày 20/12, rồi 00:30 ngày 22/12 | Ngày 21/12 giờ Việt Nam không có dòng `sleeps`: không có Hồi phục, Giấc ngủ ("Chưa có giấc ngủ chính đêm qua") |
+
+Hạn chế đã biết của v1:
+
+- Ở múi giờ lệch lớn, giờ dậy theo giờ Việt Nam có thể vượt qua nửa đêm giữa hai lần dậy: một ngày Việt
+  Nam không có giấc ngủ chính (Honolulu ở bảng trên), hoặc hai giấc có cùng ngày Việt Nam và bản đồng bộ
+  sau ghi đè bản trước (khoá `sleeps (user_id, source, sleep_date)`).
+- Ngày của `daily_metrics` (nhịp nghỉ, bước chân) lấy theo `calendarDate` của Garmin (giờ thiết bị),
+  còn `sleeps` và HRV lấy ngày Việt Nam của giờ dậy; ở Honolulu (dậy 07:00 ngày 20/12 là 00:00 ngày
+  21/12 giờ Việt Nam) hai ngày này khác nhau một ngày.
+- Lệch nhịp sinh học sau chuyến bay làm HRV, nhịp nghỉ đổi thật; v1 không bù.
+
+#### 3.2.5 Đổi thiết bị giữa chừng
+
+Phát hiện theo mục 7 của [quy tắc nhiều thiết bị](./garmin-multi-device-rules.md): ngày D có
+`sleep-daily: sleepNeed.deviceId` chưa xuất hiện trong 28 ngày trước D, trong khi cửa sổ đó có ít nhất
+7 ngày có dữ liệu. Đeo song song hai thiết bị đã ghép (Cirqa ngủ, Fenix tập) **không** phải đổi thiết
+bị.
+
+| Điểm | Từ ngày D |
+|---|---|
+| Hồi phục | Nền HRV, nhịp nghỉ, nhịp thở chỉ dùng các đêm từ D trở đi; D tới D + 6 hiện "Đang học cơ thể bạn (n/14 ngày)", D + 7 tới D + 13 "Tạm tính" (khi mọi đêm hợp lệ) |
+| Giấc ngủ | Tính bình thường (không dùng nền); nợ ngủ vẫn dùng các đêm trước D |
+| Strain | Tính bình thường trên chuỗi nhịp tim đã gộp. `HRrest` dùng trung vị nhịp nghỉ các đêm từ D (kể cả đêm vừa kết thúc sáng D, mục 6.1) |
+| Tải 7/28 ngày | Không đặt lại (TRIMP ngày vẫn liên tục) |
+
+Đổi giữa ngày (đeo thiết bị cũ buổi sáng, thiết bị mới từ chiều) không ảnh hưởng Strain của ngày đó vì
+Garmin trả một chuỗi nhịp tim của tài khoản; khoảng trống lúc tháo ra có thể làm độ phủ dưới 60% và
+thêm "Thiếu dữ liệu đeo". Việc đặt lại chỉ bắt đầu từ ngày có giấc ngủ chính đầu tiên do thiết bị mới
+ghi. Dữ liệu cũ vẫn giữ để xem xu hướng. Điểm mang cờ `device_changed`; phần "Vì sao" ghi "Đã đổi thiết bị
+ngày 15/01/2027, Kinetiq học lại nền từ ngày này".
+
+> **Ví dụ.** Chiều 14/01/2027 người dùng thay Cirqa bằng thiết bị mới, đêm 14→15/01 ngủ với thiết bị
+> mới. Ngày 15/01 phát hiện đổi thiết bị: Hồi phục 15/01 hiện "Đang học cơ thể bạn (0/14 ngày)", 22/01
+> có điểm "Tạm tính" (n = 7), 29/01 có điểm đầy đủ (n = 14). Giấc ngủ và Strain các ngày này vẫn hiện
+> số.
+
+#### 3.2.6 Đối chiếu với code hiện có
+
+| Chỗ | Hiện trạng | So với mục này |
+|---|---|---|
+| `physiologicalDayWindow` (`packages/sources/src/garmin/merge-devices.ts`) | Nhận giờ dậy ngày D, D + 1; thiếu thì 04:00 giờ Việt Nam; khoảng `[dậy D, dậy D + 1)` | Khớp quy tắc 1–2 cho ngày sinh lý: người gọi (`apps/worker/src/sync/strain-input.ts`, `changed-days.ts`) truyền `sleep_end` của dòng `sleeps` là đúng |
+| Cửa sổ Strain | `strain-input.ts` lấy mẫu trong `[dậy D, dậy D + 1)`, gồm cả giấc ngủ đêm | Lệch quy tắc 4: Strain phải cắt ở `sleep_start` của dòng `sleeps` ngày D + 1 (không có thì 04:00 ngày D + 1). Tầng tính Strain lọc bỏ mẫu từ giờ đi ngủ |
+| `normalizeGarmin`, `sleep_date` | Ngày Việt Nam của `sleep_end`, không xét khung giờ | Khớp quy tắc 1 |
+| `PHYSIOLOGICAL_DAY.mainSleepEndWindow` (`packages/scoring/src/params/v1.ts`) | Khung 3–14 giờ | Không còn dùng từ 11/12/2026; không được áp khi chọn giấc ngủ chính |
+| Ngày của giấc trưa (quy tắc nhiều thiết bị 4.2) | Ngày lịch chứa giờ bắt đầu | Trùng ngày sinh lý trừ giấc trưa bắt đầu từ 00:00 tới giờ dậy; giấc đó bị trừ chậm một đêm ở v1 |
+| Đổi thiết bị (quy tắc nhiều thiết bị 7) | Phát hiện từ `raw_payloads`, chưa có cột thiết bị | Khớp; việc đặt lại hiệu chỉnh thuộc tầng tính điểm |
 
 ## 4. Điểm Hồi phục (0–100%)
 
@@ -242,7 +405,9 @@ lịch). Tính lại sau mỗi lần đồng bộ.
 ### 6.1 Cường độ theo dự trữ nhịp tim
 
 ```
-HRmax  = profile.hr_max nếu người dùng đặt trên Garmin, nếu không 208 − 0,7 × tuổi   (Tanaka 2001)
+HRmax  = profile.hr_max (heart-rate-zones: maxHeartRateUsed)
+         nếu không có: 208 − 0,7 × tuổi                                                 (Tanaka 2001)
+         nếu không có tuổi: nhịp cao nhất trong 28 ngày, gắn cờ default_profile_used
 HRrest = μ_rhr (nền 28 ngày; trong giai đoạn hiệu chỉnh dùng trung vị các đêm đã có)
 x      = clamp((HR − HRrest) / (HRmax − HRrest), 0, 1)                                 (% dự trữ nhịp tim)
 ```
@@ -276,6 +441,17 @@ Strain = clamp(6,5 × ln(1 + TRIMP / 25), 0, 21)
 | 250 | 15,6 | Cao |
 | 600 | 20,9 | Rất cao |
 
+*(Bổ sung 10/12/2026, duyệt 11/12/2026.)* Bảng trên chỉ là giá trị mẫu. Ranh giới mức, xét trên
+Strain đã làm tròn một chữ số (mục 2.5):
+
+| Mức | Strain |
+|---|---|
+| Ít vận động | < 6,0 |
+| Nhẹ | 6,0 – < 10,0 |
+| Vừa | 10,0 – < 14,0 |
+| Cao | 14,0 – < 18,0 |
+| Rất cao | ≥ 18,0 |
+
 Strain ngày tính từ toàn bộ mẫu của ngày sinh lý. Strain từng hoạt động tính bằng cùng công thức trên
 riêng các mẫu của hoạt động đó. Vì thang là logarit nên **không cộng** Strain các hoạt động để ra
 Strain ngày.
@@ -307,9 +483,11 @@ Chênh 7/28 (%) = (ACWR − 1) × 100        hiển thị "Tải 7 ngày thấp 
 | ACWR | Nhãn |
 |---|---|
 | < 0,8 | Tải đang giảm |
-| 0,8–1,3 | Tối ưu |
-| 1,3–1,5 | Cao |
+| 0,8 ≤ ACWR ≤ 1,3 | Tối ưu |
+| 1,3 < ACWR ≤ 1,5 | Cao |
 | > 1,5 | Tăng quá nhanh |
+
+Biên duyệt 11/12/2026: ACWR đúng 1,3 là Tối ưu (khớp "ACWR > 1,3 → −2" ở mục 6.5), đúng 1,5 là Cao.
 
 ACWR dùng EWMA theo Williams 2017. Bằng chứng ACWR dự báo chấn thương còn tranh cãi (Impellizzeri
 2020), nên chỉ dùng để gợi ý điều chỉnh, không cảnh báo chấn thương. Độ đơn điệu > 2,0 kèm tải cao
@@ -555,6 +733,8 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 |---|---|---|
 | 1.0.0 | 14/11/2026 | Bản đầu. Hợp đồng đầu vào đã khớp dữ liệu Garmin thật (30 ngày); nhiệt độ da và chuỗi stress theo giờ không có nên các luật liên quan dùng phương án thay thế. Hằng số chưa hiệu chỉnh. |
 | 1.1.0 | 22/11/2026 | Thêm Căng thẳng tự tính (mục 16) và Năng lượng tự tính (mục 17) từ chuỗi nhịp tim 2 phút, thay cho việc chỉ hiển thị số của Garmin; luật 10.6 dùng hai điểm mới. Tuổi Kinetiq (mục 15) thêm phân rã theo yếu tố, năm nhóm, mức tin cậy, tính lại mỗi thứ Hai và ba yếu tố lối sống. Lý do: đối chiếu với Bevel (Stress, Energy Bank, Biological Age). Chưa có code nào chạy 1.0.0 nên không cần tính lại lịch sử. Hằng số của hai mục mới chưa hiệu chỉnh. |
+| 1.1.0 (làm rõ) | 10/12/2026 | PATCH tài liệu, không tăng `algo_version`: thêm mục 3.2 Ca biên (đêm thiếu dữ liệu, ngủ trưa, ca đêm, lệch múi giờ khi đi xa, đổi thiết bị), mỗi ca có quy tắc, ví dụ giờ Việt Nam, điểm được tính và nhãn hiển thị; nêu hạn chế v1 (gắn ngày theo `Asia/Ho_Chi_Minh` khi đi xa, theo giấc ngủ chính Garmin chọn) và chỗ lệch với code hiện có. Thêm hai quy tắc hiển thị chờ chủ dự án duyệt: dải xếp trên giá trị đã làm tròn (mục 2.5) và ranh giới mức Strain (mục 6.3). Không đổi tham số mục 11, không đổi điểm số đã tính. |
+| 1.1.0 (làm rõ) | 11/12/2026 | Chủ dự án quyết các điểm của checklist duyệt. Giấc ngủ chính là giấc Garmin chọn, gắn vào ngày dậy giờ Việt Nam, bỏ điều kiện khung 03:00–14:00; mốc 04:00 chỉ dùng khi không có dòng `sleeps` (mục 2.1, 3.2). Strain ngày D cắt ở giờ đi ngủ đêm D (`sleep_start` của ngày D + 1), không có thì 04:00 ngày D + 1. HRmax theo `heart-rate-zones`, dự phòng `208 − 0,7 × tuổi` rồi nhịp cao nhất 28 ngày, không dùng nhịp cao nhất trong ngày (mục 3, 6.1). Duyệt dải theo số đã làm tròn (2.5), ranh giới mức Strain (6.3), biên ACWR (7). Không tăng `algo_version` vì chưa có điểm nào được lưu ở bất kỳ phiên bản nào, nên không có lịch sử cần tính lại. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 

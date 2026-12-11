@@ -38,6 +38,9 @@ importers:
       '@kinetiq/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       '@kinetiq/sources':
         specifier: workspace:*
         version: link:../../packages/sources
@@ -87,6 +90,9 @@ importers:
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../../packages/scoring
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -181,7 +187,11 @@ importers:
         specifier: ^0.31.11
         version: 0.31.11
 
-  packages/scoring: {}
+  packages/scoring:
+    devDependencies:
+      '@kinetiq/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   packages/sources:
     dependencies:

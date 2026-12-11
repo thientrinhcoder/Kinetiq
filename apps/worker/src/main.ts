@@ -2,17 +2,21 @@
 // `handlers/index.ts`, tắt êm khi nhận SIGTERM/SIGINT (ngừng lấy job mới, chờ job đang chạy tối đa
 // STOP_TIMEOUT_MS, đóng pool). Chạy: pnpm --filter @kinetiq/worker start (đọc apps/worker/.env).
 import { pathToFileURL } from "node:url";
-import { createDatabase } from "@kinetiq/db";
+import { createDatabase, type DatabaseConnection } from "@kinetiq/db";
 import type { PgBoss } from "pg-boss";
 import { createBoss } from "./boss.js";
 import { HANDLERS, type HandlerRegistration } from "./handlers/index.js";
 import { assertQueuesExist } from "./queues.js";
+import { resolveHistoryAlgoVersion } from "./scores/history-algo-version.js";
+import { startPendingHistoryRecomputes } from "./scores/history-recompute.js";
 
 /** Thời gian chờ job đang chạy xong khi tắt; hết hạn thì job hết hạn theo `expireInSeconds` và chạy lại. */
 export const STOP_TIMEOUT_MS = 30_000;
 
 export interface RunningWorker {
   boss: PgBoss;
+  /** Kết nối `kinetiq_app` mà các handler dùng; đóng cùng `stop()`. */
+  database: DatabaseConnection;
   /** Tắt êm: ngừng lấy job, chờ job đang chạy, đóng pool pg-boss và pool database. Gọi nhiều lần vẫn an toàn. */
   stop(): Promise<void>;
 }
@@ -46,7 +50,7 @@ export async function startWorker(
     await boss.stop({ graceful: true, timeout: STOP_TIMEOUT_MS });
     await database.pool.end();
   };
-  return { boss, stop: () => (stopping ??= stop()) };
+  return { boss, database, stop: () => (stopping ??= stop()) };
 }
 
 async function main(): Promise<void> {
@@ -65,6 +69,26 @@ async function main(): Promise<void> {
         },
       );
     });
+  }
+  await startHistoryRecomputeOnBoot(worker);
+}
+
+/**
+ * Lúc khởi động, người có ngày dữ liệu mà chưa có điểm ở phiên bản công thức hiện hành thì được xếp
+ * tính lại lịch sử (đổi `ALGO_VERSION` rồi khởi động lại worker là đủ). Lỗi chỉ ghi log: worker vẫn
+ * phải chạy tiếp để xử lý job khác, và `scores:recompute-all` chạy lại được bằng tay.
+ */
+async function startHistoryRecomputeOnBoot(worker: RunningWorker): Promise<void> {
+  try {
+    const algoVersion = resolveHistoryAlgoVersion();
+    const outcomes = await startPendingHistoryRecomputes(worker.database.db, worker.boss, { algoVersion });
+    const started = outcomes.filter((o) => o.action === "started").length;
+    console.log(`[worker] tính lại lịch sử v${algoVersion}: bắt đầu ${started}/${outcomes.length} người`);
+    for (const outcome of outcomes) {
+      if (outcome.action === "failed") console.error(`[worker] tính lại lịch sử không bắt đầu được: ${outcome.message}`);
+    }
+  } catch (error) {
+    console.error("[worker] tính lại lịch sử không bắt đầu được:", error instanceof Error ? error.message : error);
   }
 }
 

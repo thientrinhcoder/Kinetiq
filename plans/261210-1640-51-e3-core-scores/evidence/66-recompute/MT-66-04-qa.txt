@@ -1,0 +1,7 @@
+lần 1|71|180e23d0ba7988b9ac2dfca889fcac35
+lần 2|71|180e23d0ba7988b9ac2dfca889fcac35
+ĐẠT: hai lần cho cùng bảng scores
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+exit=0

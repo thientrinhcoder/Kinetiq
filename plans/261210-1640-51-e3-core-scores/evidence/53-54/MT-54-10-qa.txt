@@ -1,0 +1,10 @@
+### MT-54-10
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring/src/types.ts:103:  | "no_main_sleep"
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring/src/types.ts:105:  | "device_changed"
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/contracts/src/scores.ts:64:    "no_main_sleep",
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/contracts/src/scores.ts:65:    "device_changed",
+155:  no_main_sleep: "Chưa có giấc ngủ chính đêm qua",
+156:  device_changed: "Đã đổi thiết bị, Kinetiq học lại nền cá nhân từ ngày này",
+189:> phục ("Thiếu HRV đêm qua"), không có Giấc ng
+283:ghi. Dữ liệu cũ vẫn giữ để xem xu hướng. 
+271:export const ACTIVITIES_ONLY_LABEL = "Chỉ tính buổi tập";

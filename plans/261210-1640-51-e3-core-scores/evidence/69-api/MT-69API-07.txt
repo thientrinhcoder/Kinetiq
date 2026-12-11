@@ -1,0 +1,6 @@
+# MT-69API-07 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+call admin GET /api/scores/2026-12-01 | head -1 | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"learning","daysCollected":0,"daysRequired":14},"recovery":null,"sleep":null,"strain":null}
+call - GET /api/scores/2026-12-01
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401

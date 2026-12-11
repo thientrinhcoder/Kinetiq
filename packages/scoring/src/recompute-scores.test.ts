@@ -1,13 +1,164 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { ALGO_VERSION } from "./params/v1.js";
+import {
+  recomputeScores,
+  type RecomputeScoresDeps,
+  type RecomputeScoresLogEntry,
+  type SaveScoresScope,
+  type ScoreRow,
+} from "./recompute-scores.js";
+import type { ScoreDataset, ScoreDayHrRow, ScoreDayMetricsRow, ScoreDaySleepRow } from "./score-day.js";
+
+const DAY_MS = 86_400_000;
+const shift = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+const at = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+07:00`);
+
+/** 40 ngày tới 2026-12-11: ngủ 23:00–06:30, HRV và nhịp nghỉ dao động nhẹ, mỗi ngày chạy 30 phút. */
+function dataset(): ScoreDataset {
+  const sleeps: ScoreDaySleepRow[] = [];
+  const metrics: ScoreDayMetricsRow[] = [];
+  const hrDays: ScoreDayHrRow[] = [];
+  for (let k = -39; k <= 0; k += 1) {
+    const date = shift("2026-12-11", k);
+    sleeps.push({
+      date,
+      sleepStart: at(shift(date, -1), "23:00"),
+      sleepEnd: at(date, "06:30"),
+      asleepMin: 400 + (k % 5) * 12,
+      stageMin: { deep: 80, light: 220, rem: 95, awake: 25 },
+      awakeCount: 3,
+      respirationBrpm: 14.2 + (k % 3) * 0.3,
+      spo2SleepAvgPct: 95,
+      vendorSleepScore: 78,
+      napMin: k % 4 === 0 ? 25 : null,
+    });
+    metrics.push({ date, hrvNightMs: 52 + (k % 7) * 2.5, restingHrBpm: 55 + (k % 4), napMin: null });
+    const start = at(date, "06:30");
+    const samples = Array.from({ length: 480 }, (_, i) => ({
+      ts: new Date(start.getTime() + i * 2 * 60_000),
+      bpm: i >= 30 && i < 45 ? 148 + (k % 3) * 4 : 64,
+    }));
+    hrDays.push({
+      date,
+      window: { start, end: at(date, "22:30") },
+      samples,
+      activities: [
+        {
+          id: `run-${date}`,
+          type: "running",
+          name: "Chạy quanh hồ Tây",
+          start: new Date(start.getTime() + 60 * 60_000),
+          durationSec: 1800,
+          avgHrBpm: 150,
+          hrZoneSec: null,
+          strengthSets: [],
+        },
+      ],
+    });
+  }
+  return {
+    profile: { birthYear: 1990, sex: "female", sleepNeedBaseMin: null, hrMaxBpm: 188, hrZoneFloorsBpm: null },
+    bodyWeightKg: null,
+    sleeps,
+    metrics,
+    hrDays,
+    dailyMaxHr: [],
+  };
+}
+
+/** JSON có khoá sắp xếp, để so hai lần ghi không phụ thuộc thứ tự khoá. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_k, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      : v,
+  );
+}
+
+function memoryDeps() {
+  const saves: { rows: readonly ScoreRow[]; scope: SaveScoresScope }[] = [];
+  const logs: RecomputeScoresLogEntry[] = [];
+  const loads: { userId: string; dates: readonly string[] }[] = [];
+  const deps: RecomputeScoresDeps = {
+    load: async (userId, dates) => {
+      loads.push({ userId, dates });
+      return dataset();
+    },
+    save: async (rows, scope) => {
+      saves.push({ rows, scope });
+    },
+    log: (entry) => logs.push(entry),
+  };
+  return { deps, saves, logs, loads };
+}
+
+const DATES = ["2026-12-11", "2026-12-09", "2026-12-10", "2026-12-10"];
 
 describe("recomputeScores", () => {
-  it.todo("nhận userId và hai ngày 2026-11-10, 2026-11-11 thì trả recomputedDays 2");
-  it.todo("ghi đúng một dòng log JSON event scores.recompute gồm userId, dates đã sắp tăng dần, recomputedDays, scoring pending");
-  it.todo("ngày trùng trong đầu vào chỉ tính một lần");
-  it.todo("không ghi log giá trị đo sức khoẻ, chỉ userId và ngày");
-  it.todo("log tuỳ chọn qua deps.log thay cho stdout");
-  it.todo("danh sách ngày rỗng: ném RangeError, không ghi log");
-  it.todo("userId rỗng hoặc chỉ khoảng trắng: ném RangeError");
-  it.todo("ngày sai dạng (2026-11-1) hoặc không có thật (2026-02-30): ném RangeError nêu ngày sai");
-  it.todo("chạy hai lần cùng đầu vào cho cùng kết quả");
+  it("chạy hai lần cùng đầu vào cho cùng các dòng ghi (so JSON đã sắp khoá)", async () => {
+    const first = memoryDeps();
+    const second = memoryDeps();
+    await recomputeScores({ userId: "u-lan", dates: DATES }, first.deps);
+    await recomputeScores({ userId: "u-lan", dates: DATES }, second.deps);
+    expect(first.saves).toHaveLength(1);
+    expect(first.saves[0]!.rows.length).toBeGreaterThan(0);
+    expect(canonical(second.saves)).toBe(canonical(first.saves));
+  });
+
+  it("đọc một lần cho mọi ngày, ghi đúng khoá (userId, ngày, kind, ALGO_VERSION), giữ số thực", async () => {
+    const { deps, saves, loads } = memoryDeps();
+    const result = await recomputeScores({ userId: "u-lan", dates: DATES }, deps);
+    expect(loads).toEqual([{ userId: "u-lan", dates: ["2026-12-09", "2026-12-10", "2026-12-11"] }]);
+    expect(result).toEqual({ recomputedDays: 3, savedRows: saves[0]!.rows.length });
+    const { rows, scope } = saves[0]!;
+    expect(scope).toEqual({ userId: "u-lan", dates: ["2026-12-09", "2026-12-10", "2026-12-11"], algoVersion: ALGO_VERSION });
+    expect(rows.map((r) => `${r.scoreDate}:${r.kind}`)).toEqual([
+      "2026-12-09:recovery",
+      "2026-12-09:sleep",
+      "2026-12-09:strain",
+      "2026-12-10:recovery",
+      "2026-12-10:sleep",
+      "2026-12-10:strain",
+      "2026-12-11:recovery",
+      "2026-12-11:sleep",
+      "2026-12-11:strain",
+    ]);
+    for (const r of rows) {
+      expect(r).toMatchObject({ userId: "u-lan", algoVersion: ALGO_VERSION, confidence: "full" });
+      expect(Number.isInteger(r.value)).toBe(false);
+    }
+  });
+
+  it("log một dòng event scores.recompute chỉ gồm userId, ngày và số đếm", async () => {
+    const { deps, logs } = memoryDeps();
+    await recomputeScores({ userId: "u-lan", dates: ["2026-12-11"] }, deps);
+    expect(logs).toEqual([
+      {
+        event: "scores.recompute",
+        userId: "u-lan",
+        dates: ["2026-12-11"],
+        recomputedDays: 1,
+        savedRows: 3,
+        algoVersion: ALGO_VERSION,
+      },
+    ]);
+  });
+
+  it("đầu vào sai: ném RangeError, không đọc, không ghi", async () => {
+    const { deps, saves, loads } = memoryDeps();
+    await expect(recomputeScores({ userId: " ", dates: ["2026-12-11"] }, deps)).rejects.toThrow(RangeError);
+    await expect(recomputeScores({ userId: "u-lan", dates: [] }, deps)).rejects.toThrow(RangeError);
+    await expect(recomputeScores({ userId: "u-lan", dates: ["2026-02-30"] }, deps)).rejects.toThrow(/2026-02-30/);
+    expect(loads).toHaveLength(0);
+    expect(saves).toHaveLength(0);
+  });
+
+  it.todo("ngày đã có điểm nhưng lần tính lại không còn bản ghi kind đó: scope.dates gồm ngày đó để lớp lưu xoá dòng cùng algo_version");
+  it.todo("ngày thiếu HRV: save nhận dòng recovery value null, confidence null, components.flags có missing_hrv");
+  it.todo("load ném lỗi: không gọi save, lỗi được ném lại cho handler");
+  it.todo("save ném lỗi: lỗi được ném lại, không ghi log thành công");
+  it.todo("không ghi log giá trị đo sức khoẻ, chỉ userId, ngày và số đếm");
+  it.todo("input.algoVersion '1.1.1' gắn nhãn đó cho mọi dòng, scope và log; bỏ trống thì dùng ALGO_VERSION");
+  it.todo("lỗi: algoVersion rỗng hoặc toàn khoảng trắng ném RangeError, không gọi load");
 });

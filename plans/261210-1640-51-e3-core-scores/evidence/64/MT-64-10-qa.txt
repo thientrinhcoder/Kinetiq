@@ -1,0 +1,3 @@
+# MT-64-10 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-10] Dải đỏ, Recovery 15: trần 10
+  tâm 5,8 · khoảng 4,3–7,3 · trần 10

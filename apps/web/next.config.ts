@@ -12,7 +12,7 @@ const standalone = process.env.KINETIQ_WEB_STANDALONE === "1";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@kinetiq/contracts"],
+  transpilePackages: ["@kinetiq/contracts", "@kinetiq/scoring"],
   ...(standalone
     ? { output: "standalone" as const, outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)) }
     : {}),

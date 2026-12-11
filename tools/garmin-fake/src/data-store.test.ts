@@ -14,3 +14,8 @@ describe("SpikeDataStore", () => {
   it.todo("chi tiết hoạt động không có tệp trả 404");
   it.todo("đọc mỗi tệp một lần rồi dùng bộ nhớ đệm");
 });
+
+describe("SpikeDataStore.staticEndpoint", () => {
+  it.todo("đọc <endpoint>/static.json và trả 200 kèm JSON đã lưu");
+  it.todo("biên: không có static.json thì trả 204");
+});

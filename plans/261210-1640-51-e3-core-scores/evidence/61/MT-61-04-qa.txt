@@ -1,0 +1,6 @@
+# MT-61-04 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-04] Hai đoạn ban đêm §3.2.3: ngủ trưa 180 phút chỉ trừ 90, ngủ thực 240 phút · ngày 17/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 6,1
+  nhu cầu = 450 + 0 (bù strain) + 0 (bù nợ) − 90 (ngủ trưa) = 360 phút → 6g00p
+  ngủ thực 240 phút · Giấc ngủ 66,67 → 67% · dải Thiếu · cờ: (không)
+  phụ: hiệu quả 100% · độ đều — · ngủ phục hồi 39,6% · nợ ngủ 0g00p (0 phút)

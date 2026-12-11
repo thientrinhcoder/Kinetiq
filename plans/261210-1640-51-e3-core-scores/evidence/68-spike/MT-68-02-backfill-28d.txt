@@ -1,0 +1,10 @@
+Nguồn garmin: https://personal.connectapi.garmin.com
+Cửa sổ 2026-11-14…2026-12-11, đã nạp 0/28 ngày; kéo khúc 2026-11-14…2026-11-20
+  xong khúc 2026-11-14…2026-11-20: 7/28 ngày; sync_runs 14295304-3dc9-4f25-a1aa-f348e39cd674; raw 24, daily_metrics 7, sleeps 7, hr_samples 4450, activities 5
+Cửa sổ 2026-11-14…2026-12-11, đã nạp 7/28 ngày; kéo khúc 2026-11-21…2026-11-27
+  xong khúc 2026-11-21…2026-11-27: 14/28 ngày; sync_runs 671d71c6-2892-440f-9349-782f51e051d6; raw 24, daily_metrics 7, sleeps 7, hr_samples 4777, activities 4
+Cửa sổ 2026-11-14…2026-12-11, đã nạp 14/28 ngày; kéo khúc 2026-11-28…2026-12-04
+  xong khúc 2026-11-28…2026-12-04: 21/28 ngày; sync_runs 7f00c65c-6a6f-4b8d-a6d8-e15fd3e79d66; raw 24, daily_metrics 7, sleeps 7, hr_samples 4586, activities 3
+Cửa sổ 2026-11-14…2026-12-11, đã nạp 21/28 ngày; kéo khúc 2026-12-05…2026-12-11
+  xong khúc 2026-12-05…2026-12-11: 28/28 ngày; sync_runs 7a5b6fb0-a858-41aa-b953-27568c90ca92; raw 24, daily_metrics 7, sleeps 6, hr_samples 3482, activities 2
+Xong: 28/28 ngày (2026-11-14…2026-12-11), lần này 4 khúc, tổng 1 lần chạy.

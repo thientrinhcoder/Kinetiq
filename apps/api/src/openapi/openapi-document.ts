@@ -10,11 +10,14 @@ import {
   HealthResponseSchema,
   ListMembersResponseSchema,
   MeResponseSchema,
+  ProfileSchema,
+  ScoreDaySchema,
   SourceConnectionSchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
+  UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
@@ -100,6 +103,32 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               content: { "application/json": { schema: z.union([AuthApiErrorSchema, ApiErrorSchema]) } },
             },
             "401": unauthenticated,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/profile": {
+        get: {
+          operationId: "getProfile",
+          summary: "Hồ sơ cho công thức điểm của chính mình; chưa lưu thì trả mặc định (null, unspecified, null)",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Hồ sơ hiện tại", ...json(ProfileSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+        put: {
+          operationId: "updateProfile",
+          summary: "Cập nhật hồ sơ của chính mình (upsert); gửi trường nào đổi trường đó, null là xoá giá trị",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(UpdateProfileRequestSchema) },
+          responses: {
+            "200": { description: "Hồ sơ sau khi lưu", ...json(ProfileSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thân rỗng, không phải đối tượng hoặc trường ngoài miền giá trị"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
             "429": rateLimited,
           },
         },
@@ -245,6 +274,26 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           security: sessionSecurity,
           responses: {
             "200": { description: "Trạng thái đồng bộ", ...json(SyncStatusSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/scores/{date}": {
+        get: {
+          operationId: "getScoreDay",
+          summary:
+            "Điểm Hồi phục, Giấc ngủ, Strain của chính mình trong một ngày kèm thành phần giải thích; đọc phiên bản công thức hiện hành nếu có, không thì phiên bản mới nhất đã có",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-01" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Điểm của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có điểm: calibration.stage = learning, ba điểm null, daysCollected là số ngày có dữ liệu trong 28 ngày trước (tối đa 14)",
+              ...json(ScoreDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,

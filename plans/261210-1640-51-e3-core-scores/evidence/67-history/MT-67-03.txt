@@ -1,0 +1,40 @@
+-- 1. giết worker (kill -9) khi lô 2 đang chạy
+đã kill -9 worker (pid của log khởi động) khi có 2 job recompute-history, không phải lô đầu, ở trạng thái active
+worker đã chết
+-- sau khi bị giết
+A|active|2026-10-30|retry 0
+A|completed|2026-10-16|retry 0
+B|active|2026-10-30|retry 0
+B|completed|2026-10-16|retry 0
+a|dòng 1.1.3 lúc bị giết|29
+b|dòng 1.1.3 lúc bị giết|29
+
+-- 2. khởi động lại worker (cùng KINETIQ_DEV_ALGO_VERSION=1.1.3); sau 124 giây job treo được pg-boss thử lại
+[worker] đã chạy, pid 59458, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+[worker] tính lại lịch sử v1.1.3: bắt đầu 0/2 người
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.3: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.3: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.3: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.3: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+
+-- 3. job sau khi xong
+A|completed|2026-10-16|retry 0
+A|completed|2026-10-30|retry 1
+A|completed|2026-11-13|retry 0
+B|completed|2026-10-16|retry 0
+B|completed|2026-10-30|retry 1
+B|completed|2026-11-13|retry 0
+
+-- 4. dòng scores: không trùng, đủ, nội dung bằng 1.1.0 (cùng công thức, cùng dữ liệu)
+a|1.1.0|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+a|1.1.1|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+a|1.1.2|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+a|1.1.3|71|802d2cefe7a8d48fdfdf2cd6dd76a39a
+b|1.1.0|71|ef03e62ab7c7c60675346f4a7527df30
+b|1.1.1|71|ef03e62ab7c7c60675346f4a7527df30
+b|1.1.2|71|ef03e62ab7c7c60675346f4a7527df30
+b|1.1.3|71|ef03e62ab7c7c60675346f4a7527df30
+a|1.1.3|tổng|71|cặp (ngày,kind) khác nhau 71
+b|1.1.3|tổng|71|cặp (ngày,kind) khác nhau 71
+dòng trùng khoá tự nhiên (user,ngày,kind,phiên bản)|0
+dòng 1.1.3 ngoài 142 dòng mong đợi (2 người x 71)|0

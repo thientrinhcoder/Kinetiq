@@ -1,0 +1,27 @@
+-- 1. xoá job cũ của A (khoá lô giống nhau nên không xếp lại được nếu còn job), xếp lại bằng --force
+$ KINETIQ_DEV_ALGO_VERSION=1.1.3 pnpm --filter @kinetiq/worker scores:recompute-all -- --user <A> --force
+Tính lại lịch sử, algo_version 1.1.3 (--force)…
+người 1/1: bắt đầu 2026-10-16…2026-11-14, 3 lô, job đầu 2f7bc84b-102e-56a8-9217-b8efd26b01bd
+exit=0
+
+-- 2. băm toàn bộ dòng scores của người (gồm id, created_at, mọi phiên bản; bỏ updated_at)
+A trước chạy lại|284|3a86d3b70da330bae545b8af7d4c0ef0
+A sau chạy lại |284|3a86d3b70da330bae545b8af7d4c0ef0
+ĐẠT: A không đổi (id, created_at, nội dung) sau khi chạy lại cả ba lô
+B trước|284|4f7bf35469c763fd4f393de57b953efe
+B sau |284|4f7bf35469c763fd4f393de57b953efe
+ĐẠT: B không đổi
+
+-- 3. tính một lần cả khoảng bằng scores:recompute (1.1.0) cho cùng bảng
+│ ngay_tinh_lai │ 30     │
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+A sau scores:recompute|284|3a86d3b70da330bae545b8af7d4c0ef0
+ĐẠT: ba lô 14 ngày cho cùng bảng như một lần tính 30 ngày
+
+-- 4. lượt chạy lại có ghi: đếm dòng 1.1.3 có updated_at sau lúc xếp job mới của A (2026-12-11 09:22:08.46893+00)
+job A 1.1.3 mới|completed|2026-10-16
+job A 1.1.3 mới|completed|2026-10-30
+job A 1.1.3 mới|completed|2026-11-13
+A: dòng 1.1.3 ghi lại sau mốc|71/71
+B: dòng 1.1.3 ghi lại sau mốc|0/71

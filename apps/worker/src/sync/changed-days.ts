@@ -1,7 +1,9 @@
 // Ngày sinh lý cần tính lại điểm sau một lần đồng bộ. Hàm thuần: so kết quả chuẩn hoá của các bản thô
 // trước và sau lần ghi (cùng khoảng ngày), cộng các dòng chuẩn hoá vừa bị xoá, rồi đổi mỗi dòng khác
 // nhau thành ngày sinh lý nó thuộc về. Ngày sinh lý D là `[giờ dậy D, giờ dậy D + 1)`, thiếu giấc ngủ
-// chính thì mốc 04:00 giờ Việt Nam (`physiologicalDayWindow`).
+// chính thì mốc 04:00 giờ Việt Nam (`physiologicalDayWindow`). Cửa sổ Strain của D cắt ở giờ đi ngủ
+// đêm D (`sleep_start` của bản ngày D + 1, `strainDayWindow`), nên bản giấc ngủ ngày D đổi giờ dậy
+// hoặc giờ đi ngủ đều đánh dấu thêm D − 1.
 import {
   physiologicalDayWindow,
   vietnamDateOf,
@@ -34,6 +36,11 @@ type WakeOf = (date: string) => Date | null;
 
 function wakeLookup(rows: readonly { sleepDate: string; sleepEnd: Date }[]): WakeOf {
   const map = new Map(rows.map((s) => [s.sleepDate, s.sleepEnd]));
+  return (date) => map.get(date) ?? null;
+}
+
+function bedtimeLookup(rows: readonly { sleepDate: string; sleepStart: Date }[]): WakeOf {
+  const map = new Map(rows.map((s) => [s.sleepDate, s.sleepStart]));
   return (date) => map.get(date) ?? null;
 }
 
@@ -84,7 +91,7 @@ function diffByKey<T extends object>(
 
 /**
  * Ngày của một tập dòng. Giấc ngủ gắn vào ngày thức dậy; `wakeShifted` thêm ngày trước đó (ngày sinh
- * lý trước kết thúc ở giờ dậy này). Nhịp tim và buổi tập theo ngày sinh lý, tính bằng giờ dậy `wakeOf`.
+ * lý trước kết thúc ở giờ dậy này, cửa sổ Strain của nó kết thúc ở giờ đi ngủ này). Nhịp tim và buổi tập theo ngày sinh lý, tính bằng giờ dậy `wakeOf`.
  */
 function addDaysOf(out: Set<string>, rows: DayRows, wakeOf: WakeOf, wakeShifted: (sleepDate: string) => boolean): void {
   for (const r of rows.dailyMetrics) out.add(r.metricDate);
@@ -108,8 +115,13 @@ export function changedPhysiologicalDays({ before, after, removed }: ChangedDays
 
   const wakeBefore = wakeLookup(before.sleeps);
   const wakeAfter = wakeLookup(after.sleeps);
-  // Giờ dậy đổi (kể cả thêm hay mất giấc ngủ chính) dời ranh giới giữa ngày D − 1 và D.
-  const wakeShifted = (date: string) => wakeBefore(date)?.getTime() !== wakeAfter(date)?.getTime();
+  const bedtimeBefore = bedtimeLookup(before.sleeps);
+  const bedtimeAfter = bedtimeLookup(after.sleeps);
+  // Giờ dậy đổi (kể cả thêm hay mất giấc ngủ chính) dời ranh giới giữa ngày D − 1 và D. Giờ đi ngủ
+  // (`sleep_start` của bản ngày D) đổi thì cửa sổ Strain của D − 1 `[dậy D − 1, ngủ đêm D − 1)` đổi.
+  const wakeShifted = (date: string) =>
+    wakeBefore(date)?.getTime() !== wakeAfter(date)?.getTime() ||
+    bedtimeBefore(date)?.getTime() !== bedtimeAfter(date)?.getTime();
 
   const out = new Set<string>();
   addDaysOf(out, { dailyMetrics: daily.before, sleeps: sleep.before, hrSamples: hr.before, activities: act.before }, wakeBefore, wakeShifted);
@@ -117,4 +129,46 @@ export function changedPhysiologicalDays({ before, after, removed }: ChangedDays
   // Dòng bị xoá luôn dời ranh giới nếu là giấc ngủ: không còn giờ dậy đó.
   if (removed) addDaysOf(out, removed, wakeAfter, () => true);
   return [...out].sort();
+}
+
+/** Số ngày gần nhất tính lại khi hồ sơ nhịp tim đổi: Strain, tải và vùng của các ngày đó dùng HRmax mới. */
+export const PROFILE_RECOMPUTE_DAYS = 28;
+
+/** Phần hồ sơ nhịp tim nguồn mà công thức điểm dùng: HRmax và năm mốc vùng. */
+export interface HrProfileScoringFields {
+  hrMaxUsedBpm: number | null;
+  zone1FloorBpm: number | null;
+  zone2FloorBpm: number | null;
+  zone3FloorBpm: number | null;
+  zone4FloorBpm: number | null;
+  zone5FloorBpm: number | null;
+}
+
+const HR_PROFILE_SCORING_KEYS = [
+  "hrMaxUsedBpm",
+  "zone1FloorBpm",
+  "zone2FloorBpm",
+  "zone3FloorBpm",
+  "zone4FloorBpm",
+  "zone5FloorBpm",
+] as const satisfies readonly (keyof HrProfileScoringFields)[];
+
+/**
+ * Hồ sơ nhịp tim đổi phần dùng cho điểm giữa trước và sau lần ghi. `after = null` (lần này không ghi hồ sơ,
+ * dòng cũ giữ nguyên) là không đổi; chưa có dòng trước đó mà nay có là đổi.
+ */
+export function hrProfileChanged(before: HrProfileScoringFields | null, after: HrProfileScoringFields | null): boolean {
+  if (!after) return false;
+  if (!before) return true;
+  return HR_PROFILE_SCORING_KEYS.some((k) => before[k] !== after[k]);
+}
+
+/** `count` ngày liền nhau kết thúc ở `today` (gồm cả hai đầu), tăng dần. */
+export function recentDays(today: string, count: number = PROFILE_RECOMPUTE_DAYS): string[] {
+  return Array.from({ length: count }, (_, i) => shiftDate(today, i - count + 1));
+}
+
+/** Hợp các tập ngày, tăng dần, không trùng. */
+export function mergeDays(...lists: readonly (readonly string[])[]): string[] {
+  return [...new Set(lists.flat())].sort();
 }

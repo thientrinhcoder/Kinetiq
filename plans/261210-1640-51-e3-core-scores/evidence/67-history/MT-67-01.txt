@@ -1,0 +1,29 @@
+-- log worker (đã che mã người dùng)
+[worker] đã chạy, pid 56372, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+[worker] tính lại lịch sử v1.1.0: bắt đầu 1/2 người
+[recompute-history] job <id> 2026-10-16…2026-11-14 v1.1.0: 14 ngày, ghi 29 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-10-16…2026-11-14 v1.1.0: 14 ngày, ghi 29 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.0: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.0: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+[recompute-history] job <id> 2026-10-30…2026-11-14 v1.1.0: 14 ngày, ghi 36 dòng, xoá 0 dòng, đã xếp lô kế <id>
+[recompute-history] job <id> 2026-11-13…2026-11-14 v1.1.0: 2 ngày, ghi 6 dòng, xoá 0 dòng, lô cuối
+
+-- job recompute-history theo người và trạng thái
+A|completed|2026-10-16|2026-11-14|v1.1.0|retry 0
+A|completed|2026-10-30|2026-11-14|v1.1.0|retry 0
+A|completed|2026-11-13|2026-11-14|v1.1.0|retry 0
+B|completed|2026-10-16|2026-11-14|v1.1.0|retry 0
+B|completed|2026-10-30|2026-11-14|v1.1.0|retry 0
+B|completed|2026-11-13|2026-11-14|v1.1.0|retry 0
+
+-- 30 ngày / 14 = 3 lô mỗi người; 29 + 36 + 6 = 71 dòng mỗi người
+
+-- dòng scores theo người (a, b), phiên bản, kind
+a|1.1.0|recovery|17
+a|1.1.0|sleep|24
+a|1.1.0|strain|30
+a|1.1.0|tổng|71|cặp (ngày,kind) khác nhau 71
+b|1.1.0|recovery|17
+b|1.1.0|sleep|24
+b|1.1.0|strain|30
+b|1.1.0|tổng|71|cặp (ngày,kind) khác nhau 71

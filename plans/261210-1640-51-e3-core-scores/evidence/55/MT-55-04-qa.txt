@@ -1,0 +1,3 @@
+# MT-55-04 (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-04] Đủ: 14 đêm nhịp nghỉ; giá trị của chính ngày D và ngày ngoài cửa sổ không vào nền
+  ngày 11/12/2026 · restingHr · n = 14/14 · giai đoạn full · μ = 51 · σ = 1,5 (sàn 1,5) · z(55) = 2,6667

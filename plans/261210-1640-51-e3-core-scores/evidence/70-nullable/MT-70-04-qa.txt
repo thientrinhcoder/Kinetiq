@@ -1,0 +1,5 @@
+recovery|confidence null=7|full=7|provisional=7|value null=7|ngày null-confidence: 2026-10-18..2026-11-09
+sleep|confidence null=7|full=15|provisional=0|value null=0|ngày null-confidence: 2026-10-19..2026-10-25
+strain|confidence null=8|full=20|provisional=0|value null=0|ngày null-confidence: 2026-10-18..2026-10-25
+sleep/strain confidence null có value: 15
+sleep/strain có provisional: 0

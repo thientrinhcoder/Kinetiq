@@ -12,6 +12,7 @@ trỏ tới nguồn chi tiết thay vì chép lại:
 | Chuyển động | [`docs/design/motion.md`](design/motion.md), `apps/web/src/styles/motion.css` |
 | Biểu tượng app, màn chờ | [`docs/design/pwa-assets.md`](design/pwa-assets.md) |
 | Hướng dẫn "Thêm vào MH chính" | [`docs/design/add-to-home-screen-guide.md`](design/add-to-home-screen-guide.md) |
+| Dải điểm Hồi phục, Giấc ngủ, Strain: màu, nhãn, làm tròn | [`docs/design/score-bands.md`](design/score-bands.md), trang thử `/thu-diem-dai` |
 | Nút "Đồng bộ ngay" | [`docs/design/sync-button.md`](design/sync-button.md), trang thử `/thu-dong-bo` |
 | Bộ định dạng số, ngày, thời lượng | `apps/web/src/lib/format/` (import `@/lib/format`) |
 | Thành phần cơ bản | `apps/web/src/components/ui/` |

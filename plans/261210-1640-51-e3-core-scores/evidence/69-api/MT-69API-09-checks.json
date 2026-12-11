@@ -1,0 +1,254 @@
+[
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): chữ \"Hồi phục\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): chữ \"1.1.0\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): không có \"Chưa tải được điểm\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục 71%, hồi phục tốt."
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): chữ \"Hồi phục\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): chữ \"1.1.0\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): không có \"Chưa tải được điểm\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "hoi-phuc (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục 71%, hồi phục tốt."
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (402×874): chữ \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 4 trên 14 ngày dữ liệu."
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (430×932): chữ \"Đang học cơ thể bạn (5/14 ngày)\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "dang-hoc (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 4 trên 14 ngày dữ liệu."
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): h1 = 1, không cuộn ngang (scroll=402, innerWidth=402)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): chữ \"Cần nghỉ ngơi\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): chữ \"15\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (402×874): ring label",
+    "pass": true,
+    "detail": "Hồi phục 15%, cần nghỉ ngơi."
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): h1 = 1, không cuộn ngang (scroll=430, innerWidth=430)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): vùng chạm ≥ 44×44",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): không có lỗi Console",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): chữ \"Cần nghỉ ngơi\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): chữ \"15\"",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69-api",
+    "id": "MT-69API-09",
+    "check": "mau-thap (430×932): ring label",
+    "pass": true,
+    "detail": "Hồi phục 15%, cần nghỉ ngơi."
+  }
+]

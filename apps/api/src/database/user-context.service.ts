@@ -7,8 +7,9 @@ import { DATABASE } from "../auth/auth.module.js";
 export type UserContextSession = { user: Pick<AuthSession["user"], "id" | "role"> };
 
 /**
- * Cửa duy nhất vào chín bảng dữ liệu cá nhân (`source_connections`, `sync_runs`, `raw_payloads`,
- * `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `scores`, `notification_prefs`).
+ * Cửa duy nhất vào các bảng dữ liệu cá nhân (`healthSchema` của `@kinetiq/db`: `source_connections`,
+ * `sync_runs`, `history_backfills`, `raw_payloads`, `daily_metrics`, `sleeps`, `hr_samples`,
+ * `activities`, `scores`, `notification_prefs`, `profiles`, `source_hr_profiles`).
  *
  * Quy ước: controller và service đọc hay ghi bảng cá nhân phải gọi
  * `userContext.run(session, (tx) => …)` với phiên lấy từ `@CurrentSession()` và chỉ truy vấn qua `tx`.

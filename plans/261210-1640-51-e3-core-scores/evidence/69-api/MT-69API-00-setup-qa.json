@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "url": "http://localhost:4751/api/admin/users",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"name\":\"Trần Thị Lan\",\"email\":\"<đã che>\",\"temporaryPassword\":\"<đã che>\"}",
+  "status": 201,
+  "responseBody": "{\"user\":{\"id\":\"<đã che>\",\"email\":\"<đã che>\",\"name\":\"Trần Thị Lan\",\"role\":\"member\",\"mustChangePassword\":true,\"createdAt\":\"2026-12-11T09:40:44.649Z\"}}"
+}
+{
+  "method": "POST",
+  "url": "http://localhost:4751/api/admin/users",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"name\":\"Nguyễn Minh Anh\",\"email\":\"<đã che>\",\"temporaryPassword\":\"<đã che>\"}",
+  "status": 201,
+  "responseBody": "{\"user\":{\"id\":\"<đã che>\",\"email\":\"<đã che>\",\"name\":\"Nguyễn Minh Anh\",\"role\":\"member\",\"mustChangePassword\":true,\"createdAt\":\"2026-12-11T09:40:44.712Z\"}}"
+}

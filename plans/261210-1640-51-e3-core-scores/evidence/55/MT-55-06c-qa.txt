@@ -1,0 +1,4 @@
+# MT-55-06c (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-06c] HRV đúng biên 10 ms và nhịp nghỉ đúng biên 110
+  giấc ngủ chính hợp lệ: có · tính được Hồi phục: có · HRV 10 ms · nhịp nghỉ 110 · nhịp thở 14,5
+  vào nền: lnHrv 2,3026 · nhịp nghỉ 110 · nhịp thở 14,5 · cờ: (không)

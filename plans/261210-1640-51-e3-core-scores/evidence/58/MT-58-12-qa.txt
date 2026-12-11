@@ -1,0 +1,9 @@
+# MT-58-12 (lệnh: pnpm --filter @kinetiq/scoring recovery:demo)
+[MT-58-12] Thiếu nhịp thở: Σw = 0,90
+  hrv          giá trị 61 ms · nền 58 · z 0,504 · w 0,5 · đóng góp 0,28
+  resting_hr   giá trị 53 bpm · nền 54 · z 0,5 · w 0,25 · đóng góp 0,139
+  sleep        giá trị 92 pct · nền — · z 0,467 · w 0,15 · đóng góp 0,078
+  respiration  giá trị — brpm · nền 14,6 · z — · w — · đóng góp —
+  Z = 0,497 · Hồi phục = 77,24 → 77%, dải xanh · giai đoạn full · trần — · dấu hiệu sắp ốm: (không)
+  cờ: respiration_component_skipped
+EXIT=0

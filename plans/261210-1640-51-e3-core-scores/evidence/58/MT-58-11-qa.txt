@@ -1,0 +1,8 @@
+# MT-58-11 (lệnh: pnpm --filter @kinetiq/scoring recovery:demo)
+[MT-58-11] Nền HRV tạm tính (n = 10, σ = 0,12)
+  hrv          giá trị 61 ms · nền 58 · z 0,42 · w 0,5 · đóng góp 0,21
+  resting_hr   giá trị 53 bpm · nền 54 · z 0,5 · w 0,25 · đóng góp 0,125
+  sleep        giá trị 92 pct · nền — · z 0,467 · w 0,15 · đóng góp 0,07
+  respiration  giá trị 14,5 brpm · nền 14,6 · z 0 · w 0,1 · đóng góp 0
+  Z = 0,405 · Hồi phục = 74,38 → 74%, dải xanh · giai đoạn provisional · trần — · dấu hiệu sắp ốm: (không)
+  cờ: provisional

@@ -71,3 +71,12 @@ describe("parseRetryAfter", () => {
   it.todo("null, chuỗi rỗng, khoảng trắng hoặc chuỗi không phải số, không phải ngày trả undefined");
   it.todo("'-5', '1.5', '12/09/2026' (V8 tự hiểu thành ngày) trả undefined, không thành 0 giây");
 });
+
+describe("GarminPersonalApiAdapter.fetchWindow: endpoint tĩnh heart-rate-zones", () => {
+  it.todo("cửa sổ 7 ngày gọi heartRateZones/v2 đúng một lần, không theo từng ngày");
+  it.todo("payload có windowStart = windowEnd = ngày giờ Việt Nam của now(): 23:30 UTC 10/12/2026 cho 2026-12-11");
+  it.todo("hai lần fetchWindow cùng ngày cho cùng windowStart, nên upsert raw_payloads không sinh dòng mới");
+  it.todo("biên: Garmin trả 204 hoặc mảng rỗng thì không có payload heart-rate-zones, endpoint khác vẫn đủ");
+  it.todo("lỗi: heartRateZones trả 429 thì fetchWindow ném RATE_LIMITED như mọi endpoint khác");
+  it.todo("lỗi: heartRateZones trả 503 thì ném UPSTREAM_UNAVAILABLE, không trả payload dở dang");
+});

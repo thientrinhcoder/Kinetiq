@@ -1,4 +1,17 @@
 // Công thức tính điểm sức khoẻ thuần, không phụ thuộc I/O.
 export const PACKAGE_NAME = "@kinetiq/scoring";
 
+export * from "./params/v1.js";
+export * from "./types.js";
 export * from "./recompute-scores.js";
+export * from "./baseline.js";
+export * from "./ewma.js";
+export * from "./normal-cdf.js";
+export * from "./validate.js";
+export * from "./recovery.js";
+export * from "./load.js";
+export * from "./target-strain.js";
+export * from "./hr-zones.js";
+export * from "./sleep.js";
+export * from "./strain.js";
+export * from "./score-day.js";

@@ -1,0 +1,6 @@
+Nguồn garmin: http://127.0.0.1:4759
+sync_runs 98032f68-8a11-4541-9ea0-793707f5239c: succeeded
+│ source_hr_profiles   │ 1      │
+exit=0
+ĐẠT: không đổi số dòng, id, băm, updated_at bản thô, created_at hồ sơ
+profile updated_at > created_at|true

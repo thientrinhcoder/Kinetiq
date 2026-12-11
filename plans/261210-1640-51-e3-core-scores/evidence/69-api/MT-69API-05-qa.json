@@ -1,0 +1,36 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-01",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 200,
+  "responseBody": "{\"date\":\"2026-12-01\",\"algoVersion\":\"1.1.0\",\"calibration\":{\"stage\":\"full\",\"daysCollected\":14,\"daysRequired\":14},\"recovery\":{\"value\":75.7,\"band\":\"green\",\"cap\":null,\"confidence\":\"full\",\"components\":[{\"key\":\"hrv\",\"value\":61,\"unit\":\"ms\",\"baseline\":58,\"z\":0.504,\"weight\":0.5,\"contribution\":0.252},{\"key\":\"resting_hr\",\"value\":53,\"unit\":\"bpm\",\"baseline\":54,\"z\":0.5,\"weight\":0.25,\"contribution\":0.125},{\"key\":\"sleep\",\"value\":92,\"unit\":\"pct\",\"baseline\":null,\"z\":0.467,\"weight\":0.15,\"contribution\":0.07},{\"key\":\"respiration\",\"value\":14.5,\"unit\":\"brpm\",\"baseline\":14.6,\"z\":0,\"weight\":0.1,\"contribution\":0}],\"flags\":[]},\"sleep\":{\"value\":86.4,\"band\":\"optimal\",\"need\":{\"totalMin\":500.3,\"baseMin\":450,\"strainBonusMin\":16.8,\"debtMin\":33.5,\"napDeductionMin\":0},\"secondary\":{\"efficiencyPct\":91.5,\"consistency\":84,\"restorativePct\":41.2,\"debtMin\":33.5},\"bedtime\":\"21:25\",\"confidence\":\"full\",\"components\":[{\"key\":\"asleep\",\"value\":432,\"unit\":\"min\",\"baseline\":null,\"z\":null,\"weight\":null,\"contribution\":null},{\"key\":\"need\",\"value\":500.3,\"unit\":\"min\",\"baseline\":null,\"z\":null,\"weight\":null,\"contribution\":null}],\"flags\":[]},\"strain\":{\"value\":11.05,\"trimp\":111.77,\"activities\":[{\"activityId\":\"act-run-1\",\"type\":\"running\",\"name\":\"Chạy bộ buổi sáng\",\"startAt\":\"2026-12-01T06:30:00+07:00\",\"durationMin\":45,\"trimp\":87.8,\"strain\":9.79,\"muscularLoadKg\":0}],\"target\":{\"min\":11.6,\"max\":14.6,\"cap\":null},\"load\":{\"acute\":98.4,\"chronic\":120,\"acwr\":0.82,\"diffPct\":-18,\"band\":\"optimal\"},\"confidence\":\"full\",\"components\":[{\"key\":\"trimp\",\"value\":111.77,\"unit\":\"trimp\",\"baseline\":null,\"z\":null,\"weight\":null,\"contribution\":null}],\"flags\":[]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-02",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 200,
+  "responseBody": "{\"date\":\"2026-12-02\",\"algoVersion\":\"1.0.2\",\"calibration\":{\"stage\":\"full\",\"daysCollected\":14,\"daysRequired\":14},\"recovery\":{\"value\":64.8,\"band\":\"green\",\"cap\":null,\"confidence\":\"full\",\"components\":[{\"key\":\"hrv\",\"value\":61,\"unit\":\"ms\",\"baseline\":58,\"z\":0.504,\"weight\":0.5,\"contribution\":0.252},{\"key\":\"resting_hr\",\"value\":53,\"unit\":\"bpm\",\"baseline\":54,\"z\":0.5,\"weight\":0.25,\"contribution\":0.125},{\"key\":\"sleep\",\"value\":92,\"unit\":\"pct\",\"baseline\":null,\"z\":0.467,\"weight\":0.15,\"contribution\":0.07},{\"key\":\"respiration\",\"value\":14.5,\"unit\":\"brpm\",\"baseline\":14.6,\"z\":0,\"weight\":0.1,\"contribution\":0}],\"flags\":[]},\"sleep\":{\"value\":null,\"band\":null,\"need\":{\"totalMin\":0,\"baseMin\":0,\"strainBonusMin\":0,\"debtMin\":0,\"napDeductionMin\":0},\"secondary\":{\"efficiencyPct\":null,\"consistency\":null,\"restorativePct\":null,\"debtMin\":0},\"bedtime\":null,\"confidence\":null,\"components\":[],\"flags\":[]},\"strain\":{\"value\":null,\"trimp\":null,\"activities\":[],\"target\":null,\"load\":null,\"confidence\":null,\"components\":[],\"flags\":[]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-03",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 200,
+  "responseBody": "{\"date\":\"2026-12-03\",\"algoVersion\":\"1.0.0\",\"calibration\":{\"stage\":\"learning\",\"daysCollected\":3,\"daysRequired\":14},\"recovery\":{\"value\":null,\"band\":null,\"cap\":null,\"confidence\":null,\"components\":[],\"flags\":[]},\"sleep\":{\"value\":null,\"band\":null,\"need\":{\"totalMin\":0,\"baseMin\":0,\"strainBonusMin\":0,\"debtMin\":0,\"napDeductionMin\":0},\"secondary\":{\"efficiencyPct\":null,\"consistency\":null,\"restorativePct\":null,\"debtMin\":0},\"bedtime\":null,\"confidence\":null,\"components\":[],\"flags\":[]},\"strain\":{\"value\":9.79,\"trimp\":111.77,\"activities\":[{\"activityId\":\"act-run-1\",\"type\":\"running\",\"name\":\"Chạy bộ buổi sáng\",\"startAt\":\"2026-12-01T06:30:00+07:00\",\"durationMin\":45,\"trimp\":87.8,\"strain\":9.79,\"muscularLoadKg\":0}],\"target\":{\"min\":11.6,\"max\":14.6,\"cap\":null},\"load\":{\"acute\":98.4,\"chronic\":120,\"acwr\":0.82,\"diffPct\":-18,\"band\":\"optimal\"},\"confidence\":\"provisional\",\"components\":[{\"key\":\"trimp\",\"value\":111.77,\"unit\":\"trimp\",\"baseline\":null,\"z\":null,\"weight\":null,\"contribution\":null}],\"flags\":[]}}"
+}

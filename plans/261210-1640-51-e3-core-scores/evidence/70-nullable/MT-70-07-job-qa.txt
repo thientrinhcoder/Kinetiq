@@ -1,0 +1,4 @@
+job mới|1|28|ngày đầu 2026-11-14|ngày cuối 2026-12-11
+hôm nay giờ VN = 2026-12-11
+job thêm sau lỗi 400|0
+job sau PUT lần hai|1

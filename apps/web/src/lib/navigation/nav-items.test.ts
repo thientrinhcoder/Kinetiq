@@ -19,6 +19,8 @@ describe("getActiveNavHref", () => {
     it.todo("dấu gạch chéo cuối '/chi-so/' vẫn trả về '/chi-so'");
     it.todo("'/' chỉ khớp chính xác: '/chi-so' không làm mục Hôm nay sáng");
     it.todo("tiền tố trùng một phần như '/chi-sounds' hay '/toi-uu' không khớp mục nào");
+    it.todo("màn giải thích điểm '/diem/2026-12-01/hoi-phuc' và '/diem/2026-12-01/strain?mau=thap' làm mục Hôm nay sáng");
+    it.todo("'/diem' không có ngày và '/diemx/…' không khớp mục nào");
     it.todo("bỏ qua chuỗi truy vấn và hash: '/nhat-ky?ngay=2026-11-14#dem' trả về '/nhat-ky'");
   });
 

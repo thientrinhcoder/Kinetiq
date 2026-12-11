@@ -1,0 +1,6 @@
+# MT-61-02 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-02] Không có giấc ngủ chính (quên đeo đêm 17→18/12) · ngày 18/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 8,4
+  nhu cầu = 450 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 450 phút → 7g30p
+  ngủ thực — · Giấc ngủ — → — · dải — · cờ: no_main_sleep
+  phụ: hiệu quả —% · độ đều — · ngủ phục hồi —% · nợ ngủ 0g00p (0 phút)

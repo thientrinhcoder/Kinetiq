@@ -1,0 +1,24 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"userId\":\"<mã PB đã che>\",\"user_id\":\"<mã PB đã che>\",\"sleepNeedBaseMin\":400}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":2026,\"sex\":\"unspecified\",\"sleepNeedBaseMin\":400}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"userId\":\"<mã PB đã che>\"}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"\",\"message\":\"Cần gửi ít nhất một trường: birthYear, sex hoặc sleepNeedBaseMin.\"}]}}"
+}

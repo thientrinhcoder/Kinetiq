@@ -1,0 +1,15 @@
+$ pnpm --filter @kinetiq/worker scores:recompute-all -- --user <A>
+Tính lại lịch sử, algo_version 1.1.0…
+người 1/1: bắt đầu 2026-10-16…2026-11-14, 3 lô, job đầu 348f26dd-bd49-5834-862c-cbf36fdcf16b
+exit=
+
+$ (lần hai, cùng lệnh)
+Tính lại lịch sử, algo_version 1.1.0…
+người 1/1: lượt 2026-10-16…2026-11-14 đã được xếp trước đó, không xếp lại
+exit=
+
+-- job recompute-history sau khi xếp (chưa có worker)
+created|2026-10-16..2026-11-14|v1.1.0
+-- bảng scores trước khi chạy
+A scores|0
+B scores|0

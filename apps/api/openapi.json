@@ -196,6 +196,136 @@
         }
       }
     },
+    "/api/me/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "summary": "Hồ sơ cho công thức điểm của chính mình; chưa lưu thì trả mặc định (null, unspecified, null)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateProfile",
+        "summary": "Cập nhật hồ sơ của chính mình (upsert); gửi trường nào đổi trường đó, null là xoá giá trị",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ sau khi lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thân rỗng, không phải đối tượng hoặc trường ngoài miền giá trị",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "operationId": "listMembers",
@@ -839,6 +969,85 @@
         }
       }
     },
+    "/api/scores/{date}": {
+      "get": {
+        "operationId": "getScoreDay",
+        "summary": "Điểm Hồi phục, Giấc ngủ, Strain của chính mình trong một ngày kèm thành phần giải thích; đọc phiên bản công thức hiện hành nếu có, không thì phiên bản mới nhất đã có",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-01"
+            },
+            "required": true,
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Điểm của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có điểm: calibration.stage = learning, ba điểm null, daysCollected là số ngày có dữ liệu trong 28 ngày trước (tối đa 14)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sync/{runId}": {
       "get": {
         "operationId": "getSyncRun",
@@ -963,6 +1172,46 @@
           {
             "pattern": "\\p{Nd}"
           }
+        ]
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "properties": {
+          "birthYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "sleepNeedBaseMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 390,
+                "maximum": 570
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Sex": {
+        "type": "string",
+        "enum": [
+          "male",
+          "female",
+          "unspecified"
         ]
       },
       "CreateMemberRequest": {
@@ -1245,6 +1494,44 @@
           "admin",
           "member"
         ]
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "birthYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "$ref": "#/components/schemas/Sex"
+          },
+          "sleepNeedBaseMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 390,
+                "maximum": 570
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "birthYear",
+          "sex",
+          "sleepNeedBaseMin"
+        ],
+        "additionalProperties": false
       },
       "ListMembersResponse": {
         "type": "object",
@@ -1679,6 +1966,569 @@
           "nextAllowedAt"
         ],
         "additionalProperties": false
+      },
+      "ScoreDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/RecoveryScoreDetail"
+          },
+          "sleep": {
+            "$ref": "#/components/schemas/SleepScoreDetail"
+          },
+          "strain": {
+            "$ref": "#/components/schemas/StrainScoreDetail"
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "calibration",
+          "recovery",
+          "sleep",
+          "strain"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreCalibration": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "learning",
+              "provisional",
+              "full"
+            ]
+          },
+          "daysCollected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "daysRequired": {
+            "type": "number",
+            "const": 14
+          }
+        },
+        "required": [
+          "stage",
+          "daysCollected",
+          "daysRequired"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryScoreDetail": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryZone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cap": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreConfidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreComponent"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "band",
+          "cap",
+          "confidence",
+          "components",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryZone": {
+        "type": "string",
+        "enum": [
+          "green",
+          "yellow",
+          "red"
+        ]
+      },
+      "ScoreConfidence": {
+        "type": "string",
+        "enum": [
+          "provisional",
+          "full"
+        ]
+      },
+      "ScoreComponent": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "ms",
+              "bpm",
+              "brpm",
+              "pct",
+              "min",
+              "trimp",
+              "kg",
+              "ratio"
+            ]
+          },
+          "baseline": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "z": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weight": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "contribution": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "unit",
+          "baseline",
+          "z",
+          "weight",
+          "contribution"
+        ],
+        "additionalProperties": false
+      },
+      "ScoreFlag": {
+        "type": "string",
+        "enum": [
+          "missing_hrv",
+          "main_sleep_too_short",
+          "low_wear_coverage",
+          "activities_only",
+          "provisional",
+          "cap_illness_signs",
+          "cap_journal_sick",
+          "cap_skin_temp",
+          "rhr_component_skipped",
+          "respiration_component_skipped",
+          "default_profile_used",
+          "no_main_sleep",
+          "device_changed",
+          "strain_not_computable",
+          "bodyweight_sets_skipped"
+        ]
+      },
+      "SleepScoreDetail": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SleepBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "need": {
+            "type": "object",
+            "properties": {
+              "totalMin": {
+                "type": "number",
+                "minimum": 0
+              },
+              "baseMin": {
+                "type": "number",
+                "minimum": 0
+              },
+              "strainBonusMin": {
+                "type": "number",
+                "minimum": 0
+              },
+              "debtMin": {
+                "type": "number",
+                "minimum": 0
+              },
+              "napDeductionMin": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "totalMin",
+              "baseMin",
+              "strainBonusMin",
+              "debtMin",
+              "napDeductionMin"
+            ],
+            "additionalProperties": false
+          },
+          "secondary": {
+            "type": "object",
+            "properties": {
+              "efficiencyPct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "consistency": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "restorativePct": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "debtMin": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "efficiencyPct",
+              "consistency",
+              "restorativePct",
+              "debtMin"
+            ],
+            "additionalProperties": false
+          },
+          "bedtime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreConfidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreComponent"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "band",
+          "need",
+          "secondary",
+          "bedtime",
+          "confidence",
+          "components",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "SleepBand": {
+        "type": "string",
+        "enum": [
+          "optimal",
+          "sufficient",
+          "insufficient"
+        ]
+      },
+      "StrainScoreDetail": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 21
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trimp": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activityId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "startAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "durationMin": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "trimp": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "strain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 21
+                },
+                "muscularLoadKg": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "activityId",
+                "type",
+                "name",
+                "startAt",
+                "durationMin",
+                "trimp",
+                "strain",
+                "muscularLoadKg"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "cap": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "min",
+                  "max",
+                  "cap"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "acute": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "chronic": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "acwr": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "diffPct": {
+                    "type": "number"
+                  },
+                  "band": {
+                    "$ref": "#/components/schemas/LoadBand"
+                  }
+                },
+                "required": [
+                  "acute",
+                  "chronic",
+                  "acwr",
+                  "diffPct",
+                  "band"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScoreConfidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreComponent"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "trimp",
+          "activities",
+          "target",
+          "load",
+          "confidence",
+          "components",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "LoadBand": {
+        "type": "string",
+        "enum": [
+          "decreasing",
+          "optimal",
+          "high",
+          "too_fast"
+        ]
       }
     },
     "securitySchemes": {

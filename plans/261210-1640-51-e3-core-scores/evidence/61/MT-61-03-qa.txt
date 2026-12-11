@@ -1,0 +1,6 @@
+# MT-61-03 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-03] Thiếu năm sinh và nền tự chỉnh: nền 450 phút, cờ default_profile_used · ngày 11/12/2026
+  hồ sơ: năm sinh — · nền tự chỉnh — · Strain hôm qua —
+  nhu cầu = 450 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 450 phút → 7g30p
+  ngủ thực 405 phút · Giấc ngủ 90 → 90% · dải Tối ưu · cờ: default_profile_used
+  phụ: hiệu quả 93,1% · độ đều — · ngủ phục hồi 38,3% · nợ ngủ 0g00p (0 phút)

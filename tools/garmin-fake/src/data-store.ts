@@ -2,6 +2,7 @@
 // Bố cục thư mục do tools/garmin-spike/pull.ts ghi:
 //   <endpoint>/<YYYY-MM-DD>.json                 endpoint theo ngày
 //   <endpoint>/<start>_<end>[_pN].json           endpoint theo khoảng (có thể nhiều tệp)
+//   <endpoint>/static.json                       endpoint tĩnh, không theo ngày (heart-rate-zones)
 //   history/<N>d/<endpoint>/<YYYY-MM-DD>.json    mẫu lịch sử xa
 //   activity-detail/<id>.json                    chi tiết hoạt động
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -75,6 +76,12 @@ export class SpikeDataStore {
       if (existsSync(file)) return { status: 200, body: this.readJson(file) };
     }
     return { status: 204 };
+  }
+
+  /** Endpoint tĩnh (không theo ngày): 200 với `static.json` đã lưu, 204 khi không có. */
+  staticEndpoint(endpoint: string): StoredResponse {
+    const file = path.join(this.dataDir, endpoint, "static.json");
+    return existsSync(file) ? { status: 200, body: this.readJson(file) } : { status: 204 };
   }
 
   /** Mọi phần tử đã lưu của endpoint khoảng, đã gộp tệp và bỏ trùng, kèm hàm bọc lại vỏ phản hồi. */
