@@ -22,6 +22,7 @@ ngay trong `buildTodaySummary`; lệch hợp đồng là 500, không trả dữ 
 pnpm install
 pnpm --filter @kinetiq/db db:setup
 pnpm --filter @kinetiq/db migrate
+pnpm --filter @kinetiq/worker queue:migrate
 pnpm build
 ```
 

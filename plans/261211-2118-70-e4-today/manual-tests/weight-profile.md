@@ -10,7 +10,7 @@ dùng lại từ [profile-api.md của E3](../../261210-1640-51-e3-core-scores/m
 
 - Database `kinetiq_e4_weight` trên `kinetiq-postgres` (cổng 5433); `.env` gốc và `apps/api/.env` trỏ về đó,
   API cổng `4821`. Kiểm cổng trống: `lsof -i :4821`.
-- `pnpm install && pnpm --filter @kinetiq/db db:setup && pnpm --filter @kinetiq/db migrate`, rồi biên dịch
+- `pnpm install && pnpm --filter @kinetiq/db db:setup && pnpm --filter @kinetiq/db migrate && pnpm --filter @kinetiq/worker queue:migrate` (tạo hàng đợi pg-boss, cần cho ca xếp job tính lại), rồi biên dịch
   toàn repo (`pnpm build`) để API chạy được, tạo Admin (`seed:admin`) và thành viên Trần Thị Lan theo tệp E3.
 - Dùng cookie jar của Lan; `DBNAME=kinetiq_e4_weight`.
 
