@@ -124,7 +124,7 @@ export function computeRecovery(input: RecoveryInput): RecoveryResult {
 
   let rhrZ: number | null = null;
   if (day.restingHrBpm !== null && usable(restingHr)) rhrZ = -zScore(day.restingHrBpm, restingHr)! || 0;
-  const rhr = part("restingHr", "bpm", day.restingHrBpm, restingHr.mu, rhrZ, w.restingHr, restingHr.stage);
+  const rhr = part("resting_hr", "bpm", day.restingHrBpm, restingHr.mu, rhrZ, w.restingHr, restingHr.stage);
   if (!rhr.used) flags.add("rhr_component_skipped");
 
   let sleepZ: number | null = null;

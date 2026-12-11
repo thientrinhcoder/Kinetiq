@@ -48,8 +48,8 @@ describe("computeRecovery: test vector Spec §13", () => {
     expect(byKey.hrv!.value).toBe(61);
     expect(byKey.hrv!.unit).toBe("ms");
     expect(byKey.hrv!.baseline).toBeCloseTo(58, 6);
-    expect(byKey.restingHr!.z).toBeCloseTo(0.5, 6);
-    expect(byKey.restingHr!.baseline).toBe(54);
+    expect(byKey.resting_hr!.z).toBeCloseTo(0.5, 6);
+    expect(byKey.resting_hr!.baseline).toBe(54);
     expect(byKey.sleep!.z).toBeCloseTo(0.467, 3);
     expect(byKey.respiration!.z).toBe(0);
     // Σ phần đóng góp = Z vì đủ bốn thành phần, Σw = 1.
@@ -66,7 +66,7 @@ describe("computeRecovery: test vector Spec §13", () => {
 
     const byKey = Object.fromEntries(r.components.map((c) => [c.key, c]));
     expect(byKey.hrv!.z).toBeCloseTo(-1.686, 2);
-    expect(byKey.restingHr!.z).toBeCloseTo(-1.5, 6);
+    expect(byKey.resting_hr!.z).toBeCloseTo(-1.5, 6);
     expect(byKey.sleep!.z).toBeCloseTo(-0.2, 6);
     expect(byKey.respiration!.z).toBeCloseTo(-0.5, 6);
     // Chỉ một dấu hiệu (z_hrv ≤ −1,0) nên không áp trần 40.
