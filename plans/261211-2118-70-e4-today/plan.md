@@ -114,8 +114,8 @@ mở đợt sau từ đầu nhánh tích hợp.
 | # | Phase | Status |
 |---|---|---|
 | 0 | [Hợp đồng, chốt PO](./phase-00-contracts-and-po.md) | Done |
-| 1 | [Thiết kế, luật khuyến nghị, cân nặng](./phase-01-design-rules-weight.md) | In progress |
-| 2 | [API Hôm nay, giao diện bằng fixture](./phase-02-today-api-and-ui.md) | Todo |
+| 1 | [Thiết kế, luật khuyến nghị, cân nặng](./phase-01-design-rules-weight.md) | Done |
+| 2 | [API Hôm nay, giao diện bằng fixture](./phase-02-today-api-and-ui.md) | In progress |
 | 3 | [Ghép màn với API thật](./phase-03-wire-today.md) | Todo |
 | 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Todo |
 

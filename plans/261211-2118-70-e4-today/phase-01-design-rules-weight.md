@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Thiết kế, luật khuyến nghị, cân nặng"
-status: in-progress
+status: completed
 priority: P0
 effort: "3 luồng song song"
 dependencies: [0]
@@ -25,8 +25,8 @@ hoặc loại tiếng Việt, giờ `06:10`, thời lượng `45p`, Strain `11,4
 (`ScoreRing`, `MetricTile`, `Card`, `RecoveryBadge`, `ListRow`, `Skeleton`); thêm token chỉ khi
 thiếu. Kèm trang mẫu tĩnh không có: ảnh chụp do `qa-ui` làm trên giao diện thật.
 
-- [ ] `today-screen.md` đủ trạng thái, có phép tính màn đầu
-- [ ] `manual-tests/76-today-design.md`
+- [x] `today-screen.md` đủ trạng thái, có phép tính màn đầu
+- [x] `manual-tests/76-today-design.md`
 
 ## `be-recommend` (#73)
 
@@ -48,9 +48,9 @@ thường và một ca biên (ACWR đúng 1,3; Strain đúng 14; nợ ngủ đú
 thứ tự ưu tiên khi hai luật cùng bật; cùng đầu vào cho cùng kết quả (so `JSON.stringify`). Ghi chú phạm
 vi E4 vào Spec §10 (một đoạn ngắn).
 
-- [ ] `alerts.ts` có test case
-- [ ] `recommend` có test case, script `recommend:demo`
-- [ ] `manual-tests/73-recommendation-rules.md` (chạy hàm qua script `pnpm --filter @kinetiq/scoring recommend:demo` với các bộ đầu vào mẫu)
+- [x] `alerts.ts` có test case
+- [x] `recommend` có test case, script `recommend:demo`
+- [x] `manual-tests/73-recommendation-rules.md` (chạy hàm qua script `pnpm --filter @kinetiq/scoring recommend:demo` với các bộ đầu vào mẫu)
 
 ## `be-weight` (phục vụ #73)
 
@@ -59,5 +59,5 @@ Migration `0012_profiles_weight_kg.sql`: `profiles.weight_kg real null`, CHECK 3
 `score-store.ts` truyền `bodyWeightKg` từ hồ sơ; sửa cân nặng xếp tính lại 28 ngày như sửa hồ sơ hiện có.
 Cập nhật `docs/database-schema.md`. Sao lưu database dev trước khi migrate.
 
-- [ ] Migration, API, worker, test
-- [ ] `manual-tests/weight-profile.md`
+- [x] Migration, API, worker, test
+- [x] `manual-tests/weight-profile.md`
