@@ -1,0 +1,377 @@
+{
+  "description": "Dữ liệu mẫu cho lệnh recovery:demo. Người dùng mẫu Spec §13: nền ln(HRV) μ = ln(58), σ = 0,10; nhịp nghỉ μ = 54, σ = 2,0 nhịp/phút; nhịp thở μ = 14,6, σ = 0,4 nhịp thở/phút. `baselines.lnHrv.mu` ở đơn vị ln(ms); giai đoạn hiệu chỉnh suy ra từ n. `night` là đầu vào của validateDay.",
+  "cases": [
+    {
+      "id": "MT-58-01",
+      "title": "Test vector §13, ngày bình thường",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-02",
+      "title": "Test vector §13, HRV giảm",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 49,
+        "restingHrBpm": 57,
+        "respirationBrpm": 15.2
+      },
+      "sleepPct": 82,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-03",
+      "title": "Cùng dữ liệu MT-58-01, nhãn thiết bị Cirqa",
+      "device": "Cirqa",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-04",
+      "title": "Cùng dữ liệu MT-58-01, nhãn thiết bị Fenix",
+      "device": "Fenix",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-05",
+      "title": "Hai dấu hiệu sắp ốm (nhịp nghỉ 59, nhịp thở 16,3): trần 40",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 80,
+        "restingHrBpm": 59,
+        "respirationBrpm": 16.3
+      },
+      "sleepPct": 100,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-06",
+      "title": "Dữ liệu MT-58-01, nhật ký đánh dấu ốm/mệt: trần 50",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": true,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-07",
+      "title": "Thiếu HRV đêm qua",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": null,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-08",
+      "title": "Giấc ngủ chính 160 phút",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 160
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 36,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-09",
+      "title": "Không có giấc ngủ chính",
+      "night": {
+        "mainSleep": null,
+        "hrvNightMs": null,
+        "restingHrBpm": 53,
+        "respirationBrpm": null
+      },
+      "sleepPct": null,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-10",
+      "title": "Nền HRV đang học (n = 5)",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 5,
+          "mu": 4.060443010546419,
+          "sigma": 0.08
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-11",
+      "title": "Nền HRV tạm tính (n = 10, σ = 0,12)",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": 14.5
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 10,
+          "mu": 4.060443010546419,
+          "sigma": 0.12
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    },
+    {
+      "id": "MT-58-12",
+      "title": "Thiếu nhịp thở: Σw = 0,90",
+      "night": {
+        "mainSleep": {
+          "asleepMin": 432
+        },
+        "hrvNightMs": 61,
+        "restingHrBpm": 53,
+        "respirationBrpm": null
+      },
+      "sleepPct": 92,
+      "journalSick": false,
+      "baselines": {
+        "lnHrv": {
+          "n": 28,
+          "mu": 4.060443010546419,
+          "sigma": 0.1
+        },
+        "restingHr": {
+          "n": 28,
+          "mu": 54,
+          "sigma": 2.0
+        },
+        "respiration": {
+          "n": 28,
+          "mu": 14.6,
+          "sigma": 0.4
+        }
+      }
+    }
+  ]
+}
