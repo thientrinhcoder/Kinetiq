@@ -1,0 +1,155 @@
+# Môi trường beta của Kinetiq: Postgres, API và web trên VPS Development dùng chung với Rikkaus.
+#
+# Nằm ở /opt/kinetiq trên VPS; mỗi lần deploy chép tệp này từ commit đang deploy sang, nên cấu hình
+# đang chạy luôn là cấu hình trong git. Compose đọc ba tệp env, đều chỉ nằm trên VPS, không trong git:
+#
+#   .env          bí mật sinh trên VPS bởi deploy-remote.sh (mật khẩu Postgres, role, khoá auth, khoá mã hoá)
+#   site.env      SITE_HOST, tên miền công khai; mỗi lần deploy ghi lại
+#   images.env    digest của bốn image vừa deploy
+#
+# Không container nào mở cổng ra host. Cổng 80/443 thuộc Caddy edge dùng chung (repo Rikkaus,
+# infra/edge, ở /opt/edge): edge giữ chứng chỉ của kinetiq.rikkaus.capital và chuyển /api/* tới
+# kinetiq-api, phần còn lại tới kinetiq-web, qua mạng Docker ngoài `edge`.
+#
+# Giới hạn bộ nhớ cộng lại khoảng 1,4 GB, nằm trong ~2,6 GB còn trống của máy 4 GB sau khi Rikkaus
+# đã chạy. Đây là trần chứ không phải phần giữ trước.
+
+name: kinetiq
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+# Biến chung của API và image công cụ. Role kinetiq_app (NOBYPASSRLS, chỉ DML) là role API dùng;
+# kinetiq_owner chỉ dùng cho migration; superuser postgres chỉ dùng cho db:setup.
+x-kinetiq-env: &kinetiq-env
+  KINETIQ_DATABASE_URL: postgres://kinetiq_app:${KINETIQ_APP_PASSWORD:?đặt trong .env}@postgres:5432/kinetiq
+  KINETIQ_AUTH_SECRET: ${KINETIQ_AUTH_SECRET:?đặt trong .env}
+  KINETIQ_AUTH_URL: https://${SITE_HOST:?đặt trong site.env}
+  KINETIQ_PASSKEY_RP_ID: ${SITE_HOST}
+  KINETIQ_WEB_ORIGIN: https://${SITE_HOST}
+  # Khoá AES-256-GCM mã hoá key Garmin người dùng dán vào; API và worker phải dùng cùng một khoá. Đổi khoá
+  # thì key đã lưu không giải mã được nữa, người dùng phải dán lại.
+  KINETIQ_ENCRYPTION_KEY: ${KINETIQ_ENCRYPTION_KEY:?đặt trong .env}
+  # Trống là Garmin Personal API thật.
+  GARMIN_PERSONAL_API_BASE_URL: ""
+
+services:
+  # Chỉ ở mạng riêng của Kinetiq, nên tên `postgres` không lộ ra mạng `edge`.
+  postgres:
+    image: postgres:18.6-alpine3.24
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${KINETIQ_POSTGRES_PASSWORD:?đặt trong .env}
+      POSTGRES_DB: kinetiq
+    # Cỡ cho bản beta vài gia đình dùng thử.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=96MB
+      - -c
+      - effective_cache_size=256MB
+      - -c
+      - max_connections=40
+      - -c
+      - work_mem=4MB
+    volumes:
+      # Postgres 18 lưu dữ liệu ở /var/lib/postgresql/18/docker, nên gắn volume vào thư mục cha.
+      - postgres-data:/var/lib/postgresql
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kinetiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Tên dịch vụ có tiền tố app: Compose luôn thêm tên dịch vụ làm alias DNS trên mọi mạng, kể cả `edge`
+  # dùng chung, nên tên trơn như `api` hay `web` sẽ giành tên với dịch vụ của app khác (Rikkaus có `api`).
+  kinetiq-api:
+    image: ${KINETIQ_API_IMAGE:-ghcr.io/thientrinhcoder/kinetiq-api:not-deployed-yet}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      <<: *kinetiq-env
+      KINETIQ_API_PORT: "3001"
+      # Sau Caddy, req.ip là IP của proxy; tin dải mạng riêng để giới hạn tần suất tính theo IP khách.
+      KINETIQ_TRUST_PROXY: uniquelocal
+      NODE_OPTIONS: --max-old-space-size=256
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3001/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks: [default, edge]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  kinetiq-web:
+    image: ${KINETIQ_WEB_IMAGE:-ghcr.io/thientrinhcoder/kinetiq-web:not-deployed-yet}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      # Server component gọi thẳng API trong mạng nội bộ; rewrite /api/* đã ghi vào bản build cùng giá trị.
+      KINETIQ_API_URL: http://kinetiq-api:3001
+      NODE_OPTIONS: --max-old-space-size=256
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks: [default, edge]
+    depends_on:
+      kinetiq-api:
+        condition: service_healthy
+
+  # Worker pg-boss: đồng bộ Garmin theo lịch, tính điểm. Không cần mạng `edge`: không ai gọi vào nó.
+  kinetiq-worker:
+    image: ${KINETIQ_WORKER_IMAGE:-ghcr.io/thientrinhcoder/kinetiq-worker:not-deployed-yet}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      KINETIQ_DATABASE_URL: postgres://kinetiq_app:${KINETIQ_APP_PASSWORD}@postgres:5432/kinetiq
+      KINETIQ_ENCRYPTION_KEY: ${KINETIQ_ENCRYPTION_KEY}
+      GARMIN_PERSONAL_API_BASE_URL: ""
+      NODE_OPTIONS: --max-old-space-size=192
+    mem_limit: 256m
+    # Tắt êm: worker chờ job đang chạy tối đa 30 giây trước khi thoát.
+    stop_grace_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Image công cụ: db:setup, migrate, queue:migrate, seed:admin. Chỉ chạy bằng `compose run --rm tools ...`.
+  tools:
+    image: ${KINETIQ_TOOLS_IMAGE:-ghcr.io/thientrinhcoder/kinetiq-tools:not-deployed-yet}
+    profiles: [tools]
+    logging: *logging
+    environment:
+      <<: *kinetiq-env
+      KINETIQ_OWNER_PASSWORD: ${KINETIQ_OWNER_PASSWORD:?đặt trong .env}
+      KINETIQ_APP_PASSWORD: ${KINETIQ_APP_PASSWORD}
+      KINETIQ_DATABASE_ADMIN_URL: postgres://postgres:${KINETIQ_POSTGRES_PASSWORD}@postgres:5432/postgres
+      KINETIQ_DATABASE_OWNER_URL: postgres://kinetiq_owner:${KINETIQ_OWNER_PASSWORD}@postgres:5432/kinetiq
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+networks:
+  default: {}
+  # Tạo bởi deploy của Rikkaus (infra/edge); deploy-remote.sh dừng sớm nếu chưa có.
+  edge:
+    external: true
+    name: edge
+
+volumes:
+  postgres-data:
