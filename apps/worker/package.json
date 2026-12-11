@@ -29,7 +29,8 @@
     "backfill:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/backfill-run.js",
     "scores:recompute": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-recompute.js",
     "scores:show": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-show.js",
-    "scores:calibration": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/score-calibration-report.js"
+    "scores:calibration": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/score-calibration-report.js",
+    "scores:recompute-all": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-recompute-all.js"
   },
   "dependencies": {
     "@kinetiq/db": "workspace:*",

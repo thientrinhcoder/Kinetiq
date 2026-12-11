@@ -34,3 +34,13 @@ describe("worker: hàng đợi history-backfill", () => {
   it.todo("enqueueHistoryBackfill khi job cùng id đã failed (hết lượt thử) thì retry đúng job đó, trả retried");
   it.todo("biên: hai người khác nhau cho hai id khác nhau");
 });
+
+describe("worker: hàng đợi recompute-history", () => {
+  it.todo("recompute-history: policy standard, thử lại 5 lần, lùi luỹ thừa từ 30 giây trần 600 giây, hết hạn 1800 giây, heartbeat 30 giây");
+  it.todo("recomputeHistoryKey cho '<user>:1.1.0:2026-10-17:2026-11-14'; hai lô khác ngày đầu cho hai khoá khác nhau");
+  it.todo("sendRecomputeHistory gửi id = jobIdFromKey('recompute-history', khoá lô) và payload { userId, algoVersion, cursorDate, toDate }");
+  it.todo("sendRecomputeHistory gửi lần hai cùng lô trả null, không sinh job thứ hai (handler chạy lại sau khi worker chết)");
+  it.todo("biên: cùng người và cùng lô nhưng khác algoVersion cho hai id khác nhau");
+  it.todo("lỗi: assertRecomputeHistoryJob từ chối thiếu userId, algoVersion '1.1', cursorDate '2026-02-30', toDate không phải chuỗi");
+  it.todo("lỗi: assertRecomputeHistoryJob từ chối cursorDate sau toDate");
+});

@@ -1,5 +1,6 @@
 import type { HandlerRegistration } from "./define-handler.js";
 import { historyBackfillHandler } from "./history-backfill.js";
+import { recomputeHistoryHandler } from "./history-recompute.js";
 import { recomputeScoresHandler } from "./recompute-scores.js";
 import { syncScheduleHandler } from "./sync-schedule.js";
 import { syncUserHandler } from "./sync-user.js";
@@ -12,4 +13,5 @@ export const HANDLERS: readonly HandlerRegistration[] = [
   recomputeScoresHandler,
   syncScheduleHandler,
   historyBackfillHandler,
+  recomputeHistoryHandler,
 ];

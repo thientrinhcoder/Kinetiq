@@ -1,0 +1,113 @@
+// Tính lại điểm lịch sử theo lô: mỗi job `recompute-history` tính một lô 14 ngày của một người qua
+// `recomputeUserScores`, rồi xếp lô kế tiếp với id cố định. Lỗi giữa chừng thì pg-boss thử lại đúng lô
+// đó; upsert theo khoá tự nhiên `(user, ngày, kind, algo_version)` nên chạy lại không sinh dòng trùng,
+// và dòng của phiên bản khác không bị đọc, sửa hay xoá nên API vẫn đọc được điểm cũ trong lúc chạy.
+import { listSyncTargets, type Database } from "@kinetiq/db";
+import {
+  assertRecomputeHistoryJob,
+  sendRecomputeHistory,
+  type JobSender,
+  type RecomputeHistoryJob,
+} from "../queues.js";
+import { historyBatch, historyBatchCount } from "./history-batches.js";
+import { countScoresAtVersion, readDataDayRange } from "./history-store.js";
+import { recomputeUserScores } from "./recompute-user-scores.js";
+
+export type RecomputeHistoryBatchResult =
+  /** Đã tính lô; `nextJobId` là job lô kế tiếp (`null` khi hết lượt hoặc lô kế đã được xếp từ trước). */
+  | { status: "done"; days: number; savedRows: number; deletedRows: number; last: boolean; nextJobId: string | null }
+  /** Job của phiên bản không còn là phiên bản worker này tính: bỏ qua, không ghi gì. */
+  | { status: "stale"; jobVersion: string; currentVersion: string };
+
+/**
+ * Xử lý một job `recompute-history`. Lỗi đọc, ghi DB hoặc xếp lô kế được ném lại để pg-boss thử lại
+ * đúng lô này; lô kế chỉ được xếp sau khi lô này đã ghi xong, nên không có lô nào bị nhảy qua.
+ * `currentVersion`: phiên bản worker đang tính (xem `resolveHistoryAlgoVersion`); job của phiên bản khác
+ * (ví dụ job dev còn sót sau khi worker khởi động lại không có biến dev) bị bỏ qua để không ghi nhãn sai.
+ */
+export async function processRecomputeHistoryJob(
+  db: Database,
+  boss: JobSender,
+  data: unknown,
+  options: { currentVersion: string },
+): Promise<RecomputeHistoryBatchResult> {
+  assertRecomputeHistoryJob(data);
+  if (data.algoVersion !== options.currentVersion) {
+    return { status: "stale", jobVersion: data.algoVersion, currentVersion: options.currentVersion };
+  }
+  const batch = historyBatch(data.cursorDate, data.toDate);
+  const result = await recomputeUserScores(
+    db,
+    { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
+    { log: () => undefined },
+  );
+  const nextJobId = batch.nextCursorDate
+    ? await sendRecomputeHistory(boss, { ...data, cursorDate: batch.nextCursorDate })
+    : null;
+  return {
+    status: "done",
+    days: result.recomputedDays,
+    savedRows: result.savedRows,
+    deletedRows: result.deletedRows,
+    last: batch.nextCursorDate === null,
+    nextJobId,
+  };
+}
+
+export type StartHistoryRecomputeOutcome =
+  | { userId: string; action: "started"; from: string; to: string; batches: number; jobId: string }
+  /** Lô đầu của lượt này đã được xếp trước đó (cùng người, phiên bản, ngày đầu và ngày cuối). */
+  | { userId: string; action: "exists"; from: string; to: string }
+  | { userId: string; action: "skipped"; reason: "no-data-days" | "has-scores" }
+  | { userId: string; action: "failed"; message: string };
+
+/**
+ * Bắt đầu tính lại lịch sử cho một người: từ ngày có dữ liệu sớm nhất tới ngày muộn nhất, ở
+ * `algoVersion`. Người chưa có ngày dữ liệu nào thì bỏ qua; người đã có điểm ở phiên bản đó cũng bỏ
+ * qua trừ khi `force` (tính lại toàn bộ, vẫn an toàn vì upsert).
+ */
+export async function startHistoryRecompute(
+  db: Database,
+  boss: JobSender,
+  options: { userId: string; algoVersion: string; force?: boolean },
+): Promise<StartHistoryRecomputeOutcome> {
+  const { userId, algoVersion } = options;
+  const range = await readDataDayRange(db, userId, "garmin");
+  if (!range) return { userId, action: "skipped", reason: "no-data-days" };
+  if (!options.force && (await countScoresAtVersion(db, userId, algoVersion)) > 0) {
+    return { userId, action: "skipped", reason: "has-scores" };
+  }
+  const job: RecomputeHistoryJob = { userId, algoVersion, cursorDate: range.from, toDate: range.to };
+  const jobId = await sendRecomputeHistory(boss, job);
+  if (!jobId) return { userId, action: "exists", from: range.from, to: range.to };
+  return { userId, action: "started", from: range.from, to: range.to, batches: historyBatchCount(range.from, range.to), jobId };
+}
+
+/**
+ * Khởi động tính lại lịch sử cho mọi người có kết nối nguồn đang hoạt động (cùng danh sách với lịch
+ * đồng bộ, đọc bằng hàm hệ thống nên không cần ngữ cảnh người dùng) mà có ngày dữ liệu nhưng chưa có
+ * điểm ở `algoVersion`. Lỗi của một người được ghi nhận trong kết quả, không chặn người khác.
+ */
+export async function startPendingHistoryRecomputes(
+  db: Database,
+  boss: JobSender,
+  options: { algoVersion: string; userId?: string; force?: boolean },
+): Promise<StartHistoryRecomputeOutcome[]> {
+  const targets = await listSyncTargets(db);
+  const userIds = [...new Set(targets.map((t) => t.userId))].filter((id) => !options.userId || id === options.userId);
+  const outcomes: StartHistoryRecomputeOutcome[] = [];
+  for (const userId of userIds) {
+    try {
+      outcomes.push(
+        await startHistoryRecompute(db, boss, {
+          userId,
+          algoVersion: options.algoVersion,
+          ...(options.force ? { force: true } : {}),
+        }),
+      );
+    } catch (error) {
+      outcomes.push({ userId, action: "failed", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+  return outcomes;
+}
