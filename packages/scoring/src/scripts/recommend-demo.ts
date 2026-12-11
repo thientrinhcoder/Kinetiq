@@ -88,12 +88,12 @@ const CASES: Case[] = [
   {
     name: "10.2 dòng 1: ốm (dấu hiệu sắp ốm)",
     input: with_({ illnessSigns: true, recovery: { value: 38, zone: "yellow" }, target: { min: 7, max: 10, cap: 8 } }),
-    expect: { driver: "illness", target: { min: null, max: 8 }, alerts: ["illness"], items: ["Nghỉ hoàn toàn", "Strain tối đa 8,0"] },
+    expect: { driver: "illness", target: { min: null, max: 8 }, alerts: ["illness"], items: ["Nghỉ hoàn toàn"] },
   },
   {
     name: "10.2 dòng 1: cảnh báo HRV thấp 3 ngày",
     input: with_({ ...yellow, recentReadings: days([52, 50, 49], [52, 52, 52], [15, 15, 15]) }),
-    expect: { driver: "hrv_low_streak", target: { min: null, max: 8 }, alerts: ["hrv_low_streak"], items: ["HRV đêm 52 → 50 → 49 ms", "giãn cơ 15 phút", "Strain tối đa 8,0"] },
+    expect: { driver: "hrv_low_streak", target: { min: null, max: 8 }, alerts: ["hrv_low_streak"], items: ["HRV đêm 52 → 50 → 49 ms", "giãn cơ 15 phút"] },
   },
   {
     name: "10.2 dòng 1: cảnh báo nhịp tim nghỉ cao 3 ngày",
@@ -108,17 +108,17 @@ const CASES: Case[] = [
   {
     name: "10.2 dòng 2: dải đỏ, target đầu vào 12 bị chặn ở 10",
     input: with_(red),
-    expect: { driver: "recovery_red", target: { min: null, max: 10 }, items: ["Đi bộ 30 phút vùng 1", "giãn cơ 15 phút", "Strain tối đa 10,0"] },
+    expect: { driver: "recovery_red", target: { min: null, max: 10 }, items: ["Đi bộ 30 phút vùng 1", "giãn cơ 15 phút"] },
   },
   {
     name: "10.2 dòng 3: dải vàng, Strain theo §6.5",
     input: with_(yellow),
-    expect: { driver: "recovery_yellow", target: { min: 8.5, max: 11.5 }, items: ["Vùng 2, 30–45 phút", "Strain 8,5–11,5"] },
+    expect: { driver: "recovery_yellow", target: { min: 8.5, max: 11.5 }, items: ["Vùng 2, 30–45 phút"] },
   },
   {
     name: "10.2 dòng 4: xanh, ACWR ≤ 1,3, môn chạy bộ",
     input: base(),
-    expect: { driver: "recovery_green", target: { min: 11.9, max: 14.9 }, items: ["Vùng 4–5 môn chạy bộ", "Strain 11,9–14,9"] },
+    expect: { driver: "recovery_green", target: { min: 11.9, max: 14.9 }, items: ["Vùng 4–5 môn chạy bộ"] },
   },
   {
     name: "10.2 dòng 5: xanh, ACWR 1,45 (> 1,3)",
@@ -128,7 +128,7 @@ const CASES: Case[] = [
   {
     name: "10.2 dòng 6: 2 ngày liên tiếp Strain ≥ 14, dải xanh",
     input: with_({ strainLast7Days: strainTail(15, 14.5) }),
-    expect: { driver: "strain_streak", target: { min: null, max: 12 }, facts: { highStrainStreakDays: 2 }, items: ["Chèn ngày nhẹ", "Strain tối đa 12,0"] },
+    expect: { driver: "strain_streak", target: { min: null, max: 12 }, facts: { highStrainStreakDays: 2 }, items: ["Chèn ngày nhẹ"] },
   },
   {
     name: "10.2 dòng 6: chuỗi Strain cao ở dải vàng giữ driver vàng, trần 12",

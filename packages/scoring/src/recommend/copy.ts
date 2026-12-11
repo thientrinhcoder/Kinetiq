@@ -46,23 +46,17 @@ const SPORT_NAMES: Record<string, string> = {
 };
 export const sportName = (sport: string | null): string | null => (sport === null ? null : (SPORT_NAMES[sport] ?? null));
 
-const maxStrain = (max: number) => `Strain tối đa ${fmt1(max)}`;
-const rangeStrain = (r: { min: number | null; max: number }) =>
-  r.min === null ? maxStrain(r.max) : `Strain ${fmt1(r.min)}–${fmt1(r.max)}`;
-
-type Target = { min: number | null; max: number } | null;
-const withStrain = (text: string, target: Target) => (target === null ? text : `${text} · ${rangeStrain(target)}`);
-
+// Strain mục tiêu không nằm trong câu: thẻ hiện riêng từ `Recommendation.targetStrain`.
 export const TRAINING = {
-  illness: (t: Target) => withStrain("Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn", t),
-  red: (t: Target) => withStrain(`Đi bộ 30 phút vùng 1, giãn cơ ${recovery.stretchMin} phút`, t),
-  yellow: (t: Target) => withStrain("Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ", t),
-  green: (t: Target, sport: string | null) => {
+  illness: () => "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn",
+  red: () => `Đi bộ 30 phút vùng 1, giãn cơ ${recovery.stretchMin} phút`,
+  yellow: () => "Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ",
+  green: (sport: string | null) => {
     const name = sportName(sport);
-    return withStrain(`Vùng 4–5 ${name === null ? "theo môn quen" : `môn ${name}`} hoặc sức mạnh nặng`, t);
+    return `Vùng 4–5 ${name === null ? "theo môn quen" : `môn ${name}`} hoặc sức mạnh nặng`;
   },
-  greenHighLoad: (t: Target) => withStrain("Vùng 2 dài thay vì cường độ cao", t),
-  strainStreak: (t: Target) => withStrain("Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ", t),
+  greenHighLoad: () => "Vùng 2 dài thay vì cường độ cao",
+  strainStreak: () => "Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ",
 };
 
 export const SLEEP_ITEMS = {

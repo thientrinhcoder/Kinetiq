@@ -190,17 +190,17 @@ export function recommend(input: RecommendInput): Recommendation {
       case "hrv_low_streak":
       case "rhr_high_streak":
       case "resp_high":
-        return TRAINING.illness(target);
+        return TRAINING.illness();
       case "recovery_red":
-        return TRAINING.red(target);
+        return TRAINING.red();
       case "strain_streak":
-        return TRAINING.strainStreak(target);
+        return TRAINING.strainStreak();
       case "recovery_yellow":
-        return TRAINING.yellow(target);
+        return TRAINING.yellow();
       case "recovery_green_high_load":
-        return TRAINING.greenHighLoad(target);
+        return TRAINING.greenHighLoad();
       default:
-        return TRAINING.green(target, sport);
+        return TRAINING.green(sport);
     }
   };
   const text = trainingText();
