@@ -1,0 +1,646 @@
+{
+  "ready-402x874": {
+    "path": "/?kich-ban=ready",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 388,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        115,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "learning-402x874": {
+    "path": "/?kich-ban=learning",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 424,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        115,
+        190
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        115,
+        190
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        115,
+        190
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Giấc ngủ 68 trên 100, mức Thiếu.",
+      "Strain 8,7 trên 21, mức Nhẹ."
+    ]
+  },
+  "provisional-402x874": {
+    "path": "/?kich-ban=provisional",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 416,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        115,
+        182
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        115,
+        182
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        115,
+        182
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Giấc ngủ 76 trên 100, mức Đủ.",
+      "Strain 9,3 trên 21, mức Nhẹ."
+    ]
+  },
+  "alert-402x874": {
+    "path": "/?kich-ban=alert",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 388,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        115,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 49%, hồi phục vừa.",
+      "Giấc ngủ 71 trên 100, mức Đủ.",
+      "Strain 6,8 trên 21, mức Nhẹ."
+    ]
+  },
+  "ready-hom-qua-402x874": {
+    "path": "/?ngay=2026-12-10",
+    "h1": [
+      "Hôm qua, 10/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 388,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Tư 09/12"
+      ],
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày sau, Thứ Sáu 11/12"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-10/hoi-phuc",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-10/giac-ngu",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-10/strain",
+        115,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "ready-09-12-402x874": {
+    "path": "/?ngay=2026-12-09&kich-ban=ready",
+    "h1": [
+      "Thứ Tư, 09/12"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "ringsTop": 234,
+    "ringsBottom": 388,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Ba 08/12"
+      ],
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày sau, Thứ Năm 10/12"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-09/hoi-phuc",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-09/giac-ngu",
+        115,
+        154
+      ],
+      [
+        "/diem/2026-12-09/strain",
+        115,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "bien-diem-402x874": {
+    "path": "/thu-diem",
+    "h1": [
+      "Trạng thái điểm"
+    ],
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "navTop": 775,
+    "btns": [],
+    "links": [],
+    "ringLabels": [
+      "Hồi phục 76%, hồi phục tốt.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 0 trên 14 ngày dữ liệu.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 13 trên 14 ngày dữ liệu.",
+      "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Hồi phục: chưa có điểm. Thiếu HRV đêm qua.",
+      "Giấc ngủ 72 trên 100, mức Đủ. Độ tin cậy thấp: thiếu dữ liệu đeo.",
+      "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập.",
+      "Giấc ngủ: chưa có điểm.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Giấc ngủ 86 trên 100, mức Tối ưu.",
+      "Strain 11,1 trên 21, mức Vừa.",
+      "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Giấc ngủ 86 trên 100, mức Tối ưu.",
+      "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+    ]
+  },
+  "ready-430x932": {
+    "path": "/?kich-ban=ready",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 385,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        125,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "learning-430x932": {
+    "path": "/?kich-ban=learning",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 421,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        125,
+        190
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        125,
+        190
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        125,
+        190
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Giấc ngủ 68 trên 100, mức Thiếu.",
+      "Strain 8,7 trên 21, mức Nhẹ."
+    ]
+  },
+  "provisional-430x932": {
+    "path": "/?kich-ban=provisional",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 413,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        125,
+        182
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        125,
+        182
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        125,
+        182
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Giấc ngủ 76 trên 100, mức Đủ.",
+      "Strain 9,3 trên 21, mức Nhẹ."
+    ]
+  },
+  "alert-430x932": {
+    "path": "/?kich-ban=alert",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 385,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-11/hoi-phuc",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-11/giac-ngu",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-11/strain",
+        125,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 49%, hồi phục vừa.",
+      "Giấc ngủ 71 trên 100, mức Đủ.",
+      "Strain 6,8 trên 21, mức Nhẹ."
+    ]
+  },
+  "ready-hom-qua-430x932": {
+    "path": "/?ngay=2026-12-10",
+    "h1": [
+      "Hôm qua, 10/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 385,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Tư 09/12"
+      ],
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày sau, Thứ Sáu 11/12"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-10/hoi-phuc",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-10/giac-ngu",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-10/strain",
+        125,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "ready-09-12-430x932": {
+    "path": "/?ngay=2026-12-09&kich-ban=ready",
+    "h1": [
+      "Thứ Tư, 09/12"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "ringsTop": 231,
+    "ringsBottom": 385,
+    "btns": [
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày trước, Thứ Ba 08/12"
+      ],
+      [
+        "A",
+        44,
+        44,
+        false,
+        "Xem ngày sau, Thứ Năm 10/12"
+      ]
+    ],
+    "links": [
+      [
+        "/diem/2026-12-09/hoi-phuc",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-09/giac-ngu",
+        125,
+        154
+      ],
+      [
+        "/diem/2026-12-09/strain",
+        125,
+        154
+      ]
+    ],
+    "ringLabels": [
+      "Hồi phục 72%, hồi phục tốt.",
+      "Giấc ngủ 84 trên 100, mức Đủ.",
+      "Strain 12,4 trên 21, mức Vừa."
+    ]
+  },
+  "bien-diem-430x932": {
+    "path": "/thu-diem",
+    "h1": [
+      "Trạng thái điểm"
+    ],
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "navTop": 833,
+    "btns": [],
+    "links": [],
+    "ringLabels": [
+      "Hồi phục 76%, hồi phục tốt.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 0 trên 14 ngày dữ liệu.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 13 trên 14 ngày dữ liệu.",
+      "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Hồi phục: chưa có điểm. Thiếu HRV đêm qua.",
+      "Giấc ngủ 72 trên 100, mức Đủ. Độ tin cậy thấp: thiếu dữ liệu đeo.",
+      "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập.",
+      "Giấc ngủ: chưa có điểm.",
+      "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.",
+      "Giấc ngủ 86 trên 100, mức Tối ưu.",
+      "Strain 11,1 trên 21, mức Vừa.",
+      "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày.",
+      "Giấc ngủ 86 trên 100, mức Tối ưu.",
+      "Strain 9,8 trên 21, mức Nhẹ. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Độ tin cậy thấp: thiếu dữ liệu đeo, chỉ tính buổi tập."
+    ]
+  }
+}
