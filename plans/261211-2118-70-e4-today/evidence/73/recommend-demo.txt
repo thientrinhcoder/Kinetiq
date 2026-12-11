@@ -1,0 +1,510 @@
+$ tsc -p tsconfig.build.json && node dist/scripts/recommend-demo.js
+
+[PASS] 10.2 dòng 1: ốm (dấu hiệu sắp ốm)
+  kỳ vọng: driver=illness targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=illness targetStrain={"min":null,"max":8}
+  headline: Có dấu hiệu sắp ốm: nên nghỉ hôm nay (36 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 1: cảnh báo HRV thấp 3 ngày
+  kỳ vọng: driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 1: cảnh báo nhịp tim nghỉ cao 3 ngày
+  kỳ vọng: driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  headline: Nhịp nghỉ cao 3 ngày: tập nhẹ thôi (34 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp tim nghỉ 57 → 58 → 60 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 1: cảnh báo nhịp thở cao 2 đêm
+  kỳ vọng: driver=resp_high targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=resp_high targetStrain={"min":null,"max":8}
+  headline: Nhịp thở cao 2 đêm: nên tập nhẹ (31 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp thở khi ngủ 16,8 → 17,2 nhịp/phút: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 2: dải đỏ, target đầu vào 12 bị chặn ở 10
+  kỳ vọng: driver=recovery_red targetStrain={"min":null,"max":10}
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 3: dải vàng, Strain theo §6.5
+  kỳ vọng: driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  thực tế: status=ready driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 4: xanh, ACWR ≤ 1,3, môn chạy bộ
+  kỳ vọng: driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 5: xanh, ACWR 1,45 (> 1,3)
+  kỳ vọng: driver=recovery_green_high_load targetStrain={"min":9.9,"max":12.9}
+  thực tế: status=ready driver=recovery_green_high_load targetStrain={"min":9.9,"max":12.9}
+  headline: Hồi phục tốt, tải cao: tập vùng 2 (33 ký tự)
+  - [training] Vùng 2 dài thay vì cường độ cao
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 6: 2 ngày liên tiếp Strain ≥ 14, dải xanh
+  kỳ vọng: driver=strain_streak targetStrain={"min":null,"max":12}
+  thực tế: status=ready driver=strain_streak targetStrain={"min":null,"max":12}
+  headline: Strain cao liên tiếp: chèn ngày nhẹ (35 ký tự)
+  - [training] Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.2 dòng 6: chuỗi Strain cao ở dải vàng giữ driver vàng, trần 12
+  kỳ vọng: driver=recovery_yellow targetStrain={"min":10.5,"max":12}
+  thực tế: status=ready driver=recovery_yellow targetStrain={"min":10.5,"max":12}
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên ACWR đúng 1,3 là xanh thường
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên ACWR 1,31 là xanh tải cao
+  kỳ vọng: driver=recovery_green_high_load
+  thực tế: status=ready driver=recovery_green_high_load targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt, tải cao: tập vùng 2 (33 ký tự)
+  - [training] Vùng 2 dài thay vì cường độ cao
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên Strain đúng 14 hai ngày liền là chuỗi
+  kỳ vọng: driver=strain_streak
+  thực tế: status=ready driver=strain_streak targetStrain={"min":null,"max":12}
+  headline: Strain cao liên tiếp: chèn ngày nhẹ (35 ký tự)
+  - [training] Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên Strain 13,9 ở ngày cuối cắt chuỗi
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên chỉ 1 ngày Strain ≥ 14 chưa là chuỗi
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên ngày thiếu Strain cắt chuỗi
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] môn tập không có tên tiếng Việt thì nói theo môn quen
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 theo môn quen hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên z HRV đúng −1,0 cả 3 ngày thì bật hrv_low_streak
+  kỳ vọng: driver=hrv_low_streak
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 40 → 40 → 40 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên z HRV −0,99 một ngày thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] HRV thấp chỉ 2 ngày thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nhịp tim nghỉ đúng μ + 5 (σ nhỏ) 3 ngày thì bật
+  kỳ vọng: driver=rhr_high_streak
+  thực tế: status=ready driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  headline: Nhịp nghỉ cao 3 ngày: tập nhẹ thôi (34 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp tim nghỉ 57 → 57 → 57 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nhịp tim nghỉ μ + 5 − 1 thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nhịp tim nghỉ dùng 2σ khi 2σ > 5 (σ = 3, ngưỡng 58)
+  kỳ vọng: driver=rhr_high_streak
+  thực tế: status=ready driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  headline: Nhịp nghỉ cao 3 ngày: tập nhẹ thôi (34 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp tim nghỉ 58 → 58 → 58 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nhịp thở đúng μ + 1,5 hai đêm thì bật
+  kỳ vọng: driver=resp_high
+  thực tế: status=ready driver=resp_high targetStrain={"min":null,"max":8}
+  headline: Nhịp thở cao 2 đêm: nên tập nhẹ (31 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp thở khi ngủ 16,5 → 16,5 nhịp/phút: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nhịp thở μ + 1,4 thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.3 giờ ngủ và nhu cầu ngủ
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.3 nợ ngủ 95 phút gợi ý lên giường sớm
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Nợ ngủ 1g35p: lên giường sớm hơn 30 phút trong 3 đêm tới
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nợ ngủ đúng 60 phút không gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên nợ ngủ 61 phút có gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Nợ ngủ 1g01p: lên giường sớm hơn 30 phút trong 3 đêm tới
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.3 độ đều 62 nêu số phút lệch và giữ giờ dậy
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Độ đều giấc ngủ 62/100, lệch trung bình khoảng 34 phút: giữ giờ dậy cố định
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên độ đều đúng 70 không gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] biên độ đều 69 có gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Độ đều giấc ngủ 69/100, lệch trung bình khoảng 28 phút: giữ giờ dậy cố định
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.4 dải đỏ do giấc ngủ gợi ý ngủ trưa
+  kỳ vọng: driver=recovery_red
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.4 dải đỏ do HRV thì không gợi ý ngủ trưa
+  kỳ vọng: driver=recovery_red
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.4 dải vàng không gợi ý ngủ trưa dù ngủ kém
+  kỳ vọng: driver=recovery_yellow
+  thực tế: status=ready driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.5 nước 70 kg + 1 giờ = 2.700 ml, hạn 14:30 và 19:30
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.5 nước 68 kg + 0,5 giờ = 2.340 ml
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.340 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.5 giờ ngủ 00:30 cho hạn 16:30 và 21:30
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 00:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 16:30 · Hạn ăn tối 21:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] 10.5 không cân nặng bỏ dòng nước
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30
+  skipped: water, stress_energy, journal_habits
+
+[PASS] ưu tiên: ốm thắng cảnh báo HRV
+  kỳ vọng: driver=illness
+  thực tế: status=ready driver=illness targetStrain={"min":null,"max":8}
+  headline: Có dấu hiệu sắp ốm: nên nghỉ hôm nay (36 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] ưu tiên: cảnh báo HRV thắng dải đỏ
+  kỳ vọng: driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] ưu tiên: HRV thắng nhịp tim nghỉ khi cùng bật
+  kỳ vọng: driver=hrv_low_streak
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [recovery] Nhịp tim nghỉ 57 → 58 → 60 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] ưu tiên: dải đỏ thắng chuỗi Strain cao
+  kỳ vọng: driver=recovery_red targetStrain={"min":null,"max":10}
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] ưu tiên: chuỗi Strain cao thắng tải cao ở dải xanh
+  kỳ vọng: driver=strain_streak
+  thực tế: status=ready driver=strain_streak targetStrain={"min":null,"max":12}
+  headline: Strain cao liên tiếp: chèn ngày nhẹ (35 ký tự)
+  - [training] Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] thiếu giờ ngủ: bỏ giờ ngủ, hạn cà phê, hạn ăn tối
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [nutrition] Uống khoảng 2.700 ml nước
+  skipped: bedtime, stress_energy, journal_habits
+
+[PASS] thiếu tải: coi như không cao và ghi skipped
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: load, stress_energy, journal_habits
+
+[PASS] thiếu Strain mục tiêu ở dải vàng: không có targetStrain
+  kỳ vọng: driver=recovery_yellow targetStrain=null
+  thực tế: status=ready driver=recovery_yellow targetStrain=null
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: target_strain, stress_energy, journal_habits
+
+[PASS] thiếu nợ ngủ và độ đều: ghi skipped
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: sleep_debt, sleep_consistency, stress_energy, journal_habits
+
+[PASS] thiếu số đo nhịp tim nghỉ: bỏ cảnh báo và ghi lý do
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: rhr_high_streak, stress_energy, journal_habits
+
+[PASS] nền HRV đang học: bỏ cảnh báo HRV và ghi lý do
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: hrv_low_streak, stress_energy, journal_habits
+
+[PASS] luôn ghi bỏ qua Căng thẳng, Năng lượng và thói quen
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+[PASS] insufficient_data: chưa có Hồi phục
+  kỳ vọng: driver=none targetStrain=null
+  thực tế: status=insufficient_data driver=none targetStrain=null
+  headline: Chưa đủ dữ liệu để gợi ý (24 ký tự)
+  - [sleep] Đeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn
+  skipped: recovery_zone
+
+[PASS] lỗi: Hồi phục 120
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+[PASS] lỗi: dải xanh không khớp Hồi phục 50
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+[PASS] lỗi: cân nặng 0
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+[PASS] lỗi: giờ ngủ 25:00
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+[PASS] lỗi: ngày sai dạng
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+[PASS] cùng đầu vào cho cùng kết quả (toàn bộ 57 ca, so JSON.stringify)
+
+Tổng: 58 ca, 0 FAIL.
+exit=0

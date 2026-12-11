@@ -1,0 +1,26 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4851/api/me/profile",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "Content-Type": "application/json",
+    "cookie": "[đã che]"
+  },
+  "requestBody": {
+    "weightKg": "68"
+  },
+  "status": 400,
+  "responseBody": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Dữ liệu gửi lên không hợp lệ.",
+      "details": [
+        {
+          "path": "weightKg",
+          "message": "Cân nặng phải là số kg từ 30 đến 250, hoặc null để xoá."
+        }
+      ]
+    }
+  },
+  "ranAt": "2026-12-11T15:16:45Z"
+}

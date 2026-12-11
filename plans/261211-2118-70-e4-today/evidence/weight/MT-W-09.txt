@@ -1,0 +1,12 @@
+# MT-W-09: PUT weightKg 70 (người A) rồi kiểm job recompute-scores. TRẠNG THÁI: BLOCKED (một phần).
+ranAt=2026-12-11T15:19:49Z
+PUT: HTTP 200, weightKg lưu = 70
+updated_at trước: 2026-12-11 15:16:46.042+00
+updated_at sau:   2026-12-11 15:19:49.481+00
+dòng log 'Không xếp được job tính lại điểm' trước/sau: 0 / 1
+--- nguyên nhân chặn (api log, không có bí mật):
+12/11/2026, 10:19:49 PM   ERROR [ProfileService] Không xếp được job tính lại điểm sau khi đổi hồ sơ: pg-boss is not installed
+--- schema hàng đợi pgboss:
+0 (0 = chưa có)
+--- chưa kiểm được: pgboss.job có đúng một job recompute-scores với 28 ngày kết thúc 11/12/2026 (giờ Asia/Ho_Chi_Minh).
+Lý do: runbook weight-profile.md không có bước queue:migrate (E3 có); bước đó cần kinetiq_owner, mà lane này không có mật khẩu owner qua TCP.

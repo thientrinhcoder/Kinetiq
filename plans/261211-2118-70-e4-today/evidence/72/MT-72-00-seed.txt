@@ -1,0 +1,46 @@
+# seed:days người A (90 ngày, seed 7) và người B (30 ngày, seed 11), --end 2026-12-11; email đã che
+ranAt=2026-12-11T15:10:47Z
+$ node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env src/scripts/seed-days.ts -- --email <email-A> --days 90 --seed 7 --end 2026-12-11
+Đã ghi 90 daily_metrics, 90 sleeps, 55 activities, 64746 hr_samples (2026-09-13 → 2026-12-11) vào kinetiq_e4_qa.
+$ pnpm --filter "@kinetiq/worker^..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-recompute.js -- --user <user-id-A> --from 2026-09-13 --to 2026-12-11
+Scope: 4 of 10 workspace projects
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+.env not found. Continuing without it.
+Tính lại điểm <user-id-A> từ 2026-09-13 tới 2026-12-11 (90 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 90     │
+│ dong_ghi      │ 263    │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+exitA=0
+$ node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env src/scripts/seed-days.ts -- --email <email-B> --days 30 --seed 11 --end 2026-12-11
+Đã ghi 30 daily_metrics, 30 sleeps, 22 activities, 21546 hr_samples (2026-11-12 → 2026-12-11) vào kinetiq_e4_qa.
+$ pnpm --filter "@kinetiq/worker^..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-recompute.js -- --user <user-id-B> --from 2026-11-12 --to 2026-12-11
+Scope: 4 of 10 workspace projects
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+.env not found. Continuing without it.
+Tính lại điểm <user-id-B> từ 2026-11-12 tới 2026-12-11 (30 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 30     │
+│ dong_ghi      │ 83     │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+exitB=0

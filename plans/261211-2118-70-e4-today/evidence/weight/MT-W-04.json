@@ -1,0 +1,20 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4851/api/me/profile",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "Content-Type": "application/json",
+    "cookie": "[đã che]"
+  },
+  "requestBody": {
+    "sex": "female"
+  },
+  "status": 200,
+  "responseBody": {
+    "birthYear": null,
+    "sex": "female",
+    "sleepNeedBaseMin": null,
+    "weightKg": 68.5
+  },
+  "ranAt": "2026-12-11T15:16:36Z"
+}

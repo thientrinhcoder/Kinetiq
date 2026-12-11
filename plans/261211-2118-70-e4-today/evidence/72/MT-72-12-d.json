@@ -1,0 +1,133 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today?date=2026-11-20",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 200,
+  "responseBody": {
+    "date": "2026-11-20",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "algoVersion": "1.1.0",
+    "scores": {
+      "recovery": {
+        "value": 20,
+        "zone": "red",
+        "flags": []
+      },
+      "sleep": {
+        "value": 83,
+        "flags": [
+          "default_profile_used"
+        ]
+      },
+      "strain": {
+        "value": 10.8,
+        "flags": [
+          "default_profile_used"
+        ]
+      }
+    },
+    "metrics": [
+      {
+        "key": "hrv_night",
+        "value": 48.5,
+        "unit": "ms",
+        "deltaFromBaseline": -7.9
+      },
+      {
+        "key": "resting_hr",
+        "value": 56,
+        "unit": "bpm",
+        "deltaFromBaseline": 2.3
+      },
+      {
+        "key": "sleep_duration",
+        "value": 425,
+        "unit": "min",
+        "deltaFromBaseline": -11
+      },
+      {
+        "key": "steps",
+        "value": 12568,
+        "unit": "steps",
+        "deltaFromBaseline": 1782
+      }
+    ],
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "recommendation": {
+      "status": "ready",
+      "driver": "recovery_red",
+      "headline": "Hồi phục thấp: ưu tiên hồi phục",
+      "items": [
+        {
+          "kind": "training",
+          "text": "Đi bộ 30 phút vùng 1, giãn cơ 15 phút"
+        },
+        {
+          "kind": "sleep",
+          "text": "Đi ngủ lúc 21:40 để đủ 8g30p"
+        },
+        {
+          "kind": "sleep",
+          "text": "Nợ ngủ 1g16p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+        },
+        {
+          "kind": "sleep",
+          "text": "Độ đều giấc ngủ 69/100, lệch trung bình khoảng 27 phút: giữ giờ dậy cố định"
+        },
+        {
+          "kind": "nutrition",
+          "text": "Hạn cà phê 13:40 · Hạn ăn tối 18:40 · Uống khoảng 2.620 ml nước"
+        }
+      ],
+      "targetStrain": {
+        "min": null,
+        "max": 7.8
+      },
+      "facts": {
+        "recoveryZone": "red",
+        "recoveryScore": 20,
+        "alerts": [],
+        "acwr": 0.7673298221805823,
+        "loadBand": "decreasing",
+        "highStrainStreakDays": 0,
+        "sleepDebtMin": 75.70628396820189,
+        "sleepConsistency": 69.47762098733276,
+        "bedtime": "21:40",
+        "caffeineCutoff": "13:40",
+        "dinnerCutoff": "18:40",
+        "waterMl": 2620,
+        "topSport28d": "running",
+        "skipped": [
+          {
+            "rule": "stress_energy",
+            "reason": "Chưa có điểm Căng thẳng và Năng lượng"
+          },
+          {
+            "rule": "journal_habits",
+            "reason": "Chưa có nhật ký"
+          }
+        ]
+      }
+    },
+    "activities": [
+      {
+        "activityId": "seed-7-2026-11-20",
+        "type": "running",
+        "name": "Chạy bộ buổi chiều",
+        "startAt": "2026-11-20T10:42:00.000Z",
+        "durationMin": 52,
+        "strain": 10.8
+      }
+    ],
+    "updatedAt": "2026-12-11T15:10:47.611Z"
+  },
+  "ranAt": "2026-12-11T15:21:59Z"
+}

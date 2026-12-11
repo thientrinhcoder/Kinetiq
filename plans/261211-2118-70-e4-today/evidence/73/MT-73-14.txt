@@ -1,0 +1,14 @@
+# MT-73-14: tính xác định: cùng đầu vào cho cùng kết quả
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 1, PASS: 1, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 507
+
+[PASS] cùng đầu vào cho cùng kết quả (toàn bộ 57 ca, so JSON.stringify)
+
+exit=0
+
+
+# Chạy lần hai: pnpm --filter @kinetiq/scoring recommend:demo (cùng lệnh), so từng dòng với lần đầu
+ranAt=2026-12-11T15:19:29Z
+diff -- lần 1 (bỏ dòng exit) và lần 2: 0 dòng khác biệt (0 = giống hệt)
+lần 2 dòng cuối: Tổng: 58 ca, 0 FAIL.

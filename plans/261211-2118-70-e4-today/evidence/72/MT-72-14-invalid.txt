@@ -1,0 +1,12 @@
+# MT-72-14 (phần 3): giá trị KINETIQ_RATE_LIMIT_PER_MIN sai làm API không khởi động (lệnh: pnpm --filter @kinetiq/api start, biến đặt trên dòng lệnh)
+ranAt=2026-12-11T15:23:01Z
+--- giá trị: "0"
+Error: KINETIQ_RATE_LIMIT_PER_MIN không hợp lệ: "0" (cần số nguyên từ 1 trở lên)
+exit=1 (đã kiểm: mã thoát 1 cho cả ba)
+--- giá trị: "abc"
+Error: KINETIQ_RATE_LIMIT_PER_MIN không hợp lệ: "abc" (cần số nguyên từ 1 trở lên)
+exit=1 (đã kiểm: mã thoát 1 cho cả ba)
+--- giá trị: "30.5"
+Error: KINETIQ_RATE_LIMIT_PER_MIN không hợp lệ: "30.5" (cần số nguyên từ 1 trở lên)
+exit=1 (đã kiểm: mã thoát 1 cho cả ba)
+listener sau ba lần thử: 0 (không còn tiến trình)

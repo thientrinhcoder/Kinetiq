@@ -1,0 +1,15 @@
+# MT-72-16: seed:days từ chối môi trường không an toàn và là xác định (email đã che, user id đã che)
+ranAt=2026-12-11T15:18:05Z
+--- lệnh 1: database không phải kinetiq_*
+Từ chối chạy seed:days trên database "kinetiq": chỉ chạy trên database dev/QA tên bắt đầu bằng "kinetiq_".
+exit=1 0 0
+--- lệnh 2: NODE_ENV=production
+Từ chối chạy seed:days khi NODE_ENV=production.
+--- lệnh 3: email không tồn tại
+Không có người dùng với email "<email-thử-không-tồn-tại>" trong database kinetiq_e4_qa.
+--- sau 3 lệnh, đếm daily_metrics người A
+90|2026-09-13|2026-12-11
+--- chạy lại seed A cùng tham số (upsert)
+Đã ghi 90 daily_metrics, 90 sleeps, 55 activities, 64750 hr_samples (2026-09-13 → 2026-12-11) vào kinetiq_e4_qa.
+--- sau chạy lại
+90|2026-09-13|2026-12-11

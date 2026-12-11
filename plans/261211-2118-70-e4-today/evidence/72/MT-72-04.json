@@ -1,0 +1,143 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today?date=2026-12-10",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 200,
+  "responseBody": {
+    "date": "2026-12-10",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "algoVersion": "1.1.0",
+    "scores": {
+      "recovery": {
+        "value": 21,
+        "zone": "red",
+        "flags": []
+      },
+      "sleep": {
+        "value": 80,
+        "flags": [
+          "default_profile_used"
+        ]
+      },
+      "strain": {
+        "value": 0,
+        "flags": [
+          "default_profile_used"
+        ]
+      }
+    },
+    "metrics": [
+      {
+        "key": "hrv_night",
+        "value": 34,
+        "unit": "ms",
+        "deltaFromBaseline": -19.2
+      },
+      {
+        "key": "resting_hr",
+        "value": 51,
+        "unit": "bpm",
+        "deltaFromBaseline": -3
+      },
+      {
+        "key": "sleep_duration",
+        "value": 406,
+        "unit": "min",
+        "deltaFromBaseline": -32
+      },
+      {
+        "key": "steps",
+        "value": 3543,
+        "unit": "steps",
+        "deltaFromBaseline": -6384
+      }
+    ],
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "recommendation": {
+      "status": "ready",
+      "driver": "hrv_low_streak",
+      "headline": "HRV thấp 3 ngày: ưu tiên giãn cơ",
+      "items": [
+        {
+          "kind": "training",
+          "text": "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn"
+        },
+        {
+          "kind": "sleep",
+          "text": "Đi ngủ lúc 22:04 để đủ 8g30p"
+        },
+        {
+          "kind": "sleep",
+          "text": "Nợ ngủ 1g26p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+        },
+        {
+          "kind": "sleep",
+          "text": "Độ đều giấc ngủ 68/100, lệch trung bình khoảng 29 phút: giữ giờ dậy cố định"
+        },
+        {
+          "kind": "recovery",
+          "text": "HRV đêm 38 → 36 → 34 ms: giãn cơ 15 phút, không tập cường độ cao"
+        },
+        {
+          "kind": "nutrition",
+          "text": "Hạn cà phê 14:04 · Hạn ăn tối 19:04"
+        }
+      ],
+      "targetStrain": {
+        "min": null,
+        "max": 8
+      },
+      "facts": {
+        "recoveryZone": "red",
+        "recoveryScore": 21,
+        "alerts": [
+          {
+            "code": "hrv_low_streak",
+            "series": [
+              38,
+              36,
+              34
+            ],
+            "unit": "ms",
+            "baseline": 53.5
+          }
+        ],
+        "acwr": 0.4811687459840977,
+        "loadBand": "decreasing",
+        "highStrainStreakDays": 0,
+        "sleepDebtMin": 86.43833333333333,
+        "sleepConsistency": 67.96710246364171,
+        "bedtime": "22:04",
+        "caffeineCutoff": "14:04",
+        "dinnerCutoff": "19:04",
+        "waterMl": null,
+        "topSport28d": "running",
+        "skipped": [
+          {
+            "rule": "water",
+            "reason": "Chưa có cân nặng"
+          },
+          {
+            "rule": "stress_energy",
+            "reason": "Chưa có điểm Căng thẳng và Năng lượng"
+          },
+          {
+            "rule": "journal_habits",
+            "reason": "Chưa có nhật ký"
+          }
+        ]
+      }
+    },
+    "activities": [],
+    "updatedAt": "2026-12-11T15:10:47.611Z"
+  },
+  "ranAt": "2026-12-11T15:11:41Z"
+}

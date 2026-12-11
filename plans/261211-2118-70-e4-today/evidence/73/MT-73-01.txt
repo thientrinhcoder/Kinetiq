@@ -1,0 +1,47 @@
+# MT-73-01: 10.2 dòng 1: ốm, HRV, nhịp tim nghỉ, nhịp thở
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 4, PASS: 4, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 3, 12, 22, 32
+
+[PASS] 10.2 dòng 1: ốm (dấu hiệu sắp ốm)
+  kỳ vọng: driver=illness targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=illness targetStrain={"min":null,"max":8}
+  headline: Có dấu hiệu sắp ốm: nên nghỉ hôm nay (36 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.2 dòng 1: cảnh báo HRV thấp 3 ngày
+  kỳ vọng: driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.2 dòng 1: cảnh báo nhịp tim nghỉ cao 3 ngày
+  kỳ vọng: driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=rhr_high_streak targetStrain={"min":null,"max":8}
+  headline: Nhịp nghỉ cao 3 ngày: tập nhẹ thôi (34 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp tim nghỉ 57 → 58 → 60 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.2 dòng 1: cảnh báo nhịp thở cao 2 đêm
+  kỳ vọng: driver=resp_high targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=resp_high targetStrain={"min":null,"max":8}
+  headline: Nhịp thở cao 2 đêm: nên tập nhẹ (31 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Nhịp thở khi ngủ 16,8 → 17,2 nhịp/phút: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

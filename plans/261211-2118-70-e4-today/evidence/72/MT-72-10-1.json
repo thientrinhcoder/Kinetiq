@@ -1,0 +1,109 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today?date=2026-10-20",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 200,
+  "responseBody": {
+    "date": "2026-10-20",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "algoVersion": "1.1.0",
+    "scores": {
+      "recovery": {
+        "value": null,
+        "zone": null,
+        "flags": []
+      },
+      "sleep": {
+        "value": null,
+        "flags": []
+      },
+      "strain": {
+        "value": null,
+        "flags": []
+      }
+    },
+    "metrics": [
+      {
+        "key": "hrv_night",
+        "value": null,
+        "unit": "ms",
+        "deltaFromBaseline": null
+      },
+      {
+        "key": "resting_hr",
+        "value": null,
+        "unit": "bpm",
+        "deltaFromBaseline": null
+      },
+      {
+        "key": "sleep_duration",
+        "value": null,
+        "unit": "min",
+        "deltaFromBaseline": null
+      },
+      {
+        "key": "steps",
+        "value": null,
+        "unit": "steps",
+        "deltaFromBaseline": null
+      }
+    ],
+    "calibration": {
+      "stage": "learning",
+      "daysCollected": 0,
+      "daysRequired": 14
+    },
+    "recommendation": {
+      "status": "insufficient_data",
+      "driver": "none",
+      "headline": "Chưa đủ dữ liệu để gợi ý",
+      "items": [
+        {
+          "kind": "sleep",
+          "text": "Đeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn"
+        }
+      ],
+      "targetStrain": null,
+      "facts": {
+        "recoveryZone": null,
+        "recoveryScore": null,
+        "alerts": [],
+        "acwr": null,
+        "loadBand": null,
+        "highStrainStreakDays": 0,
+        "sleepDebtMin": null,
+        "sleepConsistency": null,
+        "bedtime": null,
+        "caffeineCutoff": null,
+        "dinnerCutoff": null,
+        "waterMl": null,
+        "topSport28d": null,
+        "skipped": [
+          {
+            "rule": "hrv_low_streak",
+            "reason": "Nền HRV chưa đủ để so sánh"
+          },
+          {
+            "rule": "rhr_high_streak",
+            "reason": "Nền nhịp tim nghỉ chưa đủ để so sánh"
+          },
+          {
+            "rule": "resp_high",
+            "reason": "Nền nhịp thở chưa đủ để so sánh"
+          },
+          {
+            "rule": "recovery_zone",
+            "reason": "Chưa có điểm Hồi phục"
+          }
+        ]
+      }
+    },
+    "activities": [],
+    "updatedAt": "2026-12-11T15:10:52.938Z"
+  },
+  "ranAt": "2026-12-11T15:12:38Z"
+}

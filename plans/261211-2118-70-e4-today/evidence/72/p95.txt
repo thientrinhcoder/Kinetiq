@@ -1,0 +1,27 @@
+# MT-72-15: p95 GET /api/today, 90 ngày (người A), 500 request, đồng thời 10, khởi động 50, KINETIQ_RATE_LIMIT_PER_MIN=100000
+ranAt=2026-12-11T15:17:47Z
+## Máy đo
+CPU: Apple M4
+Số nhân logic: 10
+RAM: 24 GB
+macOS: 26.6.2 (arm64)
+Node: v22.20.0; pnpm: 11.22.0
+PostgreSQL (container): 18.6
+## Lượt 1: ?date=2026-12-10
+URL: /api/today?date=2026-12-10
+Khởi động: 50 request; đo: 500 request, 10 luồng song song
+Thời gian đo: 0.66 s (761.6 request/s)
+p50: 13.0 ms
+p95: 16.6 ms
+p99: 19.4 ms
+max: 20.4 ms
+Không phải 2xx: 0
+## Lượt 2: không có date (hôm nay giờ Việt Nam)
+URL: /api/today
+Khởi động: 50 request; đo: 500 request, 10 luồng song song
+Thời gian đo: 0.58 s (855.7 request/s)
+p50: 11.7 ms
+p95: 13.8 ms
+p99: 15.0 ms
+max: 15.7 ms
+Không phải 2xx: 0

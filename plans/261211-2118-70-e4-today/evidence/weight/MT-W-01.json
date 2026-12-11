@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/me/profile",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 200,
+  "responseBody": {
+    "birthYear": null,
+    "sex": "unspecified",
+    "sleepNeedBaseMin": null,
+    "weightKg": null
+  },
+  "ranAt": "2026-12-11T15:16:36Z"
+}
