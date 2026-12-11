@@ -1,0 +1,19 @@
+# MT-69API-03 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+# Trong cửa sổ 07/11–04/12 của ngày 05/12: 20/11 (chỉ số ngày), 21/11 (cả chỉ số lẫn giấc ngủ), 04/12 (giấc ngủ).
+# Ngoài cửa sổ: 06/11 (29 ngày trước) và chính 05/12.
+for d in 2026-11-06 2026-11-20 2026-11-21 2026-12-05; do db "insert into daily_metrics (user_id, metric_date, steps) values ('$A_ID', '$d', 8432)"; done
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+for d in 2026-11-21 2026-12-04; do db "insert into sleeps (user_id, sleep_date, sleep_start, sleep_end, asleep_seconds) values ('$A_ID', '$d', '${d}T22:40:00+07', '${d}T22:40:00+07'::timestamptz + interval '7 hours 15 minutes', 26100)"; done
+INSERT 0 1
+INSERT 0 1
+call A GET /api/scores/2026-12-05 > $MT/03.txt; tail -1 $MT/03.txt
+HTTP 200
+head -1 $MT/03.txt | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"learning","daysCollected":3,"daysRequired":14},"recovery":null,"sleep":null,"strain":null}
+head -1 $MT/03.txt | jq -c '{rc: .recovery.components, sb: .sleep.bedtime, act: .strain.activities, target: .strain.target}'
+{"rc":[],"sb":null,"act":[],"target":null}
+call A GET /api/scores/2026-11-01 | head -1 | jq -c .calibration
+{"stage":"learning","daysCollected":0,"daysRequired":14}

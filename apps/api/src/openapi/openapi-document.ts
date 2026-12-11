@@ -11,6 +11,7 @@ import {
   ListMembersResponseSchema,
   MeResponseSchema,
   ProfileSchema,
+  ScoreDaySchema,
   SourceConnectionSchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
@@ -273,6 +274,26 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           security: sessionSecurity,
           responses: {
             "200": { description: "Trạng thái đồng bộ", ...json(SyncStatusSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/scores/{date}": {
+        get: {
+          operationId: "getScoreDay",
+          summary:
+            "Điểm Hồi phục, Giấc ngủ, Strain của chính mình trong một ngày kèm thành phần giải thích; đọc phiên bản công thức hiện hành nếu có, không thì phiên bản mới nhất đã có",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-01" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Điểm của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có điểm: calibration.stage = learning, ba điểm null, daysCollected là số ngày có dữ liệu trong 28 ngày trước (tối đa 14)",
+              ...json(ScoreDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,

@@ -39,3 +39,10 @@ describe("OpenAPI: hồ sơ", () => {
   it.todo("components.schemas có Profile, Sex, UpdateProfileRequest; Sex gồm male, female, unspecified");
   it.todo("biên: Profile.sleepNeedBaseMin có minimum 390, maximum 570 và cho phép null");
 });
+
+describe("OpenAPI: điểm", () => {
+  it.todo("có GET /api/scores/{date} yêu cầu phiên, tham số đường dẫn date, trả 200 ScoreDay");
+  it.todo("khai báo 400 ApiError (VALIDATION_FAILED), 401 UNAUTHENTICATED, 403 PASSWORD_CHANGE_REQUIRED, 429");
+  it.todo("components.schemas có ScoreDay, RecoveryScoreDetail, SleepScoreDetail, StrainScoreDetail, ScoreCalibration, ScoreFlag");
+  it.todo("biên: không xuất schema lưu Stored…Components (chỉ dùng nội bộ giữa worker và API)");
+});

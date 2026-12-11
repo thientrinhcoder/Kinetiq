@@ -1,0 +1,15 @@
+# MT-69API-02 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+score $A_ID 2026-12-01 recovery 75.7 1.1.0 full "$REC"
+INSERT 0 1
+score $A_ID 2026-12-01 sleep 86.4 1.1.0 full "$SLP"
+INSERT 0 1
+score $A_ID 2026-12-01 strain 11.05 1.1.0 full "$STR"
+INSERT 0 1
+call A GET /api/scores/2026-12-01 > $MT/02.txt; tail -1 $MT/02.txt
+HTTP 200
+head -1 $MT/02.txt | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":75.7,"sleep":86.4,"strain":11.05}
+head -1 $MT/02.txt | jq -c '.recovery | {band, cap, flags, components: [.components[] | {key, value, baseline, weight, contribution}]}'
+{"band":"green","cap":null,"flags":[],"components":[{"key":"hrv","value":61,"baseline":58,"weight":0.5,"contribution":0.252},{"key":"resting_hr","value":53,"baseline":54,"weight":0.25,"contribution":0.125},{"key":"sleep","value":92,"baseline":null,"weight":0.15,"contribution":0.07},{"key":"respiration","value":14.5,"baseline":14.6,"weight":0.1,"contribution":0}]}
+head -1 $MT/02.txt | jq -c '{bedtime: .sleep.bedtime, need: .sleep.need.totalMin, activity: .strain.activities[0].name, target: .strain.target, load: .strain.load.band}'
+{"bedtime":"21:25","need":500.3,"activity":"Chạy bộ buổi sáng","target":{"min":11.6,"max":14.6,"cap":null},"load":"optimal"}

@@ -1,0 +1,16 @@
+# MT-69API-09 — chạy 11/12/2026 15:05 (giờ Việt Nam), Chrome headless shell 402×874, prefers-reduced-motion
+# Ảnh: MT-69API-09-402-hoi-phuc.png, -dang-hoc.png, -1.0.2.png, -mau-thap.png, -api-tat.png
+
+/diem/2026-12-01/hoi-phuc
+  vòng "76 %", aria-label "Hồi phục 76%, hồi phục tốt.", "HRV đêm qua 61 ms, cao hơn nền 3 ms",
+  "Trọng số 50% · đóng góp +0,25", "algo_version 1.1.0"
+  trình duyệt 402×874: innerWidth 402, scrollWidth 402 (không cuộn ngang)
+/diem/2026-12-05/hoi-phuc
+  "Đang học cơ thể bạn (3/14 ngày)", "algo_version 1.1.0"
+/diem/2026-12-02/hoi-phuc
+  vòng "65 %", "Hồi phục vừa", "algo_version 1.0.2"   (dòng 1.0.2 trong DB: 64,8 → dữ liệu từ API)
+/diem/2026-12-02/hoi-phuc?mau=thap
+  vòng "15 %", "Cần nghỉ ngơi", "algo_version 1.1.0" (mẫu cố định)
+API tắt, /diem/2026-12-01/hoi-phuc
+  HTML server: "Chưa tải được điểm", "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."
+  Màn sau khi JS chạy: lớp chặn tuyến phủ "Chưa kiểm tra được phiên đăng nhập" + nút "Thử lại" (ảnh -api-tat.png)

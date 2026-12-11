@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Nền cá nhân, giao diện giải thích"
-status: in-progress
+status: completed
 priority: P0
 effort: "2 luồng song song"
 dependencies: [1]
@@ -19,7 +19,7 @@ gắn vào ngày dậy ở bất kỳ giờ nào (Spec §2.1, sửa 11/12), ng�
 ca ngủ 23:30–06:10 gắn vào ngày thức dậy, Φ sai số < 1e−7; ca còn lại `it.todo`. Kịch bản
 `manual-tests/55-baseline-day-validation.md` (lệnh in kết quả cho dữ liệu mẫu).
 
-- [ ] Nền, EWMA, Φ, ngày sinh lý, kiểm tra hợp lệ
+- [x] Nền, EWMA, Φ, ngày sinh lý, kiểm tra hợp lệ
 
 ## `fe-explain` (#69, phần giao diện)
 
@@ -39,7 +39,7 @@ hoá vào bảng `source_hr_profiles` (migration 0010, RLS), máy chủ giả l�
 `readHrProfile` trả `hrMaxBpm` và `hrZoneFloorsBpm` cho `ProfileInput`. Kịch bản
 `manual-tests/hr-zones-sync.md`.
 
-- [ ] Đồng bộ, bảng, chuẩn hoá, hàm đọc
+- [x] Đồng bộ, bảng, chuẩn hoá, hàm đọc
 
 ## Ghi chú sau `fe-explain`
 
