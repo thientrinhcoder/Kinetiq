@@ -8,3 +8,6 @@ export * from "./baseline.js";
 export * from "./ewma.js";
 export * from "./normal-cdf.js";
 export * from "./validate.js";
+export * from "./load.js";
+export * from "./target-strain.js";
+export * from "./hr-zones.js";
