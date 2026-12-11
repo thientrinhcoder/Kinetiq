@@ -30,3 +30,20 @@ describe("deleteNormalizedRange, digestNormalizedRange", () => {
   it.todo("băm đổi khi một giá trị cột nội dung đổi");
   it.todo("bảng rỗng trong khoảng có số dòng 0 và băm của mảng rỗng");
 });
+
+describe("replaceHrProfile", () => {
+  it.todo("đọc dòng heart-rate-zones mới nhất của người đó và upsert source_hr_profiles theo (user_id, source)");
+  it.todo("chạy lại với cùng bản thô thì vẫn một dòng, giữ created_at, cập nhật updated_at");
+  it.todo("bản thô mới có HRmax khác thì ghi đè HRmax và raw_payload_id trỏ bản thô mới");
+  it.todo("biên: chưa có bản thô heart-rate-zones thì không ghi gì, trả null");
+  it.todo("biên: bản thô không có bộ DEFAULT hay bộ chung thì giữ nguyên dòng cũ");
+  it.todo("cách ly: chạy trong withUserContext của A không đọc được bản thô heart-rate-zones của B");
+});
+
+describe("readHrProfile", () => {
+  it.todo("trả { hrMaxBpm: 186, hrZoneFloorsBpm: [93, 112, 130, 149, 168] } khớp ProfileInput của @kinetiq/scoring");
+  it.todo("biên: chưa có dòng source_hr_profiles thì trả { hrMaxBpm: null, hrZoneFloorsBpm: null }");
+  it.todo("biên: thiếu một trong năm mốc vùng thì hrZoneFloorsBpm là null, hrMaxBpm vẫn có");
+  it.todo("cách ly: đọc bằng userId của A không bao giờ thấy dòng của B (RLS), kể cả khi truyền source đúng");
+  it.todo("lỗi: userId rỗng thì withUserContext ném lỗi tiếng Việt, không truy vấn");
+});

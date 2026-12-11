@@ -1,0 +1,5 @@
+A đọc source_hr_profiles của B|0
+A đọc raw heart-rate-zones của B|0
+B đọc dòng của chính B (đối chứng)|1
+A sửa HRmax của B: UPDATE 0
+A chèn dòng mang user_id B: row-level security

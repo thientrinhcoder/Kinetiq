@@ -1,10 +1,10 @@
 import { describe, it } from "vitest";
 
-describe("schema health: cột chung của mười một bảng cá nhân", () => {
+describe("schema health: cột chung của mười hai bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
-  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả mười một bảng trong một câu lệnh");
+  it.todo("xoá user thì xoá theo toàn bộ dòng của người đó ở cả mười hai bảng trong một câu lệnh");
   it.todo("lỗi: ghi dòng với user_id không tồn tại bị khoá ngoại từ chối");
   it.todo("lỗi: cột source nhận giá trị ngoài 'garmin' bị ràng buộc CHECK từ chối");
 });
@@ -89,6 +89,17 @@ describe("schema health: profiles", () => {
   it.todo("xoá user thì cascade xoá dòng profiles");
 });
 
+describe("schema health: source_hr_profiles", () => {
+  it.todo("khoá (user_id, source): mỗi người một hồ sơ nhịp tim cho mỗi nguồn; đồng bộ lại thì upsert");
+  it.todo("mọi cột bpm cho phép null; raw_payload_id trỏ bản thô của chính người đó (khoá ngoại ghép)");
+  it.todo("biên: hr_max_used_bpm 100 và 240, hr_rest_used_bpm 25 và 120, lthr_bpm 80 và 240, mốc vùng 30 và 240 được nhận");
+  it.todo("lỗi: hr_max_used_bpm 99 hoặc 241 bị CHECK source_hr_profiles_hr_max_check từ chối (23514)");
+  it.todo("lỗi: zone3_floor_bpm không lớn hơn zone2_floor_bpm bị CHECK source_hr_profiles_zone_order_check từ chối");
+  it.todo("lỗi: source ngoài 'garmin' bị CHECK source_hr_profiles_source_check từ chối");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 12 bảng");
+  it.todo("xoá user thì cascade xoá dòng source_hr_profiles");
+});
+
 describe("schema health: history_backfills", () => {
   it.todo("khoá (user_id, source): mỗi người một tiến độ nạp lịch sử cho một nguồn");
   it.todo("status chỉ nhận 'pending', 'running', 'done', 'failed'; mặc định pending");
@@ -109,8 +120,8 @@ describe("schema health: notification_prefs", () => {
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu mười một bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười một bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu mười hai bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười hai bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
 });

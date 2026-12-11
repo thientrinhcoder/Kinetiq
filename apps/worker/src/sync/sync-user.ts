@@ -1,5 +1,6 @@
 // Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
-// lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng,
+// lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng và
+// upsert hồ sơ nhịp tim (`source_hr_profiles`),
 // xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn), đóng `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
 // Không phụ thuộc pg-boss: handler của hàng đợi (luồng lịch, `POST /api/sync`, nạp lịch sử) gọi hàm này.
 import {
@@ -30,6 +31,7 @@ import { changedPhysiologicalDays } from "./changed-days.js";
 import {
   normalizeRows,
   readRawPayloads,
+  replaceHrProfile,
   replaceNormalizedRange,
   type NormalizedCounts,
   type UserSourceRange,
@@ -75,6 +77,8 @@ export interface SyncUserDeps {
 
 export interface SyncUserCounts extends NormalizedCounts {
   rawPayloads: number;
+  /** 1 khi lần này ghi `source_hr_profiles` (có bộ vùng dùng được), 0 khi không. */
+  sourceHrProfiles: number;
   /** Bản thô mới hoặc có băm khác lần trước. */
   rawPayloadsChanged: number;
 }
@@ -279,6 +283,8 @@ export async function syncUser(
       const previous = await readRawPayloads(tx, scope);
       const raw = await upsertRawPayloads(tx, owner, payloads);
       const replaced = await replaceNormalizedRange(tx, scope);
+      // Hồ sơ nhịp tim không theo ngày: upsert từ bản thô `heart-rate-zones` mới nhất trong cùng transaction.
+      const hrProfile = await replaceHrProfile(tx, owner);
       const changedDays = changedPhysiologicalDays({
         before: normalizeRows(scope, previous),
         after: replaced.data,
@@ -293,7 +299,12 @@ export async function syncUser(
             )
           : null;
       await finishRun(tx, runId, null);
-      const counts: SyncUserCounts = { rawPayloads: raw.written, rawPayloadsChanged: raw.changed, ...replaced.counts };
+      const counts: SyncUserCounts = {
+        rawPayloads: raw.written,
+        rawPayloadsChanged: raw.changed,
+        ...replaced.counts,
+        sourceHrProfiles: hrProfile ? 1 : 0,
+      };
       return { counts, changedDays, recomputeJobId };
     });
     return { runId, status: "succeeded", ...written };

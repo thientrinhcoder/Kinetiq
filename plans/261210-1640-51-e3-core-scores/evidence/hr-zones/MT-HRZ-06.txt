@@ -1,0 +1,4 @@
+ĐẠT   source_hr_profiles
+RLS phủ đủ 12 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle)
+source_hr_profiles_hr_max_check
+source_hr_profiles_zone_order_check

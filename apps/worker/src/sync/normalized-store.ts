@@ -1,23 +1,31 @@
 // Đọc `raw_payloads` đã lưu, chuẩn hoá và ghi bốn bảng chuẩn hoá cho một khoảng ngày. Mọi hàm chạy
 // trong transaction của `withUserContext` của chính người đang đồng bộ; RLS chặn mọi dòng của người
 // khác. Đồng bộ (`syncUser`) và chuẩn hoá lại (`renormalize`) dùng chung đường này nên cho cùng kết quả.
+// Hồ sơ nhịp tim (`source_hr_profiles`) không theo ngày: `replaceHrProfile` ghi, `readHrProfile` đọc.
 import {
   activities,
   dailyMetrics,
   hrSamples,
   rawPayloads,
   sleeps,
+  sourceHrProfiles,
+  withUserContext,
+  type Database,
   type DataSource,
   type UserTransaction,
 } from "@kinetiq/db";
+import type { ProfileInput } from "@kinetiq/scoring";
 import {
+  HR_ZONES_ENDPOINT,
   normalizeGarmin,
+  normalizeGarminHrProfile,
   vietnamDayBounds,
   type DateRange,
   type GarminRawPayloadRow,
   type NormalizedGarminData,
+  type NormalizedHrProfile,
 } from "@kinetiq/sources";
-import { and, asc, eq, getTableColumns, gte, lt, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, lt, lte, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { canonicalHash } from "./canonical-json.js";
 
@@ -293,5 +301,85 @@ export async function digestNormalizedRange(
         .where(where.activities)
         .orderBy(asc(activities.sourceActivityId)),
     ),
+  };
+}
+
+// --- hồ sơ nhịp tim nguồn -----------------------------------------------------------------------
+
+export interface UserSource {
+  userId: string;
+  source: DataSource;
+}
+
+const HR_PROFILE_NORMALIZERS: Record<DataSource, (rows: GarminRawPayloadRow[]) => NormalizedHrProfile | null> = {
+  garmin: normalizeGarminHrProfile,
+};
+
+/**
+ * Chuẩn hoá bản thô `heart-rate-zones` mới nhất (theo `fetched_at`) của người đó rồi upsert
+ * `source_hr_profiles` theo `(user_id, source)`: chạy lại không thêm dòng, giữ `created_at`. Không có bản
+ * thô, hoặc bản mới nhất không có bộ `DEFAULT` hay bộ chung, thì không ghi gì (dòng cũ giữ nguyên) và trả
+ * `null`. Chạy trong `withUserContext` của chính người đó.
+ */
+export async function replaceHrProfile(tx: UserTransaction, owner: UserSource): Promise<NormalizedHrProfile | null> {
+  const rows = await tx
+    .select({
+      id: rawPayloads.id,
+      endpoint: rawPayloads.endpoint,
+      windowStart: rawPayloads.windowStart,
+      windowEnd: rawPayloads.windowEnd,
+      payload: rawPayloads.payload,
+      fetchedAt: rawPayloads.fetchedAt,
+    })
+    .from(rawPayloads)
+    .where(
+      and(
+        eq(rawPayloads.userId, owner.userId),
+        eq(rawPayloads.source, owner.source),
+        eq(rawPayloads.endpoint, HR_ZONES_ENDPOINT),
+      ),
+    )
+    .orderBy(desc(rawPayloads.fetchedAt), desc(rawPayloads.windowStart), desc(rawPayloads.id))
+    .limit(1);
+  const profile = HR_PROFILE_NORMALIZERS[owner.source](rows);
+  if (!profile) return null;
+  await tx
+    .insert(sourceHrProfiles)
+    .values({ userId: owner.userId, source: owner.source, ...profile })
+    .onConflictDoUpdate({
+      target: [sourceHrProfiles.userId, sourceHrProfiles.source],
+      set: excludedSet(sourceHrProfiles, ["userId", "source", "createdAt"]),
+    });
+  return profile;
+}
+
+/** Phần hồ sơ tính điểm lấy từ nguồn: HRmax và mốc dưới năm vùng (`ProfileInput` của `@kinetiq/scoring`). */
+export type SourceHrProfileInput = Pick<ProfileInput, "hrMaxBpm" | "hrZoneFloorsBpm">;
+
+/**
+ * Đọc hồ sơ nhịp tim nguồn của một người cho luồng tính điểm, trong `withUserContext` của chính người
+ * đó (RLS chặn dòng người khác). Chưa có dòng thì cả hai trường null; thiếu một trong năm mốc vùng thì
+ * `hrZoneFloorsBpm` null (công thức dùng Karvonen), `hrMaxBpm` vẫn trả nếu có (thiếu thì Tanaka).
+ */
+export async function readHrProfile(db: Database, userId: string, source: DataSource): Promise<SourceHrProfileInput> {
+  const [row] = await withUserContext(db, { userId, role: "member" }, (tx) =>
+    tx
+      .select({
+        hrMax: sourceHrProfiles.hrMaxUsedBpm,
+        z1: sourceHrProfiles.zone1FloorBpm,
+        z2: sourceHrProfiles.zone2FloorBpm,
+        z3: sourceHrProfiles.zone3FloorBpm,
+        z4: sourceHrProfiles.zone4FloorBpm,
+        z5: sourceHrProfiles.zone5FloorBpm,
+      })
+      .from(sourceHrProfiles)
+      .where(and(eq(sourceHrProfiles.userId, userId), eq(sourceHrProfiles.source, source))),
+  );
+  if (!row) return { hrMaxBpm: null, hrZoneFloorsBpm: null };
+  const { z1, z2, z3, z4, z5 } = row;
+  return {
+    hrMaxBpm: row.hrMax,
+    hrZoneFloorsBpm:
+      z1 !== null && z2 !== null && z3 !== null && z4 !== null && z5 !== null ? [z1, z2, z3, z4, z5] : null,
   };
 }

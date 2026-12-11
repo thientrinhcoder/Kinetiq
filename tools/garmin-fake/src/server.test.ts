@@ -10,6 +10,7 @@ describe("GarminFakeServer đổi key lấy token", () => {
 describe("GarminFakeServer phát lại dữ liệu", () => {
   it.todo("GET endpoint dữ liệu với Bearer token hợp lệ trả JSON spike theo ngày");
   it.todo("token lạ hoặc đã hết hạn trả 401");
+  it.todo("GET /biometric-service/heartRateZones/v2 trả heart-rate-zones/static.json của spike, không theo ngày");
   it.todo("endpoint chưa hỗ trợ trả 404");
   it.todo("phương thức khác GET và POST token trả 405");
 });

@@ -198,6 +198,7 @@ export class GarminFakeServer {
       });
     }
     if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return this.store.activityDetail(m[1]!);
+    if (p === "/biometric-service/heartRateZones/v2") return this.store.staticEndpoint("heart-rate-zones");
     return { status: 404, body: { message: "Máy chủ giả lập chưa hỗ trợ endpoint này" } };
   }
 

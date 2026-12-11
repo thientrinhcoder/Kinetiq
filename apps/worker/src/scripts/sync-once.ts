@@ -40,6 +40,7 @@ async function main(): Promise<number> {
       sleeps: result.counts.sleeps,
       hr_samples: result.counts.hrSamples,
       activities: result.counts.activities,
+      source_hr_profiles: result.counts.sourceHrProfiles,
     });
     console.log(
       result.changedDays.length === 0
