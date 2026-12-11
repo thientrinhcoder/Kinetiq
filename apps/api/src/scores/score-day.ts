@@ -1,9 +1,21 @@
-import { BASELINE_DAYS_REQUIRED, type ScoreCalibration, type ScoreRow } from "@kinetiq/contracts";
-import { calibrationStage } from "@kinetiq/scoring";
+import {
+  BASELINE_DAYS_REQUIRED,
+  ScoreKindSchema,
+  scoreDayFromRows,
+  type ScoreCalibration,
+  type ScoreDay,
+  type ScoreRow,
+} from "@kinetiq/contracts";
+import type { scores } from "@kinetiq/db";
+import { ALGO_VERSION, calibrationStage } from "@kinetiq/scoring";
 
 /*
- * Hàm thuần của `GET /api/scores/:date`: chọn phiên bản công thức để đọc và dựng `calibration`.
+ * Hàm thuần dùng chung của `GET /api/scores/:date` và `GET /api/today`: chọn phiên bản công thức để đọc,
+ * dựng `calibration` và ghép các dòng `scores` thành `ScoreDay`.
  */
+
+/** Cửa sổ đếm ngày có dữ liệu cho `calibration.daysCollected` (Spec §2: nền 28 ngày). */
+export const DATA_WINDOW_DAYS = 28;
 
 function semverParts(version: string): number[] {
   return version.split(".").map((part) => Number.parseInt(part, 10) || 0);
@@ -59,4 +71,25 @@ export function calibrationFor(rows: ReadonlyArray<Pick<ScoreRow, "kind" | "conf
     daysCollected: Math.max(range.min, Math.min(days, range.max)),
     daysRequired: BASELINE_DAYS_REQUIRED,
   };
+}
+
+type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;
+
+/** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. `confidence` null là hợp lệ. */
+export function toScoreRow(row: SelectedRow): ScoreRow {
+  const { confidence } = row;
+  if (confidence !== null && confidence !== "full" && confidence !== "provisional") {
+    throw new Error(`ScoresService: confidence không hợp lệ "${confidence}"`);
+  }
+  return { ...row, kind: ScoreKindSchema.parse(row.kind), confidence };
+}
+
+/**
+ * `ScoreDay` của `date` từ mọi dòng `scores` của ngày đó (mọi phiên bản công thức): đọc phiên bản
+ * hiện hành nếu có, không thì phiên bản mới nhất, rồi ghép cùng `calibrationFor`. Dòng lệch hợp đồng ném lỗi.
+ */
+export function scoreDayFromStoredRows(date: string, rows: readonly SelectedRow[], daysWithData: number): ScoreDay {
+  const version = pickAlgoVersion(new Set(rows.map((row) => row.algoVersion)), ALGO_VERSION);
+  const chosen: ScoreRow[] = rows.filter((row) => row.algoVersion === version).map(toScoreRow);
+  return scoreDayFromRows(date, chosen, calibrationFor(chosen, daysWithData), ALGO_VERSION);
 }

@@ -14,6 +14,22 @@ export function readPort(env: NodeJS.ProcessEnv = process.env): number {
   return port;
 }
 
+export const DEFAULT_RATE_LIMIT_PER_MIN = 60;
+
+/**
+ * Số yêu cầu mỗi phút cho mỗi IP từ `KINETIQ_RATE_LIMIT_PER_MIN`; trống thì 60, sai thì ném lỗi để dừng
+ * khởi động. Chỉ nới cho máy đo hiệu năng; môi trường thật giữ mặc định.
+ */
+export function readRateLimitPerMin(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.KINETIQ_RATE_LIMIT_PER_MIN?.trim();
+  if (!raw) return DEFAULT_RATE_LIMIT_PER_MIN;
+  const limit = Number(raw);
+  if (!/^\d+$/.test(raw) || limit < 1) {
+    throw new Error(`KINETIQ_RATE_LIMIT_PER_MIN không hợp lệ: "${raw}" (cần số nguyên từ 1 trở lên)`);
+  }
+  return limit;
+}
+
 /**
  * Giá trị `trust proxy` của Express lấy từ `KINETIQ_TRUST_PROXY`; trống thì không tin proxy nào.
  *

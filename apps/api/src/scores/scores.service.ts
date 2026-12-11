@@ -1,13 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ScoreKindSchema, scoreDayFromRows, type ScoreDay, type ScoreRow } from "@kinetiq/contracts";
+import type { ScoreDay } from "@kinetiq/contracts";
 import { scores } from "@kinetiq/db";
-import { ALGO_VERSION } from "@kinetiq/scoring";
 import { and, eq, sql } from "drizzle-orm";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
-import { calibrationFor, pickAlgoVersion } from "./score-day.js";
-
-/** Cửa sổ đếm ngày có dữ liệu cho `calibration.daysCollected` (Spec §2: nền 28 ngày). */
-export const DATA_WINDOW_DAYS = 28;
+import { DATA_WINDOW_DAYS, scoreDayFromStoredRows } from "./score-day.js";
 
 /**
  * Điểm của chính người gọi, đọc qua `UserContextService` (RLS). Luôn lọc theo mã của phiên: Admin đọc
@@ -42,19 +38,6 @@ export class ScoresService {
       return { rows: found, daysWithData: counted.rows[0]?.n ?? 0 };
     });
 
-    const version = pickAlgoVersion(new Set(rows.map((row) => row.algoVersion)), ALGO_VERSION);
-    const chosen: ScoreRow[] = rows.filter((row) => row.algoVersion === version).map(toScoreRow);
-    return scoreDayFromRows(date, chosen, calibrationFor(chosen, daysWithData), ALGO_VERSION);
+    return scoreDayFromStoredRows(date, rows, daysWithData);
   }
-}
-
-type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;
-
-/** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. `confidence` null là hợp lệ. */
-export function toScoreRow(row: SelectedRow): ScoreRow {
-  const { confidence } = row;
-  if (confidence !== null && confidence !== "full" && confidence !== "provisional") {
-    throw new Error(`ScoresService: confidence không hợp lệ "${confidence}"`);
-  }
-  return { ...row, kind: ScoreKindSchema.parse(row.kind), confidence };
 }

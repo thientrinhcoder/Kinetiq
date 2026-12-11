@@ -17,6 +17,7 @@ import {
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
+  TodayResponseSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
@@ -294,6 +295,33 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               ...json(ScoreDaySchema),
             },
             "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/today": {
+        get: {
+          operationId: "getToday",
+          summary:
+            "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              date: z
+                .string()
+                .optional()
+                .meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-11" }),
+            }),
+          },
+          responses: {
+            "200": {
+              description:
+                "Tóm tắt ngày. Ngày chưa có dữ liệu: ba điểm null, calibration.stage = learning, khuyến nghị insufficient_data",
+              ...json(TodayResponseSchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,
