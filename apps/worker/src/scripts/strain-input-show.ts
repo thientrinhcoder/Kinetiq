@@ -23,7 +23,7 @@ async function main(): Promise<number> {
     console.log(`Đầu vào Strain ngày sinh lý ${report.date} của ${args.userId} (${args.source})`);
     console.log(
       `Khoảng: ${vn(window.start)} → ${vn(window.end)} giờ Việt Nam ` +
-        `(đầu: ${boundary.start === "sleep" ? "giờ dậy" : "mốc 04:00"}, cuối: ${boundary.end === "sleep" ? "giờ dậy" : "mốc 04:00"})`,
+        `(đầu: ${boundary.start === "sleep" ? "giờ dậy" : "mốc 04:00"}, cuối: ${boundary.end === "sleep" ? "giờ đi ngủ" : "mốc 04:00"})`,
     );
 
     const primaries = input.activities.filter((s) => s.isPrimary).map((s) => s.activity);

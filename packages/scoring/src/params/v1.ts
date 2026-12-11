@@ -36,10 +36,8 @@ export const VALIDITY = {
   wearCoverageMin: 0.6,
 } as const;
 
-/** Ngày sinh lý (Spec §2.1). */
+/** Ngày sinh lý (Spec §2.1): giấc ngủ chính là bản giấc ngủ nguồn chọn, gắn vào ngày thức dậy. */
 export const PHYSIOLOGICAL_DAY = {
-  /** Giấc ngủ chính kết thúc trong khoảng giờ địa phương này. */
-  mainSleepEndWindow: { fromHour: 3, toHour: 14 },
   /** Ranh giới ngày khi không có giấc ngủ. */
   defaultBoundaryHour: 4,
   timezone: "Asia/Ho_Chi_Minh",
