@@ -1,0 +1,20 @@
+# MT-69API-05 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+# 01/12: thêm bản 1.0.0 với điểm khác, phải vẫn đọc 1.1.0.
+score $A_ID 2026-12-01 recovery 70.2 1.0.0 full "$REC"
+INSERT 0 1
+call A GET /api/scores/2026-12-01 | head -1 | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":75.7,"sleep":86.4,"strain":11.05}
+# 02/12: chỉ có 1.0.0 và 1.0.2 (chưa tính lại bằng 1.1.0): đọc 1.0.2, mới nhất theo semver.
+score $A_ID 2026-12-02 recovery 61.4 1.0.0 full "$REC"
+INSERT 0 1
+score $A_ID 2026-12-02 recovery 64.8 1.0.2 full "$REC"
+INSERT 0 1
+score $A_ID 2026-12-02 sleep 80.1 1.0.0 full "$SLP"
+INSERT 0 1
+call A GET /api/scores/2026-12-02 | head -1 | brief
+{"algoVersion":"1.0.2","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":64.8,"sleep":null,"strain":null}
+# 03/12: chỉ có 1.0.0.
+score $A_ID 2026-12-03 strain 9.79 1.0.0 provisional "$STR"
+INSERT 0 1
+call A GET /api/scores/2026-12-03 | head -1 | brief
+{"algoVersion":"1.0.0","calibration":{"stage":"learning","daysCollected":3,"daysRequired":14},"recovery":null,"sleep":null,"strain":9.79}

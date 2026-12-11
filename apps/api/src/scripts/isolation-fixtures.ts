@@ -23,7 +23,11 @@ import {
   type Database,
   type UserTransaction,
 } from "@kinetiq/db";
+import type { StoredRecoveryComponents, StoredStrainComponents } from "@kinetiq/contracts";
 import { asc, eq, getTableName, inArray, like, sql } from "drizzle-orm";
+
+/** Ngày B có điểm trong dữ liệu thử. */
+const SCORE_DATE = "2026-12-07";
 
 /** Mọi tài khoản thử dùng miền này; lượt chạy sau dọn mọi tài khoản còn sót của lượt trước. */
 export const TEST_EMAIL_DOMAIN = "isolation-check.kinetiq.local";
@@ -42,6 +46,8 @@ export interface TestAccount {
 
 export interface SeededData {
   passkeyId: string;
+  /** Ngày B có dòng `scores` (tham số `:date` của `GET /api/scores/:date`). */
+  scoreDate: string;
   /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
   marker: string;
   rowIds: Record<string, string>;
@@ -89,6 +95,8 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   const encryptedKey = randomBytes(48);
   // Giờ kiểm tra riêng của lượt chạy: thấy chuỗi ISO này trong GET /api/sources/garmin của A là lộ.
   const lastCheckedAt = new Date(Date.UTC(2026, 11, 7, 0, 15, 0, randomBytes(2).readUInt16BE() % 1000));
+  // Điểm Hồi phục riêng của lượt chạy, 61,0001–67,5535: không trùng số nào trong phản hồi learning của A.
+  const recoveryValue = 61 + (randomBytes(2).readUInt16BE() + 1) / 10_000;
   const rowIds = await withUserContext(db, { userId: owner.id, role: "member" }, async (tx) => {
     const ids: Record<string, string> = {};
     const conn = one(await tx
@@ -153,11 +161,55 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       })
       .returning({ id: activities.id }));
     ids.activities = activity.id;
+    // Điểm của B ngày SCORE_DATE theo đúng dạng lưu `scores.components`: Hồi phục mang giá trị riêng của
+    // lượt chạy, Strain mang tên buổi tập có dấu dữ liệu. Thấy một trong hai ở phản hồi cho A là lộ.
+    const recoveryComponents: StoredRecoveryComponents = {
+      band: "green",
+      cap: null,
+      components: [{ key: "hrv", value: 63, unit: "ms", baseline: 58, z: 0.84, weight: 0.5, contribution: 0.42 }],
+      flags: [],
+    };
+    const strainComponents: StoredStrainComponents = {
+      trimp: 96.4,
+      activities: [
+        {
+          activityId: `act-${marker}`,
+          type: "running",
+          name: `Chạy bộ Hồ Tây ${marker}`,
+          startAt: "2026-12-07T05:30:00+07:00",
+          durationMin: 45.5,
+          trimp: 96.4,
+          strain: 10.42,
+          muscularLoadKg: 0,
+        },
+      ],
+      target: null,
+      load: null,
+      components: [],
+      flags: [],
+    };
     const score = one(await tx
       .insert(scores)
-      .values({ userId: owner.id, scoreDate: "2026-12-07", kind: "recovery", value: 72.5, algoVersion: "1.0.0", confidence: "full" })
+      .values({
+        userId: owner.id,
+        scoreDate: SCORE_DATE,
+        kind: "recovery",
+        value: recoveryValue,
+        algoVersion: "1.1.0",
+        confidence: "full",
+        components: recoveryComponents,
+      })
       .returning({ id: scores.id }));
     ids.scores = score.id;
+    await tx.insert(scores).values({
+      userId: owner.id,
+      scoreDate: SCORE_DATE,
+      kind: "strain",
+      value: 10.42,
+      algoVersion: "1.1.0",
+      confidence: "full",
+      components: strainComponents,
+    });
     await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
     await tx.insert(profiles).values({ userId: owner.id, birthYear: 1987, sex: "female", sleepNeedBaseMin: 495 });
     await tx.insert(sourceHrProfiles).values({
@@ -191,6 +243,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   });
   return {
     passkeyId,
+    scoreDate: SCORE_DATE,
     marker,
     rowIds,
     secretsInData: [
@@ -199,6 +252,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { label: "key mã hoá (hex)", value: encryptedKey.toString("hex") },
       { label: "mã passkey", value: passkeyId },
       { label: "giờ kiểm tra kết nối Garmin của B", value: lastCheckedAt.toISOString() },
+      { label: "điểm Hồi phục của B", value: String(recoveryValue) },
       ...Object.entries(rowIds).map(([table, id]) => ({ label: `mã dòng ${table}`, value: id })),
     ],
   };

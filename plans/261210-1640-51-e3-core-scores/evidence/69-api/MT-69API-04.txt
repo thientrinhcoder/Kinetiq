@@ -1,0 +1,8 @@
+# MT-69API-04 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+for d in 2026-13-01 2026-02-30 01-12-2026 20261201 2026-12-1 hom-nay; do call A GET /api/scores/$d | tr '\n' ' '; echo; done
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"date","message":"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."}]}} HTTP 400 

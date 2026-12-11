@@ -176,3 +176,90 @@ export const ScoreDaySchema = z
   })
   .meta({ id: "ScoreDay" });
 export type ScoreDay = z.infer<typeof ScoreDaySchema>;
+
+/*
+ * Phần lưu ở cột `scores.components` (jsonb) của mỗi dòng điểm: đúng phần riêng của loại điểm đó trong
+ * `ScoreDaySchema`, bỏ `value` và `confidence` vì hai trường này đã có cột riêng. Luồng tính lại ghi
+ * đúng dạng này; API đọc lại và ghép thành `ScoreDay` bằng `scoreDayFromRows`.
+ */
+
+/** `scores.components` của dòng `kind = recovery`: `{ band, cap, components, flags }`. */
+export const StoredRecoveryComponentsSchema = RecoveryScoreDetailSchema.omit({ value: true, confidence: true });
+export type StoredRecoveryComponents = z.infer<typeof StoredRecoveryComponentsSchema>;
+
+/** `scores.components` của dòng `kind = sleep`: `{ band, need, secondary, bedtime, components, flags }`. */
+export const StoredSleepComponentsSchema = SleepScoreDetailSchema.omit({ value: true, confidence: true });
+export type StoredSleepComponents = z.infer<typeof StoredSleepComponentsSchema>;
+
+/** `scores.components` của dòng `kind = strain`: `{ trimp, activities, target, load, components, flags }`. */
+export const StoredStrainComponentsSchema = StrainScoreDetailSchema.omit({ value: true, confidence: true });
+export type StoredStrainComponents = z.infer<typeof StoredStrainComponentsSchema>;
+
+export type ScoreCalibration = z.infer<typeof ScoreCalibrationSchema>;
+
+/** Một dòng `scores` đã đọc từ database, chỉ các cột cần để ghép `ScoreDay`. */
+export interface ScoreRow {
+  kind: ScoreKind;
+  value: number;
+  confidence: z.infer<typeof ScoreConfidenceSchema>;
+  algoVersion: string;
+  /** Nội dung cột jsonb, chưa kiểm; được kiểm bằng schema `Stored…ComponentsSchema` theo `kind`. */
+  components: unknown;
+}
+
+/** Chi tiết khi loại điểm đó chưa có dòng nào: không có điểm, không thành phần, không cờ. */
+const EMPTY_DETAIL = {
+  recovery: { value: null, band: null, cap: null, confidence: null, components: [], flags: [] },
+  sleep: {
+    value: null,
+    band: null,
+    need: { totalMin: 0, baseMin: 0, strainBonusMin: 0, debtMin: 0, napDeductionMin: 0 },
+    secondary: { efficiencyPct: null, consistency: null, restorativePct: null, debtMin: 0 },
+    bedtime: null,
+    confidence: null,
+    components: [],
+    flags: [],
+  },
+  strain: { value: null, trimp: null, activities: [], target: null, load: null, confidence: null, components: [], flags: [] },
+} as const satisfies Pick<ScoreDay, ScoreKind>;
+
+const STORED_SCHEMAS = {
+  recovery: StoredRecoveryComponentsSchema,
+  sleep: StoredSleepComponentsSchema,
+  strain: StoredStrainComponentsSchema,
+} as const;
+
+/**
+ * Ghép các dòng `scores` của một ngày (cùng một `algoVersion`) thành `ScoreDay`. Loại chưa có dòng thì
+ * điểm null và không có thành phần. `algoVersion` của kết quả lấy từ các dòng; không có dòng nào thì lấy
+ * `defaultAlgoVersion`.
+ *
+ * Ném lỗi khi các dòng lệch phiên bản, trùng loại, hoặc `components` sai dạng: đó là dữ liệu hỏng, nơi
+ * gọi nên trả 500 thay vì trả điểm sai.
+ */
+export function scoreDayFromRows(
+  date: string,
+  rows: ReadonlyArray<ScoreRow>,
+  calibration: ScoreCalibration,
+  defaultAlgoVersion?: string,
+): ScoreDay {
+  const versions = new Set(rows.map((row) => row.algoVersion));
+  if (versions.size > 1) {
+    throw new Error(`scoreDayFromRows: các dòng lệch phiên bản công thức (${[...versions].join(", ")})`);
+  }
+  const algoVersion = rows[0]?.algoVersion ?? defaultAlgoVersion;
+  if (algoVersion === undefined) {
+    throw new Error("scoreDayFromRows: không có dòng nào và không có phiên bản mặc định");
+  }
+
+  const details: Record<ScoreKind, unknown> = { ...EMPTY_DETAIL };
+  const seen = new Set<ScoreKind>();
+  for (const row of rows) {
+    if (seen.has(row.kind)) throw new Error(`scoreDayFromRows: trùng dòng ${row.kind} ngày ${date}`);
+    seen.add(row.kind);
+    const stored = STORED_SCHEMAS[row.kind].parse(row.components);
+    details[row.kind] = { ...stored, value: row.value, confidence: row.confidence };
+  }
+
+  return ScoreDaySchema.parse({ date, algoVersion, calibration, ...details });
+}
