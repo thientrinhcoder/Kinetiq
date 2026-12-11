@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Manual test và evidence"
-status: in-progress
+status: completed
 priority: P0
 effort: "2 agent QA"
 dependencies: [5]
@@ -30,6 +30,6 @@ Quét evidence không còn key, token, cookie, mật khẩu, `KINETIQ_ENCRYPTION
 bản lệch thực tế, đối chiếu AC 13 story. Dừng đúng tiến trình đã khởi động. Không sửa code; lỗi giao
 lại phiên điều phối.
 
-- [ ] qa-api
-- [ ] qa-ui
-- [ ] results.md
+- [x] qa-api
+- [x] qa-ui
+- [x] results.md

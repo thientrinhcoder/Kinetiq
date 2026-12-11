@@ -125,7 +125,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | 3 | [Bốn công thức](./phase-03-formulas.md) | Done |
 | 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | Done |
 | 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | Done |
-| 6 | [Manual test và evidence](./phase-06-manual-test-and-evidence.md) | In progress |
+| 6 | [Manual test và evidence](./phase-06-manual-test-and-evidence.md) | Done (chờ chủ dự án ký #53, điền cam-nhan.csv) |
 
 ## Sở hữu tệp dùng chung
 
