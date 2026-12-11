@@ -25,11 +25,11 @@ Ký hiệu: ✅ khớp · ⚠️ khớp nhưng có điểm cần quyết (mã Q 
 
 | Mục | Đã đọc | Khớp §11 và v1.ts | Khớp cột chuẩn hoá (DB) | Ghi chú |
 |---|---|---|---|---|
-| 2.1 Ngày sinh lý | ✅ | ✅ `PHYSIOLOGICAL_DAY`: khung 3–14 giờ, ranh giới 4 giờ, `Asia/Ho_Chi_Minh` (§11 không liệt kê ba số này) | ⚠️ `sleeps.sleep_date` = ngày Việt Nam của `sleep_end`, không xét khung 03:00–14:00; `daily_metrics.metric_date` của nhịp nghỉ, bước chân theo `calendarDate` Garmin | Q2, Q3, Q6, Q12, Q17 |
+| 2.1 Ngày sinh lý | ✅ | ⚠️ `PHYSIOLOGICAL_DAY`: ranh giới 4 giờ, `Asia/Ho_Chi_Minh` khớp; `mainSleepEndWindow` (3–14 giờ) không còn dùng sau Q2 | ✅ `sleeps.sleep_date` = ngày Việt Nam của `sleep_end`, khớp §2.1 sau Q2; `daily_metrics.metric_date` của nhịp nghỉ, bước chân theo `calendarDate` Garmin | Q2, Q3, Q6, Q12, Q17 |
 | 2.2 Nền cá nhân | ✅ | ✅ `BASELINE`: 28 ngày, 7/14, 1,4826, sàn ×1,5, clamp ±3, sàn σ 0,08 · 1,5 · 0,3 · 0,15 | ⚠️ không có cột "ngày ốm" (chưa có nhật ký; plan nhận cờ đầu vào, mặc định không); đổi thiết bị chỉ phát hiện được từ `raw_payloads` | Q9, Q10 |
 | 2.3 EWMA | ✅ | ✅ `LOAD.acuteDays` 7, `chronicDays` 28 | ✅ TRIMP ngày tính từ `hr_samples`, `activities.hr_zone_*_seconds` | Q16 |
 | 2.4 Hàm Φ | ✅ | — (không có tham số) | — | Test sai số < 1e−7 thuộc #58 |
-| 2.5 Làm tròn | ✅ | — | ✅ `scores.value` là `numeric`, lưu số thực | Q4: bổ sung "dải theo số đã làm tròn", chờ duyệt |
+| 2.5 Làm tròn | ✅ | — | ✅ `scores.value` là `numeric`, lưu số thực | Q4: đã quyết 11/12/2026 |
 | 3 Hợp đồng đầu vào | ✅ | — | ⚠️ đủ cột cho Hồi phục, Giấc ngủ, Strain; thiếu `strength_sets`, cân nặng, hồ sơ vùng và `maxHeartRateUsed` (chỉ ở bản thô), giờ báo thức | Q1, Q14 |
 | 3.1 Kiểm tra hợp lệ | ✅ | ✅ `VALIDITY`: 180 phút, HRV 10–250, nhịp nghỉ 30–110, nhịp thở 8–30, mẫu 30–230, độ phủ 0,6 (§11 không liệt kê) | ✅ `sleeps.asleep_seconds`, `daily_metrics.hrv_night_avg_ms`, `resting_hr_bpm`, `sleeps.avg_respiration_brpm`, `hr_samples.bpm` (lưu cả mẫu ngoài 30–230, tầng điểm lọc) | Q19 |
 | 3.2 Ca biên (mới) | ✅ | ✅ không thêm tham số | ⚠️ xem bảng đối chiếu 3.2.6 trong đặc tả | Q2, Q3, Q8–Q12, Q17–Q19 |
@@ -41,14 +41,14 @@ Ký hiệu: ✅ khớp · ⚠️ khớp nhưng có điểm cần quyết (mã Q 
 | 5.2 Điểm, dải | ✅ | ✅ 85 · 70 | ✅ | Q4 |
 | 5.3 Chỉ số phụ | ✅ | ✅ độ đều 7 đêm, mẫu số 90 phút | ⚠️ không có giờ lên giường, chỉ có `sleep_start` (giờ bắt đầu ngủ) | Q15 |
 | 5.4 Giờ nên đi ngủ | ✅ | ✅ 15 phút vào giấc; trung vị giờ dậy 7 ngày | ❌ chưa có chỗ lưu giờ báo thức | Q14 |
-| 6.1 Dự trữ nhịp tim | ✅ | ✅ Tanaka 208 − 0,7 × tuổi | ❌ nguồn HRmax trong plan lệch đặc tả | **Q1** |
+| 6.1 Dự trữ nhịp tim | ✅ | ✅ Tanaka 208 − 0,7 × tuổi | ⚠️ `heart-rate-zones` chưa đồng bộ vào bảng chuẩn hoá (luồng BE thêm); plan đã sửa theo §6.1 | Q1: đã quyết 11/12/2026 |
 | 6.2 TRIMP | ✅ | ✅ ngưỡng 0,30; 0,64; b 1,92 · 1,67 · 1,80; Δt tối đa 5 phút | ✅ `hr_samples`; dự phòng `activities.hr_zone_1..5_seconds` | |
-| 6.3 Thang 0–21 | ✅ | ✅ a 6,5, c 25, trần 21 | ✅ ràng buộc `scores_value_range_check` 0–21 | Q20: ranh giới mức chưa có trong bản gốc, bổ sung chờ duyệt |
+| 6.3 Thang 0–21 | ✅ | ✅ a 6,5, c 25, trần 21 | ✅ ràng buộc `scores_value_range_check` 0–21 | Q20: đã quyết 11/12/2026 |
 | 6.4 Tải cơ bắp | ✅ | ✅ hệ số 0,5 thân trọng | ❌ không có cột `strength_sets`, không có cân nặng | Q14 |
 | 6.5 Strain mục tiêu | ✅ | ✅ 4 + 0,12·R, ±1,5; ACWR 1,3 → −2; 0,8 và R ≥ 67 → +1; trần 10 · 8 | — (không lưu ở `scores`) | Q5, Q11 |
-| 7 Tải luyện tập | ✅ | ✅ 7 · 28; sàn mãn tính 10 (v1.ts có, §11 không liệt kê); ngưỡng 0,8 · 1,3 · 1,5; đơn điệu 2,0 | ✅ | Q5, Q16 |
+| 7 Tải luyện tập | ✅ | ✅ 7 · 28; sàn mãn tính 10 (v1.ts có, §11 không liệt kê); ngưỡng 0,8 · 1,3 · 1,5; đơn điệu 2,0 | ✅ | Q5: đã quyết 11/12/2026; Q16 |
 | 8 Vùng nhịp tim | ✅ | ✅ `HR_ZONES` 50–100% | ⚠️ vùng người dùng đặt trên Garmin chỉ có trong `raw_payloads` (`heart-rate-zones`) | Q14 |
-| 9 Cảnh báo lệch nền | ✅ | ❌ ngưỡng −1,0σ, μ + max(2σ, 5), μ + 1,5, +0,5 °C, μ + 10, SpO2 < 90 không có trong §11 lẫn v1.ts | ✅ đủ cột trừ nhiệt độ da | **Q13** |
+| 9 Cảnh báo lệch nền | ✅ | ✅ `ALERTS` trong v1.ts (thêm 11/12/2026, cùng số §9); §11 chưa liệt kê | ✅ đủ cột trừ nhiệt độ da | Q13: đã quyết 11/12/2026 |
 | 10 Khuyến nghị | ✅ | — (ngoài phạm vi E3; tham số nước, cà phê, ăn tối có ở §11, chưa có trong v1.ts) | — | Thuộc E4 |
 | 11 Bảng tham số | ✅ | ✅ mọi giá trị §11 thuộc phạm vi E3 có trong v1.ts với cùng số. v1.ts có thêm hằng số §11 chưa liệt kê (khung ngày, §3.1, clamp, `sleepZ`, trần §4.3, sàn ACWR); mục Căng thẳng, Năng lượng, Tuổi Kinetiq chưa có trong v1.ts (ngoài phạm vi) | — | Q13 |
 
@@ -56,6 +56,10 @@ Không có giá trị nào của §11 khác với v1.ts. Các mục ❌ là thi�
 số sai.
 
 ## 2. Điểm cần chủ dự án quyết
+
+**Cập nhật 11/12/2026.** Chủ dự án đã quyết Q1, Q2, Q4, Q5, Q12, Q13, Q18, Q20 qua phiên điều phối; mỗi
+điểm có dòng "Đã quyết 11/12/2026" kèm câu trả lời. Q6 không còn áp dụng; Q3, Q17 đã cập nhật theo Q2.
+Các Q còn lại vẫn theo phương án tạm và chờ chủ dự án xác nhận khi ký.
 
 Mỗi điểm có phương án, ví dụ và đề xuất của PO. Số đo trong ví dụ là số minh hoạ (người dùng mẫu §13:
 HRrest 54, HRmax 184, nam), không lấy từ dữ liệu thật.
@@ -78,6 +82,8 @@ nhất 28 ngày" không có trong đặc tả.
 Đề xuất: **A**, dự phòng cuối cùng (không tuổi, không hồ sơ vùng) dùng nhịp cao nhất 28 ngày và ghi vào
 changelog khi duyệt. Nếu chọn B thì phải sửa §6.1 và tăng MINOR.
 
+**Đã quyết 11/12/2026.** HRmax lấy từ Garmin `heart-rate-zones` (`maxHeartRateUsed`, `restingHeartRateUsed`, `zone1..5Floor`) theo §6.1; một luồng BE thêm đồng bộ endpoint này và bảng lưu. Thiếu thì `208 − 0,7 × tuổi`, thiếu cả tuổi thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used`. Không dùng `daily_metrics.max_hr_bpm`. Đã ghi vào §3, §6.1 và bảng quyết định của plan.
+
 **Q2. Ca đêm và khung 03:00–14:00.** Mục 3.2.3 áp đúng §2.1: giấc 08:00–15:30 không phải giấc ngủ chính.
 
 - **Phương án A, giữ v1.** Ngày 15/12/2026 ngủ 08:00–15:30 → không có Hồi phục, không có Giấc ngủ, hiện
@@ -88,6 +94,8 @@ changelog khi duyệt. Nếu chọn B thì phải sửa §6.1 và tăng MINOR.
   15:30. Đổi §2.1, tăng `algo_version` lên 1.2.0.
 
 Đề xuất: **A** cho E3 (gia đình hiện không có người làm ca), mở lại khi có người dùng ca đêm.
+
+**Đã quyết 11/12/2026.** Nguyên văn chủ dự án: "không có làm ca đêm nhé, nên giấc ngủ chính là theo garmin thôi". Giấc ngủ chính của ngày D là dòng `sleeps` Garmin chọn, gắn vào ngày dậy D ở bất kỳ giờ nào; bỏ điều kiện khung 03:00–14:00; mốc 04:00 chỉ dùng khi không có dòng `sleeps`. Không tăng `algo_version` vì chưa có điểm nào được lưu. Đã sửa §2.1, §3.2 (quy tắc 1–2, 3.2.2, 3.2.3, 3.2.4, 3.2.6).
 
 **Q4. Dải màu theo số thực hay số hiển thị.** §2.5 nói chỉ làm tròn khi hiển thị. Hồi phục 66,6 hiển thị
 **67%** nhưng theo số thực là dải **vàng** (xanh từ 67); Giấc ngủ 84,6 hiển thị **85%** nhưng dải **Đủ**.
@@ -102,11 +110,15 @@ Hợp đồng `packages/contracts/src/today.ts` dùng số nguyên (`score100` l
 67% và vào dải xanh). Chọn A thì xoá đoạn bổ sung đó và sửa `today.ts` để không làm tròn trước khi xếp
 dải.
 
+**Đã quyết 11/12/2026.** Duyệt phương án B: dải xếp trên giá trị đã làm tròn (Hồi phục 66,5 hiện 67% và vào dải xanh). §2.5 ghi "duyệt 11/12/2026".
+
 **Q5. Biên ACWR ở §7.** Bảng ghi "0,8–1,3 Tối ưu" và "1,3–1,5 Cao" nên 1,3 và 1,5 thuộc hai dòng. §6.5
 dùng "ACWR > 1,3 → −2", tức 1,3 vẫn là Tối ưu. Đề xuất chốt: `< 0,8` Tải đang giảm, `0,8 ≤ ACWR ≤ 1,3`
 Tối ưu, `1,3 < ACWR ≤ 1,5` Cao, `> 1,5` Tăng quá nhanh. Ví dụ ACWR 1,30 → "Tối ưu", 1,50 → "Cao", 1,51
 → "Tăng quá nhanh". `LOAD.bands` của v1.ts (`optimalMax 1.3`, `highMax 1.5`) khớp nếu hiểu là cận trên
 có tính.
+
+**Đã quyết 11/12/2026.** Duyệt: Đang giảm < 0,8; Tối ưu 0,8 ≤ ACWR ≤ 1,3; Cao 1,3 < ACWR ≤ 1,5; Tăng quá nhanh > 1,5. Đã ghi vào bảng §7.
 
 **Q12. Cửa sổ Strain ngày.** §2.1 nói Strain ngày D tính "từ lúc thức dậy ngày D tới lúc ngủ đêm đó";
 `physiologicalDayWindow` trả `[dậy D, dậy D + 1)`, gồm cả giấc ngủ đêm, và #63 sẽ dùng khoảng này.
@@ -119,10 +131,14 @@ có tính.
 Đề xuất: **A**; BE (#63) lọc bỏ mẫu trong giấc ngủ chính đêm D → D + 1 trước khi tính TRIMP. Ngày không
 có giấc ngủ chính kế tiếp thì cửa sổ tới 04:00 như hàm.
 
+**Đã quyết 11/12/2026.** Phương án A: Strain ngày D cắt ở giờ đi ngủ đêm D, tức `sleep_start` của dòng `sleeps` ngày D + 1; không có thì 04:00 ngày D + 1. Đã ghi vào §2.1 và quy tắc 4 của §3.2.
+
 **Q13. Ngưỡng §9 chưa có trong §11 và v1.ts.** Trần Hồi phục 40 (`illness_signs`) nằm trong phạm vi E3
 nhưng các ngưỡng `z_hrv ≤ −1,0`, `rhr ≥ μ + max(2σ, 5)`, `resp ≥ μ + 1,5`, `skin_temp ≥ +0,5`, chuỗi
 3/2 ngày chỉ có trong văn bản §9. Đề xuất: luồng #58 thêm hằng số `ALERTS` vào v1.ts (chỉ thêm, cùng
 số), và bảng §11 thêm các dòng này ở lần PATCH tài liệu sau khi duyệt. Không đổi kết quả.
+
+**Đã quyết 11/12/2026.** Thêm hằng `ALERTS` vào `packages/scoring/src/params/v1.ts`, giữ nguyên số theo §9 (chỉ thêm).
 
 **Q20. Ranh giới mức Strain.** Bảng §6.3 chỉ có giá trị mẫu (3,1 Ít vận động, 7,1 Nhẹ, 11,1 Vừa, 15,6
 Cao, 20,9 Rất cao), không có ranh giới, nên Strain 9,8 của buổi chạy ở §13 chưa biết là "Nhẹ" hay
@@ -137,6 +153,8 @@ dự án duyệt":
 
 Đề xuất: **A**. Chọn B thì sửa bảng bổ sung ở §6.3 và `score-bands.ts` của #59.
 
+**Đã quyết 11/12/2026.** Duyệt phương án A: Ít vận động < 6, Nhẹ 6–< 10, Vừa 10–< 14, Cao 14–< 18, Rất cao ≥ 18, xét trên số đã làm tròn. §6.3 ghi "duyệt 11/12/2026".
+
 ### Có thể quyết sau, đặc tả đã ghi phương án tạm
 
 **Q3. Đi xa.** Mục 3.2.4 giữ giờ Việt Nam. Ví dụ chuyến San Francisco 18–24/12/2026: mọi đêm ngủ
@@ -144,8 +162,12 @@ dự án duyệt":
 Phương án B: gắn ngày theo giờ địa phương của Garmin (`sleepStartTimestampLocal`), thêm nhãn "Đang ở
 múi giờ khác"; đổi §2.1, MINOR. Đề xuất giữ A cho v1.
 
+**Cập nhật theo Q2 (11/12/2026):** vì giấc ngủ chính không còn cần kết thúc trong 03:00–14:00, chuyến San Francisco vẫn có Hồi phục và Giấc ngủ; hạn chế còn lại là ngày Việt Nam có thể thiếu giấc ngủ chính khi giờ dậy vượt nửa đêm (ví dụ Honolulu, §3.2.4). Vẫn chờ chủ dự án chọn giữ giờ Việt Nam (đề xuất) hay theo giờ địa phương.
+
 **Q6. Biên khung 03:00–14:00.** Giấc kết thúc đúng 14:00:00 có là giấc ngủ chính không? Đề xuất: có (hai
 đầu đều tính), giấc kết thúc 14:00:01 thì không. Kịch bản MT-54-07 dùng cách hiểu này.
+
+**Không còn áp dụng (11/12/2026):** Q2 bỏ khung 03:00–14:00 nên không còn biên cần chốt.
 
 **Q7. Trẻ dưới 14 tuổi.** §5.1 chỉ có nền 14–17, 18–64, ≥ 65; v1.ts xếp mọi tuổi ≤ 17 vào 510 phút. Bé
 10 tuổi nhận nền 510 phút (8g30p) trong khi khuyến nghị cho 6–13 tuổi là 9–11 giờ, và trần chỉnh tay 570
@@ -183,10 +205,14 @@ có dữ liệu (7 cho cấp tính, 28 cho mãn tính, ít hơn thì lấy số 
 xét được "dài nhất" (hạn chế ghi ở 3.2.2). Giấc trưa bắt đầu từ 00:00 tới giờ dậy thuộc ngày lịch mới
 nhưng thuộc ngày sinh lý cũ, nên bị trừ chậm một đêm. Đề xuất chấp nhận ở v1.
 
+**Một phần không còn áp dụng (11/12/2026):** theo Q2, §2.1 không còn nói "đoạn dài nhất"; giấc ngủ chính là giấc Garmin chọn. Phần giấc trưa bắt đầu từ 00:00 tới giờ dậy vẫn bị trừ chậm một đêm.
+
 **Q18. Nhãn và cờ mới.** Mục 3.2 dùng nhãn "Chưa có giấc ngủ chính đêm qua" (Giấc ngủ) và dòng "Vì sao"
 "Đã đổi thiết bị ngày 15/01/2027, Kinetiq học lại nền từ ngày này". `ScoreFlag` trong
 `packages/scoring/src/types.ts` chưa có cờ cho hai trường hợp này, và trạng thái của #56 chỉ có ba lý do.
 Cần chủ dự án duyệt câu chữ; phiên điều phối thêm cờ (chỉ thêm) và báo luồng DS.
+
+**Đã quyết 11/12/2026.** Duyệt câu chữ. Thêm hai cờ `no_main_sleep` ("Chưa có giấc ngủ chính đêm qua") và `device_changed` vào `ScoreFlag` (`packages/scoring/src/types.ts`) và `ScoreFlagSchema` (`packages/contracts/src/scores.ts`), kèm lời hiển thị trong `SCORE_FLAG_LABELS` của `apps/web/src/lib/scores/explain.ts`.
 
 **Q19. Nhãn khi giấc ngủ chính < 180 phút.** Theo §3.1, Hồi phục hiện "Thiếu HRV đêm qua" và "Vì sao"
 ghi "Giấc ngủ chính 2g40p, dưới 3 giờ nên chưa tính Hồi phục". Cách khác: nhãn riêng "Ngủ dưới 3 giờ".
@@ -195,8 +221,8 @@ ghi "Giấc ngủ chính 2g40p, dưới 3 giờ nên chưa tính Hồi phục". 
 ## 3. Kết luận
 
 - Tham số §11 và `params/v1.ts` khớp hoàn toàn cho phạm vi E3.
-- Đặc tả §2–§11 đủ để cài đặt khi chủ dự án chọn Q1, Q2, Q4, Q5, Q12, Q13, Q20. Q4 và Q20 đã ghi vào
-  §2.5, §6.3 dưới dạng bổ sung "chờ chủ dự án duyệt"; ký duyệt thì bỏ dấu đó ở lần PATCH tài liệu sau. Các Q còn lại đã có phương án
+- Chủ dự án đã quyết Q1, Q2, Q4, Q5, Q12, Q13, Q18, Q20 ngày 11/12/2026 và đặc tả đã cập nhật (changelog
+  §14). Đặc tả §2–§11 đủ để cài đặt; các Q còn lại có phương án tạm, chủ dự án xác nhận khi ký. Các Q còn lại đã có phương án
   tạm trong mục 3.2 hoặc trong checklist này.
 - Kịch bản kiểm tra: [manual-tests/53-54-spec-review.md](../manual-tests/53-54-spec-review.md).
 
@@ -207,13 +233,14 @@ khi ký theo quy trình §12.
 
 | Q | Lựa chọn |
 |---|---|
-| Q1 | |
-| Q2 | |
-| Q4 | |
-| Q5 | |
-| Q12 | |
-| Q13 | |
-| Q20 | |
+| Q1 | Đã quyết 11/12/2026: `heart-rate-zones`, dự phòng tuổi rồi nhịp cao nhất 28 ngày |
+| Q2 | Đã quyết 11/12/2026: theo giấc Garmin chọn, bỏ khung 03:00–14:00 |
+| Q4 | Đã quyết 11/12/2026: B, dải theo số đã làm tròn |
+| Q5 | Đã quyết 11/12/2026: biên như đề xuất |
+| Q12 | Đã quyết 11/12/2026: A, cắt ở `sleep_start` ngày D + 1 |
+| Q13 | Đã quyết 11/12/2026: thêm `ALERTS` |
+| Q20 | Đã quyết 11/12/2026: A |
+| Q18 | Đã quyết 11/12/2026: thêm `no_main_sleep`, `device_changed` |
 | Còn lại | |
 
 Người duyệt: ____ · Ngày: ____
