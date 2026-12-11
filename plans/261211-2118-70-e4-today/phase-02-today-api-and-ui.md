@@ -60,5 +60,5 @@ Tạo `components/today/recommendation-card.tsx`, `metric-grid.tsx`, `activity-l
 để chụp ảnh trước khi ghép. Hàm định dạng thuần (`formatDuration` `7g12p`, `45p`; số `8.432`; chênh
 `+4 ms`) có test case; dùng lại hàm sẵn có nếu đã có ở `lib/`. Không sửa `page.tsx`.
 
-- [ ] Bốn component, trang mẫu, test định dạng
-- [ ] `manual-tests/78-recommendation-metrics-activities.md` (ảnh, vùng chạm, trình đọc màn hình)
+- [x] Bốn component, trang mẫu, test định dạng
+- [x] `manual-tests/78-recommendation-metrics-activities.md` (ảnh, vùng chạm, trình đọc màn hình)
