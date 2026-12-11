@@ -1,57 +1,43 @@
-import type { MetricTile, MetricTileKey, TodayResponse } from "@kinetiq/contracts";
+import type { TodayResponse } from "@kinetiq/contracts";
+import { redirect } from "next/navigation";
 import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
+import { DateStepper } from "@/components/today/date-stepper";
+import { ScoreRow } from "@/components/today/score-row";
 import { isApiClientError } from "@/lib/api";
 import { getDataSource, resolveMockScenario } from "@/lib/data-source";
-import { formatDelta, formatDuration, formatNumber, formatWithUnit } from "@/lib/format";
+import { currentVnDate, dateHref, parseViewedDate } from "@/lib/today/today-date";
 import { TodaySync } from "./today-sync";
 
-const METRIC_LABELS: Record<MetricTileKey, string> = {
-  hrv_night: "HRV đêm",
-  resting_hr: "Nhịp tim nghỉ",
-  sleep_duration: "Thời lượng ngủ",
-  steps: "Số bước",
-};
+const HEADING_ID = "tieu-de-hom-nay";
 
-const UNIT_LABELS: Record<MetricTile["unit"], string> = {
-  ms: "ms",
-  bpm: "bpm",
-  min: "phút",
-  steps: "bước",
-};
-
-function formatMetricValue({ unit, value }: MetricTile): string {
-  return unit === "min" ? formatDuration(value) : formatWithUnit(value, UNIT_LABELS[unit]);
-}
-
-function formatMetricDelta({ unit, deltaFromBaseline }: MetricTile): string | null {
-  if (deltaFromBaseline === null) return null;
-  return `${formatDelta(deltaFromBaseline, UNIT_LABELS[unit])} so với nền`;
-}
-
-function scoreItems({ scores }: TodayResponse) {
-  return [
-    { label: "Hồi phục", value: formatWithUnit(scores.recovery.value, "%") },
-    { label: "Giấc ngủ", value: formatNumber(scores.sleep.value) },
-    { label: "Gắng sức", value: formatNumber(scores.strain.value, { fractionDigits: 1 }) },
-  ];
-}
+/** Các khối do luồng thẻ lấp sau; ẩn để không thêm khoảng cách giữa các khối. */
+const PENDING_SLOTS = ["recommendation", "metrics", "activities", "journal"] as const;
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  const params = await searchParams;
   // `?kich-ban=learning` chọn kịch bản dữ liệu mẫu; chế độ api bỏ qua tham số này.
-  const scenario = resolveMockScenario((await searchParams)["kich-ban"]);
+  const rawScenario = params["kich-ban"];
+  const scenario = resolveMockScenario(rawScenario);
+  const carry = typeof rawScenario === "string" && rawScenario === scenario ? { "kich-ban": scenario } : undefined;
 
-  let today: TodayResponse;
+  const today = currentVnDate();
+  const viewed = parseViewedDate(params.ngay, today);
+  // Ngày tương lai hoặc sai dạng: về hôm nay trước khi gọi dữ liệu.
+  if (viewed.kind === "redirect") redirect(dateHref(today, today, carry));
+  const { date } = viewed;
+
+  let data: TodayResponse;
   try {
-    today = await getDataSource({ scenario }).getToday();
+    data = await getDataSource({ scenario }).getToday({ date });
   } catch (error) {
     if (!isApiClientError(error)) throw error;
     return (
-      <section aria-labelledby="tieu-de-hom-nay" className="flex flex-col gap-3">
-        <h1 id="tieu-de-hom-nay" className="text-title-2">
-          Hôm nay
-        </h1>
+      <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
+        <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
         {/* Vẫn cho đồng bộ khi chưa tải được dữ liệu: lần đồng bộ xong sẽ tải lại màn. */}
-        <TodaySync scenario={scenario} fallbackLastSucceededAt={null} />
+        <div data-slot="sync">
+          <TodaySync scenario={scenario} fallbackLastSucceededAt={null} />
+        </div>
         <PasskeyAdminBanner />
         <div role="alert" className="rounded-lg bg-surface p-4">
           <h2 className="text-headline">Chưa tải được dữ liệu</h2>
@@ -61,47 +47,18 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     );
   }
 
-  const { calibration } = today;
-
   return (
-    <section aria-labelledby="tieu-de-hom-nay" className="flex flex-col gap-3">
-      <h1 id="tieu-de-hom-nay" className="text-title-2">
-        Hôm nay
-      </h1>
+    <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
+      <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
       {/* Dòng "Cập nhật lúc …" thuộc nút đồng bộ (docs/design/sync-button.md): màn chỉ có một mốc thời gian. */}
-      <TodaySync scenario={scenario} fallbackLastSucceededAt={today.updatedAt} />
-
+      <div data-slot="sync">
+        <TodaySync scenario={scenario} fallbackLastSucceededAt={data.updatedAt} />
+      </div>
       <PasskeyAdminBanner />
-
-      {calibration.stage === "learning" && (
-        <p className="rounded-lg bg-surface p-4 text-footnote text-text-muted">
-          {`Đang học cơ thể bạn (${calibration.daysCollected}/${calibration.daysRequired} ngày)`}
-        </p>
-      )}
-
-      <dl className="grid grid-cols-3 gap-3">
-        {scoreItems(today).map(({ label, value }) => (
-          <div key={label} className="min-w-0 rounded-lg bg-surface p-3">
-            <dt className="text-caption text-text-muted">{label}</dt>
-            <dd className="mt-1 font-numeric text-title-3 tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <dl className="grid grid-cols-2 gap-3">
-        {today.metrics.map((tile) => {
-          const delta = formatMetricDelta(tile);
-          return (
-            <div key={tile.key} className="min-w-0 rounded-lg bg-surface p-3">
-              <dt className="text-caption text-text-muted">{METRIC_LABELS[tile.key]}</dt>
-              <dd className="mt-1 font-numeric text-headline tabular-nums">
-                {formatMetricValue(tile)}
-              </dd>
-              {delta && <dd className="text-caption text-text-muted">{delta}</dd>}
-            </div>
-          );
-        })}
-      </dl>
+      <ScoreRow date={date} today={data} />
+      {PENDING_SLOTS.map((slot) => (
+        <div key={slot} data-slot={slot} hidden />
+      ))}
     </section>
   );
 }
