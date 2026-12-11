@@ -37,4 +37,11 @@ describe("trạng thái ba vòng từ calibration", () => {
   it.todo("stage provisional: chỉ Hồi phục có chip 'Tạm tính'");
   it.todo("stage full: không chip");
   it.todo("Hồi phục null ngoài giai đoạn học: '—' không có số");
+  it.todo("Hồi phục null kèm cờ missing_hrv: chip 'Thiếu HRV đêm qua' (lời lấy từ UNSCORED_REASON_LABELS của E3)");
+  it.todo("cờ main_sleep_too_short hoặc no_main_sleep trên Hồi phục: chip theo lời của E3");
+  it.todo("Hồi phục null không có cờ nào: '—' không chip");
+  it.todo("cờ low_wear_coverage trên Giấc ngủ hoặc Strain có điểm: chip 'Độ tin cậy thấp' và dòng lý do 'Thiếu dữ liệu đeo'");
+  it.todo("cờ activities_only trên Strain: dòng lý do 'Chỉ tính buổi tập'");
+  it.todo("cờ ngoài hai nhóm (cap_*, default_profile_used…) không tạo chip trên màn Hôm nay");
+  it.todo("stage learning: Hồi phục luôn 'learning', cờ bị bỏ qua");
 });

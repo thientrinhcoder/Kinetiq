@@ -1,17 +1,21 @@
 import type { TodayResponse } from "@kinetiq/contracts";
 import { redirect } from "next/navigation";
 import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
+import { ActivityList } from "@/components/today/activity-list";
 import { DateStepper } from "@/components/today/date-stepper";
+import { JournalButton } from "@/components/today/journal-button";
+import { MetricGrid } from "@/components/today/metric-grid";
+import { RecommendationCard } from "@/components/today/recommendation-card";
 import { ScoreRow } from "@/components/today/score-row";
+import { TodayError } from "@/components/today/today-error";
 import { isApiClientError } from "@/lib/api";
-import { getDataSource, resolveMockScenario } from "@/lib/data-source";
-import { currentVnDate, dateHref, parseViewedDate } from "@/lib/today/today-date";
+import { signInHref } from "@/lib/auth/route-guard";
+import { resolveMockScenario } from "@/lib/data-source";
+import { loadToday } from "@/lib/today/load-today";
+import { currentVnDate, dateHref, parseViewedDate, recommendationHeading } from "@/lib/today/today-date";
 import { TodaySync } from "./today-sync";
 
 const HEADING_ID = "tieu-de-hom-nay";
-
-/** Các khối do luồng thẻ lấp sau; ẩn để không thêm khoảng cách giữa các khối. */
-const PENDING_SLOTS = ["recommendation", "metrics", "activities", "journal"] as const;
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
@@ -28,9 +32,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
   let data: TodayResponse;
   try {
-    data = await getDataSource({ scenario }).getToday({ date });
+    data = await loadToday(date, { scenario });
   } catch (error) {
     if (!isApiClientError(error)) throw error;
+    // Phiên hết hạn: về đăng nhập, sau đăng nhập quay lại đúng ngày đang xem.
+    if (error.kind === "unauthorized") redirect(signInHref(dateHref(date, today, carry), "expired"));
     return (
       <section aria-labelledby={HEADING_ID} className="flex min-w-0 flex-col gap-3">
         <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
@@ -39,10 +45,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           <TodaySync scenario={scenario} fallbackLastSucceededAt={null} />
         </div>
         <PasskeyAdminBanner />
-        <div role="alert" className="rounded-lg bg-surface p-4">
-          <h2 className="text-headline">Chưa tải được dữ liệu</h2>
-          <p className="mt-1 text-footnote text-text-muted">{error.userMessage}</p>
-        </div>
+        <TodayError message={error.userMessage} />
       </section>
     );
   }
@@ -56,9 +59,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       </div>
       <PasskeyAdminBanner />
       <ScoreRow date={date} today={data} />
-      {PENDING_SLOTS.map((slot) => (
-        <div key={slot} data-slot={slot} hidden />
-      ))}
+      <RecommendationCard data={data} heading={recommendationHeading(date, today)} />
+      <MetricGrid metrics={data.metrics} calibration={data.calibration} />
+      <ActivityList activities={data.activities} isToday={date === today} />
+      <JournalButton />
     </section>
   );
 }

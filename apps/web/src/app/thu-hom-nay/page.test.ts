@@ -1,6 +1,8 @@
 import { describe, it } from "vitest";
 
-describe("/mau/hom-nay", () => {
+describe("/thu-hom-nay (mở được khi chưa đăng nhập)", () => {
+  it.todo("mở được khi chưa đăng nhập, như mọi trang /thu-*");
+  it.todo("mở được khi chưa đăng nhập, như mọi trang /thu-*");
   it.todo("mặc định hiện mẫu ready; ?mau= lạ cũng rơi về ready");
   it.todo("?mau=learning hiện badge 'Đang học 5/14 ngày' và ô chỉ số có thanh tiến độ 5/14");
   it.todo("?mau=provisional hiện badge theo dải Hồi phục vừa, ô chỉ số không có chip");

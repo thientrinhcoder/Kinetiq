@@ -12,6 +12,11 @@ describe("MetricTile", () => {
     it.todo("ca biên 0/14: thanh tiến độ rỗng nhưng vẫn có đường nền");
   });
 
+  describe("calibrationNote", () => {
+    it.todo("mặc định hiện chip hiệu chỉnh (màn giải thích điểm giữ nguyên hành vi)");
+    it.todo("calibrationNote=false ở trạng thái learning: còn thanh tiến độ 5/14, không có chip 'Đang học cơ thể bạn (5/14 ngày)'");
+  });
+
   describe("provisional và độ tin cậy thấp", () => {
     it.todo("provisional: giữ số và dòng so với nền, thêm chip 'Tạm tính'");
     it.todo("độ tin cậy thấp 'Thiếu dữ liệu đeo': chip 'Độ tin cậy thấp' và dòng lý do, có chữ ẩn 'Lý do:' cho trình đọc màn hình");

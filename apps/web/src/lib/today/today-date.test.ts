@@ -22,3 +22,8 @@ describe("liên kết ngày", () => {
   it.todo("dateHref giữ tham số kich-ban khi truyền vào");
   it.todo("tên đọc ngày kề: 'Thứ Năm 10/12'");
 });
+
+describe("recommendationHeading", () => {
+  it.todo("hôm nay là 'Khuyến nghị hôm nay', hôm qua là 'Khuyến nghị hôm qua'");
+  it.todo("ngày cũ cùng năm là 'Khuyến nghị ngày 09/12'; năm khác thêm năm: 'Khuyến nghị ngày 31/12/2025'");
+});

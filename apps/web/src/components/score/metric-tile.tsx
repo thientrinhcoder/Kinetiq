@@ -20,12 +20,17 @@ export interface MetricTileProps {
   /** Dòng so với nền, ví dụ "+3 ms so với nền"; ẩn khi đang học nền vì chưa có nền. */
   delta?: string | null;
   state: ScoreState;
+  /**
+   * Chip hiệu chỉnh dưới ô ("Đang học cơ thể bạn (5/14 ngày)"). Mặc định hiện; màn Hôm nay tắt vì
+   * bốn ô cùng đang học và thanh tiến độ đã đủ nói, chip nằm ở vòng Hồi phục.
+   */
+  calibrationNote?: boolean;
   /** Có thì cả ô là liên kết (vùng chạm cả ô, có nhấn và focus). */
   href?: string;
   className?: string;
 }
 
-function TileBody({ label, value, unit, delta, state }: Omit<MetricTileProps, "href" | "className">) {
+function TileBody({ label, value, unit, delta, state, calibrationNote = true }: Omit<MetricTileProps, "href" | "className">) {
   const learning = state.kind === "learning";
   const days = learning ? dayProgress(state) : null;
   const hasValue = value !== null && value !== "" && value !== EMPTY_VALUE;
@@ -60,7 +65,7 @@ function TileBody({ label, value, unit, delta, state }: Omit<MetricTileProps, "h
       ) : delta ? (
         <span className="text-caption text-text-muted">{delta}</span>
       ) : null}
-      <CalibrationNotes state={state} />
+      {calibrationNote ? <CalibrationNotes state={state} /> : null}
     </>
   );
 }
