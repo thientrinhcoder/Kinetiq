@@ -1,0 +1,14 @@
+# MT-61-08 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-08] Nền theo tuổi và nền tự chỉnh: 65 tuổi 420, 17 tuổi 510, tự chỉnh 480 · ngày 11/12/2026
+  hồ sơ: năm sinh 1961 · nền tự chỉnh — · Strain hôm qua —
+  nhu cầu = 420 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 420 phút → 7g00p
+  ngủ thực 420 phút · Giấc ngủ 100 → 100% · dải Tối ưu · cờ: (không)
+  phụ: hiệu quả 96,6% · độ đều — · ngủ phục hồi 40,5% · nợ ngủ 0g00p (0 phút)
+  hồ sơ: năm sinh 2009 · nền tự chỉnh — · Strain hôm qua —
+  nhu cầu = 510 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 510 phút → 8g30p
+  ngủ thực 420 phút · Giấc ngủ 82,35 → 82% · dải Đủ · cờ: (không)
+  phụ: hiệu quả 96,6% · độ đều — · ngủ phục hồi 40,5% · nợ ngủ 0g00p (0 phút)
+  hồ sơ: năm sinh 1988 · nền tự chỉnh 480 · Strain hôm qua —
+  nhu cầu = 480 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 480 phút → 8g00p
+  ngủ thực 420 phút · Giấc ngủ 87,5 → 88% · dải Tối ưu · cờ: (không)
+  phụ: hiệu quả 96,6% · độ đều — · ngủ phục hồi 40,5% · nợ ngủ 0g00p (0 phút)

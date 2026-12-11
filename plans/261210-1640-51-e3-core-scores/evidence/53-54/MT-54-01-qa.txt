@@ -1,0 +1,14 @@
+### MT-54-01
+140:### 3.1 Kiểm tra hợp lệ
+151:### 3.2 Ca biên
+176:#### 3.2.1 Đêm thiếu dữ liệu
+199:#### 3.2.2 Ngủ trưa
+217:#### 3.2.3 Ca đêm và ngủ ban ngày
+242:#### 3.2.4 Lệch múi giờ khi đi xa
+266:#### 3.2.5 Đổi thiết bị giữa chừng
+291:#### 3.2.6 Đối chiếu với code hiện có
+302:## 4. Điểm Hồi phục (0–100%)
+19
+737:| 1.1.0 (làm rõ) | 11/12/2026 | Chủ dự án quyết
+159:ngủ chính (quy tắc nhiều thiết bị, N2). Quy�
+219:Gia đình không làm ca đêm; v1 theo giấc Garmin c

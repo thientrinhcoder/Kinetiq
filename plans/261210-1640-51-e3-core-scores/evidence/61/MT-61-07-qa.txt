@@ -1,0 +1,6 @@
+# MT-61-07 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-07] Độ đều: 7 đêm trước ngủ 23:50 hoặc 00:10, dậy 06:00; đêm nay 00:30–06:30 · ngày 11/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 10
+  nhu cầu = 450 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 450 phút → 7g30p
+  ngủ thực 345 phút · Giấc ngủ 76,67 → 77% · dải Đủ · cờ: (không)
+  phụ: hiệu quả 95,8% · độ đều 65,9 · ngủ phục hồi 39,1% · nợ ngủ 0g00p (0 phút)

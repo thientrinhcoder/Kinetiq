@@ -1,0 +1,3 @@
+số bộ vùng trong payload|2
+các môn|DEFAULT,RUNNING
+cột khớp bộ DEFAULT|true|raw_payload_id khớp=true

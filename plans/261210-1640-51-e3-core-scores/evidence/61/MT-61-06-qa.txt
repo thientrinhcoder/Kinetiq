@@ -1,0 +1,6 @@
+# MT-61-06 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-06] Dải trên số làm tròn: 380,7 / 450 = 84,6 hiển thị 85%, dải Tối ưu · ngày 11/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 9,5
+  nhu cầu = 450 + 0 (bù strain) + 0 (bù nợ) − 0 (ngủ trưa) = 450 phút → 7g30p
+  ngủ thực 380,7 phút · Giấc ngủ 84,6 → 85% · dải Tối ưu · cờ: (không)
+  phụ: hiệu quả 92,9% · độ đều — · ngủ phục hồi 39,4% · nợ ngủ 0g00p (0 phút)

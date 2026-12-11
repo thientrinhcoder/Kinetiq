@@ -1,0 +1,8 @@
+# MT-58-09 (lệnh: pnpm --filter @kinetiq/scoring recovery:demo)
+[MT-58-09] Không có giấc ngủ chính
+  hrv          giá trị — ms · nền 58 · z — · w — · đóng góp —
+  resting_hr   giá trị 53 bpm · nền 54 · z 0,5 · w 0,25 · đóng góp —
+  sleep        giá trị — pct · nền — · z — · w — · đóng góp —
+  respiration  giá trị — brpm · nền 14,6 · z — · w — · đóng góp —
+  Z = — · Hồi phục = — → không có điểm · giai đoạn full · trần — · dấu hiệu sắp ốm: (không)
+  cờ: missing_hrv, respiration_component_skipped, no_main_sleep

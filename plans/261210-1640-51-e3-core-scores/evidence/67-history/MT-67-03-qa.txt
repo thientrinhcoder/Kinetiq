@@ -1,0 +1,20 @@
+đã kill -9 worker4 giữa lô 2 (pid 90108)
+<đã che>|active|2026-10-30|retry 0|1.1.3
+<đã che>|completed|2026-10-16|retry 0|1.1.3
+<đã che>|active|2026-10-30|retry 0|1.1.3
+<đã che>|completed|2026-10-16|retry 0|1.1.3
+số dòng 1.1.3 của a sau khi giết|32
+số dòng 1.1.3 của b sau khi giết|32
+[worker] đã chạy, pid 90290, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+[worker] tính lại lịch sử v1.1.3: bắt đầu 0/3 người
+1.1.3: 6 job completed
+<đã che>|completed|2026-10-16|retry 0|1.1.3
+<đã che>|completed|2026-10-30|retry 1|1.1.3
+<đã che>|completed|2026-11-13|retry 0|1.1.3
+<đã che>|completed|2026-10-16|retry 0|1.1.3
+<đã che>|completed|2026-10-30|retry 1|1.1.3
+<đã che>|completed|2026-11-13|retry 0|1.1.3
+a|nội dung hiện tại|231|8d1993a3ef1368e7d30bbc40350e1abd
+b|nội dung hiện tại|231|d1fa39e845b069a2716101776b0d6da3
+trùng khoá tự nhiên 1.1.3 của a|0 | dòng 1.1.3 của a|77
+trùng khoá tự nhiên 1.1.3 của b|0 | dòng 1.1.3 của b|77

@@ -1,0 +1,43 @@
+### MT-53-01
+1.1.0 28 7 14 {"lnHrv":0.08,"restingHr":1.5,"respiration":0.3,"skinTemp":0.15}
+{"hrv":0.5,"restingHr":0.25,"sleep":0.15,"respiration":0.1} 1 0.25 {"greenMin":67,"yellowMin":34}
+{"teen":510,"adult":450,"senior":420} {"perPointAbove":4,"threshold":10,"max":44} {"weights":[0.5,0.3,0.2],"max":60} 90 15
+0.3 {"male":1.92,"female":1.67,"unspecified":1.8} {"a":6.5,"c":25,"max":21}
+4 0.12 1.5 7 28
+{"hrvLowStreak":{"zMax":-1,"days":3},"rhrHighStreak":{"sigmaMultiplier":2,"minDeltaBpm":5,"days":3},"respHigh":{"deltaBrpm":1.5,"nights":2},"tempHigh":{"deltaC":0.5,"nights":2},"illnessSigns":{"minSigns":2},"rhrVeryHigh":{"deltaBpm":10,"days":3},"spo2Low":{"belowPct":90,"nights":2}}
+## 11. Bảng tham số v1.1.0
+
+Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring` (ví dụ
+`packages/scoring/src/params/v1.ts`), không rải trong code.
+
+| Tham số | Giá trị | Mục |
+|---|---|---|
+| Cửa sổ nền | 28 ngày | 2.2 |
+| Ngưỡng hiệu chỉnh | 7 / 14 ngày | 2.2 |
+| Sàn σ: ln(HRV) · nhịp nghỉ · nhịp thở · nhiệt độ da | 0,08 · 1,5 nhịp/phút · 0,3 nhịp thở/phút · 0,15 °C | 2.2 |
+| Trọng số Hồi phục HRV · nhịp nghỉ · ngủ · nhịp thở | 0,50 · 0,25 · 0,15 · 0,10 | 4.1 |
+| k, c của Hồi phục | 1,0 · 0,25 | 4.2 |
+| Ngưỡng dải Hồi phục | 67 · 34 | 4.4 |
+| Nền nhu cầu ngủ | 510 · 450 · 420 phút | 5.1 |
+| Bù strain | 4 phút/điểm trên 10, tối đa 44 | 5.1 |
+| Trọng số nợ ngủ | 0,5 · 0,3 · 0,2, tối đa 60 phút | 5.1 |
+| Trần trừ ngủ trưa | 90 phút | 5.1 |
+| Thời gian vào giấc | 15 phút | 5.4 |
+| Ngưỡng TRIMP | x ≥ 0,30 | 6.2 |
+| b TRIMP | 1,92 · 1,67 · 1,80 | 6.2 |
+| Thang Strain | a = 6,5, c = 25 | 6.3 |
+| Strain mục tiêu | 4 + 0,12·R, ±1,5 | 6.5 |
+| EWMA cấp tính · mãn tính | 7 · 28 ngày | 7 |
+| Nước | 30 ml/kg + 600 ml/giờ vận động | 10.5 |
+| Hạn cà phê · ăn tối | 8 · 3 giờ trước ngủ | 10.5 |
+| Căng thẳng: cửa sổ làm mịn | trung vị 5 mẫu (10 phút) | 16.1 |
+| Căng thẳng: x0 · x1 · ngưỡng vận động | 0,04 · 0,26 · 0,30 | 16.1 |
+| Căng thẳng: loại sau buổi tập | 30 phút | 16.1 |
+| Căng thẳng: ngưỡng dải | 25 · 50 · 75 | 16.2 |
+| Năng lượng: nạp khi ngủ | 80 điểm cho đủ nhu cầu ngủ, nhân (0,5 + 0,5·R/100) | 17.1 |
+| Năng lượng: nạp khi nghỉ · hệ số ngủ trưa | 1,5 điểm/giờ · 0,5 | 17.1 |
+| Năng lượng: rút nền d0 · theo stress d1 · theo vận động d2 | 2,0 · 4,0 · 20 điểm/giờ | 17.1 |
+| Năng lượng: sàn · khởi tạo · số ngày hiệu chỉnh | 5 · 50 · 3 | 17.1 |
+| Tuổi Kinetiq: cửa sổ · ngày tính lại | 90 ngày · thứ Hai | 15.3 |
+
+## 12. Quản lý phiên bản và thay đổi công thức

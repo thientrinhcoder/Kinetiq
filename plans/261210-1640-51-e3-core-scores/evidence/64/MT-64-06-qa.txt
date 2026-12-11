@@ -1,0 +1,3 @@
+# MT-64-06 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-06] Test vector §13: Recovery 76, ACWR 0,82
+  tâm 13,1 · khoảng 11,6–14,6 · trần —

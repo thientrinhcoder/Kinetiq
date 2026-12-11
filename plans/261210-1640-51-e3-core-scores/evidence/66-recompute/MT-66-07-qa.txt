@@ -1,0 +1,6 @@
+job recompute-scores của mt66-a:
+created|1
+completed|4
+băm nội dung trong cửa sổ 18/10..14/11 (71 dòng): dev=5a4132129e911fd3007c66280d35c315, worker=5a4132129e911fd3007c66280d35c315
+ĐẠT nếu hai băm trùng: worker ghi cùng nội dung trong cửa sổ như lệnh dev
+lưu ý: worker còn ghi dòng ngoài cửa sổ 28 ngày (từ 15/11), không nằm trong so sánh này

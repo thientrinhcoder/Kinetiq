@@ -1,0 +1,3 @@
+# MT-55-03 (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-03] Tạm tính: 9 đêm nhịp nghỉ, sàn σ nhân 1,5
+  ngày 11/12/2026 · restingHr · n = 9/14 · giai đoạn provisional · μ = 52 · σ = 2,25 (sàn 1,5 × 1,5) · z(56,5) = 2

@@ -1,0 +1,4 @@
+# MT-55-07a (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-07a] Nhịp nghỉ 112 nhịp/phút (trên 110)
+  giấc ngủ chính hợp lệ: có · tính được Hồi phục: có · HRV 58 ms · nhịp nghỉ — · nhịp thở 14,5
+  vào nền: lnHrv 4,0604 · nhịp nghỉ — · nhịp thở 14,5 · cờ: rhr_component_skipped

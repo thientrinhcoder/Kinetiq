@@ -1,0 +1,4 @@
+# MT-55-09 (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-09] Giấc ngủ chính 160 phút (02:30–05:20), HRV 61 ms
+  giấc ngủ chính hợp lệ: không · tính được Hồi phục: không · HRV — ms · nhịp nghỉ 54 · nhịp thở 14,5
+  vào nền: lnHrv — · nhịp nghỉ 54 · nhịp thở — · cờ: main_sleep_too_short, missing_hrv

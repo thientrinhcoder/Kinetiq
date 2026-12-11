@@ -1,0 +1,4 @@
+# MT-55-06b (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-06b] HRV 9 ms (dưới 10)
+  giấc ngủ chính hợp lệ: có · tính được Hồi phục: không · HRV — ms · nhịp nghỉ 54 · nhịp thở 14,5
+  vào nền: lnHrv — · nhịp nghỉ 54 · nhịp thở 14,5 · cờ: missing_hrv

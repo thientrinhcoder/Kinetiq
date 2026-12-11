@@ -1,0 +1,48 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1900,\"sleepNeedBaseMin\":390}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":1900,\"sex\":\"female\",\"sleepNeedBaseMin\":390}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":2026,\"sleepNeedBaseMin\":570}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":2026,\"sex\":\"female\",\"sleepNeedBaseMin\":570}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sex\":\"male\"}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":2026,\"sex\":\"male\",\"sleepNeedBaseMin\":570}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sex\":\"unspecified\"}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":2026,\"sex\":\"unspecified\",\"sleepNeedBaseMin\":570}"
+}

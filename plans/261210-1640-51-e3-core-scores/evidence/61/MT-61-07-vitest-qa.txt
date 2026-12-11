@@ -1,0 +1,12 @@
+# MT-61-07 bổ sung: vitest -t "23:50"
+$ pnpm --filter @kinetiq/scoring exec vitest run src/sleep.test.ts -t 23:50
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  16:32:00
+   Duration  68ms (import 48%, transform 28%, worker 13%, tests 10%)
+
+EXIT=0

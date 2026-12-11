@@ -1,0 +1,12 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1990}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":1990,\"sex\":\"unspecified\",\"sleepNeedBaseMin\":null}"
+}

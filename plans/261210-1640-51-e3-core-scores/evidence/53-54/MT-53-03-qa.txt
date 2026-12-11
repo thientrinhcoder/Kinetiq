@@ -1,0 +1,26 @@
+### MT-53-03
+sleep_start            1
+sleep_end              1
+asleep_seconds         1
+deep_seconds           1
+rem_seconds            1
+awake_count            1
+nap_seconds            2
+hrv_night_avg_ms       1
+resting_hr_bpm         1
+avg_respiration_brpm   1
+avg_spo2_pct           1
+max_hr_bpm             2
+hr_zone_1_seconds      1
+distance_m             1
+avg_hr_bpm             1
+strength               0
+weight                 0
+205:  maxHrBpm: ["heart-rate-daily", "daily-summaries"],
+107:| `hr.min`, `hr.max` | Thấp nhất, cao nhất trong ngày | nhịp/phút | `heart-rate-daily: minHeartRate`, `maxHeartRate` | 30/30 |
+198:| `zones.hr_max`, `.hr_rest`, `.lthr` | Nhịp tối đa, nhịp nghỉ, nhịp ngưỡng lactate dùng cho vùng | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, <đã che>}` | có |
+125:| `profile.{hr_max, hr_rest_used, lthr, zones}` | nhịp/phút | `heart-rate-zones: []
+132:thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used`. **Không** dùng nh�
+408:HRmax  = profile.hr_max (heart-rate-zones: maxHeartRateUsed)
+737:| 1.1.0 (làm rõ) | 11/12/2026 | Chủ dự án quyết các điểm của checklist 
+76:| HRmax và vùng nhịp tim từ Garmin `heart-rate-zones` (`maxHeartRateUsed`, `restingHeartRateUsed`, `zone1..5Flo

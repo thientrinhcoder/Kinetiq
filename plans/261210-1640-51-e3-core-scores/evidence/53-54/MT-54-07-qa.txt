@@ -1,0 +1,6 @@
+### MT-54-07
+Strain 08/12: 2026-12-08 05:05 → 2026-12-08 22:40
+ngày sinh lý 08/12: 2026-12-08 05:05 → 2026-12-09 05:50
+Strain 08/12 khi thiếu 09/12: 2026-12-08 05:05 → 2026-12-09 04:00
+41:  từ lúc thức dậy ngày D tới **lúc đi ngủ �
+296:| Cửa sổ Strain | `strain-input.ts` lấy mẫu tron

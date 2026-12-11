@@ -1,0 +1,3 @@
+# MT-64-09 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-09] Nhật ký ốm/mệt, Recovery 80: trần 8
+  tâm 8 · khoảng 8–8 · trần 8

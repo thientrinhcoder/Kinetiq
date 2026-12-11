@@ -1,0 +1,12 @@
+# MT-58-03 bổ sung: vitest -t Cirqa
+$ pnpm --filter @kinetiq/scoring exec vitest run src/recovery.test.ts -t Cirqa
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 28 skipped (29)
+   Start at  16:31:58
+   Duration  69ms (import 47%, transform 30%, tests 13%, worker 10%)
+
+EXIT=0

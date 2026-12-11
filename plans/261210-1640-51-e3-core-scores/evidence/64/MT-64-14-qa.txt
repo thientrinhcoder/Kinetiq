@@ -1,0 +1,12 @@
+# MT-64-14: vitest load, target-strain, hr-zones
+$ pnpm --filter @kinetiq/scoring exec vitest run src/load.test.ts src/target-strain.test.ts src/hr-zones.test.ts
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  3 passed (3)
+      Tests  9 passed | 24 todo (33)
+   Start at  16:32:03
+   Duration  124ms (import 44%, transform 29%, worker 15%, tests 11%)
+
+EXIT=0

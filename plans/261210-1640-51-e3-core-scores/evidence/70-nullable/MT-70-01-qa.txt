@@ -1,0 +1,14 @@
+# MT-70-01 sau migration 0011
+is_nullable value=YES confidence=YES
+số dòng=3 băm=e605fa62b6367b144ed1a0587be982a5
+CHECK: scores_confidence_check
+CHECK: scores_kind_check
+CHECK: scores_value_range_check
+INSERT 0 1
+             ?column?             
+----------------------------------
+ chèn null: thành công (rollback)
+(1 row)
+
+value=150 bị: scores_value_range_check
+confidence=high bị: scores_confidence_check

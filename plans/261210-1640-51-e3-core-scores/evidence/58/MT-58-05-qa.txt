@@ -1,0 +1,8 @@
+# MT-58-05 (lệnh: pnpm --filter @kinetiq/scoring recovery:demo)
+[MT-58-05] Hai dấu hiệu sắp ốm (nhịp nghỉ 59, nhịp thở 16,3): trần 40
+  hrv          giá trị 80 ms · nền 58 · z 3 · w 0,5 · đóng góp 1,5
+  resting_hr   giá trị 59 bpm · nền 54 · z -2,5 · w 0,25 · đóng góp -0,625
+  sleep        giá trị 100 pct · nền — · z 1 · w 0,15 · đóng góp 0,15
+  respiration  giá trị 16,3 brpm · nền 14,6 · z -2 · w 0,1 · đóng góp -0,2
+  Z = 0,825 · Hồi phục = 40 → 40%, dải vàng · giai đoạn full · trần 40 · dấu hiệu sắp ốm: rhr_high, resp_high
+  cờ: cap_illness_signs

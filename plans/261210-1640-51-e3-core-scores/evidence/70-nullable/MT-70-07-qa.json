@@ -1,0 +1,36 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1988,\"sex\":\"female\",\"sleepNeedBaseMin\":480}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":1988,\"sex\":\"female\",\"sleepNeedBaseMin\":480}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sleepNeedBaseMin\":100}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"sleepNeedBaseMin\",\"message\":\"Nhu cầu ngủ nền phải là số phút nguyên từ 390 đến 570 (6 giờ 30 đến 9 giờ 30), hoặc null để dùng mặc định.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sleepNeedBaseMin\":481}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":1988,\"sex\":\"female\",\"sleepNeedBaseMin\":481}"
+}

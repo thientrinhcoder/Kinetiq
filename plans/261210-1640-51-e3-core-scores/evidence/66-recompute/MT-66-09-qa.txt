@@ -1,0 +1,10 @@
+Nguồn garmin: http://127.0.0.1:4759
+sync_runs 9c476a45-ad82-46f6-a0e0-a7a05dbc60eb: succeeded
+exit=0
+│ dong_ghi      │ 6      │
+exit=0
+A đọc scores của B|0
+B đọc scores của chính B (đối chứng)|34
+A sửa điểm của B: UPDATE 0
+A xoá điểm của B: DELETE 0
+A chèn dòng mang user_id B: row-level security

@@ -1,0 +1,3 @@
+mthrz-a: {"keys":["hrMaxBpm","hrZoneFloorsBpm"],"hrMaxBpm":"number","floors":{"length":5,"tăngDần":true}}
+chưa đồng bộ (mthrz-b): {"keys":["hrMaxBpm","hrZoneFloorsBpm"],"hrMaxBpm":"object","floors":null}
+userId rỗng: withUserContext: thiếu userId

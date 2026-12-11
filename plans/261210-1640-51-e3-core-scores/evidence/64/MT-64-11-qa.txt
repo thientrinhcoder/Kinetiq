@@ -1,0 +1,3 @@
+# MT-64-11 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-11] Chưa có Recovery
+  không có Strain mục tiêu (chưa có Hồi phục)
