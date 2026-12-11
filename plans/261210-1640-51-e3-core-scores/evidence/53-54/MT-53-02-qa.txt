@@ -1,0 +1,11 @@
+### MT-53-02
+3:Phiên bản thuật toán: **`algo_version` 1.1.0** · Soạn 14/11/2026, cập nhật 11/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+603:## 11. Bảng tham số v1.1.0
+736:| 1.1.0 (làm rõ) | 10/12/2026 | PA
+737:| 1.1.0 (làm rõ) | 11/12/2026 | Ch
+commit 4eeb872 có trong repo
+§11 không đổi
+5:`algo_version` **1.1.0**, gồm mục 3.2 Ca biên vừa thêm cho #54. Agent PO soạn checklist; **chủ dự án
+8:**Ghi chú phiên bản.** Tiêu chí chấp nhận gốc của #53 ghi "Duyệt đặc tả công thức v1.0.0". Theo quyết
+9:định ngày 10/12/2026 (bảng quyết định trong [plan.md](../plan.md)), phiên bản được duyệt là **1.1.0**:
+10:changelog §14 ghi chưa có code nào chạy 1.0.0, và `ALGO_VERSION = "1.1.0"` đã chốt ở

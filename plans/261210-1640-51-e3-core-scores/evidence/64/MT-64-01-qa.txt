@@ -1,0 +1,3 @@
+# MT-64-01 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-01] EWMA trên chuỗi 8 ngày tự tính tay
+  8 ngày · cấp tính 85,7143 · mãn tính 75 · ACWR 1,1429 · chênh 7/28 14,29% · Tối ưu (optimal) · độ đơn điệu 1,3608

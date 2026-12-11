@@ -1,0 +1,6 @@
+# MT-61-05 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-05] Trần bù: Strain hôm qua 21 (bù 44), ba đêm trước thiếu 120, 100, 80 (nợ 106, bù 60) · ngày 11/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 21
+  nhu cầu = 450 + 44 (bù strain) + 60 (bù nợ) − 0 (ngủ trưa) = 554 phút → 9g14p
+  ngủ thực 540 phút · Giấc ngủ 97,47 → 97% · dải Tối ưu · cờ: (không)
+  phụ: hiệu quả 94,7% · độ đều — · ngủ phục hồi 42,6% · nợ ngủ 1g46p (106 phút)

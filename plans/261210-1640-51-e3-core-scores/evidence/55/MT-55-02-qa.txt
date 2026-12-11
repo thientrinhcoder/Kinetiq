@@ -1,0 +1,3 @@
+# MT-55-02 (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-02] Đang học: 5 đêm nhịp nghỉ
+  ngày 11/12/2026 · restingHr · n = 5/14 · giai đoạn learning · μ = 52 · σ = 1,5 (sàn 1,5) · z(55) = 2

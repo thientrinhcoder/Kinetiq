@@ -1,0 +1,55 @@
+### MT-53-06
+### 6.3 Thang 0–21
+
+```
+Strain = clamp(6,5 × ln(1 + TRIMP / 25), 0, 21)
+```
+
+| TRIMP | Strain | Mức |
+|---|---|---|
+| 15 | 3,1 | Ngày ít vận động |
+| 50 | 7,1 | Nhẹ |
+| 112 | 11,1 | Vừa |
+| 250 | 15,6 | Cao |
+| 600 | 20,9 | Rất cao |
+
+*(Bổ sung 10/12/2026, duyệt 11/12/2026.)* Bảng trên chỉ là giá trị mẫu. Ranh giới mức, xét trên
+Strain đã làm tròn một chữ số (mục 2.5):
+
+| Mức | Strain |
+|---|---|
+| Ít vận động | < 6,0 |
+| Nhẹ | 6,0 – < 10,0 |
+| Vừa | 10,0 – < 14,0 |
+| Cao | 14,0 – < 18,0 |
+| Rất cao | ≥ 18,0 |
+
+Strain ngày tính từ toàn bộ mẫu của ngày sinh lý. Strain từng hoạt động tính bằng cùng công thức trên
+riêng các mẫu của hoạt động đó. Vì thang là logarit nên **không cộng** Strain các hoạt động để ra
+Strain ngày.
+
+### 6.4 Tải cơ bắp (tập sức mạnh)
+| ACWR | Nhãn |
+|---|---|
+| < 0,8 | Tải đang giảm |
+| 0,8 ≤ ACWR ≤ 1,3 | Tối ưu |
+| 1,3 < ACWR ≤ 1,5 | Cao |
+| > 1,5 | Tăng quá nhanh |
+
+Biên duyệt 11/12/2026: ACWR đúng 1,3 là Tối ưu (khớp "ACWR > 1,3 → −2" ở mục 6.5), đúng 1,5 là Cao.
+15 3.1 Ít vận động
+50 7.1 Nhẹ
+112 11.1 Vừa
+250 15.6 Cao
+600 20.9 Rất cao
+5.94 Ít vận động
+5.96 Nhẹ
+9.79 Nhẹ
+11.046 Vừa
+17.96 Rất cao
+ACWR 0.79 Tải đang giảm
+ACWR 0.8 Tối ưu
+ACWR 1.3 Tối ưu
+ACWR 1.31 Cao
+ACWR 1.5 Cao
+ACWR 1.51 Tăng quá nhanh

@@ -1,0 +1,9 @@
+# MT-70-03: 08/11 sau khi xoá HRV (lệnh: psql, dòng 08/11 của mt70-a)
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+exit=0
+recovery null không có cờ lý do: 0
+recovery 08/11|value=<null>|confidence=<null>|band=<null>|cap=<null>|flags=["missing_hrv"]
+sleep 08/11|value=87.95098917149024|confidence=full|band=optimal|cap=<null>|flags=[]
+strain 08/11|value=8.243366639157632|confidence=full|band=<null>|cap=<null>|flags=[]

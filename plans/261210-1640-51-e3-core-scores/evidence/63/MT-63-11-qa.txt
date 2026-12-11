@@ -1,0 +1,12 @@
+# MT-63-11: vitest src/strain.test.ts
+$ pnpm --filter @kinetiq/scoring exec vitest run src/strain.test.ts
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed | 5 todo (23)
+   Start at  16:32:02
+   Duration  122ms (tests 40%, import 32%, transform 20%, worker 7%)
+
+EXIT=0

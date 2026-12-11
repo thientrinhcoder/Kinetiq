@@ -1,0 +1,9 @@
+Nguồn garmin: http://127.0.0.1:4759
+sync_runs ea31ed60-4469-4d38-b5ca-3ce0bd0559b8: succeeded
+│ source_hr_profiles   │ 1      │
+exit=0
+A đọc source_hr_profiles của B|0
+A đọc raw heart-rate-zones của B|0
+B đọc dòng của chính B (đối chứng)|1
+A sửa HRmax của B: UPDATE 0
+A chèn dòng mang user_id B: row-level security

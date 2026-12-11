@@ -1,0 +1,17 @@
+băm ban đầu|98|1f78cfed3b3cfd34e6cc2f3075f256c0
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 43     │
+│ dong_xoa      │ 28     │
+exit=0
+sau lần 1|70|8e03f84c3b5bcb3468cc74de57bda37f
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 43     │
+│ dong_xoa      │ 0      │
+exit=0
+sau lần 2|70|8e03f84c3b5bcb3468cc74de57bda37f
+│ ngay_tinh_lai │ 1      │
+│ dong_ghi      │ 2      │
+│ dong_xoa      │ 0      │
+exit=0
+sau ngày riêng 08/11|70|8e03f84c3b5bcb3468cc74de57bda37f
+08/11 recovery|value=<null>|flags=["missing_hrv"]

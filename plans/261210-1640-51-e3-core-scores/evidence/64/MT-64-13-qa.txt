@@ -1,0 +1,4 @@
+# MT-64-13 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-13] Vùng Garmin người dùng đặt
+  nguồn garmin · vùng 1: 98–117 · vùng 2: 117–136 · vùng 3: 136–155 · vùng 4: 155–174 · vùng 5: 174–184
+EXIT=0

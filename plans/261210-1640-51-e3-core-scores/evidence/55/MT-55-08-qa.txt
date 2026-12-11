@@ -1,0 +1,13 @@
+# MT-55-08: cửa sổ Strain cắt ở giờ ngủ (ca thứ ba của lệnh MT-55-01)
+$ pnpm --filter @kinetiq/sources exec vitest run src/garmin/merge-devices.test.ts -t "23:30"
+$ pnpm --filter @kinetiq/sources exec vitest run src/garmin/merge-devices.test.ts -t 23:30
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/sources
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 65 skipped (68)
+   Start at  16:31:53
+   Duration  106ms (transform 68%, import 21%, tests 6%, worker 5%)
+
+EXIT=0

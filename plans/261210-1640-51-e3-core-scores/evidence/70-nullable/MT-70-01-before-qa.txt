@@ -1,0 +1,3 @@
+# MT-70-01 trước migration 0011 (DB ở trạng thái 0010, có 3 dòng cũ)
+is_nullable value=NO confidence=NO
+số dòng=3 băm=e605fa62b6367b144ed1a0587be982a5

@@ -1,0 +1,8 @@
+# MT-61-01 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-01] Test vector §13: Strain hôm qua 14,2, ba đêm trước thiếu 55, 20, 0 phút, ngủ thực 7g12p · ngày 11/12/2026
+  hồ sơ: năm sinh 1988 · nền tự chỉnh — · Strain hôm qua 14,2
+  nhu cầu = 450 + 16,8 (bù strain) + 33,5 (bù nợ) − 0 (ngủ trưa) = 500,3 phút → 8g20p
+  ngủ thực 432 phút · Giấc ngủ 86,35 → 86% · dải Tối ưu · cờ: (không)
+  phụ: hiệu quả 96% · độ đều 100 · ngủ phục hồi 41,7% · nợ ngủ 0g34p (33,5 phút)
+[MT-61-01] Test vector §13: dậy mục tiêu 06:00 · ngày 11/12/2026
+  báo thức 06:00 · 0 giờ dậy gần đây · Strain dự kiến 14,2 → giờ nên đi ngủ 21:25

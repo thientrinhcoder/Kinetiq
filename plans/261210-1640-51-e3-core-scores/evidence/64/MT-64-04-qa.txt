@@ -1,0 +1,3 @@
+# MT-64-04 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-04] Tải ổn định 28 ngày (TRIMP 60) rồi 7 ngày tập nặng (TRIMP 150)
+  35 ngày · cấp tính 137,9865 · mãn tính 95,4239 · ACWR 1,446 · chênh 7/28 44,6% · Cao (high) · độ đơn điệu —

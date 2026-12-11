@@ -1,0 +1,72 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-13-01",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-02-30",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/01-12-2026",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/20261201",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-1",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/hom-nay",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01.\"}]}}"
+}

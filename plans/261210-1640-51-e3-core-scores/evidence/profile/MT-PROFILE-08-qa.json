@@ -1,0 +1,36 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1987,\"sex\":\"male\",\"sleepNeedBaseMin\":495}",
+  "status": 200,
+  "responseBody": "{\"birthYear\":1987,\"sex\":\"male\",\"sleepNeedBaseMin\":495}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/me/profile?userId=<đã che>&id=<đã che>",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 200,
+  "responseBody": "{\"birthYear\":2026,\"sex\":\"unspecified\",\"sleepNeedBaseMin\":570}"
+}
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/me/profile/<đã che>",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 404,
+  "responseBody": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Không tìm thấy tài nguyên yêu cầu.\"}}"
+}

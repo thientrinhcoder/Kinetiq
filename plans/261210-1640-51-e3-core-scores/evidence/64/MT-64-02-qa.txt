@@ -1,0 +1,3 @@
+# MT-64-02 (lệnh: pnpm --filter @kinetiq/scoring load:demo)
+[MT-64-02] Mãn tính dưới sàn 10: một ngày TRIMP 5
+  1 ngày · cấp tính 5 · mãn tính 5 · ACWR 0,5 · chênh 7/28 -50% · Tải đang giảm (decreasing) · độ đơn điệu —

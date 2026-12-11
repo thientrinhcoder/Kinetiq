@@ -1,0 +1,4 @@
+# MT-55-10 (lệnh: pnpm --filter @kinetiq/scoring baseline:demo)
+[MT-55-10] Ngày ốm, mọi số đo hợp lệ
+  giấc ngủ chính hợp lệ: có · tính được Hồi phục: có · HRV 58 ms · nhịp nghỉ 54 · nhịp thở 14,5
+  vào nền: lnHrv — · nhịp nghỉ — · nhịp thở — · cờ: (không)

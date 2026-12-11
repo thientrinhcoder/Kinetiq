@@ -1,0 +1,17 @@
+# MT-55-11: Φ(z) (vitest src/normal-cdf.test.ts và baseline:demo)
+$ pnpm --filter @kinetiq/scoring exec vitest run src/normal-cdf.test.ts
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 4 todo (12)
+   Start at  16:31:55
+   Duration  85ms (transform 60%, import 25%, tests 8%, worker 7%)
+
+EXIT=0
+--- baseline:demo mục Φ
+== Φ(z) (Spec §2.4, A&S 26.2.17) ==
+  Φ(0) = 0,5 · Φ(1) = 0,8413447 · Φ(-1) = 0,1586553 · Φ(2) = 0,9772499 · Φ(-2) = 0,0227501 · Φ(3) = 0,99865 · Φ(-3) = 0,00135
+
+== EWMA_7 (Spec §2.3) ==

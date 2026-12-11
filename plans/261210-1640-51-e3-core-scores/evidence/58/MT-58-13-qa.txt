@@ -1,0 +1,12 @@
+# MT-58-13: vitest src/recovery.test.ts
+$ pnpm --filter @kinetiq/scoring exec vitest run src/recovery.test.ts
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 25 todo (29)
+   Start at  16:31:58
+   Duration  74ms (import 44%, transform 29%, tests 18%, worker 9%)
+
+EXIT=0

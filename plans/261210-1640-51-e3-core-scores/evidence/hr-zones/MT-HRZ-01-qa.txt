@@ -1,0 +1,22 @@
+Nguồn garmin: http://127.0.0.1:4759
+Đồng bộ mthrz-a từ 2026-11-12 tới 2026-11-14…
+sync_runs e99d4081-0d0c-46e2-838c-0e8efe3bc6ea: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 12     │
+│ raw_payloads_changed │ 12     │
+│ daily_metrics        │ 3      │
+│ sleeps               │ 3      │
+│ hr_samples           │ 1842   │
+│ activities           │ 3      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (4): 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-14
+Hồ sơ nhịp tim đổi: tính lại thêm 28 ngày gần nhất (31 ngày trong job).
+Job recompute-scores: a880838d-76b9-5ddf-858a-ecb9a291db80
+exit=0
+lời gọi heartRateZones: 1
+raw heart-rate-zones|1|window=2026-12-11..2026-12-11
+source_hr_profiles|1
+window = hôm nay giờ VN|true

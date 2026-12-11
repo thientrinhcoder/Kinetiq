@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4751/api/scores/2026-12-04",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "",
+  "status": 500,
+  "responseBody": "{\"error\":{\"code\":\"INTERNAL\",\"message\":\"Hệ thống đang gặp sự cố, vui lòng thử lại sau.\"}}"
+}

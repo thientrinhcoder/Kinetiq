@@ -1,0 +1,22 @@
+a|trước|1.1.0|77|649bfa5ae094e8236691b8a4bfd93f84
+b|trước|1.1.0|77|1faca5bb71a7bba09178836a387cd784
+NODE_ENV=production + biến dev:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @kinetiq/worker@0.0.0 start: `node --env-file-if-exists=.env dist/main.js`
+Exit status 1
+exit=1
+biến dev sai dạng 1.1:
+Exit status 1
+exit=1
+[worker] đã chạy, pid 89588, hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+[worker] tính lại lịch sử v1.1.1: bắt đầu 2/3 người
+sau:
+a|sau|1.1.0|77|649bfa5ae094e8236691b8a4bfd93f84
+a|sau|1.1.1|77|649bfa5ae094e8236691b8a4bfd93f84
+b|sau|1.1.0|77|1faca5bb71a7bba09178836a387cd784
+b|sau|1.1.1|77|1faca5bb71a7bba09178836a387cd784
+mẫu A (1.1.0 | 1.1.1), dòng đầu, giữa, cuối:
+mẫu số dòng mỗi 0,4 giây (1.1.0 | 1.1.1):
+77 | 77
+77 | 77
+77 | 77
+77 | 77

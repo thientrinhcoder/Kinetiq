@@ -1,0 +1,132 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1899}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"birthYear\",\"message\":\"Năm sinh phải là số nguyên từ 1900 đến năm hiện tại, hoặc null để xoá.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":2027}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"birthYear\",\"message\":\"Năm sinh phải là số nguyên từ 1900 đến năm hiện tại, hoặc null để xoá.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":\"1990\"}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"birthYear\",\"message\":\"Năm sinh phải là số nguyên từ 1900 đến năm hiện tại, hoặc null để xoá.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"birthYear\":1990.5}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"birthYear\",\"message\":\"Năm sinh phải là số nguyên từ 1900 đến năm hiện tại, hoặc null để xoá.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sex\":\"nam\"}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"sex\",\"message\":\"Giới tính chỉ nhận male, female hoặc unspecified.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sleepNeedBaseMin\":389}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"sleepNeedBaseMin\",\"message\":\"Nhu cầu ngủ nền phải là số phút nguyên từ 390 đến 570 (6 giờ 30 đến 9 giờ 30), hoặc null để dùng mặc định.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sleepNeedBaseMin\":571}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"sleepNeedBaseMin\",\"message\":\"Nhu cầu ngủ nền phải là số phút nguyên từ 390 đến 570 (6 giờ 30 đến 9 giờ 30), hoặc null để dùng mặc định.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"\",\"message\":\"Cần gửi ít nhất một trường: birthYear, sex hoặc sleepNeedBaseMin.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"tenLa\":1}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"\",\"message\":\"Cần gửi ít nhất một trường: birthYear, sex hoặc sleepNeedBaseMin.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "[]",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"\",\"message\":\"Thân yêu cầu phải là một đối tượng JSON.\"}]}}"
+}
+{
+  "method": "PUT",
+  "url": "http://localhost:4751/api/me/profile",
+  "headers": {
+    "Origin": "http://localhost:4751",
+    "Content-Type": "application/json",
+    "Cookie": "<đã che>"
+  },
+  "requestBody": "{\"sex\":\"nam\",\"sleepNeedBaseMin\":600}",
+  "status": 400,
+  "responseBody": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"sex\",\"message\":\"Giới tính chỉ nhận male, female hoặc unspecified.\"},{\"path\":\"sleepNeedBaseMin\",\"message\":\"Nhu cầu ngủ nền phải là số phút nguyên từ 390 đến 570 (6 giờ 30 đến 9 giờ 30), hoặc null để dùng mặc định.\"}]}}"
+}

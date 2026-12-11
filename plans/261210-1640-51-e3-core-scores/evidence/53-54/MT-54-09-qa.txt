@@ -1,0 +1,14 @@
+### MT-54-09
+2027-01-15 n = 0 learning
+2027-01-21 n = 6 learning
+2027-01-22 n = 7 provisional
+2027-01-28 n = 13 provisional
+2027-01-29 n = 14 full
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:211:- **Đổi thiết bị** (mục 2.2 đặc tả công thức) xảy ra khi `sleep-daily: sleepNeed.deviceId` của ngày D
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:212:  khác mọi giá trị `sleepNeed.deviceId` trong 28 ngày trước D mà cửa sổ đó có ít nhất 7 ngày có dữ liệu.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:217:> 15/01, `sleepNeed.deviceId` là id chưa xuất hiện trong 28 ngày trước → đổi thiết bị, điểm hiện "Đang
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:218:> học cơ thể bạn (0/14 ngày)" theo mục 2.2. Còn đêm 09→10/12/2026 ngủ với Fenix thì `sleepNeed.deviceId`
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:243:Bên dưới, "ưu tiên" là thiết bị trong `sleepNeed.deviceId` (cùng một id ở 30/30 ngày), "khác" là id
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:254:| `sleep-daily` | `sleepNeed.deviceId`, `nextSleepNeed.deviceId` | 30, 30 | 30/30 ưu tiên |
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/garmin-multi-device-rules.md:256:| `sleep-summaries` | `[].sleepNeed.deviceId`, `[].nextSleepNeed.deviceId`, `[].sleepAlignment.deviceId` | 30, 30, 24 | như `sleep-daily` |
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/docs/health-metrics-formula-spec.md:269:`sleep-daily: sleepNeed.deviceId` chưa xuất hiện trong 28 ngày trước D, trong khi cửa sổ đó có ít nhất

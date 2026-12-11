@@ -1,0 +1,43 @@
+# MT-55-13: toàn bộ unit test (scoring, sources, worker)
+--- scoring-test
+$ pnpm --filter @kinetiq/scoring test
+$ vitest run
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/scoring
+
+
+ Test Files  10 passed | 3 skipped (13)
+      Tests  66 passed | 133 todo (199)
+   Start at  16:31:55
+   Duration  391ms (transform 59%, import 25%, tests 13%, worker 3%)
+
+EXIT=0
+--- sources-test
+$ pnpm --filter @kinetiq/sources test
+$ vitest run
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/packages/sources
+
+
+ Test Files  1 passed | 7 skipped (8)
+      Tests  3 passed | 239 todo (242)
+   Start at  16:31:56
+   Duration  146ms (transform 68%, import 22%, worker 8%, tests 1%)
+
+EXIT=0
+--- worker-test
+$ pnpm --filter @kinetiq/worker test
+$ vitest run
+
+ RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/apps/worker
+
+
+ Test Files  37 skipped (37)
+      Tests  456 todo (456)
+   Start at  16:31:56
+   Duration  580ms (transform 57%, import 32%, worker 10%)
+
+    Isolate  37 workers spawned · ~96ms startup each (spawn + environment, per file)
+             at least ~299ms faster with isolate: false — reuses workers across files instead of one per file
+
+EXIT=0

@@ -1,0 +1,13 @@
+A đọc dòng của B: 0
+A sửa B: UPDATE 0
+A xoá B: DELETE 0
+A chèn mang user_id B: row-level security
+A không đổi khi job B chạy: ĐẠT
+số dòng theo người (đã che): <đã che>|2
+số dòng theo người (đã che): <đã che>|8
+số dòng theo người (đã che): <đã che>|28
+số dòng theo người (đã che): <đã che>|231
+số dòng theo người (đã che): <đã che>|231
+số dòng theo người (đã che): mt70-a|98
+số dòng theo người (đã che): mt70-b|3
+số dòng theo người (đã che): <đã che>|28

@@ -1,0 +1,13 @@
+hr_max trước = 190
+đặt hr_max = 187 (một lần)
+Nguồn garmin: http://127.0.0.1:4759
+sync_runs 4d61565a-d1b0-4cdb-895a-612b48076b5a: succeeded
+Không có ngày nào có dữ liệu đổi.
+Hồ sơ nhịp tim đổi: tính lại thêm 28 ngày gần nhất (28 ngày trong job).
+Job recompute-scores: a71ffbdf-8694-5adf-89e6-00839c9ad7a2
+exit=0
+hr_max sau sync = 190
+worker xử lý xong job mới
+job mới|28|2026-11-14..2026-12-11|completed
+Không có ngày nào đổi: không xếp recompute-scores.
+exit=0

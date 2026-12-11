@@ -1,0 +1,22 @@
+# MT-63-09: bản sao fixture, sửa: 09-hrrest-null (lệnh: strain:demo -- <bản sao>)
+== Strain (Spec §6.1–§6.4) ==
+Hồ sơ: male · năm sinh 1988 · HRmax hồ sơ 184 · HRrest (μ nền) — · nhịp cao nhất 28 ngày 191 · cân nặng 72 kg
+[S1] Test vector §13: chạy 45 phút nhịp 150, nghỉ nhịp 60 cả ngày
+  ngày 11/12/2026 · 990 mẫu · HRmax 184 (profile) · độ phủ đeo 99,9%
+  Strain ngày 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg · cờ: strain_not_computable
+    buổi chay-sang: Strain 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg
+[S2] Test vector §13: chạy 45 phút nhịp 150 và đi bộ 60 phút nhịp 97
+  ngày 11/12/2026 · 990 mẫu · HRmax 184 (profile) · độ phủ đeo 99,9%
+  Strain ngày 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg · cờ: strain_not_computable
+    buổi chay-sang: Strain 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg
+    buổi di-bo-chieu: Strain 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg
+[S3] Quên đeo cả ngày: chỉ tính buổi tập theo giây trong vùng
+  ngày 12/12/2026 · 0 mẫu · HRmax 184 (profile) · độ phủ đeo 0%
+  Strain ngày 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg · cờ: low_wear_coverage, activities_only, strain_not_computable
+    buổi chay-ho-tay: Strain 0,0 (0) · TRIMP 0 · tải cơ bắp 0 kg
+[S4] Đeo 4 giờ, tập tạ: thiếu dữ liệu đeo, tải cơ bắp không cộng vào Strain
+  ngày 13/12/2026 · 240 mẫu · HRmax 184 (profile) · độ phủ đeo 24,5%
+  Strain ngày 0,0 (0) · TRIMP 0 · tải cơ bắp 1880 kg · cờ: low_wear_coverage, strain_not_computable
+    buổi tap-ta-toi: Strain 0,0 (0) · TRIMP 0 · tải cơ bắp 1880 kg
+== Thang 0–21 theo TRIMP (Spec §6.3, đơn điệu không giảm) ==
+  0 → 0,0 · 15 → 3,1 · 50 → 7,1 · 112 → 11,1 · 250 → 15,6 · 600 → 20,9 · 2000 → 21,0

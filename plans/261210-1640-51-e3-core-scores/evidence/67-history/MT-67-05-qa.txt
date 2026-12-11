@@ -1,0 +1,25 @@
+-- recompute-all 1.1.3 không chỉ định người dùng:
+Tính lại lịch sử, algo_version 1.1.3…
+người 1/3: bỏ qua (đã có điểm ở 1.1.3, dùng --force để tính lại)
+người 2/3: bỏ qua (đã có điểm ở 1.1.3, dùng --force để tính lại)
+người 3/3: bỏ qua (chưa có ngày dữ liệu)
+exit=0
+-- recompute-all 1.1.0 không chỉ định người dùng:
+Tính lại lịch sử, algo_version 1.1.0…
+người 1/3: bỏ qua (đã có điểm ở 1.1.0, dùng --force để tính lại)
+người 2/3: bỏ qua (đã có điểm ở 1.1.0, dùng --force để tính lại)
+người 3/3: bỏ qua (chưa có ngày dữ liệu)
+exit=0
+-- --user nobody:
+Tính lại lịch sử, algo_version 1.1.0…
+Người dùng này không có kết nối nguồn đang hoạt động (hoặc không tồn tại), không xếp được gì.
+/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/practical-ptolemy-389b76/.worktrees/qa-api/apps/worker:
+Exit status 1
+exit=1
+-- 1.1.4 cho mt67-a khi worker đang 1.1.3:
+Tính lại lịch sử, algo_version 1.1.4…
+người 1/1: bắt đầu 2026-10-16…2026-11-14, 3 lô, job đầu 77eb744b-e707-5097-8fab-33686e1b1f07
+exit=0
+job 1.1.4 của A: completed
+A có dòng 1.1.4|0
+[recompute-history] job 77eb744b-e707-5097-8fab-33686e1b1f07 của phiên bản 1.1.4, worker đang tính 1.1.3: bỏ qua

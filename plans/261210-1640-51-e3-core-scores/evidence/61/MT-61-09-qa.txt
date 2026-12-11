@@ -1,0 +1,3 @@
+# MT-61-09 (lệnh: pnpm --filter @kinetiq/scoring sleep:demo)
+[MT-61-09] Không báo thức: trung vị giờ dậy 7 ngày (06:10), không bù, không nợ · ngày 11/12/2026
+  báo thức — · 8 giờ dậy gần đây · Strain dự kiến 7,3 → giờ nên đi ngủ 22:25
