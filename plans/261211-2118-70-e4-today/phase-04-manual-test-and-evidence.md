@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Manual test và evidence"
-status: done
+status: completed
 priority: P0
 effort: "2 luồng QA song song"
 dependencies: [3]
