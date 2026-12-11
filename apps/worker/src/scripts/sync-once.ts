@@ -44,10 +44,15 @@ async function main(): Promise<number> {
     });
     console.log(
       result.changedDays.length === 0
-        ? "Không có ngày nào đổi: không xếp recompute-scores."
+        ? result.recomputeDays.length === 0
+          ? "Không có ngày nào đổi: không xếp recompute-scores."
+          : "Không có ngày nào có dữ liệu đổi."
         : `Ngày đổi (${result.changedDays.length}): ${result.changedDays.join(", ")}`,
     );
-    if (result.changedDays.length > 0) {
+    if (result.hrProfileChanged) {
+      console.log(`Hồ sơ nhịp tim đổi: tính lại thêm 28 ngày gần nhất (${result.recomputeDays.length} ngày trong job).`);
+    }
+    if (result.recomputeDays.length > 0) {
       console.log(`Job recompute-scores: ${result.recomputeJobId ?? "đã có từ trước (không xếp thêm)"}`);
     }
     return 0;

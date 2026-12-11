@@ -1,0 +1,249 @@
+// Đọc dữ liệu chuẩn hoá cho `recomputeScores` và ghi bảng `scores`. Mọi truy cập chạy trong
+// `withUserContext` của chính người được tính (role `member`); RLS chặn dòng của người khác.
+//
+// - Mẫu nhịp tim và buổi tập theo cửa sổ Strain: `readStrainInput` (gộp thiết bị, cắt ở giờ đi ngủ).
+// - HRmax, vùng nhịp tim: `readHrProfile` (`source_hr_profiles`); năm sinh, giới tính, nền ngủ: `profiles`.
+// - Nhịp cao nhất theo ngày lịch từ `hr_samples` (dự phòng HRmax 28 ngày).
+// - Cân nặng chưa có nguồn: `null`.
+import {
+  dailyMetrics,
+  hrSamples,
+  profiles,
+  scores,
+  sleeps,
+  withUserContext,
+  type Database,
+  type DataSource,
+} from "@kinetiq/db";
+import {
+  SCORE_DAY_LOOKBACK_DAYS,
+  type ProfileInput,
+  type SaveScoresScope,
+  type ScoreDataset,
+  type ScoreDayActivity,
+  type ScoreDayHrRow,
+  type ScoreRow,
+  type Sex,
+} from "@kinetiq/scoring";
+import { vietnamDayBounds } from "@kinetiq/sources";
+import { and, between, eq, gte, inArray, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { readHrProfile } from "../sync/normalized-store.js";
+import { readStrainInput, type StrainInputReport } from "../sync/strain-input.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MEMBER = "member" as const;
+
+const shiftDate = (date: string, days: number): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+const minutes = (seconds: number | null): number | null => (seconds === null ? null : seconds / 60);
+
+/** Mẫu nhịp tim hợp lệ cho nhịp cao nhất theo ngày (Spec §3.1). */
+const VALID_BPM = { min: 30, max: 230 } as const;
+
+/** Khoảng ngày cần đọc để tính `dates`: `[nhỏ nhất − 31, lớn nhất + 1]`. */
+export function scoreDataRange(dates: readonly string[]): { from: string; to: string } {
+  if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
+  const sorted = [...dates].sort();
+  return { from: shiftDate(sorted[0]!, -SCORE_DAY_LOOKBACK_DAYS), to: shiftDate(sorted.at(-1)!, 1) };
+}
+
+type ActivityRow = StrainInputReport["input"]["activities"][number]["activity"];
+
+function toActivity(row: ActivityRow): ScoreDayActivity {
+  const zones = [row.hrZone1Seconds, row.hrZone2Seconds, row.hrZone3Seconds, row.hrZone4Seconds, row.hrZone5Seconds];
+  return {
+    // Mã phía nguồn ổn định qua các lần đồng bộ (id dòng có thể đổi khi chuẩn hoá lại).
+    id: row.sourceActivityId,
+    type: row.activityType,
+    name: row.name,
+    start: row.startAt,
+    durationSec: row.durationSeconds,
+    avgHrBpm: row.avgHrBpm,
+    hrZoneSec: zones.every((z) => z === null) ? null : [zones[0] ?? 0, zones[1] ?? 0, zones[2] ?? 0, zones[3] ?? 0, zones[4] ?? 0],
+    // Chưa chuẩn hoá hiệp tập sức mạnh: tải cơ bắp 0.
+    strengthSets: [],
+  };
+}
+
+/** Cửa sổ Strain, mẫu đã gộp và buổi tập chính của một ngày từ `readStrainInput`. */
+export function toHrDay(report: StrainInputReport): ScoreDayHrRow {
+  const { input } = report;
+  return {
+    date: report.date,
+    window: report.window,
+    samples: input.source === "hr_samples" ? input.samples.map((s) => ({ ts: s.ts, bpm: s.bpm })) : [],
+    activities: input.activities.filter((a) => a.isPrimary).map((a) => toActivity(a.activity)),
+  };
+}
+
+/**
+ * Đọc dữ liệu một người cho `recomputeScores`: phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]` của `dates`.
+ * Cửa sổ Strain đọc cho từng ngày tới ngày lớn nhất.
+ */
+export async function loadScoreDataset(
+  db: Database,
+  userId: string,
+  dates: readonly string[],
+  source: DataSource = "garmin",
+): Promise<ScoreDataset> {
+  const { from, to } = scoreDataRange(dates);
+  const bounds = vietnamDayBounds({ from, to });
+  const base = await withUserContext(db, { userId, role: MEMBER }, async (tx) => {
+    const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples) =>
+      and(eq(t.userId, userId), eq(t.source, source));
+    const [profile] = await tx
+      .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin })
+      .from(profiles)
+      .where(eq(profiles.userId, userId));
+    const sleepRows = await tx
+      .select()
+      .from(sleeps)
+      .where(and(owner(sleeps), between(sleeps.sleepDate, from, to)))
+      .orderBy(sleeps.sleepDate);
+    const metricRows = await tx
+      .select({
+        date: dailyMetrics.metricDate,
+        hrvNightMs: dailyMetrics.hrvNightAvgMs,
+        restingHrBpm: dailyMetrics.restingHrBpm,
+        napSeconds: dailyMetrics.napSeconds,
+      })
+      .from(dailyMetrics)
+      .where(and(owner(dailyMetrics), between(dailyMetrics.metricDate, from, to)))
+      .orderBy(dailyMetrics.metricDate);
+    const localDate = sql<string>`to_char((${hrSamples.ts} at time zone 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD')`;
+    const maxRows = await tx
+      .select({ date: localDate, bpm: sql<number>`max(${hrSamples.bpm})`.mapWith(Number) })
+      .from(hrSamples)
+      .where(
+        and(
+          owner(hrSamples),
+          gte(hrSamples.ts, bounds.start),
+          lt(hrSamples.ts, bounds.end),
+          between(hrSamples.bpm, VALID_BPM.min, VALID_BPM.max),
+        ),
+      )
+      .groupBy(localDate)
+      .orderBy(localDate);
+    return { profile, sleepRows, metricRows, maxRows };
+  });
+  const hrProfile = await readHrProfile(db, userId, source);
+
+  const hrDays: ScoreDayHrRow[] = [];
+  const last = [...dates].sort().at(-1)!;
+  for (let date = from; date <= last; date = shiftDate(date, 1)) {
+    hrDays.push(toHrDay(await readStrainInput(db, { userId, source, date })));
+  }
+
+  const profile: ProfileInput = {
+    birthYear: base.profile?.birthYear ?? null,
+    sex: (base.profile?.sex as Sex | undefined) ?? "unspecified",
+    sleepNeedBaseMin: base.profile?.sleepNeedBaseMin ?? null,
+    ...hrProfile,
+  };
+  return {
+    profile,
+    bodyWeightKg: null,
+    sleeps: base.sleepRows.map((s) => ({
+      date: s.sleepDate,
+      sleepStart: s.sleepStart,
+      sleepEnd: s.sleepEnd,
+      asleepMin: s.asleepSeconds / 60,
+      stageMin: {
+        deep: minutes(s.deepSeconds),
+        light: minutes(s.lightSeconds),
+        rem: minutes(s.remSeconds),
+        awake: minutes(s.awakeSeconds),
+      },
+      awakeCount: s.awakeCount,
+      respirationBrpm: s.avgRespirationBrpm,
+      spo2SleepAvgPct: s.avgSpo2Pct,
+      vendorSleepScore: s.vendorScore,
+      napMin: minutes(s.napSeconds),
+    })),
+    metrics: base.metricRows.map((m) => ({
+      date: m.date,
+      hrvNightMs: m.hrvNightMs,
+      restingHrBpm: m.restingHrBpm,
+      napMin: minutes(m.napSeconds),
+    })),
+    hrDays,
+    dailyMaxHr: base.maxRows,
+  };
+}
+
+export interface SaveScoresResult {
+  upserted: number;
+  deleted: number;
+}
+
+/**
+ * Ghi điểm của các ngày `scope.dates` trong một transaction: upsert `rows` theo khoá
+ * `(user_id, score_date, kind, algo_version)`, rồi xoá dòng cùng `algo_version` của các ngày đó có kind
+ * không còn trong `rows` (ví dụ ngày mất HRV thì dòng `recovery` cũ bị xoá). Dòng phiên bản khác giữ nguyên.
+ */
+export async function saveScores(
+  db: Database,
+  rows: readonly ScoreRow[],
+  scope: SaveScoresScope,
+): Promise<SaveScoresResult> {
+  const stray = rows.find((r) => r.userId !== scope.userId || r.algoVersion !== scope.algoVersion || !scope.dates.includes(r.scoreDate));
+  if (stray) {
+    throw new RangeError(`Dòng điểm ngày ${stray.scoreDate} (${stray.kind}) nằm ngoài phạm vi ghi của lần tính lại.`);
+  }
+  return withUserContext(db, { userId: scope.userId, role: MEMBER }, async (tx) => {
+    for (const r of rows) {
+      await tx
+        .insert(scores)
+        .values({
+          userId: r.userId,
+          scoreDate: r.scoreDate,
+          kind: r.kind,
+          algoVersion: r.algoVersion,
+          value: r.value,
+          confidence: r.confidence,
+          components: r.components as unknown as Record<string, unknown>,
+        })
+        .onConflictDoUpdate({
+          target: [scores.userId, scores.scoreDate, scores.kind, scores.algoVersion],
+          set: {
+            value: sql`excluded.value`,
+            confidence: sql`excluded.confidence`,
+            components: sql`excluded.components`,
+            updatedAt: sql`now()`,
+          },
+        });
+    }
+    if (scope.dates.length === 0) return { upserted: rows.length, deleted: 0 };
+    const keptKinds = (date: string) => rows.filter((r) => r.scoreDate === date).map((r) => r.kind);
+    const stale: SQL[] = scope.dates.map((date) => {
+      const kept = keptKinds(date);
+      return kept.length === 0
+        ? eq(scores.scoreDate, date)
+        : and(eq(scores.scoreDate, date), notInArray(scores.kind, kept))!;
+    });
+    const deleted = await tx
+      .delete(scores)
+      .where(
+        and(
+          eq(scores.userId, scope.userId),
+          eq(scores.algoVersion, scope.algoVersion),
+          inArray(scores.scoreDate, [...scope.dates]),
+          or(...stale),
+        ),
+      )
+      .returning({ id: scores.id });
+    return { upserted: rows.length, deleted: deleted.length };
+  });
+}
+
+/** Mọi dòng `scores` của người đó cho một ngày (mọi kind, mọi `algo_version`), cho lệnh dev `scores:show`. */
+export async function readScoresForDate(db: Database, userId: string, date: string) {
+  return withUserContext(db, { userId, role: MEMBER }, (tx) =>
+    tx
+      .select()
+      .from(scores)
+      .where(and(eq(scores.userId, userId), eq(scores.scoreDate, date)))
+      .orderBy(scores.kind, scores.algoVersion),
+  );
+}

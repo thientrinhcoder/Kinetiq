@@ -1,0 +1,22 @@
+import { describe, it } from "vitest";
+
+describe("loadScoreDataset", () => {
+  it.todo("đọc sleeps, daily_metrics, profiles trong [ngày nhỏ nhất − 31, ngày lớn nhất + 1] dưới withUserContext của chính người đó");
+  it.todo("cửa sổ Strain từng ngày đọc qua readStrainInput; chỉ lấy buổi tập chính, id là mã buổi tập phía nguồn");
+  it.todo("HRmax và mốc vùng từ readHrProfile; chưa có profiles thì năm sinh null, giới tính unspecified, nền ngủ null");
+  it.todo("nhịp cao nhất theo ngày lịch Việt Nam chỉ tính mẫu 30–230");
+  it.todo("cân nặng luôn null (chưa có nguồn)");
+  it.todo("người A không đọc được dòng của người B (RLS)");
+});
+
+describe("saveScores", () => {
+  it.todo("upsert theo (user_id, score_date, kind, algo_version): chạy lại không thêm dòng, giữ id và created_at");
+  it.todo("ngày trong scope không còn kind recovery (mất HRV): xoá dòng recovery cùng algo_version, giữ dòng phiên bản khác");
+  it.todo("dòng ngoài scope (người khác, ngày khác, algo_version khác): ném RangeError, không ghi gì");
+  it.todo("upsert và xoá cùng một transaction: lỗi giữa chừng không để lại dòng nào");
+});
+
+describe("scoreDataRange", () => {
+  it.todo("['2026-12-10', '2026-12-01'] cho from 2026-10-31, to 2026-12-11");
+  it.todo("danh sách rỗng: ném RangeError tiếng Việt");
+});

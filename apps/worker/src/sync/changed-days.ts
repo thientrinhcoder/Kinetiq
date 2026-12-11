@@ -130,3 +130,45 @@ export function changedPhysiologicalDays({ before, after, removed }: ChangedDays
   if (removed) addDaysOf(out, removed, wakeAfter, () => true);
   return [...out].sort();
 }
+
+/** Số ngày gần nhất tính lại khi hồ sơ nhịp tim đổi: Strain, tải và vùng của các ngày đó dùng HRmax mới. */
+export const PROFILE_RECOMPUTE_DAYS = 28;
+
+/** Phần hồ sơ nhịp tim nguồn mà công thức điểm dùng: HRmax và năm mốc vùng. */
+export interface HrProfileScoringFields {
+  hrMaxUsedBpm: number | null;
+  zone1FloorBpm: number | null;
+  zone2FloorBpm: number | null;
+  zone3FloorBpm: number | null;
+  zone4FloorBpm: number | null;
+  zone5FloorBpm: number | null;
+}
+
+const HR_PROFILE_SCORING_KEYS = [
+  "hrMaxUsedBpm",
+  "zone1FloorBpm",
+  "zone2FloorBpm",
+  "zone3FloorBpm",
+  "zone4FloorBpm",
+  "zone5FloorBpm",
+] as const satisfies readonly (keyof HrProfileScoringFields)[];
+
+/**
+ * Hồ sơ nhịp tim đổi phần dùng cho điểm giữa trước và sau lần ghi. `after = null` (lần này không ghi hồ sơ,
+ * dòng cũ giữ nguyên) là không đổi; chưa có dòng trước đó mà nay có là đổi.
+ */
+export function hrProfileChanged(before: HrProfileScoringFields | null, after: HrProfileScoringFields | null): boolean {
+  if (!after) return false;
+  if (!before) return true;
+  return HR_PROFILE_SCORING_KEYS.some((k) => before[k] !== after[k]);
+}
+
+/** `count` ngày liền nhau kết thúc ở `today` (gồm cả hai đầu), tăng dần. */
+export function recentDays(today: string, count: number = PROFILE_RECOMPUTE_DAYS): string[] {
+  return Array.from({ length: count }, (_, i) => shiftDate(today, i - count + 1));
+}
+
+/** Hợp các tập ngày, tăng dần, không trùng. */
+export function mergeDays(...lists: readonly (readonly string[])[]): string[] {
+  return [...new Set(lists.flat())].sort();
+}

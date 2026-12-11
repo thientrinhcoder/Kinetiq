@@ -34,3 +34,10 @@ describe("changedPhysiologicalDays", () => {
   it.todo("kết quả tăng dần, không trùng, dạng YYYY-MM-DD");
   it.todo("không đọc đồng hồ hay môi trường: cùng đầu vào cho cùng đầu ra");
 });
+
+describe("tính lại 28 ngày khi hồ sơ nhịp tim đổi", () => {
+  it.todo("hrProfileChanged: HRmax 186 → 184 là đổi; chỉ đổi nhịp nghỉ hoặc LTHR của Garmin là không đổi");
+  it.todo("hrProfileChanged: chưa có dòng trước, nay có hồ sơ là đổi; lần này không ghi hồ sơ (after null) là không đổi");
+  it.todo("recentDays('2026-12-11') trả 28 ngày 2026-11-14 … 2026-12-11 tăng dần");
+  it.todo("mergeDays gộp ngày dữ liệu đổi với 28 ngày hồ sơ, tăng dần, không trùng");
+});
