@@ -1,0 +1,7 @@
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 65     │
+│ dong_xoa      │ 0      │
+exit=0
+lần 1|65|a7bd94913fd183e710e084777741e9ad
+lần 2|65|a7bd94913fd183e710e084777741e9ad
+ĐẠT: hai lần cho cùng bảng scores

@@ -1,0 +1,4 @@
+│ ngay_tinh_lai │ 1      │
+│ dong_ghi      │ 3      │
+exit=0
+ĐẠT: tính riêng 10/11 không đổi bảng

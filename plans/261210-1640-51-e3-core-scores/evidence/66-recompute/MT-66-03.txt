@@ -1,0 +1,5 @@
+dòng che user_id: 3
+xuất hiện mã người dùng: 0
+recovery|1.1.0|full|giá trị làm tròn 41|dạng hợp đồng true|cờ -
+sleep|1.1.0|full|giá trị làm tròn 100|dạng hợp đồng true|cờ -
+strain|1.1.0|full|giá trị làm tròn 11.4|dạng hợp đồng true|cờ low_wear_coverage

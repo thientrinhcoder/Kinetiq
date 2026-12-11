@@ -210,7 +210,9 @@ const component = (key: string, value: number | null, unit: ScoreComponent["unit
  * - Không có mẫu nào: dự phòng theo vùng cho từng buổi, Strain ngày = thang của Σ TRIMP các buổi, cờ
  *   `activities_only`.
  * - Độ phủ đeo < 60% cửa sổ (giờ thức) thì gắn `low_wear_coverage`, Strain vẫn tính.
- * - Thiếu HRmax hoặc HRrest (hoặc HRmax ≤ HRrest): không tính được TRIMP, Strain 0.
+ * - Thiếu HRmax hoặc HRrest (hoặc HRmax ≤ HRrest): không tính được TRIMP, Strain 0, cờ
+ *   `strain_not_computable`.
+ * - Chưa có cân nặng nên bỏ hiệp không tạ khỏi tải cơ bắp: cờ `bodyweight_sets_skipped`.
  */
 export function computeDayStrain(input: DayStrainInput): StrainResult {
   const { day, profile, hrRestBpm, bodyWeightKg } = input;
@@ -229,7 +231,9 @@ export function computeDayStrain(input: DayStrainInput): StrainResult {
     hrMax.bpm !== null && hrRestBpm !== null && Number.isFinite(hrRestBpm) && hrMax.bpm > hrRestBpm
       ? { hrRestBpm, hrMaxBpm: hrMax.bpm, sex: profile.sex }
       : null;
+  if (!params) flags.add("strain_not_computable");
 
+  let skippedSets = 0;
   const activities: ActivityStrain[] = day.activities.map((a) => {
     let t = 0;
     if (params) {
@@ -237,9 +241,11 @@ export function computeDayStrain(input: DayStrainInput): StrainResult {
         ? zoneTrimp(a.hrZoneSec, params, profile.hrZoneFloorsBpm)
         : trimp(samples, params, { start: a.start, end: new Date(a.start.getTime() + a.durationSec * 1000) });
     }
-    const load = muscularLoadKg(a.strengthSets, bodyWeightKg).kg;
-    return { activityId: a.id, trimp: t, strain: strainFromTrimp(t), muscularLoadKg: load };
+    const load = muscularLoadKg(a.strengthSets, bodyWeightKg);
+    skippedSets += load.skippedSets;
+    return { activityId: a.id, trimp: t, strain: strainFromTrimp(t), muscularLoadKg: load.kg };
   });
+  if (skippedSets > 0) flags.add("bodyweight_sets_skipped");
 
   const dayTrimp = !params ? 0 : activitiesOnly ? activities.reduce((s, a) => s + a.trimp, 0) : trimp(samples, params);
   const muscularLoad = activities.reduce((s, a) => s + a.muscularLoadKg, 0);

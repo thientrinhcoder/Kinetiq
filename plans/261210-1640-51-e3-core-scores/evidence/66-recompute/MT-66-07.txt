@@ -1,0 +1,12 @@
+completed|4
+{"event":"scores.recompute","userId":"<đã che>","dates":["2026-10-18","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-24","2026-11-14","2026-11-15","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28","2026-11-29","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-05","2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11"],"recomputedDays":35,"savedRows":16,"algoVersion":"1.1.0"}
+[worker] recompute-scores: job 6c5c00a6-c182-502f-aadc-93f2ed871e01 xong 35 ngày, ghi 16 dòng, xoá 0 dòng
+{"event":"scores.recompute","userId":"<đã che>","dates":["2026-10-24","2026-10-25","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-10-31"],"recomputedDays":8,"savedRows":18,"algoVersion":"1.1.0"}
+[worker] recompute-scores: job 7534af77-46ca-54c6-8fb7-74b2aa1b02b6 xong 8 ngày, ghi 18 dòng, xoá 0 dòng
+{"event":"scores.recompute","userId":"<đã che>","dates":["2026-11-01","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-07"],"recomputedDays":7,"savedRows":17,"algoVersion":"1.1.0"}
+[worker] recompute-scores: job 8d71e4a3-7b9c-548f-ad1c-2618b4e7001f xong 7 ngày, ghi 17 dòng, xoá 0 dòng
+{"event":"scores.recompute","userId":"<đã che>","dates":["2026-11-07","2026-11-08","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-14"],"recomputedDays":8,"savedRows":22,"algoVersion":"1.1.0"}
+[worker] recompute-scores: job eb591054-6ae1-5bd4-9861-38f0d6818e9f xong 8 ngày, ghi 22 dòng, xoá 0 dòng
+trước worker|65|ac321e100a6bd110345e0d78712135e5
+sau worker|65|ac321e100a6bd110345e0d78712135e5
+ĐẠT: worker ghi cùng nội dung bảng như lệnh dev

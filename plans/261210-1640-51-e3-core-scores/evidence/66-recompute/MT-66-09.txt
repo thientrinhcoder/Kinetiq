@@ -1,0 +1,6 @@
+A đọc scores của B|0
+B đọc scores của chính B (đối chứng)|6
+A sửa điểm của B: UPDATE 0
+A xoá điểm của B: DELETE 0
+A chèn dòng mang user_id B: row-level security
+scores:show của A ngày 13/11 số dòng|3

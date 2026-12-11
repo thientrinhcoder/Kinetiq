@@ -1,13 +1,15 @@
 // Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
 // lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng và
 // upsert hồ sơ nhịp tim (`source_hr_profiles`),
-// xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn), đóng `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
+// xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn) và, khi HRmax hay mốc vùng
+// nhịp tim đổi, cho 28 ngày gần nhất; đóng `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
 // Không phụ thuộc pg-boss: handler của hàng đợi (luồng lịch, `POST /api/sync`, nạp lịch sử) gọi hàm này.
 import {
   loadEncryptionKey,
   markSourceNeedsReauth,
   rawPayloads,
   readSourceKey,
+  sourceHrProfiles,
   syncRuns,
   withUserContext,
   type DataSource,
@@ -22,12 +24,19 @@ import {
   type HealthSourceRegistry,
   type RawSourcePayload,
   type SourceErrorCode,
+  vietnamDateOf,
 } from "@kinetiq/sources";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { transactionExecutor } from "../boss.js";
 import { sendRecomputeScores, type JobSender } from "../queues.js";
 import { canonicalHash } from "./canonical-json.js";
-import { changedPhysiologicalDays } from "./changed-days.js";
+import {
+  changedPhysiologicalDays,
+  hrProfileChanged,
+  mergeDays,
+  recentDays,
+  type HrProfileScoringFields,
+} from "./changed-days.js";
 import {
   normalizeRows,
   readRawPayloads,
@@ -73,6 +82,8 @@ export interface SyncUserDeps {
    * qua). Không được ném; bỏ trống thì `failed` với lời của nguồn.
    */
   onRateLimited?: (info: { runId: string; retryAfterSec?: number }) => Promise<RateLimitedOutcome>;
+  /** Mốc "hôm nay" cho 28 ngày tính lại khi hồ sơ nhịp tim đổi; mặc định đồng hồ hệ thống. */
+  now?: Date;
 }
 
 export interface SyncUserCounts extends NormalizedCounts {
@@ -96,6 +107,10 @@ export type SyncUserResult =
       counts: SyncUserCounts;
       /** Ngày sinh lý có dữ liệu chuẩn hoá đổi (thêm, sửa, xoá) ở lần này; rỗng khi không có gì đổi. */
       changedDays: string[];
+      /** HRmax hoặc mốc vùng nhịp tim (`source_hr_profiles`) đổi ở lần này: job tính lại gồm 28 ngày gần nhất. */
+      hrProfileChanged: boolean;
+      /** Ngày đã xếp vào job `recompute-scores`: ngày dữ liệu đổi, cộng 28 ngày gần nhất khi hồ sơ đổi. */
+      recomputeDays: string[];
       /**
        * Id job `recompute-scores` đã xếp cùng transaction; `null` khi không có ngày đổi, không truyền hàng
        * đợi, hoặc job cùng lần chạy đã có.
@@ -187,6 +202,25 @@ export async function upsertRawPayloads(
     if (written?.changed) changed += 1;
   }
   return { written: payloads.length, changed };
+}
+
+/** HRmax và mốc vùng đang lưu trong `source_hr_profiles` của người đó; chưa có dòng thì `null`. */
+async function readHrProfileFields(
+  tx: UserTransaction,
+  owner: { userId: string; source: DataSource },
+): Promise<HrProfileScoringFields | null> {
+  const [row] = await tx
+    .select({
+      hrMaxUsedBpm: sourceHrProfiles.hrMaxUsedBpm,
+      zone1FloorBpm: sourceHrProfiles.zone1FloorBpm,
+      zone2FloorBpm: sourceHrProfiles.zone2FloorBpm,
+      zone3FloorBpm: sourceHrProfiles.zone3FloorBpm,
+      zone4FloorBpm: sourceHrProfiles.zone4FloorBpm,
+      zone5FloorBpm: sourceHrProfiles.zone5FloorBpm,
+    })
+    .from(sourceHrProfiles)
+    .where(and(eq(sourceHrProfiles.userId, owner.userId), eq(sourceHrProfiles.source, owner.source)));
+  return row ?? null;
 }
 
 /** Chuyển `sync_runs` sang `running`: dòng có sẵn (chưa `succeeded`) hoặc dòng mới. */
@@ -284,17 +318,24 @@ export async function syncUser(
       const raw = await upsertRawPayloads(tx, owner, payloads);
       const replaced = await replaceNormalizedRange(tx, scope);
       // Hồ sơ nhịp tim không theo ngày: upsert từ bản thô `heart-rate-zones` mới nhất trong cùng transaction.
+      // HRmax hay mốc vùng đổi thì Strain, tải của các ngày cũ đổi theo: tính lại 28 ngày gần nhất.
+      const previousHrProfile = await readHrProfileFields(tx, owner);
       const hrProfile = await replaceHrProfile(tx, owner);
+      const profileChanged = hrProfileChanged(previousHrProfile, hrProfile);
       const changedDays = changedPhysiologicalDays({
         before: normalizeRows(scope, previous),
         after: replaced.data,
         removed: replaced.removed,
       });
+      const recomputeDays = mergeDays(
+        changedDays,
+        profileChanged ? recentDays(vietnamDateOf(deps.now ?? new Date())) : [],
+      );
       const recomputeJobId =
-        queue && changedDays.length > 0
+        queue && recomputeDays.length > 0
           ? await sendRecomputeScores(
               queue,
-              { userId: input.userId, dates: changedDays },
+              { userId: input.userId, dates: recomputeDays },
               { runId, db: transactionExecutor(tx) },
             )
           : null;
@@ -305,7 +346,7 @@ export async function syncUser(
         ...replaced.counts,
         sourceHrProfiles: hrProfile ? 1 : 0,
       };
-      return { counts, changedDays, recomputeJobId };
+      return { counts, changedDays, hrProfileChanged: profileChanged, recomputeDays, recomputeJobId };
     });
     return { runId, status: "succeeded", ...written };
   } catch (err) {

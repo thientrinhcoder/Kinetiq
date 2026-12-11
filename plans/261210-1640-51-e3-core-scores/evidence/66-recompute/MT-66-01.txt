@@ -1,0 +1,12 @@
+Nguồn garmin: http://127.0.0.1:4728
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 0/28 ngày; kéo khúc 2026-10-18…2026-10-24
+  xong khúc 2026-10-18…2026-10-24: 7/28 ngày; sync_runs 74db5fa6-b0f0-424d-8065-2f631b6dde4b; raw 24, daily_metrics 7, sleeps 6, hr_samples 4239, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 7/28 ngày; kéo khúc 2026-10-25…2026-10-31
+  xong khúc 2026-10-25…2026-10-31: 14/28 ngày; sync_runs 20f3e2cf-8bce-4a2e-b6e3-4d3c6cfde9e5; raw 24, daily_metrics 7, sleeps 5, hr_samples 4029, activities 3
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 14/28 ngày; kéo khúc 2026-11-01…2026-11-07
+  xong khúc 2026-11-01…2026-11-07: 21/28 ngày; sync_runs 5738b755-1eb7-4853-b842-7a806d7aac39; raw 24, daily_metrics 7, sleeps 5, hr_samples 4509, activities 4
+Cửa sổ 2026-10-18…2026-11-14, đã nạp 21/28 ngày; kéo khúc 2026-11-08…2026-11-14
+  xong khúc 2026-11-08…2026-11-14: 28/28 ngày; sync_runs ef932e91-1e3a-446b-a15b-7ccd06b0c51b; raw 24, daily_metrics 7, sleeps 6, hr_samples 4499, activities 7
+Xong: 28/28 ngày (2026-10-18…2026-11-14), lần này 4 khúc, tổng 1 lần chạy.
+job recompute-scores|4|created
+scores|0

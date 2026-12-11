@@ -1,0 +1,10 @@
+Nguồn garmin: http://127.0.0.1:4728
+sync_runs d391f3ab-adfe-4b61-a4a0-7ef747e5a11f: succeeded
+Không có ngày nào có dữ liệu đổi.
+Hồ sơ nhịp tim đổi: tính lại thêm 28 ngày gần nhất (28 ngày trong job).
+Job recompute-scores: 2aca0e5e-aa05-5d15-acbe-cae0e5921328
+exit=0
+job mới|28|2026-11-14..2026-12-11
+Không có ngày nào đổi: không xếp recompute-scores.
+exit=0
+job recompute-scores của A|completed|5
