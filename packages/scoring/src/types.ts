@@ -102,7 +102,11 @@ export type ScoreFlag =
   /** Ngày không có bản giấc ngủ Garmin: "Chưa có giấc ngủ chính đêm qua" (Spec §3.2.1). */
   | "no_main_sleep"
   /** Nền cá nhân học lại vì đổi thiết bị (Spec §3.2.5). */
-  | "device_changed";
+  | "device_changed"
+  /** Thiếu HRmax hoặc nhịp nghỉ nền nên không tính được TRIMP; Strain bằng 0 (Spec §6.1). */
+  | "strain_not_computable"
+  /** Chưa có cân nặng nên bỏ các hiệp không tạ khỏi tải cơ bắp (Spec §6.4). */
+  | "bodyweight_sets_skipped";
 
 /** Một thành phần của điểm cho phần "Vì sao". */
 export interface ScoreComponent {

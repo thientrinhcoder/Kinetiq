@@ -63,6 +63,8 @@ export const ScoreFlagSchema = z
     "default_profile_used",
     "no_main_sleep",
     "device_changed",
+    "strain_not_computable",
+    "bodyweight_sets_skipped",
   ])
   .meta({ id: "ScoreFlag" });
 export type ScoreFlag = z.infer<typeof ScoreFlagSchema>;

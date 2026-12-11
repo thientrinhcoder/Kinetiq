@@ -142,6 +142,8 @@ export const SCORE_FLAG_LABELS: Record<ScoreFlag, string> = {
   default_profile_used: "Chưa có hồ sơ, đang dùng tuổi và nhu cầu ngủ mặc định",
   no_main_sleep: "Chưa có giấc ngủ chính đêm qua",
   device_changed: "Đã đổi thiết bị, Kinetiq học lại nền cá nhân từ ngày này",
+  strain_not_computable: "Chưa có nhịp tim tối đa hoặc nhịp nghỉ nền, chưa tính được Strain",
+  bodyweight_sets_skipped: "Chưa có cân nặng, chưa tính các bài không tạ vào tải cơ bắp",
 };
 
 /** Cờ gây ra trần an toàn (Spec §4.3); hiện ở phần trần, không lặp ở danh sách cờ. */
