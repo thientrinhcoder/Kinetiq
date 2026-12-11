@@ -11,6 +11,10 @@ Workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy trên 
 
 `pnpm build` chạy trước `pnpm typecheck` vì typecheck của `apps/web` cần `dist` của `@kinetiq/contracts`.
 
+Push vào `main` chạy thêm hai job sau khi cả `Quality` và `Isolation` xanh: `Publish` (build, quét Trivy, đẩy
+bốn image lên GHCR) và `Deploy beta` (chạy chúng trên https://kinetiq.rikkaus.capital). Pull request không
+chạy hai job này. Chi tiết: [deployment-beta.md](./deployment-beta.md).
+
 ## Job Isolation
 
 - Postgres là service container `postgres:18-alpine` ở cổng 5432 của runner; superuser chỉ dùng cho

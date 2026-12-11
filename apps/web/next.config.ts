@@ -1,13 +1,21 @@
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 // Trình duyệt chỉ gọi `/api/*` cùng origin; Next chuyển tiếp sang apps/api.
 // Lưu ý: rewrite được ghi vào bản build, nên đổi KINETIQ_API_URL cần build lại.
 const apiUrl = process.env.KINETIQ_API_URL ?? "http://localhost:3001";
 
+// Bản build cho image Docker (Dockerfile ở gốc repo) bật `standalone`: Next gom server tối giản cùng đúng
+// các gói cần chạy, truy vết từ gốc monorepo. `next dev` và `next start` trên máy không bị ảnh hưởng.
+const standalone = process.env.KINETIQ_WEB_STANDALONE === "1";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@kinetiq/contracts"],
+  ...(standalone
+    ? { output: "standalone" as const, outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)) }
+    : {}),
   // Service worker không được cache ở trình duyệt/CDN, nếu không bản cập nhật bị kẹt.
   async headers() {
     return [

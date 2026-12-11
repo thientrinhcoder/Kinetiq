@@ -1,0 +1,21 @@
+# Ngữ cảnh build của Dockerfile ở gốc repo; chỉ mã nguồn và lockfile
+# được gửi vào. Dữ liệu sức khoẻ thật, bí mật và kết quả build trên máy không bao giờ vào image.
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+data
+.git
+.github
+.claude
+.agentkit
+.worktrees
+.venv
+**/__pycache__
+plans
+docs
+tools/garmin-spike
+**/.DS_Store
