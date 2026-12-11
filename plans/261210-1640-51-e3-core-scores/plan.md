@@ -63,7 +63,7 @@ Quy ước worktree, kiểm thử và evidence kế thừa từ [E2](../261208-2
 |---|---|
 | `ALGO_VERSION = "1.1.0"` trong `packages/scoring/src/params/v1.ts`; mọi hằng số §11 nằm ở tệp này | Chủ dự án chọn theo đặc tả (10/12); chưa code nào chạy 1.0.0 (changelog §14) |
 | PO (#53, #54): agent soạn mục ca biên trong đặc tả và checklist duyệt `reports/po-spec-signoff.md`; chủ dự án ký | Agent không ký thay PO; BE làm tiếp trên bản nháp, PR chờ chữ ký |
-| Bảng `profiles` (`user_id` PK, `birth_year`, `sex` `male/female/unspecified`, `sleep_need_base_min` 390–570, RLS) và `GET/PUT /api/me/profile`, không UI | Chủ dự án chọn (10/12). Thiếu thì mặc định: `b` 1,80, nền ngủ 450 phút, HRmax từ `daily_metrics.max_hr_bpm` (Garmin), không có thì `208 − 0,7 × tuổi`, không có tuổi thì nhịp cao nhất 28 ngày |
+| Bảng `profiles` (`user_id` PK, `birth_year`, `sex` `male/female/unspecified`, `sleep_need_base_min` 390–570, RLS) và `GET/PUT /api/me/profile`, không UI | Chủ dự án chọn (10/12). Thiếu thì mặc định: `b` 1,80, nền ngủ 450 phút, HRmax từ Garmin `heart-rate-zones` (`maxHeartRateUsed`; đồng bộ và bảng lưu do một luồng BE thêm), không có thì `208 − 0,7 × tuổi`, không có tuổi thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used`; không dùng `daily_metrics.max_hr_bpm` (nhịp cao nhất trong ngày) làm HRmax (sửa 11/12, Spec §3, §6.1) |
 | Cột `scores.components jsonb` ghi thành phần lúc tính | Lời giải thích luôn khớp điểm đã lưu, kể cả khi dữ liệu về muộn sau đó |
 | Hàm thuần nhận đầu vào chéo qua tham số: Hồi phục nhận `sleepPct`, Giấc ngủ nhận `strainYesterday`, Strain mục tiêu nhận `recovery` và chuỗi TRIMP ngày | Bốn luồng công thức làm song song; thứ tự tính trong ngày do `recompute-scores` sắp |
 | Thứ tự tính một ngày D: Strain D−1 → Giấc ngủ D → Hồi phục D → Strain D; tải 7/28 từ chuỗi TRIMP | Theo phụ thuộc trong §4.1, §5.1 |
@@ -138,7 +138,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 |---|---|
 | Test vector §13 làm tròn trung gian khác cách tính số thực | Tính bằng số thực, so với sai số cho phép; lệch thật thì ghi vào báo cáo, không sửa tham số |
 | Hàm `Φ` sai số | A&S 26.2.17 có test sai số < 1e−7 ở các điểm 0, ±1, ±2, ±3 |
-| Garmin không trả `max_hr_bpm` hằng ngày | Chuỗi thay thế đã chốt ở bảng quyết định |
+| Garmin không trả `heart-rate-zones` (`maxHeartRateUsed`) | Chuỗi thay thế đã chốt ở bảng quyết định |
 | Dữ liệu thật dưới 30 ngày hoặc thiếu nền 28 ngày cho spike | Nạp sâu nhất cho phép; báo cáo ghi số ngày thật có điểm đầy đủ |
 | Chủ dự án chưa ký #53 | Không mở PR; mọi luồng vẫn chạy trên bản nháp |
 

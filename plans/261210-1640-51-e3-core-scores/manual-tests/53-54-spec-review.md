@@ -4,16 +4,23 @@ AC #53: đặc tả §2–§11 có checklist duyệt, chủ dự án ký; mọi 
 thiếu dữ liệu, ngủ trưa, ca đêm, lệch múi giờ khi đi xa, đổi thiết bị) có quy tắc và ví dụ trong đặc tả.
 
 Tài liệu kiểm: [`docs/health-metrics-formula-spec.md`](../../../docs/health-metrics-formula-spec.md)
-mục 3.2, [`reports/po-spec-signoff.md`](../reports/po-spec-signoff.md). Đối chiếu bằng hàm thật:
+mục 2.1, 3.2, [`reports/po-spec-signoff.md`](../reports/po-spec-signoff.md). Đối chiếu bằng hàm thật:
 `physiologicalDayWindow`, `napUnionSeconds` (`packages/sources/src/garmin/merge-devices.ts`),
 `normalizeGarmin` (`packages/sources/src/garmin/normalize.ts`) và hằng số
 `packages/scoring/src/params/v1.ts`. Công thức điểm (đợt 3) chưa có, nên phần điểm so bằng phép tính từ
-hằng số v1.ts; khi đợt 3 merge, chạy lại MT-54-02 … MT-54-06 bằng hàm Hồi phục, Giấc ngủ của
+hằng số v1.ts; khi đợt 3 merge, chạy lại MT-54-02 … MT-54-07 bằng hàm Hồi phục, Giấc ngủ, Strain của
 `packages/scoring` và so với cột "Mong đợi".
 
-Agent PO chạy thử 10/12/2026 trên nhánh `feat/e3-po-spec`: mọi ca **đạt** với kết quả ghi trong từng ca.
-Agent QA chạy lại, lưu `evidence/53-54/MT-<story>-NN.txt` (lệnh và đầu ra). Không dùng dữ liệu thật,
-không cần database hay mạng: mọi dữ liệu là payload giả dựng trong lệnh, số đo là số minh hoạ.
+**Cập nhật 11/12/2026** theo quyết định của chủ dự án: giấc ngủ chính là dòng `sleeps` Garmin chọn, gắn
+vào ngày dậy ở bất kỳ giờ nào (bỏ khung 03:00–14:00, Q2); Strain ngày D cắt ở `sleep_start` của dòng
+`sleeps` ngày D + 1 (Q12); dải theo số đã làm tròn (Q4); biên ACWR (Q5); mức Strain (Q20); hằng `ALERTS`
+(Q13); cờ `no_main_sleep`, `device_changed` (Q18). Ca biên khung 03:00–14:00 cũ đã thay bằng ca cửa sổ
+Strain (MT-54-07).
+
+Agent PO chạy thử 11/12/2026 trên nhánh `feat/e3-po-spec` (đã merge `feat/e3-core-scores`): mọi ca
+**đạt** với kết quả ghi trong từng ca. Agent QA chạy lại, lưu `evidence/53-54/MT-<story>-NN.txt` (lệnh và
+đầu ra). Không dùng dữ liệu thật, không cần database hay mạng: mọi dữ liệu là payload giả dựng trong
+lệnh, số đo là số minh hoạ.
 
 ## Chuẩn bị
 
@@ -26,8 +33,9 @@ P='const m = await import("./packages/sources/src/garmin/merge-devices.ts");
 const v1 = await import("./packages/scoring/src/params/v1.ts");
 const vn = (s) => new Date(s + "+07:00");
 const vnHM = (d) => new Date(d.getTime() + 7 * 3600e3).toISOString().slice(0, 16).replace("T", " ");
-const isMain = (end) => { const h = ((end.getTime() + 7 * 3600e3) % 86400e3) / 3600e3; const w = v1.PHYSIOLOGICAL_DAY.mainSleepEndWindow; return h >= w.fromHour && h <= w.toHour; };
-const win = (d, a, b) => { const r = m.physiologicalDayWindow(d, a, b); return vnHM(r.start) + " → " + vnHM(r.end); };
+const sleepDate = (end) => vnHM(end).slice(0, 10);
+const win = (d, wake, nextWake) => { const r = m.physiologicalDayWindow(d, wake, nextWake); return vnHM(r.start) + " → " + vnHM(r.end); };
+const strainWin = (d, wake, nextSleepStart) => { const r = m.physiologicalDayWindow(d, wake, null); return vnHM(r.start) + " → " + vnHM(nextSleepStart ?? r.end); };
 const pct = (a, b) => (a / b * 100).toFixed(1);'
 chk() { node --input-type=module -e "$P
 $1" 2>&1 | grep -v -i warning; }
@@ -39,8 +47,9 @@ norm() { (cd apps/worker && node --input-type=module -e "$N
 $1" 2>&1 | grep -v -i warning); }
 ```
 
-`isMain` là cách hiểu khung 03:00–14:00 tính cả hai đầu (câu hỏi Q6 của checklist duyệt); `win` in
-ngày sinh lý theo giờ Việt Nam. `vnHM` cộng 7 giờ cố định vì Việt Nam không có giờ mùa hè.
+`sleepDate` là ngày Việt Nam của giờ dậy (cách gắn `sleep_date`, §2.1); `win` in ngày sinh lý
+`[dậy D, dậy D + 1)` theo giờ Việt Nam; `strainWin` in cửa sổ Strain `[dậy D, giờ đi ngủ đêm D)` theo §2.1,
+thiếu giờ đi ngủ thì tới 04:00 ngày D + 1. `vnHM` cộng 7 giờ cố định vì Việt Nam không có giờ mùa hè.
 
 ## Các ca #53
 
@@ -54,7 +63,8 @@ console.log(ALGO_VERSION, B.windowDays, B.provisionalMinDays, B.fullMinDays, JSO
 console.log(JSON.stringify(R.weights), R.k, R.c, JSON.stringify(R.bands));
 console.log(JSON.stringify(S.baseNeedMinutes), JSON.stringify(S.strainBonus), JSON.stringify(S.sleepDebt), S.napDeductionMax, S.fallAsleepMinutes);
 console.log(T.trimpMinReserve, JSON.stringify(T.trimpB), JSON.stringify(T.scale));
-console.log(G.centerBase, G.centerPerRecovery, G.halfRange, L.acuteDays, L.chronicDays);'
+console.log(G.centerBase, G.centerPerRecovery, G.halfRange, L.acuteDays, L.chronicDays);
+console.log(JSON.stringify(v1.ALERTS));'
 sed -n '/^## 11\. Bảng tham số/,/^## 12\./p' docs/health-metrics-formula-spec.md
 ```
 
@@ -66,9 +76,12 @@ Mong đợi: năm dòng đầu là
 {"teen":510,"adult":450,"senior":420} {"perPointAbove":4,"threshold":10,"max":44} {"weights":[0.5,0.3,0.2],"max":60} 90 15
 0.3 {"male":1.92,"female":1.67,"unspecified":1.8} {"a":6.5,"c":25,"max":21}
 4 0.12 1.5 7 28
+{"hrvLowStreak":{"zMax":-1,"days":3},"rhrHighStreak":{"sigmaMultiplier":2,"minDeltaBpm":5,"days":3},"respHigh":{"deltaBrpm":1.5,"nights":2},"tempHigh":{"deltaC":0.5,"nights":2},"illnessSigns":{"minSigns":2},"rhrVeryHigh":{"deltaBpm":10,"days":3},"spo2Low":{"belowPct":90,"nights":2}}
 ```
 
-và từng số trùng dòng tương ứng của bảng §11 (dấu phẩy thập phân trong đặc tả). Một số lệch là **không
+và từng số trùng dòng tương ứng của bảng §11 (dấu phẩy thập phân trong đặc tả). Dòng cuối là `ALERTS`
+(thêm 11/12/2026 theo Q13), từng số trùng bảng §9: −1,0 · 3 ngày; 2σ, 5 nhịp · 3 ngày; 1,5 · 2 đêm;
+0,5 °C · 2 đêm; 2 dấu hiệu; +10 · 3 ngày; < 90% · 2 đêm. Một số lệch là **không
 đạt**.
 
 ### MT-53-02: phiên bản 1.1.0, không đổi tham số
@@ -77,14 +90,15 @@ Bước:
 
 ```bash
 grep -n 'algo_version` 1.1.0\|^## 11. Bảng tham số v1.1.0' docs/health-metrics-formula-spec.md
-grep -n '^| 1.1.0 (làm rõ) | 10/12/2026 | PATCH' docs/health-metrics-formula-spec.md
+grep -n '^| 1.1.0 (làm rõ) |' docs/health-metrics-formula-spec.md | cut -c1-40
 diff <(git show 4eeb872:docs/health-metrics-formula-spec.md | sed -n '/^## 11\. /,/^## 12\./p') \
   <(sed -n '/^## 11\. /,/^## 12\./p' docs/health-metrics-formula-spec.md) && echo "§11 không đổi"
 grep -n 'v1.0.0\|1.1.0' plans/261210-1640-51-e3-core-scores/reports/po-spec-signoff.md | head -5
 ```
 
-Mong đợi: dòng 3 vẫn ghi `algo_version` 1.1.0 và tiêu đề §11 "v1.1.0"; có đúng một dòng changelog
-"1.1.0 (làm rõ)" ngày 10/12/2026; lệnh thứ ba in `§11 không đổi`; checklist có đoạn ghi chú AC "v1.0.0"
+Mong đợi: dòng 3 vẫn ghi `algo_version` 1.1.0 và tiêu đề §11 "v1.1.0"; có đúng hai dòng changelog
+"1.1.0 (làm rõ)", ngày 10/12/2026 và 11/12/2026 (dòng 11/12 nêu lý do không tăng `algo_version`: chưa có
+điểm nào được lưu); lệnh thứ ba in `§11 không đổi`; checklist có đoạn ghi chú AC "v1.0.0"
 đổi thành 1.1.0 theo quyết định 10/12/2026.
 
 ### MT-53-03: cột chuẩn hoá cho đầu vào §3
@@ -102,7 +116,17 @@ grep -n 'maxHeartRate' docs/garmin-connect-data-catalog.md | head -3
 
 Mong đợi: mọi cột từ `sleep_start` tới `avg_hr_bpm` có số ≥ 1; `strength` và `weight` là 0 (khớp ❌ ở
 §3, §6.4 của checklist, Q14). `max_hr_bpm` lấy từ `heart-rate-daily` (nhịp cao nhất trong ngày
-`maxHeartRate`), còn `maxHeartRateUsed` thuộc `heart-rate-zones`: đây là bằng chứng của Q1.
+`maxHeartRate`), còn `maxHeartRateUsed` thuộc `heart-rate-zones`. Theo Q1 (đã quyết 11/12/2026), HRmax
+lấy `maxHeartRateUsed`; kiểm thêm:
+
+```bash
+grep -n 'maxHeartRateUsed\|nhịp cao nhất 28 ngày\|Không\*\* dùng nhịp cao nhất' docs/health-metrics-formula-spec.md | cut -c1-90
+grep -n 'max_hr_bpm' plans/261210-1640-51-e3-core-scores/plan.md | cut -c1-120
+```
+
+Mong đợi: §3 (dòng `profile.{hr_max…}` và chú thích `**`) và §6.1 nêu chuỗi `maxHeartRateUsed` →
+`208 − 0,7 × tuổi` → nhịp cao nhất 28 ngày kèm `default_profile_used`; `plan.md` chỉ còn nhắc
+`max_hr_bpm` trong câu "không dùng … làm HRmax".
 
 ### MT-53-04: dải màu theo số thực và số hiển thị
 
@@ -123,30 +147,18 @@ Mong đợi:
 33.6 hiển thị 34 dải số thực vàng dải số hiển thị vàng
 ```
 
-Hai dòng 66,6 và 33,4 cho dải khác nhau: khớp Q4. `today.ts` dùng số nguyên. Đặc tả §2.5 có đoạn bổ sung
-"chờ chủ dự án duyệt" chọn cột "dải số hiển thị":
+
+Hai dòng 66,6 và 33,4 cho dải khác nhau. Q4 đã quyết 11/12/2026: dùng cột "dải số hiển thị", khớp
+`today.ts` (số nguyên). Kiểm đặc tả:
 
 ```bash
-grep -n 'chờ chủ dự án duyệt' docs/health-metrics-formula-spec.md
+grep -n 'duyệt 11/12/2026' docs/health-metrics-formula-spec.md | cut -c1-70
+grep -c 'chờ chủ dự án duyệt' docs/health-metrics-formula-spec.md
 ```
 
-Mong đợi: ba dòng: §2.5 (Hồi phục 66,5 hiện `67%`, dải xanh), §6.3 (ranh giới mức Strain) và dòng changelog §14.
-
-### MT-53-06: ranh giới mức Strain (bổ sung chờ duyệt)
-
-Bước:
-
-```bash
-sed -n '/^### 6.3 Thang 0–21/,/^### 6.4/p' docs/health-metrics-formula-spec.md
-chk 'const lv = (x) => { const r = Math.round(x * 10) / 10; return r < 6 ? "Ít vận động" : r < 10 ? "Nhẹ" : r < 14 ? "Vừa" : r < 18 ? "Cao" : "Rất cao"; };
-for (const t of [15, 50, 112, 250, 600]) { const st = Math.min(21, 6.5 * Math.log(1 + t / 25)); console.log(t, st.toFixed(1), lv(st)); }
-for (const x of [5.94, 5.96, 9.79, 11.046, 17.96]) console.log(x, lv(x));'
-```
-
-Mong đợi: bảng bổ sung có năm mức `< 6,0`, `6,0 – < 10,0`, `10,0 – < 14,0`, `14,0 – < 18,0`, `≥ 18,0`;
-năm giá trị mẫu cho `3.1 Ít vận động`, `7.1 Nhẹ`, `11.1 Vừa`, `15.6 Cao`, `20.9 Rất cao` (trùng bảng mẫu);
-`5.94 Ít vận động`, `5.96 Nhẹ`, `9.79 Nhẹ`, `11.046 Vừa`, `17.96 Rất cao` (5,96 hiện 6,0 và 17,96 hiện
-18,0, nên mức xét trên số đã làm tròn).
+Mong đợi: lệnh đầu in bốn dòng: §2.1 (cắt Strain ở giờ đi ngủ), §2.5 (Hồi phục 66,5 hiện `67%`, dải
+xanh), §6.3 (ranh giới mức Strain), §7 (biên ACWR); lệnh hai in `1` (chỉ còn trong dòng changelog
+10/12/2026, ghi lịch sử).
 
 ### MT-53-05: cấu trúc checklist ký duyệt
 
@@ -157,11 +169,32 @@ f=plans/261210-1640-51-e3-core-scores/reports/po-spec-signoff.md
 for s in '2.1' '2.2' '2.3' '2.4' '2.5' '3 ' '3.1' '3.2' '4.1' '4.2' '4.3' '4.4' '5.1' '5.2' '5.3' '5.4' \
   '6.1' '6.2' '6.3' '6.4' '6.5' '7 ' '8 ' '9 ' '10 ' '11 '; do grep -q "^| $s" "$f" || echo "thiếu mục $s"; done
 grep -c '^\*\*Q[0-9]*\.' "$f"
+grep -c '^\*\*Đã quyết 11/12/2026\.\*\*' "$f"
 grep -n 'Người duyệt: ____ · Ngày: ____' "$f"
 ```
 
-Mong đợi: không in "thiếu mục"; 20 câu hỏi Q; dòng ký còn để trống. Mỗi Q có ít nhất một ví dụ có số
-hoặc ngày cụ thể (đọc lướt).
+Mong đợi: không in "thiếu mục"; 20 câu hỏi Q; 8 dòng "Đã quyết 11/12/2026" (Q1, Q2, Q4, Q5, Q12, Q13,
+Q18, Q20); dòng ký còn để trống. Mỗi Q có ít nhất một ví dụ có số hoặc ngày cụ thể (đọc lướt).
+
+### MT-53-06: ranh giới mức Strain và biên ACWR (duyệt 11/12/2026)
+
+Bước:
+
+```bash
+sed -n '/^### 6.3 Thang 0–21/,/^### 6.4/p' docs/health-metrics-formula-spec.md
+sed -n '/^| ACWR | Nhãn |/,/^Biên duyệt/p' docs/health-metrics-formula-spec.md
+chk 'const lv = (x) => { const r = Math.round(x * 10) / 10; return r < 6 ? "Ít vận động" : r < 10 ? "Nhẹ" : r < 14 ? "Vừa" : r < 18 ? "Cao" : "Rất cao"; };
+for (const t of [15, 50, 112, 250, 600]) { const st = Math.min(21, 6.5 * Math.log(1 + t / 25)); console.log(t, st.toFixed(1), lv(st)); }
+for (const x of [5.94, 5.96, 9.79, 11.046, 17.96]) console.log(x, lv(x));
+const b = v1.LOAD.bands; const ac = (x) => x < b.decreasingBelow ? "Tải đang giảm" : x <= b.optimalMax ? "Tối ưu" : x <= b.highMax ? "Cao" : "Tăng quá nhanh";
+for (const x of [0.79, 0.8, 1.3, 1.31, 1.5, 1.51]) console.log("ACWR", x, ac(x));'
+```
+
+Mong đợi: bảng §6.3 có năm mức `< 6,0`, `6,0 – < 10,0`, `10,0 – < 14,0`, `14,0 – < 18,0`, `≥ 18,0`;
+năm giá trị mẫu cho `3.1 Ít vận động`, `7.1 Nhẹ`, `11.1 Vừa`, `15.6 Cao`, `20.9 Rất cao`;
+`5.94 Ít vận động`, `5.96 Nhẹ`, `9.79 Nhẹ`, `11.046 Vừa`, `17.96 Rất cao`. Bảng §7 ghi `0,8 ≤ ACWR ≤ 1,3`
+Tối ưu, `1,3 < ACWR ≤ 1,5` Cao; dòng ACWR: `0.79 Tải đang giảm`, `0.8 Tối ưu`, `1.3 Tối ưu`, `1.31 Cao`,
+`1.5 Cao`, `1.51 Tăng quá nhanh`.
 
 ## Các ca #54
 
@@ -175,24 +208,30 @@ Bước:
 ```bash
 grep -n '^## \|^### \|^#### ' docs/health-metrics-formula-spec.md | sed -n '/3.1 Kiểm tra/,/^.*## 4\./p'
 grep -c 'Thiếu HRV đêm qua\|Chưa có giấc ngủ chính đêm qua\|Thiếu dữ liệu đeo\|Đang học cơ thể bạn' docs/health-metrics-formula-spec.md
+grep -n '03:00–14:00' docs/health-metrics-formula-spec.md | cut -c1-60
+grep -n 'Gia đình không làm ca đêm\|gia đình không làm ca đêm' docs/health-metrics-formula-spec.md | cut -c1-60
 ```
 
 Mong đợi: thứ tự `### 3.1 Kiểm tra hợp lệ`, `### 3.2 Ca biên`, `#### 3.2.1 Đêm thiếu dữ liệu`,
-`#### 3.2.2 Ngủ trưa`, `#### 3.2.3 Ca đêm`, `#### 3.2.4 Lệch múi giờ khi đi xa`, `#### 3.2.5 Đổi thiết bị
-giữa chừng`, `#### 3.2.6 Đối chiếu với code hiện có`, rồi `## 4.`. Số dòng có nhãn ≥ 10. Đọc từng mục
-3.2.1–3.2.5: mỗi mục có bảng quy tắc (cột điểm hoặc cột "Điểm bị ảnh hưởng") và ít nhất một khối ví dụ
-với ngày tháng năm, giờ Việt Nam.
+`#### 3.2.2 Ngủ trưa`, `#### 3.2.3 Ca đêm và ngủ ban ngày`, `#### 3.2.4 Lệch múi giờ khi đi xa`,
+`#### 3.2.5 Đổi thiết bị giữa chừng`, `#### 3.2.6 Đối chiếu với code hiện có`, rồi `## 4.`. Số dòng có
+nhãn ≥ 10. `03:00–14:00` chỉ còn ở dòng changelog 11/12/2026 (ghi việc bỏ khung này); không dòng nào
+dùng khung này làm quy tắc. Lệnh cuối in ít nhất hai dòng (đầu §3.2 và §3.2.3; ở §2.1 câu này bị xuống
+dòng nên grep không bắt). Đọc từng mục 3.2.1–3.2.5: mỗi mục có bảng quy tắc
+và ít nhất một khối ví dụ với ngày tháng năm, giờ Việt Nam.
 
 ### MT-54-02: đêm không đeo
 
-Dữ liệu: `sleep-daily` ngày 18/12/2026 có `sleepTimeSeconds = null`, ngủ trưa 2.400 giây.
+Dữ liệu: `sleep-daily` ngày 18/12/2026 có `sleepTimeSeconds = null`, ngủ trưa 2.400 giây; đêm 18→19/12
+đi ngủ 22:45.
 
 Bước:
 
 ```bash
 norm 'show(s.normalizeGarmin([row("a", "2026-12-18", { calendarDate: "2026-12-18", sleepTimeSeconds: null, napTimeSeconds: 2400 })]));'
-chk 'console.log("18/12:", win("2026-12-18", null, vn("2026-12-19T06:30:00")));
-console.log("17/12:", win("2026-12-17", vn("2026-12-17T05:20:00"), null));'
+chk 'console.log("ngày 18/12:", win("2026-12-18", null, vn("2026-12-19T06:30:00")));
+console.log("Strain 18/12:", strainWin("2026-12-18", null, vn("2026-12-18T22:45:00")));
+console.log("Strain 17/12:", strainWin("2026-12-17", vn("2026-12-17T05:20:00"), null));'
 ```
 
 Mong đợi:
@@ -200,13 +239,14 @@ Mong đợi:
 ```
 sleeps []
 daily [{"d":"2026-12-18","napSec":2400}]
-18/12: 2026-12-18 04:00 → 2026-12-19 06:30
-17/12: 2026-12-17 05:20 → 2026-12-18 04:00
+ngày 18/12: 2026-12-18 04:00 → 2026-12-19 06:30
+Strain 18/12: 2026-12-18 04:00 → 2026-12-18 22:45
+Strain 17/12: 2026-12-17 05:20 → 2026-12-18 04:00
 ```
 
-Không có bản `sleeps` nên ngày 18/12 không có giấc ngủ chính: Hồi phục "Thiếu HRV đêm qua", Giấc ngủ
-"Chưa có giấc ngủ chính đêm qua", Strain từ 04:00 (khớp ví dụ 3.2.1). Ngủ trưa 40 phút nằm ở
-`daily_metrics` và trừ vào nhu cầu đêm 18→19/12.
+Không có dòng `sleeps` ngày 18/12 nên đây là trường hợp duy nhất dùng mốc 04:00: Hồi phục "Thiếu HRV
+đêm qua", Giấc ngủ "Chưa có giấc ngủ chính đêm qua" (cờ `no_main_sleep`), Strain từ 04:00 tới giờ đi
+ngủ (khớp ví dụ 3.2.1). Ngủ trưa 40 phút nằm ở `daily_metrics` và trừ vào nhu cầu đêm 18→19/12.
 
 ### MT-54-03: giấc ngủ chính dưới 180 phút
 
@@ -216,16 +256,17 @@ Bước:
 
 ```bash
 chk 'const end = vn("2026-12-17T05:20:00");
-console.log("giấc chính:", isMain(end), "dưới 180:", 160 < v1.VALIDITY.mainSleepMinMinutes, "Giấc ngủ %:", pct(160, v1.SLEEP.baseNeedMinutes.adult), "dải Thiếu:", 160 / v1.SLEEP.baseNeedMinutes.adult * 100 < v1.SLEEP.bands.sufficientMin);
+console.log("sleep_date:", sleepDate(end), "dưới 180:", 160 < v1.VALIDITY.mainSleepMinMinutes, "Giấc ngủ %:", pct(160, v1.SLEEP.baseNeedMinutes.adult), "dải Thiếu:", Math.round(160 / v1.SLEEP.baseNeedMinutes.adult * 100) < v1.SLEEP.bands.sufficientMin);
 console.log("ngày 17/12:", win("2026-12-17", end, null));'
 ```
 
-Mong đợi: `giấc chính: true dưới 180: true Giấc ngủ %: 35.6 dải Thiếu: true`, ngày 17/12 bắt đầu
-`05:20`. Khớp ví dụ "giấc ngắn" ở 3.2.1: Giấc ngủ 36%, Hồi phục không tính, nhãn "Thiếu HRV đêm qua".
+Mong đợi: `sleep_date: 2026-12-17 dưới 180: true Giấc ngủ %: 35.6 dải Thiếu: true`, ngày 17/12
+`2026-12-17 05:20 → 2026-12-18 04:00`. Khớp ví dụ "giấc ngắn" ở 3.2.1: Giấc ngủ 36%, Hồi phục không
+tính, nhãn "Thiếu HRV đêm qua".
 
 ### MT-54-04: ngủ trưa dài hơn giấc ngủ chính
 
-Dữ liệu: 15/12/2026 giấc chính 00:30–03:10 (ngủ thực 155 phút), ngủ trưa 13:00–16:30.
+Dữ liệu: 15/12/2026 Garmin chọn giấc 00:30–03:10 (ngủ thực 155 phút), ngủ trưa 13:00–16:30.
 
 Bước:
 
@@ -233,25 +274,26 @@ Bước:
 chk 'const main = { start: vn("2026-12-15T00:30:00"), end: vn("2026-12-15T03:10:00") };
 const nap = { start: vn("2026-12-15T13:00:00"), end: vn("2026-12-15T16:30:00") };
 const napMin = m.napUnionSeconds([nap], main) / 60;
-console.log("03:10 chính:", isMain(main.end), "16:30 chính:", isMain(nap.end), "ngủ trưa phút:", napMin);
+console.log("sleep_date giấc chính:", sleepDate(main.end), "ngủ trưa phút:", napMin);
 console.log("Giấc ngủ 15/12 %:", pct(155, v1.SLEEP.baseNeedMinutes.adult), "nhu cầu đêm 15→16/12:", v1.SLEEP.baseNeedMinutes.adult - Math.min(napMin, v1.SLEEP.napDeductionMax));'
 ```
 
-Mong đợi: `03:10 chính: true 16:30 chính: false ngủ trưa phút: 210`, `Giấc ngủ 15/12 %: 34.4 nhu cầu
-đêm 15→16/12: 360`. Khớp ví dụ 3.2.2 (34%, trừ 90 phút).
+Mong đợi: `sleep_date giấc chính: 2026-12-15 ngủ trưa phút: 210`, `Giấc ngủ 15/12 %: 34.4 nhu cầu đêm
+15→16/12: 360`. Khớp ví dụ 3.2.2 (34%, trừ 90 phút; vai giấc chính theo Garmin, không theo độ dài).
 
-### MT-54-05: ca đêm, ngủ 08:00–15:30
+### MT-54-05: ngủ ban ngày 08:00–15:30
 
-Dữ liệu: `sleep-daily` 15/12/2026 Garmin ghi giấc 08:00–15:30, ngủ thực 420 phút.
+Dữ liệu: `sleep-daily` 15/12/2026 Garmin ghi giấc 08:00–15:30, ngủ thực 420 phút; dậy ngày 14/12 lúc
+06:10, dậy ngày 16/12 lúc 06:30.
 
 Bước:
 
 ```bash
 norm 'show(s.normalizeGarmin([row("b", "2026-12-15", { calendarDate: "2026-12-15", sleepStartTimestampGMT: vnMs("2026-12-15T08:00:00"), sleepEndTimestampGMT: vnMs("2026-12-15T15:30:00"), sleepTimeSeconds: 25200, napTimeSeconds: 0 })]));'
-chk 'console.log("15:30 chính:", isMain(vn("2026-12-15T15:30:00")));
-console.log("đúng 3.2:", win("2026-12-15", null, vn("2026-12-16T06:30:00")));
-console.log("nếu truyền 15:30:", win("2026-12-15", vn("2026-12-15T15:30:00"), vn("2026-12-16T06:30:00")));
-console.log("nhu cầu đêm 15→16/12:", v1.SLEEP.baseNeedMinutes.adult - Math.min(420, v1.SLEEP.napDeductionMax));'
+chk 'const end = vn("2026-12-15T15:30:00");
+console.log("sleep_date:", sleepDate(end), "Giấc ngủ %:", pct(420, v1.SLEEP.baseNeedMinutes.adult), "hiển thị:", Math.round(420 / v1.SLEEP.baseNeedMinutes.adult * 100), "Tối ưu:", Math.round(420 / 450 * 100) >= v1.SLEEP.bands.optimalMin);
+console.log("ngày 15/12:", win("2026-12-15", end, vn("2026-12-16T06:30:00")));
+console.log("Strain 14/12:", strainWin("2026-12-14", vn("2026-12-14T06:10:00"), vn("2026-12-15T08:00:00")));'
 ```
 
 Mong đợi:
@@ -259,62 +301,83 @@ Mong đợi:
 ```
 sleeps [{"d":"2026-12-15","start":"2026-12-15T01:00:00.000Z","end":"2026-12-15T08:30:00.000Z","asleepMin":420,"napSec":0}]
 daily []
-15:30 chính: false
-đúng 3.2: 2026-12-15 04:00 → 2026-12-16 06:30
-nếu truyền 15:30: 2026-12-15 15:30 → 2026-12-16 06:30
-nhu cầu đêm 15→16/12: 360
+sleep_date: 2026-12-15 Giấc ngủ %: 93.3 hiển thị: 93 Tối ưu: true
+ngày 15/12: 2026-12-15 15:30 → 2026-12-16 06:30
+Strain 14/12: 2026-12-14 06:10 → 2026-12-15 08:00
 ```
 
-Chuẩn hoá vẫn lưu giấc này vào `sleeps` ngày 15/12 (đúng vai trò lưu trữ); tầng tính điểm phải coi nó
-là ngủ trưa và truyền `null` cho `physiologicalDayWindow`. Dòng "nếu truyền 15:30" là hành vi người gọi
-hiện tại, khớp chỗ lệch ghi ở 3.2.6 và Q2.
+Theo Q2, giấc Garmin chọn là giấc ngủ chính dù kết thúc 15:30: Giấc ngủ 15/12 = 93%, Hồi phục tính nếu
+có HRV, ngày 15/12 bắt đầu 15:30, Strain 14/12 kéo tới 08:00 ngày 15/12. Khớp ví dụ 3.2.3.
 
 ### MT-54-06: ngủ hai đoạn
 
-Dữ liệu: (a) 16/12/2026 ngủ 08:00–12:00 (240 phút) và 17:00–19:30 (150 phút); (b) đêm 16→17/12 Garmin
-tách 21:30–00:30 và 02:00–06:00 (240 phút).
+Dữ liệu: (a) 16/12/2026 ngủ 08:00–12:00 (240 phút, Garmin chọn) và 17:00–19:30 (150 phút); (b) đêm
+16→17/12 Garmin chọn 02:00–06:00 (240 phút), đoạn 21:30–00:30 là ngủ trưa.
 
 Bước:
 
 ```bash
-chk 'console.log("a: 12:00 chính:", isMain(vn("2026-12-16T12:00:00")), "19:30 chính:", isMain(vn("2026-12-16T19:30:00")), "ngày 16/12:", win("2026-12-16", vn("2026-12-16T12:00:00"), null), "Giấc ngủ %:", pct(240, 450));
+chk 'console.log("a: ngày 16/12:", win("2026-12-16", vn("2026-12-16T12:00:00"), null), "Giấc ngủ %:", pct(240, 450));
 const need = v1.SLEEP.baseNeedMinutes.adult - Math.min(180, v1.SLEEP.napDeductionMax); const sp = 240 / need * 100;
-console.log("b: 06:00 chính:", isMain(vn("2026-12-17T06:00:00")), "00:30 chính:", isMain(vn("2026-12-17T00:30:00")), "nhu cầu:", need, "Giấc ngủ %:", sp.toFixed(2), "hiển thị:", Math.round(sp), "dải Thiếu:", sp < v1.SLEEP.bands.sufficientMin);'
+console.log("b: sleep_date:", sleepDate(vn("2026-12-17T06:00:00")), "nhu cầu:", need, "Giấc ngủ %:", sp.toFixed(2), "hiển thị:", Math.round(sp), "dải Thiếu:", Math.round(sp) < v1.SLEEP.bands.sufficientMin);'
 ```
 
-Mong đợi: `a: 12:00 chính: true 19:30 chính: false ngày 16/12: 2026-12-16 12:00 → 2026-12-17 04:00
-Giấc ngủ %: 53.3`; `b: 06:00 chính: true 00:30 chính: false nhu cầu: 360 Giấc ngủ %: 66.67 hiển thị: 67
-dải Thiếu: true`. Khớp hai ví dụ ở 3.2.3.
+Mong đợi: `a: ngày 16/12: 2026-12-16 12:00 → 2026-12-17 04:00 Giấc ngủ %: 53.3`; `b: sleep_date:
+2026-12-17 nhu cầu: 360 Giấc ngủ %: 66.67 hiển thị: 67 dải Thiếu: true`. Khớp hai ví dụ ở 3.2.3.
 
-### MT-54-07: biên khung 03:00–14:00
+### MT-54-07: cửa sổ Strain cắt ở giờ đi ngủ
+
+Dữ liệu: ngày 08/12/2026 dậy 05:05, đi ngủ 22:40, dậy ngày 09/12 lúc 05:50.
 
 Bước:
 
 ```bash
-chk 'for (const t of ["02:59:59", "03:00:00", "14:00:00", "14:00:01"]) console.log(t, isMain(vn("2026-12-20T" + t)));'
+chk 'console.log("Strain 08/12:", strainWin("2026-12-08", vn("2026-12-08T05:05:00"), vn("2026-12-08T22:40:00")));
+console.log("ngày sinh lý 08/12:", win("2026-12-08", vn("2026-12-08T05:05:00"), vn("2026-12-09T05:50:00")));
+console.log("Strain 08/12 khi thiếu 09/12:", strainWin("2026-12-08", vn("2026-12-08T05:05:00"), null));'
+grep -n 'sleep_start` của dòng `sleeps` ngày D + 1' docs/health-metrics-formula-spec.md | cut -c1-60
 ```
 
-Mong đợi: `02:59:59 false`, `03:00:00 true`, `14:00:00 true`, `14:00:01 false`. Đây là cách hiểu đề xuất
-ở Q6; nếu chủ dự án chọn khác thì sửa `isMain` và ghi lại kết quả.
+Mong đợi:
+
+```
+Strain 08/12: 2026-12-08 05:05 → 2026-12-08 22:40
+ngày sinh lý 08/12: 2026-12-08 05:05 → 2026-12-09 05:50
+Strain 08/12 khi thiếu 09/12: 2026-12-08 05:05 → 2026-12-09 04:00
+```
+
+Strain ngắn hơn ngày sinh lý đúng phần giấc ngủ đêm (22:40–05:50), theo Q12. Lệnh grep in ít nhất một
+dòng (§2.1 hoặc bảng 3.2.6). `physiologicalDayWindow` vẫn trả ngày sinh lý tới giờ dậy
+D + 1; tầng tính Strain (#63) phải cắt thêm ở giờ đi ngủ (ghi ở 3.2.6).
 
 ### MT-54-08: lệch múi giờ khi đi xa
 
-Dữ liệu: bốn giấc ở bảng 3.2.4; một bản `sleep-daily` giả ở San Francisco (chuỗi GMT không hậu tố, như
+Dữ liệu: các giấc ở bảng 3.2.4; một bản `sleep-daily` giả ở San Francisco (chuỗi GMT không hậu tố, như
 Garmin trả).
 
 Bước:
 
 ```bash
-chk 'for (const [noi, gioVn] of [["Tokyo 23:30–06:30", "2026-12-20T04:30:00"], ["Paris 23:00–07:00", "2026-12-20T13:00:00"], ["Paris 00:30–08:30", "2026-12-20T14:30:00"], ["San Francisco 23:00–07:00", "2026-12-20T22:00:00"]]) console.log(noi, "dậy giờ VN", gioVn.slice(11, 16), "chính:", isMain(vn(gioVn)));
-console.log("ngày 20/12 ở San Francisco:", win("2026-12-20", null, null));
-console.log("Honolulu dậy 07:00 20/12 =", vnHM(new Date("2026-12-20T07:00:00-10:00")), "giờ VN");'
+chk 'for (const [noi, gioVn] of [["Tokyo", "2026-12-20T04:30:00"], ["Paris 00:30–08:30", "2026-12-20T14:30:00"], ["San Francisco", "2026-12-20T22:00:00"]]) console.log(noi, "dậy giờ VN", gioVn.slice(11, 16), "sleep_date:", sleepDate(vn(gioVn)));
+console.log("Honolulu dậy 06:30 20/12 → sleep_date", sleepDate(new Date("2026-12-20T06:30:00-10:00")), "; dậy 07:30 21/12 → sleep_date", sleepDate(new Date("2026-12-21T07:30:00-10:00")));
+console.log("ngày 21/12 VN:", win("2026-12-21", null, new Date("2026-12-21T07:30:00-10:00")));'
 norm 'show(s.normalizeGarmin([row("c", "2026-12-20", { calendarDate: "2026-12-20", sleepStartTimestampGMT: "2026-12-20T07:00:00.0", sleepEndTimestampGMT: "2026-12-20T15:00:00.0", sleepTimeSeconds: 27000 })]));'
 ```
 
-Mong đợi: Tokyo `04:30 chính: true`, Paris `13:00 chính: true`, Paris `14:30 chính: false`, San
-Francisco `22:00 chính: false`; ngày 20/12 `2026-12-20 04:00 → 2026-12-21 04:00`; Honolulu
-`2026-12-21 00:00 giờ VN`; chuẩn hoá cho `sleeps` ngày `2026-12-20`, `end` `2026-12-20T15:00:00.000Z`
-(22:00 giờ Việt Nam). Khớp bảng và hạn chế ở 3.2.4.
+Mong đợi:
+
+```
+Tokyo dậy giờ VN 04:30 sleep_date: 2026-12-20
+Paris 00:30–08:30 dậy giờ VN 14:30 sleep_date: 2026-12-20
+San Francisco dậy giờ VN 22:00 sleep_date: 2026-12-20
+Honolulu dậy 06:30 20/12 → sleep_date 2026-12-20 ; dậy 07:30 21/12 → sleep_date 2026-12-22
+ngày 21/12 VN: 2026-12-21 04:00 → 2026-12-22 00:30
+sleeps [{"d":"2026-12-20","start":"2026-12-20T07:00:00.000Z","end":"2026-12-20T15:00:00.000Z","asleepMin":450,"napSec":null}]
+daily []
+```
+
+Tokyo, Paris, San Francisco đều có giấc ngủ chính và điểm (khớp bảng 3.2.4 sau Q2). Honolulu: ngày Việt
+Nam 21/12 không có dòng `sleeps`, nên không có Hồi phục, Giấc ngủ và dùng mốc 04:00, khớp hạn chế ở 3.2.4.
 
 ### MT-54-09: đổi thiết bị giữa chừng
 
@@ -334,22 +397,26 @@ Mong đợi: `2027-01-15 n = 0 learning`, `2027-01-21 n = 6 learning`, `2027-01-
 đầy đủ 29/01). Điều kiện phát hiện trong 3.2.5 trùng mục 7 của quy tắc nhiều thiết bị (cùng
 `sleepNeed.deviceId`, 28 ngày, ít nhất 7 ngày có dữ liệu).
 
+
 ### MT-54-10: nhãn trong đặc tả và cờ trong code
 
 Bước:
 
 ```bash
-grep -n '"missing_hrv"\|"main_sleep_too_short"\|"low_wear_coverage"\|"activities_only"\|"provisional"' packages/scoring/src/types.ts
-grep -n 'no_main_sleep\|device_changed' packages/scoring/src/types.ts || echo "chưa có cờ cho hai nhãn mới"
+grep -n '"no_main_sleep"\|"device_changed"' packages/scoring/src/types.ts packages/contracts/src/scores.ts
+grep -n 'no_main_sleep:\|device_changed:' apps/web/src/lib/scores/explain.ts
+grep -n '`no_main_sleep`\|`device_changed`' docs/health-metrics-formula-spec.md | cut -c1-60
 grep -n 'ACTIVITIES_ONLY_LABEL = "Chỉ tính buổi tập"' packages/sources/src/garmin/merge-devices.ts
 ```
 
-Mong đợi: năm cờ đầu có; lệnh hai in `chưa có cờ cho hai nhãn mới` (khớp Q18, chờ chủ dự án duyệt câu
-chữ); nhãn "Chỉ tính buổi tập" trùng hằng số trong code.
+Mong đợi: hai cờ có ở cả `types.ts` và `scores.ts` (Q18, đã quyết 11/12/2026); `explain.ts` có lời
+"Chưa có giấc ngủ chính đêm qua" cho `no_main_sleep` và lời đổi thiết bị cho `device_changed`; đặc tả
+nhắc `no_main_sleep` ở 3.2.1 và `device_changed` ở 3.2.5; nhãn "Chỉ tính buổi tập" trùng hằng số trong
+code.
 
-## Kết quả agent PO chạy thử (10/12/2026)
+## Kết quả agent PO chạy thử (11/12/2026)
 
 | Ca | Kết quả |
 |---|---|
 | MT-53-01 … MT-53-06 | Đạt |
-| MT-54-01 … MT-54-10 | Đạt; MT-54-05 và MT-54-10 xác nhận hai chỗ lệch đã ghi (Q2, Q18), không phải lỗi của tài liệu |
+| MT-54-01 … MT-54-10 | Đạt |

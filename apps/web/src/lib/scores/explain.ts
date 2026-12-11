@@ -140,6 +140,8 @@ export const SCORE_FLAG_LABELS: Record<ScoreFlag, string> = {
   rhr_component_skipped: "Nhịp tim nghỉ ngoài khoảng 30–110, không tính thành phần này",
   respiration_component_skipped: "Nhịp thở ngoài khoảng 8–30, không tính thành phần này",
   default_profile_used: "Chưa có hồ sơ, đang dùng tuổi và nhu cầu ngủ mặc định",
+  no_main_sleep: "Chưa có giấc ngủ chính đêm qua",
+  device_changed: "Đã đổi thiết bị, Kinetiq học lại nền cá nhân từ ngày này",
 };
 
 /** Cờ gây ra trần an toàn (Spec §4.3); hiện ở phần trần, không lặp ở danh sách cờ. */

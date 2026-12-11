@@ -13,8 +13,8 @@ dependencies: [1]
 
 `packages/scoring/src/baseline.ts`: trung vị, MAD, σ có sàn (nhân 1,5 khi 7–13 ngày), z kẹp ±3, giai
 đoạn hiệu chỉnh `learning/provisional/full` kèm `n`; bỏ ngày ốm và ngày không hợp lệ; `ewma.ts` (§2.3);
-`normal-cdf.ts` (A&S 26.2.17, §2.4). `physiological-day.ts`: chọn giấc ngủ chính (đoạn dài nhất kết thúc
-03:00–14:00), ngủ trưa, ranh giới 04:00 khi không có giấc ngủ; dùng lại `physiologicalDayWindow` của
+`normal-cdf.ts` (A&S 26.2.17, §2.4). `physiological-day.ts`: giấc ngủ chính là dòng `sleeps` Garmin chọn,
+gắn vào ngày dậy ở bất kỳ giờ nào (Spec §2.1, sửa 11/12), ngủ trưa, ranh giới 04:00 khi không có dòng `sleeps`; dùng lại `physiologicalDayWindow` của
 `@kinetiq/sources` nếu khớp, không viết lại. `validate.ts`: bảng §3.1 và ca biên #54. Test chạy thật:
 ca ngủ 23:30–06:10 gắn vào ngày thức dậy, Φ sai số < 1e−7; ca còn lại `it.todo`. Kịch bản
 `manual-tests/55-baseline-day-validation.md` (lệnh in kết quả cho dữ liệu mẫu).

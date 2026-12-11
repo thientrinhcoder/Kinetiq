@@ -61,6 +61,8 @@ export const ScoreFlagSchema = z
     "rhr_component_skipped",
     "respiration_component_skipped",
     "default_profile_used",
+    "no_main_sleep",
+    "device_changed",
   ])
   .meta({ id: "ScoreFlag" });
 export type ScoreFlag = z.infer<typeof ScoreFlagSchema>;

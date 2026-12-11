@@ -124,5 +124,23 @@ export const HR_ZONES = [
   { zone: 5, from: 0.9, to: 1.0 },
 ] as const;
 
+/** Cảnh báo lệch nền (Spec §9); `illness_signs` dùng cho trần Hồi phục 40 (Spec §4.3). */
+export const ALERTS = {
+  /** `hrv_low_streak`: z_hrv ≤ −1,0 trong 3 ngày liên tiếp. */
+  hrvLowStreak: { zMax: -1.0, days: 3 },
+  /** `rhr_high_streak`: rhr ≥ μ + max(2σ, 5) trong 3 ngày liên tiếp. */
+  rhrHighStreak: { sigmaMultiplier: 2, minDeltaBpm: 5, days: 3 },
+  /** `resp_high`: resp ≥ μ + 1,5 nhịp thở/phút trong 2 đêm liên tiếp. */
+  respHigh: { deltaBrpm: 1.5, nights: 2 },
+  /** `temp_high`: skin_temp.delta_c ≥ +0,5 trong 2 đêm liên tiếp. */
+  tempHigh: { deltaC: 0.5, nights: 2 },
+  /** `illness_signs`: ít nhất 2 trong 4 dấu hiệu trên cùng một ngày (dấu hiệu tính theo ngày, không cần đủ chuỗi). */
+  illnessSigns: { minSigns: 2 },
+  /** `rhr_very_high`: rhr ≥ μ + 10 trong 3 ngày liên tiếp, khuyên đi khám. */
+  rhrVeryHigh: { deltaBpm: 10, days: 3 },
+  /** `spo2_low`: SpO2 khi ngủ < 90% trong 2 đêm liên tiếp, khuyên đi khám. */
+  spo2Low: { belowPct: 90, nights: 2 },
+} as const;
+
 /** Sai số cho phép khi so test vector (Spec §13). */
 export const TEST_TOLERANCE = { recovery: 0.5, strain: 0.05, minutes: 1 } as const;

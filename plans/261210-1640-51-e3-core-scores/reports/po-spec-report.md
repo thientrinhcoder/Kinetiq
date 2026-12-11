@@ -58,3 +58,35 @@ Cần quyết trước đợt 3: Q1 (nguồn HRmax), Q2 (ca đêm), Q4 (dải th
 - Mọi lệnh của `manual-tests/53-54-spec-review.md` chạy trên worktree này (Node 22.20, sau
   `pnpm install` và build `@kinetiq/sources`), kết quả khớp cột "Mong đợi".
 - Không chạy `pnpm lint/typecheck/test/build` vì luồng chỉ sửa Markdown.
+
+## Cập nhật 11/12/2026: áp quyết định của chủ dự án
+
+Đã merge `feat/e3-core-scores` (fast-forward) trước khi sửa.
+
+| Q | Quyết định | Đã sửa |
+|---|---|---|
+| Q1 | HRmax từ `heart-rate-zones` (`maxHeartRateUsed`); thiếu thì `208 − 0,7 × tuổi`; thiếu tuổi thì nhịp cao nhất 28 ngày kèm `default_profile_used`; không dùng `daily_metrics.max_hr_bpm` | Spec §3 (dòng hồ sơ, chú thích `**`), §6.1; `plan.md` (bảng quyết định, bảng rủi ro) |
+| Q2 | Giấc ngủ chính là giấc Garmin chọn, gắn vào ngày dậy ở bất kỳ giờ nào; mốc 04:00 chỉ khi không có dòng `sleeps` | Spec §2.1, §3.2 (quy tắc 1–4), 3.2.1–3.2.4, 3.2.6; `phase-02-baseline-explain-ui.md` (mô tả `physiological-day.ts`) |
+| Q12 | Strain ngày D cắt ở `sleep_start` của dòng `sleeps` ngày D + 1, không có thì 04:00 ngày D + 1 | Spec §2.1, §3.2 quy tắc 4, 3.2.6 |
+| Q4, Q20 | Duyệt dải theo số đã làm tròn và ranh giới mức Strain | Spec §2.5, §6.3: "duyệt 11/12/2026" |
+| Q5 | Biên ACWR | Spec §7 |
+| Q13 | Hằng `ALERTS` theo §9 | `packages/scoring/src/params/v1.ts` (chỉ thêm) |
+| Q18 | Cờ `no_main_sleep`, `device_changed` | `packages/scoring/src/types.ts`, `packages/contracts/src/scores.ts` (chỉ thêm); thêm hai lời vào `SCORE_FLAG_LABELS` trong `apps/web/src/lib/scores/explain.ts`, vì `Record<ScoreFlag, string>` bắt buộc đủ khoá, thiếu thì typecheck đỏ |
+
+Changelog §14 thêm dòng 11/12/2026, không tăng `algo_version` vì chưa có điểm nào được lưu. §11 vẫn giống
+hệt bản ở `4eeb872`. Checklist ký: tám Q có dòng "Đã quyết 11/12/2026", Q6 không còn áp dụng, Q3 và Q17
+đã cập nhật; dòng ký vẫn trống. Kịch bản manual test viết lại cho các ca bị ảnh hưởng (MT-54-05 ngủ ban
+ngày, MT-54-07 thay bằng ca cửa sổ Strain, MT-54-08 đi xa, MT-54-10 cờ mới, MT-53-01/02/04/05/06).
+
+Kiểm tra: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test` đều xanh; các lệnh của kịch bản manual
+test chạy lại cho kết quả khớp cột "Mong đợi".
+
+Việc còn lại cho luồng khác:
+
+- `PHYSIOLOGICAL_DAY.mainSleepEndWindow` trong `v1.ts` không còn dùng sau Q2 (chỉ được thêm vào tệp này
+  nên chưa xoá); phiên điều phối quyết xoá hay giữ.
+- `apps/worker/src/sync/strain-input.ts` lấy mẫu tới giờ dậy D + 1; tầng tính Strain (#63, #66) phải cắt
+  ở `sleep_start` ngày D + 1.
+- Luồng BE đồng bộ `heart-rate-zones` và bảng lưu (Q1).
+- `apps/web/src/components/score/score-state.ts` chưa xếp `no_main_sleep` vào nhóm trạng thái nào
+  (`UNSCORED_REASONS` chỉ có `missing_hrv`, `main_sleep_too_short`); luồng DS/FE quyết.

@@ -98,7 +98,11 @@ export type ScoreFlag =
   | "cap_skin_temp"
   | "rhr_component_skipped"
   | "respiration_component_skipped"
-  | "default_profile_used";
+  | "default_profile_used"
+  /** Ngày không có bản giấc ngủ Garmin: "Chưa có giấc ngủ chính đêm qua" (Spec §3.2.1). */
+  | "no_main_sleep"
+  /** Nền cá nhân học lại vì đổi thiết bị (Spec §3.2.5). */
+  | "device_changed";
 
 /** Một thành phần của điểm cho phần "Vì sao". */
 export interface ScoreComponent {
