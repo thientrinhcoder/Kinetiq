@@ -1,0 +1,175 @@
+{
+  "id": "MT-76-22",
+  "method": "server-side lock: LOCK TABLE daily_metrics IN ACCESS EXCLUSIVE MODE; pg_sleep(6); COMMIT, started 1 s before the click; polls every 300 ms",
+  "polls": [
+    {
+      "ms": 338,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 777,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 1083,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 1390,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 1695,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 2001,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 2305,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 2610,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 2913,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 3219,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 3524,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 3829,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 4134,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 4440,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 4746,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": true,
+      "statusText": "Đang tải dữ liệu ngày 10/12…",
+      "hiddenLabel": true,
+      "skeletonBlocks": 14,
+      "scoreRow": false
+    },
+    {
+      "ms": 5046,
+      "url": "?ngay=2026-12-10",
+      "h1": "Hôm qua, 10/12",
+      "busy": false,
+      "statusText": null,
+      "hiddenLabel": false,
+      "skeletonBlocks": 0,
+      "scoreRow": true
+    }
+  ],
+  "lockHeldBeforeClick": "1",
+  "finalUrl": "?ngay=2026-12-10",
+  "finalH1": [
+    "Hôm qua, 10/12"
+  ],
+  "lockExit": 0,
+  "lockOut": "BEGIN LOCK TABLE pg_sleep ---------- (1 row) COMMIT ",
+  "locksAfter": "0",
+  "idleInTxnAfter": "0"
+}
