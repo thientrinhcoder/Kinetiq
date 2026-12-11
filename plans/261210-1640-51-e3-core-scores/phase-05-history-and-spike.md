@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Tính lại lịch sử, spike 30 ngày"
-status: in-progress
+status: completed
 priority: P1
 effort: "2 luồng song song"
 dependencies: [4]
@@ -18,7 +18,7 @@ tay). Điểm phiên bản cũ giữ nguyên, API vẫn đọc được trong l�
 `manual-tests/67-recompute-history.md` (đổi `ALGO_VERSION` thử bằng biến môi trường dev, ngắt worker
 giữa lô, chạy lại, đếm dòng theo phiên bản).
 
-- [ ] Hàng đợi theo lô, chạy tiếp được
+- [x] Hàng đợi theo lô, chạy tiếp được
 
 ## `be-spike` (#68)
 
@@ -31,4 +31,4 @@ Strain buổi chạy, Spearman Giấc ngủ ↔ `vendor_score`; đọc `cam-nhan
 Tạo `reports/cam-nhan.csv` mẫu chỉ có cột ngày. Báo cáo `docs/spikes/score-calibration-30d.md`: số
 ngày, kết quả từng chỉ tiêu, đạt/không, đề xuất (không sửa tham số). Không chép chuỗi số đo thô.
 
-- [ ] Nạp dữ liệu thật, script, báo cáo, CSV mẫu
+- [x] Nạp dữ liệu thật, script, báo cáo, CSV mẫu

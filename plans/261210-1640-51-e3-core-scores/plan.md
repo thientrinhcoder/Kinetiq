@@ -123,9 +123,9 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | 1 | [Đặc tả, thiết kế, hồ sơ](./phase-01-spec-design-profile.md) | Done (chờ chủ dự án ký #53) |
 | 2 | [Nền cá nhân, giao diện giải thích](./phase-02-baseline-explain-ui.md) | Done |
 | 3 | [Bốn công thức](./phase-03-formulas.md) | Done |
-| 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | In progress |
-| 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | In progress |
-| 6 | [Manual test và evidence](./phase-06-manual-test-and-evidence.md) | Pending |
+| 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | Done |
+| 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | Done |
+| 6 | [Manual test và evidence](./phase-06-manual-test-and-evidence.md) | In progress |
 
 ## Sở hữu tệp dùng chung
 

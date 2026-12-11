@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Lưu điểm và API điểm"
-status: in-progress
+status: completed
 priority: P0
 effort: "2 luồng song song"
 dependencies: [3]
@@ -20,7 +20,7 @@ ghi dòng. Lệnh dev `scores:recompute --user --from --to` và `scores:show`. T
 cho cùng bảng `scores` (so tổng băm). Kịch bản `manual-tests/66-recompute-scores.md` (sync bằng máy
 chủ giả lập `tools/garmin-fake`, xếp job, đọc SQL, chạy lại so kết quả).
 
-- [ ] Điểm một ngày, ghi `scores`, idempotent
+- [x] Điểm một ngày, ghi `scores`, idempotent
 
 ## `be-scores-api` (phục vụ #69)
 
@@ -29,4 +29,4 @@ chủ giả lập `tools/garmin-fake`, xếp job, đọc SQL, chạy lại so k�
 `calibration` đang học; ngày sai dạng 400 tiếng Việt. Đổi `load-score-day.ts` của web sang API thật,
 giữ fixture cho trang thử. Kịch bản `manual-tests/69-scores-api.md` (người A không đọc điểm người B).
 
-- [ ] API, nối màn giải thích
+- [x] API, nối màn giải thích

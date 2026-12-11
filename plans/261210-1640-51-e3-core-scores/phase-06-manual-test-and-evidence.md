@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Manual test và evidence"
-status: pending
+status: in-progress
 priority: P0
 effort: "2 agent QA"
 dependencies: [5]
