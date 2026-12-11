@@ -1,0 +1,19 @@
+# MT-70-02 input: w scores:recompute -- --user <A> --from 2026-10-18 --to 2026-11-14 (dữ liệu giả lập, người A)
+Tính lại điểm <A> từ 2026-10-18 tới 2026-11-14 (28 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 28     │
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+exit=
+## output: số dòng theo kind, confidence
+recovery|1.1.0|21|value có số 15|confidence full,provisional
+sleep|1.1.0|22|value có số 22|confidence full
+strain|1.1.0|28|value có số 28|confidence full
+confidence null theo kind|recovery|6
+confidence null theo kind|sleep|7
+confidence null theo kind|strain|8
+recovery đầu tiên|2026-10-18
+dữ liệu dài|71

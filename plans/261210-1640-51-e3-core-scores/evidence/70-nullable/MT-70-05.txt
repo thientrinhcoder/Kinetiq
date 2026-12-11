@@ -1,0 +1,23 @@
+# MT-70-05 input: GET /api/scores/<ngày> bằng phiên của thành viên Trần Thị Lan (dữ liệu sao từ người A; số đo thô không ghi, chỉ ghi có/không)
+
+## GET /api/scores/2026-11-08
+HTTP 200
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":{"value":null,"band":null,"cap":null,"confidence":null,"flags":["missing_hrv"],"components":[{"key":"hrv","value":null},{"key":"restingHr","value":"có"},{"key":"sleep","value":"có"},{"key":"respiration","value":"có"}]},"sleep":{"value":true,"confidence":"full"},"strain":{"value":true,"confidence":"full"}}
+
+## GET /api/scores/2026-11-09
+HTTP 200
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":{"value":null,"band":null,"cap":null,"confidence":null,"flags":["missing_hrv","respiration_component_skipped","no_main_sleep"],"components":[{"key":"hrv","value":null},{"key":"restingHr","value":"có"},{"key":"sleep","value":null},{"key":"respiration","value":null}]},"sleep":{"value":false,"confidence":null},"strain":{"value":true,"confidence":"full"}}
+
+## GET /api/scores/2026-10-22
+HTTP 200
+{"algoVersion":"1.1.0","calibration":{"stage":"learning","daysCollected":4,"daysRequired":14},"recovery":{"value":null,"band":null,"cap":null,"confidence":null,"flags":[],"components":[]},"sleep":{"value":true,"confidence":null},"strain":{"value":true,"confidence":null}}
+
+## GET /api/scores/2026-11-07
+HTTP 200
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":{"value":71.20241797965204,"band":"green","cap":null,"confidence":"full","flags":[],"components":[{"key":"hrv","value":"có"},{"key":"restingHr","value":"có"},{"key":"sleep","value":"có"},{"key":"respiration","value":"có"}]},"sleep":{"value":true,"confidence":"full"},"strain":{"value":true,"confidence":"full"}}
+
+## kiểm hợp đồng: thân phản hồi không có userId/id/createdAt (2026-11-08)
+0
+
+## 2026-11-08 giải thích thiếu HRV: cờ và dải
+{"flags":["missing_hrv"],"band":null,"value":null}
