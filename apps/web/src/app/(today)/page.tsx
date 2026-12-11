@@ -13,7 +13,7 @@ import { signInHref } from "@/lib/auth/route-guard";
 import { resolveMockScenario } from "@/lib/data-source";
 import { loadToday } from "@/lib/today/load-today";
 import { currentVnDate, dateHref, parseViewedDate, recommendationHeading } from "@/lib/today/today-date";
-import { TodaySync } from "./today-sync";
+import { TodaySync } from "../today-sync";
 
 const HEADING_ID = "tieu-de-hom-nay";
 
