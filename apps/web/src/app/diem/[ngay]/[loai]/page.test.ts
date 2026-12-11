@@ -25,6 +25,9 @@ describe("/diem/[ngay]/[loai]", () => {
     it.todo("loại lạ ('recovery', 'buoc-chan') hiện trang không tìm thấy");
     it.todo("?mau lạ dùng mẫu mặc định, không lỗi");
     it.todo("chưa đăng nhập thì chuyển về /dang-nhap?tiep=/diem/2026-12-01/hoi-phuc");
+    it.todo("API trả 401 khi render: hiện h1 'Hồi phục' và khung role='alert' 'Chưa tải được điểm' kèm 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', không sập trang");
+    it.todo("API tắt hoặc mất mạng: khung role='alert' 'Chưa tải được điểm' kèm 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'");
+    it.todo("không có ?mau= ở chế độ api: dữ liệu lấy từ GET /api/scores/2026-12-01; ngày chưa có điểm hiện 'Đang học cơ thể bạn (3/14 ngày)'");
   });
 
   describe("bố cục và trợ năng", () => {

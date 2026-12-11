@@ -11,3 +11,8 @@ describe("SCORE_SAMPLES", () => {
   it.todo("mọi mẫu qua ScoreDaySchema.parse");
   it.todo("mẫu 'thieu-hrv' theo Spec §3.1: Hồi phục value null, band null, components rỗng, cờ missing_hrv");
 });
+
+describe("readScoreSample", () => {
+  it.todo("không có ?mau= (undefined) trả undefined để trang gọi GET /api/scores/:date");
+  it.todo("?mau=thap trả 'thap'; ?mau= rỗng, 'khong-co' hoặc lặp '?mau=thap&mau=du' trả mẫu mặc định 'du', không gọi API");
+});

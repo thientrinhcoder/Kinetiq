@@ -2,6 +2,7 @@ import {
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  ScoreDaySchema,
   SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
@@ -62,6 +63,13 @@ export const endpoints = {
       method: "GET",
       path: `/api/sync/${encodeURIComponent(runId)}`,
       response: SyncRunSchema,
+    }),
+  /** Điểm và thành phần giải thích của một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
+  scoreDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/scores/${encodeURIComponent(date)}`,
+      response: ScoreDaySchema,
     }),
   // API chưa có endpoint này; hợp đồng đã chốt ở `TodayResponseSchema` (`?date=YYYY-MM-DD`).
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
