@@ -83,7 +83,7 @@ function SampleRow({ kind, value }: { kind: ScoreKind; value: number | null }) {
   const info = scoreBand(kind, value);
   const shown = formatScore(kind, value);
   // Giá trị đầu vào in đúng số chữ số thập phân đã khai trong SAMPLES (5,9 chứ không 5,90).
-  const raw = value === null ? "null" : formatNumber(value, { fractionDigits: (String(value).split(".")[1] ?? "").length });
+  const raw = value === null ? "chưa có số" : formatNumber(value, { fractionDigits: (String(value).split(".")[1] ?? "").length });
   const rounded = roundScore(kind, value);
   const wasRounded = value !== null && rounded !== value;
   const pct = rounded === null ? 0 : (rounded / SCORE_SCALE[kind].max) * 100;
