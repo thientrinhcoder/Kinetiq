@@ -1,0 +1,20 @@
+// Ngưỡng của lớp luật khuyến nghị (Spec §10). Ngưỡng đã có ở `params/v1.ts` (trần Strain mục tiêu, ACWR)
+// được dùng lại từ đó; chỉ khai báo ở đây những con số riêng của §10.
+import { LOAD, SLEEP, TARGET_STRAIN } from "../params/v1.js";
+
+export const RECOMMEND = {
+  /** §10.2: từ `minDays` ngày liên tiếp Strain ≥ `strain` thì chèn ngày nhẹ, Strain mục tiêu ≤ `cap`. */
+  strainStreak: { strain: 14, minDays: 2, cap: 12 },
+  /** §10.2: trần Strain mục tiêu của ốm/cảnh báo và dải đỏ, lấy từ §6.5. */
+  caps: { sickOrAlert: TARGET_STRAIN.caps.sickOrIllnessSigns, red: TARGET_STRAIN.caps.redBand },
+  /** §10.2: xanh với ACWR > ngưỡng này thì chuyển sang vùng 2 dài. */
+  acwrHigh: LOAD.bands.optimalMax,
+  /** §10.3: nợ ngủ > `debtAboveMin` phút thì lên giường sớm `earlierMin` phút trong `nights` đêm; độ đều < `consistencyBelow`. */
+  sleep: { debtAboveMin: 60, earlierMin: 30, nights: 3, consistencyBelow: 70, scaleMinutes: SLEEP.consistency.scaleMinutes },
+  /** §10.4: giãn cơ khi `hrv_low_streak`; ngủ trưa khi dải đỏ do giấc ngủ. */
+  recovery: { stretchMin: 15, napMin: 20, napBeforeHour: 15 },
+  /** §10.5. */
+  nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600, caffeineHoursBeforeBed: 8, dinnerHoursBeforeBed: 3 },
+  /** Độ dài tối đa hiển thị (docs/design/today-screen.md mục 3.3). */
+  maxLength: { headline: 36, firstItem: 70 },
+} as const;
