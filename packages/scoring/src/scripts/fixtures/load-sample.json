@@ -1,0 +1,38 @@
+{
+  "description": "Dữ liệu mẫu cho lệnh load:demo. Ngày tính D = 11/12/2026; chuỗi TRIMP cũ trước, mới sau, phần tử cuối là ngày D; ngày không vận động = 0. Người dùng mẫu Spec §13: HRrest 54, HRmax 184.",
+  "loads": [
+    {
+      "id": "MT-64-01",
+      "title": "EWMA trên chuỗi 8 ngày tự tính tay",
+      "trimpByDay": [100, 0, 80, 120, 0, 60, 90, 150]
+    },
+    {
+      "id": "MT-64-02",
+      "title": "Mãn tính dưới sàn 10: một ngày TRIMP 5",
+      "trimpByDay": [5]
+    },
+    {
+      "id": "MT-64-03",
+      "title": "Tải ổn định 28 ngày (TRIMP 60) rồi 7 ngày nghỉ",
+      "trimpByDay": [60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": "MT-64-04",
+      "title": "Tải ổn định 28 ngày (TRIMP 60) rồi 7 ngày tập nặng (TRIMP 150)",
+      "trimpByDay": [60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 150, 150, 150, 150, 150, 150, 150]
+    }
+  ],
+  "acwrBands": [0.7999, 0.8, 1.3, 1.3001, 1.5, 1.5001],
+  "targets": [
+    { "id": "MT-64-06", "title": "Test vector §13: Recovery 76, ACWR 0,82", "input": { "recovery": 76, "acwr": 0.82, "sickJournal": false, "illnessSigns": false } },
+    { "id": "MT-64-07", "title": "ACWR 1,35 > 1,3: trừ 2", "input": { "recovery": 76, "acwr": 1.35, "sickJournal": false, "illnessSigns": false } },
+    { "id": "MT-64-08", "title": "ACWR 0,7 < 0,8 và Recovery 70: cộng 1", "input": { "recovery": 70, "acwr": 0.7, "sickJournal": false, "illnessSigns": false } },
+    { "id": "MT-64-09", "title": "Nhật ký ốm/mệt, Recovery 80: trần 8", "input": { "recovery": 80, "acwr": 1.0, "sickJournal": true, "illnessSigns": false } },
+    { "id": "MT-64-10", "title": "Dải đỏ, Recovery 15: trần 10", "input": { "recovery": 15, "acwr": 1.0, "sickJournal": false, "illnessSigns": false } },
+    { "id": "MT-64-11", "title": "Chưa có Recovery", "input": { "recovery": null, "acwr": 1.0, "sickJournal": false, "illnessSigns": false } }
+  ],
+  "zones": [
+    { "id": "MT-64-12", "title": "Karvonen: HRrest 54, HRmax 184", "input": { "restingHrBpm": 54, "hrMaxBpm": 184, "zoneFloorsBpm": null } },
+    { "id": "MT-64-13", "title": "Vùng Garmin người dùng đặt", "input": { "restingHrBpm": 54, "hrMaxBpm": 184, "zoneFloorsBpm": [98, 117, 136, 155, 174] } }
+  ]
+}

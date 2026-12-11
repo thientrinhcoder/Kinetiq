@@ -22,6 +22,7 @@
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "baseline:demo": "tsc -p tsconfig.build.json && node dist/scripts/baseline-demo.js",
-    "recovery:demo": "tsc -p tsconfig.build.json && node dist/scripts/recovery-demo.js"
+    "recovery:demo": "tsc -p tsconfig.build.json && node dist/scripts/recovery-demo.js",
+    "load:demo": "tsc -p tsconfig.build.json && node dist/scripts/load-demo.js"
   }
 }
