@@ -9,9 +9,9 @@ import { MetricGrid } from "@/components/today/metric-grid";
 import { RecommendationCard } from "@/components/today/recommendation-card";
 import { ScoreRow } from "@/components/today/score-row";
 import { TodayError } from "@/components/today/today-error";
+import { TodaySessionExpired } from "@/components/today/today-session-expired";
 import { TodayDayLoading } from "@/components/today/today-skeleton";
 import { isApiClientError } from "@/lib/api";
-import { signInHref } from "@/lib/auth/route-guard";
 import { type MockScenario, resolveMockScenario } from "@/lib/data-source";
 import { loadToday } from "@/lib/today/load-today";
 import { currentVnDate, dateHref, parseViewedDate, recommendationHeading } from "@/lib/today/today-date";
@@ -37,7 +37,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
       <DateStepper date={date} today={today} headingId={HEADING_ID} carry={carry} />
       {/* Khoá theo ngày: đổi ngày hiện khung xương ngay, không giữ màn ngày cũ tới khi dữ liệu về. */}
       <Suspense key={date} fallback={<TodayDayLoading date={date} today={today} />}>
-        <TodayDay date={date} today={today} scenario={scenario} carry={carry} />
+        <TodayDay date={date} today={today} scenario={scenario} />
       </Suspense>
     </section>
   );
@@ -47,18 +47,17 @@ interface TodayDayProps {
   date: string;
   today: string;
   scenario: MockScenario;
-  carry: Record<string, string> | undefined;
 }
 
 /** Phần dữ liệu của một ngày: hàng đồng bộ, banner, các khối 3–7, hoặc khối lỗi thay các khối 3–7. */
-async function TodayDay({ date, today, scenario, carry }: TodayDayProps) {
+async function TodayDay({ date, today, scenario }: TodayDayProps) {
   let data: TodayResponse;
   try {
     data = await loadToday(date, { scenario });
   } catch (error) {
     if (!isApiClientError(error)) throw error;
-    // Phiên hết hạn: về đăng nhập, sau đăng nhập quay lại đúng ngày đang xem.
-    if (error.kind === "unauthorized") redirect(signInHref(dateHref(date, today, carry), "expired"));
+    // Phiên hết hạn: bộ chặn tuyến đưa về đăng nhập, sau đăng nhập quay lại đúng ngày đang xem.
+    if (error.kind === "unauthorized") return <TodaySessionExpired />;
     return (
       <>
         {/* Vẫn cho đồng bộ khi chưa tải được dữ liệu: lần đồng bộ xong sẽ tải lại màn. */}
