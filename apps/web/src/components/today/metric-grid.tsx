@@ -39,6 +39,7 @@ export function MetricGrid({ metrics, calibration, className }: MetricGridProps)
               unit={display.unit}
               delta={display.delta}
               state={state}
+              calibrationNote={false}
             />
           );
         })}

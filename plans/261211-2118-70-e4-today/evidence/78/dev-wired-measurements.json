@@ -1,0 +1,106 @@
+{
+  "402x874": {
+    "h1": "Hôm nay, 11/12",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "ringsBottom": 388,
+    "recTop": 400,
+    "firstItemBottom": 556,
+    "navTop": 775,
+    "alertRole": false,
+    "touchTargetsUnder44": 0,
+    "scores": [
+      "Hồi phục 58%, hồi phục vừa.",
+      "Giấc ngủ 73 trên 100, mức Đủ.",
+      "Strain 8,5 trên 21, mức Nhẹ."
+    ],
+    "chips": []
+  },
+  "402x874-hom-qua": {
+    "h1": "Hôm qua, 10/12",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "ringsBottom": 388,
+    "recTop": 400,
+    "firstItemBottom": 556,
+    "navTop": 775,
+    "alertRole": false,
+    "touchTargetsUnder44": 0,
+    "scores": [
+      "Hồi phục 87%, hồi phục tốt.",
+      "Giấc ngủ 80 trên 100, mức Đủ.",
+      "Strain 0,0 trên 21, mức Ít vận động."
+    ],
+    "chips": []
+  },
+  "430x932": {
+    "h1": "Hôm nay, 11/12",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "ringsBottom": 385,
+    "recTop": 397,
+    "firstItemBottom": 529,
+    "navTop": 833,
+    "alertRole": false,
+    "touchTargetsUnder44": 0,
+    "scores": [
+      "Hồi phục 58%, hồi phục vừa.",
+      "Giấc ngủ 73 trên 100, mức Đủ.",
+      "Strain 8,5 trên 21, mức Nhẹ."
+    ],
+    "chips": []
+  },
+  "430x932-hom-qua": {
+    "h1": "Hôm qua, 10/12",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "ringsBottom": 385,
+    "recTop": 397,
+    "firstItemBottom": 529,
+    "navTop": 833,
+    "alertRole": false,
+    "touchTargetsUnder44": 0,
+    "scores": [
+      "Hồi phục 87%, hồi phục tốt.",
+      "Giấc ngủ 80 trên 100, mức Đủ.",
+      "Strain 0,0 trên 21, mức Ít vận động."
+    ],
+    "chips": []
+  }
+}

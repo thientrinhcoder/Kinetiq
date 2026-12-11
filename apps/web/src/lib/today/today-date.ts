@@ -62,3 +62,11 @@ export function dateHref(date: string, today: string, extra?: Record<string, str
   const query = params.toString();
   return query ? `/?${query}` : "/";
 }
+
+/** Nhãn `h2` của thẻ khuyến nghị: `Khuyến nghị hôm nay`, `Khuyến nghị hôm qua`, `Khuyến nghị ngày 09/12`. */
+export function recommendationHeading(date: string, today: string): string {
+  if (date === today) return "Khuyến nghị hôm nay";
+  if (date === shiftDate(today, -1)) return "Khuyến nghị hôm qua";
+  const sameYear = date.slice(0, 4) === today.slice(0, 4);
+  return `Khuyến nghị ngày ${dayMonth(date)}${sameYear ? "" : `/${date.slice(0, 4)}`}`;
+}
