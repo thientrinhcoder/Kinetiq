@@ -32,8 +32,7 @@ Seed và đo: `packages/db/src/scripts/seed-days.ts` (`seed:days --email --days 
 in p50/p95/p99. Biến `KINETIQ_RATE_LIMIT_PER_MIN` (mặc định 60) cho máy đo. EXPLAIN các truy vấn trên
 90 ngày, lưu `.txt`; chỉ thêm migration 0013 chỉ mục khi kế hoạch truy vấn là quét tuần tự và p95 vượt.
 
-Test: test chạy thật cho phần thuần (chọn hoạt động, chênh nền, làm tròn, `updatedAt`); `it.todo` cho
-controller (thường, ngày tương lai, chưa đăng nhập 401, người A không đọc được người B).
+Test case `it.todo` cho phần thuần (chọn hoạt động, chênh nền, làm tròn, `updatedAt`) và controller (thường, ngày tương lai, chưa đăng nhập 401, người A không đọc được người B).
 
 - [ ] `GET /api/today`, hàm tóm tắt dùng chung
 - [ ] Seed 90 ngày, script p95, EXPLAIN
@@ -45,7 +44,7 @@ Sở hữu `apps/web/src/app/page.tsx` và `components/today/date-stepper.tsx`, 
 trang theo `docs/design/today-screen.md` với vùng giữ chỗ có `data-slot` cho khuyến nghị, chỉ số, hoạt
 động, nhật ký (`fe-cards` lấp ở đợt 3). Bộ chọn ngày đọc `?ngay=`, liên kết `‹ ›`, nhãn `Hôm nay`,
 `Hôm qua`, `Thứ Ba, 09/12`; ba vòng dùng `ScoreRing` `md` theo `score-bands`. Hàm thuần
-`ringLabel(kind, value)` có test chạy thật cho biên 0, 33, 34, 66, 67, 100 (đúng màu và nhãn
+`ringLabel(kind, value)` có test case cho biên 0, 33, 34, 66, 67, 100 (đúng màu và nhãn
 `Cần nghỉ ngơi`, `Hồi phục vừa`, `Hồi phục tốt`), Giấc ngủ 69/70/84/85, Strain 5,9/6/9,9/10/13,9/14/17,9/18.
 Chạy bằng fixture (`NEXT_PUBLIC_KINETIQ_DATA_SOURCE=mock`, kịch bản `ready`, `learning`, thêm
 `provisional`, `alert`).
@@ -59,7 +58,7 @@ Tạo `components/today/recommendation-card.tsx`, `metric-grid.tsx`, `activity-l
 `journal-button.tsx` theo `today-screen.md`, nhận đúng kiểu từ `TodayResponse`. Trang mẫu
 `app/mau/hom-nay/page.tsx` dựng bốn component từ bốn fixture (`?mau=ready|learning|provisional|alert`)
 để chụp ảnh trước khi ghép. Hàm định dạng thuần (`formatDuration` `7g12p`, `45p`; số `8.432`; chênh
-`+4 ms`) có test chạy thật; dùng lại hàm sẵn có nếu đã có ở `lib/`. Không sửa `page.tsx`.
+`+4 ms`) có test case; dùng lại hàm sẵn có nếu đã có ở `lib/`. Không sửa `page.tsx`.
 
 - [ ] Bốn component, trang mẫu, test định dạng
 - [ ] `manual-tests/78-recommendation-metrics-activities.md` (ảnh, vùng chạm, trình đọc màn hình)

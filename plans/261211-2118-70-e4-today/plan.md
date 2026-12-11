@@ -51,8 +51,9 @@ cho DS và FE, mục "Thứ tự và phụ thuộc"), [đặc tả công thức]
   `rhr_very_high`, `spo2_low`, `temp_high` (F6.3, chờ người có chuyên môn y tế duyệt), bộ chọn thành
   viên (E9), biểu mẫu nhật ký (E6), giao diện nhập hồ sơ, trợ lý AI viết lời (E8).
 - **Tiêu chí hoàn thành:** trên `feat/e4-today` bốn lệnh `pnpm lint`, `pnpm typecheck`, `pnpm test`,
-  `pnpm build` xanh; luật §10 và cảnh báo §9 có test chạy thật cho từng dòng bảng; phần còn lại có test
-  case `it.todo` (ca thường, biên, lỗi); AC 6 story chứng minh bằng kịch bản manual test do agent QA chạy;
+  `pnpm build` xanh; mỗi story có test case `it.todo` tiếng Việt (ca thường, biên, lỗi) cạnh code,
+  không viết thân unit test (chủ dự án chọn 11/12); luật §10, cảnh báo §9 và giá trị biên vòng điểm
+  được chứng minh bằng manual test chạy script hoặc giao diện thật; AC 6 story chứng minh bằng kịch bản manual test do agent QA chạy;
   evidence ở [evidence/](./evidence/): JSON request/response cho API, `.txt` cho SQL, lệnh, log và số đo
   p95, `.png` 402×874 và 430×932 cho UI, `.json` số đo LCP.
 
@@ -80,9 +81,11 @@ cho DS và FE, mục "Thứ tự và phụ thuộc"), [đặc tả công thức]
 
 ## Quy ước kiểm thử
 
-Luật §10 và cảnh báo §9 viết thành test chạy thật: mỗi dòng của bảng §10.2, mỗi gạch đầu dòng §10.3,
-§10.4, §10.5 có ít nhất một ca thường và một ca biên; test "cùng đầu vào cho cùng kết quả". Phần còn
-lại ghi `it.todo("…")` tiếng Việt trong `*.test.ts` cạnh code. Mỗi story viết
+Chủ dự án chọn (11/12): chỉ viết test case, không viết thân unit test. Mỗi hàm và màn mới có
+`it.todo("…")` tiếng Việt trong `*.test.ts` cạnh code (ca thường, biên, lỗi). Test đang chạy sẵn của
+repo phải tiếp tục xanh; test sẵn có bị đổi hợp đồng thì sửa cho khớp. Luật §10 và cảnh báo §9 được
+chứng minh bằng script `recommend:demo` chạy mọi dòng bảng §10.2 và mỗi luật §10.3–§10.5 (ca thường,
+ca biên, thứ tự ưu tiên, cùng đầu vào cho cùng kết quả), kết quả lưu làm evidence. Mỗi story viết
 `manual-tests/<story>-<slug>.md` (mã ca `MT-<story>-NN`, chuẩn bị, bước, dữ liệu, kết quả mong đợi).
 Story DS và FE có ca chụp 402×874 và 430×932. Agent QA chạy kịch bản, lưu evidence ở
 `evidence/<story>/`: `MT-<story>-NN.json` cho API (method, URL, header đã che, body gửi, status, body

@@ -42,13 +42,14 @@ nên đi ngủ). Câu tiếng Việt từ mẫu cố định trong `recommend/co
 thì bỏ luật, ghi `facts.skipped`; không có dải Hồi phục thì `status: insufficient_data` và headline
 `Chưa đủ dữ liệu để gợi ý`.
 
-Test chạy thật trong `recommend.test.ts`, `alerts.test.ts`: mỗi dòng §10.2, mỗi luật §10.3–§10.5 một ca
+Test case `it.todo` trong `recommend.test.ts`, `alerts.test.ts`, và các bộ đầu vào tương ứng trong script
+`recommend:demo` (`packages/scoring/src/scripts/recommend-demo.ts`): mỗi dòng §10.2, mỗi luật §10.3–§10.5 một ca
 thường và một ca biên (ACWR đúng 1,3; Strain đúng 14; nợ ngủ đúng 60; độ đều đúng 70; z HRV đúng −1,0);
 thứ tự ưu tiên khi hai luật cùng bật; cùng đầu vào cho cùng kết quả (so `JSON.stringify`). Ghi chú phạm
 vi E4 vào Spec §10 (một đoạn ngắn).
 
-- [ ] `alerts.ts` có test
-- [ ] `recommend` có test
+- [ ] `alerts.ts` có test case
+- [ ] `recommend` có test case, script `recommend:demo`
 - [ ] `manual-tests/73-recommendation-rules.md` (chạy hàm qua script `pnpm --filter @kinetiq/scoring recommend:demo` với các bộ đầu vào mẫu)
 
 ## `be-weight` (phục vụ #73)

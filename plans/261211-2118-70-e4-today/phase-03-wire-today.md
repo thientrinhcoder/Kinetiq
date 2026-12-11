@@ -19,7 +19,7 @@ dependencies: [2]
 - Đo LCP bằng Playwright theo quyết định trong [plan.md](./plan.md) trên bản `pnpm build` + `start`,
   database `kinetiq_e4_wire` đã seed 90 ngày; dưới 2 giây ở 402×874. Vượt thì tối ưu (không thêm thư
   viện), ghi số trước và sau.
-- Test: `it.todo` cho trang (có dữ liệu, đang học, lỗi API, 401); test chạy thật cho hàm đọc `?ngay=`.
+- Test case `it.todo` cho trang (có dữ liệu, đang học, lỗi API, 401) và hàm đọc `?ngay=`.
 
 - [ ] Ghép component, đọc API thật, cookie
 - [ ] LCP dưới 2 giây, số đo lưu `evidence/78/lcp-*.json`
