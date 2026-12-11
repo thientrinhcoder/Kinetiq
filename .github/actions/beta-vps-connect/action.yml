@@ -1,0 +1,70 @@
+# Kết nối job tới VPS beta và chép cấu hình của commit này sang.
+#
+# Xong bước này, `ssh beta-vps` chạy được, và compose.yaml, kinetiq.caddy, deploy-remote.sh của commit
+# nằm trong một thư mục tạm trên VPS (output `staging`). Job gọi `<staging>/deploy-remote.sh`, script
+# đó cài chúng dưới khoá rồi xoá thư mục tạm.
+#
+# Host key được ghim từ biến của repo thay vì học ở lần kết nối đầu, nên runner không bao giờ tin bất
+# kỳ máy nào trả lời ở địa chỉ đó.
+
+name: Connect to the beta VPS
+description: Cấu hình SSH tới VPS beta và chép infra/beta lên đó.
+
+outputs:
+  staging:
+    description: Thư mục trên VPS chứa cấu hình của job này và deploy-remote.sh.
+    value: ${{ steps.sync.outputs.staging }}
+
+inputs:
+  host:
+    description: Tên miền của VPS, vars.BETA_HOST.
+    required: true
+  known-hosts:
+    description: Các dòng host key của VPS, vars.BETA_SSH_KNOWN_HOSTS (kết quả ssh-keyscan).
+    required: true
+  private-key:
+    description: Khoá deploy, secrets.BETA_SSH_PRIVATE_KEY.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Configure SSH
+      shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+        PRIVATE_KEY: ${{ inputs.private-key }}
+      run: |
+        set -euo pipefail
+        # Secret không dùng được trong `if` cấp job, nên thiếu khoá được báo ở đây bằng tên của nó.
+        if [ -z "${PRIVATE_KEY}" ]; then
+          echo "::error::Đặt secret BETA_SSH_PRIVATE_KEY của environment beta; xem docs/deployment-beta.md."
+          exit 1
+        fi
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "${PRIVATE_KEY}" > ~/.ssh/beta-vps
+        chmod 600 ~/.ssh/beta-vps
+        printf '%s\n' "${KNOWN_HOSTS}" > ~/.ssh/known_hosts
+        cat > ~/.ssh/config <<EOF
+        Host beta-vps
+          HostName ${HOST}
+          User ubuntu
+          IdentityFile ~/.ssh/beta-vps
+          IdentitiesOnly yes
+          StrictHostKeyChecking yes
+          ServerAliveInterval 30
+        EOF
+
+    - id: sync
+      name: Stage the environment configuration
+      shell: bash
+      run: |
+        set -euo pipefail
+        # /opt thuộc root: lần deploy đầu tạo /opt/kinetiq bằng sudo, các lần sau bỏ qua.
+        ssh beta-vps 'test -d /opt/kinetiq || sudo install -d -m 750 -o "$(id -un)" -g "$(id -gn)" /opt/kinetiq'
+        staging="/opt/kinetiq/incoming/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_JOB}"
+        rsync -a --mkpath --chmod=D750,F640 \
+          infra/beta/compose.yaml infra/beta/kinetiq.caddy "beta-vps:${staging}/"
+        rsync -a --chmod=F750 infra/beta/deploy-remote.sh "beta-vps:${staging}/"
+        echo "staging=${staging}" >> "${GITHUB_OUTPUT}"

@@ -1,6 +1,11 @@
-# CI của Kinetiq: chất lượng mã và kiểm cách ly dữ liệu trên Postgres thật.
+# CI/CD của Kinetiq: chất lượng mã, kiểm cách ly dữ liệu trên Postgres thật, rồi build image và deploy
+# bản beta lên https://kinetiq.rikkaus.capital.
 # Tên hai job ("Quality", "Isolation") là tên check bắt buộc trong luật bảo vệ nhánh `main`;
 # đổi tên job thì phải đổi luật theo.
+#
+# `publish` và `deploy` chỉ chạy cho push vào `main` (hoặc chạy tay trên `main`), và chỉ sau khi cả
+# Quality lẫn Isolation xanh. Pull request không bao giờ chạm tới registry hay VPS: quyền ghi package
+# và khoá SSH chỉ được trao cho hai job đó. Cách dựng: docs/deployment-beta.md.
 name: CI
 
 on:
@@ -12,9 +17,11 @@ on:
 permissions:
   contents: read
 
+# Push mới huỷ lượt chạy cũ của pull request; lượt chạy trên `main` thì không, vì huỷ giữa chừng một
+# lần deploy để lại VPS nửa cũ nửa mới mà không job nào theo dõi.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
@@ -106,3 +113,179 @@ jobs:
           path: ${{ runner.temp }}/isolation-check
           if-no-files-found: ignore
           retention-days: 14
+
+  # -------------------------------------------------------------------------------------------
+  # Build bốn image (api, web, worker, tools), quét, đẩy lên GHCR với tag là SHA của commit.
+  # -------------------------------------------------------------------------------------------
+  publish:
+    name: Publish ${{ matrix.image }}
+    needs: [quality, isolation]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # GITHUB_TOKEN của chính job đẩy image; không lưu thông tin đăng nhập registry ở đâu cả.
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: api
+            gate: "1"
+          - image: web
+            gate: "1"
+          - image: worker
+            gate: "1"
+          # Image công cụ chứa cả phụ thuộc dev (drizzle-kit, esbuild, TypeScript) và chỉ chạy một
+          # lần mỗi deploy, không mở cổng nào. Kết quả quét được in ra nhưng không chặn deploy.
+          - image: tools
+            gate: "0"
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: name
+        name: Đặt tên image
+        run: |
+          # GHCR không nhận chữ hoa, và owner là một phần của tên.
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/kinetiq-${{ matrix.image }}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Đăng nhập GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      # Image của một commit là duy nhất: chạy lại deploy thì dùng lại, không build và đẩy lần hai.
+      - id: existing
+        name: Dùng lại image đã có của commit này
+        env:
+          REF: ${{ steps.name.outputs.ref }}
+        run: |
+          if docker buildx imagetools inspect "$REF" > /dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Dùng lại $REF"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.existing.outputs.found != 'true'
+
+      # Build vào daemon cục bộ rồi mới quét và đẩy, để image có lỗ hổng không bao giờ lên registry.
+      - name: Build
+        if: steps.existing.outputs.found != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: ${{ matrix.image }}
+          load: true
+          tags: local/kinetiq-${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+      - name: Quét image
+        if: steps.existing.outputs.found != 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: local/kinetiq-${{ matrix.image }}:${{ github.sha }}
+          format: table
+          exit-code: ${{ matrix.gate }}
+          # Lỗ hổng chưa có bản sửa thì pipeline không làm gì được; cổng không thể qua sẽ bị tắt.
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          scanners: vuln
+          vuln-type: os,library
+
+      # Chỉ tag theo SHA, không `latest`: một tag luôn chỉ đúng một commit.
+      - name: Đẩy lên GHCR
+        if: steps.existing.outputs.found != 'true'
+        env:
+          REF: ${{ steps.name.outputs.ref }}
+        run: |
+          docker tag "local/kinetiq-${{ matrix.image }}:${GITHUB_SHA}" "$REF"
+          docker push "$REF"
+
+  # -------------------------------------------------------------------------------------------
+  # Chạy đúng các digest vừa đẩy trên VPS beta, rồi chứng minh URL công khai trả lời.
+  # -------------------------------------------------------------------------------------------
+  deploy:
+    name: Deploy beta
+    needs: publish
+    # Tự bỏ qua (không đỏ) cho tới khi có biến. BETA_HOST và BETA_SSH_KNOWN_HOSTS là biến cấp repo, không
+    # phải cấp environment: `if` của job được tính trước khi environment gắn vào, nên biến của environment
+    # ở đây luôn rỗng và job sẽ lặng lẽ bị bỏ qua. Chỉ khoá SSH nằm trong environment `beta`.
+    if: >-
+      github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/main'
+      && vars.BETA_HOST != ''
+      && vars.BETA_SSH_KNOWN_HOSTS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # VPS kéo image private bằng token của lần chạy này; xem infra/beta/deploy-remote.sh.
+      packages: read
+    environment:
+      name: beta
+      url: https://${{ vars.BETA_HOST }}
+    concurrency:
+      group: beta-vps
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+
+      # Digest chứ không phải tag: thứ chạy trên VPS chính là những byte đã được quét.
+      - id: digests
+        name: Đọc digest của bốn image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin > /dev/null
+          for image in api web worker tools; do
+            name="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/kinetiq-${image}"
+            digest="$(docker buildx imagetools inspect "${name}:${GITHUB_SHA}" --format '{{json .Manifest}}' | jq -r .digest)"
+            case "$digest" in sha256:*) ;; *) echo "::error::GHCR không trả digest cho ${name}:${GITHUB_SHA}"; exit 1 ;; esac
+            echo "${image}=${name}@${digest}" >> "$GITHUB_OUTPUT"
+          done
+          docker logout ghcr.io > /dev/null
+
+      - id: vps
+        uses: ./.github/actions/beta-vps-connect
+        with:
+          host: ${{ vars.BETA_HOST }}
+          known-hosts: ${{ vars.BETA_SSH_KNOWN_HOSTS }}
+          private-key: ${{ secrets.BETA_SSH_PRIVATE_KEY }}
+
+      # Token đi qua stdin, không nằm trên dòng lệnh nơi `ps` trên VPS nhìn thấy.
+      - name: Kéo image, migrate và khởi động lại
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_HOST: ${{ vars.BETA_HOST }}
+          STAGING: ${{ steps.vps.outputs.staging }}
+          API_IMAGE: ${{ steps.digests.outputs.api }}
+          WEB_IMAGE: ${{ steps.digests.outputs.web }}
+          WORKER_IMAGE: ${{ steps.digests.outputs.worker }}
+          TOOLS_IMAGE: ${{ steps.digests.outputs.tools }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2029 # các giá trị cố ý được mở rộng ở runner
+          printf '%s' "$TOKEN" | ssh beta-vps \
+            "SITE_HOST='${SITE_HOST}' GHCR_USER='${GITHUB_ACTOR}' '${STAGING}/deploy-remote.sh' '${API_IMAGE}' '${WEB_IMAGE}' '${WORKER_IMAGE}' '${TOOLS_IMAGE}'"
+
+      # Deploy chưa xong khi URL công khai chưa trả lời. Lần đầu Caddy cần vài giây để lấy chứng chỉ.
+      - name: Kiểm tra URL công khai
+        env:
+          BASE_URL: https://${{ vars.BETA_HOST }}
+        run: |
+          set -euo pipefail
+          health="$(curl -fsS --retry 20 --retry-delay 6 --retry-all-errors "${BASE_URL}/api/health")"
+          echo "health: ${health}"
+          echo "${health}" | jq -e '.status == "ok" and .service == "kinetiq-api"' > /dev/null
+
+          type="$(curl -fsS -o /dev/null -w '%{content_type}' --retry 5 --retry-delay 3 --retry-all-errors "${BASE_URL}/")"
+          echo "/: ${type}"
+          case "${type}" in text/html*) ;; *) echo "::error::/ trả ${type}, cần HTML"; exit 1 ;; esac
+
+          echo "::notice title=Kinetiq beta::${BASE_URL} chạy ${GITHUB_SHA}"

@@ -1,0 +1,25 @@
+# Site block của Kinetiq trên Caddy edge dùng chung (/opt/edge, repo Rikkaus infra/edge).
+# deploy-remote.sh thay @@SITE_HOST@@ bằng tên miền rồi giao cho /opt/edge/edge-site.sh.
+#
+# /api/* đi thẳng tới API (Better Auth gắn ở /api/auth), phần còn lại tới server Next. Cùng một origin
+# nên cookie phiên và passkey (rpID = tên miền) chạy đúng.
+
+@@SITE_HOST@@ {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy kinetiq-api:3001
+	}
+
+	handle {
+		reverse_proxy kinetiq-web:3000
+	}
+}

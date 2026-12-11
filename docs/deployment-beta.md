@@ -1,0 +1,163 @@
+# Triển khai bản beta
+
+Cách một commit trên `main` trở thành https://kinetiq.rikkaus.capital, và cách xử lý khi nó không thành.
+
+Môi trường beta nằm trên VPS Lightsail Development của Rikkaus Wealth OS (Singapore, `54.179.91.200`,
+4 GB RAM, 2 vCPU), dùng chung máy nhưng tách riêng mọi thứ còn lại: Compose project, Postgres, bí mật
+và lần deploy. Khuôn triển khai giống hệt Rikkaus: cổng chất lượng → image quét bằng Trivy → GHCR theo
+digest → SSH → `deploy-remote.sh` dưới khoá → kiểm URL công khai.
+
+## Những gì có
+
+| Phần | Ở đâu |
+|---|---|
+| Cổng chất lượng, build, quét, đẩy image, deploy | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) |
+| Bốn image: `api`, `worker`, `web` (Next.js `standalone`), `tools` (db:setup, migrate, queue:migrate, seed:admin) | [`Dockerfile`](../Dockerfile) |
+| Những gì chạy trên VPS | [`infra/beta/compose.yaml`](../infra/beta/compose.yaml) |
+| Site block giao cho Caddy edge | [`infra/beta/kinetiq.caddy`](../infra/beta/kinetiq.caddy) |
+| Một lần deploy làm gì trên VPS | [`infra/beta/deploy-remote.sh`](../infra/beta/deploy-remote.sh) |
+| SSH và chép cấu hình lên VPS | [`.github/actions/beta-vps-connect/action.yml`](../.github/actions/beta-vps-connect/action.yml) |
+
+## Đường đi của một yêu cầu
+
+```
+trình duyệt ──HTTPS──> Caddy edge :443 (/opt/edge) ─┬─ beta.rikkaus.capital ──> rikkaus-caddy:80 (Rikkaus)
+                                                    └─ kinetiq.rikkaus.capital ─┬─ /api/* ──> kinetiq-api:3001 ──> postgres:5432
+                                                                                └─ còn lại ──> kinetiq-web:3000
+kinetiq-worker (pg-boss, chỉ trong mạng riêng) ──> postgres:5432, Garmin Personal API
+```
+
+- **Caddy edge** là container duy nhất mở cổng 80/443 trên VPS. Nó lấy và gia hạn chứng chỉ Let's Encrypt
+  cho từng tên miền, rồi chuyển yêu cầu qua mạng Docker ngoài `edge`. Edge thuộc repo Rikkaus
+  (`infra/edge`), vì Rikkaus sở hữu máy (OpenTofu, bootstrap); deploy của Rikkaus cài nó ở `/opt/edge`.
+- **Kinetiq chỉ đưa site block của mình** cho `/opt/edge/edge-site.sh kinetiq <tệp>`. Script đó kiểm toàn
+  bộ cấu hình, reload, và trả lại block cũ nếu block mới bị từ chối, nên một app không làm sập site của
+  app kia.
+- **Cùng origin.** `/api/*` đi thẳng tới API (Better Auth ở `/api/auth`), phần còn lại tới server Next.
+  Cookie phiên và passkey (`rpID = kinetiq.rikkaus.capital`) vì vậy chạy đúng.
+- **Không container Kinetiq nào mở cổng ra host.** Postgres chỉ có trong mạng Compose của Kinetiq;
+  `kinetiq-api` và `kinetiq-web` nằm thêm trên mạng `edge`. Tên dịch vụ phải có tiền tố app: Compose luôn
+  thêm tên dịch vụ làm alias DNS trên mọi mạng, nên một dịch vụ tên `api` sẽ giành tên với API của Rikkaus.
+- **IP khách.** API đặt `KINETIQ_TRUST_PROXY=uniquelocal`, nên giới hạn 60 yêu cầu/phút tính theo IP thật
+  của người dùng chứ không theo IP của Caddy.
+
+## Pipeline
+
+Push vào `main` chạy bốn job theo thứ tự; pull request chỉ chạy hai job đầu.
+
+1. **Quality** và **Isolation**: như trước, xem [ci.md](./ci.md).
+2. **Publish api / web / worker / tools** (ma trận, sau khi cả hai job trên xanh):
+   - build image từ [`Dockerfile`](../Dockerfile), quét bằng Trivy trước khi đẩy, đẩy lên
+     `ghcr.io/thientrinhcoder/kinetiq-{api,web,worker,tools}:<SHA>`
+     bằng `GITHUB_TOKEN` của chính job;
+   - lỗ hổng HIGH/CRITICAL đã có bản sửa làm đỏ `api`, `web` và `worker`. Image `tools` chỉ báo cáo, vì nó chứa phụ
+     thuộc dev và chỉ chạy một lần mỗi deploy;
+   - commit đã có image thì dùng lại, không build lần hai.
+3. **Deploy beta**: đọc digest của bốn image, SSH vào VPS với host key đã ghim, chạy `deploy-remote.sh`:
+   1. cài `compose.yaml` và `kinetiq.caddy` của commit dưới khoá `/opt/kinetiq/.deploy.lock`;
+   2. sinh bí mật còn thiếu trong `/opt/kinetiq/.env` (mật khẩu `postgres`, `kinetiq_owner`, `kinetiq_app`,
+      khoá auth, khoá mã hoá `KINETIQ_ENCRYPTION_KEY`) bằng `openssl rand` ngay trên VPS. Khoá đã có không bao
+      giờ bị ghi đè; bí mật không bao giờ đi qua GitHub;
+   3. dừng sớm nếu Caddy edge chưa chạy;
+   4. kéo image theo digest bằng token của lần chạy, đăng xuất ngay;
+   5. Postgres → `db:setup` → `drizzle-kit migrate` → `queue:migrate` (schema `pgboss`, bằng `kinetiq_owner`)
+      → `kinetiq-api`, `kinetiq-web`, `kinetiq-worker`;
+   6. giao site block cho edge;
+   7. kiểm `https://kinetiq.rikkaus.capital/api/health` và trang `/` từ runner.
+
+Job deploy tự bỏ qua (không đỏ) cho tới khi có hai biến cấp repo `BETA_HOST` và `BETA_SSH_KNOWN_HOSTS`.
+
+Web được build với `NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api` và `KINETIQ_API_URL=http://kinetiq-api:3001`.
+Hai giá trị này ghi vào bản build, nên đổi chúng nghĩa là sửa [`Dockerfile`](../Dockerfile) và deploy lại.
+
+Worker gọi Garmin Personal API thật (`GARMIN_PERSONAL_API_BASE_URL` để trống). API và worker dùng chung
+`KINETIQ_ENCRYPTION_KEY` để mã hoá và giải mã key Garmin người dùng dán vào; **đừng xoá hay đổi khoá này
+trong `.env`**, nếu không mọi key đã lưu thành vô dụng và người dùng phải dán lại.
+
+## Dựng lần đầu
+
+Làm theo thứ tự; bước 1 là điều kiện của mọi bước sau.
+
+1. **Caddy edge.** Merge PR thêm `infra/edge` vào `main` của RIKKAUS_WEALTH_OS. Deploy Backend hoặc
+   Frontend kế tiếp của Rikkaus sẽ chuyển cổng 80/443 từ Caddy của Rikkaus sang edge (mất kết nối vài giây,
+   edge lấy lại chứng chỉ cho `beta.rikkaus.capital`). Kiểm: `curl -I https://beta.rikkaus.capital`.
+2. **DNS.** Bản ghi A `kinetiq.rikkaus.capital → 54.179.91.200` (đã có). Caddy chứng minh quyền với tên miền
+   qua cổng 80, nên bản ghi phải phân giải được trước lần deploy đầu.
+3. **Biến và secret trên GitHub.** `BETA_HOST` và `BETA_SSH_KNOWN_HOSTS` là biến **cấp repo**: `if` của job
+   deploy được tính trước khi environment gắn vào, nên biến của environment ở đó luôn rỗng. Chỉ khoá SSH nằm
+   trong environment `beta`:
+
+   ```bash
+   gh api -X PUT repos/thientrinhcoder/Kinetiq/environments/beta
+   gh variable set BETA_HOST --body kinetiq.rikkaus.capital
+   ssh-keyscan -t ed25519,ecdsa,rsa kinetiq.rikkaus.capital 2>/dev/null | gh variable set BETA_SSH_KNOWN_HOSTS
+   gh secret set BETA_SSH_PRIVATE_KEY --env beta < ~/.ssh/rikkaus-dev-deploy
+   ```
+
+   So host key với biến `DEV_SSH_KNOWN_HOSTS` của Rikkaus trước khi tin (cùng một máy, cùng một bộ khoá).
+   Khoá deploy là khoá Rikkaus đã cài trên VPS, chỉ được chạy lệnh và chép tệp, không forwarding.
+4. **Chạy pipeline**: push vào `main`, hoặc `gh workflow run CI --ref main`.
+5. **Admin đầu tiên.** Seed chỉ chạy được khi chưa có admin; mật khẩu đi qua stdin của SSH, không nằm trên
+   dòng lệnh hay trong `.env`:
+
+   ```bash
+   ssh ubuntu@kinetiq.rikkaus.capital
+   cd /opt/kinetiq
+   read -rs -p 'Mật khẩu admin: ' KINETIQ_SEED_ADMIN_PASSWORD; echo; export KINETIQ_SEED_ADMIN_PASSWORD
+   docker compose --env-file .env --env-file site.env --env-file images.env run --rm --no-deps \
+     -e KINETIQ_SEED_ADMIN_EMAIL=admin@kinetiq.rikkaus.capital \
+     -e 'KINETIQ_SEED_ADMIN_NAME=Nguyễn Minh Anh' \
+     -e KINETIQ_SEED_ADMIN_PASSWORD tools node apps/api/dist/scripts/seed-admin.js
+   unset KINETIQ_SEED_ADMIN_PASSWORD
+   ```
+
+## Vận hành
+
+Trên VPS, tại `/opt/kinetiq`:
+
+```bash
+alias dc='docker compose --env-file .env --env-file site.env --env-file images.env'
+dc ps
+dc logs --follow kinetiq-api  # hoặc kinetiq-web, kinetiq-worker, postgres
+```
+
+**Rollback API hoặc web.** Image cũ vẫn còn trên VPS (`docker images --digests | grep kinetiq`). Sửa digest
+trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi
+lược đồ, hoặc khôi phục snapshot.
+
+**Rollback cả commit.** `gh run rerun <run-id>` trên lượt chạy của commit đó; nó cài lại `compose.yaml` và
+site block của commit ấy.
+
+**Sao lưu.** Lightsail chụp snapshot toàn đĩa mỗi ngày (cấu hình của Rikkaus), gồm cả volume Postgres của
+Kinetiq. Bản dump mang đi được:
+
+```bash
+dc exec -T postgres pg_dump -U postgres -d kinetiq --format=custom > kinetiq-$(date +%F).dump
+```
+
+**Bộ nhớ.** Giới hạn: Postgres 384 MiB, API 384 MiB (heap 256 MiB), web 384 MiB, worker 256 MiB. Rikkaus dùng khoảng
+1,3 GB, máy còn swap 2 GB. Xem `docker stats --no-stream`.
+
+## Khi có sự cố
+
+**Deploy dừng ở "Caddy edge dùng chung chưa chạy".** Bước 1 của phần dựng lần đầu chưa xong: Rikkaus chưa
+deploy commit có `infra/edge`.
+
+**Trình duyệt báo lỗi chứng chỉ.** Edge chưa lấy được chứng chỉ: `cd /opt/edge && docker compose logs caddy`.
+Cổng 80 phải vào được từ internet và bản ghi A phải đúng.
+
+**`/api/health` trả 502.** Edge không tới được `kinetiq-api`: `dc ps` xem `kinetiq-api` có `healthy` không, rồi
+`docker network inspect edge` xem container có trong mạng không.
+
+**Worker khởi động lỗi "pg-boss ... schema".** Bước `queue:migrate` chưa chạy hoặc lỗi: đọc log của bước
+đó trong job deploy. `dc logs kinetiq-worker` cho lỗi cụ thể.
+
+**Migration lỗi.** Deploy dừng trước khi thay API, nên bản cũ vẫn chạy. Đọc log của bước
+`drizzle-kit migrate` trong job, sửa migration, push lại.
+
+## Việc còn để ngỏ
+
+- Server component của web gọi thẳng `http://kinetiq-api:3001` mà không chuyển tiếp `X-Forwarded-For`, nên
+  mọi lượt render phía server chung một hạn mức 60 yêu cầu/phút (theo IP container web). Đủ cho vài gia
+  đình dùng thử; khi đông hơn, chuyển tiếp IP khách trong `apps/web/src/lib/api/client.ts` hoặc miễn giới hạn
+  cho container web.
