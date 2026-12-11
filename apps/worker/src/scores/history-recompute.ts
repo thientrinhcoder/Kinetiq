@@ -41,7 +41,8 @@ export async function processRecomputeHistoryJob(
     { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
     { log: () => undefined },
   );
-  const nextJobId = batch.nextCursorDate
+  // Người dùng đã bị xoá thì dừng chuỗi lô, không xếp lô kế tiếp.
+  const nextJobId = batch.nextCursorDate && !result.userGone
     ? await sendRecomputeHistory(boss, { ...data, cursorDate: batch.nextCursorDate })
     : null;
   return {
@@ -49,7 +50,7 @@ export async function processRecomputeHistoryJob(
     days: result.recomputedDays,
     savedRows: result.savedRows,
     deletedRows: result.deletedRows,
-    last: batch.nextCursorDate === null,
+    last: batch.nextCursorDate === null || result.userGone === true,
     nextJobId,
   };
 }

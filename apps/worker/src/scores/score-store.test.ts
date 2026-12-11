@@ -20,3 +20,9 @@ describe("scoreDataRange", () => {
   it.todo("['2026-12-10', '2026-12-01'] cho from 2026-10-31, to 2026-12-11");
   it.todo("danh sách rỗng: ném RangeError tiếng Việt");
 });
+
+describe("recomputeUserScores khi người dùng đã bị xoá", () => {
+  it.todo("vi phạm khoá ngoại scores_user_id_user_id_fk: trả userGone, không ném lỗi để pg-boss khỏi thử lại");
+  it.todo("lỗi khoá ngoại khác hoặc lỗi DB khác: vẫn ném lại để pg-boss thử lại");
+  it.todo("tính lại lịch sử: người đã bị xoá thì không xếp lô kế tiếp và báo lô cuối");
+});
