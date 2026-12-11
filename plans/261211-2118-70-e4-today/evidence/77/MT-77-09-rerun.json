@@ -1,0 +1,5 @@
+{
+  "id": "MT-77-09",
+  "status": "N/A",
+  "reason": "Mock-only scenario (?kich-ban=learning); the API build ignores kich-ban"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "MT-76-21b",
+  "apiPidStopped": "58828",
+  "down": {
+    "h1": [],
+    "stepper": false,
+    "sync": false,
+    "alerts": [
+      "Chưa kiểm tra được phiên đăng nhập |  | Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút. |  | Thử lại"
+    ],
+    "score": false
+  },
+  "apiStatusAfterRestart": "401",
+  "afterOneRetry": {
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "stepper": true,
+    "sync": true,
+    "alerts": [],
+    "score": true
+  }
+}
