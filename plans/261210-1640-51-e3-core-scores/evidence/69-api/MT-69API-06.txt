@@ -1,0 +1,27 @@
+# MT-69API-06 — chạy 11/12/2026 14:53 (giờ Việt Nam)
+score $B_ID 2026-12-01 recovery 33.3 1.1.0 full '{"band":"red","cap":null,"components":[],"flags":[]}'
+INSERT 0 1
+score $B_ID 2026-12-07 strain 10.42 1.1.0 full '{"trimp":96.4,"activities":[{"activityId":"act-b","type":"running","name":"Chạy bộ Hồ Tây của Minh Anh","startAt":"2026-12-07T05:30:00+07:00","durationMin":45.5,"trimp":96.4,"strain":10.42,"muscularLoadKg":0}],"target":null,"load":null,"components":[],"flags":[]}'
+INSERT 0 1
+call B GET /api/scores/2026-12-07 | head -1 | jq -c '{strain: .strain.value, act: .strain.activities[0].name}'
+{"strain":10.42,"act":"Chạy bộ Hồ Tây của Minh Anh"}
+call A GET "/api/scores/2026-12-01?userId=$B_ID&id=$B_ID" | head -1 | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"full","daysCollected":14,"daysRequired":14},"recovery":75.7,"sleep":86.4,"strain":11.05}
+call A GET /api/scores/2026-12-07 > $MT/06.txt; head -1 $MT/06.txt | brief
+{"algoVersion":"1.1.0","calibration":{"stage":"learning","daysCollected":4,"daysRequired":14},"recovery":null,"sleep":null,"strain":null}
+grep -c "Minh Anh\|10.42\|33.3" $MT/06.txt
+0
+# isolation:check tự chạy app ở cổng riêng; 4722 đang có API của kịch bản nên dùng 4723 (kiểm trống trước).
+KINETIQ_ISOLATION_PORT=4723 pnpm --filter @kinetiq/api isolation:check | grep "/api/scores"
+$ pnpm --filter @kinetiq/contracts --filter "@kinetiq/worker..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/isolation-check.js
+2026-12-11T07:53:44.110Z ERROR [Better Auth]: State not found undefined
+2026-12-11T07:53:44.119Z ERROR [Better Auth]: State not found undefined
+2026-12-11T07:53:44.192Z ERROR [Better Auth]: Delete user is disabled. Enable it in the options
+2026-12-11T07:53:44.628Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+2026-12-11T07:53:44.640Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+2026-12-11T07:53:44.823Z ERROR [Better Auth]: Verification email isn't enabled.
+2026-12-11T07:53:44.833Z ERROR [Better Auth]: Verification email isn't enabled.
+2026-12-11T07:53:44.883Z WARN [Better Auth]: Invalid password
+2026-12-11T07:53:44.960Z WARN [Better Auth]: Invalid password
+125  A          GET     /api/scores/2026-12-07?id=<B>&userId=<B>&email=<B>                           session   200     ĐẠT      không chứa mã hay dữ liệu của B
+126  khách      GET     /api/scores/2026-12-07?id=<B>&userId=<B>&email=<B>                           session   401     ĐẠT      từ chối (401)
