@@ -1,7 +1,6 @@
 # Báo cáo fe-wire
 
-Nhánh `feat/e4-fe-wire`. Trạng thái: **một phần**. Phần mã, test case và manual test xong; phần chạy với API thật
-(seed 90 ngày, đo LCP, ảnh `dev-wired-*`) chưa làm được vì thiếu thông tin đăng nhập Postgres (xem "Chặn").
+Nhánh `feat/e4-fe-wire`. Trạng thái: hoàn thành. Sau khi điều phối cấp `.env`, đã chạy với API thật: LCP trung vị 1876 ms, lớn nhất 1892 ms (< 2000), không cuộn ngang, màn đầu đạt (xem "Kết quả API thật").
 
 ## Đã làm
 
@@ -39,27 +38,16 @@ Nhánh `feat/e4-fe-wire`. Trạng thái: **một phần**. Phần mã, test case
   hôm qua). Ô chỉ số khi đang học chỉ còn thanh 5/14; khối cảnh báo ở đầu thẻ. Ảnh ở thư mục tạm, không thuộc evidence
   vì không phải dữ liệu thật.
 
-## Chặn (cần điều phối)
+## Kết quả API thật (kinetiq_e4_wire, 90 ngày, API 4823, web `next start` 4834)
 
-Database `kinetiq_e4_wire` cần mật khẩu role `kinetiq_owner`, `kinetiq_app` và `postgres` của `kinetiq-postgres`. Giá trị
-mặc định ở `.env.example` không còn đúng (đăng nhập qua TCP báo `auth_failed`); `.env` đúng nằm ở worktree khác và main. Việc
-sao chép `.env` từ worktree khác bị hệ thống từ chối nên tôi dừng, đã xoá database rỗng đã tạo và các `.env` tạm. Không đổi mật khẩu
-role vì làm hỏng database của lượt khác.
-
-Cách gỡ: điều phối đặt `.env` ở gốc worktree `fe-wire` (và `apps/api/.env`) với `KINETIQ_DATABASE_OWNER_URL` trỏ
-`kinetiq_e4_wire`, `KINETIQ_DATABASE_URL`, `KINETIQ_AUTH_SECRET`, `KINETIQ_ENCRYPTION_KEY`,
-`KINETIQ_API_PORT=4823`, `KINETIQ_AUTH_URL=http://localhost:4823`, `KINETIQ_WEB_ORIGIN=http://localhost:4834`,
-`KINETIQ_RATE_LIMIT_PER_MIN=100000`; hoặc chạy lại lượt này với quyền đó. Rồi:
-
-```sh
-pnpm --filter @kinetiq/db db:setup && pnpm --filter @kinetiq/db migrate     # theo manual-tests/72
-NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api KINETIQ_API_URL=http://localhost:4823 pnpm --filter @kinetiq/web build
-```
-
-Lệnh `build` cần điều phối chạy (hook chặn). Sau đó tôi seed 90 ngày, chạy API 4823, `next start -p 4834`, đo LCP
-(`lcp-measure.mjs`), chụp `evidence/78/dev-wired-*.png` và cập nhật `lcp-dev.json`/`.txt`.
+- LCP 402×874, Fast 4G, CPU 4×, cache lạnh, 5 lần: 1868, 1892, 1884, 1876, 1860 ms; trung vị 1876, lớn nhất 1892.
+  Không tối ưu thêm. Phần tử LCP là headline thẻ khuyến nghị. `evidence/78/lcp-dev.json`, `lcp-dev.txt`.
+- Màn đầu (safe-area mô phỏng): 402×874 ba vòng kết thúc 388, đáy dòng đầu khuyến nghị 556, đỉnh thanh đáy 775;
+  430×932: 529 so với 833. Không cuộn ngang (402/402, 430/430), cả ngày cũ. Dòng đầu "Vùng 2, 30–45 phút, hoặc sức
+  mạnh nhẹ" xuống 2 dòng, đúng phép tính (556); cụm "· Strain" đã bỏ khỏi `recommend()`. Ảnh `dev-wired-*.png`.
+- Chip lý do, 401 và lỗi API trên API thật chưa chạy tay (MT-77-18, -19, MT-78-14 còn cho QA).
+- Tiến trình API, web, Chromium đã dừng. Tài khoản thử và dữ liệu nằm trong `kinetiq_e4_wire`.
 
 ## Lưu ý
 
 - Không có `loading.tsx` cho `/` (đặc tả §4.1 có khung xương); ngoài danh sách sở hữu của lượt này.
-- Khi lệch phép tính màn đầu ở dữ liệu thật (`recommend()` còn ghép "· Strain …" vào dòng training, xem báo cáo be-today) thẻ có thể cao hơn dự tính; đo ở lượt API thật.
