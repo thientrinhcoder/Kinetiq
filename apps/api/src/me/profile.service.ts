@@ -19,14 +19,15 @@ export function recentVietnamDays(count: number = PROFILE_RECOMPUTE_DAYS, now: D
 }
 
 /** Hồ sơ khi người dùng chưa lưu lần nào; công thức điểm khi đó dùng mặc định của Spec §11. */
-export const DEFAULT_PROFILE: Profile = { birthYear: null, sex: "unspecified", sleepNeedBaseMin: null };
+export const DEFAULT_PROFILE: Profile = { birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null };
 
-type ProfileRow = Pick<typeof profiles.$inferSelect, "birthYear" | "sex" | "sleepNeedBaseMin">;
+type ProfileRow = Pick<typeof profiles.$inferSelect, "birthYear" | "sex" | "sleepNeedBaseMin" | "weightKg">;
 
 const columns = {
   birthYear: profiles.birthYear,
   sex: profiles.sex,
   sleepNeedBaseMin: profiles.sleepNeedBaseMin,
+  weightKg: profiles.weightKg,
 };
 
 /**

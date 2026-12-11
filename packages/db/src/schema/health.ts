@@ -72,6 +72,9 @@ export type ProfileSex = (typeof profileSexes)[number];
 /** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1); trùng `SLEEP_NEED_BASE_RANGE` của contracts. */
 export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
 
+/** Cân nặng người dùng nhập, kg; trùng `WEIGHT_KG_RANGE` của contracts. */
+export const weightKgRange = { min: 30, max: 250 } as const;
+
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
   return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
@@ -412,6 +415,8 @@ export const profiles = pgTable(
     birthYear: integer("birth_year"),
     sex: text("sex").notNull().default("unspecified"),
     sleepNeedBaseMin: integer("sleep_need_base_min"),
+    /** Cân nặng (kg), null khi chưa nhập; là đầu vào tải sức mạnh của Strain. */
+    weightKg: real("weight_kg"),
     ...timestamps(),
   },
   (t) => [
@@ -423,6 +428,10 @@ export const profiles = pgTable(
     check(
       "profiles_sleep_need_base_min_check",
       sql`${t.sleepNeedBaseMin} between ${sql.raw(String(sleepNeedBaseRange.min))} and ${sql.raw(String(sleepNeedBaseRange.max))}`,
+    ),
+    check(
+      "profiles_weight_kg_check",
+      sql`${t.weightKg} between ${sql.raw(String(weightKgRange.min))} and ${sql.raw(String(weightKgRange.max))}`,
     ),
   ],
 );

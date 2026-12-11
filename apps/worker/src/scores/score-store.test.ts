@@ -5,7 +5,6 @@ describe("loadScoreDataset", () => {
   it.todo("cửa sổ Strain từng ngày đọc qua readStrainInput; chỉ lấy buổi tập chính, id là mã buổi tập phía nguồn");
   it.todo("HRmax và mốc vùng từ readHrProfile; chưa có profiles thì năm sinh null, giới tính unspecified, nền ngủ null");
   it.todo("nhịp cao nhất theo ngày lịch Việt Nam chỉ tính mẫu 30–230");
-  it.todo("cân nặng luôn null (chưa có nguồn)");
   it.todo("người A không đọc được dòng của người B (RLS)");
 });
 
@@ -25,4 +24,9 @@ describe("recomputeUserScores khi người dùng đã bị xoá", () => {
   it.todo("vi phạm khoá ngoại scores_user_id_user_id_fk: trả userGone, không ném lỗi để pg-boss khỏi thử lại");
   it.todo("lỗi khoá ngoại khác hoặc lỗi DB khác: vẫn ném lại để pg-boss thử lại");
   it.todo("tính lại lịch sử: người đã bị xoá thì không xếp lô kế tiếp và báo lô cuối");
+});
+
+describe("loadScoreDataset: cân nặng", () => {
+  it.todo("hồ sơ có weightKg 68.5 thì bodyWeightKg của bộ dữ liệu là 68.5 và Strain tính tải sức mạnh theo cân nặng này");
+  it.todo("hồ sơ weightKg null hoặc chưa có dòng hồ sơ thì bodyWeightKg là null và cờ bodyweight_sets_skipped được giữ");
 });

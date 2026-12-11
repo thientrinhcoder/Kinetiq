@@ -1203,6 +1203,18 @@
                 "type": "null"
               }
             ]
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 30,
+                "maximum": 250
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1524,12 +1536,25 @@
                 "type": "null"
               }
             ]
+          },
+          "weightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 30,
+                "maximum": 250
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "birthYear",
           "sex",
-          "sleepNeedBaseMin"
+          "sleepNeedBaseMin",
+          "weightKg"
         ],
         "additionalProperties": false
       },
