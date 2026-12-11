@@ -143,7 +143,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 |---|---|
 | Test vector §13 làm tròn trung gian khác cách tính số thực | Tính bằng số thực, so với sai số cho phép; lệch thật thì ghi vào báo cáo, không sửa tham số |
 | Hàm `Φ` sai số | A&S 26.2.17 có test sai số < 1e−7 ở các điểm 0, ±1, ±2, ±3 |
-| Garmin không trả `max_hr_bpm` hằng ngày | Chuỗi thay thế đã chốt ở bảng quyết định |
+| Người dùng chưa đặt vùng nhịp tim trên Garmin, `heart-rate-zones` trống | Chuỗi dự phòng 208 − 0,7 × tuổi, rồi nhịp cao nhất 28 ngày kèm cờ `default_profile_used` |
 | Dữ liệu thật dưới 30 ngày hoặc thiếu nền 28 ngày cho spike | Nạp sâu nhất cho phép; báo cáo ghi số ngày thật có điểm đầy đủ |
 | Chủ dự án chưa ký #53 | Không mở PR; mọi luồng vẫn chạy trên bản nháp |
 
