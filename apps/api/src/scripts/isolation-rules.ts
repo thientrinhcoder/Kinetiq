@@ -13,9 +13,10 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
 
 /**
  * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
- * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`).
+ * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
+ * (tham số `:date`).
  */
-export type RouteTarget = "user" | "passkey" | "syncRun";
+export type RouteTarget = "user" | "passkey" | "syncRun" | "scoreDate";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -43,6 +44,11 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "DELETE /api/sources/garmin": { access: "session", note: "xoá kết nối của chính mình; dòng của B phải còn nguyên" },
   "GET /api/sync/status": { access: "session", note: "trạng thái đồng bộ của chính mình" },
   "GET /api/sync/:runId": { access: "session", target: "syncRun", note: "đường dẫn mang mã lần đồng bộ của B: phải 404" },
+  "GET /api/scores/:date": {
+    access: "session",
+    target: "scoreDate",
+    note: "đường dẫn mang ngày B có điểm: A nhận learning của A, không thấy điểm, thành phần hay buổi tập của B",
+  },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

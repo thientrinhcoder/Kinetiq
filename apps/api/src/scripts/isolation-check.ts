@@ -225,7 +225,8 @@ export function discoverRoutes(app: NestExpressApplication, auth: Auth): Discove
 function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string) {
   const targetId =
     rule?.target === "passkey" ? seeded.passkeyId : rule?.target === "syncRun" ? (seeded.rowIds.sync_runs ?? b.id) : b.id;
-  const path = fillPathParams(route.path, rule?.target === "syncRun" ? targetId : b.id);
+  const pathValue = rule?.target === "syncRun" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
+  const path = fillPathParams(route.path, pathValue);
   if (route.method === "GET") return { path, query: { id: targetId, userId: b.id, email: b.email } };
   return {
     path,
