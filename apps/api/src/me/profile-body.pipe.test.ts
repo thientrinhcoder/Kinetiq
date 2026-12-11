@@ -9,3 +9,10 @@ describe("ProfileBodyPipe", () => {
   it.todo("lỗi: thân rỗng nhận PROFILE_EMPTY_BODY_MESSAGE với path chuỗi rỗng");
   it.todo("lỗi: thân không phải đối tượng nhận PROFILE_NOT_OBJECT_MESSAGE với path chuỗi rỗng");
 });
+
+describe("ProfileBodyPipe: cân nặng", () => {
+  it.todo("thân { weightKg: 72.4 } trả đúng { weightKg: 72.4 }");
+  it.todo("giữ null tường minh: { weightKg: null } trả { weightKg: null }");
+  it.todo("biên: 30 và 250 được nhận; 29.9 và 250.1 nhận PROFILE_FIELD_MESSAGES.weightKg với path weightKg");
+  it.todo("lỗi: weightKg là chuỗi \"72\" nhận PROFILE_FIELD_MESSAGES.weightKg");
+});

@@ -29,3 +29,9 @@ describe("ProfileSchema", () => {
     expect(ProfileSchema.safeParse({ birthYear: nextYear, sex: "male", sleepNeedBaseMin: null }).success).toBe(false);
   });
 });
+
+describe("ProfileSchema: cân nặng", () => {
+  it.todo("nhận weightKg 68.5, null, và hai biên 30 và 250");
+  it.todo("từ chối weightKg 29.9, 250.1 và chuỗi \"68\"");
+  it.todo("UpdateProfileRequestSchema nhận thân chỉ có { weightKg: 70 } và coi { weightKg: undefined } là thân rỗng");
+});
