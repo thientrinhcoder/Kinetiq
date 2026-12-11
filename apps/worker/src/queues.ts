@@ -9,6 +9,7 @@ export const QUEUES = {
   /** Job "nhịp" do `schedule()` sinh (6 mốc cố định và nhịp mỗi phút cho mốc trước tin sáng); xem `schedule/`. */
   syncSchedule: "sync-schedule",
   historyBackfill: "history-backfill",
+  recomputeHistory: "recompute-history",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -56,11 +57,26 @@ export interface HistoryBackfillJob {
   endDate?: string;
 }
 
+/**
+ * Job tính lại điểm lịch sử của một người cho một phiên bản công thức: một lô 14 ngày bắt đầu ở
+ * `cursorDate`, rồi xếp lô kế tiếp tới khi qua `toDate`.
+ */
+export interface RecomputeHistoryJob {
+  userId: string;
+  /** Nhãn `algo_version` của các dòng ghi; điểm của phiên bản khác không bị đụng tới. */
+  algoVersion: string;
+  /** Ngày đầu của lô `YYYY-MM-DD` (giờ Việt Nam). */
+  cursorDate: string;
+  /** Ngày cuối của cả lượt tính lại `YYYY-MM-DD`, không đổi giữa các lô. */
+  toDate: string;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
   [QUEUES.syncSchedule]: SyncScheduleJob;
   [QUEUES.historyBackfill]: HistoryBackfillJob;
+  [QUEUES.recomputeHistory]: RecomputeHistoryJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -78,6 +94,10 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `history-backfill`: id cố định từ `<user>:<nguồn>:backfill` (mỗi người một job); job chạy cả bốn
  *   khúc nên hạn 1 giờ, nhưng có heartbeat 30 giây: worker bị giết thì job được thử lại sau khoảng
  *   một phút và tiếp tục từ điểm dừng; thử lại 5 lần, lùi luỹ thừa từ 60 giây, trần 30 phút.
+ * - `recompute-history`: policy `standard`, mỗi lô một job với id cố định từ `<user>:<phiên bản>:<ngày đầu
+ *   lô>:<ngày cuối>` (xem `sendRecomputeHistory`). Một lô 14 ngày chạy vài chục giây; heartbeat 30 giây
+ *   để worker bị giết thì đúng lô đó được thử lại sau khoảng một phút; thử lại 5 lần, lùi luỹ thừa từ 30
+ *   giây, trần 10 phút. Upsert theo khoá tự nhiên nên chạy lại lô an toàn.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -111,6 +131,16 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     retryBackoff: true,
     retryDelayMax: 1800,
     expireInSeconds: 3600,
+    heartbeatSeconds: 30,
+    deleteAfterSeconds: 30 * 24 * 3600,
+  },
+  [QUEUES.recomputeHistory]: {
+    policy: "standard",
+    retryLimit: 5,
+    retryDelay: 30,
+    retryBackoff: true,
+    retryDelayMax: 600,
+    expireInSeconds: 1800,
     heartbeatSeconds: 30,
     deleteAfterSeconds: 30 * 24 * 3600,
   },
@@ -263,4 +293,45 @@ export async function enqueueHistoryBackfill(
     return { action: "retried", jobId: id };
   }
   return { action: "exists", jobId: id, state: existing?.state ?? null };
+}
+
+/** Khoá chống trùng của một lô tính lại lịch sử: `<user>:<phiên bản>:<ngày đầu lô>:<ngày cuối>`. */
+export function recomputeHistoryKey(job: RecomputeHistoryJob): string {
+  assertRecomputeHistoryJob(job);
+  return `${job.userId}:${job.algoVersion}:${job.cursorDate}:${job.toDate}`;
+}
+
+const isCalendarDate = (value: unknown): value is string =>
+  typeof value === "string" &&
+  ISO_DATE.test(value) &&
+  !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) &&
+  new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+
+/** Kiểm dữ liệu job `recompute-history` (từ hàng đợi hoặc code gọi); sai thì ném lỗi tiếng Việt. */
+export function assertRecomputeHistoryJob(data: unknown): asserts data is RecomputeHistoryJob {
+  const job = data as Partial<RecomputeHistoryJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) {
+    throw new TypeError("Job tính lại lịch sử thiếu userId");
+  }
+  if (typeof job.algoVersion !== "string" || !/^\d+\.\d+\.\d+$/.test(job.algoVersion)) {
+    throw new TypeError(`Phiên bản công thức "${String(job.algoVersion)}" của job tính lại lịch sử phải có dạng X.Y.Z`);
+  }
+  for (const field of ["cursorDate", "toDate"] as const) {
+    if (!isCalendarDate(job[field])) {
+      throw new TypeError(`${field} "${String(job[field])}" của job tính lại lịch sử phải là ngày YYYY-MM-DD có thật`);
+    }
+  }
+  if (job.cursorDate! > job.toDate!) {
+    throw new RangeError(`cursorDate ${job.cursorDate} sau toDate ${job.toDate} của job tính lại lịch sử`);
+  }
+}
+
+/**
+ * Xếp một lô tính lại lịch sử với `id = jobIdFromKey("recompute-history", recomputeHistoryKey(job))`:
+ * gửi lại đúng lô đó (handler chạy lại sau khi worker chết, khởi động worker lần nữa trong ngày) trả
+ * `null` thay vì sinh job thứ hai.
+ */
+export async function sendRecomputeHistory(boss: JobSender, job: RecomputeHistoryJob): Promise<string | null> {
+  const key = recomputeHistoryKey(job);
+  return boss.send(QUEUES.recomputeHistory, job, { id: jobIdFromKey(QUEUES.recomputeHistory, key) });
 }

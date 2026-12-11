@@ -158,4 +158,6 @@ describe("recomputeScores", () => {
   it.todo("load ném lỗi: không gọi save, lỗi được ném lại cho handler");
   it.todo("save ném lỗi: lỗi được ném lại, không ghi log thành công");
   it.todo("không ghi log giá trị đo sức khoẻ, chỉ userId, ngày và số đếm");
+  it.todo("input.algoVersion '1.1.1' gắn nhãn đó cho mọi dòng, scope và log; bỏ trống thì dùng ALGO_VERSION");
+  it.todo("lỗi: algoVersion rỗng hoặc toàn khoảng trắng ném RangeError, không gọi load");
 });

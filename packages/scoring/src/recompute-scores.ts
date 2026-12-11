@@ -11,6 +11,11 @@ export interface RecomputeScoresInput {
   userId: string;
   /** Ngày sinh lý `YYYY-MM-DD` (giờ Việt Nam). */
   dates: readonly string[];
+  /**
+   * Nhãn `algo_version` của các dòng ghi; mặc định `ALGO_VERSION`. Chỉ để tính lại lịch sử cho một
+   * phiên bản đã chọn (job `recompute-history`); công thức luôn là bản hiện hành.
+   */
+  algoVersion?: string;
 }
 
 export interface RecomputeScoresResult {
@@ -94,6 +99,8 @@ export async function recomputeScores(
   if (invalid !== undefined) {
     throw new RangeError(`Ngày "${String(invalid)}" phải có dạng YYYY-MM-DD và là ngày có thật.`);
   }
+  const algoVersion = input.algoVersion ?? ALGO_VERSION;
+  if (!algoVersion.trim()) throw new RangeError("Tính lại điểm cần algoVersion không rỗng.");
   const dates = [...new Set(input.dates)].sort();
   const dataset = await deps.load(input.userId, dates);
 
@@ -104,14 +111,14 @@ export async function recomputeScores(
         userId: input.userId,
         scoreDate: date,
         kind: record.kind,
-        algoVersion: ALGO_VERSION,
+        algoVersion,
         value: record.value,
         confidence: record.confidence,
         components: record.components,
       });
     }
   }
-  await deps.save(rows, { userId: input.userId, dates, algoVersion: ALGO_VERSION });
+  await deps.save(rows, { userId: input.userId, dates, algoVersion });
 
   (deps.log ?? defaultLog)({
     event: "scores.recompute",
@@ -119,7 +126,7 @@ export async function recomputeScores(
     dates,
     recomputedDays: dates.length,
     savedRows: rows.length,
-    algoVersion: ALGO_VERSION,
+    algoVersion,
   });
   return { recomputedDays: dates.length, savedRows: rows.length };
 }
