@@ -17,8 +17,8 @@ Màn: `/diem/[ngay]/[loai]`, `loai` là `hoi-phuc`, `giac-ngu`, `strain`. Dữ l
 | `thieu-hrv` | Spec §3.1: thiếu HRV đêm qua, Hồi phục không tính (`null`) |
 | `tran-an-toan` | Hồi phục bị giới hạn ở 40 vì có từ 2 dấu hiệu sắp ốm; Strain mục tiêu trần 8 |
 
-Sau khi luồng `be-scores-api` nối API, chạy lại các ca bằng dữ liệu thật của DB QA; `?mau=` khi đó không
-còn tác dụng ở chế độ `api`.
+Màn này đã đọc `GET /api/scores/:date` (xem `manual-tests/69-scores-api.md`). Không có `?mau=` thì trang
+lấy dữ liệu thật của DB QA; có `?mau=` thì trang vẫn trả mẫu tương ứng, kể cả ở chế độ `api`.
 
 Evidence lưu ở `evidence/69/`: ảnh `MT-69-NN-<cỡ>-<loai>-<mau>.png` (ví dụ
 `MT-69-03-402-hoi-phuc-thieu-hrv.png`), kết quả đo `MT-69-NN.json`.
