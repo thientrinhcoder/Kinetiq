@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Hợp đồng, chốt PO"
-status: todo
+status: completed
 priority: P0
 effort: "điều phối"
 dependencies: []
@@ -19,7 +19,7 @@ E9 (F9.x). E4 không render bộ chọn cho bất kỳ ai. `member`, người ch
 không thấy bộ chọn. Admin không đọc dữ liệu sức khoẻ của người khác (RLS, F1.1). Tên issue "Admin" là
 bản trước ngày 06/12/2026. Thêm ghi chú này vào [app-frame](../../docs/design/app-frame.md) dòng avatar.
 
-- [ ] Báo cáo PO, ghi chú app-frame
+- [x] Báo cáo PO, ghi chú app-frame
 
 ## Hợp đồng `packages/contracts/src/today.ts`
 
@@ -59,9 +59,9 @@ nhất; `load` (ACWR, dải) và `target` của Strain ngày; nhu cầu ngủ, n
 nặng kg (`null` được); số giờ vận động trong ngày; môn tập nhiều nhất 28 ngày. `recommend()` trả
 `Recommendation` của contracts. Chỉ khai báo kiểu và chữ ký ở đợt 0; thân hàm thuộc `be-recommend`.
 
-- [ ] `score-common.ts`, `today.ts` mở rộng, fixture, test
-- [ ] `recommend/types.ts`
-- [ ] Bốn lệnh kiểm tra xanh, commit
+- [x] `score-common.ts`, `today.ts` mở rộng, fixture, test
+- [x] `recommend/types.ts`
+- [x] Bốn lệnh kiểm tra xanh, commit
 
 ## Thành công khi
 

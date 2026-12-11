@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Thiết kế, luật khuyến nghị, cân nặng"
-status: todo
+status: in-progress
 priority: P0
 effort: "3 luồng song song"
 dependencies: [0]
