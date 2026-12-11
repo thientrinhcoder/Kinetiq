@@ -1,0 +1,23 @@
+-- 1. chạy lại lịch sử chỉ cho B (job của B, ba lô)
+$ KINETIQ_DEV_ALGO_VERSION=1.1.3 pnpm --filter @kinetiq/worker scores:recompute-all -- --user <B> --force
+Tính lại lịch sử, algo_version 1.1.3 (--force)…
+người 1/1: bắt đầu 2026-10-16…2026-11-14, 3 lô, job đầu f62ac6b9-14d9-584a-b422-96159d13d1b6
+exit=0
+
+-- 2. bảng scores của A không bị đụng tới trong lúc job của B chạy
+A trước|284|3a86d3b70da330bae545b8af7d4c0ef0
+A sau |284|3a86d3b70da330bae545b8af7d4c0ef0
+ĐẠT: dòng của A (id, created_at, nội dung) không đổi
+A: dòng ghi sau lúc xếp job của B|0/284
+B: dòng 1.1.3 ghi sau lúc xếp job của B|71/71
+
+-- 3. tầng DB: role kinetiq_app trong ngữ cảnh A
+A đọc dòng scores của B|0
+B đọc dòng scores của chính B (đối chứng)|284
+A sửa điểm của B: UPDATE 0
+A xoá điểm của B: DELETE 0
+A chèn dòng mang user_id B: row-level security
+
+-- 4. mọi dòng scores thuộc đúng người có job (số dòng theo người, bằng admin)
+A|284
+B|284
