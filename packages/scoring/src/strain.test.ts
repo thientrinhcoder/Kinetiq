@@ -222,10 +222,39 @@ describe("Tải cơ bắp Spec §6.4", () => {
   });
 });
 
+describe("Cờ không tính được Strain và bỏ hiệp không tạ", () => {
+  it("thiếu HRrest: Strain 0, cờ strain_not_computable; đủ HRmax và HRrest thì không có cờ", () => {
+    const input = vectorDay(true);
+    const r = computeDayStrain({ ...input, hrRestBpm: null });
+    expect(r.value).toBe(0);
+    expect(r.trimp).toBe(0);
+    expect(r.flags).toContain("strain_not_computable");
+    expect(computeDayStrain(input).flags).not.toContain("strain_not_computable");
+  });
+
+  it("không có HRmax hồ sơ, tuổi lẫn nhịp cao nhất 28 ngày: cờ strain_not_computable", () => {
+    const input = vectorDay(true);
+    const r = computeDayStrain({ ...input, profile: { ...profile, hrMaxBpm: null, birthYear: null } });
+    expect(r.value).toBe(0);
+    expect(r.flags).toContain("strain_not_computable");
+  });
+
+  it("hiệp không tạ khi chưa có cân nặng: cờ bodyweight_sets_skipped, tải chỉ tính hiệp có tạ", () => {
+    const input = vectorDay(false);
+    const sets = [
+      { category: "squat", reps: 10, weightKg: 60 },
+      { category: "push_up", reps: 20, weightKg: null },
+    ];
+    const day = { ...input.day, activities: [activity("run-1", wake, 60, 45, { strengthSets: sets })] };
+    const skipped = computeDayStrain({ ...input, day, bodyWeightKg: null });
+    expect(skipped.muscularLoadKg).toBe(600);
+    expect(skipped.flags).toContain("bodyweight_sets_skipped");
+    expect(computeDayStrain({ ...input, day }).flags).not.toContain("bodyweight_sets_skipped");
+  });
+});
+
 describe("Ca chưa có test chạy thật", () => {
   it.todo("độ phủ đeo dưới 60% giờ thức gắn cờ low_wear_coverage nhưng Strain vẫn tính");
-  it.todo("không có HRmax, tuổi lẫn nhịp cao nhất 28 ngày thì Strain 0 và không có TRIMP");
-  it.todo("nền nhịp nghỉ chưa có (HRrest null) thì không tính TRIMP");
   it.todo("vùng Garmin của người dùng: điểm giữa vùng theo nhịp đổi sang % dự trữ");
   it.todo("buổi tập không có mẫu nhịp tim lẫn giây theo vùng có TRIMP 0");
   it.todo("mẫu trùng thời điểm không cộng Δt");
