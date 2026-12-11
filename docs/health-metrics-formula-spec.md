@@ -529,6 +529,12 @@ Lớp luật sinh một đối tượng `facts` (JSON) cho mỗi người mỗi 
 cụ `get_today_recommendation` và viết lời; không được đổi con số, không thêm số không có trong
 `facts`.
 
+**Phạm vi E4.** `recommend()` làm §10.1 không có "khuyên đi khám" và hồ sơ trợ lý, §10.2 đủ sáu dòng,
+§10.3, §10.4 và §10.5 (nước chỉ khi có cân nặng). Cảnh báo §9 gồm dấu hiệu ốm, `hrv_low_streak`,
+`rhr_high_streak`, `resp_high`; chưa có `temp_high`, `rhr_very_high`, `spo2_low` và câu "nên đi khám".
+§10.6 và §10.7 chưa làm, `facts.skipped` ghi lý do. Chuỗi Strain ≥ 14 áp trần 12 ở cả dải vàng; "z_sleep
+âm nhất" so sánh z của bốn thành phần Hồi phục.
+
 ### 10.1 Thứ tự ưu tiên khi luật mâu thuẫn
 
 1. An toàn: khuyên đi khám (mục 9).

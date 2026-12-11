@@ -112,6 +112,8 @@ export const RecommendationAlertSchema = z
     code: z.enum(["illness", "hrv_low_streak", "rhr_high_streak", "resp_high"]),
     series: z.array(z.number()),
     unit: z.enum(["ms", "bpm", "brpm"]).nullable(),
+    /** Nền cá nhân cùng đơn vị với `series` (HRV theo ms, không phải ln); `null` với dấu hiệu ốm. */
+    baseline: z.number().nullable(),
   })
   .meta({ id: "RecommendationAlert" });
 
