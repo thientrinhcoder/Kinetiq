@@ -1,0 +1,13 @@
+daily_metrics|84|2026-09-19|2026-12-11|có HRV 76|có BB max 84
+sleeps|76|có vendor_score 76
+activities|45
+activity_type|badminton|1
+activity_type|indoor_cardio|2
+activity_type|boxing|9
+activity_type|running|10
+activity_type|strength_training|8
+activity_type|hiit|1
+activity_type|stop_watch|8
+activity_type|trail_running|4
+activity_type|treadmill_running|1
+activity_type|elliptical|1

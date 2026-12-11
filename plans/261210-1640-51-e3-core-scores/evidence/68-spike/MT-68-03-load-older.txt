@@ -1,0 +1,137 @@
+== 2026-11-07 … 2026-11-13
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-11-07 tới 2026-11-13…
+sync_runs 16aa50ce-ca8c-4631-a934-85eb4cc10b7e: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 6      │
+│ hr_samples           │ 4730   │
+│ activities           │ 6      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-11-06, 2026-11-07, 2026-11-08, 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13
+exit=0
+== 2026-10-31 … 2026-11-06
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-10-31 tới 2026-11-06…
+sync_runs 8b3c61b3-7949-47ee-8c70-2f2277b1736a: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 5      │
+│ hr_samples           │ 4481   │
+│ activities           │ 5      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-10-30, 2026-10-31, 2026-11-01, 2026-11-02, 2026-11-03, 2026-11-04, 2026-11-05, 2026-11-06
+exit=0
+== 2026-10-24 … 2026-10-30
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-10-24 tới 2026-10-30…
+sync_runs 9d2ee547-22cc-48cf-8782-41991fe1a14f: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 5      │
+│ hr_samples           │ 4047   │
+│ activities           │ 1      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-10-23, 2026-10-24, 2026-10-25, 2026-10-26, 2026-10-27, 2026-10-28, 2026-10-29, 2026-10-30
+exit=0
+== 2026-10-17 … 2026-10-23
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-10-17 tới 2026-10-23…
+sync_runs 1f0f136b-dd3b-48ea-9e70-e256973e061a: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 6      │
+│ hr_samples           │ 4118   │
+│ activities           │ 4      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-10-16, 2026-10-17, 2026-10-18, 2026-10-19, 2026-10-20, 2026-10-21, 2026-10-22, 2026-10-23
+exit=0
+== 2026-10-10 … 2026-10-16
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-10-10 tới 2026-10-16…
+sync_runs fa9d50e1-b11f-4fda-899a-3219d05e7c02: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 6      │
+│ hr_samples           │ 4459   │
+│ activities           │ 3      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (7): 2026-10-10, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-14, 2026-10-15, 2026-10-16
+exit=0
+== 2026-10-03 … 2026-10-09
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-10-03 tới 2026-10-09…
+sync_runs eac06083-4b12-490e-9beb-1a87854ad6e4: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 7      │
+│ hr_samples           │ 4768   │
+│ activities           │ 5      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-10-02, 2026-10-03, 2026-10-04, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08, 2026-10-09
+exit=0
+== 2026-09-26 … 2026-10-02
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-09-26 tới 2026-10-02…
+sync_runs 38f0469e-ddf9-412a-9e84-461063ac27bb: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 7      │
+│ hr_samples           │ 4845   │
+│ activities           │ 5      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-09-25, 2026-09-26, 2026-09-27, 2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-02
+exit=0
+== 2026-09-19 … 2026-09-25
+Nguồn garmin: https://personal.connectapi.garmin.com
+Đồng bộ <user> từ 2026-09-19 tới 2026-09-25…
+sync_runs d76b9a6e-94d8-40cf-981a-e25df065da9e: succeeded
+┌──────────────────────┬────────┐
+│ (index)              │ Values │
+├──────────────────────┼────────┤
+│ raw_payloads         │ 24     │
+│ raw_payloads_changed │ 23     │
+│ daily_metrics        │ 7      │
+│ sleeps               │ 7      │
+│ hr_samples           │ 4300   │
+│ activities           │ 2      │
+│ source_hr_profiles   │ 1      │
+└──────────────────────┴────────┘
+Ngày đổi (8): 2026-09-18, 2026-09-19, 2026-09-20, 2026-09-21, 2026-09-22, 2026-09-23, 2026-09-24, 2026-09-25
+exit=0
+FINISHED

@@ -1,0 +1,4 @@
+recovery|1.1.0|69|full,provisional
+sleep|1.1.0|76|full
+strain|1.1.0|84|full
+ngày có HRV|76/84
