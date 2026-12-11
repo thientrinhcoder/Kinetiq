@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Ghép màn với API thật"
-status: in-progress
+status: done
 priority: P0
 effort: "1 luồng"
 dependencies: [2]
