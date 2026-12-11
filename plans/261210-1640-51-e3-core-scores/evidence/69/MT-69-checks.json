@@ -1,0 +1,2102 @@
+[
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "nhãn vòng Hồi phục có chữ tiếng Việt",
+    "pass": true,
+    "detail": "Hồi phục 71%, hồi phục tốt."
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "có mục Vì sao và Chất lượng dữ liệu",
+    "pass": true,
+    "detail": "[\"Vì sao\",\"Chất lượng dữ liệu\"]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "Nhịp tim nghỉ hiển thị đúng nhãn",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "có dòng phiên bản công thức algo_version 1.1.0",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Giấc ngủ\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Giấc ngủ\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-SLP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-DU-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Giấc ngủ\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Giấc ngủ\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-SLP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LEARN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-TRAN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-NOHRV2-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "R-LOW-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"15\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"Cần nghỉ ngơi\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"49 ms, thấp hơn nền 9 ms\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"Kéo điểm xuống nhiều\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"−0,84\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"cao hơn nền 3 nhịp/phút\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"15\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"Cần nghỉ ngơi\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"49 ms, thấp hơn nền 9 ms\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"Kéo điểm xuống nhiều\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"−0,84\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THAP",
+    "check": "chữ \"cao hơn nền 3 nhịp/phút\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Thiếu HRV đêm qua, không tính Hồi phục\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Thiếu HRV đêm qua\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không có \"Độ tin cậy thấp\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Thiếu HRV đêm qua, không tính Hồi phục\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "chữ \"Thiếu HRV đêm qua\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-THIEU-HRV",
+    "check": "không có \"Độ tin cậy thấp\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Đang học cơ thể bạn (5/14 ngày)\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Từ ngày thứ 7 có điểm tạm tính, đủ 14 ngày có điểm đầy đủ.\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Từ ngày thứ 7\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Đang học cơ thể bạn (5/14 ngày)\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Từ ngày thứ 7 có điểm tạm tính, đủ 14 ngày có điểm đầy đủ.\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-REC",
+    "check": "chữ \"Từ ngày thứ 7\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "chữ \"Có Strain mục tiêu khi Kinetiq có điểm Hồi phục và đủ dữ liệu tải.\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "chữ \"Cần thêm ngày có dữ liệu tập luyện để tính tải 7/28 ngày.\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "chữ \"Có Strain mục tiêu khi Kinetiq có điểm Hồi phục và đủ dữ liệu tải.\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-DANG-HOC-STR",
+    "check": "chữ \"Cần thêm ngày có dữ liệu tập luyện để tính tải 7/28 ngày.\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"Tạm tính\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"76\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"Tạm tính: nền cá nhân chưa đủ 14 ngày\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"Tạm tính\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"76\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-REC",
+    "check": "chữ \"Tạm tính: nền cá nhân chưa đủ 14 ngày\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"9,8\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Nhẹ\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Tạm tính\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Độ tin cậy thấp\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Thiếu dữ liệu đeo: nhịp tim phủ dưới 60% giờ thức\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Chỉ tính buổi tập, không có nhịp tim cả ngày\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"9,8\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Nhẹ\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Tạm tính\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Độ tin cậy thấp\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Thiếu dữ liệu đeo · Chỉ tính buổi tập\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Thiếu dữ liệu đeo: nhịp tim phủ dưới 60% giờ thức\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TIN-STR",
+    "check": "chữ \"Chỉ tính buổi tập, không có nhịp tim cả ngày\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"40\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"Hồi phục vừa\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"Trần an toàn: Đã giới hạn Hồi phục ở 40% vì có từ 2 dấu hiệu sắp ốm\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không có \"cap_illness_signs\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Hồi phục\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"40\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"Hồi phục vừa\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "chữ \"Trần an toàn: Đã giới hạn Hồi phục ở 40% vì có từ 2 dấu hiệu sắp ốm\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-REC",
+    "check": "không có \"cap_illness_signs\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "h1 đúng một, không cuộn ngang (402×874)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=402/402 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "vùng chạm ≥ 44×44 (402×874)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "h1 không nằm dưới đầu trang (402×874)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "không có lỗi Console (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "chữ \"11,6–14,6\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "chữ \"Trần an toàn: Không quá 8,0 vì có từ 2 dấu hiệu sắp ốm\" (402×874)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "h1 đúng một, không cuộn ngang (430×932)",
+    "pass": true,
+    "detail": "h1=1 \"Strain\" scroll=430/430 tràn=0"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "vùng chạm ≥ 44×44 (430×932)",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "h1 không nằm dưới đầu trang (430×932)",
+    "pass": true,
+    "detail": "h1Top=108 headerBottom=52"
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "không có lỗi Console (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "không lộ khoá kỹ thuật/undefined/NaN/null (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "mọi dòng \"Vì sao\" có nhãn tiếng Việt (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "chữ \"11,6–14,6\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "M-TRAN-STR",
+    "check": "chữ \"Trần an toàn: Không quá 8,0 vì có từ 2 dấu hiệu sắp ốm\" (430×932)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "MT-69-12",
+    "check": "giảm chuyển động: ringAnimation = [none]",
+    "pass": true,
+    "detail": "[\"none\"]"
+  },
+  {
+    "story": "69",
+    "id": "MT-69-12",
+    "check": "tắt giảm chuyển động: ringAnimation = [ring-fill]",
+    "pass": true,
+    "detail": "[\"ring-fill\"]"
+  },
+  {
+    "story": "69",
+    "id": "MT-69-11",
+    "check": "AX: có nhãn cho vòng Hồi phục",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "story": "69",
+    "id": "MT-69-11",
+    "check": "AX: liên kết/nút đều có tên truy cập",
+    "pass": true,
+    "detail": "không tên: 0"
+  },
+  {
+    "story": "69",
+    "id": "MT-69-13",
+    "check": "tab đang chọn khi ở màn giải thích",
+    "pass": true,
+    "detail": "Hôm nay"
+  },
+  {
+    "story": "69",
+    "id": "MT-69-11",
+    "check": "nút quay lại có nhãn 'Quay lại Hôm nay, liên kết'",
+    "pass": false,
+    "detail": "Quay lại Hôm nay"
+  }
+]

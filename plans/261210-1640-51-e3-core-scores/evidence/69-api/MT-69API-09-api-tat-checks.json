@@ -1,0 +1,74 @@
+[
+  {
+    "id": "MT-69API-09",
+    "check": "API đã dừng trước lượt này (SIGTERM trong api.log, không do QA gửi)",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (402×874): h1 \"Hồi phục\"",
+    "pass": false,
+    "detail": "null"
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (402×874): khung \"Chưa tải được điểm\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (402×874): thông báo mạng tiếng Việt",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (402×874): có nút \"Thử lại\" hoặc chặn phiên",
+    "pass": true,
+    "detail": "phủ phiên"
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (402×874): không cuộn ngang",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (430×932): h1 \"Hồi phục\"",
+    "pass": false,
+    "detail": "null"
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (430×932): khung \"Chưa tải được điểm\"",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (430×932): thông báo mạng tiếng Việt",
+    "pass": false,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (430×932): có nút \"Thử lại\" hoặc chặn phiên",
+    "pass": true,
+    "detail": "phủ phiên"
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API tắt (430×932): không cuộn ngang",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "id": "MT-69API-09",
+    "check": "API khởi động lại: cổng 4752 có listener",
+    "pass": true,
+    "detail": ""
+  }
+]
