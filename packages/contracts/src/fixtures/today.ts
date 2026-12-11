@@ -23,7 +23,7 @@ export const todayReadyFixture = TodayResponseSchema.parse({
     driver: "recovery_green",
     headline: "Hồi phục tốt: hôm nay tập cường độ vừa đến cao",
     items: [
-      { kind: "training", text: "Sức bền hoặc sức mạnh, 45–60 phút · Strain mục tiêu 11,1–14,1" },
+      { kind: "training", text: "Sức bền hoặc sức mạnh, 45–60 phút" },
       { kind: "sleep", text: "Đi ngủ lúc 22:30 để đủ 7g30p" },
       { kind: "recovery", text: "Giãn cơ 10 phút sau buổi tập" },
       { kind: "nutrition", text: "Hạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước" },
@@ -145,7 +145,7 @@ export const todayProvisionalFixture = TodayResponseSchema.parse({
     driver: "recovery_yellow",
     headline: "Hồi phục vừa: tập nhẹ vùng 2",
     items: [
-      { kind: "training", text: "Vùng 2, 30–45 phút · Strain mục tiêu 10,5–13,0" },
+      { kind: "training", text: "Vùng 2, 30–45 phút" },
       { kind: "sleep", text: "Đi ngủ lúc 22:15 để trả dần nợ ngủ 1g05p" },
       { kind: "nutrition", text: "Hạn cà phê 14:45 · Hạn ăn tối 19:45" },
     ],
@@ -202,7 +202,7 @@ export const todayAlertFixture = TodayResponseSchema.parse({
     driver: "hrv_low_streak",
     headline: "HRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay",
     items: [
-      { kind: "training", text: "Đi bộ hoặc giãn cơ nhẹ · Strain mục tiêu tối đa 8,0" },
+      { kind: "training", text: "Đi bộ hoặc giãn cơ nhẹ" },
       { kind: "sleep", text: "Đi ngủ lúc 22:00 để đủ 8g00p" },
       { kind: "recovery", text: "HRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia" },
       { kind: "nutrition", text: "Hạn cà phê 14:45 · Hạn ăn tối 19:45" },
