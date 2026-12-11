@@ -4,3 +4,7 @@ export const PACKAGE_NAME = "@kinetiq/scoring";
 export * from "./params/v1.js";
 export * from "./types.js";
 export * from "./recompute-scores.js";
+export * from "./baseline.js";
+export * from "./ewma.js";
+export * from "./normal-cdf.js";
+export * from "./validate.js";

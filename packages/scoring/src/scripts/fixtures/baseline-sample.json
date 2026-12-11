@@ -1,0 +1,124 @@
+{
+  "description": "Dữ liệu mẫu cho lệnh baseline:demo. Ngày tính D = 11/12/2026; cửa sổ nền 13/11–10/12/2026. Nhịp nghỉ (restingHr) đơn vị nhịp/phút.",
+  "baselines": [
+    {
+      "id": "MT-55-02",
+      "title": "Đang học: 5 đêm nhịp nghỉ",
+      "date": "2026-12-11",
+      "metric": "restingHr",
+      "x": 55,
+      "values": [
+        { "date": "2026-12-06", "value": 52 },
+        { "date": "2026-12-07", "value": 51 },
+        { "date": "2026-12-08", "value": 53 },
+        { "date": "2026-12-09", "value": 52 },
+        { "date": "2026-12-10", "value": 50 }
+      ]
+    },
+    {
+      "id": "MT-55-03",
+      "title": "Tạm tính: 9 đêm nhịp nghỉ, sàn σ nhân 1,5",
+      "date": "2026-12-11",
+      "metric": "restingHr",
+      "x": 56.5,
+      "values": [
+        { "date": "2026-12-02", "value": 52 },
+        { "date": "2026-12-03", "value": 52 },
+        { "date": "2026-12-04", "value": 52 },
+        { "date": "2026-12-05", "value": 52 },
+        { "date": "2026-12-06", "value": 52 },
+        { "date": "2026-12-07", "value": 53 },
+        { "date": "2026-12-08", "value": 51 },
+        { "date": "2026-12-09", "value": 52 },
+        { "date": "2026-12-10", "value": 52 }
+      ]
+    },
+    {
+      "id": "MT-55-04",
+      "title": "Đủ: 14 đêm nhịp nghỉ; giá trị của chính ngày D và ngày ngoài cửa sổ không vào nền",
+      "date": "2026-12-11",
+      "metric": "restingHr",
+      "x": 55,
+      "values": [
+        { "date": "2026-11-12", "value": 90 },
+        { "date": "2026-11-27", "value": 50 },
+        { "date": "2026-11-28", "value": 52 },
+        { "date": "2026-11-29", "value": 51 },
+        { "date": "2026-11-30", "value": 55 },
+        { "date": "2026-12-01", "value": 49 },
+        { "date": "2026-12-02", "value": 50 },
+        { "date": "2026-12-03", "value": 53 },
+        { "date": "2026-12-04", "value": 51 },
+        { "date": "2026-12-05", "value": 52 },
+        { "date": "2026-12-06", "value": 50 },
+        { "date": "2026-12-07", "value": 48 },
+        { "date": "2026-12-08", "value": 54 },
+        { "date": "2026-12-09", "value": 51 },
+        { "date": "2026-12-10", "value": 50 },
+        { "date": "2026-12-11", "value": 90 }
+      ]
+    },
+    {
+      "id": "MT-55-05",
+      "title": "Ngày ốm bị loại: 13 đêm hợp lệ và đêm 10/12 ốm (68 nhịp/phút)",
+      "date": "2026-12-11",
+      "metric": "restingHr",
+      "x": 55,
+      "values": [
+        { "date": "2026-11-27", "value": 50 },
+        { "date": "2026-11-28", "value": 52 },
+        { "date": "2026-11-29", "value": 51 },
+        { "date": "2026-11-30", "value": 55 },
+        { "date": "2026-12-01", "value": 49 },
+        { "date": "2026-12-02", "value": 50 },
+        { "date": "2026-12-03", "value": 53 },
+        { "date": "2026-12-04", "value": 51 },
+        { "date": "2026-12-05", "value": 52 },
+        { "date": "2026-12-06", "value": 50 },
+        { "date": "2026-12-07", "value": 48 },
+        { "date": "2026-12-08", "value": 54 },
+        { "date": "2026-12-09", "value": 51 },
+        { "date": "2026-12-10", "value": 68, "excluded": true }
+      ]
+    }
+  ],
+  "validations": [
+    {
+      "id": "MT-55-06a",
+      "title": "HRV 260 ms (trên 250)",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 260, "restingHrBpm": 54, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-06b",
+      "title": "HRV 9 ms (dưới 10)",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 9, "restingHrBpm": 54, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-06c",
+      "title": "HRV đúng biên 10 ms và nhịp nghỉ đúng biên 110",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 10, "restingHrBpm": 110, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-07a",
+      "title": "Nhịp nghỉ 112 nhịp/phút (trên 110)",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 58, "restingHrBpm": 112, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-07b",
+      "title": "Nhịp nghỉ 28 nhịp/phút (dưới 30)",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 58, "restingHrBpm": 28, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-09",
+      "title": "Giấc ngủ chính 160 phút (02:30–05:20), HRV 61 ms",
+      "input": { "mainSleep": { "asleepMin": 160 }, "hrvNightMs": 61, "restingHrBpm": 54, "respirationBrpm": 14.5 }
+    },
+    {
+      "id": "MT-55-10",
+      "title": "Ngày ốm, mọi số đo hợp lệ",
+      "input": { "mainSleep": { "asleepMin": 432 }, "hrvNightMs": 58, "restingHrBpm": 54, "respirationBrpm": 14.5, "sick": true }
+    }
+  ],
+  "normalCdf": [0, 1, -1, 2, -2, 3, -3],
+  "ewma": { "n": 7, "values": [100, 0, 80, 120, 0, 60, 90, 150] }
+}
