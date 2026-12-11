@@ -1,4 +1,4 @@
-import { ProfileSchema, ScoreDaySchema, type ScoreDay } from "../scores.js";
+import { ProfileSchema, ScoreDaySchema, type ScoreDay, type ScoreKind, type ScoreRow } from "../scores.js";
 
 // Số liệu theo test vector Spec §13 (nam, 38 tuổi, HRmax 184, nền nhịp nghỉ 54, nền HRV 58 ms).
 
@@ -102,3 +102,32 @@ export const scoreDayLowConfidenceFixture: ScoreDay = ScoreDaySchema.parse({
     flags: ["low_wear_coverage", "activities_only", "provisional"],
   },
 });
+
+/** Spec §3.1: thiếu HRV đêm qua thì không tính Hồi phục; Giấc ngủ và Strain vẫn tính. */
+export const scoreDayMissingHrvFixture: ScoreDay = ScoreDaySchema.parse({
+  ...scoreDayReadyFixture,
+  recovery: { value: null, band: null, cap: null, confidence: null, components: [], flags: ["missing_hrv"] },
+});
+
+/**
+ * Spec §4.3, §6.5: có từ 2 dấu hiệu sắp ốm nên Hồi phục bị giới hạn ở 40 (công thức ra 75,7) và Strain
+ * mục tiêu có trần 8.
+ */
+export const scoreDayCappedFixture: ScoreDay = ScoreDaySchema.parse({
+  ...scoreDayReadyFixture,
+  recovery: { ...scoreDayReadyFixture.recovery, value: 40, band: "yellow", cap: 40, flags: ["cap_illness_signs"] },
+  strain: { ...scoreDayReadyFixture.strain, target: { min: 11.6, max: 14.6, cap: 8 } },
+});
+
+/** Tách một ngày điểm thành các dòng `scores` như luồng tính lại ghi (bỏ loại không có điểm). */
+function rowsOfDay(day: ScoreDay): ScoreRow[] {
+  const kinds: ScoreKind[] = ["recovery", "sleep", "strain"];
+  return kinds.flatMap((kind) => {
+    const { value, confidence, ...components } = day[kind];
+    if (value === null || confidence === null) return [];
+    return [{ kind, value, confidence, algoVersion: day.algoVersion, components }];
+  });
+}
+
+/** Ba dòng `scores` (recovery, sleep, strain) của ngày 01/12/2026 trong `scoreDayReadyFixture`. */
+export const scoreRowsReadyFixture: ScoreRow[] = rowsOfDay(scoreDayReadyFixture);
