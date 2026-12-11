@@ -1,0 +1,19 @@
+# MT-72-06: hoạt động ngày chưa có điểm Strain (người A, 20/11/2026). SQL và log; user id đã che.
+ranAt=2026-12-11T15:12:16Z
+--- trước: dòng strain và buổi tập 20/11
+2026-11-20|strain|11.415158624371985
+Chạy bộ buổi chiều|running|2026-11-20 10:42:00+00|3120
+--- xoá dòng strain 20/11
+DELETE 1
+0
+--- recompute 20/11
+Tính lại điểm <user-id-A> từ 2026-11-20 tới 2026-11-20 (1 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 1      │
+│ dong_ghi      │ 3      │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+--- sau recompute: strain 20/11
+2026-11-20|strain|11.415158624371985

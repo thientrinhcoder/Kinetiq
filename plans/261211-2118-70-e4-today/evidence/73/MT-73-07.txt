@@ -1,0 +1,68 @@
+# MT-73-07: 10.3 nợ ngủ và độ đều
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 6, PASS: 6, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 245, 255, 264, 274, 284, 293
+
+[PASS] 10.3 nợ ngủ 95 phút gợi ý lên giường sớm
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Nợ ngủ 1g35p: lên giường sớm hơn 30 phút trong 3 đêm tới
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] biên nợ ngủ đúng 60 phút không gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] biên nợ ngủ 61 phút có gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Nợ ngủ 1g01p: lên giường sớm hơn 30 phút trong 3 đêm tới
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.3 độ đều 62 nêu số phút lệch và giữ giờ dậy
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Độ đều giấc ngủ 62/100, lệch trung bình khoảng 34 phút: giữ giờ dậy cố định
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] biên độ đều đúng 70 không gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] biên độ đều 69 có gợi ý
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [sleep] Độ đều giấc ngủ 69/100, lệch trung bình khoảng 28 phút: giữ giờ dậy cố định
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

@@ -1,0 +1,14 @@
+# MT-73-03: 10.2 dòng 3: dải vàng, Strain 8,5–11,5
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 1, PASS: 1, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 52
+
+[PASS] 10.2 dòng 3: dải vàng, Strain theo §6.5
+  kỳ vọng: driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  thực tế: status=ready driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

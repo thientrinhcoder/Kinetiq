@@ -1,0 +1,66 @@
+# MT-73-08: biên z HRV, HRV 2 ngày, 10.4 ngủ trưa
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 6, PASS: 6, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 160, 170, 179, 303, 313, 322
+
+[PASS] biên z HRV đúng −1,0 cả 3 ngày thì bật hrv_low_streak
+  kỳ vọng: driver=hrv_low_streak
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 40 → 40 → 40 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] biên z HRV −0,99 một ngày thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] HRV thấp chỉ 2 ngày thì không bật
+  kỳ vọng: driver=recovery_green
+  thực tế: status=ready driver=recovery_green targetStrain={"min":11.9,"max":14.9}
+  headline: Hồi phục tốt: tập vừa đến cao (29 ký tự)
+  - [training] Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.4 dải đỏ do giấc ngủ gợi ý ngủ trưa
+  kỳ vọng: driver=recovery_red
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.4 dải đỏ do HRV thì không gợi ý ngủ trưa
+  kỳ vọng: driver=recovery_red
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] 10.4 dải vàng không gợi ý ngủ trưa dù ngủ kém
+  kỳ vọng: driver=recovery_yellow
+  thực tế: status=ready driver=recovery_yellow targetStrain={"min":8.5,"max":11.5}
+  headline: Hồi phục vừa: tập nhẹ vùng 2 (28 ký tự)
+  - [training] Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

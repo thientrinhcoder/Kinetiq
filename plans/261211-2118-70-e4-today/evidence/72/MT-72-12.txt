@@ -1,0 +1,11 @@
+# MT-72-12: khuyến nghị xác định (người A, 20/11/2026). Hai phần: gọi lặp và seed lại.
+ranAt=2026-12-11T15:25:06Z
+--- Phần 1: hai lần gọi liên tiếp (12-a, 12-b) khi hồ sơ chưa có cân nặng và giới tính chưa khai báo: giống hệt (cmp)
+--- Phần 2: seed lại hai lần liên tiếp cùng tham số (12-d, 12-e), hồ sơ 70 kg và giới tính female: recommendation giống hệt
+    waterMl d/e: 2620/2620
+--- Vì sao 12-a khác 12-c (acwr, sleepDebtMin, bedtime, Strain 20/11):
+    Giữa hai lần chụp, MT-W-04 đặt giới tính từ unspecified sang female. Giới tính là đầu vào hệ số TRIMP b (1,92 nam, 1,67 nữ, 1,80 không khai báo, docs/health-metrics-formula-spec.md dòng 419).
+    Thử riêng (chỉ đổi sex, tính lại một ngày 20/11, cân nặng giữ 70): unspecified cho 11,415158624371985; female cho 10,825457091514712.
+    Cân nặng không ảnh hưởng ngày 20/11: tính lại với cân nặng null và 70 kg cho cùng 10,825457091514712 (ngày chạy bộ không có tải sức mạnh).
+--- SQL Strain 20/11 hiện tại (người A):
+2026-11-20|10.825457091514712|2026-12-11 15:24:52.690998+00

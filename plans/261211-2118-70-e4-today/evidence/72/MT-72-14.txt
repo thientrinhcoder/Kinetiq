@@ -1,0 +1,4 @@
+# MT-72-14: giới hạn tần suất mặc định 60/phút (API không đặt KINETIQ_RATE_LIMIT_PER_MIN). 65 request liên tiếp cho người A.
+ranAt=2026-12-11T15:14:41Z
+  60 200
+   5 429

@@ -1,0 +1,60 @@
+# MT-73-11: ưu tiên luật
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 5, PASS: 5, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 367, 377, 388, 399, 409
+
+[PASS] ưu tiên: ốm thắng cảnh báo HRV
+  kỳ vọng: driver=illness
+  thực tế: status=ready driver=illness targetStrain={"min":null,"max":8}
+  headline: Có dấu hiệu sắp ốm: nên nghỉ hôm nay (36 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] ưu tiên: cảnh báo HRV thắng dải đỏ
+  kỳ vọng: driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] ưu tiên: HRV thắng nhịp tim nghỉ khi cùng bật
+  kỳ vọng: driver=hrv_low_streak
+  thực tế: status=ready driver=hrv_low_streak targetStrain={"min":null,"max":8}
+  headline: HRV thấp 3 ngày: ưu tiên giãn cơ (32 ký tự)
+  - [training] Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] HRV đêm 52 → 50 → 49 ms: giãn cơ 15 phút, không tập cường độ cao
+  - [recovery] Nhịp tim nghỉ 57 → 58 → 60 bpm: giữ buổi tập nhẹ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] ưu tiên: dải đỏ thắng chuỗi Strain cao
+  kỳ vọng: driver=recovery_red targetStrain={"min":null,"max":10}
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+
+
+[PASS] ưu tiên: chuỗi Strain cao thắng tải cao ở dải xanh
+  kỳ vọng: driver=strain_streak
+  thực tế: status=ready driver=strain_streak targetStrain={"min":null,"max":12}
+  headline: Strain cao liên tiếp: chèn ngày nhẹ (35 ký tự)
+  - [training] Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

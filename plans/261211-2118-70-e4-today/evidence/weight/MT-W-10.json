@@ -1,0 +1,24 @@
+{
+  "method": "PUT",
+  "url": "http://localhost:4851/api/me/profile",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "Content-Type": "application/json",
+    "cookie": "[đã che]"
+  },
+  "requestBody": {},
+  "status": 400,
+  "responseBody": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Dữ liệu gửi lên không hợp lệ.",
+      "details": [
+        {
+          "path": "",
+          "message": "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin hoặc weightKg."
+        }
+      ]
+    }
+  },
+  "ranAt": "2026-12-11T15:16:46Z"
+}

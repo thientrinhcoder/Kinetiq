@@ -1,0 +1,4 @@
+# MT-W-12: cân nặng vào tải cơ bắp của Strain. TRẠNG THÁI: BLOCKED.
+ranAt=2026-12-11T15:19:49Z
+Lý do: cần worker chạy để xử lý job recompute-scores (pg-boss). Schema pgboss chưa được tạo trong kinetiq_e4_qa (xem MT-W-09.txt), nên không có hàng đợi để worker lấy job.
+Không có số đo tải cơ bắp nào được ghi trong lượt này. Các ca tính lại đã chạy (MT-72-04, MT-72-06) dùng luồng scores:recompute trực tiếp, không kiểm được tác động của cân nặng lên tải cơ bắp.

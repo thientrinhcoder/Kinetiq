@@ -1,0 +1,24 @@
+# MT-72-04: HRV thấp 3 ngày liên tiếp (người A). SQL và log tính lại; user id đã che.
+ranAt=2026-12-11T15:11:38Z
+--- trước
+2026-12-08|60.5
+2026-12-09|61.8
+2026-12-10|60.5
+--- update
+UPDATE 3
+--- sau update
+2026-12-08|38
+2026-12-09|36
+2026-12-10|34
+--- scores:recompute
+Scope: 4 of 10 workspace projects
+.env not found. Continuing without it.
+Tính lại điểm <user-id-A> từ 2026-12-08 tới 2026-12-10 (3 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 3      │
+│ dong_ghi      │ 9      │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+exit=

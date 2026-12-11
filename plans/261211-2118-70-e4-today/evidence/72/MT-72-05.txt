@@ -1,0 +1,21 @@
+# MT-72-05: ngày không có hoạt động (người A, 10/12/2026). Khôi phục bằng seed:days như manual test; user id đã che.
+ranAt=2026-12-11T15:11:51Z
+--- khôi phục seed người A (90 ngày, seed 7, end 2026-12-11)
+$ node --env-file-if-exists=../../.env --env-file-if-exists=../../apps/api/.env src/scripts/seed-days.ts -- --email <email-A> --days 90 --seed 7 --end 2026-12-11
+Đã ghi 90 daily_metrics, 90 sleeps, 55 activities, 64746 hr_samples (2026-09-13 → 2026-12-11) vào kinetiq_e4_qa.
+Scope: 4 of 10 workspace projects
+.env not found. Continuing without it.
+Tính lại điểm <user-id-A> từ 2026-09-13 tới 2026-12-11 (90 ngày), algo_version 1.1.0…
+┌───────────────┬────────┐
+│ (index)       │ Values │
+├───────────────┼────────┤
+│ ngay_tinh_lai │ 90     │
+│ dong_ghi      │ 263    │
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+--- hrv 08-10 sau khôi phục
+2026-12-08|60.5
+2026-12-09|61.8
+2026-12-10|60.5
+--- SQL không có hoạt động ngày 10/12 (theo giờ Việt Nam)
+0
