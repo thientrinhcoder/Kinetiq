@@ -110,8 +110,8 @@ Kịch bản: [manual-tests/75-member-picker.md](../manual-tests/75-member-picke
 
 **#77 (bộ chọn ngày và vòng điểm).** Đạt phần nhãn ngày, URL, biên điểm, màn đầu, API thật theo ngày, Đồng bộ, lỗi API (MT-77-19), và hết phiên (MT-77-18 a và b, lượt 3). MT-77-09 N/A trên bản API; MT-77-10 trên API thật chưa chạy. Trạng thái: đạt có điều kiện.
 
-**#78 (thẻ khuyến nghị, chỉ số, hoạt động).** Đạt phần luật hiển thị, cảnh báo, hoạt động, không cuộn ngang, LCP. VoiceOver chưa chạy. Trạng thái: đạt có điều kiện.
+**#78 (thẻ khuyến nghị, chỉ số, hoạt động).** Đạt phần luật hiển thị, cảnh báo, hoạt động, không cuộn ngang, LCP. VoiceOver chưa chạy. Trạng thái: đạt có điều kiện. LCP lại sau thay đổi streaming (lượt 4, `c00d129`, 402×874, Fast 4G, CPU 4×, 5 lần lạnh): trung vị 1884 ms, lớn nhất 1948 ms, đạt, phần tử P (`evidence/78/lcp-qa-rerun.json`); màn đầu vẫn đạt ở 402 và 430 (`evidence/78/fold-rerun.json`).
 
-**Chung.** Bốn lệnh kiểm tra và build không chạy lại trong lượt này (hook chặn). D-08 đã sửa và kiểm lại (lượt 3). D-06 (401 trong console ở màn mẫu) còn mở, mức thấp. LCP lượt 1 đạt (trung vị 1876 ms); cần đo lại nếu đường tải chính của `/` đã đổi sau d3cc5cc.
+**Chung.** Bốn lệnh kiểm tra và build không chạy lại trong lượt này (hook chặn). D-08 đã sửa và kiểm lại (lượt 3). D-06 (401 trong console ở màn mẫu) còn mở, mức thấp. LCP lượt 1 đạt (trung vị 1876 ms); cần đo lại nếu đường tải chính của `/` đã đổi sau d3cc5cc. Lượt 4: LCP đo lại sau streaming, đạt (trung vị 1884 ms, lớn nhất 1948 ms).
 
 Lỗi và chi tiết tái hiện: [reports/qa-ui-report.md](../reports/qa-ui-report.md).
