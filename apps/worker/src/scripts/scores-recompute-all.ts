@@ -33,7 +33,14 @@ async function main(): Promise<number> {
     const outcomes = await withSenderBoss(url, "scores:recompute-all", (boss) =>
       startPendingHistoryRecomputes(db, boss, { algoVersion, ...args }),
     );
-    if (outcomes.length === 0) console.log("Không có người dùng nào có kết nối nguồn đang hoạt động.");
+    if (outcomes.length === 0) {
+      console.error(
+        args.userId
+          ? "Người dùng này không có kết nối nguồn đang hoạt động (hoặc không tồn tại), không xếp được gì."
+          : "Không có người dùng nào có kết nối nguồn đang hoạt động.",
+      );
+      return args.userId ? 1 : 0;
+    }
     outcomes.forEach((o, i) => {
       const who = `người ${i + 1}/${outcomes.length}`;
       switch (o.action) {
