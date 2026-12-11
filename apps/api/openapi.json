@@ -2186,7 +2186,9 @@
           "respiration_component_skipped",
           "default_profile_used",
           "no_main_sleep",
-          "device_changed"
+          "device_changed",
+          "strain_not_computable",
+          "bodyweight_sets_skipped"
         ]
       },
       "SleepScoreDetail": {
