@@ -200,8 +200,10 @@ export type ScoreCalibration = z.infer<typeof ScoreCalibrationSchema>;
 /** Một dòng `scores` đã đọc từ database, chỉ các cột cần để ghép `ScoreDay`. */
 export interface ScoreRow {
   kind: ScoreKind;
-  value: number;
-  confidence: z.infer<typeof ScoreConfidenceSchema>;
+  /** `null` khi ngày có dòng nhưng không tính được điểm; lý do nằm ở `flags` của `components`. */
+  value: number | null;
+  /** `null` khi không có điểm hoặc nền HRV còn đang học (n < 7). */
+  confidence: z.infer<typeof ScoreConfidenceSchema> | null;
   algoVersion: string;
   /** Nội dung cột jsonb, chưa kiểm; được kiểm bằng schema `Stored…ComponentsSchema` theo `kind`. */
   components: unknown;

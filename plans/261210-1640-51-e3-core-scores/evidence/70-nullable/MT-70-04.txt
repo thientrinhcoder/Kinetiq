@@ -1,0 +1,7 @@
+# MT-70-04 input: truy vấn dòng sleep, strain của người A theo confidence (sau MT-70-03)
+ngày có HRV (nền) trước ngày đầu tiên có confidence full|7
+sleep|confidence null|7|ngày 2026-10-19 … 2026-10-25|value có số 7
+strain|confidence null|8|ngày 2026-10-18 … 2026-10-25|value có số 8
+sleep|confidence full|15|ngày 2026-10-26 … 2026-11-14
+strain|confidence full|20|ngày 2026-10-26 … 2026-11-14
+sleep/strain null mà có cờ provisional|0

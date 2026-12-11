@@ -6,6 +6,10 @@ describe("ProfileService", () => {
   it.todo("update chưa có dòng thì insert với mặc định cho trường không gửi");
   it.todo("update đã có dòng thì chỉ set trường có trong thân và updated_at");
   it.todo("biên: hai yêu cầu PUT đồng thời của cùng người không lỗi khoá chính, kết quả cuối là một dòng");
+  it.todo("update thành công xếp một job recompute-scores { userId, dates } với 28 ngày liền nhau kết thúc hôm nay giờ Việt Nam");
+  it.todo("biên: 23:30 UTC ngày 31/12/2026 (06:30 ngày 01/01/2027 giờ Việt Nam) lấy ngày kết thúc 2027-01-01");
+  it.todo("lỗi: hàng đợi lỗi thì update vẫn trả hồ sơ đã lưu và ghi log lỗi, không ném");
+  it.todo("update lỗi (RLS, CHECK) thì không xếp job nào");
   it.todo("lỗi: RLS chặn ghi (ngữ cảnh không khớp user_id) thì lỗi lan ra thành 500, không nuốt lỗi");
   it.todo("lỗi: CHECK profiles_sleep_need_base_min_check từ chối (23514) thì không trả hồ sơ nửa vời");
 });

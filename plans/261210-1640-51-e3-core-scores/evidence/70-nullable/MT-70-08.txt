@@ -1,0 +1,19 @@
+# MT-70-08 input: scores:recompute 28 ngày chạy hai lần liền, rồi một ngày riêng (2026-11-08, ngày thiếu HRV); băm cả bảng scores của A (gồm id, created_at, trừ updated_at)
+## băm trước|71|ded621f471881044d07e7a95e3b14adb
+## lần 1
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+exit=
+băm sau lần 1|71|ded621f471881044d07e7a95e3b14adb
+## lần 2
+│ dong_ghi      │ 71     │
+│ dong_xoa      │ 0      │
+exit=
+băm sau lần 2|71|ded621f471881044d07e7a95e3b14adb
+## tính riêng ngày 2026-11-08
+│ dong_ghi      │ 3      │
+│ dong_xoa      │ 0      │
+exit=
+băm sau|71|ded621f471881044d07e7a95e3b14adb
+## dòng 2026-11-08 recovery sau cùng
+2026-11-08|recovery|null|null|["missing_hrv"]

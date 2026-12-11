@@ -15,6 +15,7 @@ describe("PUT /api/me/profile", () => {
   it.todo("chưa có dòng, gửi { birthYear: 1990 } thì 200 { birthYear: 1990, sex: \"unspecified\", sleepNeedBaseMin: null } và tạo đúng một dòng profiles");
   it.todo("đã có { birthYear: 1990, sex: \"female\", sleepNeedBaseMin: 450 }, gửi { sleepNeedBaseMin: 510 } thì chỉ đổi nền ngủ, giữ năm sinh và giới tính");
   it.todo("gửi { birthYear: null } thì xoá năm sinh, trả birthYear null; trường không gửi giữ nguyên");
+  it.todo("PUT thành công xếp đúng một job recompute-scores { userId, dates } với 28 ngày kết thúc hôm nay giờ Việt Nam trong pgboss.job");
   it.todo("gửi lại cùng thân hai lần cho cùng kết quả (upsert, không lỗi khoá chính) và updated_at tăng");
   it.todo("trường lạ (userId của người B, role \"admin\") bị bỏ; nếu còn trường hợp lệ thì chỉ cập nhật hồ sơ của người gọi");
   it.todo("biên: birthYear 1900 và năm hiện tại (2026) được nhận; sleepNeedBaseMin 390 và 570 được nhận");

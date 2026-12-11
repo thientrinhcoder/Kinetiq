@@ -1,0 +1,26 @@
+# MT-70-01 input: 3 dòng scores cũ của <B> (đã chèn trước khi chạy 0011); migrate 0011
+## trước
+confidence|nullable=NO
+value|nullable=NO
+rows|3|md5|e686099023b5437dd9d99a9ba9f5c341
+## lệnh: pnpm --filter @kinetiq/db migrate
+[⣷] applying migrations...[2K[1G[✓] migrations applied successfully!
+## sau
+confidence|nullable=YES
+value|nullable=YES
+rows|3|md5|e686099023b5437dd9d99a9ba9f5c341
+check|scores_confidence_check|CHECK ((confidence = ANY (ARRAY['provisional'::text, 'full'::text])))
+check|scores_kind_check|CHECK ((kind = ANY (ARRAY['recovery'::text, 'sleep'::text, 'strain'::text])))
+check|scores_value_range_check|CHECK (((value >= (0)::numeric) AND (value <= (
+CASE
+    WHEN (kind = 'strain'::text) THEN 21
+    ELSE 100
+END)::numeric)))
+## chèn dòng null và dòng sai miền (CHECK vẫn chặn)
+chèn null: ok
+INSERT 0 1
+ERROR:  new row for relation "scores" violates check constraint "scores_value_range_check"
+DETAIL:  Failing row contains (309e9b16-b02b-4ee4-a090-912c842fb898, <B>, 2026-11-08, recovery, 150, 1.1.0, full, 2026-12-11 09:08:52.433128+00, 2026-12-11 09:08:52.433128+00, {}).
+ERROR:  new row for relation "scores" violates check constraint "scores_confidence_check"
+DETAIL:  Failing row contains (b1c8bd3d-db82-4e88-9d6d-d20fa7c7bcce, <B>, 2026-11-08, recovery, 50, 1.1.0, high, 2026-12-11 09:08:52.482075+00, 2026-12-11 09:08:52.482075+00, {}).
+DELETE 1

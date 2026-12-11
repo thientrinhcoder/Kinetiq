@@ -26,8 +26,8 @@ export interface ScoreRow {
   scoreDate: string;
   kind: ScoreDayRecord["kind"];
   algoVersion: string;
-  /** Số thực, không làm tròn. */
-  value: number;
+  /** Số thực, không làm tròn; `null` khi ngày có dòng nhưng không tính được điểm. */
+  value: number | null;
   confidence: ScoreDayRecord["confidence"];
   components: ScoreDayRecord["components"];
 }

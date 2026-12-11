@@ -6,6 +6,7 @@ describe("scores: GET /api/scores/:date", () => {
     it.todo("thành phần Hồi phục trả đủ bốn dòng hrv, resting_hr, sleep, respiration với baseline, z, trọng số, đóng góp đã lưu");
     it.todo("dòng recovery confidence full: calibration { stage 'full', daysCollected 14, daysRequired 14 }");
     it.todo("dòng recovery confidence provisional và 9 ngày có dữ liệu: calibration provisional 9/14");
+    it.todo("ngày thiếu HRV có dòng recovery value null, confidence null, flags ['missing_hrv']: 200, Hồi phục null kèm cờ missing_hrv, Giấc ngủ và Strain vẫn có điểm");
     it.todo("ngày chưa có dòng scores, 3 ngày có sleeps hoặc daily_metrics: 200, stage 'learning', daysCollected 3, ba điểm null, algoVersion '1.1.0'");
   });
 

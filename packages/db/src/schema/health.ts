@@ -360,11 +360,15 @@ export const scores = pgTable(
     userId: userId(),
     scoreDate: date("score_date", { mode: "string" }).notNull(),
     kind: text("kind").notNull(),
-    /** Hồi phục, Giấc ngủ: 0–100; Strain: 0–21. Lưu số thực, chỉ làm tròn khi hiển thị. */
-    value: numeric("value", { mode: "number" }).notNull(),
+    /**
+     * Hồi phục, Giấc ngủ: 0–100; Strain: 0–21. Lưu số thực, chỉ làm tròn khi hiển thị. `null` khi ngày có
+     * dòng nhưng không tính được điểm (ví dụ Hồi phục thiếu HRV), lý do nằm ở `components.flags`.
+     */
+    value: numeric("value", { mode: "number" }),
     /** Phiên bản công thức dạng semver, ví dụ `1.0.0`. */
     algoVersion: text("algo_version").notNull(),
-    confidence: text("confidence").notNull(),
+    /** `provisional` (nền 7–13 ngày), `full`; `null` khi không có điểm hoặc nền còn đang học (n < 7). */
+    confidence: text("confidence"),
     /**
      * Thành phần lúc tính (đầu vào, trọng số, cờ chất lượng `flags`) để lời giải thích luôn khớp điểm
      * đã lưu, kể cả khi dữ liệu về muộn sau đó. Hình dạng do `@kinetiq/scoring` quyết định.

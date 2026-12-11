@@ -1,0 +1,49 @@
+# MT-70-06 input: mở http://localhost:4765/diem/2026-11-08/hoi-phuc ở khung 402x874 (phiên thành viên, API thật cổng 4761); ảnh MT-70-06-402-hoi-phuc-thieu-hrv.png
+## output: chữ hiển thị trong <article>
+Hôm nay
+Hồi phục
+Chủ Nhật, 08/11/2026
+—
+Hồi phục
+Thiếu HRV đêm qua
+Vì sao
+Hôm nay không tính điểm vì thiếu HRV đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.
+Chất lượng dữ liệu
+Thiếu HRV đêm qua, không tính Hồi phục
+Trần an toàn: chưa áp
+Phiên bản công thức
+algo_version 1.1.0
+
+# input 2: http://localhost:4765/diem/2026-11-09/hoi-phuc (không có giấc ngủ chính); ảnh MT-70-06-402-hoi-phuc-khong-co-giac-ngu.png
+## output
+Hôm nay
+Hồi phục
+Thứ Hai, 09/11/2026
+—
+Hồi phục
+Thiếu HRV đêm qua · Chưa có giấc ngủ chính đêm qua
+Vì sao
+Hôm nay không tính điểm vì thiếu HRV đêm qua, chưa có giấc ngủ chính đêm qua. Đeo đồng hồ khi ngủ để có điểm ngày mai.
+Chất lượng dữ liệu
+Thiếu HRV đêm qua, không tính Hồi phục
+Nhịp thở ngoài khoảng 8–30, không tính thành phần này
+Chưa có giấc ngủ chính đêm qua
+Trần an toàn: chưa áp
+Phiên bản công thức
+algo_version 1.1.0
+
+# input 3: http://localhost:4765/diem/2026-10-22/hoi-phuc (nền đang học, không dòng recovery)
+## output
+Hôm nay
+Hồi phục
+Thứ Năm, 22/10/2026
+4/14
+ngày
+Hồi phục
+Đang học cơ thể bạn (4/14 ngày)
+Vì sao
+Kinetiq đang học nền cá nhân của bạn: đã có 4/14 ngày. Từ ngày thứ 7 có điểm tạm tính, đủ 14 ngày có điểm đầy đủ.
+Chất lượng dữ liệu
+Trần an toàn: chưa áp
+Phiên bản công thức
+algo_version 1.1.0

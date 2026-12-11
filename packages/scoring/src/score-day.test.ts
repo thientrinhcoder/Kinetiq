@@ -134,15 +134,15 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
     expect(sleep.value).toBeCloseTo(92, 9);
     expect(sleep.components.need.totalMin).toBeCloseTo(450, 9);
     const recovery = record(result.records, "recovery")!;
-    expect(Math.abs(recovery.value - 75.7)).toBeLessThanOrEqual(TEST_TOLERANCE.recovery);
-    expect(Math.round(recovery.value)).toBe(76);
+    expect(Math.abs(recovery.value! - 75.7)).toBeLessThanOrEqual(TEST_TOLERANCE.recovery);
+    expect(Math.round(recovery.value!)).toBe(76);
     expect(recovery.components.band).toBe("green");
     expect(recovery.components.cap).toBeNull();
   });
 
   it("Strain ngày 11,0 (11,046), buổi chạy 9,8; không cộng Strain các buổi", () => {
     const strain = record(result.records, "strain")!;
-    expect(Math.abs(strain.value - 11.046)).toBeLessThanOrEqual(TEST_TOLERANCE.strain);
+    expect(Math.abs(strain.value! - 11.046)).toBeLessThanOrEqual(TEST_TOLERANCE.strain);
     expect(strain.components.trimp).toBeCloseTo(111.77, 1);
     const run = strain.components.activities.find((a) => a.activityId === "run-1")!;
     expect(Math.abs(run.strain - 9.79)).toBeLessThanOrEqual(TEST_TOLERANCE.strain);
@@ -197,7 +197,7 @@ describe("scoreDay: test vector Giấc ngủ §13 (nhu cầu, nợ ngủ, giờ 
     expect(Math.abs(need.strainBonusMin - 16.8)).toBeLessThanOrEqual(TEST_TOLERANCE.minutes);
     expect(need.debtMin).toBeCloseTo(33.5, 9);
     expect(Math.abs(need.totalMin - 500.3)).toBeLessThanOrEqual(TEST_TOLERANCE.minutes);
-    expect(Math.round(sleep.value)).toBe(86);
+    expect(Math.round(sleep.value!)).toBe(86);
     expect(sleep.components.band).toBe("optimal");
   });
 
@@ -218,6 +218,15 @@ describe("scoreDay: giai đoạn hiệu chỉnh của nền HRV", () => {
     expect(kinds).toEqual(["sleep", "strain"]);
   });
 
+  it("n = 6: Giấc ngủ và Strain có điểm nhưng confidence null (nền còn đang học)", () => {
+    const { records } = scoreDay(withHrvNights(6));
+    for (const kind of ["sleep", "strain"] as const) {
+      const r = record(records, kind)!;
+      expect(r.value).not.toBeNull();
+      expect(r.confidence).toBeNull();
+    }
+  });
+
   it("n = 10: Hồi phục provisional kèm cờ provisional; n = 14: full", () => {
     const provisional = record(scoreDay(withHrvNights(10)).records, "recovery")!;
     expect(provisional.confidence).toBe("provisional");
@@ -227,8 +236,11 @@ describe("scoreDay: giai đoạn hiệu chỉnh của nền HRV", () => {
 });
 
 describe("scoreDay: ca chưa có test chạy thật", () => {
-  it.todo("thiếu HRV đêm qua: không có bản ghi Hồi phục, Giấc ngủ và Strain vẫn ghi");
-  it.todo("không có bản sleeps ngày D: không có bản ghi Giấc ngủ và Hồi phục; Strain tính từ 04:00");
+  it.todo("thiếu HRV đêm qua (nền đã đủ 14 ngày): có bản ghi Hồi phục value null, confidence null, cờ missing_hrv; Giấc ngủ và Strain vẫn ghi confidence full");
+  it.todo("giấc ngủ chính dưới 3 giờ: bản ghi Hồi phục value null, confidence null, cờ main_sleep_too_short");
+  it.todo("không có bản sleeps ngày D: Hồi phục value null kèm cờ no_main_sleep, không có bản ghi Giấc ngủ; Strain tính từ 04:00");
+  it.todo("thiếu HRV khi nền còn đang học (n < 7): vẫn ghi bản ghi Hồi phục null với cờ missing_hrv");
+  it.todo("components của bản ghi Hồi phục null đúng StoredRecoveryComponentsSchema (band null, cap null)");
   it.todo("ngày không có mẫu nhịp tim lẫn buổi tập: không có bản ghi Strain, TRIMP ngày đó là 0 trong chuỗi tải");
   it.todo("chuỗi TRIMP bắt đầu từ ngày đầu tiên có dữ liệu, không thêm số 0 trước khi người dùng đeo");
   it.todo("thiếu HRmax hồ sơ và tuổi: HRmax là nhịp cao nhất 28 ngày từ dailyMaxHr, cờ default_profile_used");
