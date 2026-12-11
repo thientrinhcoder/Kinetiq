@@ -51,6 +51,7 @@ describe("score-state", () => {
     it.todo("scoreDayReadyFixture: cả ba → full, không lý do");
     it.todo("Spec §3.1: value null kèm cờ missing_hrv ngoài giai đoạn học → unscored ['missing_hrv'], không phải full kèm độ tin cậy thấp");
     it.todo("value null kèm main_sleep_too_short → unscored với lý do 'Giấc ngủ chính dưới 3 giờ'");
+    it.todo("value null kèm no_main_sleep → unscored với lý do 'Chưa có giấc ngủ chính đêm qua' cho cả Hồi phục và Giấc ngủ");
     it.todo("value có số mà vẫn mang cờ missing_hrv (dữ liệu lệch) → không thêm lý do độ tin cậy thấp");
     it.todo("cờ không thuộc lý do (cap_skin_temp, provisional) bị bỏ qua");
     it.todo("ca lỗi: value null khi stage là provisional hoặc full → full (vòng hiện '—'), không phải learning");

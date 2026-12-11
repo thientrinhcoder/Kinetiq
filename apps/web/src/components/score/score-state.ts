@@ -21,12 +21,13 @@ export const LOW_CONFIDENCE_REASON_LABELS: Record<LowConfidenceReason, string> =
 };
 
 /** Cờ làm điểm không tính được ngoài giai đoạn học nền (Spec §3.1); thứ tự là thứ tự hiển thị. */
-export const UNSCORED_REASONS = ["missing_hrv", "main_sleep_too_short"] as const satisfies readonly ScoreFlag[];
+export const UNSCORED_REASONS = ["missing_hrv", "main_sleep_too_short", "no_main_sleep"] as const satisfies readonly ScoreFlag[];
 export type UnscoredReason = (typeof UNSCORED_REASONS)[number];
 
 export const UNSCORED_REASON_LABELS: Record<UnscoredReason, string> = {
   missing_hrv: "Thiếu HRV đêm qua",
   main_sleep_too_short: "Giấc ngủ chính dưới 3 giờ",
+  no_main_sleep: "Chưa có giấc ngủ chính đêm qua",
 };
 
 /**
