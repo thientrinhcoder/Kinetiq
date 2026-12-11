@@ -1,0 +1,55 @@
+{
+  "sample": "alert-no-baseline",
+  "size": "402x874",
+  "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+  "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+  "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+  "journal": "Ghi nhật ký",
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "journalBox": [
+    370,
+    48
+  ],
+  "tiles": [
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ]
+  ],
+  "navBtns": [
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ]
+  ],
+  "errors": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "MT-76-04",
+  "size": "402x874",
+  "page": "/thu-hom-nay?mau=alert",
+  "measure": {
+    "navTop": 775,
+    "alertBottom": 246,
+    "firstItemBottom": 398,
+    "fits": true
+  },
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ]
+}

@@ -1,0 +1,4 @@
+# MT-W-12 chạy lại
+Trạng thái: CHƯA CHẠY trong lượt QA giao diện.
+Lý do: ca cần một người có buổi tập tạ có hiệp không tạ (bodyweight sets). Dữ liệu seed của người A không có các hiệp này, nên không có tải cơ bắp để so sánh trước và sau khi đổi cân nặng.
+Ca MT-W-09 (job recompute-scores) đã chạy và đạt; phần tác động lên Strain chưa được kiểm.

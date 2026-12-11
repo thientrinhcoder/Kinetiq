@@ -1,0 +1,427 @@
+{
+  "MT-76-01": {
+    "id": "MT-76-01",
+    "size": "402x874",
+    "user": "A",
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "errors": []
+  },
+  "MT-76-02": {
+    "id": "MT-76-02",
+    "size": "402x874",
+    "user": "A",
+    "measure": {
+      "navTop": 775,
+      "ringsBottom": 388,
+      "badgeBottom": 440,
+      "firstItemBottom": 556,
+      "fits": true,
+      "scrollWidth": 402,
+      "clientWidth": 402
+    },
+    "errors": []
+  },
+  "MT-76-03": {
+    "id": "MT-76-03",
+    "size": "430x932",
+    "user": "A",
+    "measure": {
+      "navTop": 833,
+      "ringsBottom": 385,
+      "badgeBottom": 437,
+      "firstItemBottom": 529,
+      "fits": true,
+      "scrollWidth": 430,
+      "clientWidth": 430
+    },
+    "errors": []
+  },
+  "MT-76-04-402x874": {
+    "id": "MT-76-04",
+    "size": "402x874",
+    "page": "/thu-hom-nay?mau=alert",
+    "measure": {
+      "navTop": 775,
+      "alertBottom": 246,
+      "firstItemBottom": 398,
+      "fits": true
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  "MT-76-04-430x932": {
+    "id": "MT-76-04",
+    "size": "430x932",
+    "page": "/thu-hom-nay?mau=alert",
+    "measure": {
+      "navTop": 833,
+      "alertBottom": 243,
+      "firstItemBottom": 395,
+      "fits": true
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  "MT-76-05-402x874": {
+    "id": "MT-76-05",
+    "size": "402x874",
+    "today": [
+      402,
+      402
+    ],
+    "alertSample": [
+      402,
+      402
+    ]
+  },
+  "MT-76-05-430x932": {
+    "id": "MT-76-05",
+    "size": "430x932",
+    "today": [
+      430,
+      430
+    ],
+    "alertSample": [
+      430,
+      430
+    ]
+  },
+  "MT-76-06-402x874": {
+    "id": "MT-76-06",
+    "size": "402x874",
+    "headerTop": 0,
+    "headerBottom": 114,
+    "scrollY": 300,
+    "expectedBottom": 114
+  },
+  "MT-76-06-430x932": {
+    "id": "MT-76-06",
+    "size": "430x932",
+    "headerTop": 0,
+    "headerBottom": 111,
+    "scrollY": 300,
+    "expectedBottom": 111
+  },
+  "MT-76-07": {
+    "id": "MT-76-07",
+    "size": "402x874",
+    "targets": {
+      "stepper": [
+        {
+          "tag": "A",
+          "label": "Xem ngày trước, Thứ Năm 10/12",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "tag": "BUTTON",
+          "label": "Không có ngày sau hôm nay",
+          "w": 44,
+          "h": 44
+        }
+      ],
+      "sync": [
+        {
+          "tag": "BUTTON",
+          "label": "Đồng bộ ngay",
+          "w": 176,
+          "h": 44
+        }
+      ],
+      "rings": [
+        {
+          "tag": "A",
+          "label": "58%Hồi phụcHồi phục vừaXem giải thích.",
+          "w": 115,
+          "h": 154
+        },
+        {
+          "tag": "A",
+          "label": "73Giấc ngủĐủXem giải thích.",
+          "w": 115,
+          "h": 154
+        },
+        {
+          "tag": "A",
+          "label": "8,5StrainNhẹXem giải thích.",
+          "w": 115,
+          "h": 154
+        }
+      ],
+      "metrics": [
+        {
+          "tag": "A",
+          "label": "HRV đêm61ms+6 ms so với nền",
+          "w": 179,
+          "h": 98
+        },
+        {
+          "tag": "A",
+          "label": "Nhịp tim nghỉ56bpm+2 bpm so với nền",
+          "w": 179,
+          "h": 98
+        },
+        {
+          "tag": "A",
+          "label": "Thời lượng ngủ6g13p−1g06p so với nền",
+          "w": 179,
+          "h": 98
+        },
+        {
+          "tag": "A",
+          "label": "Số bước11.465bước+1.648 bước so với nền",
+          "w": 179,
+          "h": 98
+        }
+      ],
+      "journal": [
+        {
+          "tag": "A",
+          "label": "Ghi nhật ký",
+          "w": 370,
+          "h": 48
+        }
+      ],
+      "nav": [
+        {
+          "tag": "A",
+          "label": "Hôm nay",
+          "w": 80,
+          "h": 64
+        },
+        {
+          "tag": "A",
+          "label": "Chỉ số",
+          "w": 80,
+          "h": 64
+        },
+        {
+          "tag": "A",
+          "label": "Trợ lý",
+          "w": 80,
+          "h": 64
+        },
+        {
+          "tag": "A",
+          "label": "Nhật ký",
+          "w": 80,
+          "h": 64
+        },
+        {
+          "tag": "A",
+          "label": "Tôi",
+          "w": 80,
+          "h": 64
+        }
+      ]
+    },
+    "under44": []
+  },
+  "MT-76-08": {
+    "id": "MT-76-08",
+    "file": "MT-76-08.txt",
+    "tail": [
+      "ĐẠT    8,15:1 (≥ 3,00)  focus trên surface-pressed",
+      "",
+      "69 cặp, 69 đạt, 0 không đạt."
+    ]
+  },
+  "MT-76-09": {
+    "id": "MT-76-09",
+    "size": "402x874",
+    "user": "A",
+    "recText": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút, hoặc sức mạnh nhẹ\n\nStrain",
+    "scoreRow": "Điểm trong ngày\n58\n%\nHồi phục\nHồi phục vừa\nXem giải thích.\n73\nGiấc ngủ\nĐủ\nXem giải thích.\n8,5\nStrain\nNhẹ\nXem giải thích."
+  },
+  "MT-76-10": {
+    "id": "MT-76-10",
+    "size": "402x874",
+    "animationNamesAfterLoad": [],
+    "animationNamesAfterStep": [],
+    "url": "http://localhost:4853/?ngay=2026-12-10"
+  },
+  "MT-76-11-402x874": {
+    "id": "MT-76-11",
+    "size": "402x874",
+    "scoreRow": "Điểm trong ngày\n58\n%\nHồi phục\nHồi phục vừa\nXem giải thích.\n73\nGiấc ngủ\nĐủ\nXem giải thích.\n8,5\nStrain\nNhẹ\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút, hoặc sức mạnh nhẹ\n\nStrain mục tiêu 9,4–12,4\nStrain mục tiêu từ 9,4 đến 12,4.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 ",
+    "errors": []
+  },
+  "MT-76-11-430x932": {
+    "id": "MT-76-11",
+    "size": "430x932",
+    "scoreRow": "Điểm trong ngày\n58\n%\nHồi phục\nHồi phục vừa\nXem giải thích.\n73\nGiấc ngủ\nĐủ\nXem giải thích.\n8,5\nStrain\nNhẹ\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút, hoặc sức mạnh nhẹ\n\nStrain mục tiêu 9,4–12,4\nStrain mục tiêu từ 9,4 đến 12,4.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 ",
+    "errors": []
+  },
+  "MT-76-12-402x874": {
+    "id": "MT-76-12",
+    "size": "402x874",
+    "user": "B",
+    "scoreRow": "Điểm trong ngày\n66\n%\nHồi phục\nHồi phục vừa\nTạm tính\nXem giải thích.\n84\nGiấc ngủ\nĐủ\nXem giải thích.\n11,4\nStrain\nVừa\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút, hoặc sức mạnh nhẹ\n\nStrain mục tiêu 10,4–13,4\nStrain mục tiêu từ 10,4 đến 13,4.\n\nGiấc ngủ:\nĐi ngủ lúc 21:44 để đủ 8g34p\n\nGiấc ",
+    "metrics": "Chỉ số chính\nHRV đêm\n61\nms\nNhịp tim nghỉ\n53\nbpm\nThời lượng ngủ\n7g12p\nSố bước\n15.602\nbước",
+    "errors": []
+  },
+  "MT-76-12-430x932": {
+    "id": "MT-76-12",
+    "size": "430x932",
+    "user": "B",
+    "scoreRow": "Điểm trong ngày\n66\n%\nHồi phục\nHồi phục vừa\nTạm tính\nXem giải thích.\n84\nGiấc ngủ\nĐủ\nXem giải thích.\n11,4\nStrain\nVừa\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút, hoặc sức mạnh nhẹ\n\nStrain mục tiêu 10,4–13,4\nStrain mục tiêu từ 10,4 đến 13,4.\n\nGiấc ngủ:\nĐi ngủ lúc 21:44 để đủ 8g34p\n\nGiấc ",
+    "metrics": "Chỉ số chính\nHRV đêm\n61\nms\nNhịp tim nghỉ\n53\nbpm\nThời lượng ngủ\n7g12p\nSố bước\n15.602\nbước",
+    "errors": []
+  },
+  "MT-76-13-402x874": {
+    "id": "MT-76-13",
+    "size": "402x874",
+    "user": "N",
+    "scoreRow": "Điểm trong ngày\n4/14\nngày\nHồi phục\nĐang học cơ thể bạn (4/14 ngày)\nXem giải thích.\n100\nGiấc ngủ\nTối ưu\nXem giải thích.\n0,0\nStrain\nÍt vận động\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nĐang học 4/14 ngày\n\nChưa đủ dữ liệu để gợi ý\n\nKinetiq cần 14 đêm có HRV để biết nền của bạn, còn 10 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.\n\nGiấc ngủ:\nĐeo đồng hồ khi ngủ để Kinetiq học cơ t",
+    "metrics": "Chỉ số chính\nHRV đêm\n59\nms\nNhịp tim nghỉ\n53\nbpm\nThời lượng ngủ\n8g02p\nSố bước\n14.594\nbước",
+    "errors": []
+  },
+  "MT-76-13-430x932": {
+    "id": "MT-76-13",
+    "size": "430x932",
+    "user": "N",
+    "scoreRow": "Điểm trong ngày\n4/14\nngày\nHồi phục\nĐang học cơ thể bạn (4/14 ngày)\nXem giải thích.\n100\nGiấc ngủ\nTối ưu\nXem giải thích.\n0,0\nStrain\nÍt vận động\nXem giải thích.",
+    "recHead": "Khuyến nghị hôm nay\nĐang học 4/14 ngày\n\nChưa đủ dữ liệu để gợi ý\n\nKinetiq cần 14 đêm có HRV để biết nền của bạn, còn 10 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.\n\nGiấc ngủ:\nĐeo đồng hồ khi ngủ để Kinetiq học cơ t",
+    "metrics": "Chỉ số chính\nHRV đêm\n59\nms\nNhịp tim nghỉ\n53\nbpm\nThời lượng ngủ\n8g02p\nSố bước\n14.594\nbước",
+    "errors": []
+  },
+  "MT-76-15-402x874": {
+    "id": "MT-76-15",
+    "size": "402x874",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ",
+    "noDoctor": true
+  },
+  "MT-76-15-430x932": {
+    "id": "MT-76-15",
+    "size": "430x932",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ",
+    "noDoctor": true
+  },
+  "MT-76-16": {
+    "id": "MT-76-16",
+    "size": "402x874",
+    "steps": [
+      {
+        "url": "?ngay=2026-12-10",
+        "h1": "Hôm qua, 10/12",
+        "h2": "Khuyến nghị hôm qua"
+      },
+      {
+        "url": "?ngay=2026-12-09",
+        "h1": "Thứ Tư, 09/12",
+        "h2": "Khuyến nghị ngày 09/12"
+      },
+      {
+        "url": "?ngay=2026-12-08",
+        "h1": "Thứ Ba, 08/12",
+        "h2": "Khuyến nghị ngày 08/12"
+      }
+    ]
+  },
+  "MT-76-17": {
+    "id": "MT-76-17",
+    "size": "402x874",
+    "backAfterForward": {
+      "url": "?ngay=2026-12-08",
+      "h1": "Thứ Ba, 08/12"
+    },
+    "invalidUrls": {
+      "/?ngay=2026-12-20": {
+        "path": "/",
+        "h1": "Hôm nay, 11/12"
+      },
+      "/?ngay=abc": {
+        "path": "/",
+        "h1": "Hôm nay, 11/12"
+      }
+    }
+  },
+  "MT-76-18": {
+    "id": "MT-76-18",
+    "size": "402x874",
+    "sample": "no-activities",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới."
+  },
+  "MT-76-19": {
+    "id": "MT-76-19",
+    "size": "402x874",
+    "activities": "Hoạt động trong ngày\nĐạp xe buổi sáng\nĐạp xe buổi sáng, bắt đầu 07:10, 50 phút, Strain 8,4.\nĐạp xe · 07:10 · 50p\n8,4\nStrain"
+  },
+  "MT-76-20": {
+    "id": "MT-76-20",
+    "size": "402x874",
+    "metrics": "Chỉ số chính\nHRV đêm\n61\nms\n+6 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+2 bpm so với nền\nThời lượng ngủ\n6g13p\n−1g06p so với nền\nSố bước\n11.465\nbước\n+1.648 bước so với nền",
+    "minusSign": true
+  },
+  "MT-76-22": {
+    "id": "MT-76-22",
+    "size": "402x874",
+    "ariaBusyDuringWait": false
+  },
+  "MT-76-24": {
+    "id": "MT-76-24",
+    "order": [
+      "A:Xem ngày trước, Thứ Năm 10/12",
+      "BUTTON:Đồng bộ ngay",
+      "A:58%Hồi phụcHồi phục vừaXem giả",
+      "A:73Giấc ngủĐủXem giải thích.",
+      "A:8,5StrainNhẹXem giải thích.",
+      "A:HRV đêm61ms+6 ms so với nền",
+      "A:Nhịp tim nghỉ56bpm+2 bpm so vớ",
+      "A:Thời lượng ngủ6g13p−1g06p so v",
+      "A:Số bước11.465bước+1.648 bước s",
+      "A:Ghi nhật ký",
+      "A:Hôm nay",
+      "A:Chỉ số",
+      "A:Trợ lý",
+      "A:Nhật ký",
+      "A:Tôi",
+      "BODY:KinetiqHôm nay, 11/12Chưa đồng",
+      "A:Xem ngày trước, Thứ Năm 10/12",
+      "BUTTON:Đồng bộ ngay",
+      "A:58%Hồi phụcHồi phục vừaXem giả",
+      "A:73Giấc ngủĐủXem giải thích.",
+      "A:8,5StrainNhẹXem giải thích.",
+      "A:HRV đêm61ms+6 ms so với nền"
+    ]
+  },
+  "MT-76-25-member-A": {
+    "id": "MT-76-25",
+    "who": "member-A",
+    "combobox": 0,
+    "memberWord": false,
+    "headerText": "Kinetiq"
+  },
+  "MT-76-25-nofam-N": {
+    "id": "MT-76-25",
+    "who": "nofam-N",
+    "combobox": 0,
+    "memberWord": false,
+    "headerText": "Kinetiq"
+  },
+  "MT-76-25-admin": {
+    "id": "MT-76-25",
+    "who": "admin",
+    "combobox": 0,
+    "memberWord": false,
+    "headerText": "Kinetiq"
+  }
+}

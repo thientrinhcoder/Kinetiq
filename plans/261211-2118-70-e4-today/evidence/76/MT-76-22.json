@@ -1,0 +1,35 @@
+{
+  "id": "MT-76-22",
+  "polls": [
+    {
+      "url": "",
+      "busy": false,
+      "skeletonText": false
+    },
+    {
+      "url": "",
+      "busy": false,
+      "skeletonText": false
+    },
+    {
+      "url": "",
+      "busy": false,
+      "skeletonText": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "skeletonText": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "skeletonText": false
+    },
+    {
+      "url": "?ngay=2026-12-10",
+      "busy": false,
+      "skeletonText": false
+    }
+  ]
+}
