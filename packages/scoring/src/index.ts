@@ -13,3 +13,4 @@ export * from "./load.js";
 export * from "./target-strain.js";
 export * from "./hr-zones.js";
 export * from "./sleep.js";
+export * from "./strain.js";

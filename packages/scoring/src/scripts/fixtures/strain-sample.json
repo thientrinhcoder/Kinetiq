@@ -1,0 +1,85 @@
+{
+  "profile": {
+    "birthYear": 1988,
+    "sex": "male",
+    "sleepNeedBaseMin": null,
+    "hrMaxBpm": 184,
+    "hrZoneFloorsBpm": null
+  },
+  "hrRestBpm": 54,
+  "maxHr28dBpm": 191,
+  "bodyWeightKg": 72,
+  "cases": [
+    {
+      "id": "S1",
+      "title": "Test vector §13: chạy 45 phút nhịp 150, nghỉ nhịp 60 cả ngày",
+      "date": "2026-12-11",
+      "window": { "start": "2026-12-11T06:00:00+07:00", "end": "2026-12-11T22:30:00+07:00" },
+      "segments": [
+        { "from": "2026-12-11T06:00:00+07:00", "minutes": 60, "bpm": 60 },
+        { "from": "2026-12-11T07:00:00+07:00", "minutes": 45, "bpm": 150 },
+        { "from": "2026-12-11T07:45:00+07:00", "minutes": 885, "bpm": 60 }
+      ],
+      "activities": [
+        { "id": "chay-sang", "type": "running", "start": "2026-12-11T07:00:00+07:00", "durationSec": 2700 }
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Test vector §13: chạy 45 phút nhịp 150 và đi bộ 60 phút nhịp 97",
+      "date": "2026-12-11",
+      "window": { "start": "2026-12-11T06:00:00+07:00", "end": "2026-12-11T22:30:00+07:00" },
+      "segments": [
+        { "from": "2026-12-11T06:00:00+07:00", "minutes": 60, "bpm": 60 },
+        { "from": "2026-12-11T07:00:00+07:00", "minutes": 45, "bpm": 150 },
+        { "from": "2026-12-11T07:45:00+07:00", "minutes": 555, "bpm": 60 },
+        { "from": "2026-12-11T17:00:00+07:00", "minutes": 60, "bpm": 97 },
+        { "from": "2026-12-11T18:00:00+07:00", "minutes": 270, "bpm": 60 }
+      ],
+      "activities": [
+        { "id": "chay-sang", "type": "running", "start": "2026-12-11T07:00:00+07:00", "durationSec": 2700 },
+        { "id": "di-bo-chieu", "type": "walking", "start": "2026-12-11T17:00:00+07:00", "durationSec": 3600 }
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Quên đeo cả ngày: chỉ tính buổi tập theo giây trong vùng",
+      "date": "2026-12-12",
+      "window": { "start": "2026-12-12T05:50:00+07:00", "end": "2026-12-12T23:00:00+07:00" },
+      "segments": [],
+      "activities": [
+        {
+          "id": "chay-ho-tay",
+          "type": "running",
+          "start": "2026-12-12T06:15:00+07:00",
+          "durationSec": 2700,
+          "hrZoneSec": [0, 600, 1200, 900, 0]
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Đeo 4 giờ, tập tạ: thiếu dữ liệu đeo, tải cơ bắp không cộng vào Strain",
+      "date": "2026-12-13",
+      "window": { "start": "2026-12-13T06:30:00+07:00", "end": "2026-12-13T22:45:00+07:00" },
+      "segments": [
+        { "from": "2026-12-13T17:00:00+07:00", "minutes": 60, "bpm": 72 },
+        { "from": "2026-12-13T18:00:00+07:00", "minutes": 50, "bpm": 128 },
+        { "from": "2026-12-13T18:50:00+07:00", "minutes": 130, "bpm": 75 }
+      ],
+      "activities": [
+        {
+          "id": "tap-ta-toi",
+          "type": "strength_training",
+          "start": "2026-12-13T18:00:00+07:00",
+          "durationSec": 3000,
+          "strengthSets": [
+            { "category": "squat", "reps": 10, "weightKg": 60 },
+            { "category": "squat", "reps": 8, "weightKg": 70 },
+            { "category": "push_up", "reps": 20, "weightKg": null }
+          ]
+        }
+      ]
+    }
+  ]
+}
