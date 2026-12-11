@@ -21,6 +21,6 @@ dependencies: [2]
   viện), ghi số trước và sau.
 - Test case `it.todo` cho trang (có dữ liệu, đang học, lỗi API, 401) và hàm đọc `?ngay=`.
 
-- [x] Ghép component, đọc API thật, cookie (đọc API thật chưa chạy được, xem reports/fe-wire-report.md)
-- [ ] LCP dưới 2 giây, số đo lưu `evidence/78/lcp-*.json` (chặn: chưa có thông tin đăng nhập Postgres cho database `kinetiq_e4_wire`)
+- [x] Ghép component, đọc API thật, cookie
+- [x] LCP dưới 2 giây (trung vị 1876 ms, lớn nhất 1892 ms), số đo `evidence/78/lcp-dev.json`
 - [x] Cập nhật `manual-tests/77-*.md`, `78-*.md` cho đường API thật
