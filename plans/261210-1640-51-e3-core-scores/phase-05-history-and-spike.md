@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Tính lại lịch sử, spike 30 ngày"
-status: pending
+status: in-progress
 priority: P1
 effort: "2 luồng song song"
 dependencies: [4]

@@ -75,6 +75,7 @@ Quy ước worktree, kiểm thử và evidence kế thừa từ [E2](../261208-2
 | Spike #68: dữ liệu thật của chủ dự án trên `kinetiq_e3_real`, so Spearman với `sleeps.vendor_score` và Body Battery; tệp mẫu `cam-nhan.csv` để chủ dự án tự điền năng lượng 1–5 | Chủ dự án chọn (10/12); nhật ký chưa có |
 | HRmax và vùng nhịp tim từ Garmin `heart-rate-zones` (`maxHeartRateUsed`, `restingHeartRateUsed`, `zone1..5Floor`), đồng bộ mới và bảng `source_hr_profiles` (migration 0010, luồng `be-hrzones`); thiếu thì `208 − 0,7 × tuổi`, thiếu tuổi thì nhịp cao nhất 28 ngày kèm cờ `default_profile_used` | Chủ dự án chọn (11/12); `daily_metrics.max_hr_bpm` là nhịp cao nhất trong ngày, không phải HRmax |
 | Giấc ngủ chính của ngày D là bản `sleeps` Garmin chọn gắn ngày dậy D, không lọc khung 03:00–14:00; không có thì ranh giới 04:00 | Chủ dự án (11/12): "không có làm ca đêm nhé, nên giấc ngủ chính là theo garmin thôi"; giữ 1.1.0 vì chưa có điểm nào lưu |
+| `scores.value`, `scores.confidence` được null (migration 0011, luồng `be-nullable`): ngày không tính được Hồi phục vẫn lưu dòng kèm cờ lý do; Giấc ngủ, Strain khi nền HRV đang học lưu `confidence` null; sửa hồ sơ xếp tính lại 28 ngày | Chủ dự án chọn (11/12) |
 | Strain ngày D cắt ở `sleep_start` của bản `sleeps` D+1, không có thì 04:00 D+1 | Theo Spec §2.1; chủ dự án không đổi (11/12) |
 | Xếp dải trên số đã làm tròn; ranh giới mức Strain < 6 · < 10 · < 14 · < 18 · ≥ 18; ACWR Tối ưu 0,8–1,3 gồm biên, Cao ≤ 1,5 | Chủ dự án duyệt (11/12) |
 
@@ -107,6 +108,7 @@ nhận), `.txt` cho SQL, lệnh và log, `.png` cho UI.
 | 4 | `be-scores-api`, `feat/e3-be-scores-api` | `GET /api/scores/:date` (phục vụ #69), nối #69 vào API | 0009, #69 | `kinetiq_e3_scoresapi`, api 4722, web 4735 |
 | 5 | `be-history`, `feat/e3-be-history` | #67 | #66 | `kinetiq_e3_history` |
 | 5 | `be-spike`, `feat/e3-be-spike` | #68 | #66 | `kinetiq_e3_real` |
+| 5 | `be-nullable`, `feat/e3-be-nullable` | #66, #69 | #66, #69 | `kinetiq_e3_nullable` |
 | 6 | `qa-api`, HEAD tách rời | manual test BE | đợt 5 | `kinetiq_e3_qa`, api 4751 |
 | 6 | `qa-ui`, HEAD tách rời | manual test DS, FE, ảnh chụp | đợt 5 | `kinetiq_e3_qaui`, api 4752, web 4753 |
 
@@ -122,7 +124,7 @@ rồi mới mở đợt sau từ đầu nhánh tích hợp.
 | 2 | [Nền cá nhân, giao diện giải thích](./phase-02-baseline-explain-ui.md) | Done |
 | 3 | [Bốn công thức](./phase-03-formulas.md) | Done |
 | 4 | [Lưu điểm và API điểm](./phase-04-recompute-and-api.md) | In progress |
-| 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | Pending |
+| 5 | [Tính lại lịch sử, spike 30 ngày](./phase-05-history-and-spike.md) | In progress |
 | 6 | [Manual test và evidence](./phase-06-manual-test-and-evidence.md) | Pending |
 
 ## Sở hữu tệp dùng chung
