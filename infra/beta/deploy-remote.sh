@@ -74,7 +74,18 @@ compose() {
 # Token là GITHUB_TOKEN của chính lần chạy CI, chỉ sống trong lần chạy đó; cấu hình Docker chứa nó bị
 # xoá khi script kết thúc, nên không có thông tin đăng nhập registry nào ở lại VPS.
 docker login ghcr.io --username "${GHCR_USER:?GHCR_USER must be set}" --password-stdin > /dev/null
-for image in "${api_image}" "${web_image}" "${worker_image}" "${tools_image}"; do docker pull --quiet "${image}"; done
+# Mạng giữa VPS và GHCR thỉnh thoảng đứt giữa chừng (connection reset): thử lại, chờ lâu dần. Kéo theo
+# digest nên lần sau tiếp tục từ các layer đã tải, không bao giờ lấy nhầm bản khác.
+pull() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if docker pull --quiet "$1"; then return 0; fi
+    echo "kéo $1 lỗi (lần ${attempt}/5), thử lại sau $((attempt * 10)) giây" >&2
+    sleep $((attempt * 10))
+  done
+  return 1
+}
+for image in "${api_image}" "${web_image}" "${worker_image}" "${tools_image}"; do pull "${image}"; done
 docker logout ghcr.io > /dev/null
 
 {
