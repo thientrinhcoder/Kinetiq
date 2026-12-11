@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "API Hôm nay, giao diện bằng fixture"
-status: in-progress
+status: completed
 priority: P0
 effort: "3 luồng song song"
 dependencies: [1]
@@ -49,8 +49,8 @@ trang theo `docs/design/today-screen.md` với vùng giữ chỗ có `data-slot`
 Chạy bằng fixture (`NEXT_PUBLIC_KINETIQ_DATA_SOURCE=mock`, kịch bản `ready`, `learning`, thêm
 `provisional`, `alert`).
 
-- [ ] Bộ chọn ngày, hàng ba vòng, test biên
-- [ ] `manual-tests/77-date-and-rings.md` (ảnh 402×874, 430×932)
+- [x] Bộ chọn ngày, hàng ba vòng, test biên
+- [x] `manual-tests/77-date-and-rings.md` (ảnh 402×874, 430×932)
 
 ## `fe-cards` (#78)
 
