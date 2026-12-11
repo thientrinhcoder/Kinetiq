@@ -211,7 +211,7 @@ export const todayAlertFixture = TodayResponseSchema.parse({
     facts: {
       recoveryZone: "yellow",
       recoveryScore: 49,
-      alerts: [{ code: "hrv_low_streak", series: [58, 52, 49], unit: "ms" }],
+      alerts: [{ code: "hrv_low_streak", series: [58, 52, 49], unit: "ms", baseline: 61 }],
       acwr: 1.18,
       loadBand: "optimal",
       highStrainStreakDays: 0,
