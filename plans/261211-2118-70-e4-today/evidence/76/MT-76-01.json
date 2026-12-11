@@ -1,0 +1,18 @@
+{
+  "id": "MT-76-01",
+  "size": "402x874",
+  "user": "A",
+  "slots": [
+    "date-stepper",
+    "sync",
+    "score-row",
+    "recommendation",
+    "metrics",
+    "activities",
+    "journal"
+  ],
+  "h1": [
+    "Hôm nay, 11/12"
+  ],
+  "errors": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "MT-77-20",
+  "apiReal": {
+    "before": "Chưa đồng bộ lần nào |  | Đồng bộ ngay",
+    "after": "Chưa đồng bộ lần nào |  | Thử lại |  | Chưa đồng bộ được |  | Bạn chưa kết nối Garmin. Vào Tôi › Garmin để dán key rồi đồng bộ.",
+    "url": "?ngay=2026-11-20",
+    "h1": [
+      "Thứ Sáu, 20/11"
+    ]
+  }
+}

@@ -1,0 +1,1000 @@
+{
+  "MT-78-ready-402x874": {
+    "sample": "ready",
+    "size": "402x874",
+    "rec": "Khuyến nghị hôm nay\nHồi phục tốt\n\nHồi phục tốt: hôm nay tập cường độ vừa đến cao\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nStrain mục tiêu 11,1–14,1\nStrain mục tiêu từ 11,1 đến 14,1.\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n58\nms\n+4 ms so với nền\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChạy bộ buổi sáng\nChạy bộ buổi sáng, bắt đầu 06:12, 42 phút, Strain 8,9.\nChạy bộ · 06:12 · 42p\n8,9\nStrain\nTập sức mạnh\nTập sức mạnh, bắt đầu 17:45, 35 phút, Strain 6,1.\n17:45 · 35p\n6,1\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-ready-430x932": {
+    "sample": "ready",
+    "size": "430x932",
+    "rec": "Khuyến nghị hôm nay\nHồi phục tốt\n\nHồi phục tốt: hôm nay tập cường độ vừa đến cao\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nStrain mục tiêu 11,1–14,1\nStrain mục tiêu từ 11,1 đến 14,1.\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n58\nms\n+4 ms so với nền\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChạy bộ buổi sáng\nChạy bộ buổi sáng, bắt đầu 06:12, 42 phút, Strain 8,9.\nChạy bộ · 06:12 · 42p\n8,9\nStrain\nTập sức mạnh\nTập sức mạnh, bắt đầu 17:45, 35 phút, Strain 6,1.\n17:45 · 35p\n6,1\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-learning-402x874": {
+    "sample": "learning",
+    "size": "402x874",
+    "rec": "Khuyến nghị hôm nay\nĐang học 5/14 ngày\n\nChưa đủ dữ liệu để gợi ý\n\nKinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.\n\nGiấc ngủ:\nĐeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn (5/14 ngày)",
+    "metrics": "Chỉ số chính\nHRV đêm\n41\nms\nNhịp tim nghỉ\n63\nbpm\nThời lượng ngủ\n6g05p\nSố bước\n5.210\nbước",
+    "activities": "Hoạt động trong ngày\nĐi bộ\nĐi bộ, bắt đầu 07:05, 28 phút, chưa có điểm Strain.\n07:05 · 28p\n—\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        86
+      ],
+      [
+        179,
+        86
+      ],
+      [
+        179,
+        86
+      ],
+      [
+        179,
+        86
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-learning-430x932": {
+    "sample": "learning",
+    "size": "430x932",
+    "rec": "Khuyến nghị hôm nay\nĐang học 5/14 ngày\n\nChưa đủ dữ liệu để gợi ý\n\nKinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.\n\nGiấc ngủ:\nĐeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn (5/14 ngày)",
+    "metrics": "Chỉ số chính\nHRV đêm\n41\nms\nNhịp tim nghỉ\n63\nbpm\nThời lượng ngủ\n6g05p\nSố bước\n5.210\nbước",
+    "activities": "Hoạt động trong ngày\nĐi bộ\nĐi bộ, bắt đầu 07:05, 28 phút, chưa có điểm Strain.\n07:05 · 28p\n—\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        86
+      ],
+      [
+        193,
+        86
+      ],
+      [
+        193,
+        86
+      ],
+      [
+        193,
+        86
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-provisional-402x874": {
+    "sample": "provisional",
+    "size": "402x874",
+    "rec": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút\n\nStrain mục tiêu 10,5–13,0\nStrain mục tiêu từ 10,5 đến 13,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:15 để trả dần nợ ngủ 1g05p\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n47\nms\n−3 ms so với nền\nNhịp tim nghỉ\n58\nbpm\n+1 bpm so với nền\nThời lượng ngủ\n6g42p\n−12p so với nền\nSố bước\n6.718\nbước",
+    "activities": "Hoạt động trong ngày\nĐạp xe quanh hồ\nĐạp xe quanh hồ, bắt đầu 06:30, 55 phút, Strain 9,3.\nĐạp xe · 06:30 · 55p\n9,3\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-provisional-430x932": {
+    "sample": "provisional",
+    "size": "430x932",
+    "rec": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút\n\nStrain mục tiêu 10,5–13,0\nStrain mục tiêu từ 10,5 đến 13,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:15 để trả dần nợ ngủ 1g05p\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n47\nms\n−3 ms so với nền\nNhịp tim nghỉ\n58\nbpm\n+1 bpm so với nền\nThời lượng ngủ\n6g42p\n−12p so với nền\nSố bước\n6.718\nbước",
+    "activities": "Hoạt động trong ngày\nĐạp xe quanh hồ\nĐạp xe quanh hồ, bắt đầu 06:30, 55 phút, Strain 9,3.\nĐạp xe · 06:30 · 55p\n9,3\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-402x874": {
+    "sample": "alert",
+    "size": "402x874",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-430x932": {
+    "sample": "alert",
+    "size": "430x932",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-baseline-402x874": {
+    "sample": "alert-baseline",
+    "size": "402x874",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-baseline-430x932": {
+    "sample": "alert-baseline",
+    "size": "430x932",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms, dưới nền 61 ms của bạn.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-no-baseline-402x874": {
+    "sample": "alert-no-baseline",
+    "size": "402x874",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-no-baseline-430x932": {
+    "sample": "alert-no-baseline",
+    "size": "430x932",
+    "rec": "Lưu ý: HRV thấp 3 ngày liền\n\n58 → 52 → 49 ms.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-multi-402x874": {
+    "sample": "alert-multi",
+    "size": "402x874",
+    "rec": "Cảnh báo: có dấu hiệu sắp ốm\n\nHRV thấp và nhịp tim nghỉ cao cùng sáng nay. Hôm nay nên nghỉ.\nHRV thấp và nhịp tim nghỉ cao cùng sáng nay. Hôm nay nên nghỉ.\n\nHRV: 58 → 52 → 49 ms.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây.\n\nNhịp tim nghỉ: 57 → 58 → 60 bpm, nền 52 bpm.\nNhịp tim nghỉ 3 ngày gần nhất: 57, rồi 58, rồi 60 nhịp mỗi phút, nền 52.\n\nNhịp thở khi ngủ: 16,9 → 17,2 lần/phút, nền 15,1.\nNhịp thở khi ngủ 2 đêm gần nhất: 16,9, rồi 17,2 lần mỗi phút, nền 15,1.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-alert-multi-430x932": {
+    "sample": "alert-multi",
+    "size": "430x932",
+    "rec": "Cảnh báo: có dấu hiệu sắp ốm\n\nHRV thấp và nhịp tim nghỉ cao cùng sáng nay. Hôm nay nên nghỉ.\nHRV thấp và nhịp tim nghỉ cao cùng sáng nay. Hôm nay nên nghỉ.\n\nHRV: 58 → 52 → 49 ms.\nHRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây.\n\nNhịp tim nghỉ: 57 → 58 → 60 bpm, nền 52 bpm.\nNhịp tim nghỉ 3 ngày gần nhất: 57, rồi 58, rồi 60 nhịp mỗi phút, nền 52.\n\nNhịp thở khi ngủ: 16,9 → 17,2 lần/phút, nền 15,1.\nNhịp thở khi ngủ 2 đêm gần nhất: 16,9, rồi 17,2 lần mỗi phút, nền 15,1.\n\nKhuyến nghị hôm nay\nHồi phục vừa\n\nHRV thấp 3 ngày liên tiếp: nên nghỉ nhẹ hôm nay\n\nTập luyện:\nĐi bộ hoặc giãn cơ nhẹ\n\nStrain tối đa 8,0\nStrain tối đa 8,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:00 để đủ 8g00p\n\nHồi phục:\nHRV đêm 58 → 52 → 49 ms: thư giãn, hạn chế rượu bia\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+    "metrics": "Chỉ số chính\nHRV đêm\n49\nms\n−9 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+3 bpm so với nền\nThời lượng ngủ\n6g29p\n−25p so với nền\nSố bước\n7.104\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-no-activities-402x874": {
+    "sample": "no-activities",
+    "size": "402x874",
+    "rec": "Khuyến nghị hôm nay\nHồi phục tốt\n\nHồi phục tốt: hôm nay tập cường độ vừa đến cao\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nStrain mục tiêu 11,1–14,1\nStrain mục tiêu từ 11,1 đến 14,1.\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n58\nms\n+4 ms so với nền\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-no-activities-430x932": {
+    "sample": "no-activities",
+    "size": "430x932",
+    "rec": "Khuyến nghị hôm nay\nHồi phục tốt\n\nHồi phục tốt: hôm nay tập cường độ vừa đến cao\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nStrain mục tiêu 11,1–14,1\nStrain mục tiêu từ 11,1 đến 14,1.\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n58\nms\n+4 ms so với nền\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChưa có hoạt động\nBuổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-insufficient-402x874": {
+    "sample": "insufficient",
+    "size": "402x874",
+    "rec": "Khuyến nghị hôm nay\nChưa có Hồi phục\n\nChưa đủ dữ liệu để gợi ý\n\nĐêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n—\nChưa có dữ liệu\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChạy bộ buổi sáng\nChạy bộ buổi sáng, bắt đầu 06:12, 42 phút, Strain 8,9.\nChạy bộ · 06:12 · 42p\n8,9\nStrain\nTập sức mạnh\nTập sức mạnh, bắt đầu 17:45, 35 phút, Strain 6,1.\n17:45 · 35p\n6,1\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "journalBox": [
+      370,
+      48
+    ],
+    "tiles": [
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ],
+      [
+        179,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ],
+      [
+        80,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-insufficient-430x932": {
+    "sample": "insufficient",
+    "size": "430x932",
+    "rec": "Khuyến nghị hôm nay\nChưa có Hồi phục\n\nChưa đủ dữ liệu để gợi ý\n\nĐêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+    "metrics": "Chỉ số chính\nHRV đêm\n—\nChưa có dữ liệu\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+    "activities": "Hoạt động trong ngày\nChạy bộ buổi sáng\nChạy bộ buổi sáng, bắt đầu 06:12, 42 phút, Strain 8,9.\nChạy bộ · 06:12 · 42p\n8,9\nStrain\nTập sức mạnh\nTập sức mạnh, bắt đầu 17:45, 35 phút, Strain 6,1.\n17:45 · 35p\n6,1\nStrain",
+    "journal": "Ghi nhật ký",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "journalBox": [
+      398,
+      48
+    ],
+    "tiles": [
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ],
+      [
+        193,
+        98
+      ]
+    ],
+    "navBtns": [
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ],
+      [
+        86,
+        64
+      ]
+    ],
+    "errors": []
+  },
+  "MT-78-13-N": {
+    "metrics": "Chỉ số chính\nHRV đêm\n59\nms\nNhịp tim nghỉ\n53\nbpm\nThời lượng ngủ\n8g02p\nSố bước\n14.594\nbước",
+    "journal": "Ghi nhật ký"
+  },
+  "MT-78-02-A": {
+    "metrics": "Chỉ số chính\nHRV đêm\n61\nms\n+6 ms so với nền\nNhịp tim nghỉ\n56\nbpm\n+2 bpm so với nền\nThời lượng ngủ\n6g13p\n−1g06p so với nền\nSố bước\n11.465\nbước\n+1.648 bước so với nền",
+    "journal": "Ghi nhật ký"
+  }
+}

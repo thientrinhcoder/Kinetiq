@@ -1,0 +1,25 @@
+{
+  "h2s": [
+    [
+      "Điểm trong ngày",
+      true
+    ],
+    [
+      "Khuyến nghị hôm nay",
+      false
+    ],
+    [
+      "Chỉ số chính",
+      false
+    ],
+    [
+      "Hoạt động trong ngày",
+      false
+    ]
+  ],
+  "links": [
+    "58 % Hồi phục Hồi phục vừa Xem giải thích.",
+    "73 Giấc ngủ Đủ Xem giải thích.",
+    "8,5 Strain Nhẹ Xem giải thích."
+  ]
+}

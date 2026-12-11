@@ -1,0 +1,43 @@
+{
+  "url": "http://localhost:4853/",
+  "viewport": "402x874 @3x, mobile",
+  "network": {
+    "name": "Fast 4G",
+    "downloadKbps": 1600,
+    "uploadKbps": 750,
+    "latencyMs": 150
+  },
+  "cpuThrottling": 4,
+  "cache": "cold (ngữ cảnh mới, cache tắt)",
+  "runs": [
+    {
+      "run": 1,
+      "lcpMs": 1880,
+      "element": "P"
+    },
+    {
+      "run": 2,
+      "lcpMs": 1892,
+      "element": "P"
+    },
+    {
+      "run": 3,
+      "lcpMs": 1868,
+      "element": "P"
+    },
+    {
+      "run": 4,
+      "lcpMs": 1876,
+      "element": "P"
+    },
+    {
+      "run": 5,
+      "lcpMs": 1876,
+      "element": "P"
+    }
+  ],
+  "medianMs": 1876,
+  "maxMs": 1892,
+  "thresholdMs": 2000,
+  "pass": true
+}

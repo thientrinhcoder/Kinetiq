@@ -1,0 +1,15 @@
+{
+  "id": "MT-77-18",
+  "badToken": {
+    "url": "/dang-nhap?tiep=%2F%3Fngay%3D2026-11-20",
+    "h1": [
+      "Đăng nhập"
+    ]
+  },
+  "validSession": {
+    "url": "?ngay=2026-11-20",
+    "h1": [
+      "Thứ Sáu, 20/11"
+    ]
+  }
+}

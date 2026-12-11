@@ -1,0 +1,18 @@
+{
+  "id": "MT-76-17",
+  "size": "402x874",
+  "backAfterForward": {
+    "url": "?ngay=2026-12-08",
+    "h1": "Thứ Ba, 08/12"
+  },
+  "invalidUrls": {
+    "/?ngay=2026-12-20": {
+      "path": "/",
+      "h1": "Hôm nay, 11/12"
+    },
+    "/?ngay=abc": {
+      "path": "/",
+      "h1": "Hôm nay, 11/12"
+    }
+  }
+}

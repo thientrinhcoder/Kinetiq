@@ -1,0 +1,55 @@
+{
+  "sample": "ready",
+  "size": "430x932",
+  "rec": "Khuyến nghị hôm nay\nHồi phục tốt\n\nHồi phục tốt: hôm nay tập cường độ vừa đến cao\n\nTập luyện:\nSức bền hoặc sức mạnh, 45–60 phút\n\nStrain mục tiêu 11,1–14,1\nStrain mục tiêu từ 11,1 đến 14,1.\n\nGiấc ngủ:\nĐi ngủ lúc 22:30 để đủ 7g30p\n\nHồi phục:\nGiãn cơ 10 phút sau buổi tập\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45 · Uống khoảng 2.450 ml nước",
+  "metrics": "Chỉ số chính\nHRV đêm\n58\nms\n+4 ms so với nền\nNhịp tim nghỉ\n54\nbpm\n−2 bpm so với nền\nThời lượng ngủ\n7g12p\n+18p so với nền\nSố bước\n8.432\nbước",
+  "activities": "Hoạt động trong ngày\nChạy bộ buổi sáng\nChạy bộ buổi sáng, bắt đầu 06:12, 42 phút, Strain 8,9.\nChạy bộ · 06:12 · 42p\n8,9\nStrain\nTập sức mạnh\nTập sức mạnh, bắt đầu 17:45, 35 phút, Strain 6,1.\n17:45 · 35p\n6,1\nStrain",
+  "journal": "Ghi nhật ký",
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "journalBox": [
+    398,
+    48
+  ],
+  "tiles": [
+    [
+      193,
+      98
+    ],
+    [
+      193,
+      98
+    ],
+    [
+      193,
+      98
+    ],
+    [
+      193,
+      98
+    ]
+  ],
+  "navBtns": [
+    [
+      86,
+      64
+    ],
+    [
+      86,
+      64
+    ],
+    [
+      86,
+      64
+    ],
+    [
+      86,
+      64
+    ],
+    [
+      86,
+      64
+    ]
+  ],
+  "errors": []
+}
