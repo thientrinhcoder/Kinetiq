@@ -19,7 +19,7 @@ phẫu thẻ khuyến nghị: `Card` + `RecoveryBadge`, `headline`, các dòng `
 dòng Strain mục tiêu, cảnh báo §9 nổi trên đầu thẻ (chữ và biểu tượng, không chỉ màu). Trạng thái:
 đầy đủ, `Tạm tính`, đang học (`Đang học cơ thể bạn (5/14 ngày)`), `insufficient_data`, có cảnh báo,
 ngày cũ (bộ chọn đã lùi), không có hoạt động (`Chưa có hoạt động`), lỗi, đang tải (skeleton). Bộ chọn
-ngày: nhãn `Hôm nay`, `Hôm qua`, sau đó `Thứ Ba, 09/12`; nút `›` tắt ở hôm nay; vùng chạm ≥ 44×44.
+ngày: nhãn `Hôm nay`, `Hôm qua`, sau đó `Thứ Tư, 09/12`; nút `›` tắt ở hôm nay; vùng chạm ≥ 44×44.
 Ô chỉ số: nhãn, giá trị, chênh nền (`+4 ms`, `−3 bpm`), định dạng theo tiêu chí chung. Hoạt động: tên
 hoặc loại tiếng Việt, giờ `06:10`, thời lượng `45p`, Strain `11,4`. Dùng token và component có sẵn
 (`ScoreRing`, `MetricTile`, `Card`, `RecoveryBadge`, `ListRow`, `Skeleton`); thêm token chỉ khi

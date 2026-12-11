@@ -43,7 +43,7 @@ Test case `it.todo` cho phần thuần (chọn hoạt động, chênh nền, là
 Sở hữu `apps/web/src/app/page.tsx` và `components/today/date-stepper.tsx`, `score-row.tsx`. Bố cục
 trang theo `docs/design/today-screen.md` với vùng giữ chỗ có `data-slot` cho khuyến nghị, chỉ số, hoạt
 động, nhật ký (`fe-cards` lấp ở đợt 3). Bộ chọn ngày đọc `?ngay=`, liên kết `‹ ›`, nhãn `Hôm nay`,
-`Hôm qua`, `Thứ Ba, 09/12`; ba vòng dùng `ScoreRing` `md` theo `score-bands`. Hàm thuần
+`Hôm qua`, `Thứ Tư, 09/12`; ba vòng dùng `ScoreRing` `md` theo `score-bands`. Hàm thuần
 `ringLabel(kind, value)` có test case cho biên 0, 33, 34, 66, 67, 100 (đúng màu và nhãn
 `Cần nghỉ ngơi`, `Hồi phục vừa`, `Hồi phục tốt`), Giấc ngủ 69/70/84/85, Strain 5,9/6/9,9/10/13,9/14/17,9/18.
 Chạy bằng fixture (`NEXT_PUBLIC_KINETIQ_DATA_SOURCE=mock`, kịch bản `ready`, `learning`, thêm
