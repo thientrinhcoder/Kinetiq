@@ -243,4 +243,23 @@ khi ký theo quy trình §12.
 | Q18 | Đã quyết 11/12/2026: thêm `no_main_sleep`, `device_changed` |
 | Còn lại | |
 
+## Câu hỏi phát sinh khi cài đặt (11/12/2026)
+
+Các luồng công thức đã chọn phương án tạm dưới đây và code đang chạy theo đó. Ký duyệt là đồng ý với
+phương án tạm, trừ mục bạn ghi khác.
+
+| Mã | Câu hỏi | Phương án tạm đang chạy | Ví dụ |
+|---|---|---|---|
+| Q21 | Nhiệt độ da không có trong gói Personal: bỏ hẳn dấu hiệu `temp_high` và trần 50 | Bỏ; "≥ 2 trong 4 dấu hiệu" thành "≥ 2 trong 3" | HRV thấp 3 ngày và nhịp nghỉ cao 3 ngày → trần Hồi phục 40 |
+| Q22 | z nhịp thở kẹp ±3 trước khi trừ 1σ (§4.1 không kẹp) | Kẹp, nên z_rr trong [−2; 0] | Nhịp thở cao hơn nền 5σ → z_rr = −2 thay vì −4 |
+| Q23 | Trần Strain mục tiêu 8 (ốm/mệt) làm khoảng co về một điểm | Kẹp cả tâm lẫn hai cận vào trần | Recovery 80 kèm nhật ký ốm → khoảng 8,0–8,0; đề xuất khác: 5,0–8,0 |
+| Q24 | Trần 10 của dải đỏ không bao giờ chạm vì Recovery < 34 cho cận trên tối đa 9,5 | Giữ như đặc tả | Recovery 33 → khoảng 6,5–9,5 |
+| Q25 | Độ đơn điệu dùng độ lệch chuẩn chia 7 hay chia 6 | Chia 7 (tổng thể) | Đổi sang chia 6 làm giá trị giảm khoảng 7,4% |
+| Q26 | Buổi tập không có mẫu nhịp tim trong một ngày có mẫu | TRIMP buổi đó 0; dự phòng theo vùng chỉ áp khi cả ngày không có mẫu | Quên đeo khi bơi 40 phút → Strain buổi bơi 0,0 |
+| Q27 | Mồi EWMA | N ngày đầu dùng trung bình cộng dồn, từ ngày N+1 dùng công thức truy hồi | Ngày 3 của EWMA_7 = trung bình 3 ngày đầu |
+| Q28 | Chỉ số thiếu (null) | Gắn cờ bỏ thành phần như khi ngoài khoảng | Đêm không có nhịp thở → `respiration_component_skipped` |
+| Q29 | Tuổi tính bằng năm của ngày D trừ năm sinh (hồ sơ chỉ có năm) | Như vậy | Sinh 1988, ngày 11/12/2026 → 38 tuổi |
+| Q30 | Hiệu quả ngủ có thể vượt 100% khi Garmin ghi ngủ thực dài hơn khoảng ngủ | Không kẹp | — |
+| Q31 | Cân nặng chưa có nguồn, hiệp không tạ bị bỏ khỏi tải cơ bắp | Bỏ, gắn cờ `bodyweight_sets_skipped` | 3 hiệp hít đất 15 lần → không tính |
+
 Người duyệt: ____ · Ngày: ____

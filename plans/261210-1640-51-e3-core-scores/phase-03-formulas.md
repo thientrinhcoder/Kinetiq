@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Bốn công thức"
-status: pending
+status: completed
 priority: P0
 effort: "4 luồng song song"
 dependencies: [2]
@@ -19,7 +19,7 @@ cờ `illnessSigns` (≥ 2 dấu hiệu §9 tính từ chuỗi z có sẵn), `jo
 (không có ở Personal, bỏ). Test chạy thật: hai test vector §13 phần Hồi phục; hai bộ dữ liệu giống hệt
 gắn nhãn Cirqa và Fenix cho cùng điểm. Kịch bản `manual-tests/58-recovery.md`.
 
-- [ ] Hồi phục, trần an toàn, test vector
+- [x] Hồi phục, trần an toàn, test vector
 
 ## `be-sleep` (#61)
 
@@ -28,7 +28,7 @@ trưa), điểm và dải §5.2, chỉ số phụ §5.3 (trung bình vòng tròn
 test vector §13 phần Giấc ngủ (500,3 phút, 86%, 21:25), trung bình vòng tròn 23:50 và 00:10 cho 00:00.
 Kịch bản `manual-tests/61-sleep.md`.
 
-- [ ] Nhu cầu ngủ, điểm, chỉ số phụ, giờ nên đi ngủ
+- [x] Nhu cầu ngủ, điểm, chỉ số phụ, giờ nên đi ngủ
 
 ## `be-strain` (#63)
 
@@ -38,7 +38,7 @@ bắp §6.4 (nhận `strengthSets[]`; dữ liệu chuẩn hoá chưa có thì tr
 thật: test vector §13 phần Strain (9,8 và 11,0), tính đơn điệu theo TRIMP trên dãy tăng. Kịch bản
 `manual-tests/63-strain.md`.
 
-- [ ] Strain ngày, từng buổi, tải cơ bắp
+- [x] Strain ngày, từng buổi, tải cơ bắp
 
 ## `be-load` (#64)
 
@@ -47,4 +47,4 @@ thật: test vector §13 phần Strain (9,8 và 11,0), tính đơn điệu theo 
 (§11). Test chạy thật: Strain mục tiêu (Recovery 76, ACWR 0,82 → 11,6–14,6), vùng 2 (132–145). Kịch
 bản `manual-tests/64-load-target-zones.md`.
 
-- [ ] Tải 7/28, Strain mục tiêu, vùng nhịp tim
+- [x] Tải 7/28, Strain mục tiêu, vùng nhịp tim

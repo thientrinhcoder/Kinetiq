@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Lưu điểm và API điểm"
-status: pending
+status: in-progress
 priority: P0
 effort: "2 luồng song song"
 dependencies: [3]
