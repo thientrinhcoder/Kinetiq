@@ -1,0 +1,43 @@
+# GET /api/today p95, dev evidence (QA chạy lại chính thức). API cổng 4822, database kinetiq_e4_today, 90 ngày dữ liệu, KINETIQ_RATE_LIMIT_PER_MIN=100000.
+# Cookie đọc từ tệp 600 ngoài repo, không in.
+# 11/12/2026 21:59 +0700 · Node v22.20.0 · Apple M4
+
+$ node tools/perf/today-p95.mjs --url http://localhost:4822/api/today?date=2026-12-11 --cookie-file <tệp cookie> --requests 500 --concurrency 10 --warmup 50
+URL: /api/today?date=2026-12-11
+Khởi động: 50 request; đo: 500 request, 10 luồng song song
+Thời gian đo: 0.63 s (797.6 request/s)
+p50: 12.4 ms
+p95: 15.0 ms
+p99: 17.6 ms
+max: 21.0 ms
+Không phải 2xx: 0
+
+$ node tools/perf/today-p95.mjs --url http://localhost:4822/api/today?date=2026-11-20 --cookie-file <tệp cookie> --requests 500 --concurrency 10 --warmup 50
+URL: /api/today?date=2026-11-20
+Khởi động: 50 request; đo: 500 request, 10 luồng song song
+Thời gian đo: 0.60 s (837.2 request/s)
+p50: 11.7 ms
+p95: 14.3 ms
+p99: 20.8 ms
+max: 23.3 ms
+Không phải 2xx: 0
+
+$ node tools/perf/today-p95.mjs --url http://localhost:4822/api/today --cookie-file <tệp cookie> --requests 500 --concurrency 10 --warmup 50
+URL: /api/today
+Khởi động: 50 request; đo: 500 request, 10 luồng song song
+Thời gian đo: 0.58 s (865.0 request/s)
+p50: 11.4 ms
+p95: 13.9 ms
+p99: 14.8 ms
+max: 15.8 ms
+Không phải 2xx: 0
+
+$ ... --concurrency 1 (một luồng)
+URL: /api/today?date=2026-12-11
+Khởi động: 50 request; đo: 500 request, 1 luồng song song
+Thời gian đo: 2.27 s (220.2 request/s)
+p50: 4.1 ms
+p95: 6.0 ms
+p99: 7.0 ms
+max: 16.3 ms
+Không phải 2xx: 0

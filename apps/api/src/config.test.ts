@@ -18,3 +18,10 @@ describe("config: đọc KINETIQ_TRUST_PROXY", () => {
     expect(readTrustProxy({ KINETIQ_TRUST_PROXY: " uniquelocal " })).toBe("uniquelocal");
   });
 });
+
+describe("config: đọc KINETIQ_RATE_LIMIT_PER_MIN", () => {
+  it.todo("trả 60 khi biến không đặt hoặc chỉ có khoảng trắng");
+  it.todo("trả 600 khi KINETIQ_RATE_LIMIT_PER_MIN=600");
+  it.todo("biên: chấp nhận 1");
+  it.todo("lỗi: từ chối 0, -5, \"abc\", \"30.5\" để dừng khởi động");
+});

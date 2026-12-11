@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import { RecoveryZoneSchema, ScoreCalibrationSchema, recoveryZoneOf } from "./score-common.js";
-import { LoadBandSchema } from "./scores.js";
+import { LoadBandSchema, ScoreFlagSchema } from "./scores.js";
 
 const score100 = z.number().int().min(0).max(100);
 
@@ -10,6 +10,8 @@ export const RecoveryScoreSchema = z
   .object({
     value: score100.nullable(),
     zone: RecoveryZoneSchema.nullable(),
+    /** Cờ lý do của điểm (ví dụ `missing_hrv`), lấy từ `scores.components.flags`; rỗng khi chưa có dòng điểm. */
+    flags: z.array(ScoreFlagSchema),
   })
   .refine((s) => (s.value === null ? s.zone === null : s.zone === recoveryZoneOf(s.value)), {
     message: "zone phải khớp ngưỡng của value (null khi value null)",
@@ -18,7 +20,7 @@ export const RecoveryScoreSchema = z
   .meta({ id: "RecoveryScore" });
 
 export const SleepScoreSchema = z
-  .object({ value: score100.nullable() })
+  .object({ value: score100.nullable(), flags: z.array(ScoreFlagSchema) })
   .meta({ id: "SleepScore" });
 
 /** Strain 0–21, một chữ số thập phân. */
@@ -32,6 +34,7 @@ export const StrainScoreSchema = z
         message: "Strain chỉ có một chữ số thập phân",
       })
       .nullable(),
+    flags: z.array(ScoreFlagSchema),
   })
   .meta({ id: "StrainScore" });
 

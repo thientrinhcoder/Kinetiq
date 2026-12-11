@@ -6,18 +6,20 @@ import { AuthGuard } from "./auth/auth.guard.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { RolesGuard } from "./auth/roles.guard.js";
 import { ApiExceptionFilter } from "./common/api-exception.filter.js";
+import { readRateLimitPerMin } from "./config.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MeModule } from "./me/me.module.js";
 import { ScoresModule } from "./scores/scores.module.js";
 import { SourcesModule } from "./sources/sources.module.js";
 import { SyncModule } from "./sync/sync.module.js";
+import { TodayModule } from "./today/today.module.js";
 
-/** Giới hạn tần suất mặc định: 60 yêu cầu mỗi phút cho mỗi IP. */
-export const RATE_LIMIT = { ttl: 60_000, limit: 60 } as const;
+/** Giới hạn tần suất: `KINETIQ_RATE_LIMIT_PER_MIN` yêu cầu mỗi phút cho mỗi IP (mặc định 60). */
+export const RATE_LIMIT = { ttl: 60_000, limit: readRateLimitPerMin() } as const;
 
 @Module({
-  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule],
+  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, TodayModule],
   providers: [
     // Thứ tự chạy: giới hạn tần suất, xác thực phiên, rồi vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },

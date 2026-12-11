@@ -34,9 +34,9 @@ in p50/p95/p99. Biến `KINETIQ_RATE_LIMIT_PER_MIN` (mặc định 60) cho máy 
 
 Test case `it.todo` cho phần thuần (chọn hoạt động, chênh nền, làm tròn, `updatedAt`) và controller (thường, ngày tương lai, chưa đăng nhập 401, người A không đọc được người B).
 
-- [ ] `GET /api/today`, hàm tóm tắt dùng chung
-- [ ] Seed 90 ngày, script p95, EXPLAIN
-- [ ] `manual-tests/72-today-api.md` (gồm ca p95 và cách ly hai người)
+- [x] `GET /api/today`, hàm tóm tắt dùng chung
+- [x] Seed 90 ngày, script p95, EXPLAIN
+- [x] `manual-tests/72-today-api.md` (gồm ca p95 và cách ly hai người)
 
 ## `fe-rings` (#77)
 

@@ -1,0 +1,15 @@
+# Dev evidence, database kinetiq_e4_today, 90 ngày dữ liệu của một người, role kinetiq_app với app.user_id đặt. Bảng còn nhỏ nên planner chọn Seq Scan; QA chạy lại trên dữ liệu chính thức.
+== 5. cân nặng
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using profiles_pkey on profiles  (cost=0.15..8.18 rows=1 width=4) (actual time=0.003..0.003 rows=0.00 loops=1)
+   Index Cond: (user_id = '<user_id>'::text)
+   Filter: ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text))
+   Index Searches: 1
+   Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 0.090 ms
+ Execution Time: 0.008 ms
+(9 rows)
+

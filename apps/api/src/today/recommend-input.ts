@@ -1,0 +1,111 @@
+import { recoveryZoneOf, type ScoreDay } from "@kinetiq/contracts";
+import {
+  ALERTS,
+  BASELINE,
+  computeBaseline,
+  illnessSignsForDay,
+  targetStrain,
+  validateDay,
+  type BaselineValue,
+  type DayValidationResult,
+  type RecommendInput,
+} from "@kinetiq/scoring";
+import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
+import { lastDays } from "./today-date.js";
+
+export interface RecommendSources {
+  date: string;
+  /** Điểm của `date` đã ghép từ `scores` (chưa làm tròn). */
+  scoreDay: ScoreDay;
+  /** `daily_metrics` và `sleeps` của 28 ngày trước `date` và của `date`. */
+  metrics: readonly DailyMetricRow[];
+  sleeps: readonly SleepRow[];
+  /** Strain đã lưu của 6 ngày trước `date` theo ngày (ngày không có điểm thì không có khoá). */
+  previousStrain: ReadonlyMap<string, number>;
+  weightKg: number | null;
+  /** Tổng thời lượng hoạt động của ngày, phút. */
+  exerciseMinutesToday: number;
+  topSport28d: string | null;
+}
+
+const round1 = (value: number): number => Math.round(value * 10) / 10;
+
+/**
+ * Đầu vào của `recommend()` dựng từ dữ liệu đã lưu: điểm, thành phần và Strain mục tiêu lấy từ `scores`;
+ * nền, số đo 3 ngày và dấu hiệu ốm tính từ `daily_metrics`, `sleeps` bằng đúng hàm hợp lệ và nền của
+ * `@kinetiq/scoring` (cùng kết quả với lần tính điểm). Điểm Hồi phục giữ nguyên số thực, `recommend()` tự
+ * làm tròn khi xếp dải.
+ */
+export function buildRecommendInput(src: RecommendSources): RecommendInput {
+  const { date, scoreDay } = src;
+  const metricByDate = new Map(src.metrics.map((m) => [m.date, m]));
+  const sleepByDate = new Map(src.sleeps.map((s) => [s.date, s]));
+
+  const validated = new Map<string, DayValidationResult>();
+  for (const day of lastDays(date, BASELINE.windowDays + 1)) {
+    const metric = metricByDate.get(day);
+    const sleep = sleepByDate.get(day);
+    validated.set(
+      day,
+      validateDay({
+        mainSleep: sleep ? { asleepMin: sleep.asleepSeconds / 60 } : null,
+        hrvNightMs: metric?.hrvNightMs ?? null,
+        restingHrBpm: metric?.restingHrBpm ?? null,
+        respirationBrpm: sleep?.respirationBrpm ?? null,
+      }),
+    );
+  }
+  const series = (pick: (v: DayValidationResult) => number | null): BaselineValue[] => {
+    const out: BaselineValue[] = [];
+    for (const [day, v] of validated) {
+      const value = pick(v);
+      if (value !== null) out.push({ date: day, value });
+    }
+    return out;
+  };
+  const baselines = {
+    lnHrv: computeBaseline(series((v) => v.baseline.lnHrv), date, BASELINE.sigmaFloor.lnHrv),
+    restingHr: computeBaseline(series((v) => v.baseline.restingHr), date, BASELINE.sigmaFloor.restingHr),
+    respiration: computeBaseline(series((v) => v.baseline.respiration), date, BASELINE.sigmaFloor.respiration),
+  };
+  const today = validated.get(date)!;
+  const illnessSigns = illnessSignsForDay(today, baselines).length >= ALERTS.illnessSigns.minSigns;
+
+  const { recovery, sleep, strain } = scoreDay;
+  const hasSleep = sleep.value !== null;
+  const load = strain.load === null ? null : { acwr: strain.load.acwr, band: strain.load.band };
+
+  // Ngày chưa có điểm Strain thì dòng `scores` không mang Strain mục tiêu; tính lại bằng cùng hàm thuần.
+  let target = strain.target;
+  if (target === null && recovery.value !== null) {
+    const t = targetStrain({ recovery: recovery.value, acwr: load?.acwr ?? null, sickJournal: false, illnessSigns });
+    if (t) target = { min: t.range.min, max: t.range.max, cap: t.cap };
+  }
+
+  return {
+    date,
+    recovery: recovery.value === null ? null : { value: recovery.value, zone: recoveryZoneOf(Math.round(recovery.value)) },
+    sleepScore: sleep.value,
+    hrvZ: recovery.components.find((c) => c.key === "hrv")?.z ?? null,
+    baselines,
+    recentReadings: lastDays(date, ALERTS.hrvLowStreak.days).map((day) => {
+      const v = validated.get(day)!;
+      return { date: day, hrvMs: v.hrvNightMs, restingHrBpm: v.restingHrBpm, respirationBrpm: v.respirationBrpm };
+    }),
+    illnessSigns,
+    strainLast7Days: lastDays(date, 7).map((day) => {
+      if (day === date) return strain.value === null ? null : round1(strain.value);
+      const stored = src.previousStrain.get(day);
+      return stored === undefined ? null : round1(stored);
+    }),
+    load,
+    target,
+    sleepNeedMin: hasSleep ? sleep.need.totalMin : null,
+    sleepDebtMin: hasSleep ? sleep.secondary.debtMin : null,
+    sleepConsistency: hasSleep ? sleep.secondary.consistency : null,
+    bedtime: sleep.bedtime,
+    weightKg: src.weightKg,
+    exerciseHoursToday: src.exerciseMinutesToday / 60,
+    topSport28d: src.topSport28d,
+  };
+}
