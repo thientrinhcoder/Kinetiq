@@ -3314,6 +3314,11 @@
               "number",
               "null"
             ]
+          },
+          "signCount": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4
           }
         },
         "required": [

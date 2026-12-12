@@ -222,12 +222,56 @@ export const AbnormalHrSchema = z
   })
   .meta({ id: "AbnormalHr" });
 
+/**
+ * Dải nền cá nhân của ngày đang xem cho ba chỉ số của cảnh báo lệch nền (Spec §2.2, §9): HRV đêm (ms, dải
+ * lệch vì nền tính trên thang log), nhịp tim nghỉ, nhịp thở khi ngủ (`sleep.resp_avg`). `null` khi chỉ số
+ * còn đang học (dưới 7 ngày hợp lệ trong 28 ngày trước).
+ */
+export const RecoveryBaselineBandsSchema = z
+  .object({
+    hrv: MetricBaselineSchema.nullable(),
+    restingHr: MetricBaselineSchema.nullable(),
+    respiration: MetricBaselineSchema.nullable(),
+  })
+  .meta({ id: "RecoveryBaselineBands" });
+export type RecoveryBaselineBands = z.infer<typeof RecoveryBaselineBandsSchema>;
+
+/**
+ * Một cảnh báo lệch nền đã bật trong một ngày, kèm lời văn cố định đã duyệt (tiêu đề và câu mô tả), chỉ so
+ * với nền của chính người dùng, không nêu bệnh, không khuyên đi khám.
+ */
+export const BaselineAlertEventSchema = RecommendationAlertSchema.safeExtend({
+  date: LocalDateSchema,
+  title: z.string().min(1),
+  message: z.string().min(1),
+}).meta({ id: "BaselineAlertEvent" });
+export type BaselineAlertEvent = z.infer<typeof BaselineAlertEventSchema>;
+
+/** Lịch sử cảnh báo lệch nền `from`…`to` (tối đa 90 ngày, kết thúc ở ngày đang xem), mới trước. */
+export const BaselineAlertHistorySchema = z
+  .object({
+    from: LocalDateSchema,
+    to: LocalDateSchema,
+    /** Câu chung dưới thẻ: so với mức nền, không phải chẩn đoán. */
+    note: z.string().min(1),
+    events: z
+      .array(BaselineAlertEventSchema)
+      .refine((list) => list.every((e, i) => i === 0 || list[i - 1]!.date >= e.date), { message: "events phải mới trước" }),
+  })
+  .refine((h) => h.from <= h.to, { message: "from không sau to", path: ["from"] })
+  .meta({ id: "BaselineAlertHistory" });
+export type BaselineAlertHistory = z.infer<typeof BaselineAlertHistorySchema>;
+
 export const RecoveryScreenResponseSchema = z
   .object({
     ...screenBase("recovery"),
     /** Cảnh báo lệch nền đang bật (Spec §9), cùng dạng với màn Hôm nay. */
     alerts: z.array(RecommendationAlertSchema),
     abnormalHr: AbnormalHrSchema,
+    /** Dải nền của ngày đang xem; vắng ở phản hồi cũ. */
+    baselineBands: RecoveryBaselineBandsSchema.optional(),
+    /** Lịch sử cảnh báo lệch nền 90 ngày; vắng ở phản hồi cũ. */
+    alertHistory: BaselineAlertHistorySchema.optional(),
   })
   .superRefine(coverage("recovery"))
   .meta({ id: "RecoveryScreenResponse" });

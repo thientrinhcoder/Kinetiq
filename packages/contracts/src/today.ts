@@ -124,6 +124,8 @@ export const RecommendationAlertSchema = z
     unit: z.enum(["ms", "bpm", "brpm"]).nullable(),
     /** Nền cá nhân cùng đơn vị với `series` (HRV theo ms, không phải ln); `null` với dấu hiệu ốm. */
     baseline: z.number().nullable(),
+    /** Số dấu hiệu lệch nền cùng ngày của `illness` (2–4); vắng ở mã khác và ở phản hồi cũ. */
+    signCount: z.number().int().min(2).max(4).optional(),
   })
   .meta({ id: "RecommendationAlert" });
 

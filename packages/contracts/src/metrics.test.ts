@@ -1,5 +1,13 @@
 import { describe, it } from "vitest";
 
+describe("RecoveryScreenResponseSchema: dải nền và lịch sử cảnh báo", () => {
+  it.todo("phản hồi cũ không có baselineBands, alertHistory vẫn hợp lệ");
+  it.todo("baselineBands.hrv dải lệch 53,54–62,83 quanh tâm 58 được nhận; low > mean bị từ chối");
+  it.todo("alertHistory events mới trước được nhận; sắp cũ trước bị từ chối 'events phải mới trước'");
+  it.todo("lỗi: alertHistory.from sau to bị từ chối");
+  it.todo("lỗi: BaselineAlertEvent thiếu title hoặc message rỗng bị từ chối");
+});
+
 describe("metrics: giá trị chỉ số", () => {
   it.todo("MetricValue ok có số ở value, nền { mean, sd, low, high } tuỳ chọn");
   it.todo("nền HRV không đối xứng { mean 58, sd 5, low 53,54, high 62,83 } được nhận");

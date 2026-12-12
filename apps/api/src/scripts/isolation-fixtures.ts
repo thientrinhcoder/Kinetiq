@@ -56,6 +56,8 @@ export interface SeededData {
   scoreDate: string;
   /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
   marker: string;
+  /** Mã hoạt động (Garmin) của B, tham số `:id` của `GET /api/activities/:id`. */
+  activityId: string;
   rowIds: Record<string, string>;
   /** Chuỗi chỉ có trong dữ liệu của B; thấy ở phản hồi cho A là lộ. */
   secretsInData: Array<{ label: string; value: string }>;
@@ -283,6 +285,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
     passkeyId,
     scoreDate: SCORE_DATE,
     marker,
+    activityId: `act-${marker}`,
     rowIds,
     secretsInData: [
       { label: "dấu dữ liệu của lượt chạy", value: marker },
