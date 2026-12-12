@@ -33,7 +33,11 @@ export async function lockUserDerived(tx: UserTransaction, userId: string): Prom
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`recompute-derived:${userId}`}, 0))`);
 }
 
-/** Dòng Năng lượng đã lưu gần nhất trước `date` (phiên bản hiện hành), kèm số dư. */
+/**
+ * Dòng Năng lượng đã đóng (`atBed` khác null) gần nhất trước `date` (phiên bản hiện hành), kèm số dư.
+ * Dòng chưa đóng (cửa sổ bị cắt ở lần đồng bộ trước giờ đi ngủ) không dùng được: số dư của nó thiếu phần
+ * còn lại của ngày, nên lượt tính phải bắt đầu lại từ ngày đó (ngày sau dòng đã đóng trả về ở đây).
+ */
 export async function readCarryBefore(
   tx: UserTransaction,
   userId: string,
@@ -48,6 +52,7 @@ export async function readCarryBefore(
         eq(derivedDays.kind, "energy"),
         eq(derivedDays.algoVersion, ALGO_VERSION),
         lt(derivedDays.metricDate, date),
+        sql`${derivedDays.summary} ->> 'atBed' is not null`,
       ),
     )
     .orderBy(desc(derivedDays.metricDate))

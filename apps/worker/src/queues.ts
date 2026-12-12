@@ -82,6 +82,11 @@ export interface RecomputeDerivedJob {
   userId: string;
   /** Ngày `YYYY-MM-DD` (giờ Việt Nam), tăng dần, không trùng, ít nhất một ngày. */
   dates: string[];
+  /**
+   * `true` khi job do lô cuối của `recompute-history` xếp: tính lại cả chuỗi từ ngày đầu có mẫu, bỏ qua số
+   * dư đã lưu, để Năng lượng lịch sử đọc Hồi phục và nhu cầu ngủ của phiên bản mới.
+   */
+  full?: boolean;
 }
 
 export interface QueuePayloads {
@@ -376,20 +381,23 @@ export function assertRecomputeDerivedJob(data: unknown): asserts data is Recomp
       throw new TypeError(`Ngày "${String(date)}" của job tính lại Căng thẳng và Năng lượng phải là ngày YYYY-MM-DD có thật`);
     }
   }
+  if (job.full !== undefined && typeof job.full !== "boolean") {
+    throw new TypeError("Cờ full của job tính lại Căng thẳng và Năng lượng phải là true hoặc false");
+  }
 }
 
 /**
- * Xếp job `recompute-derived` sau một job `recompute-scores` đã xong, cùng người và cùng ngày:
- * `id = jobIdFromKey("recompute-derived", <user>:<id job recompute-scores>)`, nên job điểm chạy lại (thử lại
- * sau lỗi) không sinh job thứ hai, khi đó trả `null`.
+ * Xếp job `recompute-derived` sau một job điểm đã xong (`recompute-scores`, hoặc lô cuối của
+ * `recompute-history`), cùng người: `id = jobIdFromKey("recompute-derived", <user>:<id job điểm>)`, nên job
+ * điểm chạy lại (thử lại sau lỗi) không sinh job thứ hai, khi đó trả `null`.
  */
 export async function sendRecomputeDerived(
   boss: JobSender,
   job: RecomputeDerivedJob,
-  options: { scoresJobId: string },
+  options: { afterJobId: string },
 ): Promise<string | null> {
   assertRecomputeDerivedJob(job);
-  if (!options.scoresJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job recompute-scores");
-  const key = `${job.userId}:${options.scoresJobId}`;
+  if (!options.afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
+  const key = `${job.userId}:${options.afterJobId}`;
   return boss.send(QUEUES.recomputeDerived, job, { id: jobIdFromKey(QUEUES.recomputeDerived, key) });
 }

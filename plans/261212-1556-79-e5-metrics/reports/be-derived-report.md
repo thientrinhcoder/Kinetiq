@@ -86,7 +86,7 @@ lập 4943. Ngày chạy: 12/12/2026.
 
 ## Lệch so với yêu cầu, quyết định cần ghi nhận
 
-1. **Lỗi công thức (không sửa, thuộc be-formulas):** `maxRollingMean` trong
+1. **Lỗi công thức (đã sửa ở be-formulas, `settleStressFloat` đã bỏ sau khi merge):** `maxRollingMean` trong
    `packages/scoring/src/stress/stress.ts` cộng trừ dồn tổng trượt, nên 15 bước bằng 100 cho ra
    `100.00000000000001`. Chạy thật có 7 ngày trượt `StressDaySchema` (`max ≤ 100`). Phía worker bù bằng
    `settleStressFloat`: chỉ nắn sai số dưới 1e-9 về biên (`max` ≤ 100, `max` ≥ `avg`). Cách sửa đúng là
@@ -117,6 +117,33 @@ lập 4943. Ngày chạy: 12/12/2026.
 12. Để chạy `rls:check` cục bộ, đã chép `KINETIQ_DATABASE_URL` từ `apps/api/.env` vào `.env` gốc của
     worktree. Tệp này không commit.
 
+## Sửa sau review đợt 2
+
+Đã merge `feat/e5-metrics` (có bản sửa `maxRollingMean`) và bỏ `settleStressFloat` ở worker. Sau merge,
+`derived:recompute --from 2026-10-15` ghi lại 19 dòng Căng thẳng, do công thức đã sửa; chạy lần hai ghi 0.
+
+1. **Số dư của ngày chưa đóng.**
+   - Đã sửa: `readCarryBefore` chỉ nhận dòng đã đóng (`summary->>'atBed'` khác null). Gặp dòng chưa đóng thì
+     lượt tính lùi về ngày đó và tính lại cả Căng thẳng ngày đó. Dòng có nội dung không đổi không bị ghi.
+   - Probe của reviewer chạy trên worktree này cho cùng số liệu lỗi (cách chạy cũ):
+     - Số dư lúc 22:00 là 28, `gapMin` 0. Đúng ra phải là 16, `gapMin` 360.
+     - Năng lượng D+1 là 19, đúng ra là 7.
+   - Cách sửa cho lượt bắt đầu ở D, tức đúng nhánh "tính lại cả D và D+1" của probe.
+   - Chạy thật (MT-231S-08):
+     - Đặt dòng 13/11 thành chưa đóng với số dư 70, rồi chạy job từ 14/11.
+     - Khoảng tính lùi về 13/11, và `atBed` 13/11 trở lại 6,2.
+2. **Đổi `ALGO_VERSION`.**
+   - Đã sửa: lô cuối của `recompute-history` xếp `recompute-derived` với `full: true`. Job này bỏ qua số dư
+     đã lưu và tính cả chuỗi từ ngày đầu có mẫu.
+   - Id job cố định từ `<user>:<id job lô cuối>`.
+   - Chỉ xếp khi phiên bản của lượt là `ALGO_VERSION`. Với nhãn dev `KINETIQ_DEV_ALGO_VERSION` thì không xếp,
+     vì Năng lượng chỉ đọc điểm của `ALGO_VERSION`.
+   - Chưa chạy thật ca này (MT-231S-09). Chỉ có `it.todo` và typecheck.
+3. **Hợp đồng nội bộ worker (thêm, không đổi nghĩa):**
+   - `RecomputeDerivedJob.full?`.
+   - `sendRecomputeDerived` đổi tên tuỳ chọn `scoresJobId` thành `afterJobId`.
+   - `processRecomputeHistoryJob` nhận thêm `jobId` và trả `derivedJobId`.
+
 ## Ngủ trưa
 
 Theo yêu cầu của điều phối, `derived-store.ts` (`napIntervals`) đọc `day_series` loại `nap` của các ngày
@@ -139,6 +166,5 @@ API 4923 không chạy server. `isolation:check` tự dựng app trong tiến tr
 ## Câu hỏi mở
 
 - PO: sàn σ của luật thở (TB 2 điểm, dải Cao 1 điểm %) có giữ không?
-- be-formulas: sửa sai số số thực của `maxRollingMean`? Sau khi sửa có thể bỏ `settleStressFloat`.
 - Luồng `be-today-spikes` cần truyền `stressDays` (28 ngày trước và hôm qua, có `series`) và `energyToday`
   vào `recommend()` từ `derived_days` thì Hôm nay mới hiện câu §10.6.

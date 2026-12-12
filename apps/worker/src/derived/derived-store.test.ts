@@ -15,6 +15,7 @@ describe("loadDerivedDataset", () => {
 
 describe("readCarryBefore", () => {
   it.todo("trả dòng energy gần nhất trước ngày, cùng algo_version, kèm carry");
+  it.todo("bỏ qua dòng chưa đóng (atBed null, đồng bộ trước giờ đi ngủ): trả dòng đã đóng trước nó hoặc null");
   it.todo("carry hỏng (thiếu trường, không phải số): coi như không có, tính lại cả chuỗi");
 });
 

@@ -17,7 +17,11 @@ export async function processRecomputeDerivedJob(
   assertRecomputeDerivedJob(data);
   const dates = [...data.dates].sort();
   const today = vnDateOf(now);
-  return recomputeUserDerived(db, { userId: data.userId, stressDates: stressDatesFor(dates, today), energyFrom: dates[0]! }, { now });
+  return recomputeUserDerived(
+    db,
+    { userId: data.userId, stressDates: stressDatesFor(dates, today), energyFrom: dates[0]!, full: data.full === true },
+    { now },
+  );
 }
 
 /** Handler `recompute-derived`: tính lại Căng thẳng và Năng lượng một người sau khi điểm đã tính lại. */
