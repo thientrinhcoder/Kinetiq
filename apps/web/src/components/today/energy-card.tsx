@@ -7,13 +7,21 @@ import { updatedAtText } from "@/components/metrics/stress/stress-format";
 import { cardVariants } from "@/components/ui/card";
 import { EMPTY_VALUE, formatNumber, getVnDateParts } from "@/lib/format";
 import { energyBandLabel } from "@/lib/metrics/labels";
+import { screenHref } from "@/lib/metrics/screen-params";
 
 /*
  * Thẻ Năng lượng trên màn Hôm nay (docs/design/today-screen.md mục 10): vòng, ba số, Body Battery của Garmin
- * để đối chiếu và mốc cập nhật. Cả thẻ là một liên kết tới phần Năng lượng của màn Stress và năng lượng.
+ * để đối chiếu và mốc cập nhật. Cả thẻ là một liên kết tới phần Năng lượng của màn Stress và năng lượng,
+ * giữ `?ngay=` của ngày đang xem.
  */
 
-export const ENERGY_CARD_HREF = "/chi-so/stress#nang-luong";
+const ENERGY_SECTION_PATH = "/chi-so/stress";
+const ENERGY_SECTION_HASH = "#nang-luong";
+
+/** Liên kết sang mục Năng lượng của màn Stress, mang theo `?ngay=` của ngày đang xem (hôm nay thì không ghi). */
+export function energyCardHref(date: string, today: string): string {
+  return `${screenHref(ENERGY_SECTION_PATH, { date, today })}${ENERGY_SECTION_HASH}`;
+}
 const HEADING_ID = "nang-luong-tieu-de";
 const EMPTY_TITLE = "Chưa có Năng lượng";
 const NEED_HEART_RATE = "Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng.";
@@ -68,9 +76,6 @@ export function describeEnergyCard(energy: TodayEnergy | null | undefined, date:
   return sentences.join(" ");
 }
 
-/** Vòng bên trong thẻ: bỏ nền và đệm riêng của `MiniRing` để thẻ ngoài là vỏ duy nhất. */
-const RING_CLASS = "min-h-0 flex-1 bg-transparent p-0";
-
 function Figure({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
@@ -99,14 +104,14 @@ export function EnergyCard({ energy, date, today }: EnergyCardProps) {
         Năng lượng
       </h2>
       <Link
-        href={ENERGY_CARD_HREF}
+        href={energyCardHref(date, today)}
         aria-label={describeEnergyCard(energy, date, today)}
         data-state={energy ? (energy.calibration.stage === "calibrating" ? "learning" : "full") : "empty"}
         className={cardVariants({ interactive: true })}
       >
         <div aria-hidden="true" className="flex min-w-0 flex-col gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <MiniRing kind="energy" value={energy?.current ?? null} calibration={energy?.calibration} order={3} className={RING_CLASS} />
+            <MiniRing kind="energy" value={energy?.current ?? null} calibration={energy?.calibration} order={3} flat className="flex-1" />
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-subtle" />
           </div>
           {energy ? (

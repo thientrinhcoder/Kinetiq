@@ -3,7 +3,7 @@ import { CircleSlash } from "lucide-react";
 import type { ReactNode } from "react";
 import { MetricsDetailsSection } from "@/components/metrics/frame";
 import { ListGroup, ListRow } from "@/components/ui/list-row";
-import { baselineDeltaText, displayMetric, findMetric, NO_DATA_TEXT, UNSUPPORTED_TEXT, baselineDelta } from "@/lib/metrics/metric-values";
+import { baselineNote, NO_DATA_TEXT, UNSUPPORTED_TEXT, viewMetric } from "@/lib/metrics/metric-display";
 import { RECOVERY_DETAIL_GROUPS } from "./recovery-details-model";
 
 function NoData() {
@@ -25,28 +25,27 @@ const ROW_NOTES: Partial<Record<MetricCode, string>> = {
 };
 
 function row(metrics: ReadonlyArray<MetricValue>, code: MetricCode): ReactNode {
-  const metric = findMetric(metrics, code);
-  const display = displayMetric(metric, code);
+  const view = viewMetric(metrics, code);
   const title = METRIC_CATALOG[code].nameVi;
   const key = code;
-  if (display.status === "unsupported") {
+  if (view.status === "unsupported") {
     return (
       <li key={key}>
         <ListRow title={title} trailing={<Unsupported />} />
       </li>
     );
   }
-  if (display.status === "no_data") {
+  if (view.status === "no_data") {
     return (
       <li key={key}>
         <ListRow title={title} trailing={<NoData />} />
       </li>
     );
   }
-  const note = ROW_NOTES[code] ?? baselineDeltaText(code, baselineDelta(metric)) ?? undefined;
+  const note = ROW_NOTES[code] ?? baselineNote(view)?.text;
   return (
     <li key={key}>
-      <ListRow title={title} description={note} value={display.text} />
+      <ListRow title={title} description={note} value={view.full} />
     </li>
   );
 }
@@ -63,7 +62,7 @@ export function RecoveryDetails({ metrics }: RecoveryDetailsProps) {
   return (
     <>
       {RECOVERY_DETAIL_GROUPS.map((group) => {
-        const states = group.codes.map((code) => displayMetric(findMetric(metrics, code), code).status);
+        const states = group.codes.map((code) => viewMetric(metrics, code).status);
         const allEmpty = states.every((status) => status === "no_data");
         return (
           <MetricsDetailsSection key={group.title} title={group.title}>

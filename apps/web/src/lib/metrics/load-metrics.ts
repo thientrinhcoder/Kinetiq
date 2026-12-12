@@ -15,7 +15,8 @@ export interface LoadMetricsOptions {
   scenario?: MockScenario;
 }
 
-async function metricsDataSource({ scenario }: LoadMetricsOptions): Promise<DataSource> {
+/** Nguồn dữ liệu của yêu cầu hiện tại: mock đọc fixture, api chuyển tiếp cookie phiên. Dùng chung cho mọi lối nạp của tab Chỉ số. */
+export async function metricsDataSource({ scenario }: LoadMetricsOptions): Promise<DataSource> {
   if (DATA_SOURCE_KIND === "mock") return getDataSource({ scenario });
   const cookie = (await headers()).get("cookie");
   return createApiDataSource(createApiClient({ headers: cookie ? { cookie } : undefined }));

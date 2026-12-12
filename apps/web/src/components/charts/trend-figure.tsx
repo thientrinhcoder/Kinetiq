@@ -98,10 +98,11 @@ export interface TrendFigureProps {
   headingLevel: ChartHeadingLevel;
   readoutDefault: TrendReadoutDefault;
   demoSelected?: string;
+  aside?: string;
 }
 
 export function TrendFigure(props: TrendFigureProps) {
-  const { metric, trend, title, name, idBase, summary, state, today, learningLabel, headingLevel, readoutDefault, demoSelected } = props;
+  const { metric, trend, title, name, idBase, summary, state, today, learningLabel, headingLevel, readoutDefault, demoSelected, aside } = props;
   const def = METRIC_CATALOG[metric];
   const ids = chartIds(idBase);
   const [plotRef, width] = useChartWidth();
@@ -156,7 +157,7 @@ export function TrendFigure(props: TrendFigureProps) {
   return (
     <ChartFigure chart="trend" state={state} idBase={idBase} summary={summary} busy={pendingRange !== null}>
       <figcaption className="flex min-w-0 flex-col gap-3">
-        <ChartTitle id={ids.title} level={headingLevel}>
+        <ChartTitle id={ids.title} aside={aside} level={headingLevel}>
           {title}
         </ChartTitle>
         <div data-part="readout" className="flex h-12 min-w-0 flex-col">

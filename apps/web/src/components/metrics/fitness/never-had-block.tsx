@@ -1,7 +1,7 @@
 import { METRIC_CATALOG, type MetricCode } from "@kinetiq/contracts";
 import { CircleSlash } from "lucide-react";
 import { ChartFigure, ChartStateBlock, ChartTitle, chartIdFromCode, chartIds, type ChartHeadingLevel } from "@/components/charts/chart-frame";
-import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-values";
+import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-display";
 
 /** Phần thân dưới tiêu đề của thẻ xu hướng (đọc số 48 + 12 + SVG 176 + 12 + chú giải 16), để thẻ không nhảy. */
 const BODY_HEIGHT = 264;

@@ -76,7 +76,7 @@ export function MetricCell({ label, view, tone = "text", withBaseline = false, s
 export interface MetricSummaryCardProps {
   /** Tiêu đề ẩn của thẻ: `Tóm tắt đêm 30/11 tới 01/12`. */
   srTitle: string;
-  /** Vòng điểm `MiniRing` đã dựng; thẻ bỏ nền và đệm của chính vòng để không có thẻ trong thẻ. */
+  /** Vòng điểm `MiniRing flat` đã dựng, để không có thẻ trong thẻ. */
   ring: ReactNode;
   /** Dòng phụ dưới vòng (ví dụ `+1,6 so với nền`); bỏ khi không có. */
   ringNote?: ReactNode;
@@ -89,9 +89,6 @@ export interface MetricSummaryCardProps {
   children: ReactNode;
   id: string;
 }
-
-/** Lớp đưa `MiniRing` (vốn là một thẻ) về hàng phẳng trong thẻ tóm tắt. */
-export const RING_FLAT_CLASS = "min-h-0 bg-transparent p-0";
 
 export function MetricSummaryCard({ srTitle, ring, ringNote, calibration, score, updatedAt, children, id }: MetricSummaryCardProps) {
   const learning = calibration ? learningWithValue(calibration, score ?? null) : null;

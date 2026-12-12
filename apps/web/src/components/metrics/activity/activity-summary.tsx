@@ -1,7 +1,7 @@
 import type { ActivityDetail } from "@kinetiq/contracts";
 import { METRIC_CATALOG } from "@kinetiq/contracts";
 import { MiniRing } from "@/components/charts/mini-ring";
-import { MetricCell, MetricSummaryCard, RING_FLAT_CLASS } from "@/components/metrics/sleep/metric-summary";
+import { MetricCell, MetricSummaryCard } from "@/components/metrics/sleep/metric-summary";
 import { numberOf, viewMetric } from "@/lib/metrics/metric-display";
 import { summaryCodes } from "./activity-layout";
 
@@ -23,7 +23,8 @@ export function ActivitySummary({ detail }: { detail: ActivityDetail }) {
           kind="strain"
           value={strain}
           state={strain === null ? { kind: "unscored", reasons: [] } : { kind: "full" }}
-          className={RING_FLAT_CLASS}
+          name="Strain buổi tập"
+          flat
         />
       }
     >

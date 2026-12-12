@@ -17,14 +17,13 @@ export interface EnergyDayCardProps {
 }
 
 /**
- * Khối 3: đường Năng lượng trong ngày. `Cập nhật lúc …` đứng ở dòng cuối cùng nền với thẻ vì số liệu chỉ tới
- * lần đồng bộ gần nhất.
+ * Khối 3: đường Năng lượng trong ngày. `Cập nhật lúc …` đứng ở chân thẻ vì số liệu chỉ tới lần đồng bộ gần nhất.
  */
 export function EnergyDayCard({ day, vendorSeries, date, today, nowMinute }: EnergyDayCardProps) {
   const empty = day === null || day.current === null || day.series.length === 0;
   const updated = day && !empty ? updatedAtText(day.updatedAt, date) : null;
   return (
-    <div data-slot="energy-day" className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface">
+    <div data-slot="energy-day" className="min-w-0">
       <DayCurve
         kind="energy"
         day={day ?? emptyEnergyDay(date)}
@@ -34,8 +33,8 @@ export function EnergyDayCard({ day, vendorSeries, date, today, nowMinute }: Ene
         nowMinute={nowMinute}
         headingLevel={2}
         id={ENERGY_DAY_ID}
+        footer={<p className="min-h-4 text-caption text-text-subtle">{updated}</p>}
       />
-      <p className="-mt-1 min-h-4 px-4 pb-4 text-caption text-text-subtle box-content">{updated}</p>
     </div>
   );
 }

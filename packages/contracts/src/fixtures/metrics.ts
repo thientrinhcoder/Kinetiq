@@ -577,9 +577,10 @@ export const trendSteps90Fixture = TrendResponseSchema.parse({
   range: 90,
   end: DATE,
   status: "ok",
+  // Ngày cuối là 8.432 bước, khớp số của màn Sinh hoạt (`activity_day.steps`).
   points: trendPoints(
     DATE,
-    Array.from({ length: 90 }, (_, i) => 6200 + ((i * 1373) % 4100)),
+    Array.from({ length: 90 }, (_, i) => (i === 89 ? 8432 : 6200 + ((i * 1373) % 4100))),
   ),
   baseline: sym(8250, 1180),
 });
@@ -613,7 +614,42 @@ export const trendHrvCycleFixture = TrendResponseSchema.parse({
 });
 
 /**
+ * Xu hướng 7, 30 và 90 ngày của một mã điểm 0–100 (Căng thẳng, Năng lượng): dao động quanh `center` theo công
+ * thức cố định, vài ngày không đeo để trống, ngày cuối đúng bằng `last` (số của ngày trên màn Stress).
+ */
+function scoreTrends(
+  metric: TrendResponse["metric"],
+  { last, center, spread, floor = 0, baseline = null }: { last: number; center: number; spread: number; floor?: number; baseline?: TrendResponse["baseline"] },
+): TrendResponse[] {
+  return ([7, 30, 90] as const).map((range) => {
+    const values = Array.from({ length: range }, (_, i): number | null => {
+      if (i === range - 1) return last;
+      // Mỗi 11 ngày một ngày không đeo, trừ cửa sổ 7 ngày để dòng đọc số các ngày gần đây luôn có số.
+      if (range > 7 && i % 11 === 5) return null;
+      const wave = ((i * 7 + metric.length) % 9) - 4;
+      return Math.min(100, Math.max(floor, Math.round(center + (wave * spread) / 4)));
+    });
+    return TrendResponseSchema.parse({ metric, range, end: DATE, status: "ok", points: trendPoints(DATE, values), baseline });
+  });
+}
+
+/** Sáu xu hướng của màn Stress và năng lượng; chỉ Căng thẳng có dải nền `25–37` như thiết kế. */
+export const stressEnergyTrendFixtures: ReadonlyArray<TrendResponse> = [
+  ...scoreTrends("stress.self_avg", { last: 38, center: 31, spread: 8, baseline: sym(31, 6) }),
+  ...scoreTrends("stress.self_sleep_avg", { last: 12, center: 14, spread: 6 }),
+  ...scoreTrends("stress.avg", { last: 32, center: 30, spread: 8 }),
+  ...scoreTrends("energy.self_wake", { last: 94, center: 82, spread: 14, floor: 5 }),
+  ...scoreTrends("energy.self_bed", { last: 29, center: 30, spread: 10, floor: 5 }),
+  ...scoreTrends("energy.vendor_max", { last: 92, center: 86, spread: 12, floor: 5 }),
+];
+
+/**
  * Xu hướng mẫu theo mã chỉ số và cửa sổ cho chế độ mock, ca có nền đầy đủ. Ca đang học
  * (`trendRecoveryLearning90Fixture`) chỉ dùng cho kịch bản `learning`.
  */
-export const trendFixtures: ReadonlyArray<TrendResponse> = [trendHrv30Fixture, trendRestingHr7Fixture, trendSteps90Fixture];
+export const trendFixtures: ReadonlyArray<TrendResponse> = [
+  trendHrv30Fixture,
+  trendRestingHr7Fixture,
+  trendSteps90Fixture,
+  ...stressEnergyTrendFixtures,
+];

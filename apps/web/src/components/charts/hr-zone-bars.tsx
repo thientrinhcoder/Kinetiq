@@ -81,7 +81,7 @@ export function HrZoneBars({
           height={BODY_HEIGHT}
           icon={<CircleSlash strokeWidth={1.75} />}
           title="Thiết bị không hỗ trợ"
-          description="Đồng hồ này không đo công suất."
+          description="Gói Garmin Personal không trả chỉ số này."
         />
       </ChartFigure>
     );

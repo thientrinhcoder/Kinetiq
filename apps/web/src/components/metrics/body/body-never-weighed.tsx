@@ -1,6 +1,6 @@
 import { CircleSlash } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-values";
+import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-display";
 
 /**
  * Tài khoản chưa từng có số cân (docs/design/metrics-body.md mục 3.4): cân nặng và thành phần cơ thể gộp

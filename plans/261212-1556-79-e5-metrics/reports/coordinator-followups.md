@@ -50,19 +50,21 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-today-spikes | Một lần kéo `daily-stress`, `body-battery` thật để so E(t) với Body Battery giờ đi ngủ | chủ dự án cho phép (gọi Garmin thật) | Mở |
 | be-today-spikes | `vigorousDaysAvg`/`vigorousMinutesAvg` là trung bình mỗi tuần trên 6 tuần; ngưỡng ngày mạnh của Garmin chưa xác định | — | Đã chốt |
 | be-today-spikes | Tin sáng chưa có chỗ dựng; E8 gọi `TodayService.getStressEnergy` hay route HTTP | E8 quyết | Mở |
-| fe-stress-energy | Bộ chọn ngày xuống ba dòng cạnh tiêu đề dài `Stress và năng lượng` ở 402px | luồng đánh bóng dùng chung (sau đợt 3) | Mở |
-| fe-stress-energy | `DayCurve` thiếu chỗ chân thẻ và câu đọc số mặc định thiếu `khi ngủ`, ngày cũ ghi `Trung bình cả ngày` | luồng đánh bóng dùng chung | Mở |
-| fe-stress-energy | `TrendChart` không có prop `aside`; nhãn `Ước tính từ nhịp tim` đang đặt tuyệt đối | luồng đánh bóng dùng chung | Mở |
-| fe-stress-energy | Khung xương Hôm nay chưa có chỗ cho thẻ Năng lượng (lệch bố cục khi tải) | luồng đánh bóng dùng chung | Mở |
-| fe-stress-energy | Mở thẳng `/chi-so/stress#nang-luong` không tự cuộn (mục nằm trong `Suspense`) | luồng đánh bóng dùng chung | Mở |
-| fe-stress-energy | Không có fixture xu hướng Căng thẳng/Năng lượng nên sáu thẻ xu hướng mock trống | luồng đánh bóng dùng chung (thêm fixture) | Mở |
+| fe-stress-energy | Bộ chọn ngày xuống ba dòng cạnh tiêu đề dài `Stress và năng lượng` ở 402px | luồng đánh bóng dùng chung (sau đợt 3) | Đã sửa (`fe-polish`) |
+| fe-stress-energy | `DayCurve` thiếu chỗ chân thẻ và câu đọc số mặc định thiếu `khi ngủ`, ngày cũ ghi `Trung bình cả ngày` | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-stress-energy | `TrendChart` không có prop `aside`; nhãn `Ước tính từ nhịp tim` đang đặt tuyệt đối | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-stress-energy | Khung xương Hôm nay chưa có chỗ cho thẻ Năng lượng (lệch bố cục khi tải) | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-stress-energy | Mở thẳng `/chi-so/stress#nang-luong` không tự cuộn (mục nằm trong `Suspense`) | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-stress-energy | Không có fixture xu hướng Căng thẳng/Năng lượng nên sáu thẻ xu hướng mock trống | luồng đánh bóng dùng chung (thêm fixture) | Đã sửa (`fe-polish`) |
 | fe-sleep-strain | MT-87-12: so màn Giấc ngủ với Garmin Connect | chủ dự án | Mở |
-| fe-sleep-strain | `metricsDataSource` trong `load-metrics.ts` là private nên `load-activity-detail.ts` lặp lại | luồng đánh bóng dùng chung | Mở |
-| fe-sleep-strain | `MiniRing` cố định tên "Strain", không có dòng phụ; vòng buổi tập đang làm phẳng bằng `twMerge` | luồng đánh bóng dùng chung | Mở |
-| fe-sleep-strain | Chữ vùng công suất không hỗ trợ của `HrZoneBars` khác thiết kế | luồng đánh bóng dùng chung | Mở |
+| fe-sleep-strain | `metricsDataSource` trong `load-metrics.ts` là private nên `load-activity-detail.ts` lặp lại | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-sleep-strain | `MiniRing` cố định tên "Strain", không có dòng phụ; vòng buổi tập đang làm phẳng bằng `twMerge` | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
+| fe-sleep-strain | Chữ vùng công suất không hỗ trợ của `HrZoneBars` khác thiết kế | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
 | fe-sleep-strain | Seed không có `splitSummaries` (API đọc từ `raw_payloads`) | đợt 4 seed 90 ngày | Mở |
-| review-wave3 | Chặn: màn Giấc ngủ báo không có ngủ trưa (API `naps: []`, `nap.total` đọc sai cột, màn ẩn tổng) | `be-fix-w3` (API), `fe-polish` (màn) | Mở |
-| review-wave3 | Thẻ Năng lượng không mang `?ngay=` | điều phối chốt: liên kết giữa màn giữ `?ngay=`/`?khoang=` theo `metrics-sleep.md` §1.1 | `fe-polish` |
-| review-wave3 | Hai bộ đọc chỉ số `metric-display.ts`, `metric-values.ts` trùng việc và lệch khi `text` null | `fe-polish` gộp | Mở |
+| review-wave3 | Chặn: màn Giấc ngủ báo không có ngủ trưa (API `naps: []`, `nap.total` đọc sai cột, màn ẩn tổng) | `be-fix-w3` (API), `fe-polish` (màn) | Đã sửa (API: `be-fix-w3`; màn: `fe-polish`) |
+| review-wave3 | Thẻ Năng lượng không mang `?ngay=` | điều phối chốt: liên kết giữa màn giữ `?ngay=`/`?khoang=` theo `metrics-sleep.md` §1.1 | Đã sửa (`fe-polish`) |
+| review-wave3 | Hai bộ đọc chỉ số `metric-display.ts`, `metric-values.ts` trùng việc và lệch khi `text` null | `fe-polish` gộp | Đã sửa (`fe-polish`) |
 | review-wave3 | `GET /api/today` kéo chuỗi 36 ngày (~700 KB) | đợt 4 đo | Mở |
-| review-wave3 | Liên kết `‹ Chỉ số` thiếu `focusRing` | `fe-polish` | Mở |
+| review-wave3 | Liên kết `‹ Chỉ số` thiếu `focusRing` | `fe-polish` | Đã sửa (`fe-polish`) |
+| fe-polish | API chưa trả dải nền Căng thẳng (`stress.self_avg`) trong khi thiết kế §8 có `Nền của bạn 25–37` | điều phối chốt: API trả dải từ `stressBaselines`; `be-metrics-api` làm | Mở |
+| fe-polish | Ngủ trưa `ok` bằng 0 hiện `0p` + câu "Không có giấc ngủ trưa trong ngày này" (thiết kế cũ ghi `—`) | điều phối chốt | Đã chốt |

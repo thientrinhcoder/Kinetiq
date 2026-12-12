@@ -7,4 +7,5 @@ export {
   MetricsScreenSessionExpired,
   type MetricsScreenLoadingProps,
 } from "./metrics-screen-states";
+export { ScrollToHash } from "./scroll-to-hash";
 export { MetricsTrendsSection, type MetricsTrendsSectionProps } from "./metrics-trends-section";

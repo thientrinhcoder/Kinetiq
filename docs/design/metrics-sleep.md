@@ -245,7 +245,10 @@ text-headline`) bên phải; dưới là `ul` mỗi giấc một dòng `text-foo
 | Ca | Hiển thị |
 |---|---|
 | Có giấc | Như trên, sắp theo `startAt` |
-| `naps = []`, `nap.total` `ok` bằng 0 hoặc `no_data` | Tổng `—`, một dòng `Không có giấc ngủ trưa trong ngày này.` (`text-footnote text-text-muted`) |
+| `naps = []`, `nap.total` `ok` bằng 0 (Garmin báo không ngủ trưa) | Tổng `0p`, một dòng `Không có giấc ngủ trưa trong ngày này.` (`text-footnote text-text-muted`) |
+| `naps = []`, `nap.total` `ok` lớn hơn 0 | Tổng như API, một dòng `Chưa có giờ của từng giấc.` |
+| `naps = []`, `nap.total` `no_data` | Chữ `Không có dữ liệu` (`text-footnote text-text-subtle`) thay tổng, không có dòng nào khác |
+| `naps` có giấc, `nap.total` `no_data` | Tổng là cộng thời lượng các giấc |
 | `nap.total` `unsupported` | Không xảy ra với gói Personal; nếu có thì `Thiết bị không hỗ trợ` thay tổng |
 
 ### 2.4 Sáu thẻ xu hướng

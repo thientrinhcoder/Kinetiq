@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 describe("EnergyCard", () => {
   it.todo("đầy đủ: vòng 58, nhãn Ổn, ba số Lúc dậy 94, Nạp 64, Tiêu 36 và dòng 'Body Battery (Garmin) 61 · Cập nhật lúc 16:12'");
   it.todo("cả thẻ là một liên kết tới /chi-so/stress#nang-luong, cao ≥ 44, không có nút con");
+  it.todo("đang xem ngày cũ 09/12/2026: liên kết là /chi-so/stress?ngay=2026-12-09#nang-luong");
   it.todo("đang hiệu chỉnh ngày đầu: chip 'Đang hiệu chỉnh (1/3 ngày)', Lúc dậy '—' kèm chữ ẩn 'chưa có dữ liệu', Nạp 0, Tiêu 0");
   it.todo("Body Battery null: dòng cuối 'Body Battery (Garmin) —', câu đọc 'Body Battery của Garmin: không có dữ liệu.'");
   it.todo("energy vắng hoặc null: vòng '—', 'Chưa có Năng lượng' và lời nhắc đeo đồng hồ, không có ba số và dòng cuối, vẫn là liên kết");

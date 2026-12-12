@@ -1,7 +1,7 @@
 import type { MetricValue } from "@kinetiq/contracts";
 import { formatDayMonth } from "@/components/charts/chart-geometry";
 import { translateLabel } from "@/lib/metrics/labels";
-import { findMetric } from "@/lib/metrics/metric-values";
+import { findMetric } from "@/lib/metrics/metric-display";
 
 /*
  * Giai đoạn chu kỳ chỉ để hiển thị (docs/design/metrics-body.md mục 3.1): khối chỉ có khi `cycle.phase` là
