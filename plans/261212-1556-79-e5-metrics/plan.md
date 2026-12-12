@@ -80,6 +80,8 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | Mã `supported` mà người dùng **chưa từng** có giá trị (ví dụ VO2 max với tài khoản chỉ Cirqa) trả `unsupported` (`Thiết bị không hỗ trợ`); đã có lịch sử nhưng ngày đó trống trả `no_data` | AC #101 |
 | Cửa sổ Năng lượng ngày D: từ `sleep_start` của giấc chính ngày D (đi ngủ tối D−1) tới `sleep_start` của giấc chính ngày D+1 (thiếu dòng ngủ thì 04:00); `charged`, `drained`, `min` tính trong cửa sổ này; `atWake` = E tại `sleep_end` ngày D | Khớp test vector §17.3 (charged 65,1) và điểm kết thúc của Strain §2.1 (review đợt 0) |
 | Chuỗi trong ngày luôn đi qua hàm chuẩn hoá của `@kinetiq/contracts` (làm tròn phút giờ VN, sắp tăng, bỏ trùng, bỏ giá trị không hữu hạn) trước khi kiểm schema; dữ liệu xấu thành `no_data`, không 500 | Spike thật có mốc trùng, sai thứ tự, lẻ giây (review đợt 0) |
+| `illness` giữ theo §9 (dấu hiệu tính theo ngày, ≥ 2 dấu hiệu); AC #95 "không cảnh báo từ dữ liệu một đêm" áp cho cảnh báo chuỗi `hrv_low_streak`, `rhr_high_streak`, `resp_high` | Đặc tả là nguồn chuẩn; `alerts.ts` không đổi |
+| `MetricBaseline` có thêm `low`, `high` | Dải HRV trên thang log không đối xứng quanh `mean` |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử
