@@ -1,0 +1,302 @@
+[
+  {
+    "file": "hom-nay-402x874.png",
+    "h1": "Hôm nay, 12/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 75%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Giấc ngủ 83 trên 100, mức Đủ."
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 2,6 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 62 phần trăm, mức Ổn, Garmin lúc 16:19, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "75 | % | Hồi phục | Hồi phục tốt",
+      "83 | Giấc ngủ | Đủ",
+      "2,6 | Strain | Ít vận động",
+      "62 | Năng lượng | Ổn | Garmin · 16:19"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-11-402x874.png",
+    "h1": "Hôm qua, 11/12",
+    "rowBottom": 444,
+    "itemBottom": 612,
+    "recTop": 456,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Giấc ngủ 89 trên 100, mức Tối ưu."
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 444,
+        "label": "Strain 0,0 trên 21, mức Ít vận động. Độ tin cậy thấp: thiếu dữ liệu đeo."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 444,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, mức cuối ngày, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "89 | Giấc ngủ | Tối ưu",
+      "0,0 | Strain | Ít vận động | Độ tin cậy thấp |  | Lý do: | Thiếu dữ liệu đeo",
+      "84 | Năng lượng | Dồi dào | Cuối ngày"
+    ]
+  },
+  {
+    "file": "khong-co-body-battery-2026-12-08-402x874.png",
+    "h1": "Thứ Ba, 08/12",
+    "rowBottom": 380,
+    "itemBottom": 548,
+    "recTop": 392,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 46%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Giấc ngủ 81 trên 100, mức Đủ."
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 6,1 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Năng lượng: chưa có dữ liệu"
+      }
+    ],
+    "ringTexts": [
+      "46 | % | Hồi phục | Hồi phục vừa",
+      "81 | Giấc ngủ | Đủ",
+      "6,1 | Strain | Nhẹ",
+      "— | Năng lượng"
+    ]
+  },
+  {
+    "file": "hom-nay-430x932.png",
+    "h1": "Hôm nay, 12/12",
+    "rowBottom": 385,
+    "itemBottom": 553,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Hồi phục 75%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Giấc ngủ 83 trên 100, mức Đủ."
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 2,6 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 62 phần trăm, mức Ổn, Garmin lúc 16:19, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "75 | % | Hồi phục | Hồi phục tốt",
+      "83 | Giấc ngủ | Đủ",
+      "2,6 | Strain | Ít vận động",
+      "62 | Năng lượng | Ổn | Garmin · 16:19"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-11-430x932.png",
+    "h1": "Hôm qua, 11/12",
+    "rowBottom": 441,
+    "itemBottom": 585,
+    "recTop": 453,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Giấc ngủ 89 trên 100, mức Tối ưu."
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 441,
+        "label": "Strain 0,0 trên 21, mức Ít vận động. Độ tin cậy thấp: thiếu dữ liệu đeo."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 441,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, mức cuối ngày, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "89 | Giấc ngủ | Tối ưu",
+      "0,0 | Strain | Ít vận động | Độ tin cậy thấp |  | Lý do: | Thiếu dữ liệu đeo",
+      "84 | Năng lượng | Dồi dào | Cuối ngày"
+    ]
+  },
+  {
+    "file": "khong-co-body-battery-2026-12-08-430x932.png",
+    "h1": "Thứ Ba, 08/12",
+    "rowBottom": 377,
+    "itemBottom": 521,
+    "recTop": 389,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 46%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Giấc ngủ 81 trên 100, mức Đủ."
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 6,1 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Năng lượng: chưa có dữ liệu"
+      }
+    ],
+    "ringTexts": [
+      "46 | % | Hồi phục | Hồi phục vừa",
+      "81 | Giấc ngủ | Đủ",
+      "6,1 | Strain | Nhẹ",
+      "— | Năng lượng"
+    ]
+  }
+]

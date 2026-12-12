@@ -9,11 +9,13 @@ import {
 import type { UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION, recommend } from "@kinetiq/scoring";
 import { DATA_WINDOW_DAYS, pickAlgoVersion, scoreDayFromStoredRows } from "../scores/score-day.js";
+import { buildEnergy } from "./energy.js";
 import { buildMetricTiles } from "./metric-tiles.js";
 import { buildRecommendInput } from "./recommend-input.js";
 import { pickTodayActivities } from "./today-activities.js";
 import { shiftDate } from "./today-date.js";
 import {
+  readBodyBattery,
   readDailyMetrics,
   readDayActivities,
   readScoreRows,
@@ -63,6 +65,7 @@ export async function buildTodaySummary(
   const sleeps = await readSleeps(tx, userId, rangeFrom, date);
   const weightKg = await readWeightKg(tx, userId);
   const updated = await readUpdatedAt(tx, userId);
+  const bodyBattery = await readBodyBattery(tx, userId, date);
 
   // Số ngày có dữ liệu trong 28 ngày trước `date`, không tính chính ngày đó.
   const days = new Set<string>();
@@ -93,6 +96,7 @@ export async function buildTodaySummary(
     timezone: DEFAULT_TIMEZONE,
     algoVersion: scoreDay.algoVersion,
     scores: roundScores(scoreDay),
+    energy: buildEnergy(date, bodyBattery, updated, now),
     metrics: buildMetricTiles(date, metrics, sleeps),
     calibration: scoreDay.calibration,
     recommendation,

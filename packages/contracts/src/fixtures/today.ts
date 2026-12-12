@@ -11,6 +11,7 @@ export const todayReadyFixture = TodayResponseSchema.parse({
     sleep: { value: 84, flags: [] },
     strain: { value: 12.4, flags: [] },
   },
+  energy: { value: 68, max: 91, min: 24, band: "ok", source: "garmin", asOf: "2026-12-01T14:02:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 58, unit: "ms", deltaFromBaseline: 4 },
     { key: "resting_hr", value: 54, unit: "bpm", deltaFromBaseline: -2 },
@@ -80,6 +81,7 @@ export const todayLearningFixture = TodayResponseSchema.parse({
     sleep: { value: 68, flags: [] },
     strain: { value: 8.7, flags: [] },
   },
+  energy: { value: null, max: null, min: null, band: null, source: "garmin", asOf: null, final: false },
   metrics: [
     { key: "hrv_night", value: 41, unit: "ms", deltaFromBaseline: null },
     { key: "resting_hr", value: 63, unit: "bpm", deltaFromBaseline: null },
@@ -133,6 +135,7 @@ export const todayProvisionalFixture = TodayResponseSchema.parse({
     sleep: { value: 76, flags: [] },
     strain: { value: 9.3, flags: [] },
   },
+  energy: { value: 38, max: 74, min: 31, band: "low", source: "garmin", asOf: "2026-12-01T13:40:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 47, unit: "ms", deltaFromBaseline: -3 },
     { key: "resting_hr", value: 58, unit: "bpm", deltaFromBaseline: 1 },
@@ -190,6 +193,7 @@ export const todayAlertFixture = TodayResponseSchema.parse({
     sleep: { value: 71, flags: [] },
     strain: { value: 6.8, flags: [] },
   },
+  energy: { value: 19, max: 52, min: 19, band: "drained", source: "garmin", asOf: "2026-12-01T08:20:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 49, unit: "ms", deltaFromBaseline: -9 },
     { key: "resting_hr", value: 56, unit: "bpm", deltaFromBaseline: 3 },
