@@ -1,10 +1,15 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 12 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 17 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
   account,
   activities,
+  activityDetails,
+  bodyMeasurements,
+  cycleDays,
   dailyMetrics,
+  daySeries,
+  fitnessMetrics,
   healthSchema,
   historyBackfills,
   hrSamples,
@@ -65,7 +70,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 12 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 17 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -165,6 +170,35 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       })
       .returning({ id: activities.id }));
     ids.activities = activity.id;
+    ids.activity_details = one(await tx
+      .insert(activityDetails)
+      .values({
+        userId: owner.id,
+        sourceActivityId: `act-${marker}`,
+        startAt: new Date("2026-12-07T05:30:00+07:00"),
+        detailFetched: true,
+        teAerobic: 3.2,
+        teLabel: `TEMPO ${marker}`,
+        cadenceAvgSpm: 171,
+        splits: [{ type: "INTERVAL_ACTIVE", durationSec: 342, distanceM: 1000, avgSpeedMps: 2.92, avgHr: 146, maxHr: 158, avgPowerW: null, avgCadence: 171, elevationGainM: 4, kcal: 71 }],
+      })
+      .returning({ id: activityDetails.id })).id;
+    ids.day_series = one(await tx
+      .insert(daySeries)
+      .values({ userId: owner.id, metricDate: "2026-12-07", kind: "body_battery", rawPayloadId: raw.id, points: [[0, 31], [360, 84], [420, 81]] })
+      .returning({ id: daySeries.id })).id;
+    ids.fitness_metrics = one(await tx
+      .insert(fitnessMetrics)
+      .values({ userId: owner.id, metricDate: "2026-12-07", vo2max: 47.3, fitnessAge: 33.4, chronologicalAge: 39 })
+      .returning({ id: fitnessMetrics.id })).id;
+    ids.body_measurements = one(await tx
+      .insert(bodyMeasurements)
+      .values({ userId: owner.id, measureDate: "2026-12-07", measuredAt: new Date("2026-12-07T06:30:00+07:00"), weightKg: 54.6, bodyFatPct: 24.1 })
+      .returning({ id: bodyMeasurements.id })).id;
+    ids.cycle_days = one(await tx
+      .insert(cycleDays)
+      .values({ userId: owner.id, cycleDate: "2026-12-07", phase: "luteal", dayInCycle: 21, cycleStart: "2026-11-17", predicted: false })
+      .returning({ id: cycleDays.id })).id;
     // Điểm của B ngày SCORE_DATE theo đúng dạng lưu `scores.components`: Hồi phục mang giá trị riêng của
     // lượt chạy, Strain mang tên buổi tập có dấu dữ liệu. Thấy một trong hai ở phản hồi cho A là lộ.
     const recoveryComponents: StoredRecoveryComponents = {
@@ -292,7 +326,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 12 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 17 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -331,7 +365,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "12 bảng của B": bTables,
+    "17 bảng của B": bTables,
   };
 }
 

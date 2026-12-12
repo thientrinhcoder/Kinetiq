@@ -6,12 +6,15 @@
 //   GARMIN_FAKE_HOST          mặc định 127.0.0.1
 //   GARMIN_FAKE_MODE          chế độ lỗi chung lúc khởi động, ví dụ `rate-limit=2,retry-after=120`
 //   GARMIN_FAKE_TOKEN_TTL_SEC hạn token, mặc định 86400 (24 giờ như Garmin)
+//   GARMIN_FAKE_CIRQA_KEYS    key (trong danh sách hợp lệ) của tài khoản chỉ có Cirqa, cách nhau bởi dấu phẩy
 import path from "node:path";
 import { GarminFakeServer } from "./server.ts";
 
 const env = process.env;
 const dataDir = env.GARMIN_FAKE_DATA_DIR?.trim();
-const validKeys = (env.GARMIN_FAKE_VALID_KEYS ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+const splitKeys = (raw: string | undefined): string[] => (raw ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+const validKeys = splitKeys(env.GARMIN_FAKE_VALID_KEYS);
+const cirqaKeys = splitKeys(env.GARMIN_FAKE_CIRQA_KEYS);
 const port = Number(env.GARMIN_FAKE_PORT ?? "4639");
 const host = env.GARMIN_FAKE_HOST?.trim() || "127.0.0.1";
 const tokenTtlSec = Number(env.GARMIN_FAKE_TOKEN_TTL_SEC ?? "86400");
@@ -31,6 +34,7 @@ try {
     dataDir: path.resolve(dataDir),
     validKeys,
     tokenTtlSec,
+    cirqaKeys,
     ...(env.GARMIN_FAKE_MODE ? { initialMode: env.GARMIN_FAKE_MODE } : {}),
   });
   await fake.listen(port, host);
@@ -39,7 +43,7 @@ try {
   process.exit(1);
 }
 
-console.log(`Máy chủ giả lập Garmin chạy ở http://${host}:${port} · ${validKeys.length} key hợp lệ`);
+console.log(`Máy chủ giả lập Garmin chạy ở http://${host}:${port} · ${validKeys.length} key hợp lệ, ${cirqaKeys.length} key Cirqa`);
 console.log(`Quản trị: POST /__fake/mode {"mode":"rate-limit=2","key":"<tuỳ chọn>"} · GET /__fake/requests`);
 
 const shutdown = () => {

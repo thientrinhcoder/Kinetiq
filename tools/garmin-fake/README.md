@@ -23,6 +23,7 @@ nên dùng đường dẫn tuyệt đối. Dữ liệu spike là dữ liệu cá
 | `GARMIN_FAKE_HOST` | `127.0.0.1` | Địa chỉ lắng nghe |
 | `GARMIN_FAKE_MODE` | trống | Chế độ lỗi chung lúc khởi động |
 | `GARMIN_FAKE_TOKEN_TTL_SEC` | `86400` | Hạn token (Garmin: 24 giờ) |
+| `GARMIN_FAKE_CIRQA_KEYS` | trống | Key (nằm trong `GARMIN_FAKE_VALID_KEYS`) của tài khoản chỉ có Cirqa |
 
 Adapter trỏ vào đây bằng `GARMIN_PERSONAL_API_BASE_URL=http://127.0.0.1:4639`.
 
@@ -34,6 +35,24 @@ trả token dạng JWT có `exp`), và với `Authorization: Bearer <token>`: `d
 khoảng); `dailySleep`, `dailyHeartRate`, `hrv/{ngày}` (theo ngày, 204 khi không có); tìm hoạt động
 (phân trang `start`/`limit`); chi tiết hoạt động; `biometric-service/heartRateZones/v2` (tĩnh, không
 theo ngày: phát lại `heart-rate-zones/static.json`, 204 khi không có). Endpoint khác trả 404.
+
+Chỉ số mở rộng:
+
+| Đường dẫn | Dữ liệu |
+|---|---|
+| `usersummary-service/stats/stress/daily/{s}/{e}` | `daily-stress` của spike lọc theo ngày; khoảng dài hơn 7 ngày trả 400 như Garmin |
+| `wellness-service/wellness/daily/spo2acclimation/{ngày}` | `spo2-daily/<ngày>.json`, 204 khi không có |
+| `metrics-service/metrics/maxmet/daily/{s}/{e}` | `vo2max` của spike lọc theo `generic.calendarDate` |
+| `fitnessage-service/fitnessage/v2/{ngày}` | `fitness-age/<ngày>.json`, 204 khi không có (spike chỉ có 14/11/2026) |
+| `weight-service/weight/range/{s}/{e}` | Tổng hợp theo ngày (`synthetic.ts`): mỗi ba ngày một lần cân, khối lượng tính bằng gam |
+| `periodichealth-service/menstrualcycle/summary/{ngày}` | Tổng hợp: chu kỳ 28 ngày chứa ngày đó, mốc 03/10/2026 |
+
+Cân nặng và chu kỳ là số tổng hợp suy ra từ ngày (spike chưa có số thật), cùng ngày luôn cho cùng payload.
+
+## Tài khoản chỉ có Cirqa
+
+Key trong `GARMIN_FAKE_CIRQA_KEYS` dùng cùng spike nhưng bỏ dữ liệu Cirqa không đo được: VO2 max trả
+`[]`, tìm hoạt động bỏ buổi có `avgPower` (chi tiết của buổi đó trả 404), cân nặng rỗng, chu kỳ trả 204.
 
 ## Chế độ lỗi
 

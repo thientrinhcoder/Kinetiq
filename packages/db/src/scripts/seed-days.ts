@@ -1,6 +1,9 @@
 // Dữ liệu thử nhiều ngày cho một người dùng có sẵn, chỉ dùng cho database dev và QA (không bao giờ vào
 // sản phẩm). Sinh xác định theo hạt giống: `daily_metrics`, `sleeps`, `hr_samples` (2 phút một mẫu, đủ
-// cho Strain) và `activities`, rồi chạy `scores:recompute` của worker cho cả khoảng ngày.
+// cho Strain) và `activities`, cùng các chỉ số mở rộng (cột mới của `daily_metrics`, `sleeps`; bảng
+// `day_series`, `activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days`), rồi chạy
+// `scores:recompute` của worker cho cả khoảng ngày. Chỉ số mở rộng dùng bộ sinh số riêng nên dữ liệu cũ
+// của cùng hạt giống không đổi.
 // Chạy: pnpm --filter @kinetiq/db seed:days -- --email <email> --days 90 --seed 7 [--end YYYY-MM-DD]
 //       [--no-recompute]
 // Từ chối chạy khi NODE_ENV=production hoặc database không có tên bắt đầu bằng `kinetiq_` (bản chính
@@ -286,7 +289,384 @@ export function generateSeedData(days: number, seed: number, end: string, now: D
   return { from, to: end, metrics, sleeps, activities, hr: { ts, bpm } };
 }
 
+// --- chỉ số mở rộng ---------------------------------------------------------------------------
+
+type Row = Record<string, unknown>;
+type SeriesPoint = [number, number | null];
+
+export interface SeedExtended {
+  /** Cột mở rộng của `daily_metrics` theo ngày, tên cột snake_case. */
+  daily: Map<string, Row>;
+  /** Cột mở rộng của `sleeps` theo ngày thức dậy. */
+  sleeps: Map<string, Row>;
+  daySeries: Array<{ metric_date: string; kind: "hrv" | "body_battery" | "spo2"; points: SeriesPoint[] }>;
+  activityDetails: Row[];
+  fitness: Row[];
+  body: Row[];
+  cycle: Row[];
+}
+
+/** Hạt giống riêng của chỉ số mở rộng, để thêm số mới không làm đổi chuỗi ngẫu nhiên của dữ liệu cũ. */
+const EXTENDED_SEED_SALT = 0x5eed_e5e5;
+const CYCLE_ANCHOR = "2026-10-03";
+const CYCLE_LENGTH = 28;
+const round1 = (v: number): number => Math.round(v * 10) / 10;
+const minuteOf = (date: string, instant: Date): number => Math.round((instant.getTime() - vnInstant(date, 0).getTime()) / 60_000);
+const daysBetween = (a: string, b: string): number => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS);
+
+function cyclePhase(day: number): string {
+  if (day <= 5) return "menstrual";
+  if (day < 12) return "follicular";
+  if (day < 18) return "ovulation";
+  return "luteal";
+}
+
+/**
+ * Chỉ số mở rộng suy từ dữ liệu cơ bản: Body Battery nạp khi ngủ và tiêu khi thức hay tập, stress theo
+ * mức, SpO2, nhu cầu ngủ, chi tiết buổi tập (Training Effect, tải, guồng chân, công suất đạp xe, hiệp
+ * tạ), VO2 max sau buổi chạy hay đạp xe, cân nặng mỗi ba ngày, chu kỳ 28 ngày. Điểm chuỗi sau `now` bị bỏ.
+ */
+export function generateExtendedSeed(data: SeedData, seed: number, now: Date = new Date()): SeedExtended {
+  const rng = createRng(seed ^ EXTENDED_SEED_SALT);
+  const gauss = (): number => {
+    const u = Math.max(rng(), 1e-9);
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng());
+  };
+  const nowMs = now.getTime();
+  const out: SeedExtended = {
+    daily: new Map(),
+    sleeps: new Map(),
+    daySeries: [],
+    activityDetails: [],
+    fitness: [],
+    body: [],
+    cycle: [],
+  };
+  const sleepByDate = new Map(data.sleeps.map((s) => [s.date, s]));
+  const restingWindow: number[] = [];
+  const hrvWindow: number[] = [];
+  let battery = 45;
+
+  for (const m of data.metrics) {
+    const sleep = sleepByDate.get(m.date)!;
+    const dayActivities = data.activities.filter((a) => a.start.getTime() >= vnInstant(m.date, 0).getTime() && a.start.getTime() < vnInstant(m.date, 1440).getTime());
+    restingWindow.push(m.restingHr);
+    hrvWindow.push(m.hrvMs);
+    if (restingWindow.length > 7) restingWindow.shift();
+    if (hrvWindow.length > 7) hrvWindow.shift();
+
+    // Body Battery 15 phút một điểm: ngủ nạp theo HRV, thức tiêu dần, buổi tập tiêu nhanh.
+    const points: SeriesPoint[] = [];
+    let charged = 0;
+    let drained = 0;
+    let max = 0;
+    let min = 100;
+    let latest: number | null = null;
+    const nextSleep = sleepByDate.get(shift(m.date, 1));
+    for (let minute = 0; minute < 1440; minute += 15) {
+      const t = vnInstant(m.date, minute).getTime();
+      if (t > nowMs) break;
+      const asleep =
+        (t >= sleep.start.getTime() && t < sleep.end.getTime()) ||
+        (nextSleep !== undefined && t >= nextSleep.start.getTime() && t < nextSleep.end.getTime());
+      const training = dayActivities.some((a) => t >= a.start.getTime() && t < a.start.getTime() + a.durationSeconds * 1000);
+      const delta = asleep ? (m.hrvMs / 56) * 1.6 : training ? -2.5 : -0.7;
+      const next = clamp(battery + delta, 5, 100);
+      if (next > battery) charged += next - battery;
+      else drained += battery - next;
+      battery = next;
+      const level = Math.round(battery);
+      points.push([minute, level]);
+      max = Math.max(max, level);
+      min = Math.min(min, level);
+      latest = level;
+    }
+    if (points.length > 0) out.daySeries.push({ metric_date: m.date, kind: "body_battery", points });
+
+    const sleepMinutes = sleep.asleepSeconds / 60;
+    const hrvPoints: SeriesPoint[] = [];
+    for (let t = sleep.start.getTime(); t < sleep.end.getTime(); t += 5 * 60_000) {
+      hrvPoints.push([minuteOf(m.date, new Date(t)), Math.round(clamp(m.hrvMs + gauss() * 6, 15, 140))]);
+    }
+    out.daySeries.push({ metric_date: m.date, kind: "hrv", points: hrvPoints });
+    const spo2Points: SeriesPoint[] = [];
+    for (let t = sleep.start.getTime(); t < sleep.end.getTime(); t += 60 * 60_000) {
+      spo2Points.push([minuteOf(m.date, new Date(t)), Math.round(clamp(sleep.spo2Pct + gauss() * 1.2, 85, 100))]);
+    }
+    out.daySeries.push({ metric_date: m.date, kind: "spo2", points: spo2Points });
+
+    // Stress theo mức trên phần thức của ngày (giây); phần không phân loại nhỏ.
+    const awakeSeconds = Math.max(0, DAY_MS / 1000 - sleep.asleepSeconds - sleep.awakeSeconds);
+    const activitySeconds = dayActivities.reduce((sum, a) => sum + a.durationSeconds, 0);
+    const restShare = clamp(0.42 - (m.stress - 32) / 100 + gauss() * 0.03, 0.15, 0.7);
+    const highShare = clamp(0.05 + (m.stress - 32) / 200, 0.01, 0.2);
+    const mediumShare = clamp(0.15 + gauss() * 0.02, 0.05, 0.3);
+    const uncategorized = Math.round(awakeSeconds * 0.03);
+    const categorized = Math.max(0, awakeSeconds - activitySeconds - uncategorized);
+    const rest = Math.round(categorized * restShare);
+    const high = Math.round(categorized * highShare);
+    const medium = Math.round(categorized * mediumShare);
+    const low = Math.max(0, categorized - rest - high - medium);
+    const kcalResting = Math.round(1650 + gauss() * 20);
+    const kcalActive = Math.round(m.steps * 0.04 + dayActivities.reduce((sum, a) => sum + a.durationSeconds / 60 * 9, 0));
+    const respAvg = round1(sleep.respirationBrpm + 0.6);
+    const spo2Avg = round1(sleep.spo2Pct + 0.4);
+    const hrvWeekly = round1(hrvWindow.reduce((a, b) => a + b, 0) / hrvWindow.length);
+    const need = Math.round(clamp(480 + (m.stress - 32) * 1.5 + gauss() * 8, 420, 560));
+    out.daily.set(m.date, {
+      steps_goal: 8000,
+      distance_m: Math.round(m.steps * 0.78),
+      floors_up: Math.round(clamp(8 + gauss() * 3, 0, 30)),
+      floors_down: Math.round(clamp(7 + gauss() * 3, 0, 30)),
+      kcal_active: kcalActive,
+      kcal_resting: kcalResting,
+      kcal_total: kcalActive + kcalResting,
+      intensity_minutes_goal: 150,
+      water_ml: Math.round(clamp(1900 + gauss() * 350, 600, 4000) / 50) * 50,
+      water_goal_ml: 2400,
+      stress_max: Math.round(clamp(m.stress + 45 + gauss() * 8, m.stress, 99)),
+      stress_rest_seconds: rest,
+      stress_low_seconds: low,
+      stress_medium_seconds: medium,
+      stress_high_seconds: high,
+      stress_activity_seconds: activitySeconds,
+      stress_uncategorized_seconds: uncategorized,
+      stress_qualifier: m.stress < 26 ? "CALM" : m.stress < 51 ? "BALANCED" : "STRESSFUL",
+      body_battery_max: points.length > 0 ? max : null,
+      body_battery_min: points.length > 0 ? min : null,
+      body_battery_latest: latest,
+      body_battery_charged: points.length > 0 ? Math.round(charged) : null,
+      body_battery_drained: points.length > 0 ? Math.round(drained) : null,
+      body_battery_events: [
+        { type: "SLEEP", startAt: sleep.start.toISOString(), durationSec: Math.round((sleep.end.getTime() - sleep.start.getTime()) / 1000), impact: Math.round((sleepMinutes / 5) * (m.hrvMs / 56) * 0.73) },
+        ...dayActivities
+          .filter((a) => a.start.getTime() <= nowMs)
+          .map((a) => ({ type: "ACTIVITY", startAt: a.start.toISOString(), durationSec: a.durationSeconds, impact: -Math.round(a.durationSeconds / 60 / 6) })),
+      ],
+      resp_avg_brpm: respAvg,
+      resp_min_brpm: round1(respAvg - 4.5),
+      resp_max_brpm: round1(respAvg + 7),
+      resting_hr_7d_bpm: Math.round(restingWindow.reduce((a, b) => a + b, 0) / restingWindow.length),
+      abnormal_hr_threshold_bpm: 120,
+      hrv_night_5min_high_ms: round1(m.hrvMs * 1.35),
+      hrv_weekly_avg_ms: hrvWeekly,
+      hrv_baseline_low_upper_ms: 46,
+      hrv_baseline_balanced_low_ms: 49,
+      hrv_baseline_balanced_upper_ms: 64,
+      hrv_status: hrvWeekly < 49 ? "UNBALANCED" : hrvWeekly > 64 ? "UNBALANCED" : "BALANCED",
+      spo2_avg_pct: spo2Avg,
+      spo2_min_pct: Math.round(spo2Avg - 5),
+      spo2_latest_pct: Math.round(spo2Avg),
+      spo2_sleep_avg_pct: sleep.spo2Pct,
+      spo2_avg_7d_pct: round1(spo2Avg - 0.1),
+      sleep_need_baseline_min: 480,
+      sleep_need_actual_min: need,
+      sleep_need_next_min: Math.round(clamp(need + (480 - sleepMinutes) * 0.3, 420, 600)),
+      bedtime_window_start_min: 22 * 60 + 15,
+      bedtime_window_end_min: 23 * 60 + 15,
+      circadian_window_start_min: 22 * 60 + 40,
+      circadian_window_midpoint_min: 2 * 60 + 40,
+      circadian_window_end_min: 6 * 60 + 40,
+      circadian_last_midpoint_min: ((minuteOf(m.date, sleep.start) + minuteOf(m.date, sleep.end)) / 2 + 1440) % 1440 | 0,
+      circadian_status: "ALIGNED",
+    });
+    out.sleeps.set(m.date, {
+      unmeasurable_seconds: 0,
+      avg_hr_bpm: m.restingHr + 2,
+      min_respiration_brpm: round1(sleep.respirationBrpm - 4),
+      max_respiration_brpm: round1(sleep.respirationBrpm + 4.5),
+      min_spo2_pct: Math.round(sleep.spo2Pct - 6),
+      max_spo2_pct: Math.min(100, Math.round(sleep.spo2Pct + 3)),
+      spo2_avg_hr_bpm: m.restingHr + 1,
+      avg_stress: Math.round(clamp(15 + gauss() * 4, 5, 40)),
+      deep_pct: Math.round((sleep.deepSeconds / sleep.asleepSeconds) * 100),
+      light_pct: Math.round((sleep.lightSeconds / sleep.asleepSeconds) * 100),
+      rem_pct: Math.round((sleep.remSeconds / sleep.asleepSeconds) * 100),
+    });
+
+    // Cân mỗi ba ngày lúc 06:30; khối lượng đã đổi sang kg như sau chuẩn hoá.
+    const index = daysBetween(data.from, m.date);
+    if (index % 3 === 0 && vnInstant(m.date, 390).getTime() <= nowMs) {
+      const weight = round1(68.4 - index * 0.01 + gauss() * 0.3);
+      out.body.push({
+        measure_date: m.date,
+        measured_at: vnInstant(m.date, 390),
+        weight_kg: weight,
+        bmi: round1(weight / (1.72 * 1.72)),
+        body_fat_pct: round1(18.5 + gauss() * 0.3),
+        body_water_pct: round1(56.2 + gauss() * 0.3),
+        bone_mass_kg: 3.1,
+        muscle_mass_kg: round1(30.8 + gauss() * 0.2),
+        visceral_fat: null,
+        metabolic_age: null,
+        physique_rating: null,
+      });
+    }
+
+    const offset = ((daysBetween(CYCLE_ANCHOR, m.date) % CYCLE_LENGTH) + CYCLE_LENGTH) % CYCLE_LENGTH;
+    out.cycle.push({
+      cycle_date: m.date,
+      phase: cyclePhase(offset + 1),
+      day_in_cycle: offset + 1,
+      cycle_start: shift(m.date, -offset),
+      predicted: m.date > todayInVietnam(now),
+    });
+
+    if (index % 7 === 6) {
+      out.fitness.push({
+        metric_date: m.date,
+        fitness_age: round1(31 - index / 90 + gauss() * 0.2),
+        fitness_age_previous: round1(31.2 - index / 90),
+        chronological_age: 34,
+        fitness_age_bmi: round1(68.4 / (1.72 * 1.72)),
+        fitness_age_rhr_bpm: m.restingHr,
+        vigorous_days_avg: round1(clamp(3 + gauss() * 0.5, 0, 7)),
+        vigorous_minutes_avg: Math.round(clamp(110 + gauss() * 20, 0, 400)),
+      });
+    }
+  }
+
+  let vo2 = 50.5;
+  for (const a of data.activities) {
+    const date = new Date(a.start.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10);
+    const minutes = a.durationSeconds / 60;
+    const aerobic = round1(clamp(1.5 + (a.avgHr - 100) / 25 + gauss() * 0.3, 0, 5));
+    const running = a.type === "running";
+    const cycling = a.type === "cycling";
+    const strength = a.type === "strength_training";
+    const splits: Row[] = [];
+    if (a.distanceM !== null && a.distanceM > 0) {
+      const speed = a.distanceM / a.durationSeconds;
+      for (let done = 0, i = 0; done < a.distanceM; done += 1000, i += 1) {
+        const distance = Math.min(1000, a.distanceM - done);
+        splits.push({
+          type: "INTERVAL_ACTIVE",
+          durationSec: Math.round(distance / (speed * (1 + gauss() * 0.03))),
+          distanceM: distance,
+          avgSpeedMps: round1(speed * 100) / 100,
+          avgHr: Math.round(a.avgHr - 6 + i),
+          maxHr: Math.round(a.avgHr + 4 + i),
+          avgPowerW: cycling ? Math.round(185 + gauss() * 12) : null,
+          avgCadence: running ? Math.round(170 + gauss() * 3) : null,
+          elevationGainM: Math.round(clamp(6 + gauss() * 4, 0, 40)),
+          kcal: Math.round(distance / 1000 * (running ? 68 : 26)),
+        });
+      }
+    }
+    out.activityDetails.push({
+      source_activity_id: a.sourceId,
+      start_at: a.start,
+      detail_fetched: true,
+      is_pr: false,
+      lap_count: Math.max(1, splits.length),
+      moving_seconds: Math.round(a.durationSeconds * 0.97),
+      elapsed_seconds: a.durationSeconds + 60,
+      speed_avg_mps: a.distanceM ? round1((a.distanceM / a.durationSeconds) * 100) / 100 : null,
+      speed_max_mps: a.distanceM ? round1((a.distanceM / a.durationSeconds) * 140) / 100 : null,
+      gap_mps: running && a.distanceM ? round1((a.distanceM / a.durationSeconds) * 102) / 100 : null,
+      hr_min_bpm: Math.round(a.avgHr - 45),
+      power_avg_w: cycling ? Math.round(185 + gauss() * 10) : null,
+      power_max_w: cycling ? Math.round(520 + gauss() * 40) : null,
+      power_norm_w: cycling ? Math.round(198 + gauss() * 10) : null,
+      ...Object.fromEntries(
+        [0.1, 0.3, 0.35, 0.2, 0.05].map((share, i) => [`power_zone_${i + 1}_seconds`, cycling ? Math.round(share * a.durationSeconds) : null]),
+      ),
+      cadence_avg_spm: running ? round1(170 + gauss() * 3) : null,
+      cadence_max_spm: running ? Math.round(186 + gauss() * 3) : null,
+      ground_contact_ms: running ? round1(245 + gauss() * 6) : null,
+      vertical_oscillation_cm: running ? round1(8.7 + gauss() * 0.3) : null,
+      vertical_ratio_pct: running ? round1(7.9 + gauss() * 0.3) : null,
+      stride_length_cm: running ? round1(106 + gauss() * 3) : null,
+      elevation_gain_m: a.distanceM ? Math.round(clamp(40 + gauss() * 15, 0, 400)) : null,
+      elevation_loss_m: a.distanceM ? Math.round(clamp(38 + gauss() * 15, 0, 400)) : null,
+      elevation_min_m: a.distanceM ? 6 : null,
+      elevation_max_m: a.distanceM ? Math.round(22 + gauss() * 4) : null,
+      te_aerobic: aerobic,
+      te_anaerobic: round1(clamp(0.6 + gauss() * 0.4, 0, 5)),
+      te_label: aerobic >= 3.5 ? "THRESHOLD" : aerobic >= 2.5 ? "TEMPO" : aerobic >= 1.5 ? "AEROBIC_BASE" : "RECOVERY",
+      vendor_load: round1(clamp(minutes * (a.avgHr - 90) / 30 + gauss() * 8, 5, 400)),
+      kcal: Math.round(minutes * 9),
+      kcal_bmr: Math.round(minutes * 1.15),
+      intensity_minutes_moderate: Math.round(minutes * 0.3),
+      intensity_minutes_vigorous: Math.round(minutes * (a.avgHr > 140 ? 0.6 : 0.2)),
+      body_battery_delta: -Math.round(minutes / 6),
+      water_loss_ml: Math.round(minutes * 14),
+      stamina_begin_pct: running || cycling ? 100 : null,
+      stamina_end_pct: running || cycling ? Math.round(clamp(100 - minutes * 0.5, 30, 100)) : null,
+      stamina_min_pct: running || cycling ? Math.round(clamp(98 - minutes * 0.5, 25, 100)) : null,
+      impact_load: running ? round1(minutes * 2.1) : null,
+      temp_avg_c: round1(27 + gauss()),
+      temp_min_c: 25,
+      temp_max_c: 30,
+      recovery_hr_bpm: Math.round(a.avgHr - 20),
+      rpe: Math.round(clamp(40 + aerobic * 10, 10, 100) / 10) * 10,
+      feel: 50,
+      compliance_pct: null,
+      total_sets: strength ? 12 : null,
+      total_reps: strength ? 104 : null,
+      splits,
+      best_splits: running && a.distanceM && a.distanceM >= 1000 ? [{ distanceM: 1000, durationSec: Math.round(1000 / ((a.distanceM / a.durationSeconds) * 1.06)) }] : [],
+      strength_sets: strength
+        ? [
+            { category: "BENCH_PRESS", subCategory: "BARBELL_BENCH_PRESS", sets: 4, reps: 32, maxWeightKg: 60, volumeKg: 1740 },
+            { category: "SQUAT", subCategory: "BARBELL_BACK_SQUAT", sets: 4, reps: 36, maxWeightKg: 80, volumeKg: 2640 },
+            { category: "ROW", subCategory: "BENT_OVER_ROW", sets: 4, reps: 36, maxWeightKg: 50, volumeKg: 1620 },
+          ]
+        : [],
+    });
+    if (running || cycling) {
+      vo2 = round1(clamp(vo2 + gauss() * 0.2 + 0.02, 40, 65));
+      const existing = out.fitness.find((f) => f.metric_date === date);
+      const values = running ? { vo2max: vo2 } : { vo2max_cycling: round1(vo2 - 3) };
+      if (existing) Object.assign(existing, values);
+      else out.fitness.push({ metric_date: date, ...values });
+    }
+  }
+  return out;
+}
+
 const CHUNK = 5000;
+
+/** Upsert một dòng theo khoá chống trùng; tên bảng và cột là hằng của mã, giá trị truyền tham số. */
+async function upsertRow(client: pg.PoolClient, table: string, keys: readonly string[], row: Row): Promise<void> {
+  const columns = Object.keys(row);
+  const values = columns.map((c) => {
+    const v = row[c];
+    return v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v;
+  });
+  const updates = columns.filter((c) => !keys.includes(c)).map((c) => `${c} = excluded.${c}`);
+  await client.query(
+    `insert into ${table} (${columns.join(", ")}) values (${columns.map((_, i) => `$${i + 1}`).join(", ")})
+     on conflict (${keys.join(", ")}) do update set ${[...updates, "updated_at = now()"].join(", ")}`,
+    values,
+  );
+}
+
+/** Ghi cột mở rộng của một dòng đã có (`daily_metrics`, `sleeps`) theo ngày. */
+async function updateColumns(client: pg.PoolClient, table: string, dateColumn: string, userId: string, date: string, row: Row): Promise<void> {
+  const columns = Object.keys(row);
+  const values = columns.map((c) => {
+    const v = row[c];
+    return v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v;
+  });
+  await client.query(
+    `update ${table} set ${columns.map((c, i) => `${c} = $${i + 4}`).join(", ")}, updated_at = now()
+     where user_id = $1 and source = $2 and ${dateColumn} = $3`,
+    [userId, SOURCE, date, ...values],
+  );
+}
+
+async function writeExtended(client: pg.PoolClient, userId: string, ext: SeedExtended): Promise<void> {
+  const owner = { user_id: userId, source: SOURCE };
+  for (const [date, row] of ext.daily) await updateColumns(client, "daily_metrics", "metric_date", userId, date, row);
+  for (const [date, row] of ext.sleeps) await updateColumns(client, "sleeps", "sleep_date", userId, date, row);
+  const key = ["user_id", "source"];
+  for (const r of ext.daySeries) await upsertRow(client, "day_series", [...key, "metric_date", "kind"], { ...owner, ...r });
+  for (const r of ext.activityDetails) await upsertRow(client, "activity_details", [...key, "source_activity_id"], { ...owner, ...r });
+  for (const r of ext.fitness) await upsertRow(client, "fitness_metrics", [...key, "metric_date"], { ...owner, ...r });
+  for (const r of ext.body) await upsertRow(client, "body_measurements", [...key, "measure_date"], { ...owner, ...r });
+  for (const r of ext.cycle) await upsertRow(client, "cycle_days", [...key, "cycle_date"], { ...owner, ...r });
+}
 
 async function write(client: pg.PoolClient, userId: string, data: SeedData): Promise<void> {
   for (const m of data.metrics) {
@@ -347,6 +727,7 @@ async function main(): Promise<number> {
   const database = assertSeedAllowed(process.env, url);
   const end = args.end ?? todayInVietnam();
   const data = generateSeedData(args.days, args.seed, end);
+  const extended = generateExtendedSeed(data, args.seed);
 
   const pool = new pg.Pool({ connectionString: url });
   try {
@@ -359,6 +740,7 @@ async function main(): Promise<number> {
       await client.query("begin");
       await client.query("select set_config('app.user_id', $1, true), set_config('app.role', 'member', true)", [userId]);
       await write(client, userId, data);
+      await writeExtended(client, userId, extended);
       await client.query("commit");
     } catch (error) {
       await client.query("rollback");
@@ -368,7 +750,9 @@ async function main(): Promise<number> {
     }
     console.log(
       `Đã ghi ${data.metrics.length} daily_metrics, ${data.sleeps.length} sleeps, ${data.activities.length} activities, ` +
-        `${data.hr.ts.length} hr_samples (${data.from} → ${data.to}) vào ${database}.`,
+        `${data.hr.ts.length} hr_samples, ${extended.daySeries.length} day_series, ` +
+        `${extended.activityDetails.length} activity_details, ${extended.fitness.length} fitness_metrics, ` +
+        `${extended.body.length} body_measurements, ${extended.cycle.length} cycle_days (${data.from} → ${data.to}) vào ${database}.`,
     );
 
     if (!args.recompute) return 0;

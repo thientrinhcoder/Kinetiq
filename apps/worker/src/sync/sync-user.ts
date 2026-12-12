@@ -1,4 +1,5 @@
-// Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
+// Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn (chi tiết
+// buổi tập chỉ cho buổi chưa có bản thô chi tiết),
 // lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng và
 // upsert hồ sơ nhịp tim (`source_hr_profiles`),
 // xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn) và, khi HRmax hay mốc vùng
@@ -39,6 +40,7 @@ import {
 } from "./changed-days.js";
 import {
   normalizeRows,
+  readKnownActivityDetailIds,
   readRawPayloads,
   replaceHrProfile,
   replaceNormalizedRange,
@@ -306,9 +308,13 @@ export async function syncUser(
     if (stored.status === "needs_reauth") throw new SyncFailure(MESSAGE_NEEDS_REAUTH);
 
     const source = (deps.registry ?? defaultRegistry()).get(input.source);
+    const knownActivityDetailIds = await withUserContext(db, context, (tx) =>
+      readKnownActivityDetailIds(tx, { userId: input.userId, source: input.source, from: input.from, to: input.to }),
+    );
     const payloads = await source.fetchWindow(
       { apiKey: stored.apiKey, previouslyActive: stored.status === "active" },
       { from: input.from, to: input.to },
+      { knownActivityDetailIds },
     );
 
     const written = await withUserContext(db, context, async (tx) => {

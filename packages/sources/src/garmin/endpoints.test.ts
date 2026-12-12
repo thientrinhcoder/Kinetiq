@@ -1,7 +1,7 @@
 import { describe, it } from "vitest";
 
 describe("GARMIN_WINDOW_ENDPOINTS", () => {
-  it.todo("chỉ gồm endpoint phục vụ daily_metrics, sleeps, hr_samples, activities");
+  it.todo("chỉ gồm endpoint phục vụ chín bảng chuẩn hoá và source_hr_profiles");
   it.todo("đường dẫn trùng với danh mục đã chạy thật trong tools/garmin-spike/garmin-endpoints.ts");
   it.todo("endpoint khoảng ngày đặt startDate, endDate đúng thứ tự");
   it.todo("endpoint theo ngày đặt đúng ngày YYYY-MM-DD vào đường dẫn hoặc query");
@@ -13,4 +13,17 @@ describe("GARMIN_WINDOW_ENDPOINTS: heart-rate-zones", () => {
   it.todo("có heart-rate-zones dạng static, đường dẫn /biometric-service/heartRateZones/v2, phục vụ source_hr_profiles");
   it.todo("đường dẫn static không phụ thuộc ngày: build() luôn trả cùng một chuỗi");
   it.todo("key heart-rate-zones trùng key trong tools/garmin-spike/garmin-endpoints.ts");
+});
+
+describe("GARMIN_WINDOW_ENDPOINTS: chỉ số mở rộng", () => {
+  it.todo("daily-stress dạng khoảng có maxDays = 7, đường dẫn /usersummary-service/stats/stress/daily/{s}/{e}");
+  it.todo("body-battery, vo2max, weight là endpoint khoảng; spo2-daily theo ngày");
+  it.todo("fitness-age và menstrual-summary dạng sample, gọi với ngày cuối của khoảng");
+  it.todo("menstrual-summary có coveredFrom trả ngày đầu chu kỳ sớm nhất của payload");
+  it.todo("activity-detail dạng per-activity, đường dẫn /activity-service/activity/{id}");
+});
+
+describe("activityDetailEndpoint, activityIdOfDetailEndpoint", () => {
+  it.todo("activityDetailEndpoint('24900000001') là 'activity-detail:24900000001'");
+  it.todo("activityIdOfDetailEndpoint đảo lại đúng mã; endpoint khác hoặc mã rỗng trả null");
 });

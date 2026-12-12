@@ -24,6 +24,15 @@ export interface FetchWindow {
   to: string;
 }
 
+/** Tuỳ chọn của một lần kéo; bỏ trống thì nguồn kéo mọi thứ của khoảng ngày. */
+export interface FetchWindowOptions {
+  /**
+   * Mã buổi tập (phía nguồn) đã có bản thô chi tiết: nguồn không kéo lại chi tiết của các buổi này, chỉ
+   * kéo cho buổi mới. Nguồn không có endpoint chi tiết thì bỏ qua.
+   */
+  knownActivityDetailIds?: ReadonlySet<string>;
+}
+
 /** Một phản hồi thô của nguồn, lưu nguyên vào `raw_payloads` trước khi chuẩn hoá. */
 export interface RawSourcePayload {
   /** Tên endpoint ổn định, ví dụ `sleep-daily`; khớp cột `raw_payloads.endpoint`. */
@@ -58,7 +67,11 @@ export interface HealthSource {
    * Ném `SourceError` khi key hỏng, bị giới hạn tần suất hoặc nguồn không phản hồi;
    * ném `RangeError` khi khoảng ngày sai (lỗi của code gọi).
    */
-  fetchWindow(credentials: SourceCredentials, window: FetchWindow): Promise<RawSourcePayload[]>;
+  fetchWindow(
+    credentials: SourceCredentials,
+    window: FetchWindow,
+    options?: FetchWindowOptions,
+  ): Promise<RawSourcePayload[]>;
 }
 
 /**

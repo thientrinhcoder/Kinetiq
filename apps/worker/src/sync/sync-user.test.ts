@@ -39,7 +39,7 @@ describe("syncUser: raw_payloads", () => {
 describe("syncUser: chuẩn hoá", () => {
   it.todo("chuẩn hoá từ các dòng raw_payloads đọc lại từ database, không từ đối tượng trong bộ nhớ");
   it.todo("upsert daily_metrics, sleeps, hr_samples, activities theo khoá chống trùng, mỗi dòng có raw_payload_id");
-  it.todo("đồng bộ cùng khoảng hai lần: số dòng bốn bảng không đổi");
+  it.todo("đồng bộ cùng khoảng hai lần: số dòng chín bảng chuẩn hoá không đổi");
   it.todo("trả counts gồm rawPayloads, rawPayloadsChanged và số dòng từng bảng");
   it.todo("người B không đọc được dòng nào của người A sau khi A đồng bộ (RLS)");
   it.todo("không cần pg-boss: tham số hàng đợi để trống vẫn chạy đủ");
@@ -69,6 +69,13 @@ describe("syncUser: hồ sơ nhịp tim từ heart-rate-zones", () => {
   it.todo("đồng bộ qua máy chủ giả lập ghi một dòng raw_payloads heart-rate-zones và một dòng source_hr_profiles");
   it.todo("đồng bộ lại cùng ngày không thêm dòng raw_payloads heart-rate-zones hay source_hr_profiles");
   it.todo("hồ sơ nhịp tim ghi trong cùng transaction với bản thô; transaction huỷ thì không có cả hai");
-  it.todo("đổi hồ sơ nhịp tim không xếp recompute-scores cho ngày nào (changedDays chỉ theo bốn bảng chuẩn hoá)");
+  it.todo("đổi hồ sơ nhịp tim không xếp recompute-scores cho ngày nào (changedDays chỉ theo các bảng chuẩn hoá)");
   it.todo("biên: nguồn không trả heart-rate-zones thì đồng bộ vẫn succeeded, dòng source_hr_profiles cũ giữ nguyên");
+});
+
+describe("syncUser: chỉ số mở rộng", () => {
+  it.todo("đọc mã buổi đã có chi tiết rồi truyền knownActivityDetailIds cho fetchWindow");
+  it.todo("lần đồng bộ thứ hai cùng khoảng không gọi lại chi tiết của buổi đã có");
+  it.todo("ngày đổi ở day_series, activity_details, fitness_metrics, body_measurements, cycle_days xếp recompute-scores trong cùng giao dịch");
+  it.todo("204 của menstrual-summary không làm lần đồng bộ thất bại và không sinh dòng cycle_days");
 });

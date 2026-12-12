@@ -15,13 +15,20 @@ export interface StoredResponse {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Ngày lịch của một phần tử trong mảng phản hồi Garmin. */
+/** Ngày lịch của một phần tử trong mảng phản hồi Garmin (VO2 max đặt ngày trong `generic`/`cycling`). */
 function itemDate(item: unknown): string | undefined {
   if (typeof item !== "object" || item === null) return undefined;
   const o = item as Record<string, unknown>;
   for (const field of ["calendarDate", "date", "startTimeLocal", "summaryDate"]) {
     const v = o[field];
     if (typeof v === "string" && DATE_RE.test(v.slice(0, 10))) return v.slice(0, 10);
+  }
+  for (const nested of ["generic", "cycling"]) {
+    const n = o[nested];
+    if (typeof n === "object" && n !== null) {
+      const v = (n as Record<string, unknown>).calendarDate;
+      if (typeof v === "string" && DATE_RE.test(v.slice(0, 10))) return v.slice(0, 10);
+    }
   }
   return undefined;
 }
