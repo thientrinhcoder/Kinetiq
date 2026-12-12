@@ -1,13 +1,19 @@
 import {
+  ActivityDetailSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  METRIC_SCREEN_RESPONSE_SCHEMAS,
+  MetricCatalogResponseSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  TrendResponseSchema,
+  type MetricScreen,
+  type MetricScreenResponseMap,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
 
@@ -73,6 +79,30 @@ export const endpoints = {
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
+  /** Danh mục chỉ số: tên tiếng Việt, đơn vị, nguồn, màn, mức hỗ trợ, định dạng của mọi mã. */
+  metricsCatalog: defineEndpoint({
+    method: "GET",
+    path: "/api/metrics/catalog",
+    response: MetricCatalogResponseSchema,
+  }),
+  /** Một màn của tab Chỉ số (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam); phản hồi theo đúng màn. */
+  metricsScreen: <S extends MetricScreen>(screen: S): Endpoint<never, MetricScreenResponseMap[S]> =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/metrics/${encodeURIComponent(screen)}`,
+      // TypeScript không nối được kiểu của bảng tra theo tham số generic `S`; bảng
+      // `METRIC_SCREEN_RESPONSE_SCHEMAS` ghép mỗi màn với đúng schema của nó nên ép kiểu này an toàn.
+      response: METRIC_SCREEN_RESPONSE_SCHEMAS[screen] as Schema<MetricScreenResponseMap[S]>,
+    }),
+  /** Xu hướng một chỉ số (`?metric=&range=7|30|90&end=YYYY-MM-DD`). */
+  metricsTrend: defineEndpoint({ method: "GET", path: "/api/metrics/trend", response: TrendResponseSchema }),
+  /** Chi tiết một hoạt động theo `activityId`; không có toạ độ. */
+  activityDetail: (activityId: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/activities/${encodeURIComponent(activityId)}`,
+      response: ActivityDetailSchema,
+    }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
     method: "GET",

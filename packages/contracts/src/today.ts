@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
+import {
+  EnergyBandSchema,
+  EnergyCalibrationSchema,
+  StressBandSchema,
+  energyBandOf,
+  stressBandOf,
+} from "./derived.js";
 import { RecoveryZoneSchema, ScoreCalibrationSchema, recoveryZoneOf } from "./score-common.js";
 import { LoadBandSchema, ScoreFlagSchema } from "./scores.js";
 
@@ -179,6 +186,39 @@ export const RecommendationSchema = z
   .meta({ id: "Recommendation" });
 export type Recommendation = z.infer<typeof RecommendationSchema>;
 
+/** Thẻ Năng lượng của màn Hôm nay (Spec §17); số chỉ mới tới lần đồng bộ gần nhất. */
+export const TodayEnergySchema = z
+  .object({
+    /** Năng lượng lúc dậy; `null` khi đêm qua không có giấc ngủ chính. */
+    atWake: z.number().min(5).max(100).nullable(),
+    current: z.number().min(5).max(100),
+    band: EnergyBandSchema,
+    /** Tổng nạp và rút từ lúc dậy tới `updatedAt`. */
+    charged: z.number().min(0),
+    drained: z.number().min(0),
+    /** Ba ngày đầu và sau khi đặt lại hiển thị `Đang hiệu chỉnh`. */
+    calibration: EnergyCalibrationSchema,
+    /** Body Battery gần nhất của Garmin để đối chiếu, nhãn `Body Battery (Garmin)`; `null` khi không có. */
+    vendorBodyBattery: z.number().int().min(0).max(100).nullable(),
+    /** `Cập nhật lúc 14:02`. */
+    updatedAt: IsoDateTimeSchema,
+  })
+  .refine((e) => e.band === energyBandOf(e.current), { message: "band phải khớp dải của current", path: ["band"] })
+  .meta({ id: "TodayEnergy" });
+export type TodayEnergy = z.infer<typeof TodayEnergySchema>;
+
+/** Căng thẳng trung bình của ngày sinh lý hôm qua (Spec §16), kèm nhãn `Ước tính từ nhịp tim`. */
+export const TodayStressYesterdaySchema = z
+  .object({
+    avg: z.number().min(0).max(100),
+    band: StressBandSchema,
+    /** Hôm qua phủ dưới 60% giờ thức: `Thiếu dữ liệu đeo`. */
+    lowWear: z.boolean(),
+  })
+  .refine((s) => s.band === stressBandOf(s.avg), { message: "band phải khớp dải của avg", path: ["band"] })
+  .meta({ id: "TodayStressYesterday" });
+export type TodayStressYesterday = z.infer<typeof TodayStressYesterdaySchema>;
+
 /** Phản hồi màn Hôm nay, ví dụ `GET /api/today?date=2026-12-01`. */
 export const TodayResponseSchema = z
   .object({
@@ -201,6 +241,10 @@ export const TodayResponseSchema = z
     ),
     /** Thời điểm dữ liệu được cập nhật gần nhất, hiển thị "Cập nhật lúc 14:02". */
     updatedAt: IsoDateTimeSchema,
+    /** Năng lượng tự tính; vắng ở API cũ, `null` khi chưa tính được. */
+    energy: TodayEnergySchema.nullable().optional(),
+    /** Căng thẳng trung bình hôm qua; vắng ở API cũ, `null` khi hôm qua không có mẫu nào được tính. */
+    stressYesterday: TodayStressYesterdaySchema.nullable().optional(),
   })
   .meta({ id: "TodayResponse" });
 export type TodayResponse = z.infer<typeof TodayResponseSchema>;

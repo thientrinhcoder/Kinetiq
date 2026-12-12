@@ -69,3 +69,27 @@ describe("createMockDataSource đồng bộ", () => {
     it.todo("rate-limited, unauthorized, offline: requestSync, getSyncStatus, getSyncRun ném lỗi như các hàm khác");
   });
 });
+
+describe("createMockDataSource Chỉ số", () => {
+  describe("ca thường", () => {
+    it.todo("getMetricsCatalog trả metricCatalogFixture, đủ mọi mã của METRIC_CATALOG");
+    it.todo("ready: getMetricsScreen trả ca đầy đủ đúng màn, ví dụ 'sleep' có ngủ sâu 65 phút, 'body' có 8.432 bước");
+    it.todo("learning: getMetricsScreen('recovery') trả điểm Hồi phục no_data, calibration learning 5/14");
+    it.todo("cirqa-only: getMetricsScreen('fitness') có fitness.vo2max no_data; 'body' có cân nặng no_data");
+    it.todo("no-data: mọi màn đủ mã, tất cả no_data hoặc unsupported");
+    it.todo("getMetricTrend trả fixture khớp mã, cửa sổ và end, ví dụ hrv.night_avg 30 ngày có dải nền 54 ± 6 ms");
+    it.todo("getActivityDetail('act-20261201-0612') trả buổi chạy có route unsupported, không có toạ độ");
+  });
+  describe("ca biên", () => {
+    it.todo("getMetricTrend không có fixture trả xu hướng no_data đúng mã, đúng số ngày, kết thúc ở end (mặc định 01/12/2026)");
+    it.todo("no-data: getMetricTrend luôn trả no_data kể cả mã có fixture");
+    it.todo("learning: recovery.score 90 ngày chỉ 5 ngày cuối có số, không có nền");
+    it.todo("kịch bản không có biến thể Chỉ số (sync-running, garmin-*) dùng ca đầy đủ");
+    it.todo("trả bản sao, sửa kết quả không làm hỏng fixture dùng chung");
+  });
+  describe("ca lỗi", () => {
+    it.todo("getActivityDetail với mã lạ ném ApiClientError http 404 'Không tìm thấy hoạt động này.'");
+    it.todo("getMetricTrend với mã không có xu hướng (zones.method) ném ApiClientError http 400 VALIDATION_FAILED");
+    it.todo("rate-limited, unauthorized, offline: bốn hàm Chỉ số ném lỗi như các hàm khác");
+  });
+});

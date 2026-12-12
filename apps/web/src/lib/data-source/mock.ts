@@ -1,26 +1,41 @@
 import {
+  METRIC_CATALOG,
   SYNC_COOLDOWN_SEC,
+  type ActivityDetail,
   type ConnectionCheckResult,
+  type MetricScreenResponseMap,
   type SourceConnection,
   type SourceErrorCode,
   type SyncRun,
   type SyncRunStatus,
   type SyncStatus,
   type TodayResponse,
+  type TrendResponse,
 } from "@kinetiq/contracts";
 import {
+  activityDetailFixtures,
+  emptyTrend,
   garminActiveFixture,
   garminBackfillingFixture,
   garminCheckInvalidKeyFixture,
   garminNeedsReauthFixture,
   garminNotConnectedFixture,
   healthOkFixture,
+  metricCatalogFixture,
+  metricScreenCirqaFixtures,
+  metricScreenFullFixtures,
+  metricScreenLearningFixtures,
+  metricScreenNoDataFixtures,
   rateLimitedErrorFixture,
   syncFailedFixture,
   todayAlertFixture,
   todayLearningFixture,
   todayProvisionalFixture,
   todayReadyFixture,
+  trendFixtures,
+  trendRecoveryLearning90Fixture,
+  trendVo2maxCirqaFixture,
+  trendWeightNoDataFixture,
 } from "@kinetiq/contracts/fixtures";
 import { ApiClientError } from "@/lib/api";
 import type { MockScenario } from "./config";
@@ -269,6 +284,57 @@ const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
   alert: todayAlertFixture,
 };
 
+/** Phản hồi màn Chỉ số theo kịch bản; kịch bản không có ở đây dùng ca đầy đủ. */
+const METRIC_SCREEN_FIXTURES: Partial<Record<MockScenario, MetricScreenResponseMap>> = {
+  learning: metricScreenLearningFixtures,
+  "no-data": metricScreenNoDataFixtures,
+  "cirqa-only": metricScreenCirqaFixtures,
+};
+
+/** Xu hướng riêng của kịch bản, ưu tiên trước `trendFixtures` chung. */
+const SCENARIO_TREND_FIXTURES: Partial<Record<MockScenario, ReadonlyArray<TrendResponse>>> = {
+  learning: [trendRecoveryLearning90Fixture],
+  "cirqa-only": [trendVo2maxCirqaFixture, trendWeightNoDataFixture],
+};
+
+/** Ngày của fixture Chỉ số; xu hướng không có fixture kết thúc ở ngày này khi không truyền `end`. */
+const MOCK_METRICS_DATE = metricScreenFullFixtures.sleep.date;
+
+/**
+ * Xu hướng mẫu: fixture khớp mã, cửa sổ và `end` (bỏ trống thì khớp mọi ngày cuối); không có fixture
+ * hoặc kịch bản `no-data` thì trả xu hướng `no_data` đúng mã và cửa sổ được hỏi, không bịa số.
+ */
+function mockTrend(scenario: MockScenario, metric: TrendResponse["metric"], range: TrendResponse["range"], end?: string): TrendResponse {
+  if (!METRIC_CATALOG[metric].trend) {
+    // API trả 400 cho chỉ số không có xu hướng; mock làm giống để màn hình xử lý cùng một lỗi.
+    throw new ApiClientError({
+      kind: "http",
+      status: 400,
+      code: "VALIDATION_FAILED",
+      serverMessage: "Chỉ số này không có xu hướng.",
+    });
+  }
+  if (scenario !== "no-data") {
+    const candidates = [...(SCENARIO_TREND_FIXTURES[scenario] ?? []), ...trendFixtures];
+    const match = candidates.find((t) => t.metric === metric && t.range === range && (end === undefined || t.end === end));
+    if (match) return match;
+  }
+  return emptyTrend(metric, range, end ?? MOCK_METRICS_DATE);
+}
+
+function findActivity(activityId: string): ActivityDetail {
+  const activity = activityDetailFixtures.find((candidate) => candidate.activityId === activityId);
+  if (!activity) {
+    throw new ApiClientError({
+      kind: "http",
+      status: 404,
+      code: "NOT_FOUND",
+      serverMessage: "Không tìm thấy hoạt động này.",
+    });
+  }
+  return activity;
+}
+
 /** Nguồn dữ liệu mẫu: trả fixture của `@kinetiq/contracts`, không gọi mạng. */
 export function createMockDataSource({
   scenario = "ready",
@@ -421,5 +487,10 @@ export function createMockDataSource({
       await respond(undefined);
       writeGarmin(garminNotConnectedFixture);
     },
+
+    getMetricsCatalog: () => respond(metricCatalogFixture),
+    getMetricsScreen: (screen) => respond((METRIC_SCREEN_FIXTURES[scenario] ?? metricScreenFullFixtures)[screen]),
+    getMetricTrend: ({ metric, range, end }) => respondLater(() => mockTrend(scenario, metric, range, end)),
+    getActivityDetail: (activityId) => respondLater(() => findActivity(activityId)),
   };
 }

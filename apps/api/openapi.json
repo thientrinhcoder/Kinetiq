@@ -2809,6 +2809,26 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayEnergy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stressYesterday": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayStressYesterday"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3370,6 +3390,137 @@
           "strain"
         ],
         "additionalProperties": false
+      },
+      "TodayEnergy": {
+        "type": "object",
+        "properties": {
+          "atWake": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "band": {
+            "$ref": "#/components/schemas/EnergyBand"
+          },
+          "charged": {
+            "type": "number",
+            "minimum": 0
+          },
+          "drained": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/EnergyCalibration"
+          },
+          "vendorBodyBattery": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "atWake",
+          "current",
+          "band",
+          "charged",
+          "drained",
+          "calibration",
+          "vendorBodyBattery",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EnergyBand": {
+        "type": "string",
+        "enum": [
+          "full",
+          "good",
+          "low",
+          "depleted"
+        ]
+      },
+      "EnergyCalibration": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "calibrating",
+              "ready"
+            ]
+          },
+          "daysCollected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "daysRequired": {
+            "type": "number",
+            "const": 3
+          }
+        },
+        "required": [
+          "stage",
+          "daysCollected",
+          "daysRequired"
+        ],
+        "additionalProperties": false
+      },
+      "TodayStressYesterday": {
+        "type": "object",
+        "properties": {
+          "avg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "band": {
+            "$ref": "#/components/schemas/StressBand"
+          },
+          "lowWear": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "avg",
+          "band",
+          "lowWear"
+        ],
+        "additionalProperties": false
+      },
+      "StressBand": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "low",
+          "medium",
+          "high"
+        ]
       }
     },
     "securitySchemes": {
