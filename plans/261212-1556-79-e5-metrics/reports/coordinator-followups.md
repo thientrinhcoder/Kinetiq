@@ -35,3 +35,8 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | review-wave2 | Chi tiết hoạt động không lọc `source`, `limit(1)` chưa sắp thứ tự | chỉ một nguồn Garmin ở E5; sửa khi thêm nguồn | Ghi nhận |
 | fixture-fix | `hrZones` màn Gắng sức (85p) không bằng tổng hai buổi mẫu (77p) | giữ: fixture màn độc lập, chú thích đã ghi | Đã chốt |
 | fixture-fix | Fixture Hôm nay E4 vẫn nêu chuỗi HRV `58, 52, 49` (không kèm nền) | giữ ở E5; không mâu thuẫn trên màn Hôm nay | Đã chốt |
+| be-ingest-fix | `NapSessionSchema.source`: Garmin trả số, `day_series` không lưu nguồn → API trả `null` (schema đã cho phép) | — | Đã chốt |
+| be-ingest-fix | Nới refine `StressDaySchema`: `lowWear` chỉ khi có bước thức và độ phủ < 60% | điều phối chấp nhận (sửa đúng ngữ nghĩa, kiểu không đổi) | Đã chốt |
+| be-ingest-fix | `seed:days` chưa sinh dòng `nap` cho seed 90 ngày | đợt 4 perf (seed 90 ngày) | Mở |
+| be-ingest-fix | Ngưỡng dừng đồng bộ khi 3 buổi chi tiết lỗi liên tiếp (ngoài đề bài) | điều phối chấp nhận | Đã chốt |
+| be-ingest | Chạy `raw-payloads:scrub` trên beta trước lần deploy có E5 | chủ dự án khi deploy | Mở |
