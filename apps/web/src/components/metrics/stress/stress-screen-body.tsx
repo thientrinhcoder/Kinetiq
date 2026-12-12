@@ -1,6 +1,6 @@
 import type { StressScreenResponse } from "@kinetiq/contracts";
 import type { TrendRange } from "@kinetiq/contracts";
-import { MetricsScreenError, MetricsScreenSessionExpired } from "@/components/metrics/frame";
+import { MetricsScreenError, MetricsScreenSessionExpired, ScrollToHash } from "@/components/metrics/frame";
 import { isApiClientError } from "@/lib/api";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricsScreen } from "@/lib/metrics/load-metrics";
@@ -34,6 +34,7 @@ export async function StressScreenBody({ date, today, nowMinute, range, scenario
 
   return (
     <>
+      <ScrollToHash />
       <section aria-labelledby={STRESS_DAY_TITLE_ID} className="flex min-w-0 flex-col gap-3">
         <StressDayCard day={data.stressDay} date={date} today={today} nowMinute={nowMinute} calibration={data.calibration} />
         <StressVendorCard metrics={data.metrics} />

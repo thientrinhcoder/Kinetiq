@@ -2,7 +2,9 @@ import type { TrendRange } from "@kinetiq/contracts";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { focusRing } from "@/components/ui/interaction";
 import { screenHref } from "@/lib/metrics/screen-params";
+import { cn } from "@/lib/utils";
 import { MetricsDateStepper } from "./metrics-date-stepper";
 
 export interface MetricsScreenFrameProps {
@@ -22,6 +24,9 @@ export interface MetricsScreenFrameProps {
   children: ReactNode;
 }
 
+/** Tiêu đề dài hơn mức này thì bộ chọn ngày dùng nhãn gọn: `Stress và năng lượng` chiếm khoảng 200 của 370. */
+const COMPACT_DATE_TITLE_LENGTH = 12;
+
 /**
  * Khung màn chi tiết của tab Chỉ số (docs/design/metrics-sleep.md mục 1.2): liên kết `‹ Chỉ số`, hàng `h1` +
  * bộ chọn ngày, rồi nội dung cách nhau `gap-3`. Khối đầu hiện ở mọi trạng thái để người dùng đổi ngày hoặc quay lại.
@@ -32,7 +37,7 @@ export function MetricsScreenFrame({ pathname, title, headingId, date, today, ra
       <Link
         data-slot="back"
         href={screenHref("/chi-so", { date, today, range })}
-        className="-ml-2 flex min-h-touch w-fit items-center gap-1 pr-2 text-body text-text-muted"
+        className={cn("-ml-2 flex min-h-touch w-fit items-center gap-1 rounded-sm pr-2 text-body text-text-muted", focusRing)}
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
         Chỉ số
@@ -41,7 +46,13 @@ export function MetricsScreenFrame({ pathname, title, headingId, date, today, ra
         <h1 id={headingId} className="shrink-0 text-title-2">
           {title}
         </h1>
-        <MetricsDateStepper pathname={pathname} date={date} today={today} range={range} />
+        <MetricsDateStepper
+          pathname={pathname}
+          date={date}
+          today={today}
+          range={range}
+          compact={title.length > COMPACT_DATE_TITLE_LENGTH}
+        />
       </div>
       {children}
     </section>

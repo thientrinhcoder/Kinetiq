@@ -466,7 +466,7 @@ Thẻ không có ngoại lệ ưu tiên như banner (mục 2.4): nó không bao 
 
 | Phần | Lớp và thành phần | Nội dung (`todayEnergyFixture`) |
 |---|---|---|
-| Vỏ | `<section aria-labelledby="nang-luong-tieu-de">` bọc `Link href="/chi-so/stress#nang-luong"` tô `cardVariants({ interactive: true })`; nhấn `surface-pressed`, vòng focus | Cả thẻ là một vùng chạm 370×168 |
+| Vỏ | `<section aria-labelledby="nang-luong-tieu-de">` bọc `Link href="/chi-so/stress#nang-luong"` (đang xem ngày cũ thì `/chi-so/stress?ngay=2026-12-09#nang-luong`, dựng bằng `screenHref`) tô `cardVariants({ interactive: true })`; nhấn `surface-pressed`, vòng focus | Cả thẻ là một vùng chạm 370×168 |
 | Vòng | Vòng `sm` ([`charts.md`](charts.md) §2), cung `stroke-energy-<band>` trên `ring-track` (≥ 5,04:1), dài `current / 100` chu vi; số giữa `font-numeric text-headline` | `58` (làm tròn `57,9`) |
 | Tên | `h2 id="nang-luong-tieu-de"` `text-footnote font-semibold text-text-muted` | `Năng lượng` |
 | Nhãn dải | `text-footnote font-semibold text-energy-<band>` (≥ 6,14:1 trên `surface-pressed`) | `Ổn` (`energyBandOf(57,9)` = `good`) |

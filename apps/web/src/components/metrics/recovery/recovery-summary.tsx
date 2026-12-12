@@ -1,17 +1,8 @@
-import { METRIC_CATALOG, type MetricBaseline, type MetricCode, type RecoveryScreenResponse } from "@kinetiq/contracts";
-import { spokenDelta, spokenMetricValue } from "@/components/charts/chart-a11y";
+import type { MetricBaseline, MetricCode, RecoveryScreenResponse } from "@kinetiq/contracts";
 import { MiniRing } from "@/components/charts/mini-ring";
 import { Card } from "@/components/ui/card";
-import { formatTime } from "@/lib/format";
-import {
-  baselineDelta,
-  baselineDeltaText,
-  displayMetric,
-  findMetric,
-  metricNumber,
-  NO_DATA_TEXT,
-  UNSUPPORTED_TEXT,
-} from "@/lib/metrics/metric-values";
+import { EMPTY_VALUE, formatTime } from "@/lib/format";
+import { baselineNote, NO_DATA_TEXT, numberOf, UNSUPPORTED_TEXT, viewMetric } from "@/lib/metrics/metric-display";
 import { recoveryScoreState } from "./recovery-model";
 
 interface StatCellProps {
@@ -24,18 +15,14 @@ interface StatCellProps {
 
 /** Ô số `HRV đêm qua 58 ms` kèm dòng so với nền khi đã có nền (đang học thì không có dòng này). */
 function StatCell({ code, label, screen, band }: StatCellProps) {
-  const metric = findMetric(screen.metrics, code);
-  const display = displayMetric(metric, code);
-  const spec = METRIC_CATALOG[code];
+  const view = viewMetric(screen.metrics, code);
   const learning = screen.calibration.stage === "learning";
-  const delta = learning ? null : baselineDelta(metric, metric?.baseline ?? band);
-  const deltaLine = baselineDeltaText(code, delta);
-  const value = metricNumber(metric);
+  const note = learning ? null : baselineNote(view, band);
 
   const spoken =
-    value === null
-      ? `${label}, ${display.status === "unsupported" ? UNSUPPORTED_TEXT.toLowerCase() : NO_DATA_TEXT.toLowerCase()}.`
-      : `${label}, ${spokenMetricValue(spec, value)}${delta === null ? "" : `, ${spokenDelta(spec, delta)} so với nền`}.`;
+    view.status !== "ok"
+      ? `${label}, ${view.status === "unsupported" ? UNSUPPORTED_TEXT.toLowerCase() : NO_DATA_TEXT.toLowerCase()}.`
+      : `${label}, ${view.spoken}${note ? `, ${note.spoken}` : ""}.`;
 
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
@@ -44,20 +31,20 @@ function StatCell({ code, label, screen, band }: StatCellProps) {
       </dt>
       <dd className="m-0 flex min-w-0 flex-col gap-0.5">
         <span aria-hidden="true" className="flex min-w-0 flex-wrap items-baseline gap-x-1">
-          {display.status === "unsupported" ? (
+          {view.status === "unsupported" ? (
             <span className="text-footnote text-text-subtle">{UNSUPPORTED_TEXT}</span>
           ) : (
             <>
-              <span className={`font-numeric text-headline tabular-nums ${value === null ? "text-text-subtle" : "text-text"}`}>
-                {display.parts.text}
+              <span className={`font-numeric text-headline tabular-nums ${view.status === "ok" ? "text-text" : "text-text-subtle"}`}>
+                {view.status === "ok" ? view.text : EMPTY_VALUE}
               </span>
-              {display.parts.unit ? <span className="text-footnote text-text-muted">{display.parts.unit}</span> : null}
+              {view.status === "ok" && view.unit ? <span className="text-footnote text-text-muted">{view.unit}</span> : null}
             </>
           )}
         </span>
-        {deltaLine ? (
+        {note ? (
           <span aria-hidden="true" className="text-caption text-text-muted">
-            {deltaLine}
+            {note.text}
           </span>
         ) : null}
         <span className="sr-only">{spoken}</span>
@@ -75,13 +62,13 @@ export interface RecoverySummaryProps {
  * bấm được, mốc cập nhật, hai ô số HRV đêm qua và nhịp tim nghỉ có dòng so với nền.
  */
 export function RecoverySummary({ screen }: RecoverySummaryProps) {
-  const score = findMetric(screen.metrics, "recovery.score");
+  const score = numberOf(screen.metrics, "recovery.score");
   const state = recoveryScoreState(screen.calibration, score);
   const bands = screen.baselineBands;
   return (
     <Card data-slot="summary">
       <div className="flex min-w-0 items-start justify-between gap-3">
-        <MiniRing kind="recovery" value={metricNumber(score)} state={state} />
+        <MiniRing kind="recovery" value={score} state={state} />
         <span className="shrink-0 text-caption text-text-subtle">
           {screen.updatedAt ? `Cập nhật lúc ${formatTime(new Date(screen.updatedAt))}` : "Chưa đồng bộ"}
         </span>

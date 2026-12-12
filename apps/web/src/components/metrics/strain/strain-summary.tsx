@@ -1,7 +1,7 @@
 import type { StrainScreenResponse } from "@kinetiq/contracts";
 import { formatDayMonth } from "@/components/charts/chart-geometry";
 import { MiniRing } from "@/components/charts/mini-ring";
-import { MetricCell, MetricSummaryCard, RING_FLAT_CLASS } from "@/components/metrics/sleep/metric-summary";
+import { MetricCell, MetricSummaryCard } from "@/components/metrics/sleep/metric-summary";
 import { baselineNote, numberOf, viewMetric } from "@/lib/metrics/metric-display";
 import { summaryRingState } from "@/lib/metrics/summary-ring-state";
 
@@ -17,7 +17,7 @@ export function StrainSummary({ screen }: { screen: StrainScreenResponse }) {
     <MetricSummaryCard
       id="tom-tat-strain"
       srTitle={`Tóm tắt Strain ngày ${formatDayMonth(date)}`}
-      ring={<MiniRing kind="strain" value={score} state={summaryRingState(calibration, score)} className={RING_FLAT_CLASS} />}
+      ring={<MiniRing kind="strain" value={score} state={summaryRingState(calibration, score)} flat />}
       ringNote={
         note ? (
           <>

@@ -51,6 +51,8 @@ export interface TrendChartProps {
   readoutDefault?: TrendReadoutDefault;
   /** Chọn sẵn một ngày cho ảnh chụp trang mẫu; màn thật không truyền. */
   demoSelected?: string;
+  /** Chữ phụ bên phải tiêu đề, ví dụ `Ước tính từ nhịp tim`; hiện ở mọi trạng thái của thẻ. */
+  aside?: string;
 }
 
 /** Tên điểm dùng trong câu `Kinetiq cần 14 ngày dữ liệu để tính …`. */
@@ -72,6 +74,7 @@ export function TrendChart({
   headingLevel = 3,
   readoutDefault = "end",
   demoSelected,
+  aside,
 }: TrendChartProps) {
   const def = METRIC_CATALOG[metric];
   const heading = title ?? def.nameVi;
@@ -79,7 +82,7 @@ export function TrendChart({
   const idBase = id ?? chartIdFromCode(metric);
   const ids = chartIds(idBase);
   const header = (
-    <ChartTitle id={ids.title} level={headingLevel}>
+    <ChartTitle id={ids.title} aside={aside} level={headingLevel}>
       {heading}
     </ChartTitle>
   );
@@ -173,6 +176,7 @@ export function TrendChart({
       headingLevel={headingLevel}
       readoutDefault={readoutDefault}
       demoSelected={demoSelected}
+      aside={aside}
     />
   );
 }

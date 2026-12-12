@@ -1,4 +1,4 @@
-import { METRIC_CATALOG, type MetricCode, type MetricValue } from "@kinetiq/contracts";
+import { METRIC_CATALOG, type MetricBaseline, type MetricCode, type MetricValue } from "@kinetiq/contracts";
 import { spokenDelta, spokenMetricValue } from "@/components/charts/chart-a11y";
 import {
   EMPTY_VALUE,
@@ -91,22 +91,26 @@ export function numberOf(metrics: ReadonlyArray<MetricValue>, code: MetricCode):
 }
 
 export interface BaselineNote {
+  /** Chênh lệch so với tâm nền (`giá trị − baseline.mean`). */
+  delta: number;
   /** `−42p so với nền`, `+0,2 nhịp thở/phút so với nền`. */
   text: string;
   /** `giảm 42 phút so với nền`. */
   spoken: string;
 }
 
-/** Dòng so với nền cá nhân; `null` khi không có giá trị hoặc không có nền (đang học). */
-export function baselineNote(view: MetricView): BaselineNote | null {
+/**
+ * Dòng so với nền cá nhân; `null` khi không có giá trị hoặc không có nền (đang học). `fallback` là dải nền
+ * của ngày (`baselineBands`) dùng khi mã không mang nền riêng.
+ */
+export function baselineNote(view: MetricView, fallback?: MetricBaseline | null): BaselineNote | null {
   if (view.status !== "ok" || view.value === null) return null;
-  const baseline = view.metric.baseline;
+  const baseline = view.metric.baseline ?? fallback ?? null;
   if (!baseline || !Number.isFinite(baseline.mean)) return null;
   const delta = view.value - baseline.mean;
-  return {
-    text: `${formatMetricDelta(specOf(view.code), delta)} so với nền`,
-    spoken: `${spokenDelta(specOf(view.code), delta)} so với nền`,
-  };
+  const text = formatMetricDelta(specOf(view.code), delta);
+  if (text === EMPTY_VALUE) return null;
+  return { delta, text: `${text} so với nền`, spoken: `${spokenDelta(specOf(view.code), delta)} so với nền` };
 }
 
 /** Chữ thay số khi không `ok`: `Không có dữ liệu` hoặc `Thiết bị không hỗ trợ`. */

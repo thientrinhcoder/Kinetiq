@@ -3,7 +3,7 @@ import { MiniRing } from "@/components/charts/mini-ring";
 import { addDaysToKey, formatDayMonth } from "@/components/charts/chart-geometry";
 import { numberOf, viewMetric } from "@/lib/metrics/metric-display";
 import { summaryRingState } from "@/lib/metrics/summary-ring-state";
-import { MetricCell, MetricSummaryCard, RING_FLAT_CLASS } from "./metric-summary";
+import { MetricCell, MetricSummaryCard } from "./metric-summary";
 
 /** Thẻ tóm tắt Giấc ngủ: vòng điểm, `Tổng thời gian ngủ`, `Nhu cầu ngủ`, `Nợ ngủ`, `Hiệu quả giấc ngủ`. */
 export function SleepSummary({ screen }: { screen: SleepScreenResponse }) {
@@ -14,7 +14,7 @@ export function SleepSummary({ screen }: { screen: SleepScreenResponse }) {
     <MetricSummaryCard
       id="tom-tat-giac-ngu"
       srTitle={`Tóm tắt đêm ${night}`}
-      ring={<MiniRing kind="sleep" value={score} state={summaryRingState(calibration, score)} className={RING_FLAT_CLASS} />}
+      ring={<MiniRing kind="sleep" value={score} state={summaryRingState(calibration, score)} flat />}
       calibration={calibration}
       score={score}
       updatedAt={updatedAt}

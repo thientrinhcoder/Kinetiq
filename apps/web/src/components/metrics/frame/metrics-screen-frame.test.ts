@@ -9,11 +9,19 @@ describe("MetricsScreenFrame", () => {
 });
 
 describe("MetricsDateStepper", () => {
+  it.todo("tiêu đề dài (Stress và năng lượng, Sinh hoạt và cơ thể): nhãn gọn 'T3, 01/12', 'CN, 06/12', 'Hôm nay', 'Hôm qua' trên một dòng ở 402; câu đọc vẫn là nhãn đầy đủ");
+  it.todo("liên kết 'Chỉ số' có vòng focus như hai nút ‹ ›");
   it.todo("nhãn không phải h1: 'Hôm nay, 12/12', 'Hôm qua, 11/12', 'Thứ Ba, 01/12', năm khác 'Thứ Tư, 31/12/2025'");
   it.todo("hôm nay: '›' tắt, không nằm trong thứ tự Tab, vẫn chiếm 44×44, aria-label 'Không có ngày sau hôm nay'");
   it.todo("‹ và › là liên kết điều hướng thật (push), đổi ngày mang theo ?khoang=");
   it.todo("hôm qua: '›' trỏ về route không có ?ngay=");
   it.todo("aria-label của hai nút nêu ngày kề, ví dụ 'Xem ngày trước, Thứ Sáu 11/12'");
+});
+
+describe("ScrollToHash", () => {
+  it.todo("mở thẳng /chi-so/stress#nang-luong: sau khi nội dung Suspense hiện, trang cuộn tới mục Năng lượng, tiêu đề không nằm dưới đầu trang");
+  it.todo("prefers-reduced-motion: reduce cuộn ngay, không chuyển động mượt");
+  it.todo("không có neo hoặc neo không khớp mục nào: không cuộn, không lỗi");
 });
 
 describe("MetricsTrendsSection", () => {

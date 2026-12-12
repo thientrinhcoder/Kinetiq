@@ -18,14 +18,13 @@ export interface StressDayCardProps {
 }
 
 /**
- * Khối 1: đường Căng thẳng 24 giờ, kèm câu giải thích bắt buộc và dòng độ phủ. Hai dòng chữ nằm trong cùng
- * nền với thẻ biểu đồ nên nhìn như một thẻ (thành phần biểu đồ chung không có chỗ cho chữ cuối thẻ).
+ * Khối 1: đường Căng thẳng 24 giờ, kèm câu giải thích bắt buộc và dòng độ phủ ở chân thẻ biểu đồ.
  */
 export function StressDayCard({ day, date, today, nowMinute, calibration }: StressDayCardProps) {
   const empty = day === null || day.avg === null || day.series.length === 0;
   const footer = day && !empty ? stressFooterText(day, date) : null;
   return (
-    <div data-slot="stress-day" className="flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface">
+    <div data-slot="stress-day" className="min-w-0">
       <DayCurve
         kind="stress"
         day={day ?? emptyStressDay(date, calibration)}
@@ -34,12 +33,14 @@ export function StressDayCard({ day, date, today, nowMinute, calibration }: Stre
         nowMinute={nowMinute}
         headingLevel={2}
         id={STRESS_DAY_ID}
+        footer={
+          <div className="flex min-w-0 flex-col gap-2">
+            <p className="text-caption text-text-muted">{STRESS_EXPLAINER}</p>
+            {/* Giữ chỗ khi ngày trống để thẻ cao bằng thẻ đầy đủ. */}
+            <p className="min-h-4 text-caption text-text-subtle">{footer}</p>
+          </div>
+        }
       />
-      <div className="-mt-1 flex min-w-0 flex-col gap-2 px-4 pb-4">
-        <p className="text-caption text-text-muted">{STRESS_EXPLAINER}</p>
-        {/* Giữ chỗ khi ngày trống để thẻ cao bằng thẻ đầy đủ. */}
-        <p className="min-h-4 text-caption text-text-subtle">{footer}</p>
-      </div>
     </div>
   );
 }

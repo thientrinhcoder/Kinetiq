@@ -1,8 +1,7 @@
-import type { MetricCode, MetricValue, RecoveryScreenResponse, ScoreCalibration } from "@kinetiq/contracts";
+import type { MetricCode, RecoveryScreenResponse, ScoreCalibration } from "@kinetiq/contracts";
 import type { ScoreState } from "@/components/score/score-state";
 import { formatDayMonth } from "@/components/charts/chart-geometry";
 import { formatDelta, formatNumber } from "@/lib/format";
-import { metricNumber } from "@/lib/metrics/metric-values";
 
 /*
  * Mô hình thuần của màn Hồi phục (docs/design/metrics-recovery.md): trạng thái vòng điểm, lời cảnh báo lệch
@@ -30,10 +29,10 @@ export const ALERT_DISCLAIMER = "Đây là so sánh với mức nền của bạ
  * Trạng thái vòng Hồi phục từ giai đoạn hiệu chỉnh và điểm: đang học nền thì `learning` (5/14), nền 7–13
  * ngày thì `provisional`, điểm `null` ngoài giai đoạn học là `unscored` (vòng `—`).
  */
-export function recoveryScoreState(calibration: ScoreCalibration, score: MetricValue | undefined): ScoreState {
+export function recoveryScoreState(calibration: ScoreCalibration, score: number | null): ScoreState {
   const { stage, daysCollected, daysRequired } = calibration;
   if (stage === "learning") return { kind: "learning", daysCollected, daysRequired };
-  if (metricNumber(score) === null) return { kind: "unscored", reasons: [] };
+  if (score === null) return { kind: "unscored", reasons: [] };
   return stage === "provisional" ? { kind: "provisional", daysCollected, daysRequired } : { kind: "full" };
 }
 

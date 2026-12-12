@@ -3,7 +3,7 @@ import { CircleSlash } from "lucide-react";
 import { useId } from "react";
 import { Card } from "@/components/ui/card";
 import { ListGroup, ListRow } from "@/components/ui/list-row";
-import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-values";
+import { UNSUPPORTED_TEXT } from "@/lib/metrics/metric-display";
 
 export interface UnsupportedCardProps {
   /** Mã `unsupported` của danh mục, theo thứ tự danh mục. */

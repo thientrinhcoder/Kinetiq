@@ -258,10 +258,11 @@ export function describeStressDay(day: StressDay): string {
   if (day.avg === null || day.series.length === 0) return `Căng thẳng ngày ${date}: chưa có dữ liệu.`;
   const band = stressBandLabel(stressBandOf(day.avg));
   const maxText = day.max === null ? "" : `; cao nhất ${formatNumber(day.max)}`;
+  const sleepText = day.sleepAvg === null ? "" : `; khi ngủ ${formatNumber(day.sleepAvg)}`;
   const durations = STRESS_DURATION_ORDER.map(([key, label]) => `${label} ${spokenDuration(day.durations[key] / 60)}`).join(", ");
   const sentences = [
     `Căng thẳng ngày ${date}, ước tính từ nhịp tim.`,
-    `Trung bình ${formatNumber(day.avg)}, mức ${band}${maxText}.`,
+    `Trung bình ${formatNumber(day.avg)}, mức ${band}${maxText}${sleepText}.`,
     `${durations}.`,
   ];
   const activity = gapsOfKind(day.gaps, "activity");

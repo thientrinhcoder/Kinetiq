@@ -18,3 +18,17 @@ describe("baselineNote", () => {
 describe("numberOf", () => {
   it.todo("trả số khi ok, null khi no_data hoặc unsupported");
 });
+
+describe("findMetric", () => {
+  it.todo("trả đúng phần tử theo mã; mã vắng trả undefined");
+});
+
+describe("viewMetric với nhãn", () => {
+  it.todo("mã nhãn có text null hoặc rỗng cho no_data, không hiện Chưa có bản dịch như ok");
+});
+
+describe("baselineNote với dải nền của ngày", () => {
+  it.todo("mã không mang nền riêng dùng dải baselineBands truyền vào: 58 với tâm 54 là +4 ms so với nền");
+  it.todo("dấu trừ U+2212 cho chênh âm: −2 nhịp/phút so với nền");
+  it.todo("chênh làm tròn về 0 không có dấu: 0 ms so với nền");
+});

@@ -1,5 +1,6 @@
 import { METRIC_CATALOG, type EnergyDay, type IntradaySeries, type MetricCode, type MetricSeries, type StressDay } from "@kinetiq/contracts";
 import { CircleSlash } from "lucide-react";
+import type { ReactNode } from "react";
 import { LoadingState } from "@/components/states";
 import { describeDaySeries, describeEnergyDay, describeStressDay } from "./chart-a11y";
 import {
@@ -44,6 +45,8 @@ interface DayCurveCommon {
   headingLevel?: ChartHeadingLevel;
   /** Chọn sẵn một khối (phút từ 00:00) cho ảnh chụp trang mẫu; màn thật không truyền. */
   demoSelected?: number;
+  /** Chữ cuối thẻ, dưới chú giải, cùng nền và đệm với thẻ (câu giải thích, dòng độ phủ, giờ cập nhật). */
+  footer?: ReactNode;
 }
 
 export type DayCurveProps = DayCurveCommon &
@@ -167,6 +170,7 @@ export function DayCurve(props: DayCurveProps) {
       sleep={props.sleep ?? null}
       activities={props.activities ? [...props.activities] : []}
       demoSelected={props.demoSelected}
+      footer={props.footer}
     />
   );
 }

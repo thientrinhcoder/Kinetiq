@@ -4,7 +4,7 @@ import { MetricsScreenError, MetricsScreenSessionExpired } from "@/components/me
 import { isApiClientError } from "@/lib/api";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricsScreen } from "@/lib/metrics/load-metrics";
-import { metricStatus, findMetric } from "@/lib/metrics/metric-values";
+import { viewMetric } from "@/lib/metrics/metric-display";
 import { FitnessAgeComponents } from "./fitness-age";
 import { FITNESS_UNSUPPORTED_CODES } from "./fitness-model";
 import { FitnessZones } from "./fitness-zones";
@@ -38,8 +38,8 @@ export async function FitnessBody({ date, today, range, scenario }: FitnessBodyP
   }
 
   // Mã Garmin chưa từng có giá trị (tài khoản chỉ đeo Cirqa): khối `Thiết bị không hỗ trợ`, không gọi xu hướng.
-  const vo2Never = metricStatus(findMetric(screen.metrics, "fitness.vo2max"), "fitness.vo2max") === "unsupported";
-  const ageNever = metricStatus(findMetric(screen.metrics, "fitness.vendor_age"), "fitness.vendor_age") === "unsupported";
+  const vo2Never = viewMetric(screen.metrics, "fitness.vo2max").status === "unsupported";
+  const ageNever = viewMetric(screen.metrics, "fitness.vendor_age").status === "unsupported";
   const trendProps = { date, today, range, scenario, headingLevel: 2, readoutDefault: "latest" } as const;
 
   return (

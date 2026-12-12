@@ -18,5 +18,8 @@ describe("SleepTonight", () => {
 
 describe("SleepNaps", () => {
   it.todo("liệt kê giấc 12:40–13:05 · 25p theo giờ bắt đầu");
-  it.todo("không có giấc thì tổng — và câu Không có giấc ngủ trưa trong ngày này, không hiện 0p");
+  it.todo("nap.total ok bằng 0 và không có giấc: tổng 0p và câu Không có giấc ngủ trưa trong ngày này");
+  it.todo("nap.total no_data và không có giấc: chữ Không có dữ liệu, không hiện 0p");
+  it.todo("nap.total ok 25 phút mà danh sách giấc rỗng: vẫn hiện 25p và câu Chưa có giờ của từng giấc");
+  it.todo("giấc có source null vẫn hiện giờ và thời lượng");
 });

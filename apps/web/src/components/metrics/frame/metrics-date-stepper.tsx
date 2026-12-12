@@ -4,7 +4,7 @@ import { focusRing, pressFeedback } from "@/components/ui/interaction";
 import { IconButton } from "@/components/ui/icon-button";
 import type { TrendRange } from "@kinetiq/contracts";
 import { screenHref } from "@/lib/metrics/screen-params";
-import { dateLabel, shiftDate, spokenDate } from "@/lib/today/today-date";
+import { dateLabel, dateLabelShort, shiftDate, spokenDate } from "@/lib/today/today-date";
 import { cn } from "@/lib/utils";
 
 // Lớp của `IconButton` ghost (vùng chạm 44×44) áp cho liên kết, vì `‹` `›` là điều hướng thật (`push`).
@@ -23,13 +23,15 @@ export interface MetricsDateStepperProps {
   today: string;
   /** Khoảng xu hướng đang xem; đi theo khi đổi ngày. */
   range: TrendRange;
+  /** Nhãn ngày gọn (`T3, 01/12`) khi tiêu đề cạnh bên dài, để nhãn không xuống dòng ở 402. */
+  compact?: boolean;
 }
 
 /**
  * Bộ chọn ngày rút gọn của màn Chỉ số (docs/design/metrics-sleep.md mục 1.2): nhãn không phải `h1`.
  * `›` tắt ở hôm nay nhưng vẫn giữ chỗ 44×44. Đổi ngày giữ `?khoang=`.
  */
-export function MetricsDateStepper({ pathname, date, today, range }: MetricsDateStepperProps) {
+export function MetricsDateStepper({ pathname, date, today, range, compact = false }: MetricsDateStepperProps) {
   const previous = shiftDate(date, -1);
   const next = shiftDate(date, 1);
   return (
@@ -41,7 +43,18 @@ export function MetricsDateStepper({ pathname, date, today, range }: MetricsDate
       >
         <ChevronLeft aria-hidden="true" />
       </Link>
-      <span className="min-w-0 flex-1 text-center text-footnote font-semibold text-text">{dateLabel(date, today)}</span>
+      <span className="min-w-0 flex-1 text-center text-footnote font-semibold text-text">
+        {compact ? (
+          <>
+            <span aria-hidden="true" className="whitespace-nowrap">
+              {dateLabelShort(date, today)}
+            </span>
+            <span className="sr-only">{dateLabel(date, today)}</span>
+          </>
+        ) : (
+          dateLabel(date, today)
+        )}
+      </span>
       {date >= today ? (
         <IconButton variant="ghost" disabled label="Không có ngày sau hôm nay" icon={<ChevronRight />} />
       ) : (

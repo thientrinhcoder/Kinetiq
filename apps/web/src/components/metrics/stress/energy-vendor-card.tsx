@@ -1,7 +1,8 @@
 import type { EnergyDay, MetricCode, MetricValue } from "@kinetiq/contracts";
 import { Card } from "@/components/ui/card";
 import { EMPTY_VALUE, formatDate, formatNumber } from "@/lib/format";
-import { ENERGY_VENDOR_NOTE, metricNumber } from "./stress-format";
+import { numberOf } from "@/lib/metrics/metric-display";
+import { ENERGY_VENDOR_NOTE } from "./stress-format";
 
 const TITLE_ID = "doi-chieu-body-battery";
 
@@ -81,7 +82,7 @@ export function EnergyVendorCard({ day, metrics, date, today }: EnergyVendorCard
                 {row.label}
               </th>
               <Cell value={row.self} />
-              <Cell value={metricNumber(metrics, row.vendorCode)} />
+              <Cell value={numberOf(metrics, row.vendorCode)} />
             </tr>
           ))}
         </tbody>
