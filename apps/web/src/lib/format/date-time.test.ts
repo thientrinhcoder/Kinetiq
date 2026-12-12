@@ -48,3 +48,11 @@ describe("startOfVnWeek (tuần bắt đầu Thứ Hai)", () => {
   it.todo("kết quả không đổi khi TZ của máy chủ là UTC hay America/Los_Angeles");
   it.todo("Date không hợp lệ ném RangeError");
 });
+
+describe("formatClock (phút từ 00:00 giờ Việt Nam của ngày đang xem)", () => {
+  it.todo("1365 hiển thị '22:45' và 370 hiển thị '06:10'");
+  it.todo("số âm là tối hôm trước: -30 hiển thị '23:30', -1440 hiển thị '00:00'");
+  it.todo("quá 1440 là sang ngày sau: 1470 hiển thị '00:30'; 1440 hiển thị '00:00', không phải '24:00'");
+  it.todo("làm tròn tới phút gần nhất: 1364,6 hiển thị '22:45'");
+  it.todo("NaN, Infinity, null hoặc undefined hiển thị '—'");
+});

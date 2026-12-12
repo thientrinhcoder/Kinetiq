@@ -7,9 +7,11 @@
 //   node docs/design/metric-dictionary.mjs        ghi lại docs/design/metric-dictionary.md
 //   node docs/design/metric-dictionary.mjs --check  không ghi; thoát 1 nếu tệp lệch hoặc thiếu bản dịch
 //
-// Phần do thiết kế sở hữu nằm ở đầu tệp này: bản dịch nhãn chữ Garmin, nhãn dải, lời trạng thái, vị trí
-// của mã danh sách và chuỗi. `--check` đối chiếu chúng với enum và fixture của contracts. Import tệp này
-// (ví dụ để đọc LABELS_VI) không ghi gì; chỉ chạy trực tiếp mới sinh hoặc kiểm.
+// Bản dịch nhãn chữ Garmin, nhãn dải và lời trạng thái nằm ở module thời chạy của web
+// `apps/web/src/lib/metrics/labels.ts` (một nguồn cho giao diện và từ điển); tệp này nạp module đó. Phần
+// do thiết kế sở hữu ở đầu tệp: vị trí của mã danh sách và chuỗi, chữ thay cho mã không hỗ trợ. `--check`
+// đối chiếu tất cả với enum và fixture của contracts. Import tệp này (ví dụ để đọc LABELS_VI) không ghi gì;
+// chỉ chạy trực tiếp mới sinh hoặc kiểm.
 
 /* global console, process */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -25,87 +27,10 @@ const outPath = resolve(here, "metric-dictionary.md");
 // Dữ liệu thiết kế
 // ---------------------------------------------------------------------------------------------------
 
-/** Bản dịch nhãn chữ Garmin (`MetricValue.text`), khoá viết hoa; so khớp không phân biệt hoa thường. */
-export const LABELS_VI = {
-  "sleep.breathing_disruption": {
-    NONE: "Không có",
-    LOW: "Thấp",
-    MODERATE: "Vừa",
-    HIGH: "Cao",
-  },
-  "circadian.alignment_status": {
-    ALIGNED: "Khớp nhịp sinh học",
-    SLIGHTLY_MISALIGNED: "Hơi lệch nhịp sinh học",
-    MISALIGNED: "Lệch nhịp sinh học",
-  },
-  "hrv.vendor_status": {
-    BALANCED: "Cân bằng",
-    UNBALANCED: "Mất cân bằng",
-    LOW: "Thấp",
-    POOR: "Kém",
-    NONE: "Chưa có trạng thái",
-  },
-  "stress.qualifier": {
-    CALM: "Thư thái",
-    BALANCED: "Cân bằng",
-    STRESSFUL: "Stress cao",
-    VERY_STRESSFUL: "Stress rất cao",
-    UNKNOWN: "Chưa xác định",
-  },
-  "zones.method": {
-    LACTATE_THRESHOLD: "Theo ngưỡng lactate",
-    HR_RESERVE: "Theo dự trữ nhịp tim",
-    HR_MAX: "Theo nhịp tim tối đa",
-  },
-  "cycle.phase": {
-    MENSTRUAL: "Hành kinh",
-    FOLLICULAR: "Nang noãn",
-    OVULATION: "Rụng trứng",
-    LUTEAL: "Hoàng thể",
-  },
-  "workout.te_label": {
-    RECOVERY: "Hồi phục",
-    AEROBIC_BASE: "Nền hiếu khí",
-    TEMPO: "Tempo",
-    LACTATE_THRESHOLD: "Ngưỡng lactate",
-    VO2MAX: "VO2 max",
-    ANAEROBIC_CAPACITY: "Sức bền kỵ khí",
-    SPRINT: "Nước rút",
-    NO_BENEFIT: "Chưa rõ tác dụng",
-    UNKNOWN: "Chưa xác định",
-  },
-};
-
-/** Nhãn khi Garmin trả một giá trị chưa có trong bảng dịch. Không hiện chữ thô tiếng Anh. */
-export const LABEL_FALLBACK_VI = "Chưa có bản dịch";
-
 /** Mã `label` không cần bảng dịch, kèm lý do. */
 const LABELS_NOT_TRANSLATED = {
   "fitness.training_status": "`unsupported`: gói Personal không trả",
   "device.model": "`unsupported`; nếu sau này có, là tên riêng của thiết bị (Fenix 8, Cirqa), giữ nguyên",
-};
-
-/** Nhãn dải theo PO (Spec §16.2, §17.2), khoá trùng `STRESS_BANDS`, `ENERGY_BANDS`. */
-export const STRESS_BAND_LABELS_VI = {
-  rest: { label: "Nghỉ", range: "0–25" },
-  low: { label: "Thấp", range: "26–50" },
-  medium: { label: "Vừa", range: "51–75" },
-  high: { label: "Cao", range: "76–100" },
-};
-export const ENERGY_BAND_LABELS_VI = {
-  full: { label: "Dồi dào", range: "76–100" },
-  good: { label: "Ổn", range: "51–75" },
-  low: { label: "Đang cạn", range: "26–50" },
-  depleted: { label: "Cần nghỉ", range: "5–25" },
-};
-/** Hai khoảng không tính Căng thẳng trên trục 24 giờ, khoá trùng `StressDurations`. */
-const STRESS_EXTRA_LABELS_VI = { activity: "Vận động", unmeasured: "Không đo" };
-
-/** Lời hiển thị theo `MetricStatus`. */
-export const STATUS_LABELS_VI = {
-  ok: "Giá trị đã định dạng theo cột Ví dụ",
-  no_data: "Không có dữ liệu",
-  unsupported: "Thiết bị không hỗ trợ",
 };
 
 /** Mã `unsupported` hiện chữ riêng thay cho `Thiết bị không hỗ trợ`. */
@@ -176,81 +101,27 @@ async function load(specifier) {
 const contracts = await load("@kinetiq/contracts");
 const fixtures = await load("@kinetiq/contracts/fixtures");
 const fmt = await import(pathToFileURL(resolve(root, "apps/web/src/lib/format/index.ts")).href);
+const labels = await import(pathToFileURL(resolve(root, "apps/web/src/lib/metrics/labels.ts")).href);
+
+export const {
+  LABELS_VI,
+  LABEL_FALLBACK_VI,
+  STRESS_BAND_LABELS_VI,
+  ENERGY_BAND_LABELS_VI,
+  STRESS_EXTRA_LABELS_VI,
+  STATUS_LABELS_VI,
+} = labels;
 
 // ---------------------------------------------------------------------------------------------------
 // Định dạng theo `format` của danh mục
 // ---------------------------------------------------------------------------------------------------
 
-/** Phút từ 00:00 giờ Việt Nam (âm là trước nửa đêm) → `23:30`. Chưa có trong @/lib/format. */
-function formatClock(minutes) {
-  if (typeof minutes !== "number" || !Number.isFinite(minutes)) return fmt.EMPTY_VALUE;
-  const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-}
-/** Mét → `5,2 km`. Chưa có trong @/lib/format. */
-function formatDistance(meters) {
-  return fmt.formatWithUnit(typeof meters === "number" ? meters / 1000 : meters, "km", { fractionDigits: 1 });
-}
-/** m/s → `5:32/km`. Chưa có trong @/lib/format. */
-function formatPace(mps) {
-  if (typeof mps !== "number" || !Number.isFinite(mps) || mps <= 0) return fmt.EMPTY_VALUE;
-  const sec = Math.round(1000 / mps);
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}/km`;
-}
-/** Thời lượng có dấu: `+12p`, `−1g05p`. */
-function formatDurationDelta(minutes) {
-  const rounded = Math.round(minutes);
-  if (rounded === 0) return "0p";
-  return `${rounded > 0 ? "+" : fmt.MINUS_SIGN}${fmt.formatDuration(Math.abs(rounded))}`;
-}
-
-const DIGITS = { decimal1: 1, decimal2: 2, brpm: 1 };
-const FIXED_UNITS = { steps: "bước", bpm: "nhịp/phút", brpm: "nhịp thở/phút", ms: "ms", kcal: "kcal" };
-
-function formatValue(def, value) {
-  switch (def.format) {
-    case "duration":
-      return fmt.formatDuration(value);
-    case "clock":
-      return formatClock(value);
-    case "percent":
-      return fmt.formatPercent(value);
-    case "distance":
-      return formatDistance(value);
-    case "pace":
-      return formatPace(value);
-    case "steps":
-    case "bpm":
-    case "brpm":
-    case "ms":
-    case "kcal":
-      return fmt.formatWithUnit(value, FIXED_UNITS[def.format], { fractionDigits: DIGITS[def.format] ?? 0 });
-    default: {
-      const options = { fractionDigits: DIGITS[def.format] ?? 0 };
-      return def.unit ? fmt.formatWithUnit(value, def.unit, options) : fmt.formatNumber(value, options);
-    }
-  }
-}
-
-function formatRangeValue(def, range) {
-  if (def.format === "clock") return `${formatClock(range.low)}${fmt.RANGE_DASH}${formatClock(range.high)}`;
-  const digits = DIGITS[def.format] ?? 0;
-  const unit = def.format === "ms" ? "ms" : def.unit ?? undefined;
-  return fmt.formatRange(range.low, range.high, unit, { fractionDigits: digits });
-}
-
-function formatDeltaValue(def, delta) {
-  if (def.format === "duration") return formatDurationDelta(delta);
-  if (def.format === "clock") return formatDurationDelta(delta);
-  const unit = FIXED_UNITS[def.format] ?? (def.format === "percent" ? "%" : def.unit ?? undefined);
-  return fmt.formatDelta(delta, unit, { fractionDigits: DIGITS[def.format] ?? 0 });
-}
-
-function translateLabel(code, raw) {
-  const table = LABELS_VI[code];
-  if (!table || typeof raw !== "string") return LABEL_FALLBACK_VI;
-  return table[raw.toUpperCase()] ?? LABEL_FALLBACK_VI;
-}
+// Mọi định dạng đi qua `formatMetric*` của @/lib/format, đúng hàm giao diện dùng (thời lượng đọc `unit`
+// phút hoặc giây của danh mục).
+const formatValue = (def, value) => fmt.formatMetricValue(def, value);
+const formatRangeValue = (def, range) => fmt.formatMetricRange(def, range.low, range.high);
+const formatDeltaValue = (def, delta) => fmt.formatMetricDelta(def, delta);
+const translateLabel = (code, raw) => labels.translateLabel(code, raw);
 
 // ---------------------------------------------------------------------------------------------------
 // Thu giá trị mẫu từ fixture
@@ -283,6 +154,16 @@ function fixtureLabelTexts() {
   ];
   for (const group of groups) for (const screen of Object.values(group)) screen.metrics.forEach(scan);
   for (const activity of fixtures.activityDetailFixtures) activity.metrics.forEach(scan);
+  const events = [
+    ...Object.values(fixtures.metricScreenFullFixtures),
+    ...Object.values(fixtures.metricScreenLearningFixtures),
+    ...Object.values(fixtures.metricScreenCirqaFixtures),
+    ...Object.values(fixtures.metricScreenNoDataFixtures),
+  ].flatMap((screen) => screen.bodyBatteryEvents ?? []);
+  for (const event of events) {
+    if (!texts.has("energy.vendor_events")) texts.set("energy.vendor_events", new Set());
+    texts.get("energy.vendor_events").add(event.type);
+  }
   for (const phase of contracts.CyclePhaseSchema.options) {
     if (!texts.has("cycle.phase")) texts.set("cycle.phase", new Set());
     texts.get("cycle.phase").add(phase);
@@ -355,7 +236,7 @@ function renderFormatRules() {
   const at = new Date("2026-11-14T15:45:00Z");
   const rows = [
     ["`duration`", "`formatDuration(432)`, `formatDuration(45)`", `${fmt.formatDuration(432)}, ${fmt.formatDuration(45)}`],
-    ["`clock`", "phút từ 00:00, `-30`, `1365`", `${formatClock(-30)}, ${formatClock(1365)}`],
+    ["`clock`", "`formatClock(-30)`, `formatClock(1365)`", `${fmt.formatClock(-30)}, ${fmt.formatClock(1365)}`],
     ["`integer`", "`formatNumber(8432)`", fmt.formatNumber(8432)],
     ["`decimal1`", "`formatNumber(12.4, { fractionDigits: 1 })`", fmt.formatNumber(12.4, { fractionDigits: 1 })],
     ["`decimal2`", "`formatNumber(1.05, { fractionDigits: 2 })`", fmt.formatNumber(1.05, { fractionDigits: 2 })],
@@ -365,11 +246,11 @@ function renderFormatRules() {
     ["`brpm`", "`formatWithUnit(14.2, \"nhịp thở/phút\", { fractionDigits: 1 })`", fmt.formatWithUnit(14.2, "nhịp thở/phút", { fractionDigits: 1 })],
     ["`ms`", "`formatWithUnit(58, \"ms\")`", fmt.formatWithUnit(58, "ms")],
     ["`kcal`", "`formatWithUnit(2140, \"kcal\")`", fmt.formatWithUnit(2140, "kcal")],
-    ["`distance`", "mét `5240`", formatDistance(5240)],
-    ["`pace`", "m/s `3.01`", formatPace(3.01)],
+    ["`distance`", "`formatDistance(5240)` (mét)", fmt.formatDistance(5240)],
+    ["`pace`", "`formatPace(3.01)` (m/s)", fmt.formatPace(3.01)],
     ["`label`", "`BALANCED` của `hrv.vendor_status`", translateLabel("hrv.vendor_status", "BALANCED")],
     ["Chênh lệch", "`formatDelta(4, \"ms\")`, `formatDelta(-3, \"nhịp/phút\")`", `${fmt.formatDelta(4, "ms")}, ${fmt.formatDelta(-3, "nhịp/phút")}`],
-    ["Chênh thời lượng", "`+12`, `-65` phút", `${formatDurationDelta(12)}, ${formatDurationDelta(-65)}`],
+    ["Chênh thời lượng", "`formatDurationDelta(12)`, `formatDurationDelta(-65)`", `${fmt.formatDurationDelta(12)}, ${fmt.formatDurationDelta(-65)}`],
     ["Khoảng", "`formatRange(12, 14)`, `formatRange(48, 60, \"ms\")`", `${fmt.formatRange(12, 14)}, ${fmt.formatRange(48, 60, "ms")}`],
     ["Ngày, giờ", "`formatDate`, `formatTime` của `2026-11-14T15:45:00Z`", `${fmt.formatDate(at)}, ${fmt.formatTime(at)}`],
     ["Thiếu", "`null`, `NaN`", fmt.formatNumber(null)],
@@ -387,6 +268,11 @@ function renderLabels(items) {
     if (LABELS_NOT_TRANSLATED[item.code]) continue;
     lines.push(`### ${code(item.code)}: ${item.nameVi}`, "", "| Garmin trả | Hiển thị |", "|---|---|");
     for (const [raw, vi] of Object.entries(LABELS_VI[item.code] ?? {})) lines.push(`| ${code(raw)} | ${vi} |`);
+    lines.push("");
+  }
+  for (const item of items.filter((i) => i.format === "list" && LABELS_VI[i.code])) {
+    lines.push(`### ${code(item.code)}: ${item.nameVi} (trường ${code("type")})`, "", "| Garmin trả | Hiển thị |", "|---|---|");
+    for (const [raw, vi] of Object.entries(LABELS_VI[item.code])) lines.push(`| ${code(raw)} | ${vi} |`);
     lines.push("");
   }
   lines.push("Mã `label` không cần bảng dịch:", "");
@@ -446,8 +332,9 @@ function render(items, samples) {
     "",
     ...renderFormatRules(),
     "",
-    "`clock`, `distance`, `pace` và chênh thời lượng chưa có hàm trong `@/lib/format`; script này định",
-    "nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.",
+    "Theo mục danh mục: `formatMetricValue`, `formatMetricRange`, `formatMetricDelta` của `@/lib/format`;",
+    "`duration` đọc `unit` của mã (`phút`, riêng 12 mã thời lượng Căng thẳng là `giây`). Bản dịch nhãn chữ",
+    "Garmin: `translateLabel` của `apps/web/src/lib/metrics/labels.ts`.",
     "",
     "## 3. Dải Căng thẳng và Năng lượng",
     "",

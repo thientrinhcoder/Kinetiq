@@ -100,3 +100,16 @@ export function startOfVnWeek(input: DateInput): Date {
   const vnMidnightAsUtc = Date.UTC(year, month - 1, day) - (weekday - 1) * DAY_MS;
   return new Date(vnMidnightAsUtc - VN_OFFSET_MS);
 }
+
+const MINUTES_PER_DAY = 24 * 60;
+
+/**
+ * Mốc giờ từ số phút tính từ 00:00 giờ Việt Nam của ngày đang xem (định dạng `clock` của danh mục chỉ số):
+ * −30 → `23:30` (tối hôm trước), 1365 → `22:45`, 1470 → `00:30` (sang ngày sau). Làm tròn tới phút gần
+ * nhất; không hợp lệ → `—`.
+ */
+export function formatClock(minutes: number | null | undefined): string {
+  if (typeof minutes !== "number" || !Number.isFinite(minutes)) return EMPTY_VALUE;
+  const wrapped = ((Math.round(minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return `${pad2(Math.floor(wrapped / 60))}:${pad2(wrapped % 60)}`;
+}
