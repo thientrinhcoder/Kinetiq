@@ -8,6 +8,8 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận khuyến nghị ready kèm driver, câu mở đầu, các mục theo thứ tự và facts có cấu trúc");
   it.todo("chấp nhận khuyến nghị insufficient_data khi chưa có điểm Hồi phục, không có Strain mục tiêu");
   it.todo("chấp nhận cảnh báo hrv_low_streak với chuỗi HRV [58, 52, 49] ms");
+  it.todo("cảnh báo illness có signCount 3 được nhận; không có signCount (phản hồi E4 cũ) vẫn hợp lệ");
+  it.todo("lỗi: signCount 1, 5 hoặc 2,5 bị từ chối");
   it.todo("chấp nhận hoạt động có strain null khi ngày chưa có điểm Strain");
   it.todo("chấp nhận trạng thái hiệu chỉnh Tạm tính 9/14 ngày");
   it.todo("recoveryZoneOf trả green khi ≥ 67, yellow khi 34–66, red khi ≤ 33");

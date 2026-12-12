@@ -53,3 +53,9 @@ describe("isolation:check: hồ sơ nhịp tim nguồn", () => {
   it.todo("B có dòng source_hr_profiles (HRmax 186, năm mốc vùng); không route nào của A trả HRmax hay mốc vùng của B");
   it.todo("ca tầng DB: UserContextService.run(phiên A) đếm 0 dòng source_hr_profiles của B, phiên B đếm 1");
 });
+
+describe("isolation:check: màn Chỉ số, xu hướng và hoạt động", () => {
+  it.todo("route metricScreen sinh sáu yêu cầu, mỗi màn một, với query date là ngày B có dữ liệu");
+  it.todo("A gọi xu hướng hrv.night_avg 7 ngày kết thúc ở ngày B có số: thân không chứa dấu dữ liệu của B");
+  it.todo("A gọi /api/activities/act-<dấu> của B nhận 404; khách nhận 401");
+});

@@ -1,5 +1,6 @@
 import {
   AcceptInviteRequestSchema,
+  ActivityDetailSchema,
   AcceptInviteResponseSchema,
   ApiErrorSchema,
   AuthApiErrorSchema,
@@ -12,6 +13,9 @@ import {
   IssueInviteResponseSchema,
   ListMembersResponseSchema,
   MeResponseSchema,
+  METRIC_SCREENS,
+  MetricCatalogResponseSchema,
+  MetricScreenResponseSchema,
   ProfileSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
@@ -20,6 +24,8 @@ import {
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  TREND_RANGES,
+  TrendResponseSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
@@ -337,6 +343,83 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "400": errorResponse("VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/catalog": {
+        get: {
+          operationId: "getMetricCatalog",
+          summary: "Danh mục chỉ số dùng chung cho giao diện và trợ lý: mã, tên tiếng Việt, đơn vị, nguồn, màn, mức hỗ trợ, có xu hướng hay không",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Danh mục chỉ số", ...json(MetricCatalogResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/trend": {
+        get: {
+          operationId: "getMetricTrend",
+          summary: "Xu hướng 7, 30 hoặc 90 ngày của một chỉ số của chính mình; ngày thiếu là null, kèm mức nền và lớp chu kỳ khi có",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              metric: z.string().meta({ description: "Mã chỉ số trong danh mục, có trend = true", example: "hrv.night_avg" }),
+              range: z.enum(TREND_RANGES.map(String) as [string, ...string[]]).meta({ description: "Số ngày", example: "30" }),
+              end: z
+                .string()
+                .optional()
+                .meta({ description: "Ngày cuối YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-12" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Chuỗi điểm theo ngày, cũ trước; status ok, no_data hoặc unsupported", ...json(TrendResponseSchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED: metric thiếu, không có trong danh mục hoặc không có xu hướng; range không phải 7/30/90; end sai dạng hoặc ở tương lai",
+            ),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/{screen}": {
+        get: {
+          operationId: "getMetricScreen",
+          summary: "Một màn Chỉ số của chính mình cho một ngày: mọi mã của màn có mặt kèm status ok, no_data hoặc unsupported",
+          security: sessionSecurity,
+          requestParams: {
+            path: z.object({ screen: z.enum(METRIC_SCREENS).meta({ description: "Tên màn", example: "recovery" }) }),
+            query: z.object({
+              date: z
+                .string()
+                .optional()
+                .meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-12" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Phản hồi của màn, phân biệt theo trường screen", ...json(MetricScreenResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: screen lạ (details.path = screen) hoặc date sai dạng, ở tương lai (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/activities/{id}": {
+        get: {
+          operationId: "getActivityDetail",
+          summary: "Chi tiết một hoạt động của chính mình: chỉ số buổi tập, tổng đoạn, vùng nhịp tim và công suất; không có đường chạy",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string().meta({ description: "Mã hoạt động Garmin", example: "25073232194" }) }) },
+          responses: {
+            "200": { description: "Chi tiết hoạt động", ...json(ActivityDetailSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không tồn tại, sai định dạng hoặc của người khác"),
             "429": rateLimited,
           },
         },
