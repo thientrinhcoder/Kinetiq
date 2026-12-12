@@ -3021,7 +3021,8 @@
           "asOf",
           "final"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Năng lượng của ngày (Body Battery Garmin). `band` khớp `value` theo §17.2; `value` null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00 ngày kế tiếp giờ Việt Nam)."
       },
       "EnergyBand": {
         "type": "string",

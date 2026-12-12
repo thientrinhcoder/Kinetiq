@@ -65,7 +65,9 @@ export function energyBandOf(value: number): EnergyBand {
 
 /**
  * Năng lượng của ngày (giai đoạn 1: Body Battery của Garmin). `value` là mức mới nhất lúc `asOf`;
- * ngày đã qua (`final`) là mức cuối ngày. `max`/`min` là cao nhất/thấp nhất trong ngày.
+ * `max`/`min` là cao nhất/thấp nhất trong ngày. Ràng buộc: `band` khớp `value` theo §17.2; `value`
+ * null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00
+ * ngày kế tiếp giờ Việt Nam), nên `value` là mức cuối ngày.
  */
 export const EnergySchema = z
   .object({
@@ -74,16 +76,20 @@ export const EnergySchema = z
     min: score100.nullable(),
     band: EnergyBandSchema.nullable(),
     source: z.literal("garmin"),
-    /** Lần đồng bộ gần nhất, hiển thị "Garmin · 14:02"; `null` khi chưa có số. */
+    /** Thời điểm dữ liệu của chính dòng ngày này, hiển thị "Garmin · 14:02"; `null` khi chưa có số. */
     asOf: IsoDateTimeSchema.nullable(),
-    /** Ngày đã qua: số là mức cuối ngày, hiển thị "Cuối ngày". */
+    /** Dữ liệu được lấy sau khi ngày đã đóng: số là mức cuối ngày, hiển thị "Cuối ngày". */
     final: z.boolean(),
   })
   .refine((e) => (e.value === null ? e.band === null : e.band === energyBandOf(e.value)), {
     message: "band phải khớp ngưỡng của value (null khi value null)",
     path: ["band"],
   })
-  .meta({ id: "Energy" });
+  .meta({
+    id: "Energy",
+    description:
+      "Năng lượng của ngày (Body Battery Garmin). `band` khớp `value` theo §17.2; `value` null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00 ngày kế tiếp giờ Việt Nam).",
+  });
 export type Energy = z.infer<typeof EnergySchema>;
 
 /** Bốn ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */

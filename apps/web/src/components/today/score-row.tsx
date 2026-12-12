@@ -44,7 +44,7 @@ export function ScoreRow({ date, today }: ScoreRowProps) {
             <span className="sr-only">Xem giải thích.</span>
           </Link>
         ))}
-        <EnergyRing energy={today.energy} size="sm" order={KINDS.length} />
+        <EnergyRing energy={today.energy} date={date} size="sm" order={KINDS.length} />
       </div>
     </section>
   );

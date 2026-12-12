@@ -157,8 +157,8 @@ export default function ScoreShowcasePage() {
       <ShowcaseSection
         id="hang-ba-vong"
         index="02"
-        title="Hàng ba vòng"
-        description="Cỡ 104px như trên màn Hôm nay, ba vòng lệch nhau 120ms. Dựng từ dữ liệu mẫu của hợp đồng điểm."
+        title="Hàng ba vòng điểm"
+        description="Cỡ 104px, ba vòng điểm lệch nhau 120ms; màn Hôm nay dùng cỡ 80px và thêm vòng Năng lượng. Dựng từ dữ liệu mẫu của hợp đồng điểm."
       >
         <RingRow id="mau-hang-hoc" day={scoreDayLearningFixture} caption="Đang học 5/14 ngày: chưa có Hồi phục, Giấc ngủ và Strain vẫn tính" />
         <RingRow id="mau-hang-tam-tinh" day={scoreDayLowConfidenceFixture} caption="Nền 9/14 ngày: tạm tính, Strain thiếu dữ liệu đeo nên chỉ tính buổi tập" />

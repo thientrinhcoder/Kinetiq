@@ -47,7 +47,7 @@ Nguồn: [đặc tả công thức](../../docs/health-metrics-formula-spec.md) �
 | Vòng Năng lượng giai đoạn 1 dùng Body Battery của Garmin; giai đoạn 2 đổi sang Năng lượng Kinetiq §17, khi đó số Garmin hiện phụ | Chủ dự án chọn: có vòng ngay, vẫn giữ hướng không phụ thuộc thiết bị |
 | Đọc `daily_metrics.body_battery_latest` đã có; không lấy thêm endpoint | Cột đã được nạp từ `daily-summaries` (ví dụ 11/12: max 85, min 28, latest 84); vòng không cần chuỗi trong ngày |
 | Vòng ghi rõ "Garmin" và giờ cập nhật (thời điểm đồng bộ gần nhất) | Đồng bộ chạy 6 lần/ngày cộng nút đồng bộ tay, nên số có thể cũ tới 4 giờ |
-| Ngày đã qua hiện số cuối ngày, nhãn "Cuối ngày" | `latestValue` của ngày đã đóng là mức lúc kết thúc ngày |
+| Nhãn "Cuối ngày" chỉ khi dữ liệu được lấy sau khi ngày đã đóng; `asOf` là thời điểm dữ liệu của dòng ngày đó | `final = fetched_at >= 00:00 ngày kế tiếp giờ Việt Nam`; ngày đã qua mà lần lấy cuối còn trong ngày hiện `Garmin · 16:19, 11/12` |
 | Dải màu dùng §17.2: 76–100 "Dồi dào", 51–75 "Ổn", 26–50 "Đang cạn", 0–25 "Cần nghỉ" | Giai đoạn 2 giữ nguyên dải nên người dùng không phải học lại |
 
 ## Phase

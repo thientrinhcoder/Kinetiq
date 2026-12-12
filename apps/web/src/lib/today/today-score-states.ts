@@ -2,7 +2,7 @@ import type { ScoreFlag, TodayResponse } from "@kinetiq/contracts";
 import { scoreBand } from "@/components/score/score-bands";
 import { LOW_CONFIDENCE_REASONS, UNSCORED_REASONS, type ScoreKind, type ScoreState } from "@/components/score/score-state";
 
-// Nhãn dải và trạng thái hiệu chỉnh của ba vòng điểm trên màn Hôm nay.
+// Nhãn dải và trạng thái hiệu chỉnh của các vòng điểm (Năng lượng có dải riêng ở `components/score/energy-bands.ts`) trên màn Hôm nay.
 
 /** Nhãn dải của vòng: `Hồi phục tốt`, `Tối ưu`, `Vừa`; chưa có điểm thì `null`. Ngưỡng nằm ở `score-bands`. */
 export function ringLabel(kind: ScoreKind, value: number | null | undefined): string | null {

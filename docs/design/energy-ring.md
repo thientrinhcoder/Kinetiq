@@ -2,7 +2,7 @@
 
 Vòng thứ tư của màn Hôm nay (`/`): **Năng lượng** 0–100, hiển thị Body Battery hiện tại của Garmin.
 Dữ liệu: khối `energy` của `TodayResponse` (`packages/contracts/src/today.ts`), đọc từ cột đã có
-`daily_metrics.body_battery_latest`, `_max`, `_min`; không lấy thêm endpoint Garmin, không migration.
+`daily_metrics.body_battery_latest`, `_max`, `_min` (chỉ dòng nguồn `garmin`, thời điểm dữ liệu từ `raw_payloads.fetched_at` qua `daily_metrics.raw_payload_id`); không lấy thêm endpoint Garmin, không migration.
 Code: `apps/web/src/components/score/energy-ring.tsx`, `energy-bands.ts`,
 `apps/web/src/components/today/score-row.tsx`. Dải theo
 [đặc tả công thức](../health-metrics-formula-spec.md) §17.2, để giai đoạn sau đổi sang Năng lượng của
@@ -20,6 +20,8 @@ duy nhất: mỗi dải có nhãn chữ và biểu tượng pin riêng.
 | 26–50 | `low` | Đang cạn | `BatteryLow` | `recovery-fair` |
 | 0–25 | `drained` | Cần nghỉ | `BatteryWarning` | `recovery-low` |
 
+Dải "Cần nghỉ" giữ 0–25 dù §17.2 ghi 5–25: Body Battery của Garmin có thể là 0–4 ở một số thiết bị và thời điểm nên không loại; Năng lượng của Kinetiq (§17) mới kẹp từ 5.
+
 Không thêm token mới. Hiện chưa có token màu riêng cho Năng lượng (`stress` dành cho Căng thẳng), nên
 vòng mượn ba màu trạng thái; "Dồi dào" và "Ổn" cùng xanh và chỉ phân biệt bằng chữ và biểu tượng. Điều
 này lệch quy tắc 3 của `score-bands.md` ("đỏ, vàng, xanh lá chỉ dành cho Hồi phục") và cần chủ dự án
@@ -32,17 +34,21 @@ chữ phụ; trình đọc màn hình nghe "Năng lượng: chưa có dữ liệ
 
 | Tình huống | Chữ phụ (`text-caption`, `text-text-muted`) |
 |---|---|
-| Hôm nay, có `asOf` | `Garmin · 14:02` (giờ Việt Nam của lần đồng bộ gần nhất) |
-| Hôm nay, chưa có `asOf` | `Garmin` |
-| Ngày đã qua (`final`) | `Cuối ngày` |
+| `final` (dữ liệu được lấy sau khi ngày đã đóng) | `Cuối ngày` |
+| Có `asOf`, ngày của `asOf` (giờ Việt Nam) trùng ngày của vòng | `Garmin · 14:02` |
+| Có `asOf`, khác ngày của vòng | `Garmin · 16:19, 11/12` |
+| Chưa có `asOf` | `Garmin` |
 | Chưa có số | không có |
 
-Đồng bộ chạy 6 lần mỗi ngày cộng nút đồng bộ tay, nên số có thể cũ tới 4 giờ so với app Garmin; giờ
-trong nhãn cho người dùng biết điều đó. Muốn số mới hơn thì bấm **Đồng bộ ngay**. Ngày đã qua dùng
-`latest` của ngày đã đóng, tức mức lúc kết thúc ngày.
+`asOf` là thời điểm dữ liệu của chính dòng ngày đó (`raw_payloads.fetched_at`, dự phòng
+`daily_metrics.updated_at`), không phải lần đồng bộ chung. `final` là `asOf` từ 00:00 ngày kế tiếp giờ
+Việt Nam trở đi; ngày đã qua mà lần lấy cuối cùng còn nằm trong chính ngày đó (ví dụ 16:10 ngày 11/12)
+thì chưa phải số cuối ngày và hiện giờ lấy kèm ngày. Đồng bộ chạy 6 lần mỗi ngày cộng nút đồng bộ tay,
+nên số có thể cũ tới 4 giờ so với app Garmin; giờ trong nhãn cho người dùng biết điều đó. Muốn số mới
+hơn thì bấm **Đồng bộ ngay**.
 
-Lời đọc: `Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:02, cao nhất 85, thấp nhất 28`; ngày đã
-qua thay phần giờ bằng `mức cuối ngày`.
+Lời đọc: `Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:02, cao nhất 85, thấp nhất 28`; khác ngày
+đọc `Garmin lúc 16:19 ngày 11/12`; `final` thay phần giờ bằng `mức cuối ngày`.
 
 ## 3. Bố cục bốn vòng
 
@@ -68,6 +74,6 @@ qua thay phần giờ bằng `mức cuối ngày`.
 | Ngày không có Body Battery | 380, 548 | 377, 521 |
 
 Cả bốn vòng và đầu thẻ khuyến nghị nằm trọn trong màn đầu ở cả hai cỡ, không cuộn ngang
-(`scrollWidth` bằng `clientWidth`). Ước tính ca xấu nhất (Hồi phục vừa Tạm tính vừa độ tin cậy thấp, kèm
+(`scrollWidth` bằng `clientWidth`). Số đo gốc: `plans/261212-1550-strain-daily-activity-and-energy-ring/evidence/measurements.json`; ca "Cuối ngày" đo trước khi `final` đổi cách tính, bố cục không đổi. Ước tính ca xấu nhất (Hồi phục vừa Tạm tính vừa độ tin cậy thấp, kèm
 khối cảnh báo): đáy dòng đầu khoảng 734, còn dưới 775; số này là ước tính theo cách tính ở
 [`today-screen.md`](today-screen.md) mục 2, chưa đo.

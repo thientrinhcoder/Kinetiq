@@ -96,7 +96,7 @@ export async function buildTodaySummary(
     timezone: DEFAULT_TIMEZONE,
     algoVersion: scoreDay.algoVersion,
     scores: roundScores(scoreDay),
-    energy: buildEnergy(date, bodyBattery, updated, now),
+    energy: buildEnergy(date, bodyBattery),
     metrics: buildMetricTiles(date, metrics, sleeps),
     calibration: scoreDay.calibration,
     recommendation,

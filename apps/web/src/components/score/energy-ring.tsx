@@ -17,16 +17,18 @@ const SIZE = {
 
 export interface EnergyRingProps {
   energy: Energy;
+  /** Ngày của vòng (`YYYY-MM-DD`), để chữ phụ biết `asOf` có cùng ngày hay không. */
+  date: string;
   size?: keyof typeof SIZE;
   /** Vị trí trong hàng vòng để lệch nhịp `--stagger-ring`. */
   order?: number;
   className?: string;
 }
 
-export function EnergyRing({ energy, size = "sm", order = 0, className }: EnergyRingProps) {
+export function EnergyRing({ energy, date, size = "sm", order = 0, className }: EnergyRingProps) {
   const rounded = roundEnergy(energy.value);
   const band = energyBand(rounded);
-  const caption = energyCaption(energy);
+  const caption = energyCaption(energy, date);
   const sizes = SIZE[size];
   // createElement: biểu tượng tra theo dải lúc chạy, không khai báo thành phần mới trong lúc dựng.
   const icon = band
@@ -39,7 +41,7 @@ export function EnergyRing({ energy, size = "sm", order = 0, className }: Energy
   return (
     <div
       role="img"
-      aria-label={energyAriaLabel(energy)}
+      aria-label={energyAriaLabel(energy, date)}
       data-score="energy"
       data-state={band ? band.band : "unscored"}
       className={cn("flex min-w-0 flex-col items-center gap-2 text-center", className)}

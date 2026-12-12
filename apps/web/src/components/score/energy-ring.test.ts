@@ -14,7 +14,7 @@ const base: Energy = {
   final: false,
 };
 
-const render = (energy: Energy) => renderToStaticMarkup(createElement(EnergyRing, { energy }));
+const render = (energy: Energy) => renderToStaticMarkup(createElement(EnergyRing, { energy, date: "2026-12-12" }));
 
 describe("EnergyRing", () => {
   it("hôm nay: số 84, cung xanh, nhãn Dồi dào, Garmin · 14:02", () => {
@@ -39,6 +39,10 @@ describe("EnergyRing", () => {
     expect(html).not.toContain("Garmin ·");
     expect(html).toContain("stroke-recovery-fair");
     expect(html).toContain("Đang cạn");
+  });
+
+  it("asOf khác ngày của vòng: Garmin · 16:19, 11/12", () => {
+    expect(render({ ...base, asOf: "2026-12-11T16:19:00+07:00" })).toContain("Garmin · 16:19, 11/12");
   });
 
   it("giá trị 0: không vẽ cung, dải Cần nghỉ", () => {

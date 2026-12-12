@@ -34,7 +34,7 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 |---|---|---|---|---|
 | 1 | Bộ chọn ngày, cũng là `h1` | `date-stepper` | `IconButton` hoặc `Link` tô như `IconButton` ×2, `h1` | `fe-rings` |
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
-| 3 | Ba vòng điểm | `score-row` | `ScoreRing size="md"` ×3 bọc `Link` | `fe-rings` |
+| 3 | Bốn vòng (ba điểm và Năng lượng) | `score-row` | `ScoreRing size="sm"` ×3 bọc `Link`, `EnergyRing size="sm"` (không phải liên kết) | `fe-rings` |
 | 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
 | 5 | Chỉ số chính 2×2 | `metrics` | `SectionHeader` + `MetricTile` ×4 | `fe-cards` |
 | 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
@@ -53,9 +53,9 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
  ├──────────────────────────────────────┤ 114   main pt-2 = 8
  │ [‹]       Hôm nay, 11/12        [›]  │ 122   (1) h1 + 2 nút 44×44
  │ Cập nhật lúc 06:58  [⟳ Đồng bộ ngay] │ 178   (2) cao 44
- │  ( 72 )      ( 86 )      (12,8)      │ 234   (3) vòng md 104
- │ Hồi phục    Giấc ngủ     Strain      │
- │ ✓Hồi phục tốt ✓Tối ưu   ▂▄ Vừa       │       cột 115×154
+ │ ( 72 )   ( 86 )   (12,8)   ( 68 )    │ 234   (3) bốn vòng sm 80
+ │ Hồi phục Giấc ngủ Strain Năng lượng  │
+ │ ✓Hồi phục tốt ✓Tối ưu ▂▄ Vừa  ✓Ổn    │       cột 86,5×154 (đo ở hôm nay)
  │ ┌──────────────────────────────────┐ │ 400   (4) thẻ khuyến nghị
  │ │ Khuyến nghị hôm nay [✓Hồi phục tốt]│ │
  │ │ Hồi phục tốt: được tập chất lượng│ │
@@ -84,11 +84,8 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 | Khoảng giữa khối | 12 | `gap-3` của section màn |
 | (1) Bộ chọn ngày | 44 | `IconButton` `size-touch` (44), `icon-button.tsx`; `h1` `text-headline` dòng 24 nằm giữa |
 | (2) Hàng đồng bộ | 44 | `sync-button.tsx`: `Button size="sm"` = `h-touch` (`button-variants.ts`); cột trái 1–2 dòng `text-caption` 16 ≤ 44 |
-| (3) Vòng `md` | 104 | `score-ring.tsx` `SIZE.md.box = "size-26"` (26 × 4px) |
-| (3) Cột vòng, trạng thái Đủ | 154 | 104 + `gap-2` 8 + tên `text-footnote` 18 + 8 + nhãn dải `text-caption` 16 |
-| (3) Cột vòng, Tạm tính | 182 | 154 + 8 + chip `CalibrationNotes` (`py-0.5` + dòng 16 = 20) |
-| (3) Cột vòng, Đang học | 190 | 104 + 8 + 18 + 8 + chip "Đang học cơ thể bạn (5/14 ngày)" xuống 3 dòng trong cột 115: 3×16 + 4 = 52 |
-| (3) Cột vòng, xấu nhất | 274 | 154 + 8 + hai chip "Tạm tính" (20) và "Độ tin cậy thấp" xuống 2 dòng (36) cách `gap-1` 4 = 60, + `gap-1` 4 + dòng lý do "Thiếu dữ liệu đeo · Chỉ tính buổi tập" 3 dòng 48 = 112 |
+| (3) Vòng `sm` | 80 | `score-ring.tsx` `SIZE.sm.box = "size-20"` (20 × 4px); `energy-ring.tsx` cùng cỡ |
+| (3) Hàng bốn vòng | 154 (hôm nay), 210 (Strain độ tin cậy thấp, ngày 11/12), 146 (không có Body Battery) | Đo ở 402×874, xem [`energy-ring.md`](energy-ring.md) mục 3; các ca Tạm tính, Đang học và xấu nhất theo `sm` chưa đo |
 | (4) Đệm thẻ | 16 | `cardVariants` `p-4`; con cách nhau `gap-3` 12 |
 | (4) Hàng đầu thẻ | 24 | `RecoveryBadge size="sm"` `h-6` (`badge.tsx`); `h2` `text-footnote` dòng 18 |
 | (4) Headline | 24 | `text-headline` dòng 24, **một dòng** (giới hạn ở mục 3.3) |
@@ -106,29 +103,29 @@ Mốc cần nằm trên 776 là **đáy dòng đầu tiên của `items`** (gồ
 | Đỉnh vùng nội dung | 122 | 122 | 122 |
 | + bộ chọn ngày 44 + 12 | 178 | 178 | 178 |
 | + hàng đồng bộ 44 + 12 | 234 | 234 | 234 |
-| + hàng ba vòng | 154 → 388 | 182 → 416 | 274 → 508 |
-| + 12 | 400 | 428 | 520 |
-| + đệm thẻ 16 | 416 | 444 | 536 |
-| + khối cảnh báo 80 + 12 | — | — | 628 |
-| + hàng đầu thẻ (badge) 24 + 12 | 452 | 480 | 664 |
-| + headline 24 + 12 | 488 | 516 | 700 |
-| + dòng đầu `items` 68 | **556** | **584** | **768** |
-| Còn trống tới 776 | 220 | 192 | 8 |
+| + hàng bốn vòng | 154 → 388 (đo) | chưa đo | chưa đo |
+| + 12 | 400 | — | — |
+| + đệm thẻ 16 | 416 | — | — |
+| + khối cảnh báo 80 + 12 | — | — | chưa đo |
+| + hàng đầu thẻ (badge) 24 + 12 | 452 | — | chưa đo |
+| + headline 24 + 12 | 488 | — | chưa đo |
+| + dòng đầu `items` 68 | **556** (đo) | chưa đo | chưa đo |
+| Còn trống tới 776 | 220 | chưa đo | chưa đo |
 
-Ngay cả ca xấu nhất, đầu thẻ khuyến nghị nằm trọn trên thanh đáy. Ca Đang học (cột 190, thẻ
-`insufficient_data` có badge, headline và một dòng giải thích 48) kết thúc ở 234 + 190 + 12 + 16 + 36 + 36
-+ 48 = 572.
+Ca Đủ đo được 556, nằm trọn trên thanh đáy. Ca Tạm tính, Đang học và xấu nhất theo hàng bốn vòng 80px
+chưa đo; các số 584, 572 và 768 của hàng ba vòng 104px không còn đúng và đã bỏ. Số đo thật của ba ca
+đã chụp nằm ở [`energy-ring.md`](energy-ring.md) mục 3.
 
 ### 2.3 Phép tính ở 430×932
 
 Giới hạn: 932 − 34 − 64 = **834**; vùng nội dung bắt đầu ở 59 + 52 + 8 = **119**. Bề rộng nội dung
-398 (cột vòng khoảng 124,7, lòng thẻ 366) nên không khối nào cao hơn ở 402. Ca xấu nhất kết thúc ở
-khoảng 765, còn 69; ca Đủ ở 553, còn 281.
+398 (cột vòng khoảng 93, lòng thẻ 366) nên không khối nào cao hơn ở 402. Đã đo: ca Đủ kết thúc ở 553,
+còn 281; ca xấu nhất chưa đo.
 
 ### 2.4 Điều kiện để phép tính đúng
 
-- Ba vòng **không** bọc trong `Card` (đặt thẳng trên nền `bg`, như `score-states.md` mô tả). Bọc thẻ tốn
-  thêm 32 và làm ca xấu nhất tràn 24.
+- Bốn vòng **không** bọc trong `Card` (đặt thẳng trên nền `bg`, như `score-states.md` mô tả). Bọc thẻ tốn
+  thêm 32.
 - `h1` nằm trong hàng bộ chọn ngày, không có dòng tiêu đề `text-title-2` "Hôm nay" riêng (trang hiện tại
   có, cao 32 + 12; bỏ đi khi dựng màn mới).
 - Headline một dòng, dòng `items` tối đa hai dòng ở 402 (mục 3.3).
@@ -242,7 +239,7 @@ component (`recommendation-card.tsx`).
 Thứ tự chọn theo `design-guidelines.md` §5: ngoại tuyến (banner, vẫn hiện bản lưu) → đang tải lần đầu
 → lỗi → dữ liệu. Bộ chọn ngày luôn hiện ở mọi trạng thái để người dùng đổi ngày được.
 
-| Trạng thái | Khi nào (API) | Ba vòng | Thẻ khuyến nghị | Ô chỉ số | Hoạt động |
+| Trạng thái | Khi nào (API) | Bốn vòng | Thẻ khuyến nghị | Ô chỉ số | Hoạt động |
 |---|---|---|---|---|---|
 | Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, dải, không chip | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
 | Tạm tính | `stage = "provisional"` (9/14) | Chip `Tạm tính` dưới vòng có `confidence = "provisional"` | Như đầy đủ | Như đầy đủ, không chip (chip chỉ nằm ở vòng để màn không lặp 7 lần) | Danh sách |
@@ -266,7 +263,7 @@ hoặc `Đang tải dữ liệu ngày 09/12…`). Khung giữ đúng chiều cao
 |---|---|
 | Bộ chọn ngày | Hàng 44: `Skeleton shape="title"` `w-36` căn giữa (hai nút thật vẫn hiện nếu `loading.tsx` biết ngày; không biết thì cũng là khung) |
 | Hàng đồng bộ | `Skeleton` `w-32` bên trái, `Skeleton` `h-11 w-44 rounded-sm` bên phải |
-| Ba vòng | Mỗi cột: `Skeleton shape="circle" className="size-26"`, dưới là `Skeleton` `h-4 w-16` |
+| Bốn vòng | Mỗi cột: `Skeleton shape="circle" className="size-20"`, dưới là `Skeleton` `h-4 w-16` |
 | Thẻ khuyến nghị | `Skeleton shape="block"` `h-40` |
 | Chỉ số | Lưới 2×2 `Skeleton shape="block"` (`h-24`) |
 | Hoạt động | `Skeleton shape="block"` `h-28` |
@@ -367,7 +364,7 @@ nên nút không bị thanh đáy che khi cuộn hết. Biểu mẫu thuộc E6;
 | `h1` | Nhãn nhìn thấy: "Hôm nay, 11/12" |
 | `‹` | `aria-label="Xem ngày trước, Thứ Năm 10/12"` |
 | `›` | `aria-label="Xem ngày sau, Thứ Sáu 11/12"`; ở hôm nay: nút tắt `aria-label="Không có ngày sau hôm nay"` |
-| Hàng ba vòng | `section` có `h2 sr-only` "Điểm trong ngày" |
+| Hàng bốn vòng | `section` có `h2 sr-only` "Điểm trong ngày" |
 | Mỗi vòng | `Link href={scoreExplainHref(date, kind)}` bọc `ScoreRing` (`role="img"`, `aria-label` từ `describeScore`) + `span sr-only` "Xem giải thích." |
 | Thẻ khuyến nghị | `section aria-labelledby="khuyen-nghi-tieu-de"`; danh sách dòng là `ul` |
 | Dòng khuyến nghị | `sr-only` tên nhóm rồi chữ: "Tập luyện: Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng." |
@@ -398,14 +395,14 @@ tập cường độ cao. Strain mục tiêu từ 8,0 đến 11,0. …"
   `text-muted` trên `surface` cho `h2` thẻ và ô biểu tượng; `strain` trên `surface` 7,23:1 cho Strain mục
   tiêu và Strain buổi tập; chip badge như `badge.tsx` ghi; `text-subtle` trên `bg` 6,79:1 cho nút `›`
   tắt.
-- **Vùng chạm:** `‹ ›` 44×44; nút đồng bộ 176×44; mỗi vòng là liên kết cả cột (khoảng 115×154);
+- **Vùng chạm:** `‹ ›` 44×44; nút đồng bộ 176×44; mỗi vòng điểm là liên kết cả cột (khoảng 86×154; vòng Năng lượng không bấm được);
   `MetricTile` cả ô (khoảng 179×98); nút Ghi nhật ký 370×48; mục thanh đáy 80×64. Dòng khuyến nghị và
   dòng hoạt động không bấm được.
 - **Không cuộn ngang:** mọi khối `min-w-0`; badge `max-w-full` và `truncate`; chữ dòng và tên buổi tập
   xuống dòng; không có bề rộng cố định lớn hơn 370.
 - **Dynamic Island:** đầu trang `sticky` có `pt-(--safe-top)` và nền `bg` đặc, nên nội dung cuộn không
   hiện dưới Island.
-- **Chuyển động:** ba vòng chạy `animate-ring-fill` lệch `--stagger-ring` (120ms) khi mở màn và khi đổi
+- **Chuyển động:** bốn vòng chạy `animate-ring-fill` lệch `--stagger-ring` (120ms) khi mở màn và khi đổi
   ngày (giá trị đổi); `main` có `animate-page-enter`; khung xương nhấp nháy. Thẻ, ô và dòng không có
   chuyển động riêng. Với `prefers-reduced-motion: reduce`: vòng hiện ngay giá trị cuối, khung xương
   đứng yên, chuyển trang chỉ mờ dần 160ms, nút nhấn không thu nhỏ.

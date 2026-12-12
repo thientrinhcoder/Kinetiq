@@ -52,41 +52,59 @@ describe("roundEnergy và formatEnergy", () => {
   });
 });
 
+const DAY = "2026-12-12";
+
 describe("energyCaption", () => {
-  it("hôm nay: Garmin kèm giờ đồng bộ theo giờ Việt Nam", () => {
-    expect(energyCaption(base)).toBe("Garmin · 14:02");
-    expect(energyCaption({ ...base, asOf: "2026-12-12T07:02:00.000Z" })).toBe("Garmin · 14:02");
+  it("cùng ngày với date: Garmin kèm giờ, theo giờ Việt Nam", () => {
+    expect(energyCaption(base, DAY)).toBe("Garmin · 14:02");
+    expect(energyCaption({ ...base, asOf: "2026-12-12T07:02:00.000Z" }, DAY)).toBe("Garmin · 14:02");
   });
 
-  it("ngày đã qua: Cuối ngày", () => {
-    expect(energyCaption({ ...base, final: true })).toBe("Cuối ngày");
+  it("khác ngày với date: thêm ngày/tháng", () => {
+    const energy = { ...base, asOf: "2026-12-11T09:19:00.000Z" };
+    expect(energyCaption(energy, "2026-12-11")).toBe("Garmin · 16:19");
+    expect(energyCaption(energy, "2026-12-12")).toBe("Garmin · 16:19, 11/12");
   });
 
-  it("thiếu giờ đồng bộ: chỉ Garmin", () => {
-    expect(energyCaption({ ...base, asOf: null })).toBe("Garmin");
+  it("ngày theo giờ Việt Nam, không theo UTC: 23:30Z ngày 11 là 06:30 ngày 12", () => {
+    expect(energyCaption({ ...base, asOf: "2026-12-11T23:30:00.000Z" }, DAY)).toBe("Garmin · 06:30");
+  });
+
+  it("final: Cuối ngày", () => {
+    expect(energyCaption({ ...base, final: true }, DAY)).toBe("Cuối ngày");
+  });
+
+  it("thiếu giờ: chỉ Garmin", () => {
+    expect(energyCaption({ ...base, asOf: null }, DAY)).toBe("Garmin");
   });
 
   it("chưa có số: không có chữ phụ", () => {
-    expect(energyCaption({ ...base, value: null, band: null, asOf: null })).toBeNull();
-    expect(energyCaption({ ...base, value: null, band: null, final: true })).toBeNull();
+    expect(energyCaption({ ...base, value: null, band: null, asOf: null }, DAY)).toBeNull();
+    expect(energyCaption({ ...base, value: null, band: null, final: true }, DAY)).toBeNull();
   });
 });
 
 describe("energyAriaLabel", () => {
-  it("hôm nay có đủ số, giờ, cao nhất và thấp nhất", () => {
-    expect(energyAriaLabel(base)).toBe(
+  it("cùng ngày có đủ số, giờ, cao nhất và thấp nhất", () => {
+    expect(energyAriaLabel(base, DAY)).toBe(
       "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:02, cao nhất 85, thấp nhất 28",
     );
   });
 
-  it("ngày đã qua đọc mức cuối ngày", () => {
-    expect(energyAriaLabel({ ...base, value: 40, band: "low", final: true })).toBe(
+  it("khác ngày đọc cả ngày", () => {
+    expect(energyAriaLabel({ ...base, value: 40, band: "low", asOf: "2026-12-11T09:19:00.000Z" }, DAY)).toBe(
+      "Năng lượng 40 phần trăm, mức Đang cạn, Garmin lúc 16:19 ngày 11/12, cao nhất 85, thấp nhất 28",
+    );
+  });
+
+  it("final đọc mức cuối ngày", () => {
+    expect(energyAriaLabel({ ...base, value: 40, band: "low", final: true }, DAY)).toBe(
       "Năng lượng 40 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 85, thấp nhất 28",
     );
   });
 
   it("thiếu số: chưa có dữ liệu", () => {
-    expect(energyAriaLabel({ ...base, value: null, max: null, min: null, band: null, asOf: null })).toBe(
+    expect(energyAriaLabel({ ...base, value: null, max: null, min: null, band: null, asOf: null }, DAY)).toBe(
       "Năng lượng: chưa có dữ liệu",
     );
   });
