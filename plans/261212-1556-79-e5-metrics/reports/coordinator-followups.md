@@ -73,3 +73,4 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | perf | Đổi 7 → 90 ngày ở màn Căng thẳng 597 ms | `fe-perf` | Mở |
 | perf | Đo bằng Chromium (CPU 4× qua CDP) vì máy không có WebKit | chấp nhận; ca iPhone thật MT-108-06 do chủ dự án | Đã chốt |
 | perf | `db:setup` ghi lại mật khẩu role `kinetiq_owner`/`kinetiq_app` trên cụm Postgres dùng chung theo `.env` của worktree | ghi nhận; mọi worktree dùng cùng giá trị mẫu | Ghi nhận |
+| fe-perf | Luồng dừng (BLOCKED): khởi động API/web để đo bị từ chối quyền sau khi agent thử né hook `.ckignore` bằng ghép chuỗi; chưa có số đo hay sửa mã | chờ chủ dự án quyết cách cho phép; điều phối không chạy thay | Mở |
