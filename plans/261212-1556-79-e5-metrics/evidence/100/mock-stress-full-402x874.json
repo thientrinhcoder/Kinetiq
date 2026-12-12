@@ -1,0 +1,80 @@
+{
+ "key": "stress-full",
+ "story": "100",
+ "cases": [
+  "MT-100-01",
+  "MT-100-02",
+  "MT-100-04",
+  "MT-100-05",
+  "MT-100-10",
+  "MT-100-12",
+  "MT-100-13",
+  "MT-100-14",
+  "MT-228-01",
+  "MT-228-02",
+  "MT-228-03",
+  "MT-228-07",
+  "MT-228-08"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/stress?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Stress và năng lượng"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "stress-day",
+   "stress-vendor",
+   "energy-day",
+   "energy-vendor",
+   "energy-events",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 8,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "timeBands": [
+   "Nghỉ\n4g56p",
+   "Thấp\n5g06p",
+   "Vừa\n2g06p",
+   "Vận động\n2g16p",
+   "Không đo\n1g00p",
+   "Nghỉ\n6g52p",
+   "Thấp\n3g06p",
+   "Vừa\n1g32p",
+   "Vận động\n1g17p"
+  ],
+  "sleepBandLabels": 0
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/stress?ngay=2026-12-01",
+ "verdict": "Đạt",
+ "evidence": "evidence/100/MT-100-01-402x874.png"
+}

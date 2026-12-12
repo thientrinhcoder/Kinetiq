@@ -1,0 +1,51 @@
+{
+ "key": "fitness-no-data",
+ "story": "101",
+ "cases": [
+  "MT-101-05"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/the-luc?ngay=2026-12-01&kich-ban=no-data",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thể lực"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "range",
+   "vo2max",
+   "fitness-age",
+   "hr-zones",
+   "unsupported"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 28
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/the-luc?ngay=2026-12-01&kich-ban=no-data",
+ "verdict": "Đạt"
+}

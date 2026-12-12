@@ -1,0 +1,43 @@
+{
+ "key": "recovery-learning-no-band",
+ "story": "106",
+ "cases": [
+  "MT-106-11",
+  "MT-96-15"
+ ],
+ "size": "402x874",
+ "url": "/thu-bieu-do",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thư viện biểu đồ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 166,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 55,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 26
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/thu-bieu-do",
+ "verdict": "Đạt"
+}

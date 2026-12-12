@@ -1,0 +1,58 @@
+{
+ "key": "stress-design-caption",
+ "story": "227",
+ "cases": [
+  "MT-227-01",
+  "MT-227-02",
+  "MT-227-05",
+  "MT-228-01",
+  "MT-228-07"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/stress?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Stress và năng lượng"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "stress-day",
+   "stress-vendor",
+   "energy-day",
+   "energy-vendor",
+   "energy-events",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 8,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/stress?ngay=2026-12-01",
+ "verdict": "Đạt",
+ "evidence": "evidence/227/MT-227-01-430x932.png"
+}

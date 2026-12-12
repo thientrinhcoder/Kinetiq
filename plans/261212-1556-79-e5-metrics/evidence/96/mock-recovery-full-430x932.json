@@ -1,0 +1,100 @@
+{
+ "key": "recovery-full",
+ "story": "96",
+ "cases": [
+  "MT-96-02",
+  "MT-96-03",
+  "MT-96-04",
+  "MT-96-07",
+  "MT-96-11",
+  "MT-96-12",
+  "MT-96-13",
+  "MT-96-14",
+  "MT-96-18",
+  "MT-97-01",
+  "MT-97-03",
+  "MT-97-05",
+  "MT-97-10",
+  "MT-97-12"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hồi phục"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "trends",
+   "range",
+   "night",
+   "abnormal-hr",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "related"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 5,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "Nền của bạn 49–60 ms · 3 ngày không có dữ liệu",
+  "Trung bình đêm 30/11 → 01/12",
+  "Trung bình ngày · thấp nhất 90%",
+  "Khoảng nền HRV (Garmin) 48–63 ms"
+ ],
+ "foundForbidden": [],
+ "extra": {
+  "fold": {
+   "navTop": 833,
+   "foldBottom": 795,
+   "fits": true
+  },
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "trends",
+   "range",
+   "night",
+   "abnormal-hr",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "related"
+  ],
+  "forbiddenWords": []
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30",
+ "verdict": "Lỗi",
+ "evidence": "evidence/96/MT-96-02-430x932.png"
+}

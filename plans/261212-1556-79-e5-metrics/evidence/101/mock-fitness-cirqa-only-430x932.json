@@ -1,0 +1,57 @@
+{
+ "key": "fitness-cirqa-only",
+ "story": "101",
+ "cases": [
+  "MT-101-02",
+  "MT-102-04",
+  "MT-84-09"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/the-luc?ngay=2026-12-01&kich-ban=cirqa-only",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thể lực"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "range",
+   "vo2max",
+   "fitness-age",
+   "fitness-age-components",
+   "hr-zones",
+   "unsupported"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "38 tuổi"
+ ],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 28
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/the-luc?ngay=2026-12-01&kich-ban=cirqa-only",
+ "verdict": "Lỗi",
+ "evidence": "evidence/101/MT-84-09-430x932.png"
+}
