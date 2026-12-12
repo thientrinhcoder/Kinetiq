@@ -6,7 +6,7 @@ cổng 4941 (không gọi Garmin thật). Manual test: [81-garmin-fields.md](../
 ## Kết quả
 
 - 8 endpoint mới trong `packages/sources/src/garmin/endpoints.ts`, chuẩn hoá thêm 59 cột `daily_metrics`,
-  `sleeps`, `source_hr_profiles` và 5 bảng mới (migration `0014_e5_metric_tables.sql`).
+  `sleeps`, `source_hr_profiles` và 5 bảng mới (migration `0014_metric_detail_tables.sql`).
 - Đồng bộ 30 ngày spike: độ phủ từng trường khớp bảng spike của
   [danh mục Garmin](../../../docs/garmin-connect-data-catalog.md) (MT-81-02 … MT-81-05).
 - `renormalize --compare` cho băm giống hệt ở 9 bảng; lấp lịch sử từ `raw_payloads` sau khi xoá cột, bảng mới

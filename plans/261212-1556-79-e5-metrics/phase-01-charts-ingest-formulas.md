@@ -41,7 +41,7 @@ trước migration.
   max và thời gian theo mức, Body Battery nạp/tiêu, nước), chuỗi Body Battery, SpO2 ngày, VO2 max, tuổi
   thể lực, cân nặng và thành phần cơ thể, chu kỳ, chi tiết hoạt động (lap/splits, Training Effect, tải,
   công suất, guồng chân, độ cao, bài sức mạnh). Thiếu là `null`, không bao giờ 0. Không lấy toạ độ.
-- Migration `0014_e5_metric_tables.sql`: cột mới của `daily_metrics`, bảng `day_series` (chuỗi theo
+- Migration `0014_metric_detail_tables.sql`: cột mới của `daily_metrics`, bảng `day_series` (chuỗi theo
   ngày `jsonb`, khoá `user_id, source, metric_date, kind`), `activity_details`, `fitness_metrics`,
   `body_measurements`, `cycle_days`; RLS như `0003`; `rls:check` qua; `docs/database-schema.md`.
 - `apps/worker/src/sync/normalized-store.ts`: thêm bảng vào `NORMALIZED_TABLES`, `replaceNormalizedRange`;

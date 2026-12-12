@@ -104,7 +104,7 @@
       "idx": 14,
       "version": "7",
       "when": 1797069385483,
-      "tag": "0014_e5_metric_tables",
+      "tag": "0014_metric_detail_tables",
       "breakpoints": true
     }
   ]

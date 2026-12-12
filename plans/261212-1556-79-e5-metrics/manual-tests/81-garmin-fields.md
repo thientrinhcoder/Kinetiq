@@ -4,7 +4,7 @@ AC: mọi trường có fixture; độ phủ khớp bảng spike. Luồng `be-in
 [phase-01](../phase-01-charts-ingest-formulas.md); báo cáo [be-ingest-report.md](../reports/be-ingest-report.md).
 Phạm vi: endpoint mới của `@kinetiq/sources` (`daily-stress`, `body-battery`, `spo2-daily`, `vo2max`,
 `fitness-age`, `weight`, `menstrual-summary`, `activity-detail`), `normalizeGarmin`, migration
-`0014_e5_metric_tables.sql` (cột mới của `daily_metrics`, `sleeps`, `source_hr_profiles`; bảng `day_series`,
+`0014_metric_detail_tables.sql` (cột mới của `daily_metrics`, `sleeps`, `source_hr_profiles`; bảng `day_series`,
 `activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days`), worker (`sync:once`,
 `renormalize`, `sync:verify-idempotent`), `tools/garmin-fake` (route mới, tài khoản chỉ có Cirqa),
 `seed:days`. Không có API hay UI mới.
