@@ -82,6 +82,7 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | Chuỗi trong ngày luôn đi qua hàm chuẩn hoá của `@kinetiq/contracts` (làm tròn phút giờ VN, sắp tăng, bỏ trùng, bỏ giá trị không hữu hạn) trước khi kiểm schema; dữ liệu xấu thành `no_data`, không 500 | Spike thật có mốc trùng, sai thứ tự, lẻ giây (review đợt 0) |
 | `illness` giữ theo §9 (dấu hiệu tính theo ngày, ≥ 2 dấu hiệu); AC #95 "không cảnh báo từ dữ liệu một đêm" áp cho cảnh báo chuỗi `hrv_low_streak`, `rhr_high_streak`, `resp_high` | Đặc tả là nguồn chuẩn; `alerts.ts` không đổi |
 | `MetricBaseline` có thêm `low`, `high` | Dải HRV trên thang log không đối xứng quanh `mean` |
+| Màu dải Căng thẳng `stress-low` `#f2d38c`, `stress-high` `#f5743a` (khác hex Hồi phục, 135/135 cặp tương phản đạt); bộ chọn khoảng mặc định `30 ngày`, giữ trên URL `?khoang=`; module dịch nhãn Garmin lúc chạy do `fe-charts` làm ở `apps/web/src/lib/metrics/` và nối vào `metric-dictionary.mjs --check` | Kết quả `ds-charts` (đợt 1) |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử
