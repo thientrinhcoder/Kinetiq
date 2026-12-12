@@ -68,3 +68,9 @@ Concerns/Blockers: nếu có
 
 Thư mục tạm của phiên dùng chung giữa các luồng. Mỗi luồng chỉ ghi vào thư mục con riêng mang tên luồng
 (ví dụ `scratchpad/fess-mt/`), không ghi vào thư mục con của luồng khác, không dùng tên chung như `mt/`.
+
+## Không gọi Garmin thật
+
+Trước khi chạy API hoặc worker, kiểm `.env` của worktree có `GARMIN_PERSONAL_API_BASE_URL` trỏ về garmin-fake
+(`http://localhost:<cổng garmin-fake>`); thiếu biến này thì API mặc định gọi Garmin thật. Kiểm bằng cách in tên
+biến và host, không in giá trị bí mật.

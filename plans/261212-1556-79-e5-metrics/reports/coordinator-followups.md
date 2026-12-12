@@ -40,3 +40,13 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-ingest-fix | `seed:days` chưa sinh dòng `nap` cho seed 90 ngày | đợt 4 perf (seed 90 ngày) | Mở |
 | be-ingest-fix | Ngưỡng dừng đồng bộ khi 3 buổi chi tiết lỗi liên tiếp (ngoài đề bài) | điều phối chấp nhận | Đã chốt |
 | be-ingest | Chạy `raw-payloads:scrub` trên beta trước lần deploy có E5 | chủ dự án khi deploy | Mở |
+| fe-recovery-body | Chip `Đang học cơ thể bạn` hiện nhầm trên mọi xu hướng không có dải nền (chế độ api) | điều phối | Đã sửa (`99be3ce`), tập mã có nền dùng chung ở contracts |
+| fe-recovery-body | `TrendChart` không nhận chú thích tuỳ biến; chú thích mục tiêu, calo nghỉ, VO2 max đang là chữ dưới thẻ | giữ ở E5 | Đã chốt |
+| fe-recovery-body | Fixture mock: `trendSteps90Fixture` không kết thúc ở 8.432, nhiều thẻ mock hiện `Chưa có dữ liệu` | đợt QA kiểm ở chế độ api | Ghi nhận |
+| fe-recovery-body | Thêm mục "Lịch sử cảnh báo 90 ngày" ngoài thiết kế; Thể lực, Sinh hoạt dùng khung một hàng | chấp nhận: theo dữ liệu API `alertHistory` và quyết định khung chung | Đã chốt |
+| fe-recovery-body | `seed:days` không sinh vùng nhịp tim nên chế độ api hiện `Chưa có vùng nhịp tim` | đợt 4 seed 90 ngày | Mở |
+| be-today-spikes | **Sự cố:** một lần kiểm key giả tới Garmin thật do thiếu `GARMIN_PERSONAL_API_BASE_URL` (bị từ chối `INVALID_KEY`, không có dữ liệu sức khoẻ); đã thêm biến | điều phối: thêm vào agent-rules, báo chủ dự án | Đã xử lý |
+| be-today-spikes | Spike: Năng lượng lúc đi ngủ ↔ Body Battery thấp nhất 0,4999 (84 ngày), 0,37 (30 ngày), dưới ngưỡng 0,50; Căng thẳng cao hơn Garmin +9,4 điểm | chủ dự án quyết tham số (không đổi ở E5) | Mở |
+| be-today-spikes | Một lần kéo `daily-stress`, `body-battery` thật để so E(t) với Body Battery giờ đi ngủ | chủ dự án cho phép (gọi Garmin thật) | Mở |
+| be-today-spikes | `vigorousDaysAvg`/`vigorousMinutesAvg` là trung bình mỗi tuần trên 6 tuần; ngưỡng ngày mạnh của Garmin chưa xác định | — | Đã chốt |
+| be-today-spikes | Tin sáng chưa có chỗ dựng; E8 gọi `TodayService.getStressEnergy` hay route HTTP | E8 quyết | Mở |
