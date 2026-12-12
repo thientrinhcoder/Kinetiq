@@ -36,3 +36,11 @@ describe("today: Năng lượng và Căng thẳng hôm qua", () => {
   it.todo("energy charged, drained tính trong cửa sổ Năng lượng từ giờ đi ngủ đêm qua: 16:12 nạp 63,9, tiêu 36,0 như test vector");
   it.todo("từ chối energy calibration ready ở ngày thứ 3 (daysCollected 2)");
 });
+
+describe("RecommendationFacts: Căng thẳng và Năng lượng (Spec §10.6)", () => {
+  it.todo("facts không có stress, energy (dữ liệu trước E5) vẫn hợp lệ");
+  it.todo("stress null và energy null hợp lệ khi luật bị bỏ");
+  it.todo("chấp nhận stress bật với breathingAt 16:00, breathingWindow peak_hour, ngưỡng μ + 1σ dạng số");
+  it.todo("từ chối triggered true mà breathingAt null, hoặc triggered false mà có breathingAt");
+  it.todo("từ chối breathingAt 25:00, yesterdayAvg 101, energy at1400 4");
+});

@@ -1,5 +1,6 @@
 export { EMPTY_VALUE, MINUS_SIGN, RANGE_DASH, VN_LOCALE, VN_TIME_ZONE } from "./constants";
 export {
+  formatClock,
   formatDate,
   formatTime,
   formatWeekday,
@@ -10,7 +11,20 @@ export {
   type DateInput,
   type VnDateParts,
 } from "./date-time";
-export { formatDuration } from "./duration";
+export { formatDistance, formatPace, paceSecondsPerKm } from "./distance";
+export { formatDuration, formatDurationDelta } from "./duration";
+export {
+  formatMetricDelta,
+  formatMetricParts,
+  formatMetricRange,
+  formatMetricValue,
+  joinMetricParts,
+  metricDisplayUnit,
+  metricFractionDigits,
+  metricMinutes,
+  type MetricDisplaySpec,
+  type MetricParts,
+} from "./metric";
 export {
   formatDelta,
   formatNumber,

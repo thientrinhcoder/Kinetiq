@@ -1,4 +1,4 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 17 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 18 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
@@ -9,6 +9,7 @@ import {
   cycleDays,
   dailyMetrics,
   daySeries,
+  derivedDays,
   fitnessMetrics,
   healthSchema,
   historyBackfills,
@@ -72,7 +73,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 17 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 18 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -189,6 +190,19 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       .insert(daySeries)
       .values({ userId: owner.id, metricDate: "2026-12-07", kind: "body_battery", rawPayloadId: raw.id, points: [[0, 31], [360, 84], [420, 81]] })
       .returning({ id: daySeries.id })).id;
+    // Căng thẳng tự tính của B: số riêng của lượt chạy nằm trong `summary`, như `StressDay` đã lưu.
+    ids.derived_days = one(await tx
+      .insert(derivedDays)
+      .values({
+        userId: owner.id,
+        metricDate: SCORE_DATE,
+        kind: "stress",
+        algoVersion: "1.1.0",
+        summary: { date: SCORE_DATE, algoVersion: "1.1.0", avg: recoveryValue - 20, note: marker },
+        series: [[480, 31], [482, 33]],
+        calibration: { stage: "full", daysCollected: 28, daysRequired: 14 },
+      })
+      .returning({ id: derivedDays.id })).id;
     ids.fitness_metrics = one(await tx
       .insert(fitnessMetrics)
       .values({ userId: owner.id, metricDate: "2026-12-07", vo2max: 47.3, fitnessAge: 33.4, chronologicalAge: 39 })
@@ -329,7 +343,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 17 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 18 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -368,7 +382,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "17 bảng của B": bTables,
+    "18 bảng của B": bTables,
   };
 }
 

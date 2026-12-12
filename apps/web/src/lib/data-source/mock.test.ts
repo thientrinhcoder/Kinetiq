@@ -1,8 +1,9 @@
 import { describe, it } from "vitest";
 
 describe("createMockDataSource", () => {
-  it.todo("ready: getToday trả todayReadyFixture (Hồi phục 72, cập nhật 14:02)");
-  it.todo("learning: getToday trả todayLearningFixture, đang học 5/14 ngày, Hồi phục null");
+  it.todo("ready: getToday trả todayEnergyFixture (Hồi phục 72, Năng lượng 58 mức Ổn, cập nhật 16:12)");
+  it.todo("kịch bản không có biến thể Hôm nay (sync-*, garmin-*) trả todayReadyFixture, cập nhật 14:02, không có thẻ Năng lượng");
+  it.todo("learning: getToday trả todayEnergyCalibratingFixture, đang học 5/14 ngày, Hồi phục null, Năng lượng 50 đang hiệu chỉnh ngày đầu");
   it.todo("getHealth trả healthOkFixture");
   it.todo("rate-limited: mọi hàm ném ApiClientError rate_limited, retryAfterSec 120, thông điệp từ rateLimitedErrorFixture");
   it.todo("unauthorized: ném kind unauthorized");
@@ -46,7 +47,7 @@ describe("createMockDataSource Garmin", () => {
 
 describe("createMockDataSource đồng bộ", () => {
   describe("ca thường", () => {
-    it.todo("ready: getSyncStatus lúc đầu chưa có lần chạy, lastSucceededAt 14:02 01/12/2026 (khớp todayReadyFixture), không chờ");
+    it.todo("ready: getSyncStatus lúc đầu chưa có lần chạy, lastSucceededAt 16:12 01/12/2026 (khớp updatedAt của getToday cùng kịch bản), không chờ");
     it.todo("requestSync trả lần chạy queued, runId UUID v4 hợp lệ, cooldownRemainingSec 300, nextAllowedAt = lúc bấm + 5 phút");
     it.todo("getSyncRun: queued trong 1 giây đầu, running tới giây thứ 4, rồi succeeded có finishedAt = lúc bấm + 4 giây");
     it.todo("sau khi succeeded: getSyncStatus có latestRun succeeded và lastSucceededAt = finishedAt của lần chạy");
@@ -60,7 +61,7 @@ describe("createMockDataSource đồng bộ", () => {
     it.todo("thời gian chờ tính từ lần bấm gần nhất, không từ lần chạy theo lịch");
     it.todo("trạng thái giữ ở mức module theo kịch bản: hai nguồn mock cùng kịch bản thấy cùng lần chạy và thời gian chờ");
     it.todo("trạng thái tính theo đồng hồ lúc trả (sau delayMs), không theo lúc gọi");
-    it.todo("learning: lastSucceededAt lúc đầu là 07:15 01/12/2026 của todayLearningFixture");
+    it.todo("learning: lastSucceededAt lúc đầu là 07:15 01/12/2026, khớp updatedAt của getToday cùng kịch bản");
   });
   describe("ca lỗi", () => {
     it.todo("sync-failed: lần chạy kết thúc failed với errorMessage của syncFailedFixture, lastSucceededAt không đổi");
@@ -77,6 +78,8 @@ describe("createMockDataSource Chỉ số", () => {
     it.todo("learning: getMetricsScreen('recovery') trả điểm Hồi phục no_data, calibration learning 5/14");
     it.todo("cirqa-only: getMetricsScreen('fitness') có fitness.vo2max no_data; 'body' có cân nặng no_data");
     it.todo("no-data: mọi màn đủ mã, tất cả no_data hoặc unsupported");
+    it.todo("stress-low-wear: getMetricsScreen('stress') có stressDay thiếu dữ liệu đeo (lowWear, phủ 48%), stress.self_* lấy từ chính ngày đó, nền Căng thẳng giữ như ca đầy đủ");
+    it.todo("stress-low-wear: các màn khác như kịch bản ready; getToday trả todayReadyFixture");
     it.todo("getMetricTrend trả fixture khớp mã, cửa sổ và end, ví dụ hrv.night_avg 30 ngày có dải nền 48,6–60,1 ms quanh 54 ms");
     it.todo("getActivityDetail('act-20261201-0612') trả buổi chạy có route unsupported, không có toạ độ");
   });

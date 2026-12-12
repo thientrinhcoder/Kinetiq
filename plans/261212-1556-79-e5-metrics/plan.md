@@ -83,6 +83,11 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | `illness` giữ theo §9 (dấu hiệu tính theo ngày, ≥ 2 dấu hiệu); AC #95 "không cảnh báo từ dữ liệu một đêm" áp cho cảnh báo chuỗi `hrv_low_streak`, `rhr_high_streak`, `resp_high` | Đặc tả là nguồn chuẩn; `alerts.ts` không đổi |
 | `MetricBaseline` có thêm `low`, `high` | Dải HRV trên thang log không đối xứng quanh `mean` |
 | Màu dải Căng thẳng `stress-low` `#f2d38c`, `stress-high` `#f5743a` (khác hex Hồi phục, 135/135 cặp tương phản đạt); bộ chọn khoảng mặc định `30 ngày`, giữ trên URL `?khoang=`; module dịch nhãn Garmin lúc chạy do `fe-charts` làm ở `apps/web/src/lib/metrics/` và nối vào `metric-dictionary.mjs --check` | Kết quả `ds-charts` (đợt 1) |
+| Khung chung sáu màn Chỉ số theo `docs/design/metrics-sleep.md` §1 (tiêu đề và bộ chọn ngày **một hàng**, bộ chọn khoảng dính); `metrics-stress-energy.md` theo khung này | Hai hàng làm màn Giấc ngủ, Hồi phục mất AC màn đầu (ds-screens-a) |
+| Cảnh báo `illness` thêm `signCount` tuỳ chọn; câu `Hôm nay có {n} …` khi xem hôm nay, `Ngày 09/12 có {n} …` khi xem ngày khác; giữ `bpm` như màn Hôm nay E4 | Bổ sung lời văn #94 |
+| Ngủ trưa: kéo `sleep-summaries`, lưu từng giấc trưa vào `day_series` `kind = 'nap'` dạng `[[phút bắt đầu, phút kết thúc], …]` (phút từ 00:00 giờ VN của ngày); §16, §17 dùng giấc trưa này; thiếu thì coi là thức | Review đợt 1: luật ngủ trưa §16.1, §17.1 không chạy được |
+| Tên buổi tập giữ nguyên văn như Garmin (có thể chứa địa danh do Garmin tự đặt); E8 không gửi tên buổi tập cho trợ lý khi chưa bỏ địa danh | Dữ liệu ở máy chủ của mình, người dùng thấy như trên Garmin; ràng buộc cho E8 |
+| Dọn toạ độ trong `raw_payloads` cũ bằng script chạy một lần, chạy lại không đổi gì; bắt buộc chạy trước khi deploy beta có E5 | Review đợt 1 |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử

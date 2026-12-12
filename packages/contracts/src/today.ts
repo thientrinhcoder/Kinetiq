@@ -134,6 +134,39 @@ export const RecommendationSkippedSchema = z
   .object({ rule: z.string().min(1), reason: z.string().min(1) })
   .meta({ id: "RecommendationSkipped" });
 
+/**
+ * Dữ kiện luật thở chậm (Spec §10.6): Căng thẳng tự tính hôm qua so với nền 28 ngày (μ + 1σ). Ngưỡng
+ * `null` khi nền của chỉ số đó còn đang học (dưới 7 ngày). `breathingAt` là đầu khung 1 giờ có Căng thẳng
+ * trung bình cao nhất 7 ngày gần nhất trong 08:00–20:00 (`peak_hour`), hoặc `15:00` khi chưa đủ 7 ngày
+ * (`default`); `null` khi luật không bật.
+ */
+export const RecommendationStressFactsSchema = z
+  .object({
+    yesterdayAvg: z.number().min(0).max(100),
+    /** Phần trăm thời gian dải Cao trên thời gian có điểm Căng thẳng lúc thức; `null` khi không có điểm nào. */
+    yesterdayHighPct: z.number().min(0).max(100).nullable(),
+    avgThreshold: z.number().nullable(),
+    highPctThreshold: z.number().nullable(),
+    triggered: z.boolean(),
+    breathingAt: clockTime.nullable(),
+    breathingWindow: z.enum(["peak_hour", "default"]).nullable(),
+  })
+  .refine((f) => f.triggered === (f.breathingAt !== null) && (f.breathingAt === null) === (f.breathingWindow === null), {
+    message: "breathingAt và breathingWindow có khi và chỉ khi luật bật",
+    path: ["breathingAt"],
+  })
+  .meta({ id: "RecommendationStressFacts" });
+export type RecommendationStressFacts = z.infer<typeof RecommendationStressFactsSchema>;
+
+/** Dữ kiện luật Năng lượng chiều (Spec §10.6): Năng lượng tự tính lúc 14:00 hôm nay; `low` khi dưới 30. */
+export const RecommendationEnergyFactsSchema = z
+  .object({
+    at1400: z.number().min(5).max(100),
+    low: z.boolean(),
+  })
+  .meta({ id: "RecommendationEnergyFacts" });
+export type RecommendationEnergyFacts = z.infer<typeof RecommendationEnergyFactsSchema>;
+
 /** Dữ kiện có cấu trúc đứng sau khuyến nghị; trợ lý AI (E8) chỉ viết lời từ đây, không đổi số. */
 export const RecommendationFactsSchema = z
   .object({
@@ -155,6 +188,10 @@ export const RecommendationFactsSchema = z
     /** Môn tập nhiều nhất trong 28 ngày. */
     topSport28d: z.string().min(1).nullable(),
     skipped: z.array(RecommendationSkippedSchema),
+    /** Luật thở chậm (Spec §10.6); `null` khi bỏ luật (lý do ở `skipped`), vắng ở dữ liệu trước E5. */
+    stress: RecommendationStressFactsSchema.nullable().optional(),
+    /** Luật Năng lượng 14:00 (Spec §10.6); `null` khi bỏ luật (lý do ở `skipped`), vắng ở dữ liệu trước E5. */
+    energy: RecommendationEnergyFactsSchema.nullable().optional(),
   })
   .meta({ id: "RecommendationFacts" });
 export type RecommendationFacts = z.infer<typeof RecommendationFactsSchema>;

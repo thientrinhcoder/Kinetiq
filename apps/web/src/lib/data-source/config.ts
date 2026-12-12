@@ -41,6 +41,8 @@ export const MOCK_SCENARIOS = [
   // "learning" ở trên cũng đổi các màn Chỉ số sang trạng thái đang học 5/14 ngày.
   "no-data",
   "cirqa-only",
+  // Màn Stress: ngày Căng thẳng thiếu dữ liệu đeo (phủ 48% giờ thức, tháo đồng hồ 10:00–18:30).
+  "stress-low-wear",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

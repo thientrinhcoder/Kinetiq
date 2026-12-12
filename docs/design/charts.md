@@ -536,7 +536,7 @@ Năm hàng `ZoneTime` (`hrZones`, `powerZones`). Nhãn khi chạm: `Vùng 2 · 3
 | Số | `formatDuration(phút)` `font-numeric text-footnote text-text`, canh phải, rộng 44 |
 | Chọn | Nền hàng `surface-raised`, `aria-pressed="true"`; dòng đọc số `Vùng 2 · 32p` |
 | Dòng phụ khi chọn | Khoảng nhịp từ `hrZoneFloors` (vùng n: mốc n tới mốc n+1 − 1; vùng 5: từ mốc 5) + tên vùng Spec §8: Hồi phục chủ động, Nền hiếu khí, Tempo, Ngưỡng, Tối đa. Không có mốc thì chỉ tên vùng |
-| Mặc định | Dòng đọc số `Tổng 1g17p trong năm vùng` |
+| Mặc định | Dòng đọc số `Tổng 1g25p trong năm vùng` |
 | Vùng công suất | Cùng thành phần: đầu thẻ `Vùng công suất`, dòng phụ không có khoảng nhịp |
 | Câu đọc hàng | `aria-label="Vùng 2, 32 phút, nền hiếu khí"` |
 

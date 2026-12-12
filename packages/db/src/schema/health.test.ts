@@ -125,3 +125,12 @@ describe("quyền của role sau migration", () => {
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
 });
+
+describe("derived_days", () => {
+  it.todo("khoá duy nhất (user_id, metric_date, kind, algo_version): ghi lần hai cùng khoá là upsert, không dòng trùng");
+  it.todo("CHECK: kind chỉ nhận stress hoặc energy; summary, calibration là object; series là mảng");
+  it.todo("CHECK: dòng energy bắt buộc carry là object, dòng stress phải có carry null");
+  it.todo("RLS ENABLE + FORCE với bốn policy: người khác đọc 0 dòng, không sửa, không xoá, không chèn dòng mang user_id của người khác");
+  it.todo("admin đọc được dòng của thành viên nhưng không ghi được");
+  it.todo("xoá người dùng thì cascade xoá dòng derived_days của người đó");
+});

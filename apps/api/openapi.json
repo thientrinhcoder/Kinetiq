@@ -3256,6 +3256,26 @@
             "items": {
               "$ref": "#/components/schemas/RecommendationSkipped"
             }
+          },
+          "stress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationStressFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationEnergyFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3344,6 +3364,96 @@
         "required": [
           "rule",
           "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RecommendationStressFacts": {
+        "type": "object",
+        "properties": {
+          "yesterdayAvg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "yesterdayHighPct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgThreshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "highPctThreshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "triggered": {
+            "type": "boolean"
+          },
+          "breathingAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breathingWindow": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "peak_hour",
+                  "default"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "yesterdayAvg",
+          "yesterdayHighPct",
+          "avgThreshold",
+          "highPctThreshold",
+          "triggered",
+          "breathingAt",
+          "breathingWindow"
+        ],
+        "additionalProperties": false
+      },
+      "RecommendationEnergyFacts": {
+        "type": "object",
+        "properties": {
+          "at1400": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "low": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at1400",
+          "low"
         ],
         "additionalProperties": false
       },
