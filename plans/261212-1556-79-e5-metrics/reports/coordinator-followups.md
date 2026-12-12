@@ -38,7 +38,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-ingest-fix | `NapSessionSchema.source`: Garmin trả số, `day_series` không lưu nguồn → API trả `null` (schema đã cho phép) | — | Đã chốt |
 | be-ingest-fix | Nới refine `StressDaySchema`: `lowWear` chỉ khi có bước thức và độ phủ < 60% | điều phối chấp nhận (sửa đúng ngữ nghĩa, kiểu không đổi) | Đã chốt |
 | be-ingest-fix | `seed:days` chưa sinh dòng `nap` cho seed 90 ngày | đợt 4 perf (seed 90 ngày) | Mở |
-| be-ingest-fix | Ngưỡng dừng đồng bộ khi 3 buổi chi tiết lỗi liên tiếp (ngoài đề bài) | điều phối chấp nhận | Đã chốt |
+| be-ingest-fix | Ngưỡng dừng đồng bộ khi 3 buổi chi tiết lỗi liên tiếp (ngoài đề bài) | điều phối chốt lại sau review đợt 3: chạm ngưỡng chỉ ngừng kéo chi tiết, giữ payload khác; lỗi 4xx từng buổi không tính | Đã chốt, `be-fix-w3` sửa |
 | be-ingest | Chạy `raw-payloads:scrub` trên beta trước lần deploy có E5 | chủ dự án khi deploy | Mở |
 | fe-recovery-body | Chip `Đang học cơ thể bạn` hiện nhầm trên mọi xu hướng không có dải nền (chế độ api) | điều phối | Đã sửa (`99be3ce`), tập mã có nền dùng chung ở contracts |
 | fe-recovery-body | `TrendChart` không nhận chú thích tuỳ biến; chú thích mục tiêu, calo nghỉ, VO2 max đang là chữ dưới thẻ | giữ ở E5 | Đã chốt |
@@ -61,3 +61,8 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-sleep-strain | `MiniRing` cố định tên "Strain", không có dòng phụ; vòng buổi tập đang làm phẳng bằng `twMerge` | luồng đánh bóng dùng chung | Mở |
 | fe-sleep-strain | Chữ vùng công suất không hỗ trợ của `HrZoneBars` khác thiết kế | luồng đánh bóng dùng chung | Mở |
 | fe-sleep-strain | Seed không có `splitSummaries` (API đọc từ `raw_payloads`) | đợt 4 seed 90 ngày | Mở |
+| review-wave3 | Chặn: màn Giấc ngủ báo không có ngủ trưa (API `naps: []`, `nap.total` đọc sai cột, màn ẩn tổng) | `be-fix-w3` (API), `fe-polish` (màn) | Mở |
+| review-wave3 | Thẻ Năng lượng không mang `?ngay=` | điều phối chốt: liên kết giữa màn giữ `?ngay=`/`?khoang=` theo `metrics-sleep.md` §1.1 | `fe-polish` |
+| review-wave3 | Hai bộ đọc chỉ số `metric-display.ts`, `metric-values.ts` trùng việc và lệch khi `text` null | `fe-polish` gộp | Mở |
+| review-wave3 | `GET /api/today` kéo chuỗi 36 ngày (~700 KB) | đợt 4 đo | Mở |
+| review-wave3 | Liên kết `‹ Chỉ số` thiếu `focusRing` | `fe-polish` | Mở |
