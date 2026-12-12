@@ -1156,7 +1156,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
