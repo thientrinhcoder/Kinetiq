@@ -19,6 +19,16 @@ describe("token nền tối, kiểu chữ tiếng Việt, khung ứng dụng", (
     it.todo("màu không là tín hiệu duy nhất: ẩn màu đi vẫn đọc được trạng thái từ chữ hoặc biểu tượng");
   });
 
+  describe("màu biểu đồ Căng thẳng, Năng lượng và dải nền", () => {
+    it.todo("mỗi dải trong STRESS_BANDS có đúng một biến --color-stress-<dải> trong tokens.css");
+    it.todo("mỗi dải trong ENERGY_BANDS có đúng một biến --color-energy-<dải> trong tokens.css");
+    it.todo("--color-stress-medium cùng giá trị với --color-stress");
+    it.todo("màu dải Căng thẳng và Năng lượng làm chữ đạt 4,5:1 trên bg, surface, surface-raised, surface-pressed");
+    it.todo("--color-activity và --color-unmeasured làm nét gạch chéo đạt 3:1 trên bốn nền trung tính");
+    it.todo("mọi nét dữ liệu vẽ chồng lên --color-chart-baseline đạt 3:1, kể cả mép nét đứt text-subtle");
+    it.todo("biên: thiếu một biến dải làm contrast-check.mjs báo lỗi 'Thiếu token' và thoát 1");
+  });
+
   describe("kiểu chữ tiếng Việt", () => {
     it.todo("phông chữ hiển thị đủ dấu chồng 'ễ', 'ặ', 'Ỗ' mà không bị cắt ở mọi bậc cỡ chữ");
     it.todo("chữ có dấu dùng chiều cao dòng tối thiểu 1,25 lần cỡ chữ");

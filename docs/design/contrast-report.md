@@ -11,8 +11,9 @@ Ngưỡng:
 - Nét biểu đồ, vòng điểm, viền, vòng tiêu điểm: tối thiểu 3,00:1
 
 Chỉ những cặp dưới đây được phép dùng. Cặp mới phải thêm vào `allowedPairs()` trong script và
-chạy lại trước khi đưa vào giao diện. `--color-border` và `--color-ring-track` chỉ trang trí,
-không mang thông tin, nên không nằm trong bảng với vai trò nét chính.
+chạy lại trước khi đưa vào giao diện. `--color-border`, `--color-ring-track` và nền
+`--color-chart-baseline` chỉ trang trí, không mang thông tin một mình, nên không nằm trong bảng với
+vai trò nét chính (mép dải nền là nét đứt `text-subtle`, có đo).
 
 ## Trạng thái hồi phục không chỉ dựa vào màu
 
@@ -37,6 +38,26 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |
 | Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |
 | Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |
+
+## Dải Căng thẳng và Năng lượng không chỉ dựa vào màu
+
+Trên biểu đồ, dải còn đọc được từ vị trí theo trục số 0–100 có vạch 25, 50, 75; ở mọi nơi khác,
+màu luôn đi kèm chữ. Vận động và Không đo dùng thêm mẫu gạch chéo. Quy tắc đầy đủ:
+[`charts.md`](charts.md).
+
+| Giá trị | Token | Chữ đi kèm | Mẫu |
+|---|---|---|---|
+| Căng thẳng 0–25 | `--color-stress-rest` | Nghỉ | cột đặc |
+| Căng thẳng 26–50 | `--color-stress-low` | Thấp | cột đặc |
+| Căng thẳng 51–75 | `--color-stress-medium` | Vừa | cột đặc |
+| Căng thẳng 76–100 | `--color-stress-high` | Cao | cột đặc |
+| Mẫu vận động | `--color-activity` | Vận động | gạch chéo trên nền đặc cùng màu viền |
+| Không có nhịp tim | `--color-unmeasured` | Không đo | chỉ gạch chéo, không nền |
+| Năng lượng 76–100 | `--color-energy-full` | Dồi dào | đường liền |
+| Năng lượng 51–75 | `--color-energy-good` | Ổn | đường liền |
+| Năng lượng 26–50 | `--color-energy-low` | Đang cạn | đường liền |
+| Năng lượng 5–25 | `--color-energy-depleted` | Cần nghỉ | đường liền |
+| Dải nền cá nhân μ±σ | `--color-chart-baseline` | Nền của bạn 48–60 ms | nền đặc, mép nét đứt `text-subtle` |
 
 ## Bảng cặp màu
 
@@ -107,9 +128,75 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `border-strong` #6b7584 | `surface` #13161b | Phi văn bản | 3,88:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface-raised` #1b1f26 | Phi văn bản | 3,54:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface-pressed` #232831 | Phi văn bản | 3,17:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
+| `stress-rest` #5aa2ee | `bg` #0a0c0f | Chữ thường | 7,30:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-rest` #5aa2ee | `surface` #13161b | Chữ thường | 6,76:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-rest` #5aa2ee | `surface-raised` #1b1f26 | Chữ thường | 6,16:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-rest` #5aa2ee | `surface-pressed` #232831 | Chữ thường | 5,52:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-low` #f2d38c | `bg` #0a0c0f | Chữ thường | 13,49:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-low` #f2d38c | `surface` #13161b | Chữ thường | 12,49:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-low` #f2d38c | `surface-raised` #1b1f26 | Chữ thường | 11,38:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-low` #f2d38c | `surface-pressed` #232831 | Chữ thường | 10,19:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-medium` #ff9f5a | `bg` #0a0c0f | Chữ thường | 9,65:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-medium` #ff9f5a | `surface` #13161b | Chữ thường | 8,94:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-medium` #ff9f5a | `surface-raised` #1b1f26 | Chữ thường | 8,15:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-medium` #ff9f5a | `surface-pressed` #232831 | Chữ thường | 7,29:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-high` #f5743a | `bg` #0a0c0f | Chữ thường | 6,93:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-high` #f5743a | `surface` #13161b | Chữ thường | 6,42:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-high` #f5743a | `surface-raised` #1b1f26 | Chữ thường | 5,85:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `stress-high` #f5743a | `surface-pressed` #232831 | Chữ thường | 5,24:1 | 4,50:1 | Đạt | Số, nhãn dải và cột Căng thẳng |
+| `energy-full` #3fd3e0 | `bg` #0a0c0f | Chữ thường | 10,82:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-full` #3fd3e0 | `surface` #13161b | Chữ thường | 10,01:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-full` #3fd3e0 | `surface-raised` #1b1f26 | Chữ thường | 9,13:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-full` #3fd3e0 | `surface-pressed` #232831 | Chữ thường | 8,17:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-good` #93e0dc | `bg` #0a0c0f | Chữ thường | 12,99:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-good` #93e0dc | `surface` #13161b | Chữ thường | 12,03:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-good` #93e0dc | `surface-raised` #1b1f26 | Chữ thường | 10,96:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-good` #93e0dc | `surface-pressed` #232831 | Chữ thường | 9,81:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-low` #e6c27a | `bg` #0a0c0f | Chữ thường | 11,52:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-low` #e6c27a | `surface` #13161b | Chữ thường | 10,67:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-low` #e6c27a | `surface-raised` #1b1f26 | Chữ thường | 9,72:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-low` #e6c27a | `surface-pressed` #232831 | Chữ thường | 8,70:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-depleted` #f08c78 | `bg` #0a0c0f | Chữ thường | 8,13:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-depleted` #f08c78 | `surface` #13161b | Chữ thường | 7,53:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-depleted` #f08c78 | `surface-raised` #1b1f26 | Chữ thường | 6,86:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `energy-depleted` #f08c78 | `surface-pressed` #232831 | Chữ thường | 6,14:1 | 4,50:1 | Đạt | Số, nhãn dải và đường Năng lượng |
+| `stress-rest` #5aa2ee | `ring-track` #262b33 | Phi văn bản | 5,31:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `stress-low` #f2d38c | `ring-track` #262b33 | Phi văn bản | 9,80:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `stress-medium` #ff9f5a | `ring-track` #262b33 | Phi văn bản | 7,01:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `stress-high` #f5743a | `ring-track` #262b33 | Phi văn bản | 5,04:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `energy-full` #3fd3e0 | `ring-track` #262b33 | Phi văn bản | 7,86:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `energy-good` #93e0dc | `ring-track` #262b33 | Phi văn bản | 9,44:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `energy-low` #e6c27a | `ring-track` #262b33 | Phi văn bản | 8,37:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `energy-depleted` #f08c78 | `ring-track` #262b33 | Phi văn bản | 5,91:1 | 3,00:1 | Đạt | Cung vòng nhỏ, thanh thời gian theo dải trên đường nền |
+| `activity` #c7ced8 | `bg` #0a0c0f | Phi văn bản | 12,35:1 | 3,00:1 | Đạt | Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải |
+| `activity` #c7ced8 | `surface` #13161b | Phi văn bản | 11,43:1 | 3,00:1 | Đạt | Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải |
+| `activity` #c7ced8 | `surface-raised` #1b1f26 | Phi văn bản | 10,42:1 | 3,00:1 | Đạt | Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải |
+| `activity` #c7ced8 | `surface-pressed` #232831 | Phi văn bản | 9,33:1 | 3,00:1 | Đạt | Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải |
+| `unmeasured` #727c8b | `bg` #0a0c0f | Phi văn bản | 4,63:1 | 3,00:1 | Đạt | Khoảng Không đo trên trục 24 giờ: gạch chéo, ô chú giải |
+| `unmeasured` #727c8b | `surface` #13161b | Phi văn bản | 4,29:1 | 3,00:1 | Đạt | Khoảng Không đo trên trục 24 giờ: gạch chéo, ô chú giải |
+| `unmeasured` #727c8b | `surface-raised` #1b1f26 | Phi văn bản | 3,91:1 | 3,00:1 | Đạt | Khoảng Không đo trên trục 24 giờ: gạch chéo, ô chú giải |
+| `unmeasured` #727c8b | `surface-pressed` #232831 | Phi văn bản | 3,50:1 | 3,00:1 | Đạt | Khoảng Không đo trên trục 24 giờ: gạch chéo, ô chú giải |
+| `text` #f3f5f8 | `chart-baseline` #1e2833 | Phi văn bản | 13,67:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `recovery-good` #3ee08f | `chart-baseline` #1e2833 | Phi văn bản | 8,71:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `recovery-fair` #f4c24d | `chart-baseline` #1e2833 | Phi văn bản | 9,00:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `recovery-low` #ff6b66 | `chart-baseline` #1e2833 | Phi văn bản | 5,36:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `strain` #4fa8ff | `chart-baseline` #1e2833 | Phi văn bản | 5,95:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `sleep` #a68cff | `chart-baseline` #1e2833 | Phi văn bản | 5,55:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `stress` #ff9f5a | `chart-baseline` #1e2833 | Phi văn bản | 7,36:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `stress-rest` #5aa2ee | `chart-baseline` #1e2833 | Phi văn bản | 5,57:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `stress-low` #f2d38c | `chart-baseline` #1e2833 | Phi văn bản | 10,28:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `stress-medium` #ff9f5a | `chart-baseline` #1e2833 | Phi văn bản | 7,36:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `stress-high` #f5743a | `chart-baseline` #1e2833 | Phi văn bản | 5,29:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `energy-full` #3fd3e0 | `chart-baseline` #1e2833 | Phi văn bản | 8,25:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `energy-good` #93e0dc | `chart-baseline` #1e2833 | Phi văn bản | 9,90:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `energy-low` #e6c27a | `chart-baseline` #1e2833 | Phi văn bản | 8,78:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `energy-depleted` #f08c78 | `chart-baseline` #1e2833 | Phi văn bản | 6,20:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `activity` #c7ced8 | `chart-baseline` #1e2833 | Phi văn bản | 9,41:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `unmeasured` #727c8b | `chart-baseline` #1e2833 | Phi văn bản | 3,53:1 | 3,00:1 | Đạt | Nét dữ liệu vẽ chồng lên dải nền cá nhân |
+| `text-subtle` #8f99a8 | `chart-baseline` #1e2833 | Phi văn bản | 5,18:1 | 3,00:1 | Đạt | Mép nét đứt của dải nền cá nhân |
 | `focus` #8ec5ff | `bg` #0a0c0f | Phi văn bản | 10,79:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface` #13161b | Phi văn bản | 9,99:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-raised` #1b1f26 | Phi văn bản | 9,11:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-pressed` #232831 | Phi văn bản | 8,15:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 
-Tổng: 69 cặp, 69 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
+Tổng: 135 cặp, 135 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
