@@ -80,3 +80,31 @@ describe("GarminPersonalApiAdapter.fetchWindow: endpoint tĩnh heart-rate-zones"
   it.todo("lỗi: heartRateZones trả 429 thì fetchWindow ném RATE_LIMITED như mọi endpoint khác");
   it.todo("lỗi: heartRateZones trả 503 thì ném UPSTREAM_UNAVAILABLE, không trả payload dở dang");
 });
+
+describe("GarminPersonalApiAdapter.fetchWindow: daily-stress chia cửa sổ", () => {
+  it.todo("khoảng 30 ngày chia thành năm lời gọi 7, 7, 7, 7, 2 ngày, mỗi lời gọi một payload");
+  it.todo("khoảng 7 ngày gọi một lần; khoảng 1 ngày gọi một lần với start = end");
+  it.todo("splitWindow không tạo cửa sổ chồng ngày hay bỏ sót ngày");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: endpoint sample", () => {
+  it.todo("fitness-age gọi một lần với ngày cuối của khoảng, payload mang cửa sổ của lần kéo");
+  it.todo("204 của menstrual-summary là không có dữ liệu: không có payload, không ném lỗi");
+  it.todo("menstrual-summary lùi theo ngày đầu chu kỳ tới khi phủ ngày đầu khoảng, tối đa SAMPLE_MAX_STEPS lời gọi");
+  it.todo("payload menstrual-summary mang cửa sổ từ ngày đầu chu kỳ (không sớm hơn from) tới ngày đã hỏi");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: chi tiết buổi tập", () => {
+  it.todo("mỗi buổi tập trong activities-search chưa có trong knownActivityDetailIds được gọi một lần");
+  it.todo("buổi đã có trong knownActivityDetailIds không gọi lại");
+  it.todo("payload chi tiết có endpoint activity-detail:<id>, cửa sổ là ngày bắt đầu theo startTimeLocal");
+  it.todo("chi tiết trả 404 (buổi đã xoá) bị bỏ qua, không làm hỏng lần đồng bộ");
+  it.todo("lời gọi chi tiết giữ giãn cách tối thiểu giữa hai lời gọi như endpoint khác");
+});
+
+describe("stripLocationFields", () => {
+  it.todo("bỏ startLatitude, startLongitude, endLatitude, endLongitude, locationName ở mọi tầng lồng nhau");
+  it.todo("bỏ đường chạy (polyline, geoPolylineDTO) khỏi payload chi tiết");
+  it.todo("giữ nguyên trường không phải vị trí và không sửa đối tượng đầu vào");
+  it.todo("bản thô activities-search và activity-detail lưu xuống không còn khoá vị trí");
+});

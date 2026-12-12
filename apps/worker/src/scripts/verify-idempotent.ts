@@ -1,11 +1,18 @@
 // Lệnh `pnpm --filter @kinetiq/worker sync:verify-idempotent -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD`:
-// đồng bộ cùng cửa sổ hai lần (trigger `manual`) rồi in số dòng sáu bảng của người đó trước, sau lần 1,
-// sau lần 2. Đạt khi năm bảng dữ liệu không đổi giữa hai lần, `sync_runs` tăng đúng một dòng mỗi lần, và
-// bản thô trong cửa sổ giữ id và băm (chỉ `fetched_at` mới hơn). Không đạt thì mã thoát 1.
+// đồng bộ cùng cửa sổ hai lần (trigger `manual`) rồi in số dòng mười một bảng của người đó trước, sau lần 1,
+// sau lần 2. Đạt khi mười bảng dữ liệu không đổi giữa hai lần, `sync_runs` tăng đúng một dòng mỗi lần, và
+// bản thô trong cửa sổ giữ id và băm (chỉ `fetched_at` mới hơn). Bản thô lần 1 không chạm tới (chi tiết buổi
+// tập đã có, cửa sổ `daily-stress` 7 ngày của lần đồng bộ khác cắt ngang khoảng) thì lần 2 cũng không chạm:
+// giữ nguyên cả `fetched_at`. Không đạt thì mã thoát 1.
 import {
   activities,
+  activityDetails,
+  bodyMeasurements,
   createDatabase,
+  cycleDays,
   dailyMetrics,
+  daySeries,
+  fitnessMetrics,
   hrSamples,
   rawPayloads,
   sleeps,
@@ -14,7 +21,7 @@ import {
   type Database,
   type DataSource,
 } from "@kinetiq/db";
-import { GARMIN_BASE_URL_ENV, GARMIN_DEFAULT_BASE_URL } from "@kinetiq/sources";
+import { activityIdOfDetailEndpoint, GARMIN_BASE_URL_ENV, GARMIN_DEFAULT_BASE_URL } from "@kinetiq/sources";
 import { and, count, eq, gte, lte } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { assertDateRange } from "../sync/date-range.js";
@@ -29,12 +36,19 @@ const TABLES = {
   sleeps,
   hr_samples: hrSamples,
   activities,
+  day_series: daySeries,
+  activity_details: activityDetails,
+  fitness_metrics: fitnessMetrics,
+  body_measurements: bodyMeasurements,
+  cycle_days: cycleDays,
   sync_runs: syncRuns,
 } satisfies Record<string, PgTable & { userId: unknown; source: unknown }>;
 type TableName = keyof typeof TABLES;
 const TABLE_NAMES = Object.keys(TABLES) as TableName[];
 
 interface RawRowState {
+  /** Bản thô chi tiết buổi tập: chỉ kéo một lần nên lần sau không chạm tới. */
+  detail: boolean;
   id: string;
   hash: string;
   fetchedAt: Date;
@@ -83,13 +97,16 @@ async function snapshot(db: Database, scope: Scope): Promise<Snapshot> {
           lte(rawPayloads.windowStart, scope.to),
         ),
       );
-    const raw = new Map(rows.map((r) => [`${r.endpoint}|${r.windowStart}`, r]));
+    const raw = new Map(rows.map((r) => [`${r.endpoint}|${r.windowStart}`, { ...r, detail: activityIdOfDetailEndpoint(r.endpoint) !== null }]));
     return { counts, raw };
   });
 }
 
-/** So bản thô sau lần 1 và lần 2: trả số dòng chỉ đổi `fetched_at` và danh sách vi phạm. */
-function compareRaw(first: Snapshot["raw"], second: Snapshot["raw"]) {
+/**
+ * So bản thô sau lần 1 và lần 2: trả số dòng chỉ đổi `fetched_at` và danh sách vi phạm. Dòng lần 1 không
+ * kéo lại (`fetched_at` bằng trước lần 1, hoặc chi tiết buổi tập) phải giữ nguyên ở lần 2.
+ */
+function compareRaw(before: Snapshot["raw"], first: Snapshot["raw"], second: Snapshot["raw"]) {
   const problems: string[] = [];
   let fetchedOnly = 0;
   let changedHash = 0;
@@ -100,6 +117,15 @@ function compareRaw(first: Snapshot["raw"], second: Snapshot["raw"]) {
       continue;
     }
     if (a.id !== b.id) problems.push(`${key}: id đổi (bị xoá rồi thêm lại)`);
+    const untouched = a.detail || before.get(key)?.fetchedAt.getTime() === a.fetchedAt.getTime();
+    if (untouched) {
+      if (a.hash !== b.hash || a.fetchedAt.getTime() !== b.fetchedAt.getTime()) {
+        problems.push(`${key}: lần 1 không kéo lại mà lần 2 kéo lại`);
+      } else {
+        fetchedOnly += 1;
+      }
+      continue;
+    }
     if (b.fetchedAt.getTime() <= a.fetchedAt.getTime()) problems.push(`${key}: fetched_at không mới hơn`);
     if (a.hash === b.hash) {
       if (a.updatedAt.getTime() !== b.updatedAt.getTime()) problems.push(`${key}: băm trùng mà updated_at đổi`);
@@ -156,7 +182,7 @@ async function main(): Promise<number> {
     );
     console.table(rows);
 
-    const raw = compareRaw(first.raw, second.raw);
+    const raw = compareRaw(before.raw, first.raw, second.raw);
     console.log(
       `raw_payloads trong cửa sổ: ${second.raw.size} dòng; ${raw.fetchedOnly} dòng băm trùng chỉ đổi fetched_at, ` +
         `${raw.changedHash} dòng băm khác (nguồn trả nội dung mới)`,

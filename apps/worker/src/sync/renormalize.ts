@@ -14,7 +14,7 @@ import {
 } from "./normalized-store.js";
 
 export interface RenormalizeInput extends UserSourceRange {
-  /** Băm bốn bảng trong khoảng trước khi xoá và sau khi chuẩn hoá lại. */
+  /** Băm chín bảng chuẩn hoá trong khoảng trước khi xoá và sau khi chuẩn hoá lại. */
   compare?: boolean;
 }
 

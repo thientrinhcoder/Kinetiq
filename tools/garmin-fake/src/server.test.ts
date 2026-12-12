@@ -13,6 +13,20 @@ describe("GarminFakeServer phát lại dữ liệu", () => {
   it.todo("GET /biometric-service/heartRateZones/v2 trả heart-rate-zones/static.json của spike, không theo ngày");
   it.todo("endpoint chưa hỗ trợ trả 404");
   it.todo("phương thức khác GET và POST token trả 405");
+  it.todo("stats/stress/daily trong 7 ngày trả phần tử theo calendarDate; khoảng 8 ngày trả 400");
+  it.todo("spo2acclimation/{ngày} trả spo2-daily của ngày đó, ngày không có tệp trả 204");
+  it.todo("maxmet/daily lọc VO2 max theo generic.calendarDate trong khoảng");
+  it.todo("fitnessage/v2/{ngày} trả tệp của ngày đó, ngày không có tệp trả 204");
+  it.todo("weight/range trả dailyWeightSummaries tổng hợp, cùng khoảng gọi hai lần cho cùng thân");
+  it.todo("menstrualcycle/summary trả chu kỳ chứa ngày đã hỏi, ngày sai dạng trả 400");
+});
+
+describe("GarminFakeServer tài khoản chỉ có Cirqa", () => {
+  it.todo("key Cirqa: maxmet/daily trả mảng rỗng");
+  it.todo("key Cirqa: tìm hoạt động không còn buổi có avgPower, chi tiết buổi đo công suất trả 404");
+  it.todo("key Cirqa: weight/range trả dailyWeightSummaries rỗng, menstrualcycle/summary trả 204");
+  it.todo("key Cirqa không nằm trong GARMIN_FAKE_VALID_KEYS thì khởi tạo ném lỗi tiếng Việt");
+  it.todo("key thường cùng máy chủ vẫn nhận đủ VO2 max, cân nặng và chu kỳ");
 });
 
 describe("GarminFakeServer chế độ lỗi", () => {

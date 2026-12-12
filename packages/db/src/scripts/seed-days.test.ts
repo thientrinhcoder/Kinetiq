@@ -23,3 +23,13 @@ describe("seed:days: sinh dữ liệu", () => {
   it.todo("chạy lại cùng tham số ghi đè dòng cũ, không tạo dòng trùng");
   it.todo("lỗi: email không tồn tại thì dừng, không ghi gì; lỗi giữa chừng thì rollback cả transaction");
 });
+
+describe("seed:days: chỉ số mở rộng", () => {
+  it.todo("thêm chỉ số mở rộng không đổi daily_metrics, sleeps, hr_samples, activities cũ của cùng seed");
+  it.todo("mỗi ngày có cột mở rộng daily_metrics (tầng, calo, nước, stress theo mức, Body Battery, SpO2, nhu cầu ngủ) và sleeps");
+  it.todo("mỗi ngày có day_series hrv, spo2 trong giấc ngủ và body_battery 15 phút một điểm, phút tính từ 00:00 giờ Việt Nam");
+  it.todo("mỗi buổi tập có đúng một activity_details; chạy có running dynamics, đạp xe có công suất, tập tạ có strength_sets");
+  it.todo("VO2 max sau buổi chạy hay đạp xe, tuổi thể lực mỗi bảy ngày, cân nặng mỗi ba ngày tính bằng kg");
+  it.todo("cycle_days liên tục với chu kỳ 28 ngày từ 03/10/2026, giai đoạn hợp CHECK của bảng");
+  it.todo("điểm Body Battery, lần cân sau thời điểm hiện tại bị bỏ khi end là hôm nay");
+});

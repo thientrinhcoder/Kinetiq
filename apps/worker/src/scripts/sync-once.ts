@@ -40,6 +40,11 @@ async function main(): Promise<number> {
       sleeps: result.counts.sleeps,
       hr_samples: result.counts.hrSamples,
       activities: result.counts.activities,
+      day_series: result.counts.daySeries,
+      activity_details: result.counts.activityDetails,
+      fitness_metrics: result.counts.fitnessMetrics,
+      body_measurements: result.counts.bodyMeasurements,
+      cycle_days: result.counts.cycleDays,
       source_hr_profiles: result.counts.sourceHrProfiles,
     });
     console.log(

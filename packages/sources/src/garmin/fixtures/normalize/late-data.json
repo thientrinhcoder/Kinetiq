@@ -1,0 +1,253 @@
+{
+  "description": "Dữ liệu về muộn: payload theo khoảng kéo sau thay ngày chung của payload cũ; chuỗi Body Battery và bước chân theo bản sau; ngày chỉ có ở payload cũ giữ nguyên",
+  "options": {},
+  "rawPayloads": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "endpoint": "daily-summaries",
+      "windowStart": "2026-11-09",
+      "windowEnd": "2026-11-10",
+      "payload": {
+        "data": [
+          {
+            "calendarDate": "2026-11-09",
+            "movement": {
+              "steps": {
+                "value": 7012
+              }
+            }
+          },
+          {
+            "calendarDate": "2026-11-10",
+            "movement": {
+              "steps": {
+                "value": 3120
+              }
+            },
+            "bodyBattery": {
+              "chargedValue": 40
+            }
+          }
+        ]
+      },
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "endpoint": "daily-summaries",
+      "windowStart": "2026-11-10",
+      "windowEnd": "2026-11-11",
+      "payload": {
+        "data": [
+          {
+            "calendarDate": "2026-11-10",
+            "movement": {
+              "steps": {
+                "value": 9876
+              }
+            }
+          }
+        ]
+      },
+      "fetchedAt": "2026-11-11T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "endpoint": "body-battery",
+      "windowStart": "2026-11-09",
+      "windowEnd": "2026-11-10",
+      "payload": [
+        {
+          "date": "2026-11-10",
+          "charged": 40,
+          "drained": 30,
+          "bodyBatteryValuesArray": [
+            [
+              1794272400000,
+              70
+            ]
+          ]
+        }
+      ],
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "endpoint": "body-battery",
+      "windowStart": "2026-11-10",
+      "windowEnd": "2026-11-10",
+      "payload": [
+        {
+          "date": "2026-11-10",
+          "charged": 61,
+          "drained": 67,
+          "bodyBatteryValuesArray": [
+            [
+              1794272400000,
+              72
+            ],
+            [
+              1794301200000,
+              52
+            ]
+          ]
+        }
+      ],
+      "fetchedAt": "2026-11-11T21:00:00.000Z"
+    }
+  ],
+  "expected": {
+    "dailyMetrics": [
+      {
+        "metricDate": "2026-11-09",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "hrvNightAvgMs": null,
+        "restingHrBpm": null,
+        "minHrBpm": null,
+        "maxHrBpm": null,
+        "steps": 7012,
+        "intensityMinutesModerate": null,
+        "intensityMinutesVigorous": null,
+        "stressAvg": null,
+        "bodyBatteryMax": null,
+        "bodyBatteryMin": null,
+        "bodyBatteryLatest": null,
+        "napSeconds": null,
+        "stepsGoal": null,
+        "distanceM": null,
+        "floorsUp": null,
+        "floorsDown": null,
+        "kcalActive": null,
+        "kcalResting": null,
+        "kcalTotal": null,
+        "intensityMinutesGoal": null,
+        "waterMl": null,
+        "waterGoalMl": null,
+        "stressMax": null,
+        "stressRestSeconds": null,
+        "stressLowSeconds": null,
+        "stressMediumSeconds": null,
+        "stressHighSeconds": null,
+        "stressActivitySeconds": null,
+        "stressUncategorizedSeconds": null,
+        "stressQualifier": null,
+        "bodyBatteryCharged": null,
+        "bodyBatteryDrained": null,
+        "bodyBatteryEvents": null,
+        "respAvgBrpm": null,
+        "respMinBrpm": null,
+        "respMaxBrpm": null,
+        "restingHr7dBpm": null,
+        "abnormalHrThresholdBpm": null,
+        "hrvNight5minHighMs": null,
+        "hrvWeeklyAvgMs": null,
+        "hrvBaselineLowUpperMs": null,
+        "hrvBaselineBalancedLowMs": null,
+        "hrvBaselineBalancedUpperMs": null,
+        "hrvStatus": null,
+        "spo2AvgPct": null,
+        "spo2MinPct": null,
+        "spo2LatestPct": null,
+        "spo2SleepAvgPct": null,
+        "spo2Avg7dPct": null,
+        "sleepNeedBaselineMin": null,
+        "sleepNeedActualMin": null,
+        "sleepNeedNextMin": null,
+        "bedtimeWindowStartMin": null,
+        "bedtimeWindowEndMin": null,
+        "circadianWindowStartMin": null,
+        "circadianWindowMidpointMin": null,
+        "circadianWindowEndMin": null,
+        "circadianLastMidpointMin": null,
+        "circadianStatus": null
+      },
+      {
+        "metricDate": "2026-11-10",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000002",
+        "hrvNightAvgMs": null,
+        "restingHrBpm": null,
+        "minHrBpm": null,
+        "maxHrBpm": null,
+        "steps": 9876,
+        "intensityMinutesModerate": null,
+        "intensityMinutesVigorous": null,
+        "stressAvg": null,
+        "bodyBatteryMax": null,
+        "bodyBatteryMin": null,
+        "bodyBatteryLatest": null,
+        "napSeconds": null,
+        "stepsGoal": null,
+        "distanceM": null,
+        "floorsUp": null,
+        "floorsDown": null,
+        "kcalActive": null,
+        "kcalResting": null,
+        "kcalTotal": null,
+        "intensityMinutesGoal": null,
+        "waterMl": null,
+        "waterGoalMl": null,
+        "stressMax": null,
+        "stressRestSeconds": null,
+        "stressLowSeconds": null,
+        "stressMediumSeconds": null,
+        "stressHighSeconds": null,
+        "stressActivitySeconds": null,
+        "stressUncategorizedSeconds": null,
+        "stressQualifier": null,
+        "bodyBatteryCharged": 61,
+        "bodyBatteryDrained": 67,
+        "bodyBatteryEvents": null,
+        "respAvgBrpm": null,
+        "respMinBrpm": null,
+        "respMaxBrpm": null,
+        "restingHr7dBpm": null,
+        "abnormalHrThresholdBpm": null,
+        "hrvNight5minHighMs": null,
+        "hrvWeeklyAvgMs": null,
+        "hrvBaselineLowUpperMs": null,
+        "hrvBaselineBalancedLowMs": null,
+        "hrvBaselineBalancedUpperMs": null,
+        "hrvStatus": null,
+        "spo2AvgPct": null,
+        "spo2MinPct": null,
+        "spo2LatestPct": null,
+        "spo2SleepAvgPct": null,
+        "spo2Avg7dPct": null,
+        "sleepNeedBaselineMin": null,
+        "sleepNeedActualMin": null,
+        "sleepNeedNextMin": null,
+        "bedtimeWindowStartMin": null,
+        "bedtimeWindowEndMin": null,
+        "circadianWindowStartMin": null,
+        "circadianWindowMidpointMin": null,
+        "circadianWindowEndMin": null,
+        "circadianLastMidpointMin": null,
+        "circadianStatus": null
+      }
+    ],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [
+      {
+        "metricDate": "2026-11-10",
+        "kind": "body_battery",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000004",
+        "points": [
+          [
+            480,
+            72
+          ],
+          [
+            960,
+            52
+          ]
+        ]
+      }
+    ],
+    "activityDetails": [],
+    "fitnessMetrics": [],
+    "bodyMeasurements": [],
+    "cycleDays": []
+  }
+}
