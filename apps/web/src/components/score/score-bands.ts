@@ -2,12 +2,12 @@ import { recoveryZoneOf, type RecoveryZone, type ScoreKind } from "@kinetiq/cont
 import { SLEEP } from "@kinetiq/scoring";
 import {
   CircleCheck,
+  CircleDashed,
   CircleMinus,
   Signal,
   SignalHigh,
   SignalLow,
   SignalMedium,
-  SignalZero,
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
@@ -78,7 +78,7 @@ export const SCORE_BAND_ICONS: { [K in ScoreKind]: Record<ScoreBandByKind[K], Lu
     red: RECOVERY_LEVELS.low.icon,
   },
   sleep: { optimal: CircleCheck, sufficient: CircleMinus, insufficient: TriangleAlert },
-  strain: { rest: SignalZero, light: SignalLow, moderate: SignalMedium, high: SignalHigh, very_high: Signal },
+  strain: { rest: CircleDashed, light: SignalLow, moderate: SignalMedium, high: SignalHigh, very_high: Signal },
 };
 
 /** Biểu tượng của một dải bất kỳ (dải không thuộc loại điểm thì ném lỗi). */

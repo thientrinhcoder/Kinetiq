@@ -48,6 +48,12 @@
   --color-sleep: #a68cff;
   --color-stress: #ff9f5a;
 
+  /* Năng lượng (Body Battery): bốn dải 76–100, 51–75, 26–50, 0–25; chỉ dùng cho vòng Năng lượng */
+  --color-energy-full: #2fa84f;
+  --color-energy-ok: #22c7bd;
+  --color-energy-low: #ff8a2b;
+  --color-energy-drained: #ff5a5a;
+
   /* Báo lỗi và thành công trong biểu mẫu dùng chung màu trạng thái */
   --color-danger: #ff6b66;
   --color-success: #3ee08f;

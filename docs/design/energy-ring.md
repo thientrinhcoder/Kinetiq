@@ -13,19 +13,37 @@ Kinetiq mà người dùng không phải học lại.
 Làm tròn trước, xếp dải sau (cùng quy tắc [`score-bands.md`](score-bands.md)). Màu không là tín hiệu
 duy nhất: mỗi dải có nhãn chữ và biểu tượng pin riêng.
 
-| Số hiển thị | `band` | Nhãn | Biểu tượng | Token màu cung và nhãn |
-|---|---|---|---|---|
-| 76–100 | `full` | Dồi dào | `BatteryFull` | `recovery-good` |
-| 51–75 | `ok` | Ổn | `BatteryMedium` | `recovery-good` |
-| 26–50 | `low` | Đang cạn | `BatteryLow` | `recovery-fair` |
-| 0–25 | `drained` | Cần nghỉ | `BatteryWarning` | `recovery-low` |
+| Số hiển thị | `band` | Nhãn | Biểu tượng | Token màu cung và nhãn | Hex |
+|---|---|---|---|---|---|
+| 76–100 | `full` | Dồi dào | `BatteryFull` | `energy-full` (xanh lá đậm) | `#2fa84f` |
+| 51–75 | `ok` | Ổn | `BatteryMedium` | `energy-ok` (xanh ngọc) | `#22c7bd` |
+| 26–50 | `low` | Đang cạn | `BatteryLow` | `energy-low` (cam) | `#ff8a2b` |
+| 0–25 | `drained` | Cần nghỉ | `BatteryWarning` | `energy-drained` (đỏ) | `#ff5a5a` |
 
 Dải "Cần nghỉ" giữ 0–25 dù §17.2 ghi 5–25: Body Battery của Garmin có thể là 0–4 ở một số thiết bị và thời điểm nên không loại; Năng lượng của Kinetiq (§17) mới kẹp từ 5.
 
-Không thêm token mới. Hiện chưa có token màu riêng cho Năng lượng (`stress` dành cho Căng thẳng), nên
-vòng mượn ba màu trạng thái; "Dồi dào" và "Ổn" cùng xanh và chỉ phân biệt bằng chữ và biểu tượng. Điều
-này lệch quy tắc 3 của `score-bands.md` ("đỏ, vàng, xanh lá chỉ dành cho Hồi phục") và cần chủ dự án
-xác nhận hoặc cấp token riêng; đổi chỉ cần sửa `ENERGY_BAND_INFO` trong `energy-bands.ts`.
+Bốn token `--color-energy-*` nằm trong `apps/web/src/styles/tokens.css` (giao diện chỉ có nền tối, nên
+một bộ hex), chỉ dùng cho vòng Năng lượng; không có cặp `-soft` vì vòng này không có chip hay thẻ cảnh
+báo cùng tông. Lớp Tailwind tĩnh ở `ENERGY_COLOR_CLASSES` trong `energy-bands.ts`. Bốn màu không
+trùng tím Giấc ngủ (`#a68cff`), xanh dương Strain (`#4fa8ff`) hay ba màu Hồi phục; việc cấp token riêng
+là quyết định của chủ dự án ngày 12/12/2026 và thay cho cách mượn `recovery-*` trước đó (xem ngoại lệ
+ở quy tắc 3 của [`score-bands.md`](score-bands.md)).
+
+### Tương phản
+
+Số thật do `node docs/design/contrast-check.mjs` tính (WCAG 2.x, làm tròn xuống hai chữ số); nền thật
+của màn Hôm nay là `bg` vì hàng vòng không bọc `Card`, các nền còn lại liệt kê để mọi chỗ khác dùng
+được. Cung vòng nằm trên `ring-track`.
+
+| Token | Chữ trên `bg` | `surface` | `surface-raised` | `surface-pressed` | Cung trên `ring-track` |
+|---|---|---|---|---|---|
+| `energy-full` | 6,37:1 | 5,90:1 | 5,37:1 | 4,81:1 | 4,63:1 |
+| `energy-ok` | 9,29:1 | 8,60:1 | 7,84:1 | 7,02:1 | 6,75:1 |
+| `energy-low` | 8,31:1 | 7,70:1 | 7,02:1 | 6,28:1 | 6,04:1 |
+| `energy-drained` | 6,39:1 | 5,92:1 | 5,40:1 | 4,83:1 | 4,64:1 |
+
+Ngưỡng: chữ nhãn ≥ 4,5:1 (đạt cả bốn nền), cung ≥ 3:1 (đạt). Cả 89 cặp của báo cáo
+[`contrast-report.md`](contrast-report.md) đạt.
 
 Thiếu số (`value` null): giữa vòng hiện `—` màu `text-subtle`, chỉ có đường nền, không nhãn dải, không
 chữ phụ; trình đọc màn hình nghe "Năng lượng: chưa có dữ liệu".
@@ -65,15 +83,36 @@ Lời đọc: `Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:
 
 ### Đo thực tế (Chromium, `deviceScaleFactor` 2, safe-area giả lập 62/34 và 59/34)
 
-Đáy dòng đầu thẻ khuyến nghị phải nằm trên đỉnh thanh đáy.
+Đáy dòng đầu thẻ khuyến nghị phải nằm trên đỉnh thanh đáy. Đo ngày 12/12/2026 trên bản sao dữ liệu thật
+(ngày 12/12, 08/12 và 28/09 được dựng lại, cách dựng ở dưới); mỗi ca ghi đáy hàng vòng, đáy dòng đầu thẻ.
 
-| Ca | 402×874 (thanh đáy từ 775) | 430×932 (thanh đáy từ 833) |
-|---|---|---|
-| Hôm nay, đủ dữ liệu: đáy hàng vòng, đáy dòng đầu thẻ | 388, 556 | 385, 553 |
-| Ngày đã qua, Strain có "Độ tin cậy thấp" và lý do: đáy hàng vòng, đáy dòng đầu thẻ | 444, 612 | 441, 585 |
-| Ngày không có Body Battery | 380, 548 | 377, 521 |
+| Ca | Ngày xem | 402×874 (thanh đáy từ 775) | 430×932 (thanh đáy từ 833) |
+|---|---|---|---|
+| Hôm nay, đủ dữ liệu, `Garmin · 16:58` | 12/12 | 388, 556 | 385, 553 |
+| Hôm qua, `Garmin · 16:10`, Strain "Độ tin cậy thấp" và lý do | 11/12 | 444, 612 | 441, 585 |
+| Ngày đã qua, `Cuối ngày` | 10/12 | 388, 556 | 385, 529 |
+| Ngày không có Body Battery | 08/12 | 380, 548 | 377, 521 |
+| Tạm tính (Hồi phục 9/14 ngày nền) | 30/09 | 408, 576 | 389, 557 |
+| Đang học (5/14 ngày) | 24/09 | 432, 628 | 413, 609 |
+| Xấu nhất: Tạm tính, Strain "Độ tin cậy thấp" hai lý do, khối cảnh báo ba mã | 28/09 | 460, 774 | 457, 735 |
 
 Cả bốn vòng và đầu thẻ khuyến nghị nằm trọn trong màn đầu ở cả hai cỡ, không cuộn ngang
-(`scrollWidth` bằng `clientWidth`). Số đo gốc: `plans/261212-1550-strain-daily-activity-and-energy-ring/evidence/measurements.json`; ca "Cuối ngày" đo trước khi `final` đổi cách tính, bố cục không đổi. Ước tính ca xấu nhất (Hồi phục vừa Tạm tính vừa độ tin cậy thấp, kèm
-khối cảnh báo): đáy dòng đầu khoảng 734, còn dưới 775; số này là ước tính theo cách tính ở
-[`today-screen.md`](today-screen.md) mục 2, chưa đo.
+(`scrollWidth` bằng `clientWidth`). Ca xấu nhất ở 402×874 chỉ còn dư 1px (774 so với 775); một cảnh báo
+nữa hay một dòng lý do nữa sẽ đẩy dòng đầu xuống dưới thanh đáy; ca này cần đủ ba điều kiện cùng lúc
+nên hiếm. Phép tính từng bước ở [`today-screen.md`](today-screen.md) mục 2.2.
+
+Cách dựng các ca (chỉ trên bản sao `kinetiq_fe_tokens` của `kinetiq_e3_real`, đã xoá sau khi chụp):
+12/12 chép dòng chỉ số 11/12 (`latest` 62, thời điểm lấy là lúc chụp) và dòng điểm 09/12; 08/12 xoá ba
+cột Body Battery; 28/09 đặt HRV 20 ms và nhịp tim nghỉ 75 bpm cho 26–28/09 để bật cảnh báo, và thêm cờ
+`activities_only` cho Strain ngày đó. Các ngày 11/12, 10/12, 30/09 và 24/09 là dữ liệu thật không chỉnh.
+Số đo gốc và ảnh: `plans/261212-1550-strain-daily-activity-and-energy-ring/evidence/`
+(`measurements.json`).
+
+Ảnh từng dải màu (cùng thư mục, hậu tố `-402x874` và `-430x932`):
+
+| Dải | Ảnh | Số hiển thị | Màu đọc từ trình duyệt |
+|---|---|---|---|
+| Dồi dào | `nang-luong-doi-dao-2026-12-11` | 84 | `rgb(47, 168, 79)` |
+| Ổn | `nang-luong-on-2026-12-06` | 55 | `rgb(34, 199, 189)` |
+| Đang cạn | `nang-luong-dang-can-2026-12-10` | 27 | `rgb(255, 138, 43)` |
+| Cần nghỉ | `nang-luong-can-nghi-2026-12-09` | 23 | `rgb(255, 90, 90)` |

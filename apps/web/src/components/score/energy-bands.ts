@@ -1,24 +1,34 @@
 import { energyBandOf, type Energy, type EnergyBand } from "@kinetiq/contracts";
 import { BatteryFull, BatteryLow, BatteryMedium, BatteryWarning, type LucideIcon } from "lucide-react";
 import { EMPTY_VALUE, formatNumber, formatTime, toVnDateKey } from "@/lib/format";
-import type { ScoreColorToken } from "./score-bands";
 
 /*
  * Dải, nhãn, màu và chữ phụ của vòng Năng lượng (Spec §17.2). Làm tròn trước, xếp dải sau như các điểm
  * khác. Tài liệu: docs/design/energy-ring.md.
  */
 
+/** Token màu riêng của Năng lượng trong apps/web/src/styles/tokens.css (không có tiền tố `--color-`). */
+export type EnergyColorToken = "energy-full" | "energy-ok" | "energy-low" | "energy-drained";
+
 export interface EnergyBandInfo {
   band: EnergyBand;
   label: string;
-  colorToken: ScoreColorToken;
+  colorToken: EnergyColorToken;
 }
 
 export const ENERGY_BAND_INFO: Record<EnergyBand, EnergyBandInfo> = {
-  full: { band: "full", label: "Dồi dào", colorToken: "recovery-good" },
-  ok: { band: "ok", label: "Ổn", colorToken: "recovery-good" },
-  low: { band: "low", label: "Đang cạn", colorToken: "recovery-fair" },
-  drained: { band: "drained", label: "Cần nghỉ", colorToken: "recovery-low" },
+  full: { band: "full", label: "Dồi dào", colorToken: "energy-full" },
+  ok: { band: "ok", label: "Ổn", colorToken: "energy-ok" },
+  low: { band: "low", label: "Đang cạn", colorToken: "energy-low" },
+  drained: { band: "drained", label: "Cần nghỉ", colorToken: "energy-drained" },
+};
+
+/** Lớp Tailwind tĩnh cho từng token Năng lượng (Tailwind không sinh lớp ghép chuỗi lúc chạy). */
+export const ENERGY_COLOR_CLASSES: Record<EnergyColorToken, { text: string; stroke: string }> = {
+  "energy-full": { text: "text-energy-full", stroke: "stroke-energy-full" },
+  "energy-ok": { text: "text-energy-ok", stroke: "stroke-energy-ok" },
+  "energy-low": { text: "text-energy-low", stroke: "stroke-energy-low" },
+  "energy-drained": { text: "text-energy-drained", stroke: "stroke-energy-drained" },
 };
 
 /** Biểu tượng pin theo dải, luôn hiển thị cùng nhãn chữ. */

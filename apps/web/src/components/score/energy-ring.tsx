@@ -1,8 +1,7 @@
 import type { Energy } from "@kinetiq/contracts";
 import { createElement } from "react";
 import { cn } from "@/lib/utils";
-import { ENERGY_BAND_ICONS, energyAriaLabel, energyBand, energyCaption, formatEnergy, roundEnergy } from "./energy-bands";
-import { SCORE_COLOR_CLASSES } from "./score-bands";
+import { ENERGY_BAND_ICONS, ENERGY_COLOR_CLASSES, energyAriaLabel, energyBand, energyCaption, formatEnergy, roundEnergy } from "./energy-bands";
 import { RingFace } from "./score-ring";
 
 /*
@@ -49,7 +48,7 @@ export function EnergyRing({ energy, date, size = "sm", order = 0, className }: 
       <RingFace
         boxClass={sizes.box}
         fraction={rounded === null ? 0 : rounded / 100}
-        strokeClass={band ? SCORE_COLOR_CLASSES[band.colorToken].stroke : ""}
+        strokeClass={band ? ENERGY_COLOR_CLASSES[band.colorToken].stroke : ""}
         order={order}
       >
         <span className={cn("font-numeric tabular-nums", sizes.value, band ? "text-text" : "text-text-subtle")}>
@@ -61,7 +60,7 @@ export function EnergyRing({ energy, date, size = "sm", order = 0, className }: 
         <span
           className={cn(
             "inline-flex min-w-0 items-start gap-1 text-caption font-semibold",
-            SCORE_COLOR_CLASSES[band.colorToken].text,
+            ENERGY_COLOR_CLASSES[band.colorToken].text,
           )}
         >
           {icon}

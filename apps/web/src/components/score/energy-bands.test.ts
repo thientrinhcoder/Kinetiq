@@ -1,6 +1,6 @@
 import type { Energy } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
-import { energyAriaLabel, energyBand, energyCaption, formatEnergy, roundEnergy } from "./energy-bands";
+import { ENERGY_BAND_INFO, ENERGY_COLOR_CLASSES, energyAriaLabel, energyBand, energyCaption, formatEnergy, roundEnergy } from "./energy-bands";
 
 const base: Energy = {
   value: 84,
@@ -14,14 +14,14 @@ const base: Energy = {
 
 describe("energyBand", () => {
   it.each([
-    [0, "drained", "Cần nghỉ", "recovery-low"],
-    [25, "drained", "Cần nghỉ", "recovery-low"],
-    [26, "low", "Đang cạn", "recovery-fair"],
-    [50, "low", "Đang cạn", "recovery-fair"],
-    [51, "ok", "Ổn", "recovery-good"],
-    [75, "ok", "Ổn", "recovery-good"],
-    [76, "full", "Dồi dào", "recovery-good"],
-    [100, "full", "Dồi dào", "recovery-good"],
+    [0, "drained", "Cần nghỉ", "energy-drained"],
+    [25, "drained", "Cần nghỉ", "energy-drained"],
+    [26, "low", "Đang cạn", "energy-low"],
+    [50, "low", "Đang cạn", "energy-low"],
+    [51, "ok", "Ổn", "energy-ok"],
+    [75, "ok", "Ổn", "energy-ok"],
+    [76, "full", "Dồi dào", "energy-full"],
+    [100, "full", "Dồi dào", "energy-full"],
   ])("%i → %s, nhãn '%s', token %s", (value, band, label, colorToken) => {
     expect(energyBand(value)).toEqual({ band, label, colorToken });
   });
@@ -107,5 +107,22 @@ describe("energyAriaLabel", () => {
     expect(energyAriaLabel({ ...base, value: null, max: null, min: null, band: null, asOf: null }, DAY)).toBe(
       "Năng lượng: chưa có dữ liệu",
     );
+  });
+});
+
+describe("màu bốn dải Năng lượng", () => {
+  it("mỗi dải có token riêng, không mượn màu Hồi phục", () => {
+    const tokens = Object.values(ENERGY_BAND_INFO).map((info) => info.colorToken);
+    expect(new Set(tokens).size).toBe(4);
+    for (const token of tokens) expect(token).toMatch(/^energy-/);
+  });
+
+  it("lớp Tailwind khớp token của từng dải", () => {
+    for (const info of Object.values(ENERGY_BAND_INFO)) {
+      expect(ENERGY_COLOR_CLASSES[info.colorToken]).toEqual({
+        text: `text-${info.colorToken}`,
+        stroke: `stroke-${info.colorToken}`,
+      });
+    }
   });
 });

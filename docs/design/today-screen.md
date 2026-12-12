@@ -85,7 +85,7 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 | (1) Bộ chọn ngày | 44 | `IconButton` `size-touch` (44), `icon-button.tsx`; `h1` `text-headline` dòng 24 nằm giữa |
 | (2) Hàng đồng bộ | 44 | `sync-button.tsx`: `Button size="sm"` = `h-touch` (`button-variants.ts`); cột trái 1–2 dòng `text-caption` 16 ≤ 44 |
 | (3) Vòng `sm` | 80 | `score-ring.tsx` `SIZE.sm.box = "size-20"` (20 × 4px); `energy-ring.tsx` cùng cỡ |
-| (3) Hàng bốn vòng | 154 (hôm nay), 210 (Strain độ tin cậy thấp, ngày 11/12), 146 (không có Body Battery) | Đo ở 402×874, xem [`energy-ring.md`](energy-ring.md) mục 3; các ca Tạm tính, Đang học và xấu nhất theo `sm` chưa đo |
+| (3) Hàng bốn vòng | 154 (hôm nay), 210 (Strain độ tin cậy thấp, ngày 11/12), 146 (không có Body Battery) | Đo ở 402×874, xem [`energy-ring.md`](energy-ring.md) mục 3; các ca Tạm tính (174), Đang học (198) và xấu nhất (226) đo ở mục 2.2 |
 | (4) Đệm thẻ | 16 | `cardVariants` `p-4`; con cách nhau `gap-3` 12 |
 | (4) Hàng đầu thẻ | 24 | `RecoveryBadge size="sm"` `h-6` (`badge.tsx`); `h2` `text-footnote` dòng 18 |
 | (4) Headline | 24 | `text-headline` dòng 24, **một dòng** (giới hạn ở mục 3.3) |
@@ -98,29 +98,41 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 Giới hạn màn đầu là đỉnh thanh đáy: 874 − 34 − 64 = **776**. Vùng nội dung bắt đầu ở 62 + 52 + 8 = **122**.
 Mốc cần nằm trên 776 là **đáy dòng đầu tiên của `items`** (gồm dòng Strain mục tiêu nếu có).
 
-| Bước | Đủ, xanh | Tạm tính | Xấu nhất: hai cờ tin cậy thấp + cảnh báo §9 |
-|---|---|---|---|
-| Đỉnh vùng nội dung | 122 | 122 | 122 |
-| + bộ chọn ngày 44 + 12 | 178 | 178 | 178 |
-| + hàng đồng bộ 44 + 12 | 234 | 234 | 234 |
-| + hàng bốn vòng | 154 → 388 (đo) | chưa đo | chưa đo |
-| + 12 | 400 | — | — |
-| + đệm thẻ 16 | 416 | — | — |
-| + khối cảnh báo 80 + 12 | — | — | chưa đo |
-| + hàng đầu thẻ (badge) 24 + 12 | 452 | — | chưa đo |
-| + headline 24 + 12 | 488 | — | chưa đo |
-| + dòng đầu `items` 68 | **556** (đo) | chưa đo | chưa đo |
-| Còn trống tới 776 | 220 | chưa đo | chưa đo |
+| Bước | Đủ, xanh | Tạm tính | Đang học | Xấu nhất: Tạm tính, hai lý do tin cậy thấp, ba cảnh báo §9 |
+|---|---|---|---|---|
+| Đỉnh vùng nội dung | 122 | 122 | 122 | 122 |
+| + bộ chọn ngày 44 + 12 | 178 | 178 | 178 | 178 |
+| + hàng đồng bộ 44 + 12 | 234 | 234 | 234 | 234 |
+| + hàng bốn vòng | 154 → 388 (đo) | 174 → 408 (đo) | 198 → 432 (đo) | 226 → 460 (đo) |
+| + 12 (đỉnh thẻ) | 400 (đo) | 420 (đo) | 444 (đo) | 472 (đo) |
+| + đệm thẻ 16 | 416 | 436 | 460 | 488 |
+| + khối cảnh báo §9 + 12 | — | — | — | 158 + 12 → 658 (đo: khối 158, đáy 646) |
+| + hàng đầu thẻ (badge) 24 + 12 | 452 | 472 | 496 | 694 |
+| + headline 24 + 12 | 488 | 508 | 532 | 730 |
+| + đoạn giải thích + dòng đầu `items` | 68 → **556** (đo) | 68 → **576** (đo) | 48 + 48 → **628** (đo) | 44 → **774** (đo) |
+| Còn trống tới 776 | 220 | 200 | 148 | 2 |
 
-Ca Đủ đo được 556, nằm trọn trên thanh đáy. Ca Tạm tính, Đang học và xấu nhất theo hàng bốn vòng 80px
-chưa đo; các số 584, 572 và 768 của hàng ba vòng 104px không còn đúng và đã bỏ. Số đo thật của ba ca
-đã chụp nằm ở [`energy-ring.md`](energy-ring.md) mục 3.
+Đo ngày 12/12/2026 ở 402×874 trên bản sao dữ liệu thật; ngày dùng và cách dựng ca xấu nhất ở
+[`energy-ring.md`](energy-ring.md) mục 3. Ghi chú từng cột:
+
+- **Tạm tính** (30/09): chip `Tạm tính` dưới vòng Hồi phục cộng thêm 20 vào hàng bốn vòng (174).
+- **Đang học** (24/09): chip `Đang học cơ thể bạn (5/14 ngày)` xuống năm dòng trong cột 86,5px nên hàng
+  vòng cao 198; thẻ có thêm đoạn giải thích hai dòng (36 + 12) rồi dòng đầu `items` hai dòng chữ (48),
+  nên dòng đầu kết thúc ở 628 chứ không theo phép tính 68 của ca Đủ.
+- **Xấu nhất** (28/09): khối cảnh báo cao 158, gấp đôi ước tính 80 + 12 trước đây, vì ba mã cảnh báo cho
+  một tiêu đề cộng hai dòng mô tả bổ sung, mỗi dòng có thể xuống hai dòng chữ. Dòng đầu `items` ở ca này
+  là "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn" (một dòng chữ) và dòng Strain tối đa, nên 44 chứ không phải 68.
+  Dòng đầu kết thúc ở 774, chỉ còn dư 1px so với đỉnh thanh đáy 775 (776 là mốc lý thuyết của mục 2.2).
+
+Cả bốn ca nằm trọn trên thanh đáy ở 402×874. Ca xấu nhất sát giới hạn: thêm một dòng lý do tin cậy
+thấp hay một cảnh báo nữa là dòng đầu xuống dưới thanh đáy. Ca này cần đủ ba điều kiện cùng lúc (Tạm
+tính, hai lý do tin cậy thấp, ba mã cảnh báo) nên hiếm; nếu cần nới thì rút gọn khối cảnh báo trước.
 
 ### 2.3 Phép tính ở 430×932
 
 Giới hạn: 932 − 34 − 64 = **834**; vùng nội dung bắt đầu ở 59 + 52 + 8 = **119**. Bề rộng nội dung
 398 (cột vòng khoảng 93, lòng thẻ 366) nên không khối nào cao hơn ở 402. Đã đo: ca Đủ kết thúc ở 553,
-còn 281; ca xấu nhất chưa đo.
+còn 281; ca xấu nhất kết thúc ở 735, còn 99.
 
 ### 2.4 Điều kiện để phép tính đúng
 

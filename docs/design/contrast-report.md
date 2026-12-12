@@ -36,7 +36,19 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | Strain 14,0–17,9 | `--color-strain` | Cao | ba vạch sóng |
 | Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |
 | Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |
-| Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |
+| Strain 0,0–5,9 | `--color-strain` | Ít vận động | vòng tròn nét đứt |
+
+## Dải Năng lượng không chỉ dựa vào màu
+
+Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượng pin. Quy tắc đầy đủ:
+[`energy-ring.md`](energy-ring.md).
+
+| Số hiển thị | Token | Chữ đi kèm | Biểu tượng |
+|---|---|---|---|
+| 76–100 | `--color-energy-full` | Dồi dào | pin đầy |
+| 51–75 | `--color-energy-ok` | Ổn | pin nửa |
+| 26–50 | `--color-energy-low` | Đang cạn | pin yếu |
+| 0–25 | `--color-energy-drained` | Cần nghỉ | pin kèm dấu cảnh báo |
 
 ## Bảng cặp màu
 
@@ -87,6 +99,22 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `stress` #ff9f5a | `surface` #13161b | Chữ thường | 8,94:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
 | `stress` #ff9f5a | `surface-raised` #1b1f26 | Chữ thường | 8,15:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
 | `stress` #ff9f5a | `surface-pressed` #232831 | Chữ thường | 7,29:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
+| `energy-full` #2fa84f | `bg` #0a0c0f | Chữ thường | 6,37:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-full` #2fa84f | `surface` #13161b | Chữ thường | 5,90:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-full` #2fa84f | `surface-raised` #1b1f26 | Chữ thường | 5,37:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-full` #2fa84f | `surface-pressed` #232831 | Chữ thường | 4,81:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-ok` #22c7bd | `bg` #0a0c0f | Chữ thường | 9,29:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-ok` #22c7bd | `surface` #13161b | Chữ thường | 8,60:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-ok` #22c7bd | `surface-raised` #1b1f26 | Chữ thường | 7,84:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-ok` #22c7bd | `surface-pressed` #232831 | Chữ thường | 7,02:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-low` #ff8a2b | `bg` #0a0c0f | Chữ thường | 8,31:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-low` #ff8a2b | `surface` #13161b | Chữ thường | 7,70:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-low` #ff8a2b | `surface-raised` #1b1f26 | Chữ thường | 7,02:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-low` #ff8a2b | `surface-pressed` #232831 | Chữ thường | 6,28:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-drained` #ff5a5a | `bg` #0a0c0f | Chữ thường | 6,39:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-drained` #ff5a5a | `surface` #13161b | Chữ thường | 5,92:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-drained` #ff5a5a | `surface-raised` #1b1f26 | Chữ thường | 5,40:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `energy-drained` #ff5a5a | `surface-pressed` #232831 | Chữ thường | 4,83:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
 | `danger` #ff6b66 | `bg` #0a0c0f | Chữ thường | 7,03:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
 | `danger` #ff6b66 | `surface` #13161b | Chữ thường | 6,51:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
 | `danger` #ff6b66 | `surface-raised` #1b1f26 | Chữ thường | 5,93:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
@@ -102,6 +130,10 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `strain` #4fa8ff | `ring-track` #262b33 | Phi văn bản | 5,67:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `sleep` #a68cff | `ring-track` #262b33 | Phi văn bản | 5,29:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `stress` #ff9f5a | `ring-track` #262b33 | Phi văn bản | 7,01:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `energy-full` #2fa84f | `ring-track` #262b33 | Phi văn bản | 4,63:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `energy-ok` #22c7bd | `ring-track` #262b33 | Phi văn bản | 6,75:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `energy-low` #ff8a2b | `ring-track` #262b33 | Phi văn bản | 6,04:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `energy-drained` #ff5a5a | `ring-track` #262b33 | Phi văn bản | 4,64:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `text-subtle` #8f99a8 | `ring-track` #262b33 | Phi văn bản | 4,93:1 | 3,00:1 | Đạt | Cung và thanh tiến độ khi đang học nền (chưa có điểm) |
 | `border-strong` #6b7584 | `bg` #0a0c0f | Phi văn bản | 4,19:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface` #13161b | Phi văn bản | 3,88:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
@@ -112,4 +144,4 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `focus` #8ec5ff | `surface-raised` #1b1f26 | Phi văn bản | 9,11:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-pressed` #232831 | Phi văn bản | 8,15:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 
-Tổng: 69 cặp, 69 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
+Tổng: 89 cặp, 89 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.

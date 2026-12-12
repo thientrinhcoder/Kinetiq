@@ -16,11 +16,25 @@ const base: Energy = {
 
 const render = (energy: Energy) => renderToStaticMarkup(createElement(EnergyRing, { energy, date: "2026-12-12" }));
 
+describe("EnergyRing: màu cung và nhãn theo dải", () => {
+  it.each([
+    [100, "full", "energy-full"],
+    [60, "ok", "energy-ok"],
+    [30, "low", "energy-low"],
+    [10, "drained", "energy-drained"],
+  ] as const)("%i → cung và nhãn dùng token %s", (value, band, token) => {
+    const html = render({ ...base, value, band });
+    expect(html).toContain(`stroke-${token}`);
+    expect(html).toContain(`text-${token}`);
+    expect(html).not.toContain("recovery-");
+  });
+});
+
 describe("EnergyRing", () => {
-  it("hôm nay: số 84, cung xanh, nhãn Dồi dào, Garmin · 14:02", () => {
+  it("hôm nay: số 84, cung xanh lá đậm, nhãn Dồi dào, Garmin · 14:02", () => {
     const html = render(base);
     expect(html).toContain(">84<");
-    expect(html).toContain("stroke-recovery-good");
+    expect(html).toContain("stroke-energy-full");
     expect(html).toContain("Năng lượng");
     expect(html).toContain("Dồi dào");
     expect(html).toContain("Garmin · 14:02");
@@ -37,7 +51,7 @@ describe("EnergyRing", () => {
     const html = render({ ...base, value: 40, band: "low", final: true });
     expect(html).toContain("Cuối ngày");
     expect(html).not.toContain("Garmin ·");
-    expect(html).toContain("stroke-recovery-fair");
+    expect(html).toContain("stroke-energy-low");
     expect(html).toContain("Đang cạn");
   });
 
