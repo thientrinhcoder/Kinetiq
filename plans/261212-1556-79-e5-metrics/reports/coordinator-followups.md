@@ -25,3 +25,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-charts | MT-106-10 ghi "90 ngày" cho fixture cân nặng 7 ngày | điều phối sửa manual test | Đã sửa |
 | fe-charts | Kịch bản mock `stress-low-wear` chỉ đổi màn Căng thẳng; màn Hôm nay giữ nguyên ở E5 | — | Đã chốt |
 | fe-charts | `readoutDefault="latest"` khi cả khoảng không có số: hiện `—` kèm câu tóm tắt "Chưa có dữ liệu trong khoảng này" | `fe-stress-energy` (đợt 3) | Đã chốt |
+| be-metrics-api | Mã tự tính khi người dùng chưa từng có mẫu nhịp tim: `no_data`, không `unsupported` | — | Đã chốt (plan.md) |
+| be-metrics-api | Bốn mã không có cột lưu luôn trả `no_data` (khớp mục be-ingest ở trên) | chủ dự án quyết story sau | Mở |
+| be-metrics-api | Màn Hồi phục p95 178,8 ms vì tính lại 90 ngày lịch sử lệch nền mỗi lần gọi | đợt 4 perf #108 đo trên iPhone; tối ưu nếu vượt ngưỡng | Mở |
+| be-metrics-api | Log `isolation-check` che giá trị `metric`, `range` thành `<B>` (chỉ hiển thị) | — | Bỏ qua |
