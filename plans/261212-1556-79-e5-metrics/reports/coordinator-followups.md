@@ -12,3 +12,6 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | ds-screens-b | `GET /api/today` cho ngày cũ: trả `energy` là số cuối ngày (`current` = `atBed`, nhãn `Số cuối ngày 09/12`) | `be-today-spikes` (đợt 3) | Đã chốt |
 | ds-screens-b | `stressYesterday` chưa có chỗ hiển thị: chỉ dùng trong `facts` và tin sáng, không cần UI ở E5 | — | Đã chốt |
 | ds-screens-b | `vigorousDaysAvg`, `vigorousMinutesAvg` là trung bình theo tuần? cần payload thật | `be-today-spikes` kiểm trên `kinetiq_e5_real` | Mở |
+| ds-screens-a | `recoveryScreenAlertFixture` mâu thuẫn (58 → 52 → 49 với nền 58); mock kịch bản `alert` chưa nối fixture cảnh báo màn Hồi phục | điều phối sửa fixture; `fe-recovery-body` nối mock | Mở |
+| ds-screens-a | Fixture hoạt động thiếu `Vùng 2 · 32p` (chỉ 24p, 9p) | điều phối sửa fixture | Mở |
+| ds-screens-a | `charts.md` §7 tổng vùng sai (`1g17p` → `1g25p`) | điều phối | Đã sửa |
