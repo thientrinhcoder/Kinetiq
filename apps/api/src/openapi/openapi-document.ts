@@ -1,5 +1,6 @@
 import {
-  AdminResetPasswordRequestSchema,
+  AcceptInviteRequestSchema,
+  AcceptInviteResponseSchema,
   ApiErrorSchema,
   AuthApiErrorSchema,
   ChangePasswordRequestSchema,
@@ -8,6 +9,7 @@ import {
   CreateMemberRequestSchema,
   CreateMemberResponseSchema,
   HealthResponseSchema,
+  IssueInviteResponseSchema,
   ListMembersResponseSchema,
   MeResponseSchema,
   ProfileSchema,
@@ -29,7 +31,9 @@ const errorResponse = (description: string) => ({ description, ...json(ApiErrorS
 const authErrorResponse = (description: string) => ({ description, ...json(AuthApiErrorSchema) });
 const rateLimited = errorResponse("Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After");
 const unauthenticated = authErrorResponse("Không có phiên hợp lệ (UNAUTHENTICATED)");
-const passwordChangeRequired = authErrorResponse("Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)");
+const passwordChangeRequired = authErrorResponse(
+  "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+);
 /** Cookie `kinetiq.session_token` hoặc `Authorization: Bearer <token từ header set-auth-token>`. */
 const sessionSecurity: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerToken: [] }];
 
@@ -81,7 +85,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       "/api/me": {
         get: {
           operationId: "getMe",
-          summary: "Người dùng của phiên hiện tại; vẫn trả 200 khi mustChangePassword",
+          summary: "Người dùng của phiên hiện tại; vẫn trả 200 khi mustChangePassword hoặc thành viên chưa có passkey",
           security: sessionSecurity,
           responses: {
             "200": { description: "Phiên hợp lệ", ...json(MeResponseSchema) },
@@ -150,16 +154,14 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
         post: {
           operationId: "createMember",
           summary:
-            "Admin thêm thành viên: luôn vai trò member, mustChangePassword = true; đường tạo tài khoản duy nhất qua HTTP",
+            "Admin thêm thành viên: luôn vai trò member, không mật khẩu, trả link mời dùng một lần (24 giờ); đường tạo tài khoản duy nhất qua HTTP",
           security: sessionSecurity,
           requestBody: { required: true, ...json(CreateMemberRequestSchema) },
           responses: {
-            "201": { description: "Đã tạo tài khoản", ...json(CreateMemberResponseSchema) },
-            "400": {
-              description:
-                "WEAK_PASSWORD (AuthApiError); VALIDATION_FAILED (ApiError) khi thiếu trường, email sai định dạng, họ tên rỗng hoặc dài hơn 80 ký tự, hay gửi trường lạ như role",
-              content: { "application/json": { schema: z.union([AuthApiErrorSchema, ApiErrorSchema]) } },
-            },
+            "201": { description: "Đã tạo tài khoản và link mời", ...json(CreateMemberResponseSchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED khi thiếu trường, email sai định dạng, họ tên rỗng hoặc dài hơn 80 ký tự, hay gửi trường lạ như role, password",
+            ),
             "401": unauthenticated,
             "403": authErrorResponse("FORBIDDEN (không phải Admin) hoặc PASSWORD_CHANGE_REQUIRED"),
             "409": authErrorResponse("EMAIL_TAKEN: email đã có tài khoản (không phân biệt hoa thường)"),
@@ -167,22 +169,32 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
-      "/api/admin/users/reset-password": {
+      "/api/admin/users/{id}/invite": {
         post: {
-          operationId: "adminResetPassword",
-          summary: "Admin đặt mật khẩu tạm cho thành viên theo email; bật mustChangePassword, thu hồi mọi phiên của họ",
+          operationId: "issueMemberInvite",
+          summary:
+            "Admin cấp link mời mới cho thành viên: link cũ hết hiệu lực, mọi phiên của họ bị thu hồi, mật khẩu cũ bị xoá; passkey giữ nguyên",
           security: sessionSecurity,
-          requestBody: { required: true, ...json(AdminResetPasswordRequestSchema) },
+          requestParams: { path: z.object({ id: z.string().min(1) }) },
           responses: {
-            "204": { description: "Đã đặt mật khẩu tạm" },
-            "400": {
-              description:
-                "WEAK_PASSWORD hoặc CANNOT_RESET_OWN_PASSWORD (AuthApiError); VALIDATION_FAILED (ApiError) khi email sai định dạng",
-              content: { "application/json": { schema: z.union([AuthApiErrorSchema, ApiErrorSchema]) } },
-            },
+            "201": { description: "Link mời mới", ...json(IssueInviteResponseSchema) },
+            "400": authErrorResponse("CANNOT_INVITE_ADMIN"),
             "401": unauthenticated,
             "403": authErrorResponse("FORBIDDEN (không phải Admin) hoặc PASSWORD_CHANGE_REQUIRED"),
             "404": authErrorResponse("MEMBER_NOT_FOUND"),
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/auth/invite/accept": {
+        post: {
+          operationId: "acceptInvite",
+          summary:
+            "Mở link mời (không cần phiên): đánh dấu link đã dùng, đặt cookie phiên và header set-auth-token; thành viên tạo passkey ngay sau đó",
+          requestBody: { required: true, ...json(AcceptInviteRequestSchema) },
+          responses: {
+            "200": { description: "Đã vào bằng link mời", ...json(AcceptInviteResponseSchema) },
+            "410": authErrorResponse("INVITE_INVALID: mã sai, hết hạn, đã dùng hoặc đã bị thay bằng link mới"),
             "429": rateLimited,
           },
         },

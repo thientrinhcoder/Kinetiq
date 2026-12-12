@@ -87,7 +87,7 @@
     "/api/me": {
       "get": {
         "operationId": "getMe",
-        "summary": "Người dùng của phiên hiện tại; vẫn trả 200 khi mustChangePassword",
+        "summary": "Người dùng của phiên hiện tại; vẫn trả 200 khi mustChangePassword hoặc thành viên chưa có passkey",
         "security": [
           {
             "sessionCookie": []
@@ -230,7 +230,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -304,7 +304,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -393,7 +393,7 @@
       },
       "post": {
         "operationId": "createMember",
-        "summary": "Admin thêm thành viên: luôn vai trò member, mustChangePassword = true; đường tạo tài khoản duy nhất qua HTTP",
+        "summary": "Admin thêm thành viên: luôn vai trò member, không mật khẩu, trả link mời dùng một lần (24 giờ); đường tạo tài khoản duy nhất qua HTTP",
         "security": [
           {
             "sessionCookie": []
@@ -414,7 +414,7 @@
         },
         "responses": {
           "201": {
-            "description": "Đã tạo tài khoản",
+            "description": "Đã tạo tài khoản và link mời",
             "content": {
               "application/json": {
                 "schema": {
@@ -424,18 +424,11 @@
             }
           },
           "400": {
-            "description": "WEAK_PASSWORD (AuthApiError); VALIDATION_FAILED (ApiError) khi thiếu trường, email sai định dạng, họ tên rỗng hoặc dài hơn 80 ký tự, hay gửi trường lạ như role",
+            "description": "VALIDATION_FAILED khi thiếu trường, email sai định dạng, họ tên rỗng hoặc dài hơn 80 ký tự, hay gửi trường lạ như role, password",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/AuthApiError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ApiError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -483,10 +476,10 @@
         }
       }
     },
-    "/api/admin/users/reset-password": {
+    "/api/admin/users/{id}/invite": {
       "post": {
-        "operationId": "adminResetPassword",
-        "summary": "Admin đặt mật khẩu tạm cho thành viên theo email; bật mustChangePassword, thu hồi mọi phiên của họ",
+        "operationId": "issueMemberInvite",
+        "summary": "Admin cấp link mời mới cho thành viên: link cũ hết hiệu lực, mọi phiên của họ bị thu hồi, mật khẩu cũ bị xoá; passkey giữ nguyên",
         "security": [
           {
             "sessionCookie": []
@@ -495,33 +488,34 @@
             "bearerToken": []
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AdminResetPasswordRequest"
-              }
-            }
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true
           }
-        },
+        ],
         "responses": {
-          "204": {
-            "description": "Đã đặt mật khẩu tạm"
-          },
-          "400": {
-            "description": "WEAK_PASSWORD hoặc CANNOT_RESET_OWN_PASSWORD (AuthApiError); VALIDATION_FAILED (ApiError) khi email sai định dạng",
+          "201": {
+            "description": "Link mời mới",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/AuthApiError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ApiError"
-                    }
-                  ]
+                  "$ref": "#/components/schemas/IssueInviteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "CANNOT_INVITE_ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
                 }
               }
             }
@@ -548,6 +542,54 @@
           },
           "404": {
             "description": "MEMBER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/invite/accept": {
+      "post": {
+        "operationId": "acceptInvite",
+        "summary": "Mở link mời (không cần phiên): đánh dấu link đã dùng, đặt cookie phiên và header set-auth-token; thành viên tạo passkey ngay sau đó",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã vào bằng link mời",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptInviteResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "INVITE_INVALID: mã sai, hết hạn, đã dùng hoặc đã bị thay bằng link mới",
             "content": {
               "application/json": {
                 "schema": {
@@ -603,7 +645,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -677,7 +719,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -724,7 +766,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -780,7 +822,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -866,7 +908,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -957,7 +999,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1036,7 +1078,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1180,7 +1222,7 @@
             }
           },
           "403": {
-            "description": "Đang dùng mật khẩu tạm, phải đổi trước (PASSWORD_CHANGE_REQUIRED)",
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1325,34 +1367,28 @@
           "email": {
             "format": "email",
             "type": "string"
-          },
-          "temporaryPassword": {
-            "$ref": "#/components/schemas/Password"
           }
         },
         "required": [
           "name",
-          "email",
-          "temporaryPassword"
+          "email"
         ],
         "additionalProperties": false
       },
-      "AdminResetPasswordRequest": {
+      "AcceptInviteRequest": {
         "type": "object",
         "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          },
-          "temporaryPassword": {
-            "$ref": "#/components/schemas/Password"
+          "token": {
+            "$ref": "#/components/schemas/InviteToken"
           }
         },
         "required": [
-          "email",
-          "temporaryPassword"
+          "token"
         ]
+      },
+      "InviteToken": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{43}$"
       },
       "GarminConnectRequest": {
         "type": "object",
@@ -1516,12 +1552,15 @@
           "INVALID_CREDENTIALS",
           "ACCOUNT_LOCKED",
           "PASSWORD_CHANGE_REQUIRED",
+          "PASSKEY_REQUIRED",
           "WEAK_PASSWORD",
+          "INVITE_INVALID",
           "UNAUTHENTICATED",
           "FORBIDDEN",
           "WRONG_CURRENT_PASSWORD",
           "MEMBER_NOT_FOUND",
-          "CANNOT_RESET_OWN_PASSWORD",
+          "CANNOT_INVITE_ADMIN",
+          "LAST_PASSKEY",
           "EMAIL_TAKEN"
         ]
       },
@@ -1684,6 +1723,21 @@
           "mustChangePassword": {
             "type": "boolean"
           },
+          "hasPasskey": {
+            "type": "boolean"
+          },
+          "inviteExpiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -1696,6 +1750,8 @@
           "name",
           "role",
           "mustChangePassword",
+          "hasPasskey",
+          "inviteExpiresAt",
           "createdAt"
         ],
         "additionalProperties": false
@@ -1705,6 +1761,72 @@
         "properties": {
           "user": {
             "$ref": "#/components/schemas/MemberSummary"
+          },
+          "invite": {
+            "$ref": "#/components/schemas/MemberInvite"
+          }
+        },
+        "required": [
+          "user",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "MemberInvite": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "IssueInviteResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/MemberSummary"
+          },
+          "invite": {
+            "$ref": "#/components/schemas/MemberInvite"
+          }
+        },
+        "required": [
+          "user",
+          "invite"
+        ],
+        "additionalProperties": false
+      },
+      "AcceptInviteResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

@@ -29,6 +29,8 @@ export type PasskeyCardState =
   | { kind: "add-failed" }
   | { kind: "unsupported" }
   | { kind: "delete-failed" }
+  /** `LAST_PASSKEY`: thành viên không được xoá passkey cuối cùng. */
+  | { kind: "last-passkey" }
   | { kind: "offline" };
 
 export type PasskeyCardProps = {
@@ -43,6 +45,11 @@ export type PasskeyCardProps = {
   defaultConfirmingId?: string | null;
   /** Nút "Thêm passkey", để nơi dùng đưa con trỏ về sau khi xoá xong một dòng. */
   addButtonRef?: Ref<HTMLButtonElement>;
+  /**
+   * Tài khoản có mật khẩu (Admin): bước xác nhận xoá nhắc mật khẩu vẫn dùng được. Thành viên không có
+   * mật khẩu nên câu đó không đúng với họ. Mặc định `true`.
+   */
+  hasPassword?: boolean;
   className?: string;
 };
 
@@ -58,6 +65,15 @@ function StateNotice({ state }: { state: PasskeyCardState }) {
       return <AuthNotice tone="info" icon={<KeyRound />} title={AUTH_MESSAGES.passkeyAddUnsupported} />;
     case "delete-failed":
       return <AuthNotice tone="danger" title="Chưa xoá được passkey. Hãy thử lại sau ít phút." />;
+    case "last-passkey":
+      return (
+        <AuthNotice
+          tone="info"
+          icon={<KeyRound />}
+          title={AUTH_MESSAGES.lastPasskey}
+          description={AUTH_MESSAGES.lastPasskeyHint}
+        />
+      );
     case "offline":
       return (
         <AuthNotice tone="info" icon={<WifiOff />} title={AUTH_MESSAGES.offlineTitle} description={AUTH_MESSAGES.offlineDescription} />
@@ -82,6 +98,7 @@ export function PasskeyCard({
   onDelete,
   defaultConfirmingId = null,
   addButtonRef,
+  hasPassword = true,
   className,
 }: PasskeyCardProps) {
   const id = useId();
@@ -121,7 +138,11 @@ export function PasskeyCard({
                 </Badge>
               ) : null}
             </div>
-            <CardDescription>Đăng nhập bằng Face ID hoặc Touch ID thay cho mật khẩu.</CardDescription>
+            <CardDescription>
+              {hasPassword
+                ? "Đăng nhập bằng Face ID hoặc Touch ID thay cho mật khẩu."
+                : "Bạn đăng nhập Kinetiq bằng Face ID hoặc vân tay. Thêm passkey trên máy mới để dùng được ở đó."}
+            </CardDescription>
           </div>
         </div>
 
@@ -162,8 +183,8 @@ export function PasskeyCard({
                   {confirming ? (
                     <div role="group" aria-label={`Xác nhận xoá passkey ${passkey.name}`} className="flex min-w-0 animate-fade-in flex-col gap-3 pr-2 pb-2">
                       <p className="text-footnote text-text">
-                        Xoá passkey này? Bạn sẽ không đăng nhập bằng “{passkey.name}” được nữa. Mật khẩu vẫn dùng bình
-                        thường.
+                        Xoá passkey này? Bạn sẽ không đăng nhập bằng “{passkey.name}” được nữa.
+                        {hasPassword ? " Mật khẩu vẫn dùng bình thường." : " Hãy chắc là bạn còn passkey khác."}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <Button

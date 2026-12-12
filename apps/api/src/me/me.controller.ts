@@ -7,7 +7,7 @@ import {
 } from "@kinetiq/contracts";
 import { passkey, type Database } from "@kinetiq/db";
 import { eq } from "drizzle-orm";
-import { AllowPasswordChangeRequired, CurrentSession, type AuthSession } from "../auth/auth-decorators.js";
+import { AllowPasskeyRequired, AllowPasswordChangeRequired, CurrentSession, type AuthSession } from "../auth/auth-decorators.js";
 import { DATABASE } from "../auth/auth.module.js";
 import { PasswordService } from "../auth/password.service.js";
 import { PasswordBodyPipe } from "../common/password-body.pipe.js";
@@ -20,8 +20,12 @@ export class MeController {
     @Inject(PasswordService) private readonly passwords: PasswordService,
   ) {}
 
-  /** Người dùng của phiên hiện tại, từ cookie phiên hoặc `Authorization: Bearer <token>`. */
+  /**
+   * Người dùng của phiên hiện tại, từ cookie phiên hoặc `Authorization: Bearer <token>`. Thành viên vừa vào
+   * bằng link mời vẫn đọc được (hasPasskey = false) để web đưa tới bước tạo passkey.
+   */
   @Get()
+  @AllowPasskeyRequired()
   async me(@CurrentSession() session: AuthSession): Promise<MeResponse> {
     const { user } = session;
     const [firstPasskey] = await this.db

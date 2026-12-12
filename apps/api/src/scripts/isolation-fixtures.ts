@@ -37,10 +37,11 @@ export interface TestAccount {
   email: string;
   name: string;
   role: "admin" | "member";
-  password: string;
+  /** Chỉ Admin có mật khẩu; thành viên vào bằng link mời. */
+  password?: string;
   /** Token đã ký ở header `set-auth-token`, dùng làm bearer. */
   bearer: string;
-  /** Token phiên thô (thân phản hồi đăng nhập), như Better Auth lưu trong bảng `session`. */
+  /** Token phiên thô, như Better Auth lưu trong bảng `session`. */
   sessionToken: string;
 }
 
@@ -72,8 +73,11 @@ export async function deleteTestAccounts(db: Database): Promise<number> {
   return removed.length;
 }
 
-/** Passkey giả cho B (bảng auth, không RLS) để kiểm route passkey nhận mã của người khác. */
-async function seedPasskey(db: Database, userId: string, marker: string): Promise<string> {
+/**
+ * Passkey giả (bảng auth, không RLS): cho B để kiểm route passkey nhận mã của người khác, và cho thành
+ * viên vừa vào bằng link mời để qua cổng `PASSKEY_REQUIRED` như người đã tạo passkey thật.
+ */
+export async function seedPasskey(db: Database, userId: string, marker: string): Promise<string> {
   const id = randomUUID();
   await db.insert(passkey).values({
     id,

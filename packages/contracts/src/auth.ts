@@ -13,7 +13,7 @@ export const WEAK_PASSWORD_MESSAGE = "Mật khẩu cần ít nhất 10 ký tự,
 
 /**
  * Mật khẩu mới: ít nhất 10 ký tự, có ít nhất một chữ cái (kể cả chữ có dấu) và một chữ số.
- * Dùng chung cho seed Admin, đổi mật khẩu và Admin đặt lại mật khẩu, ở cả web lẫn API.
+ * Chỉ Admin có mật khẩu: dùng cho seed Admin và đổi mật khẩu, ở cả web lẫn API.
  */
 export const PasswordSchema = z
   .string()
@@ -30,7 +30,7 @@ export const SessionUserSchema = z
     email: z.email(),
     name: z.string().min(1),
     role: RoleSchema,
-    /** Đang dùng mật khẩu tạm Admin đặt: phải đổi trước khi dùng tiếp. */
+    /** Tài khoản cũ đang dùng mật khẩu tạm Admin đặt: phải đổi trước khi dùng tiếp. */
     mustChangePassword: z.boolean(),
     /** Đã đăng ký ít nhất một passkey. */
     hasPasskey: z.boolean(),
@@ -59,32 +59,40 @@ export const ChangePasswordRequestSchema = z
   .meta({ id: "ChangePasswordRequest" });
 export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
 
+/** Mã trong link mời: 32 byte ngẫu nhiên mã hoá base64url, không đệm (43 ký tự). */
+export const InviteTokenSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{43}$/, "Link mời không còn dùng được. Hãy nhờ Admin gửi link mới.")
+  .meta({ id: "InviteToken" });
+
 /**
- * Thân `POST /api/admin/users/reset-password`: Admin đặt mật khẩu tạm cho thành viên chọn theo email.
- * Thành công trả `204 No Content`: người đó phải đổi mật khẩu ở lần đăng nhập kế
- * (`mustChangePassword`), mọi phiên của họ bị thu hồi và bộ đếm sai mật khẩu được đặt lại.
- * Lỗi: `403 FORBIDDEN` (không phải Admin), `404 MEMBER_NOT_FOUND`, `400 WEAK_PASSWORD`,
- * `400 CANNOT_RESET_OWN_PASSWORD` (Admin tự đặt lại cho mình; dùng `POST /api/me/password`).
+ * Thân `POST /api/auth/invite/accept` (không cần phiên). Mã hợp lệ thì link bị đánh dấu đã dùng, phản
+ * hồi đặt cookie phiên (và header `set-auth-token` cho client bearer) rồi trả `200 AcceptInviteResponse`.
+ * Mã sai, hết hạn, đã dùng hay đã bị thay đều trả `410 INVITE_INVALID`.
  */
-export const AdminResetPasswordRequestSchema = z
-  .object({
-    email: z.email("Email không hợp lệ."),
-    temporaryPassword: PasswordSchema,
-  })
-  .meta({ id: "AdminResetPasswordRequest" });
-export type AdminResetPasswordRequest = z.infer<typeof AdminResetPasswordRequestSchema>;
+export const AcceptInviteRequestSchema = z.object({ token: InviteTokenSchema }).meta({ id: "AcceptInviteRequest" });
+export type AcceptInviteRequest = z.infer<typeof AcceptInviteRequestSchema>;
+
+/** Phản hồi `200` của `POST /api/auth/invite/accept`: người vừa vào, để chào và chuyển tới bước tạo passkey. */
+export const AcceptInviteResponseSchema = z
+  .object({ user: z.object({ id: z.string().min(1), name: z.string().min(1) }) })
+  .meta({ id: "AcceptInviteResponse" });
+export type AcceptInviteResponse = z.infer<typeof AcceptInviteResponseSchema>;
 
 /** Mã lỗi riêng của đăng nhập, phân quyền và quản lý tài khoản. */
 export const AUTH_ERROR_CODES = [
   "INVALID_CREDENTIALS",
   "ACCOUNT_LOCKED",
   "PASSWORD_CHANGE_REQUIRED",
+  "PASSKEY_REQUIRED",
   "WEAK_PASSWORD",
+  "INVITE_INVALID",
   "UNAUTHENTICATED",
   "FORBIDDEN",
   "WRONG_CURRENT_PASSWORD",
   "MEMBER_NOT_FOUND",
-  "CANNOT_RESET_OWN_PASSWORD",
+  "CANNOT_INVITE_ADMIN",
+  "LAST_PASSKEY",
   "EMAIL_TAKEN",
 ] as const;
 export const AuthErrorCodeSchema = z.enum(AUTH_ERROR_CODES).meta({ id: "AuthErrorCode" });
@@ -95,12 +103,15 @@ export const AUTH_ERROR_STATUS: Record<AuthErrorCode, number> = {
   INVALID_CREDENTIALS: 401,
   ACCOUNT_LOCKED: 423,
   PASSWORD_CHANGE_REQUIRED: 403,
+  PASSKEY_REQUIRED: 403,
   WEAK_PASSWORD: 400,
+  INVITE_INVALID: 410,
   UNAUTHENTICATED: 401,
   FORBIDDEN: 403,
   WRONG_CURRENT_PASSWORD: 400,
   MEMBER_NOT_FOUND: 404,
-  CANNOT_RESET_OWN_PASSWORD: 400,
+  CANNOT_INVITE_ADMIN: 400,
+  LAST_PASSKEY: 400,
   EMAIL_TAKEN: 409,
 };
 
@@ -109,12 +120,15 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, string> = {
   INVALID_CREDENTIALS: "Email hoặc mật khẩu không đúng.",
   ACCOUNT_LOCKED: "Tài khoản tạm khoá do nhập sai nhiều lần. Vui lòng thử lại sau.",
   PASSWORD_CHANGE_REQUIRED: "Bạn cần đặt mật khẩu mới trước khi tiếp tục.",
+  PASSKEY_REQUIRED: "Bạn cần tạo passkey trước khi tiếp tục.",
   WEAK_PASSWORD: WEAK_PASSWORD_MESSAGE,
+  INVITE_INVALID: "Link mời không còn dùng được. Hãy nhờ Admin gửi link mới.",
   UNAUTHENTICATED: "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
   FORBIDDEN: "Bạn không có quyền thực hiện thao tác này.",
   WRONG_CURRENT_PASSWORD: "Mật khẩu hiện tại không đúng.",
-  MEMBER_NOT_FOUND: "Không tìm thấy thành viên có email này trong gia đình.",
-  CANNOT_RESET_OWN_PASSWORD: "Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.",
+  MEMBER_NOT_FOUND: "Không tìm thấy thành viên này trong gia đình.",
+  CANNOT_INVITE_ADMIN: "Tài khoản Admin đăng nhập bằng mật khẩu hoặc passkey, không dùng link mời.",
+  LAST_PASSKEY: "Bạn cần giữ ít nhất một passkey để đăng nhập.",
   EMAIL_TAKEN: "Email này đã có tài khoản trong gia đình.",
 };
 

@@ -3,6 +3,8 @@ import type { SessionUser } from "@kinetiq/contracts";
 
 export const SIGN_IN_PATH = "/dang-nhap";
 export const CHANGE_PASSWORD_PATH = "/doi-mat-khau";
+/** Trang mở link mời (`/moi#<mã>`) và bước tạo passkey của thành viên. */
+export const INVITE_PATH = "/moi";
 export const NEXT_PARAM = "tiep";
 export const REASON_PARAM = "ly-do";
 export const SESSION_EXPIRED_REASON = "het-phien";
@@ -53,9 +55,20 @@ export function sanitizeNextPath(raw: string | null | undefined): string | null 
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** Trang mở được khi chưa đăng nhập: màn đăng nhập, trang ngoại tuyến của PWA, các trang thử `/thu-*`. */
+/**
+ * Thành viên chưa có passkey (vừa vào bằng link mời): chỉ được tạo passkey (quy tắc 7), nên mọi trang
+ * khác chuyển về bước tạo passkey ở `/moi`. Tài khoản phải đổi mật khẩu tạm đi `/doi-mat-khau` trước.
+ */
+export function needsPasskey(user: SessionUser): boolean {
+  return user.role === "member" && !user.hasPasskey && !user.mustChangePassword;
+}
+
+/**
+ * Trang mở được khi chưa đăng nhập: màn đăng nhập, trang mở link mời, trang ngoại tuyến của PWA, các
+ * trang thử `/thu-*`.
+ */
 export function isPublicPath(pathname: string): boolean {
-  if (pathname === SIGN_IN_PATH || pathname === "/offline") return true;
+  if (pathname === SIGN_IN_PATH || pathname === INVITE_PATH || pathname === "/offline") return true;
   const first = pathname.split("/")[1] ?? "";
   return first.startsWith("thu-");
 }
@@ -86,6 +99,7 @@ export function resolveRoute({
   if (pathname === SIGN_IN_PATH) {
     if (session.status !== "authenticated") return { kind: "render" };
     if (session.user.mustChangePassword) return { kind: "redirect", to: CHANGE_PASSWORD_PATH };
+    if (needsPasskey(session.user)) return { kind: "redirect", to: INVITE_PATH };
     return { kind: "redirect", to: sanitizeNextPath(new URLSearchParams(search).get(NEXT_PARAM)) ?? "/" };
   }
   if (isPublicPath(pathname)) return { kind: "render" };
@@ -104,6 +118,7 @@ export function resolveRoute({
       if (session.user.mustChangePassword && pathname !== CHANGE_PASSWORD_PATH) {
         return { kind: "redirect", to: CHANGE_PASSWORD_PATH };
       }
+      if (needsPasskey(session.user)) return { kind: "redirect", to: INVITE_PATH };
       return { kind: "render" };
   }
 }

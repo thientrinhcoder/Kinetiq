@@ -89,8 +89,15 @@
     {
       "idx": 12,
       "version": "7",
-      "when": 1796999962947,
-      "tag": "0012_profiles_weight_kg",
+      "when": 1796999313958,
+      "tag": "0012_member_invite",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797051262604,
+      "tag": "0013_profiles_weight_kg",
       "breakpoints": true
     }
   ]

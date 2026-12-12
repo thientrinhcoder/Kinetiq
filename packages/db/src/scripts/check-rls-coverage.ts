@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import pg from "pg";
 
 /**
- * Bảng Better Auth và bộ đếm đăng nhập: được đọc lúc đăng nhập, trước khi có ngữ cảnh người dùng,
+ * Bảng Better Auth, bộ đếm đăng nhập và link mời: được đọc lúc đăng nhập, trước khi có ngữ cảnh người dùng,
  * nên không bật RLS dù có cột `user_id` (`session`, `account`, `passkey`).
  */
 export const RLS_EXCLUDED_TABLES: readonly string[] = [
@@ -19,6 +19,7 @@ export const RLS_EXCLUDED_TABLES: readonly string[] = [
   "verification",
   "passkey",
   "login_throttle",
+  "member_invite",
 ];
 
 const REQUIRED_COMMANDS = ["SELECT", "INSERT", "UPDATE", "DELETE"] as const;

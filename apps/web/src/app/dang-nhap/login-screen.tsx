@@ -57,8 +57,9 @@ export function LoginScreen({ sessionExpired }: { sessionExpired: boolean }) {
   const onConditionalResult = useEffectEvent(async (result: PasskeySignInResult) => {
     // Trình duyệt không chạy được gợi ý nền (ví dụ máy không có authenticator nền tảng) không có nghĩa
     // là thiết bị không hỗ trợ passkey: người dùng chưa bấm gì, nên giữ thông báo đang hiện (như
-    // "Phiên đăng nhập đã hết") và để nút passkey quyết định khi được bấm.
-    if (result.kind === "unsupported") return;
+    // "Phiên đăng nhập đã hết") và để nút passkey quyết định khi được bấm. Vì cùng lý do, trình duyệt
+    // từ chối yêu cầu nền (`NotAllowedError`) cũng không phải người dùng vừa huỷ.
+    if (result.kind === "unsupported" || result.kind === "cancelled") return;
     await finishPasskey(result);
   });
 

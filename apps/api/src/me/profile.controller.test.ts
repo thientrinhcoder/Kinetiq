@@ -7,7 +7,7 @@ describe("GET /api/me/profile", () => {
   it.todo("biên: Admin (chủ gia đình) gọi thì nhận hồ sơ của chính Admin, không nhận hồ sơ thành viên dù RLS cho Admin đọc mọi dòng");
   it.todo("biên: người A gọi khi người B đã có hồ sơ thì A vẫn nhận hồ sơ mặc định của A, không có giá trị nào của B");
   it.todo("lỗi: không cookie, không bearer thì 401 UNAUTHENTICATED \"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.\"");
-  it.todo("lỗi: thành viên đang dùng mật khẩu tạm thì 403 PASSWORD_CHANGE_REQUIRED");
+  it.todo("lỗi: tài khoản cũ đang dùng mật khẩu tạm thì 403 PASSWORD_CHANGE_REQUIRED; thành viên chưa có passkey thì 403 PASSKEY_REQUIRED");
   it.todo("lỗi: dòng profiles có sex ngoài danh sách (sửa tay trong DB) thì 500 INTERNAL, không trả dữ liệu lệch hợp đồng");
 });
 

@@ -2,6 +2,8 @@ import { describe, it } from "vitest";
 
 describe("hidesBottomNav", () => {
   it.todo("'/dang-nhap' ẩn thanh điều hướng đáy");
+  it.todo("'/moi' ẩn thanh điều hướng đáy: thành viên mở link mời chưa vào được các tab");
+  it.todo("'/moi/' có gạch chéo cuối vẫn ẩn");
   it.todo("'/doi-mat-khau' ẩn thanh điều hướng đáy");
   it.todo("'/dang-nhap/' có gạch chéo cuối vẫn ẩn");
   it.todo("'/', '/chi-so', '/toi' hiện thanh điều hướng đáy");

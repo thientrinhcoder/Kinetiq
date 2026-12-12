@@ -20,7 +20,11 @@ describe("createAuth: khoá tạm trên /sign-in/email", () => {
   it.todo("đăng nhập đúng trước khi bị khoá đặt lại bộ đếm: lần sai kế tiếp lại có attemptsRemaining 4");
   it.todo("email không tồn tại nhận cùng mã, lời và attemptsRemaining như tài khoản thật, lần thứ 5 cũng bị khoá");
   it.todo("passkey vẫn đăng nhập được khi tài khoản đang khoá bằng mật khẩu");
-  it.todo("đăng nhập bằng mật khẩu tạm (mustChangePassword) vẫn trả 200 và tạo phiên");
+  it.todo("đăng nhập bằng mật khẩu tạm (mustChangePassword, tài khoản cũ) vẫn trả 200 và tạo phiên");
+  it.todo("POST /api/auth/invite/accept với mã hợp lệ trả 200 { user: { id, name } }, đặt cookie kinetiq.session_token và header set-auth-token");
+  it.todo("lỗi: mã sai định dạng, không tồn tại, hết hạn, đã dùng hoặc đã bị thay đều trả 410 INVITE_INVALID cùng một thân lỗi");
+  it.todo("biên: hai lượt mở cùng một link cùng lúc chỉ một lượt nhận 200");
+  it.todo("lỗi: thành viên không mật khẩu xoá passkey cuối (cookie hoặc Bearer) thì 400 LAST_PASSKEY; còn hai passkey thì xoá được một");
   it.todo("lỗi: tài khoản bị cấm (banned) trả 403 FORBIDDEN theo AuthApiErrorSchema");
 });
 
