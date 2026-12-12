@@ -75,7 +75,7 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 
 | Mã | Tên tiếng Việt | Đơn vị API | Định dạng | Ví dụ hiển thị | So với nền | Nguồn | Hỗ trợ | Xu hướng | Nằm ở |
 |---|---|---|---|---|---|---|---|---|---|
-| `sleep.score` | Giấc ngủ | % | `integer` | 84% | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
+| `sleep.score` | Giấc ngủ | — | `integer` | 84 | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
 | `sleep.need` | Nhu cầu ngủ | phút | `duration` | 7g30p | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
 | `sleep.debt` | Nợ ngủ | phút | `duration` | 25p | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
 | `sleep.efficiency` | Hiệu quả giấc ngủ | % | `percent` | 93% | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
@@ -109,7 +109,7 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 | `sleep_need.vendor_actual` | Nhu cầu ngủ đêm qua (Garmin) | phút | `duration` | 8g10p | — | Garmin | Có | 7/30/90 | `metrics` |
 | `sleep_need.vendor_next` | Nhu cầu ngủ đêm nay (Garmin) | phút | `duration` | 7g50p | — | Garmin | Có | — | `metrics` |
 | `sleep.vendor_bedtime_window` | Khung giờ nên đi ngủ (Garmin) | — | `clock` | 22:00–23:00 | — | Garmin | Có | — | `metrics` |
-| `circadian.optimal_window` | Khung ngủ tối ưu theo nhịp sinh học | — | `clock` | 22:15–06:15 | — | Garmin | Có | — | `metrics` |
+| `circadian.optimal_window` | Khung ngủ tối ưu theo nhịp sinh học | — | `clock` | 23:40–07:00 | — | Garmin | Có | — | `metrics` |
 | `circadian.last_midpoint` | Điểm giữa giấc ngủ | — | `clock` | 02:50 | — | Garmin | Có | 7/30/90 | `metrics` |
 | `circadian.alignment_status` | Độ khớp nhịp sinh học | — | `label` | Khớp nhịp sinh học (`ALIGNED`) | — | Garmin | Có | — | `metrics` |
 | `nap.total` | Ngủ trưa | phút | `duration` | 25p | — | Garmin | Có | 7/30/90 | `metrics` |
@@ -155,9 +155,9 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 | `hr.min` | Nhịp tim thấp nhất ngày | nhịp/phút | `bpm` | 48 nhịp/phút | — | Garmin | Có | — | `metrics` |
 | `hr.max` | Nhịp tim cao nhất ngày | nhịp/phút | `bpm` | 171 nhịp/phút | — | Garmin | Có | 7/30/90 | `metrics` |
 | `hr.series` | Nhịp tim trong ngày | nhịp/phút | `series` | Chuỗi trong ngày | — | Garmin | Có | — | Đường trong ngày 24 giờ (charts.md §5) |
-| `activity_day.intensity_min.moderate` | Phút vận động vừa | phút | `integer` | 34 phút | — | Garmin | Có | 7/30/90 | `metrics` |
-| `activity_day.intensity_min.vigorous` | Phút vận động mạnh | phút | `integer` | 28 phút | — | Garmin | Có | 7/30/90 | `metrics` |
-| `activity_day.intensity_min.goal` | Mục tiêu phút vận động trong tuần | phút | `integer` | 150 phút | — | Garmin | Có | — | `metrics` |
+| `activity_day.intensity_min.moderate` | Phút vận động vừa | phút | `duration` | 34p | — | Garmin | Có | 7/30/90 | `metrics` |
+| `activity_day.intensity_min.vigorous` | Phút vận động mạnh | phút | `duration` | 28p | — | Garmin | Có | 7/30/90 | `metrics` |
+| `activity_day.intensity_min.goal` | Mục tiêu phút vận động trong tuần | phút | `duration` | 2g30p | — | Garmin | Có | — | `metrics` |
 | `fitness.training_status` | Training Status | — | `label` | Thiết bị không hỗ trợ | — | Garmin | Không | — | `metrics` |
 | `load.vendor_acute` | Acute Load (Garmin) | — | `integer` | Thiết bị không hỗ trợ | — | Garmin | Không | — | `metrics` |
 | `load.vendor_ratio` | Tỷ lệ tải (Garmin) | — | `decimal2` | Thiết bị không hỗ trợ | — | Garmin | Không | — | `metrics` |
@@ -168,12 +168,12 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 |---|---|---|---|---|---|---|---|---|---|
 | `stress.avg` | Stress trung bình (Garmin) | — | `integer` | 32 | — | Garmin | Có | 7/30/90 | `metrics` |
 | `stress.max` | Stress cao nhất (Garmin) | — | `integer` | 88 | — | Garmin | Có | — | `metrics` |
-| `stress.duration.rest` | Thời gian Nghỉ (Garmin) | phút | `duration` | 6g52p | — | Garmin | Có | — | `metrics` |
-| `stress.duration.low` | Thời gian Thấp (Garmin) | phút | `duration` | 3g06p | — | Garmin | Có | — | `metrics` |
-| `stress.duration.medium` | Thời gian Vừa (Garmin) | phút | `duration` | 1g32p | — | Garmin | Có | — | `metrics` |
-| `stress.duration.high` | Thời gian Cao (Garmin) | phút | `duration` | 28p | — | Garmin | Có | — | `metrics` |
-| `stress.duration.activity` | Thời gian Vận động (Garmin) | phút | `duration` | 1g17p | — | Garmin | Có | — | `metrics` |
-| `stress.duration.uncategorized` | Thời gian không phân loại (Garmin) | phút | `duration` | 1g04p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.rest` | Thời gian Nghỉ (Garmin) | giây | `duration` | 412g00p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.low` | Thời gian Thấp (Garmin) | giây | `duration` | 186g00p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.medium` | Thời gian Vừa (Garmin) | giây | `duration` | 92g00p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.high` | Thời gian Cao (Garmin) | giây | `duration` | 28g00p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.activity` | Thời gian Vận động (Garmin) | giây | `duration` | 77g00p | — | Garmin | Có | — | `metrics` |
+| `stress.duration.uncategorized` | Thời gian không phân loại (Garmin) | giây | `duration` | 64g00p | — | Garmin | Có | — | `metrics` |
 | `stress.qualifier` | Mức stress ngày (Garmin) | — | `label` | Cân bằng (`BALANCED`) | — | Garmin | Có | — | `metrics` |
 | `stress.vendor_series` | Stress theo giờ (Garmin) | — | `series` | Thiết bị không hỗ trợ | — | Garmin | Không | — | Không vẽ: gói Personal không có stress theo giờ; trục 24 giờ dùng Căng thẳng tự tính |
 | `energy.vendor_max` | Body Battery cao nhất (Garmin) | — | `integer` | 92 | — | Garmin | Có | 7/30/90 | `metrics` |
@@ -183,16 +183,16 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 | `energy.vendor_drained` | Body Battery tiêu (Garmin) | — | `integer` | 68 | — | Garmin | Có | — | `metrics` |
 | `energy.vendor_series` | Body Battery trong ngày (Garmin) | — | `series` | Chuỗi trong ngày | — | Garmin | Có | — | Đường phụ trong ngày 24 giờ để đối chiếu (charts.md §5) |
 | `energy.vendor_events` | Sự kiện Body Battery (Garmin) | — | `list` | Ngủ trưa · 25p · +6 | — | Garmin | Có | — | Trường `bodyBatteryEvents` |
-| `stress.self_avg` | Căng thẳng | — | `integer` | 34 | +3 so với nền | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
-| `stress.self_max` | Căng thẳng cao nhất | — | `integer` | 71 | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_avg` | Căng thẳng | — | `integer` | 38 | +7 so với nền | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
+| `stress.self_max` | Căng thẳng cao nhất | — | `integer` | 93 | — | Kinetiq tự tính | Có | — | `metrics` |
 | `stress.self_sleep_avg` | Căng thẳng khi ngủ | — | `integer` | 12 | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
-| `stress.self_duration.rest` | Thời gian Nghỉ | phút | `duration` | 5g38p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_duration.low` | Thời gian Thấp | phút | `duration` | 4g20p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_duration.medium` | Thời gian Vừa | phút | `duration` | 1g48p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_duration.high` | Thời gian Cao | phút | `duration` | 20p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_duration.activity` | Thời gian Vận động | phút | `duration` | 2g16p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_duration.unmeasured` | Thời gian Không đo | phút | `duration` | 1g58p | — | Kinetiq tự tính | Có | — | `metrics` |
-| `stress.self_coverage` | Độ phủ dữ liệu đeo | % | `percent` | 88% | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.rest` | Thời gian Nghỉ | giây | `duration` | 296g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.low` | Thời gian Thấp | giây | `duration` | 306g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.medium` | Thời gian Vừa | giây | `duration` | 126g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.high` | Thời gian Cao | giây | `duration` | 56g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.activity` | Thời gian Vận động | giây | `duration` | 136g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_duration.unmeasured` | Thời gian Không đo | giây | `duration` | 60g00p | — | Kinetiq tự tính | Có | — | `metrics` |
+| `stress.self_coverage` | Độ phủ dữ liệu đeo | % | `percent` | 94% | — | Kinetiq tự tính | Có | — | `metrics` |
 | `energy.self_wake` | Năng lượng lúc dậy | — | `integer` | 94 | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
 | `energy.self_bed` | Năng lượng lúc đi ngủ | — | `integer` | 29 | — | Kinetiq tự tính | Có | 7/30/90 | `metrics` |
 | `energy.self_min` | Năng lượng thấp nhất | — | `integer` | 28 | — | Kinetiq tự tính | Có | — | `metrics` |
@@ -281,8 +281,8 @@ nghĩa kết quả mong đợi, luồng FE thêm hàm cùng kết quả.
 | `workout.vendor_load` | Tải buổi tập (Garmin) | — | `integer` | 112 | — | Garmin | Có | — | `metrics` |
 | `workout.kcal` | Calo | kcal | `kcal` | 486 kcal | — | Garmin | Có | — | `metrics` |
 | `workout.kcal_bmr` | Calo nền trong buổi | kcal | `kcal` | 61 kcal | — | Garmin | Có | — | `metrics` |
-| `workout.intensity_min.moderate` | Phút vận động vừa | phút | `integer` | 6 phút | — | Garmin | Có | — | `metrics` |
-| `workout.intensity_min.vigorous` | Phút vận động mạnh | phút | `integer` | 34 phút | — | Garmin | Có | — | `metrics` |
+| `workout.intensity_min.moderate` | Phút vận động vừa | phút | `duration` | 6p | — | Garmin | Có | — | `metrics` |
+| `workout.intensity_min.vigorous` | Phút vận động mạnh | phút | `duration` | 34p | — | Garmin | Có | — | `metrics` |
 | `workout.body_battery_delta` | Body Battery thay đổi (Garmin) | — | `integer` | −11 | — | Garmin | Có | — | `metrics` |
 | `workout.water_loss_est` | Nước mất ước tính | ml | `integer` | 620 ml | — | Garmin | Có | — | `metrics` |
 | `workout.stamina_begin` | Sức bền tiềm năng lúc bắt đầu | % | `percent` | 100% | — | Garmin | Có | — | `metrics` |
