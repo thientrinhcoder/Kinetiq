@@ -11,8 +11,10 @@
 - Múi giờ `Asia/Ho_Chi_Minh`, hôm nay 12/12/2026. Toàn bộ chữ trên giao diện, test case, tài liệu bằng
   tiếng Việt; identifier, đường dẫn, lệnh giữ nguyên.
 - Postgres Docker `kinetiq-postgres` cổng 5433. Database và cổng của luồng ghi trong bảng "Thứ tự theo phụ
-  thuộc" của plan. Mật khẩu role lấy từ `$COORD/.env` (đọc qua biến môi trường, **không in giá trị**).
-  Tạo `.env` của worktree bằng cách sao `.env` gốc rồi đổi tên database và cổng. Sao lưu database
+  thuộc" của plan. Biến môi trường mẫu nằm ở repo gốc `/Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.env` và
+  `…/apps/api/.env` (quyền 600). Sao hai tệp này vào worktree của mình (`.env`, `apps/api/.env`,
+  `apps/worker/.env` nếu cần), đổi tên database trong các URL và cổng API; **không in giá trị**, không
+  commit `.env`. Sao lưu database
   (`pg_dump`) trước migration hay thay đổi dữ liệu hàng loạt.
 - Không gọi Garmin thật. Dùng `tools/garmin-fake`. Không đọc `kinetiq_e3_real` trừ luồng spike.
 - Không thêm dependency mới vào `package.json`.
