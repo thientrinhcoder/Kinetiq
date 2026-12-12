@@ -63,3 +63,8 @@ Status: DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
 Summary: một hoặc hai câu
 Concerns/Blockers: nếu có
 ```
+
+## Thư mục tạm
+
+Thư mục tạm của phiên dùng chung giữa các luồng. Mỗi luồng chỉ ghi vào thư mục con riêng mang tên luồng
+(ví dụ `scratchpad/fess-mt/`), không ghi vào thư mục con của luồng khác, không dùng tên chung như `mt/`.
