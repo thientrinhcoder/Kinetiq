@@ -23,3 +23,12 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("từ chối activities không sắp theo startAt hoặc strain 21,5");
   it.todo("từ chối date không đúng dạng YYYY-MM-DD hoặc updatedAt thiếu độ lệch múi giờ");
 });
+
+describe("today: Năng lượng và Căng thẳng hôm qua", () => {
+  it.todo("phản hồi cũ không có energy và stressYesterday vẫn hợp lệ");
+  it.todo("chấp nhận energy { atWake, current, band, charged, drained, calibration, vendorBodyBattery, updatedAt } và stressYesterday { avg, band, lowWear }");
+  it.todo("chấp nhận energy null khi chưa tính được và stressYesterday null khi hôm qua không có mẫu nào được tính");
+  it.todo("biên: atWake null khi đêm qua không có giấc ngủ chính; Body Battery của Garmin null khi không có");
+  it.todo("từ chối band của energy lệch dải của current, band của stressYesterday lệch dải của avg");
+  it.todo("từ chối energy current dưới 5 hoặc trên 100, vendorBodyBattery 101");
+});

@@ -1,6 +1,15 @@
 // Tệp kiểm kiểu: không chạy lúc runtime, chỉ để `pnpm typecheck` hỏng khi lớp API mất kiểu.
 // Mỗi `@ts-expect-error` phải thật sự gặp lỗi; nếu kiểu bị nới lỏng, chỉ thị thừa làm tsc báo lỗi.
-import type { HealthResponse, SyncRun, SyncStatus, TodayResponse } from "@kinetiq/contracts";
+import type {
+  ActivityDetail,
+  HealthResponse,
+  MetricCatalogResponse,
+  SleepScreenResponse,
+  SyncRun,
+  SyncStatus,
+  TodayResponse,
+  TrendResponse,
+} from "@kinetiq/contracts";
 import type { ApiClient } from "./client";
 import { endpoints } from "./endpoints";
 
@@ -38,4 +47,24 @@ export async function typeChecks(api: ApiClient): Promise<void> {
   await api.call(endpoints.syncStatus, { body: { source: "garmin" } });
   // @ts-expect-error GET /api/health không nhận thân
   await api.call(endpoints.health, { body: { source: "garmin" } });
+}
+
+export async function metricsTypeChecks(api: ApiClient): Promise<void> {
+  const sleep = await api.call(endpoints.metricsScreen("sleep"), { searchParams: { date: "2026-12-01" } });
+  assertType<Equal<typeof sleep, SleepScreenResponse>>();
+  void sleep.naps;
+  const catalog = await api.call(endpoints.metricsCatalog);
+  assertType<Equal<typeof catalog, MetricCatalogResponse>>();
+  void catalog.metrics;
+  const trend = await api.call(endpoints.metricsTrend, { searchParams: { metric: "hrv.night_avg", range: "30" } });
+  assertType<Equal<typeof trend, TrendResponse>>();
+  void trend.points;
+  const activity = await api.call(endpoints.activityDetail("act-20261201-0612"));
+  assertType<Equal<typeof activity, ActivityDetail>>();
+  void activity.route.status;
+
+  // @ts-expect-error màn Giấc ngủ không có trường hoạt động của màn Strain
+  void sleep.activities;
+  // @ts-expect-error màn không có trong tab Chỉ số
+  void endpoints.metricsScreen("activity");
 }

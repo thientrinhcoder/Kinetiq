@@ -228,3 +228,35 @@ export const todayAlertFixture = TodayResponseSchema.parse({
   activities: [],
   updatedAt: "2026-12-01T08:20:00+07:00",
 });
+
+/** Như `todayReadyFixture`, kèm thẻ Năng lượng (dậy 94, hiện tại 58, Ổn) và Căng thẳng hôm qua 34 (Thấp). */
+export const todayEnergyFixture = TodayResponseSchema.parse({
+  ...todayReadyFixture,
+  energy: {
+    atWake: 93.9,
+    current: 57.9,
+    band: "good",
+    charged: 0,
+    drained: 36,
+    calibration: { stage: "ready", daysCollected: 21, daysRequired: 3 },
+    vendorBodyBattery: 61,
+    updatedAt: "2026-12-01T14:02:00+07:00",
+  },
+  stressYesterday: { avg: 34.2, band: "low", lowWear: false },
+});
+
+/** Người mới: Năng lượng `Đang hiệu chỉnh` (1/3 ngày), chưa có Căng thẳng hôm qua. */
+export const todayEnergyCalibratingFixture = TodayResponseSchema.parse({
+  ...todayLearningFixture,
+  energy: {
+    atWake: null,
+    current: 50,
+    band: "low",
+    charged: 0,
+    drained: 0,
+    calibration: { stage: "calibrating", daysCollected: 1, daysRequired: 3 },
+    vendorBodyBattery: null,
+    updatedAt: "2026-12-01T07:15:00+07:00",
+  },
+  stressYesterday: null,
+});

@@ -1,0 +1,363 @@
+import { z } from "zod";
+import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
+import { EnergyDaySchema, StressDaySchema } from "./derived.js";
+import {
+  IntradaySeriesSchema,
+  METRIC_CATALOG,
+  MetricCodeSchema,
+  NON_SCALAR_FORMATS,
+  scalarMetricsForScreen,
+  seriesMetricsForScreen,
+  type MetricCatalogScreen,
+  type MetricCode,
+  type MetricScreen,
+} from "./metric-catalog.js";
+import { ScoreCalibrationSchema } from "./score-common.js";
+import { RecommendationAlertSchema, TodayActivitySchema } from "./today.js";
+
+// Phản hồi theo màn của tab Chỉ số (`GET /api/metrics/:screen?date=`) và xu hướng
+// (`GET /api/metrics/trend?metric=&range=&end=`). Mọi chỉ số của màn có mặt kèm `status`, không bỏ vắng:
+// thiếu dữ liệu là `no_data` với `value: null`, không bao giờ 0; trường gói Personal không có là `unsupported`.
+
+/** `ok` có số; `no_data` tài khoản không ghi hoặc ngày đó không có (`Không có dữ liệu`); `unsupported` `Thiết bị không hỗ trợ`. */
+export const MetricStatusSchema = z.enum(["ok", "no_data", "unsupported"]).meta({ id: "MetricStatus" });
+export type MetricStatus = z.infer<typeof MetricStatusSchema>;
+
+/** Nền cá nhân cùng đơn vị với giá trị (Spec §2.2): `mean` là tâm, `sd` là độ rộng một σ. */
+export const MetricBaselineSchema = z
+  .object({ mean: z.number(), sd: z.number().min(0) })
+  .meta({ id: "MetricBaseline" });
+export type MetricBaseline = z.infer<typeof MetricBaselineSchema>;
+
+/** Khoảng giá trị (khung giờ, khoảng nền HRV của Garmin, Strain mục tiêu), cùng đơn vị với chỉ số. */
+export const MetricRangeSchema = z
+  .object({ low: z.number(), high: z.number() })
+  .refine((r) => r.low <= r.high, { message: "low không lớn hơn high", path: ["low"] })
+  .meta({ id: "MetricRange" });
+export type MetricRange = z.infer<typeof MetricRangeSchema>;
+
+/**
+ * Một giá trị đơn của chỉ số. Số ở `value` (đơn vị theo danh mục), nhãn chữ ở `text` (định dạng `label`),
+ * khoảng ở `range`. `status` khác `ok` thì không có số, nhãn, khoảng hay nền.
+ */
+export const MetricValueSchema = z
+  .object({
+    code: MetricCodeSchema,
+    status: MetricStatusSchema,
+    value: z.number().nullable(),
+    text: z.string().min(1).nullable().optional(),
+    range: MetricRangeSchema.nullable().optional(),
+    /** Nền cá nhân; `null` khi đang học hoặc chỉ số không có nền. */
+    baseline: MetricBaselineSchema.nullable().optional(),
+  })
+  .superRefine((m, ctx) => {
+    const def = METRIC_CATALOG[m.code];
+    if (NON_SCALAR_FORMATS.has(def.format)) {
+      ctx.addIssue({ code: "custom", message: `${m.code} không phải giá trị đơn`, path: ["code"] });
+    }
+    if (def.support === "unsupported" && m.status !== "unsupported") {
+      ctx.addIssue({ code: "custom", message: `${m.code} không có trong gói Personal: status phải là unsupported`, path: ["status"] });
+    }
+    const hasText = m.text !== undefined && m.text !== null;
+    const hasRange = m.range !== undefined && m.range !== null;
+    if (m.status !== "ok") {
+      if (m.value !== null || hasText || hasRange || (m.baseline !== undefined && m.baseline !== null)) {
+        ctx.addIssue({ code: "custom", message: "status khác ok thì value, text, range, baseline phải null", path: ["value"] });
+      }
+    } else if (def.format === "label" ? !hasText : m.value === null && !hasRange) {
+      ctx.addIssue({ code: "custom", message: "status ok cần số (value hoặc range) hoặc nhãn (text) theo format", path: ["value"] });
+    }
+  })
+  .meta({ id: "MetricValue" });
+export type MetricValue = z.infer<typeof MetricValueSchema>;
+
+/** Một chuỗi trong ngày của màn; `status` khác `ok` thì `points` rỗng. */
+export const MetricSeriesSchema = z
+  .object({ code: MetricCodeSchema, status: MetricStatusSchema, points: IntradaySeriesSchema })
+  .superRefine((s, ctx) => {
+    const def = METRIC_CATALOG[s.code];
+    if (def.format !== "series") {
+      ctx.addIssue({ code: "custom", message: `${s.code} không phải chuỗi trong ngày`, path: ["code"] });
+    }
+    if (def.support === "unsupported" && s.status !== "unsupported") {
+      ctx.addIssue({ code: "custom", message: `${s.code} không có trong gói Personal: status phải là unsupported`, path: ["status"] });
+    }
+    if ((s.status === "ok") !== (s.points.length > 0)) {
+      ctx.addIssue({ code: "custom", message: "status ok khi và chỉ khi có điểm", path: ["points"] });
+    }
+  })
+  .meta({ id: "MetricSeries" });
+export type MetricSeries = z.infer<typeof MetricSeriesSchema>;
+
+/**
+ * Kiểm `metrics` (và `series` nếu truyền) chứa đúng một lần mọi mã của màn theo danh mục, không thiếu,
+ * không thừa mã màn khác. Dùng chung cho phản hồi màn và chi tiết hoạt động.
+ */
+export function checkMetricCoverage(
+  screen: MetricCatalogScreen,
+  metrics: ReadonlyArray<{ code: MetricCode }>,
+  series: ReadonlyArray<{ code: MetricCode }> | null,
+  ctx: z.RefinementCtx,
+): void {
+  const check = (field: "metrics" | "series", got: ReadonlyArray<{ code: MetricCode }>, expected: MetricCode[]) => {
+    const codes = got.map((m) => m.code);
+    const seen = new Set(codes);
+    if (seen.size !== codes.length) ctx.addIssue({ code: "custom", message: "mỗi mã chỉ xuất hiện một lần", path: [field] });
+    const want = new Set(expected);
+    const missing = expected.filter((c) => !seen.has(c));
+    const extra = codes.filter((c) => !want.has(c));
+    if (missing.length > 0) ctx.addIssue({ code: "custom", message: `thiếu mã: ${missing.join(", ")}`, path: [field] });
+    if (extra.length > 0) ctx.addIssue({ code: "custom", message: `mã không thuộc màn ${screen}: ${extra.join(", ")}`, path: [field] });
+  };
+  check("metrics", metrics, scalarMetricsForScreen(screen));
+  if (series) check("series", series, seriesMetricsForScreen(screen));
+}
+
+/** Thời gian trong một vùng nhịp tim (hoặc công suất), phút. */
+export const ZoneTimeSchema = z
+  .object({ zone: z.number().int().min(1).max(5), minutes: z.number().min(0) })
+  .meta({ id: "ZoneTime" });
+export type ZoneTime = z.infer<typeof ZoneTimeSchema>;
+
+/** Đúng năm vùng theo thứ tự 1–5. */
+export const FiveZonesSchema = z
+  .array(ZoneTimeSchema)
+  .length(5)
+  .refine((zones) => zones.every((zone, i) => zone.zone === i + 1), { message: "vùng phải theo thứ tự 1–5" });
+
+const sortedByStart = <T extends { startAt: string }>(list: T[]) =>
+  list.every((a, i) => i === 0 || Date.parse(list[i - 1]!.startAt) <= Date.parse(a.startAt));
+
+function screenBase<S extends MetricScreen>(screen: S) {
+  return {
+    screen: z.literal(screen),
+    /** Ngày đang xem `YYYY-MM-DD` giờ Việt Nam. */
+    date: LocalDateSchema,
+    timezone: z.string().min(1),
+    /** Giai đoạn hiệu chỉnh nền cá nhân 14 ngày (Spec §2.2). */
+    calibration: ScoreCalibrationSchema,
+    /** Lần đồng bộ gần nhất có dữ liệu cho màn; `null` khi chưa có. */
+    updatedAt: IsoDateTimeSchema.nullable(),
+    /** Mọi mã giá trị đơn của màn, theo thứ tự danh mục. */
+    metrics: z.array(MetricValueSchema),
+    /** Mọi mã chuỗi trong ngày của màn. */
+    series: z.array(MetricSeriesSchema),
+  };
+}
+
+function coverage(screen: MetricScreen) {
+  return (r: { metrics: MetricValue[]; series: MetricSeries[] }, ctx: z.RefinementCtx) =>
+    checkMetricCoverage(screen, r.metrics, r.series, ctx);
+}
+
+/** Một giấc ngủ trưa (`nap.sessions`). */
+export const NapSessionSchema = z
+  .object({
+    startAt: IsoDateTimeSchema,
+    endAt: IsoDateTimeSchema,
+    durationMin: z.number().min(0),
+    /** Nguồn ghi của Garmin (`napSource`), ví dụ `DEVICE`; `null` khi không có. */
+    source: z.string().min(1).nullable(),
+  })
+  .meta({ id: "NapSession" });
+export type NapSession = z.infer<typeof NapSessionSchema>;
+
+export const SleepScreenResponseSchema = z
+  .object({ ...screenBase("sleep"), naps: z.array(NapSessionSchema).refine(sortedByStart, { message: "naps phải sắp theo startAt" }) })
+  .superRefine(coverage("sleep"))
+  .meta({ id: "SleepScreenResponse" });
+export type SleepScreenResponse = z.infer<typeof SleepScreenResponseSchema>;
+
+export const StrainScreenResponseSchema = z
+  .object({
+    ...screenBase("strain"),
+    /** Hoạt động trong ngày sinh lý, sắp theo `startAt`. */
+    activities: z.array(TodayActivitySchema).refine(sortedByStart, { message: "activities phải sắp theo startAt" }),
+    /** Tổng thời gian theo vùng nhịp tim của các hoạt động trong ngày; `null` khi không có hoạt động có nhịp tim. */
+    hrZones: FiveZonesSchema.nullable(),
+  })
+  .superRefine(coverage("strain"))
+  .meta({ id: "StrainScreenResponse" });
+export type StrainScreenResponse = z.infer<typeof StrainScreenResponseSchema>;
+
+/** Mốc nhịp tim cao bất thường của Garmin (`hr.abnormal_events`). */
+export const AbnormalHrSchema = z
+  .object({
+    thresholdBpm: z.number().int().positive().nullable(),
+    events: z.array(z.object({ at: IsoDateTimeSchema, bpm: z.number().int().positive() })),
+  })
+  .meta({ id: "AbnormalHr" });
+
+export const RecoveryScreenResponseSchema = z
+  .object({
+    ...screenBase("recovery"),
+    /** Cảnh báo lệch nền đang bật (Spec §9), cùng dạng với màn Hôm nay. */
+    alerts: z.array(RecommendationAlertSchema),
+    abnormalHr: AbnormalHrSchema,
+  })
+  .superRefine(coverage("recovery"))
+  .meta({ id: "RecoveryScreenResponse" });
+export type RecoveryScreenResponse = z.infer<typeof RecoveryScreenResponseSchema>;
+
+/** Sự kiện ảnh hưởng Body Battery của Garmin (`energy.vendor_events`). */
+export const BodyBatteryEventSchema = z
+  .object({
+    /** Loại sự kiện thô của Garmin, ví dụ `SLEEP`, `ACTIVITY`, `STRESS`. */
+    type: z.string().min(1),
+    startAt: IsoDateTimeSchema,
+    durationMin: z.number().min(0),
+    /** Điểm Body Battery thay đổi, âm là tiêu. */
+    impact: z.number().int(),
+  })
+  .meta({ id: "BodyBatteryEvent" });
+export type BodyBatteryEvent = z.infer<typeof BodyBatteryEventSchema>;
+
+export const StressScreenResponseSchema = z
+  .object({
+    ...screenBase("stress"),
+    /** Căng thẳng tự tính của ngày, có chuỗi 2 phút cho đường 24 giờ; `null` khi chưa tính. */
+    stressDay: StressDaySchema.nullable(),
+    /** Năng lượng tự tính của ngày, có chuỗi 10 phút; `null` khi chưa tính. */
+    energyDay: EnergyDaySchema.nullable(),
+    bodyBatteryEvents: z
+      .array(BodyBatteryEventSchema)
+      .refine(sortedByStart, { message: "bodyBatteryEvents phải sắp theo startAt" }),
+  })
+  .superRefine(coverage("stress"))
+  .meta({ id: "StressScreenResponse" });
+export type StressScreenResponse = z.infer<typeof StressScreenResponseSchema>;
+
+/** Thành phần tuổi thể lực của Garmin (`fitness.vendor_age.components`). */
+export const FitnessAgeComponentsSchema = z
+  .object({
+    bmi: z.number().positive().nullable(),
+    restingHr: z.number().int().positive().nullable(),
+    vigorousDaysAvg: z.number().min(0).nullable(),
+    vigorousMinutesAvg: z.number().min(0).nullable(),
+  })
+  .meta({ id: "FitnessAgeComponents" });
+
+export const FitnessScreenResponseSchema = z
+  .object({
+    ...screenBase("fitness"),
+    /** Mốc dưới năm vùng nhịp tim (`zones.floor`), tăng dần; `null` khi Garmin chưa có vùng. */
+    hrZoneFloors: z
+      .array(z.number().int().positive())
+      .length(5)
+      .refine((f) => f.every((v, i) => i === 0 || f[i - 1]! < v), { message: "mốc vùng phải tăng dần" })
+      .nullable(),
+    fitnessAgeComponents: FitnessAgeComponentsSchema.nullable(),
+  })
+  .superRefine(coverage("fitness"))
+  .meta({ id: "FitnessScreenResponse" });
+export type FitnessScreenResponse = z.infer<typeof FitnessScreenResponseSchema>;
+
+export const BodyScreenResponseSchema = z
+  .object(screenBase("body"))
+  .superRefine(coverage("body"))
+  .meta({ id: "BodyScreenResponse" });
+export type BodyScreenResponse = z.infer<typeof BodyScreenResponseSchema>;
+
+/** Schema phản hồi theo màn, để API và web chọn đúng schema từ tham số `:screen`. */
+export const METRIC_SCREEN_RESPONSE_SCHEMAS = {
+  sleep: SleepScreenResponseSchema,
+  strain: StrainScreenResponseSchema,
+  recovery: RecoveryScreenResponseSchema,
+  stress: StressScreenResponseSchema,
+  fitness: FitnessScreenResponseSchema,
+  body: BodyScreenResponseSchema,
+} as const satisfies Record<MetricScreen, z.ZodType>;
+
+export type MetricScreenResponseMap = {
+  [S in MetricScreen]: z.infer<(typeof METRIC_SCREEN_RESPONSE_SCHEMAS)[S]>;
+};
+
+/** Phản hồi `GET /api/metrics/:screen`, phân biệt theo `screen`. */
+export const MetricScreenResponseSchema = z
+  .discriminatedUnion("screen", [
+    SleepScreenResponseSchema,
+    StrainScreenResponseSchema,
+    RecoveryScreenResponseSchema,
+    StressScreenResponseSchema,
+    FitnessScreenResponseSchema,
+    BodyScreenResponseSchema,
+  ])
+  .meta({ id: "MetricScreenResponse" });
+export type MetricScreenResponse = z.infer<typeof MetricScreenResponseSchema>;
+
+/** Query `GET /api/metrics/:screen?date=`; bỏ trống là hôm nay giờ Việt Nam. */
+export const MetricScreenQuerySchema = z.object({ date: LocalDateSchema.optional() }).meta({ id: "MetricScreenQuery" });
+export type MetricScreenQuery = z.infer<typeof MetricScreenQuerySchema>;
+
+// Xu hướng
+
+export const TREND_RANGES = [7, 30, 90] as const;
+export const TrendRangeSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]).meta({ id: "TrendRange" });
+export type TrendRange = z.infer<typeof TrendRangeSchema>;
+
+const trendMetric = MetricCodeSchema.refine((code) => METRIC_CATALOG[code].trend, {
+  message: "chỉ số này không có xu hướng",
+});
+
+/** Query `GET /api/metrics/trend?metric=&range=&end=`; `range` đến từ chuỗi query nên được ép sang số. */
+export const TrendQuerySchema = z
+  .object({
+    metric: trendMetric,
+    range: z.coerce.number().pipe(TrendRangeSchema),
+    /** Ngày cuối của cửa sổ; bỏ trống là hôm nay giờ Việt Nam. */
+    end: LocalDateSchema.optional(),
+  })
+  .meta({ id: "TrendQuery" });
+export type TrendQuery = z.infer<typeof TrendQuerySchema>;
+
+/** Giai đoạn chu kỳ kinh nguyệt cho lớp phủ trên biểu đồ xu hướng. */
+export const CyclePhaseSchema = z.enum(["menstrual", "follicular", "ovulation", "luteal"]).meta({ id: "CyclePhase" });
+export type CyclePhase = z.infer<typeof CyclePhaseSchema>;
+
+export const TrendCyclePhaseSchema = z
+  .object({ start: LocalDateSchema, end: LocalDateSchema, phase: CyclePhaseSchema })
+  .refine((c) => c.start <= c.end, { message: "start không sau end", path: ["start"] })
+  .meta({ id: "TrendCyclePhase" });
+
+/** Một ngày của xu hướng; `null` là ngày thiếu dữ liệu, biểu đồ để trống, không nối liền. */
+export const TrendPointSchema = z
+  .object({ date: LocalDateSchema, value: z.number().nullable() })
+  .meta({ id: "TrendPoint" });
+export type TrendPoint = z.infer<typeof TrendPointSchema>;
+
+const DAY_MS = 86_400_000;
+const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+
+/** Phản hồi `GET /api/metrics/trend`: đúng `range` ngày liên tiếp, kết thúc ở `end`. */
+export const TrendResponseSchema = z
+  .object({
+    metric: trendMetric,
+    range: TrendRangeSchema,
+    end: LocalDateSchema,
+    /** `ok` khi có ít nhất một ngày có số; `no_data` khi cả cửa sổ trống. */
+    status: MetricStatusSchema,
+    points: z.array(TrendPointSchema),
+    /** Dải nền cá nhân μ±σ tính tới `end`; `null` khi đang học hoặc chỉ số không có nền. */
+    baseline: MetricBaselineSchema.nullable(),
+    /** Lớp giai đoạn chu kỳ, chỉ có khi tài khoản có dữ liệu chu kỳ. */
+    cycle: z.array(TrendCyclePhaseSchema).optional(),
+  })
+  .superRefine((t, ctx) => {
+    if (t.points.length !== t.range) {
+      ctx.addIssue({ code: "custom", message: `points phải có đúng ${t.range} ngày`, path: ["points"] });
+      return;
+    }
+    const start = addDays(t.end, -(t.range - 1));
+    if (!t.points.every((p, i) => p.date === addDays(start, i))) {
+      ctx.addIssue({ code: "custom", message: "points phải là các ngày liên tiếp tăng dần, kết thúc ở end", path: ["points"] });
+    }
+    const hasValue = t.points.some((p) => p.value !== null);
+    if ((t.status === "ok") !== hasValue) {
+      ctx.addIssue({ code: "custom", message: "status ok khi và chỉ khi có ít nhất một ngày có số", path: ["status"] });
+    }
+    if (t.status !== "ok" && t.baseline !== null) {
+      ctx.addIssue({ code: "custom", message: "không có dữ liệu thì không có nền", path: ["baseline"] });
+    }
+  })
+  .meta({ id: "TrendResponse" });
+export type TrendResponse = z.infer<typeof TrendResponseSchema>;
