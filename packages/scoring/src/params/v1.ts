@@ -140,5 +140,56 @@ export const ALERTS = {
   spo2Low: { belowPct: 90, nights: 2 },
 } as const;
 
+/** Dải nền và lịch sử cảnh báo lệch nền theo khoảng ngày (Spec §2.2, §9) cho màn Hồi phục. */
+export const BASELINE_DEVIATION = {
+  /** Khoảng ngày dài nhất một lần tính, tính cả hai đầu. */
+  maxRangeDays: 90,
+} as const;
+
+/**
+ * Căng thẳng (Spec §16), bước 2 phút. Ngưỡng vận động dùng chung ngưỡng TRIMP (§6.2) để một mẫu hoặc vào
+ * Strain, hoặc vào Căng thẳng. Ngưỡng dải 25 · 50 · 75 nằm ở `stressBandOf` của `@kinetiq/contracts`.
+ */
+export const STRESS = {
+  stepMinutes: 2,
+  /** hr_s(t) = trung vị các mẫu trong 5 bước quanh t (10 phút). */
+  smoothingSteps: 5,
+  /** S = 100 × clamp((x − x0) / (x1 − x0), 0, 1). */
+  x0: 0.04,
+  x1: 0.26,
+  /** x ≥ ngưỡng này là "vận động", không tính Căng thẳng. */
+  activityMinReserve: STRAIN.trimpMinReserve,
+  /** Loại mẫu trong hoạt động và tới hết số phút này sau khi hoạt động kết thúc (tính cả phút cuối). */
+  postActivityMinutes: 30,
+  /** `stress.max` là trung bình trượt lớn nhất trên cửa sổ này. */
+  maxWindowMinutes: 30,
+} as const;
+
+/** Năng lượng (Spec §17), cùng bước 2 phút với Căng thẳng; đơn vị điểm/giờ. */
+export const ENERGY = {
+  /** nạp_ngủ = (80 / nhu cầu ngủ giờ) × (0,5 + 0,5 × R/100). */
+  sleepChargeForFullNeed: 80,
+  sleepChargeRecoveryBase: 0.5,
+  /** R khi chưa có Hồi phục hoặc giấc ngủ chính không hợp lệ. */
+  defaultRecovery: 50,
+  napFactor: 0.5,
+  /** Nghỉ: S ở dải Nghỉ liên tục ít nhất `restMinMinutes` phút thì nạp 1,5 điểm/giờ. */
+  restChargePerHour: 1.5,
+  restMinMinutes: 20,
+  /** Rút: d0 nền, d1 theo S/100, d2 theo x. */
+  drainBasePerHour: 2.0,
+  drainStressPerHour: 4.0,
+  drainActivityPerHour: 20,
+  floor: 5,
+  ceiling: 100,
+  /** Ngày đầu có dữ liệu và sau khi đặt lại. */
+  initial: 50,
+  calibrationDays: 3,
+  /** Không có mẫu nhịp tim quá số phút này liên tục thì đặt lại E = 50 và hiệu chỉnh lại. */
+  resetGapMinutes: 24 * 60,
+  /** `energy.series` lấy mẫu mỗi số phút này. */
+  seriesEveryMinutes: 10,
+} as const;
+
 /** Sai số cho phép khi so test vector (Spec §13). */
 export const TEST_TOLERANCE = { recovery: 0.5, strain: 0.05, minutes: 1 } as const;
