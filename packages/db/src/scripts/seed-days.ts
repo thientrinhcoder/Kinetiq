@@ -11,6 +11,7 @@
 // `withUserContext`, nên RLS vẫn áp. Chạy lại cùng tham số ghi đè đúng các dòng cũ (upsert theo khoá tự nhiên).
 // Đọc `KINETIQ_DATABASE_URL` từ `.env`; không in mật khẩu.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
@@ -299,8 +300,10 @@ export interface SeedExtended {
   daily: Map<string, Row>;
   /** Cột mở rộng của `sleeps` theo ngày thức dậy. */
   sleeps: Map<string, Row>;
-  daySeries: Array<{ metric_date: string; kind: "hrv" | "body_battery" | "spo2"; points: SeriesPoint[] }>;
+  daySeries: Array<{ metric_date: string; kind: "hrv" | "body_battery" | "spo2" | "nap"; points: SeriesPoint[] }>;
   activityDetails: Row[];
+  /** Bản thô `splitSummaries` của từng buổi tập; `sourceActivityId` nối với dòng `activity_details`. */
+  rawPayloads: Array<Row & { date: string; sourceActivityId: string }>;
   fitness: Row[];
   body: Row[];
   cycle: Row[];
@@ -308,6 +311,16 @@ export interface SeedExtended {
 
 /** Hạt giống riêng của chỉ số mở rộng, để thêm số mới không làm đổi chuỗi ngẫu nhiên của dữ liệu cũ. */
 const EXTENDED_SEED_SALT = 0x5eed_e5e5;
+/** Hạt giống riêng của giấc ngủ trưa, tách khỏi chuỗi của các chỉ số khác. */
+const NAP_SEED_SALT = 0x4e_a9_5e_ed;
+/** Xác suất có một giấc ngủ trưa trong ngày. */
+const NAP_CHANCE = 0.3;
+
+/** UUID xác định từ khoá: cùng khoá cho cùng mã, để chạy lại seed không tạo dòng `raw_payloads` mới. */
+export function uuidFrom(key: string): string {
+  const hex = createHash("sha256").update(key).digest("hex").slice(0, 32);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
 const CYCLE_ANCHOR = "2026-10-03";
 const CYCLE_LENGTH = 28;
 const round1 = (v: number): number => Math.round(v * 10) / 10;
@@ -338,10 +351,12 @@ export function generateExtendedSeed(data: SeedData, seed: number, now: Date = n
     sleeps: new Map(),
     daySeries: [],
     activityDetails: [],
+    rawPayloads: [],
     fitness: [],
     body: [],
     cycle: [],
   };
+  const napRng = createRng(seed ^ NAP_SEED_SALT);
   const sleepByDate = new Map(data.sleeps.map((s) => [s.date, s]));
   const restingWindow: number[] = [];
   const hrvWindow: number[] = [];
@@ -394,6 +409,17 @@ export function generateExtendedSeed(data: SeedData, seed: number, now: Date = n
       spo2Points.push([minuteOf(m.date, new Date(t)), Math.round(clamp(sleep.spo2Pct + gauss() * 1.2, 85, 100))]);
     }
     out.daySeries.push({ metric_date: m.date, kind: "spo2", points: spo2Points });
+
+    // Giấc ngủ trưa: `day_series` loại `nap` gồm `[phút bắt đầu, phút kết thúc]` theo 00:00 giờ Việt Nam;
+    // `sleeps.nap_seconds` bằng tổng các giấc (0 khi không có giấc nào). Chỉ ghi giấc đã xảy ra trước `now`.
+    const naps: SeriesPoint[] = [];
+    if (napRng() < NAP_CHANCE) {
+      const startMin = 13 * 60 + Math.round(napRng() * 90);
+      const endMin = startMin + 20 + Math.round(napRng() * 20);
+      if (vnInstant(m.date, endMin).getTime() <= nowMs) naps.push([startMin, endMin]);
+    }
+    const napSeconds = naps.reduce((sum, [s, e]) => sum + ((e ?? s) - s) * 60, 0);
+    if (naps.length > 0) out.daySeries.push({ metric_date: m.date, kind: "nap", points: naps });
 
     // Stress theo mức trên phần thức của ngày (giây); phần không phân loại nhỏ.
     const awakeSeconds = Math.max(0, DAY_MS / 1000 - sleep.asleepSeconds - sleep.awakeSeconds);
@@ -472,6 +498,7 @@ export function generateExtendedSeed(data: SeedData, seed: number, now: Date = n
     });
     out.sleeps.set(m.date, {
       unmeasurable_seconds: 0,
+      nap_seconds: napSeconds,
       avg_hr_bpm: m.restingHr + 2,
       min_respiration_brpm: round1(sleep.respirationBrpm - 4),
       max_respiration_brpm: round1(sleep.respirationBrpm + 4.5),
@@ -553,6 +580,41 @@ export function generateExtendedSeed(data: SeedData, seed: number, now: Date = n
         });
       }
     }
+    // Bản thô kiểu Garmin: dòng tổng `INTERVAL_ACTIVE` (API bỏ) và một dòng theo loại đoạn.
+    const speedMps = a.distanceM ? a.distanceM / a.durationSeconds : null;
+    const splitType = running ? "RWD_RUN" : cycling ? "RWD_RIDE" : strength ? "RWD_STAND" : "RWD_WALK";
+    const splitCommon = {
+      duration: a.durationSeconds,
+      movingDuration: Math.round(a.durationSeconds * 0.97),
+      distance: a.distanceM,
+      averageSpeed: speedMps === null ? null : round1(speedMps * 100) / 100,
+      maxSpeed: speedMps === null ? null : round1(speedMps * 140) / 100,
+      averageHR: a.avgHr,
+      maxHR: a.maxHr,
+      calories: Math.round(minutes * 9),
+    };
+    const splitSummaries = [
+      { splitType: "INTERVAL_ACTIVE", noOfSplits: 1, ...splitCommon },
+      {
+        splitType,
+        noOfSplits: Math.max(1, splits.length),
+        ...splitCommon,
+        averagePower: cycling ? 185 : null,
+        averageRunCadence: running ? 170 : null,
+        elevationGain: a.distanceM ? 40 : null,
+        elevationLoss: a.distanceM ? 38 : null,
+      },
+    ];
+    const rawPayload = { activityId: a.sourceId, splitSummaries };
+    out.rawPayloads.push({
+      sourceActivityId: a.sourceId,
+      date,
+      window_start: date,
+      window_end: date,
+      payload: rawPayload,
+      payload_hash: createHash("sha256").update(JSON.stringify(rawPayload)).digest("hex"),
+      fetched_at: a.start,
+    });
     out.activityDetails.push({
       source_activity_id: a.sourceId,
       start_at: a.start,
@@ -661,8 +723,21 @@ async function writeExtended(client: pg.PoolClient, userId: string, ext: SeedExt
   for (const [date, row] of ext.daily) await updateColumns(client, "daily_metrics", "metric_date", userId, date, row);
   for (const [date, row] of ext.sleeps) await updateColumns(client, "sleeps", "sleep_date", userId, date, row);
   const key = ["user_id", "source"];
+  // Bản thô được khoá theo người dùng và ngày nên chạy lại không đổi `id`, khoá ngoại không bị vỡ.
+  const rawIdOf = new Map<string, string>();
+  for (const { date, sourceActivityId, ...row } of ext.rawPayloads) {
+    const id = uuidFrom(`${userId}:${date}:activity-detail`);
+    rawIdOf.set(sourceActivityId, id);
+    await upsertRow(client, "raw_payloads", [...key, "endpoint", "window_start"], { ...owner, id, endpoint: "activity-detail", ...row });
+  }
   for (const r of ext.daySeries) await upsertRow(client, "day_series", [...key, "metric_date", "kind"], { ...owner, ...r });
-  for (const r of ext.activityDetails) await upsertRow(client, "activity_details", [...key, "source_activity_id"], { ...owner, ...r });
+  for (const r of ext.activityDetails) {
+    await upsertRow(client, "activity_details", [...key, "source_activity_id"], {
+      ...owner,
+      ...r,
+      raw_payload_id: rawIdOf.get(r.source_activity_id as string) ?? null,
+    });
+  }
   for (const r of ext.fitness) await upsertRow(client, "fitness_metrics", [...key, "metric_date"], { ...owner, ...r });
   for (const r of ext.body) await upsertRow(client, "body_measurements", [...key, "measure_date"], { ...owner, ...r });
   for (const r of ext.cycle) await upsertRow(client, "cycle_days", [...key, "cycle_date"], { ...owner, ...r });
