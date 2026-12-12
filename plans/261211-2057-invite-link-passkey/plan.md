@@ -36,8 +36,8 @@ Quyết định của người dùng ngày 11/12/2026: chọn phương án A (li
 
 | # | Phase | Nội dung chính | Trạng thái |
 |---|---|---|---|
-| 1 | API và dữ liệu | Bảng `member_invite`; `POST /api/admin/users` bỏ mật khẩu, trả link; `POST /api/admin/users/{id}/invite`; `POST /api/auth/invite/accept`; chặn `PASSKEY_REQUIRED`; chặn xoá passkey cuối; bỏ `POST /api/admin/users/reset-password`; seed vẫn có mật khẩu | chờ |
-| 2 | Web | `/moi` (đọc mã từ `#`, gọi accept, tạo passkey); `/quan-tri` bỏ ô mật khẩu tạm, hiện link + Sao chép + Tạo link mới; `/dang-nhap` đưa nút passkey lên đầu; `/toi` ẩn mục mật khẩu với thành viên | chờ |
+| 1 | API và dữ liệu | Bảng `member_invite`; `POST /api/admin/users` bỏ mật khẩu, trả link; `POST /api/admin/users/{id}/invite`; `POST /api/auth/invite/accept`; chặn `PASSKEY_REQUIRED`; chặn xoá passkey cuối; bỏ `POST /api/admin/users/reset-password`; seed vẫn có mật khẩu | xong |
+| 2 | Web | `/moi` (đọc mã từ `#`, gọi accept, tạo passkey); `/quan-tri` bỏ ô mật khẩu tạm, hiện link + Sao chép + Tạo link mới; `/dang-nhap` đưa nút passkey lên đầu; `/toi` ẩn mục mật khẩu với thành viên | xong (lint, typecheck, test web/API xanh; đã chạy thử trên trình duyệt với DB dev riêng: tạo thành viên → mở link → tạo passkey → dùng app, tạo link mới, link đã dùng/hết hạn) |
 | 3 | Kiểm thử và beta | Test API/web, manual test trên điện thoại thật, deploy beta qua CI, cập nhật `docs/deployment-beta.md` (tạo thành viên đầu tiên) | chờ |
 
 ## Thiết kế

@@ -43,7 +43,7 @@ export default function AdminShowcasePage() {
         id="trang"
         index="01"
         title="Trang /quan-tri"
-        description="AdminPageLayout ghép CreateMemberForm và MemberList. Bản chạy được: tạo người mới thì dòng đó hiện cuối danh sách với nhãn Vừa thêm; nhập lại email đã có thì báo trùng."
+        description="AdminPageLayout ghép CreateMemberForm và MemberList. Bản chạy được: tạo người mới thì hiện link mời và dòng đó ở cuối danh sách với nhãn Vừa thêm; nhập lại email đã có thì báo trùng; Tạo link mới hỏi xác nhận rồi hiện link mới."
       >
         <LiveAdminDemo />
       </ShowcaseSection>
@@ -52,7 +52,7 @@ export default function AdminShowcasePage() {
         id="them-thanh-vien"
         index="02"
         title="Thêm thành viên"
-        description="CreateMemberForm. Không có ô vai trò: mọi tài khoản mới là Thành viên và phải đổi mật khẩu tạm ở lần đăng nhập đầu."
+        description="CreateMemberForm. Chỉ họ tên và email: mọi tài khoản mới là Thành viên, không có mật khẩu, vào bằng link mời dùng một lần trong 24 giờ."
       >
         <CreateMemberDemos />
       </ShowcaseSection>
@@ -61,7 +61,7 @@ export default function AdminShowcasePage() {
         id="danh-sach"
         index="03"
         title="Danh sách thành viên"
-        description="MemberList. Vai trò và Chờ đổi mật khẩu là huy hiệu có biểu tượng và chữ; ngày tạo theo giờ Việt Nam."
+        description="MemberList. Vai trò, passkey và link mời là huy hiệu có biểu tượng và chữ; giờ theo giờ Việt Nam. Tạo link mới cảnh báo người đó sẽ bị đăng xuất."
       >
         <MemberListDemos />
       </ShowcaseSection>

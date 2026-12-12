@@ -1,10 +1,11 @@
 import { describe, it } from "vitest";
 
 describe("PasswordSections trong /toi", () => {
-  it.todo("member thấy khối 'Đổi mật khẩu', không thấy khối 'Đặt lại mật khẩu cho thành viên'");
-  it.todo("admin thấy cả 'Đổi mật khẩu' và 'Đặt lại mật khẩu cho thành viên'");
+  it.todo("admin thấy khối 'Đổi mật khẩu' với email của chính mình");
+  it.todo("member không thấy khối 'Đổi mật khẩu' vì thành viên không có mật khẩu (chỉ đăng nhập bằng passkey)");
+  it.todo("không còn khối 'Đặt lại mật khẩu cho thành viên' với bất kỳ vai trò nào; Admin giúp thành viên vào lại bằng 'Tạo link mới' ở /quan-tri");
   it.todo("chưa có phiên thì không vẽ khối nào");
-  it.todo("hai khối nằm sau chỗ dành cho khối Passkey và trước nút 'Đăng xuất'");
+  it.todo("khối nằm sau chỗ dành cho khối Passkey và trước nút 'Đăng xuất'");
 });
 
 describe("PasswordChangeSection: khối 'Đổi mật khẩu'", () => {
@@ -26,24 +27,5 @@ describe("PasswordChangeSection: khối 'Đổi mật khẩu'", () => {
     it.todo("lỗi mạng khi gửi: khối 'Bạn đang ngoại tuyến', giữ giá trị đã gõ");
     it.todo("máy chủ 500: khối đỏ 'Đã có lỗi xảy ra. Vui lòng thử lại sau.'");
     it.todo("401 UNAUTHENTICATED: đọc lại phiên, AuthGate đưa về '/dang-nhap' với lý do hết phiên");
-  });
-});
-
-describe("PasswordResetSection: khối 'Đặt lại mật khẩu cho thành viên'", () => {
-  describe("ca thường", () => {
-    it.todo("đặt cho lan.tran@kinetiq.local: khối xanh 'Đã đặt mật khẩu tạm cho lan.tran@kinetiq.local.', hai ô được xoá");
-    it.todo("sau khi đặt, thành viên đăng nhập bằng mật khẩu tạm thì bị đưa sang '/doi-mat-khau'");
-    it.todo("sau khi đặt, mật khẩu cũ của thành viên nhận 'Email hoặc mật khẩu không đúng.'");
-    it.todo("sau khi đặt, phiên đang mở của thành viên bị đăng xuất");
-  });
-  describe("ca lỗi", () => {
-    it.todo("MEMBER_NOT_FOUND: 'Không tìm thấy thành viên có email này trong gia đình.' dưới ô email");
-    it.todo("email sai định dạng 'lan.tran@' báo như MEMBER_NOT_FOUND, không gọi API");
-    it.todo("CANNOT_RESET_OWN_PASSWORD: 'Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.' dưới ô email");
-    it.todo("WEAK_PASSWORD: câu lỗi quy tắc 4 dưới ô mật khẩu tạm");
-    it.todo("FORBIDDEN: khối đỏ 'Bạn không có quyền thực hiện thao tác này.'");
-    it.todo("trình duyệt báo offline hoặc lỗi mạng: khối 'Bạn đang ngoại tuyến', không mất giá trị đã gõ");
-    it.todo("máy chủ 500: khối đỏ 'Đã có lỗi xảy ra. Vui lòng thử lại sau.'");
-    it.todo("401 UNAUTHENTICATED: đọc lại phiên và về '/dang-nhap'");
   });
 });

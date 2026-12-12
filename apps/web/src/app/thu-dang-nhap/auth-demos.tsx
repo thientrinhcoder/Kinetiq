@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { AdminResetPasswordCard, type AdminResetPasswordState } from "@/components/auth/admin-reset-password-card";
 import { ChangePasswordCard, type ChangePasswordState } from "@/components/auth/change-password-card";
 import { ForcePasswordChangeForm, type ForcePasswordChangeState } from "@/components/auth/force-password-change-form";
+import { InvitePasskeyStep, InviteProblem, type InvitePasskeyStatus } from "@/components/auth/invite-steps";
 import { LoginForm, type LoginFormState } from "@/components/auth/login-form";
 import { PasskeyBanner } from "@/components/auth/passkey-banner";
 import { PasskeyCard, type PasskeyCardState, type PasskeyItem } from "@/components/auth/passkey-card";
@@ -214,6 +214,8 @@ const PASSKEY_SAMPLES: {
   passkeys: PasskeyItem[];
   confirming?: string;
   deleting?: string;
+  /** Thành viên không có mật khẩu. */
+  member?: boolean;
 }[] = [
   { caption: "Có hai passkey", state: { kind: "idle" }, passkeys: PASSKEYS },
   { caption: "Trống", state: { kind: "idle" }, passkeys: [] },
@@ -230,14 +232,22 @@ const PASSKEY_SAMPLES: {
   { caption: "Thêm thất bại", state: { kind: "add-failed" }, passkeys: PASSKEYS },
   { caption: "Thiết bị không hỗ trợ", state: { kind: "unsupported" }, passkeys: [] },
   { caption: "Xoá thất bại", state: { kind: "delete-failed" }, passkeys: PASSKEYS },
+  { caption: "Thành viên xác nhận xoá (không có mật khẩu)", state: { kind: "idle" }, passkeys: PASSKEYS, confirming: "pk-iphone", member: true },
+  {
+    caption: "Thành viên xoá passkey cuối cùng",
+    state: { kind: "last-passkey" },
+    passkeys: PASSKEYS.slice(0, 1),
+    member: true,
+  },
   { caption: "Mất mạng", state: { kind: "offline" }, passkeys: PASSKEYS },
 ];
 
 export function PasskeyDemos() {
-  return PASSKEY_SAMPLES.map(({ caption, state, passkeys, confirming, deleting }) => (
-    <Demo key={caption} caption={caption} code={state.kind}>
+  return PASSKEY_SAMPLES.map(({ caption, state, passkeys, confirming, deleting, member }) => (
+    <Demo key={caption} caption={caption} code={state.kind === "last-passkey" ? "last-passkey (400 LAST_PASSKEY)" : state.kind}>
       <PasskeyCard
         passkeys={passkeys}
+        hasPassword={!member}
         state={state}
         defaultConfirmingId={confirming}
         deletingId={deleting}
@@ -271,24 +281,48 @@ export function PasskeyBannerDemos() {
   );
 }
 
-/* ---------- Admin đặt lại mật khẩu ---------- */
+/* ---------- Mở link mời ---------- */
 
-const ADMIN_FILLED = { email: DEMO_EMAIL, temporaryPassword: "TamThoi2026" };
+const INVITE_NAME = "Nguyễn Thị Lan";
 
-const ADMIN_SAMPLES: { caption: string; state: AdminResetPasswordState; values?: { email?: string; temporaryPassword?: string } }[] = [
-  { caption: "Mặc định", state: { kind: "idle" } },
-  { caption: "Đang đặt", state: { kind: "submitting" }, values: ADMIN_FILLED },
-  { caption: "Mật khẩu tạm yếu", state: { kind: "weak-password" }, values: { email: DEMO_EMAIL, temporaryPassword: "tam123" } },
-  { caption: "Không tìm thấy thành viên", state: { kind: "member-not-found" }, values: { ...ADMIN_FILLED, email: "lan.nguyen@gmial.com" } },
-  { caption: "Không đủ quyền", state: { kind: "forbidden" }, values: ADMIN_FILLED },
-  { caption: "Thành công", state: { kind: "success", email: DEMO_EMAIL } },
-  { caption: "Mất mạng", state: { kind: "offline" }, values: ADMIN_FILLED },
+const INVITE_SAMPLES: { caption: string; status: InvitePasskeyStatus; canSkip?: boolean }[] = [
+  { caption: "Vừa mở link, chưa có passkey", status: { kind: "idle" } },
+  { caption: "Đang chờ Face ID", status: { kind: "adding" } },
+  { caption: "Huỷ hộp thoại passkey", status: { kind: "cancelled" } },
+  { caption: "Trình duyệt không hỗ trợ (trong app Zalo)", status: { kind: "unsupported" } },
+  { caption: "Máy chủ không nhận passkey", status: { kind: "failed" } },
+  { caption: "Mất mạng", status: { kind: "offline" } },
+  { caption: "Link mới sau khi đổi máy, đã có passkey", status: { kind: "idle" }, canSkip: true },
 ];
 
-export function AdminResetDemos() {
-  return ADMIN_SAMPLES.map(({ caption, state, values }) => (
-    <Demo key={state.kind} caption={caption} code={state.kind}>
-      <AdminResetPasswordCard state={state} defaultValues={values} onSubmit={noop} />
-    </Demo>
-  ));
+export function InviteDemos() {
+  return (
+    <>
+      {INVITE_SAMPLES.map(({ caption, status, canSkip }) => (
+        <Demo key={caption} caption={caption} code={canSkip ? `${status.kind}, canSkip` : status.kind}>
+          <Card variant="outline" className="px-4 py-6">
+            <InvitePasskeyStep
+              headingLevel={2}
+              name={INVITE_NAME}
+              status={status}
+              canSkip={canSkip}
+              onCreate={noop}
+              onSkip={noop}
+              onSignOut={noop}
+            />
+          </Card>
+        </Demo>
+      ))}
+      <Demo caption="Link sai, hết hạn, đã dùng hoặc đã bị thay" code="invalid (410 INVITE_INVALID)">
+        <Card variant="outline" className="px-4 py-6">
+          <InviteProblem headingLevel={2} kind="invalid" />
+        </Card>
+      </Demo>
+      <Demo caption="Chưa gửi được mã: mất mạng" code="offline">
+        <Card variant="outline" className="px-4 py-6">
+          <InviteProblem headingLevel={2} kind="offline" onRetry={noop} />
+        </Card>
+      </Demo>
+    </>
+  );
 }

@@ -42,9 +42,14 @@ export function cardStateForAdd(result: Exclude<PasskeyAddResult, { kind: "added
   }
 }
 
-/** Kết quả xoá passkey (trừ thành công) → trạng thái của `PasskeyCard`. */
+/**
+ * Kết quả xoá passkey (trừ thành công) → trạng thái của `PasskeyCard`. `LAST_PASSKEY`: thành viên định
+ * xoá passkey cuối cùng, cách đăng nhập duy nhất của họ (quy tắc 7).
+ */
 export function cardStateForRemove(result: Exclude<PasskeyRemoveResult, { kind: "removed" }>): PasskeyCardState {
-  return result.kind === "offline" ? { kind: "offline" } : { kind: "delete-failed" };
+  if (result.kind === "offline") return { kind: "offline" };
+  if (result.kind === "rejected" && result.error.error.code === "LAST_PASSKEY") return { kind: "last-passkey" };
+  return { kind: "delete-failed" };
 }
 
 /**
@@ -52,8 +57,10 @@ export function cardStateForRemove(result: Exclude<PasskeyRemoveResult, { kind: 
  * thay đổi đọc lại `GET /api/me` để `hasPasskey` trong phiên đúng (banner Admin dựa vào nó).
  */
 export function PasskeySection({ className }: { className?: string }) {
-  const { refresh } = useSession();
+  const { session, refresh } = useSession();
   const passkey = getPasskeyClient();
+  // Thành viên không có mật khẩu: xoá passkey là mất một cách đăng nhập, không có mật khẩu dự phòng.
+  const hasPassword = session.status === "authenticated" && session.user.role === "admin";
   // Máy chủ không biết trình duyệt có WebAuthn không: khi dựng trên máy chủ coi như có.
   const supported = useSyncExternalStore(subscribeNothing, () => passkey.isSupported(), () => true);
   const [list, setList] = useState<ListState>({ status: "loading" });
@@ -152,6 +159,7 @@ export function PasskeySection({ className }: { className?: string }) {
           onAdd={() => void handleAdd()}
           onDelete={(id) => void handleDelete(id)}
           addButtonRef={addButton}
+          hasPassword={hasPassword}
           className={className}
         />
       );
