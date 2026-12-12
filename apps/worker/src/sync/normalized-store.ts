@@ -107,9 +107,14 @@ export async function readRawPayloads(tx: UserTransaction, scope: UserSourceRang
 
 /**
  * Mã buổi tập đã có bản thô `activity-detail` trong khoảng (nới một ngày mỗi phía như `readRawPayloads`):
- * đồng bộ không kéo lại chi tiết của các buổi này.
+ * đồng bộ không kéo lại chi tiết của các buổi này. `refreshFrom`: bản thô có ngày buổi tập từ ngày này trở
+ * đi không tính là đã có, để đồng bộ kéo lại chi tiết của buổi gần đây (bắt sửa đổi trên nguồn).
  */
-export async function readKnownActivityDetailIds(tx: UserTransaction, scope: UserSourceRange): Promise<Set<string>> {
+export async function readKnownActivityDetailIds(
+  tx: UserTransaction,
+  scope: UserSourceRange,
+  { refreshFrom }: { refreshFrom?: string } = {},
+): Promise<Set<string>> {
   const rows = await tx
     .select({ endpoint: rawPayloads.endpoint })
     .from(rawPayloads)
@@ -120,6 +125,7 @@ export async function readKnownActivityDetailIds(tx: UserTransaction, scope: Use
         like(rawPayloads.endpoint, `${ACTIVITY_DETAIL_ENDPOINT_PREFIX}%`),
         lte(rawPayloads.windowStart, shiftDate(scope.to, 1)),
         gte(rawPayloads.windowEnd, shiftDate(scope.from, -1)),
+        ...(refreshFrom ? [lt(rawPayloads.windowStart, refreshFrom)] : []),
       ),
     );
   const ids = new Set<string>();

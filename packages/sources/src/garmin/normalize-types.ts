@@ -127,8 +127,11 @@ export interface NormalizedActivity {
   hrZone5Seconds: number | null;
 }
 
-/** Loại chuỗi trong ngày, trùng `daySeriesKinds` của `@kinetiq/db`. */
-export const DAY_SERIES_KINDS = ["hrv", "body_battery", "spo2", "hr_abnormal"] as const;
+/**
+ * Loại chuỗi trong ngày, trùng `daySeriesKinds` của `@kinetiq/db`. Riêng `nap`: mỗi điểm là một giấc ngủ
+ * trưa `[phút bắt đầu, phút kết thúc]`, không phải `[phút, giá trị]`.
+ */
+export const DAY_SERIES_KINDS = ["hrv", "body_battery", "spo2", "hr_abnormal", "nap"] as const;
 export type DaySeriesKind = (typeof DAY_SERIES_KINDS)[number];
 
 /** `[phút từ 00:00 giờ Việt Nam của metricDate, giá trị | null]`, phút tăng dần, không trùng. */

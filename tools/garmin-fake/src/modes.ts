@@ -9,6 +9,8 @@
 //                           (thiết bị thứ hai), xem overlap-activity.ts; không phải lỗi
 //   late-hr=YYYY-MM-DD      chế độ dữ liệu: nhịp tim của ngày đó khác bản spike (dữ liệu về muộn)
 //   drop-activity=YYYY-MM-DD chế độ dữ liệu: bỏ buổi tập của ngày đó (bị xoá trên Garmin); xem late-data.ts
+//   detail-error=ID         chi tiết của buổi tập mã ID luôn trả 500 (buổi lỗi cố định phía Garmin); lời gọi
+//                           khác bình thường
 // Chuỗi rỗng hoặc `normal` là chạy bình thường.
 
 export interface ModeSpec {
@@ -26,6 +28,8 @@ export interface ModeSpec {
   lateHeartRateDate: string | null;
   /** Ngày bị bỏ mọi buổi tập; `null` là tắt. */
   dropActivityDate: string | null;
+  /** Mã buổi tập có chi tiết luôn trả 500; `null` là tắt. */
+  detailErrorActivityId: string | null;
 }
 
 export const NORMAL_MODE: ModeSpec = {
@@ -38,6 +42,7 @@ export const NORMAL_MODE: ModeSpec = {
   overlapActivity: false,
   lateHeartRateDate: null,
   dropActivityDate: null,
+  detailErrorActivityId: null,
 };
 
 export class ModeParseError extends Error {
@@ -92,9 +97,15 @@ export function parseMode(input: string): ModeSpec {
       case "drop-activity":
         spec.dropActivityDate = parseDate(name, raw);
         break;
+      case "detail-error":
+        if (raw === undefined || !/^\d+$/.test(raw)) {
+          throw new ModeParseError("Chế độ detail-error cần mã buổi tập là số, ví dụ detail-error=21234567890.");
+        }
+        spec.detailErrorActivityId = raw;
+        break;
       default:
         throw new ModeParseError(
-          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, retry-after-date, fail-after=N, server-error-after=N, overlap-activity, late-hr=YYYY-MM-DD, drop-activity=YYYY-MM-DD.`,
+          `Không hiểu chế độ "${name}". Dùng: expire-after-token, rate-limit=N, retry-after=S, retry-after-date, fail-after=N, server-error-after=N, overlap-activity, late-hr=YYYY-MM-DD, drop-activity=YYYY-MM-DD, detail-error=ID.`,
         );
     }
   }

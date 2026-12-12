@@ -188,3 +188,22 @@ export function seriesPoints(
   }
   return [...byMinute.entries()].sort((a, b) => a[0] - b[0]);
 }
+
+/**
+ * Giấc ngủ trưa của ngày `date` (`sleep-summaries: [].dailyNapDTOS[]`) thành `[phút bắt đầu, phút kết thúc]`
+ * tính từ 00:00 giờ Việt Nam của `date`. Giấc thiếu mốc, kết thúc không sau bắt đầu hay nằm ngoài khoảng
+ * chuỗi bị bỏ. Sắp theo phút bắt đầu; trùng phút bắt đầu thì giấc sau thắng.
+ */
+export function napIntervals(date: string, naps: readonly unknown[]): DaySeriesPoint[] {
+  const byStart = new Map<number, number>();
+  for (const nap of naps) {
+    const start = parseGarminInstant(pick(nap, "napStartTimestampGMT"));
+    const end = parseGarminInstant(pick(nap, "napEndTimestampGMT"));
+    if (!start || !end || end <= start) continue;
+    const startMin = vietnamMinuteOf(date, start);
+    const endMin = vietnamMinuteOf(date, end);
+    if (startMin < SERIES_MIN_MINUTE || endMin > SERIES_MAX_MINUTE || endMin <= startMin) continue;
+    byStart.set(startMin, endMin);
+  }
+  return [...byStart.entries()].sort((a, b) => a[0] - b[0]);
+}

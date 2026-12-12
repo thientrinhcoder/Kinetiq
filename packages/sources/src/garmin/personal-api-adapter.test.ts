@@ -108,3 +108,24 @@ describe("stripLocationFields", () => {
   it.todo("giữ nguyên trường không phải vị trí và không sửa đối tượng đầu vào");
   it.todo("bản thô activities-search và activity-detail lưu xuống không còn khoá vị trí");
 });
+
+describe("GarminPersonalApiAdapter.fetchWindow: chi tiết buổi tập lỗi", () => {
+  it.todo("chi tiết một buổi trả 500: bỏ qua buổi đó, các buổi khác và endpoint sau vẫn có payload, không ném lỗi");
+  it.todo("chi tiết một buổi trả 403 (buổi riêng tư) hoặc hết giờ chờ: bỏ qua như 500");
+  it.todo("buổi bị bỏ gọi onActivityDetailSkipped với activityId và errorCode UPSTREAM_UNAVAILABLE, không kèm payload");
+  it.todo("buổi bị bỏ không có payload activity-detail:<id>, nên lần kéo sau gọi lại chi tiết của nó");
+  it.todo("chi tiết trả 429 vẫn ném RATE_LIMITED và dừng cả lần kéo");
+  it.todo("401 lặp lại ở chi tiết (key bị thu hồi) vẫn ném INVALID_KEY hoặc KEY_EXPIRED");
+  it.todo("biên: 2 buổi lỗi liên tiếp rồi một buổi 200 thì đếm lại từ 0, không ném");
+  it.todo("lỗi: 3 buổi lỗi liên tiếp (nguồn đang sập) ném UPSTREAM_UNAVAILABLE thay vì chờ hết giờ từng buổi");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: sleep-summaries", () => {
+  it.todo("khoảng 30 ngày gọi dailySleepSummariesByDate một lần, payload mang cửa sổ [from, to]");
+  it.todo("204 hoặc mảng rỗng vẫn cho một payload [] để thay giấc trưa cũ của cửa sổ");
+});
+
+describe("stripLocationFields: ảnh buổi tập", () => {
+  it.todo("bỏ metadataDTO.activityImages (link ảnh có thể mang EXIF vị trí, latitude, longitude của ảnh)");
+  it.todo("activityImages rỗng ([]) cũng bị bỏ để payload cũ và mới cho cùng băm");
+});

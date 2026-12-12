@@ -79,3 +79,13 @@ describe("syncUser: chỉ số mở rộng", () => {
   it.todo("ngày đổi ở day_series, activity_details, fitness_metrics, body_measurements, cycle_days xếp recompute-scores trong cùng giao dịch");
   it.todo("204 của menstrual-summary không làm lần đồng bộ thất bại và không sinh dòng cycle_days");
 });
+
+describe("syncUser: chi tiết buổi tập", () => {
+  it.todo("buổi tập bắt đầu trong 3 ngày gần nhất (giờ Việt Nam, gồm hôm nay) được kéo lại chi tiết dù đã có bản thô");
+  it.todo("buổi sửa trên Garmin (cắt bớt thời lượng, RPE mới) trong 3 ngày: activity_details khớp lại activities sau lần đồng bộ kế tiếp");
+  it.todo("buổi cũ hơn 3 ngày đã có bản thô chi tiết thì không gọi lại (lấp lịch sử không tốn thêm lời gọi)");
+  it.todo("chi tiết một buổi lỗi 500: lần đồng bộ vẫn succeeded, counts.activityDetailsSkipped = 1, activity_details của buổi đó detail_fetched false");
+  it.todo("buổi bị bỏ được ghi console.warn kèm runId, mã buổi và mã lỗi; không in payload, key hay token");
+  it.todo("buổi đã có bản thô mà lần kéo lại lỗi thì giữ bản thô cũ, activity_details không mất dữ liệu chi tiết");
+  it.todo("lần đồng bộ sau khi Garmin hết lỗi kéo được chi tiết của buổi đã bị bỏ");
+});

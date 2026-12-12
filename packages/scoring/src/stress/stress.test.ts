@@ -41,6 +41,7 @@ describe("stressDay", () => {
   it.todo("sleepAvg chỉ lấy giấc ngủ chính, báo riêng, không gộp vào avg");
   it.todo("thời gian theo dải Nghỉ, Thấp, Vừa, Cao, vận động, không đo tính bằng số bước × 120 giây");
   it.todo("biên: độ phủ đúng 60% giờ thức không gắn lowWear; 58% gắn lowWear");
+  it.todo("biên: đồng bộ 06:10 ngay sau giờ dậy 06:08, mọi bước nằm trong giấc ngủ: coveragePct 0, lowWear false");
   it.todo("không có bước được tính thì avg, max, band null và độ phủ 0");
   it.todo("series có null ở bước không được tính; gaps gộp bước liền nhau cùng loại sleep, activity, unmeasured");
   it.todo("kết quả parse được bằng StressDaySchema");

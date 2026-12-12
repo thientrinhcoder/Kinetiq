@@ -66,3 +66,9 @@ describe("deleteNormalizedRange, digestNormalizedRange: chín bảng", () => {
   it.todo("xoá activity_details trước activities, số dòng đã xoá từng bảng đúng");
   it.todo("băm gồm day_series, activity_details, fitness_metrics, body_measurements, cycle_days, bỏ id và mốc thời gian");
 });
+
+describe("readKnownActivityDetailIds: kéo lại buổi gần đây", () => {
+  it.todo("refreshFrom 2026-12-10: bản thô activity-detail có window_start 2026-12-10 trở đi không tính là đã có");
+  it.todo("bản thô có window_start trước refreshFrom vẫn tính là đã có, không kéo lại");
+  it.todo("không truyền refreshFrom thì giữ cách cũ: mọi bản thô trong khoảng nới ±1 ngày tính là đã có");
+});

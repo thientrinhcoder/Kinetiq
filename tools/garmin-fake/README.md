@@ -69,6 +69,7 @@ Cú pháp: các mục cách nhau bởi dấu phẩy.
 | `overlap-activity` | Chế độ dữ liệu, không phải lỗi: sau mỗi buổi trong kết quả tìm hoạt động chèn một buổi `stop_watch` của "thiết bị thứ hai" (`activityId` + 1.000.000.000.000, `distance = 0`, bắt đầu sớm 2 phút, dài hơn 7 phút, giây theo vùng giữ nguyên). Dùng cho ca buổi tập trùng giờ (MT-40-14, MT-41) |
 | `late-hr=YYYY-MM-DD` | Chế độ dữ liệu về muộn: `dailyHeartRate` của ngày đó trả bản khác spike (mọi mẫu ở nửa sau mảng, khoảng 12:00–24:00, tăng 1 nhịp/phút), ngày khác giữ nguyên. Tắt chế độ thì về bản spike. Dùng cho MT-46 |
 | `drop-activity=YYYY-MM-DD` | Chế độ dữ liệu: tìm hoạt động bỏ mọi buổi có `startTimeLocal` thuộc ngày đó (giả lập xoá buổi trên Garmin Connect); kết hợp được với `overlap-activity` |
+| `detail-error=ID` | Chi tiết buổi tập mã `ID` (`/activity-service/activity/ID`) luôn trả 500, lời gọi khác bình thường: giả lập một buổi lỗi cố định phía Garmin |
 | `reset` | Bỏ chế độ (không kèm key: bỏ hết; kèm key: bỏ chế độ riêng của key) |
 
 Đặt lúc chạy (chỉ nhận từ máy cục bộ). Có `key` thì chế độ chỉ áp cho key đó, key khác chạy bình thường:

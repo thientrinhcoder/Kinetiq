@@ -39,6 +39,8 @@ describe("GarminFakeServer chế độ lỗi", () => {
   it.todo("GARMIN_FAKE_MODE áp chế độ chung lúc khởi động");
   it.todo("late-hr=D: dailyHeartRate?date=D trả payload khác bản spike, ngày khác giữ nguyên; tắt chế độ thì về bản spike");
   it.todo("drop-activity=D: tìm hoạt động không còn buổi của ngày D, kết hợp được với overlap-activity");
+  it.todo("dailySleepSummariesByDate?startDate=S&endDate=E trả các ngày trong khoảng, giữ nguyên dailyNapDTOS của spike");
+  it.todo("detail-error=ID: /activity-service/activity/ID trả 500, chi tiết buổi khác và endpoint khác trả 200");
 });
 
 describe("GarminFakeServer quản trị và bảo mật", () => {

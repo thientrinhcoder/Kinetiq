@@ -154,6 +154,25 @@ function stressEdges(): void {
   same("Độ phủ đúng 60% → không gắn Thiếu dữ liệu đeo", [60, false], [c60.coveragePct, c60.lowWear]);
   same("Độ phủ 58% → gắn Thiếu dữ liệu đeo", [58, true], [c58.coveragePct, c58.lowWear]);
   same("Độ phủ 60%: 40 phút không đo", 2400, c60.durations.unmeasured);
+
+  // Đồng bộ lúc 06:10 ngay sau giờ dậy 06:08: mọi bước của khoảng tính đều nằm trong giấc ngủ.
+  const asleepOnly = stressDay({
+    date: D,
+    steps: stressSeries(
+      stressInput({
+        window: { start: vn(D, "05:00"), end: vn(D, "06:08") },
+        mainSleep: { start: vn(D_PREV, "23:00"), end: vn(D, "06:08") },
+        samples: flat(vn(D, "05:00"), 68, 52),
+      }),
+    ),
+    calibration: { stage: "full", daysCollected: 28, daysRequired: 14 },
+    updatedAt: vn(D, "06:10"),
+  });
+  same("Chưa có bước thức nào → độ phủ 0, không gắn Thiếu dữ liệu đeo, parse được", [0, false, true], [
+    asleepOnly.coveragePct,
+    asleepOnly.lowWear,
+    StressDaySchema.safeParse(asleepOnly).success,
+  ]);
 }
 
 // ---------- Căng thẳng theo ngày ----------

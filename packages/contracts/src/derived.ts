@@ -58,6 +58,9 @@ export const DerivedGapSchema = z
   .meta({ id: "DerivedGap" });
 export type DerivedGap = z.infer<typeof DerivedGapSchema>;
 
+/** Tổng giờ thức (giây): mỗi bước thức nằm ở đúng một mục của `durations`. */
+const awakeSeconds = (d: StressDurations): number => d.rest + d.low + d.medium + d.high + d.activity + d.unmeasured;
+
 const gapsSorted = (gaps: DerivedGap[]) => gaps.every((g, i) => i === 0 || gaps[i - 1]!.endMin <= g.startMin);
 
 /** Chuỗi Căng thẳng S(t): giá trị chặn 0–100 như số tổng hợp. */
@@ -78,7 +81,10 @@ export const StressDaySchema = z
     durations: StressDurationsSchema,
     /** Phần trăm giờ thức có mẫu nhịp tim, 0–100. */
     coveragePct: score100,
-    /** `true` khi `coveragePct` dưới 60: vẫn tính, gắn nhãn `Thiếu dữ liệu đeo`. */
+    /**
+     * `true` khi `coveragePct` dưới 60: vẫn tính, gắn nhãn `Thiếu dữ liệu đeo`. Chưa có giờ thức nào (mọi
+     * `durations` bằng 0, ví dụ đồng bộ ngay sau giờ dậy) thì độ phủ chưa xác định: `false`.
+     */
     lowWear: z.boolean(),
     /** Nền và giai đoạn hiệu chỉnh theo Spec §2.2; `learning` dùng nhịp nghỉ hồ sơ, hiển thị `Tạm tính`. */
     calibration: ScoreCalibrationSchema,
@@ -91,8 +97,8 @@ export const StressDaySchema = z
     message: "band phải khớp dải của avg (null khi avg null); max null khi avg null",
     path: ["band"],
   })
-  .refine((d) => d.lowWear === d.coveragePct < STRESS_LOW_WEAR_COVERAGE_PCT, {
-    message: "lowWear đúng khi và chỉ khi coveragePct dưới 60",
+  .refine((d) => d.lowWear === (awakeSeconds(d.durations) > 0 && d.coveragePct < STRESS_LOW_WEAR_COVERAGE_PCT), {
+    message: "lowWear đúng khi và chỉ khi có giờ thức và coveragePct dưới 60",
     path: ["lowWear"],
   })
   .refine((d) => d.avg === null || d.max === null || d.max >= d.avg, {

@@ -11,6 +11,8 @@ describe("parseMode", () => {
   it.todo("retry-after-date: 429 gửi Retry-After dạng ngày giờ HTTP 'Wed, 09 Dec 2026 07:02:00 GMT' = bây giờ + S giây");
   it.todo("số âm, số thập phân hoặc thiếu số ném ModeParseError tiếng Việt");
   it.todo("tên chế độ lạ ném ModeParseError liệt kê các chế độ hợp lệ");
+  it.todo("đọc detail-error=21234567890 thành mã buổi tập; mặc định là null");
+  it.todo("detail-error thiếu mã hoặc mã không phải số (abc) ném ModeParseError tiếng Việt");
 });
 
 describe("ModeState.next", () => {

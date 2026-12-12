@@ -27,3 +27,8 @@ describe("activityDetailEndpoint, activityIdOfDetailEndpoint", () => {
   it.todo("activityDetailEndpoint('24900000001') là 'activity-detail:24900000001'");
   it.todo("activityIdOfDetailEndpoint đảo lại đúng mã; endpoint khác hoặc mã rỗng trả null");
 });
+
+describe("GARMIN_WINDOW_ENDPOINTS: sleep-summaries", () => {
+  it.todo("sleep-summaries dạng khoảng không chia cửa sổ, đường dẫn /sleep-service/sleep/dailySleepSummariesByDate?startDate={s}&endDate={e}, phục vụ day_series");
+  it.todo("key sleep-summaries và đường dẫn trùng tools/garmin-spike/garmin-endpoints.ts");
+});

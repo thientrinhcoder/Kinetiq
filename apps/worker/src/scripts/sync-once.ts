@@ -36,6 +36,7 @@ async function main(): Promise<number> {
     console.table({
       raw_payloads: result.counts.rawPayloads,
       raw_payloads_changed: result.counts.rawPayloadsChanged,
+      activity_details_skipped: result.counts.activityDetailsSkipped,
       daily_metrics: result.counts.dailyMetrics,
       sleeps: result.counts.sleeps,
       hr_samples: result.counts.hrSamples,

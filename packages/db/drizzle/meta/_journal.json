@@ -113,6 +113,13 @@
       "when": 1797071773577,
       "tag": "0015_derived_days",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797072952004,
+      "tag": "0016_day_series_nap_kind",
+      "breakpoints": true
     }
   ]
 }
