@@ -17,4 +17,7 @@ rõ; mỗi chỉ số có xu hướng 7/30/90; `lowWear` cảnh báo thiếu đe
 | MT-100-08 | Xu hướng 7/30/90 | Bản api, đổi khoảng | URL `?khoang=`, mọi thẻ đổi; thẻ Căng thẳng có chữ `Ước tính từ nhịp tim` (3 lần trên màn) |
 | MT-100-09 | Lỗi, phiên hết hạn | Dừng API khi ở chế độ api | `Không tải được dữ liệu` + `Thử lại`, khung đầu giữ nguyên; 401 về đăng nhập |
 | MT-100-10 | Bố cục | Cả hai cỡ | `scrollWidth = clientWidth`; vùng chạm ≥ 44; 0 lỗi console; 0 request ra ngoài |
-| MT-100-11 | Neo `#nang-luong` | Từ thẻ Hôm nay bấm vào | Khối `Năng lượng` nằm dưới đầu trang, không bị che |
+| MT-100-11 | Neo `#nang-luong` | Từ thẻ Hôm nay bấm vào; và mở thẳng `/chi-so/stress?ngay=2026-12-01#nang-luong` | Sau khi nội dung hiện, trang tự cuộn tới khối `Năng lượng`, đỉnh khối nằm dưới đầu trang, không bị che; bật `prefers-reduced-motion` thì cuộn ngay, không chuyển động mượt |
+| MT-100-12 | Bộ chọn ngày với tiêu đề dài | Cả hai cỡ, `?ngay=2026-12-01` | Hàng tiêu đề cao 44 một dòng; nhãn gọn `T3, 01/12` (hôm nay `Hôm nay`, hôm qua `Hôm qua`); trình đọc màn hình đọc `Thứ Ba, 01/12` |
+| MT-100-13 | Dòng đọc số mặc định | Mock `?ngay=2026-12-01` | `38` `Thấp`; dòng phụ `Trung bình ngày 01/12 · cao nhất 93 · khi ngủ 12` (hôm nay: `Trung bình hôm nay · …`); chân thẻ gồm câu giải thích và `Độ phủ dữ liệu đeo 94% · Cập nhật lúc 22:35` nằm trong cùng thẻ biểu đồ |
+| MT-100-14 | Sáu thẻ xu hướng mock có số | Mock `?ngay=2026-12-01`, `?khoang=7/30/90` | Dòng đọc số: `38`, `12`, `32`, `94`, `29`, `92`; chữ `Ước tính từ nhịp tim` nằm trong hàng tiêu đề của hai thẻ Căng thẳng (không còn lớp phủ tuyệt đối); thẻ đầu có `+7 so với nền` |
