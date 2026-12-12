@@ -114,8 +114,8 @@ trên cùng 84 ngày dữ liệu thật. Kết quả tính lại lịch sử và
 
 | Chỉ tiêu | Mục tiêu | Trước (1.1.0) | Sau (1.2.0) |
 |---|---|---|---|
-| Strain ngày không có buổi tập, trung vị | 2–6 | 0,5 | chưa đo, chờ tính lại |
-| Strain ngày có buổi tập, trung vị | không có trong 12.3 | 8,7 | chưa đo, chờ tính lại |
+| Strain ngày không có buổi tập, trung vị | 2–6 | 0,5 | 4,8 (n 49) |
+| Strain ngày có buổi tập, trung vị | không có trong 12.3 | 8,7 | 11,5 (n 34) |
 
 Các chỉ tiêu Hồi phục và Giấc ngủ không đổi vì không phụ thuộc TRIMP. Chỉ tiêu Strain buổi chạy
 35–55 phút vẫn cần thêm buổi chạy mới để kết luận.
