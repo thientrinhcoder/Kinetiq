@@ -66,5 +66,6 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | review-wave3 | Hai bộ đọc chỉ số `metric-display.ts`, `metric-values.ts` trùng việc và lệch khi `text` null | `fe-polish` gộp | Đã sửa (`fe-polish`) |
 | review-wave3 | `GET /api/today` kéo chuỗi 36 ngày (~700 KB) | đợt 4 đo | Mở |
 | review-wave3 | Liên kết `‹ Chỉ số` thiếu `focusRing` | `fe-polish` | Đã sửa (`fe-polish`) |
-| fe-polish | API chưa trả dải nền Căng thẳng (`stress.self_avg`) trong khi thiết kế §8 có `Nền của bạn 25–37` | điều phối chốt: API trả dải từ `stressBaselines`; `be-metrics-api` làm | Mở |
+| fe-polish | API chưa trả dải nền Căng thẳng (`stress.self_avg`) trong khi thiết kế §8 có `Nền của bạn 25–37` | điều phối chốt: API trả dải từ `stressBaselines` (μ ± σ, `null` khi đang học) | Đã sửa |
 | fe-polish | Ngủ trưa `ok` bằng 0 hiện `0p` + câu "Không có giấc ngủ trưa trong ngày này" (thiết kế cũ ghi `—`) | điều phối chốt | Đã chốt |
+| be-metrics-api | DB thử `kinetiq_e5_api`: mất mật khẩu admin A do ghi đè `scratchpad/mt/` | đợt QA dựng DB và người dùng riêng; không dùng lại `kinetiq_e5_api` | Đã chốt |
