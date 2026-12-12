@@ -189,7 +189,7 @@ export class GarminFakeServer {
   /**
    * Ánh xạ đường dẫn Garmin sang dữ liệu spike, áp chế độ dữ liệu của `spec`: `overlapActivity` chèn
    * buổi trùng giờ của thiết bị thứ hai, `lateHeartRateDate` đổi nhịp tim của một ngày,
-   * `dropActivityDate` bỏ buổi tập của một ngày. Hồ sơ `cirqa` bỏ dữ liệu thiết bị Cirqa không đo được.
+   * `dropActivityDate` bỏ buổi tập của một ngày, `detailErrorActivityId` cho chi tiết một buổi trả 500. Hồ sơ `cirqa` bỏ dữ liệu thiết bị Cirqa không đo được.
    */
   private route(url: URL, spec: ModeSpec = NORMAL_MODE, profile: Profile = "default"): StoredResponse {
     const cirqa = profile === "cirqa";
@@ -246,6 +246,7 @@ export class GarminFakeServer {
       });
     }
     if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) {
+      if (spec.detailErrorActivityId === m[1]) return { status: 500, body: { message: "Internal Server Error" } };
       const r = this.store.activityDetail(m[1]!);
       // Buổi tập đo công suất không thuộc tài khoản Cirqa: như Garmin với mã buổi của người khác.
       const powered = r.status === 200 && typeof (r.body as { summaryDTO?: { averagePower?: unknown } }).summaryDTO?.averagePower === "number";

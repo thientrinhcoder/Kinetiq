@@ -1,0 +1,150 @@
+{
+  "description": "Ngủ trưa từ sleep-summaries: mỗi giấc thành [phút bắt đầu, phút kết thúc] từ 00:00 giờ Việt Nam của calendarDate; ngày không có giấc ngủ chính (phần tử thiếu calendarDate) lấy ngày từ dailyNapDTOS[].calendarDate; giấc thiếu mốc hoặc kết thúc trước bắt đầu bị bỏ; ngày không có giấc trưa không có dòng; payload kéo sau không còn giấc trưa thì chuỗi của ngày đó mất",
+  "options": {},
+  "rawPayloads": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "endpoint": "sleep-summaries",
+      "windowStart": "2026-11-09",
+      "windowEnd": "2026-11-11",
+      "payload": [
+        {
+          "calendarDate": "2026-11-09",
+          "napTimeSeconds": 2700,
+          "dailyNapDTOS": [
+            {
+              "calendarDate": "2026-11-09",
+              "napTimeSec": 2700,
+              "napStartTimestampGMT": "2026-11-09T06:05:00",
+              "napEndTimestampGMT": "2026-11-09T06:50:00",
+              "napSource": 0
+            }
+          ]
+        },
+        {
+          "calendarDate": "2026-11-10",
+          "napTimeSeconds": 5460,
+          "dailyNapDTOS": [
+            {
+              "calendarDate": "2026-11-10",
+              "napTimeSec": 3840,
+              "napStartTimestampGMT": "2026-11-10T08:23:51",
+              "napEndTimestampGMT": "2026-11-10T09:27:51",
+              "napSource": 0
+            },
+            {
+              "calendarDate": "2026-11-10",
+              "napTimeSec": 1620,
+              "napStartTimestampGMT": "2026-11-10T05:10:00",
+              "napEndTimestampGMT": "2026-11-10T05:37:00",
+              "napSource": 1
+            },
+            {
+              "calendarDate": "2026-11-10",
+              "napTimeSec": 600,
+              "napStartTimestampGMT": "2026-11-10T10:00:00",
+              "napEndTimestampGMT": "2026-11-10T09:50:00",
+              "napSource": 0
+            },
+            {
+              "calendarDate": "2026-11-10",
+              "napTimeSec": 600,
+              "napStartTimestampGMT": null,
+              "napEndTimestampGMT": "2026-11-10T11:00:00",
+              "napSource": 0
+            }
+          ]
+        },
+        {
+          "calendarDate": "2026-11-11",
+          "napTimeSeconds": 1800,
+          "dailyNapDTOS": [
+            {
+              "calendarDate": "2026-11-11",
+              "napTimeSec": 1800,
+              "napStartTimestampGMT": "2026-11-11T06:00:00",
+              "napEndTimestampGMT": "2026-11-11T06:30:00",
+              "napSource": 0
+            }
+          ]
+        }
+      ],
+      "fetchedAt": "2026-11-11T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "endpoint": "sleep-summaries",
+      "windowStart": "2026-11-11",
+      "windowEnd": "2026-11-12",
+      "payload": [
+        {
+          "calendarDate": "2026-11-11",
+          "napTimeSeconds": 0,
+          "dailyNapDTOS": []
+        },
+        {
+          "napTimeSeconds": 2940,
+          "dailyNapDTOS": [
+            {
+              "calendarDate": "2026-11-12",
+              "napTimeSec": 2940,
+              "napStartTimestampGMT": "2026-11-12T04:33:05",
+              "napEndTimestampGMT": "2026-11-12T05:22:05",
+              "napSource": 0
+            }
+          ]
+        }
+      ],
+      "fetchedAt": "2026-11-12T21:00:00.000Z"
+    }
+  ],
+  "expected": {
+    "dailyMetrics": [],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [
+      {
+        "metricDate": "2026-11-09",
+        "kind": "nap",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000101",
+        "points": [
+          [
+            785,
+            830
+          ]
+        ]
+      },
+      {
+        "metricDate": "2026-11-10",
+        "kind": "nap",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000101",
+        "points": [
+          [
+            730,
+            757
+          ],
+          [
+            924,
+            988
+          ]
+        ]
+      },
+      {
+        "metricDate": "2026-11-12",
+        "kind": "nap",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000102",
+        "points": [
+          [
+            693,
+            742
+          ]
+        ]
+      }
+    ],
+    "activityDetails": [],
+    "fitnessMetrics": [],
+    "bodyMeasurements": [],
+    "cycleDays": []
+  }
+}

@@ -12,7 +12,7 @@
 import { activityIdOfDetailEndpoint } from "./endpoints.js";
 import { mergeHrSamples, type HrSampleCandidate } from "./merge-devices.js";
 import { buildActivityDetail } from "./normalize-activity-detail.js";
-import { bodyMeasurementOf, cycleDaysOf, descriptorIndex, seriesPoints, weightDays } from "./normalize-body.js";
+import { bodyMeasurementOf, cycleDaysOf, descriptorIndex, napIntervals, seriesPoints, weightDays } from "./normalize-body.js";
 import {
   asRecord,
   cmp,
@@ -340,7 +340,15 @@ function vo2maxOf(entry: unknown): number | null {
 // --- payload theo khoảng ------------------------------------------------------------------------
 
 /** Endpoint một payload phủ nhiều ngày: payload kéo sau là bản đầy đủ của mọi ngày trong cửa sổ của nó. */
-const WINDOW_ENDPOINTS = new Set(["daily-summaries", "daily-stress", "body-battery", "activities-search", "vo2max", "weight"]);
+const WINDOW_ENDPOINTS = new Set([
+  "daily-summaries",
+  "daily-stress",
+  "body-battery",
+  "sleep-summaries",
+  "activities-search",
+  "vo2max",
+  "weight",
+]);
 
 /**
  * Phần tử ngày `date` của payload theo khoảng ở `rows[index]` đã bị thay: một payload cùng endpoint kéo
@@ -586,6 +594,20 @@ export function normalizeGarmin(
         });
         break;
       }
+
+      case "sleep-summaries":
+        // Chỉ lấy từng giấc ngủ trưa; mọi trường khác đã có ở `sleep-daily`. Ngày không có giấc ngủ chính thì
+        // phần tử không có `calendarDate`, ngày nằm ở `dailyNapDTOS[].calendarDate` (spike 14/11/2026). Ngày
+        // không còn giấc trưa ở payload kéo sau thì mất chuỗi của ngày đó.
+        for (const item of list(p)) {
+          const naps = list(item, "dailyNapDTOS");
+          const calendarDate = first(dateStr(pick(item, "calendarDate")), ...naps.map((n) => dateStr(pick(n, "calendarDate"))));
+          if (!calendarDate || superseded(calendarDate)) continue;
+          const intervals = napIntervals(calendarDate, naps);
+          if (intervals.length > 0) putSeries(calendarDate, "nap", row.id, intervals);
+          else series.delete(`${calendarDate}|nap`);
+        }
+        break;
 
       case "activities-search": {
         for (const item of list(p)) {

@@ -6,6 +6,7 @@ describe("derived: Căng thẳng tự tính", () => {
   it.todo("stressBandOf: 25 là rest, 26 là low, 50 là low, 51 là medium, 75 là medium, 76 là high");
   it.todo("biên: stressBandOf xếp trên số đã làm tròn: 25,4 là rest, 25,5 là low");
   it.todo("biên: coveragePct 59,9 thì lowWear true ('Thiếu dữ liệu đeo'); 60 thì lowWear false");
+  it.todo("biên: mọi durations bằng 0 (chưa có giờ thức) với coveragePct 0 thì lowWear false hợp lệ, lowWear true bị từ chối");
   it.todo("biên: ngày không có mẫu nào có avg, max, band null, series rỗng");
   it.todo("gaps phân biệt activity, unmeasured, sleep để tô khác màu bốn dải");
   it.todo("lỗi: band lệch dải của avg, lowWear lệch coveragePct, giây âm hoặc lẻ bị từ chối");

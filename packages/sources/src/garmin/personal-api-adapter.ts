@@ -2,8 +2,10 @@
 // - Đổi key lấy token: POST <token path>, header `Authorization: ApiKey <key>`, thân phản hồi là JWT.
 // - Token sống 24 giờ, không có refresh: cache trong bộ nhớ theo băm SHA-256 của key tới gần hạn.
 // - Giãn cách ≥ 2 giây giữa hai lời gọi của cùng một key (kể cả lời gọi đổi token).
-// - Bản thô của buổi tập (`activities-search`, `activity-detail`) bị bỏ mọi trường toạ độ, địa danh và
-//   đường chạy trước khi trả cho code gọi: Kinetiq không lưu toạ độ ở bất kỳ bảng nào.
+// - Bản thô của buổi tập (`activities-search`, `activity-detail`) bị bỏ mọi trường toạ độ, địa danh,
+//   đường chạy và ảnh đính kèm trước khi trả cho code gọi: Kinetiq không lưu toạ độ ở bất kỳ bảng nào.
+// - Lỗi riêng của chi tiết một buổi tập (403, 5xx, hết giờ chờ) chỉ bỏ qua buổi đó; lỗi key, 429 và nhiều
+//   lỗi liên tiếp (nguồn đang sập) vẫn dừng cả lần kéo.
 // - Key và token không bao giờ nằm trong message, log hay stack: lỗi chỉ mang mã và lời cố định,
 //   không gắn lỗi gốc (`cause`) vì lỗi mạng có thể chứa chi tiết yêu cầu.
 // Lõi adapter không đọc biến môi trường; chỉ `createGarminPersonalApiAdapterFromEnv` đọc.
@@ -40,6 +42,11 @@ const TOKEN_FALLBACK_TTL_MS = 24 * 60 * 60 * 1000;
 /** Bỏ token sớm hơn hạn một chút để không gọi bằng token vừa hết hạn. */
 const TOKEN_EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
+/**
+ * Số lời gọi chi tiết buổi tập lỗi liên tiếp coi như nguồn đang sập: ném lỗi thay vì bỏ qua từng buổi, để
+ * không tốn mỗi buổi một lần chờ hết giờ.
+ */
+export const ACTIVITY_DETAIL_MAX_CONSECUTIVE_FAILURES = 3;
 /** Khoảng ngày tối đa một lần `fetchWindow` (endpoint khoảng của Garmin nhận tới 30 ngày). */
 export const GARMIN_MAX_WINDOW_DAYS = 30;
 
@@ -145,8 +152,9 @@ function jwtExpiryMs(token: string): number | undefined {
 }
 
 /**
- * Khoá toạ độ, địa danh và đường chạy trong JSON buổi tập của Garmin (`startLatitude`, `locationName`,
- * ảnh có `latitude`, …). Chốt sản phẩm: không lưu toạ độ, không vẽ đường chạy.
+ * Khoá toạ độ, địa danh, đường chạy và ảnh trong JSON buổi tập của Garmin (`startLatitude`, `locationName`,
+ * `activityImages` có `latitude` và link ảnh có thể mang EXIF vị trí, …). Chốt sản phẩm: không lưu toạ độ,
+ * không vẽ đường chạy.
  */
 export const LOCATION_KEYS: ReadonlySet<string> = new Set([
   "startLatitude",
@@ -158,6 +166,7 @@ export const LOCATION_KEYS: ReadonlySet<string> = new Set([
   "locationName",
   "geoPolylineDTO",
   "polyline",
+  "activityImages",
 ]);
 
 /** Bản sao của `value` đã bỏ mọi khoá trong `LOCATION_KEYS` ở mọi tầng; không đổi đầu vào. */
@@ -322,12 +331,25 @@ export class GarminPersonalApiAdapter implements HealthSource {
       case "per-activity": {
         const known = options.knownActivityDetailIds ?? new Set<string>();
         const out: RawSourcePayload[] = [];
+        let consecutiveFailures = 0;
         for (const item of fetched.filter((p) => p.endpoint === "activities-search").flatMap((p) => p.payload as unknown[])) {
           const id = activitySourceId(item);
           const startAt = activityStartAt(item);
           if (!id || !/^\d+$/.test(id) || !startAt || known.has(id)) continue;
-          // 404: buổi tập vừa bị xoá trên Garmin giữa hai lời gọi; bỏ qua, lần sau tìm hoạt động sẽ không còn nó.
-          const payload = await this.getJson(credentials, shape.build(id), { notFoundAsEmpty: true });
+          let payload: unknown;
+          try {
+            // 404: buổi tập vừa bị xoá trên Garmin giữa hai lời gọi; bỏ qua, lần sau tìm hoạt động sẽ không còn nó.
+            payload = await this.getJson(credentials, shape.build(id), { notFoundAsEmpty: true });
+            consecutiveFailures = 0;
+          } catch (err) {
+            // Lỗi riêng của buổi này (buổi riêng tư 403, 5xx, hết giờ): bỏ qua, không có bản thô nên lần sau
+            // kéo lại. Lỗi key, 429 hay nhiều lỗi liên tiếp thì dừng cả lần kéo như mọi endpoint khác.
+            if (!(err instanceof SourceError) || err.code !== "UPSTREAM_UNAVAILABLE") throw err;
+            consecutiveFailures += 1;
+            if (consecutiveFailures >= ACTIVITY_DETAIL_MAX_CONSECUTIVE_FAILURES) throw err;
+            options.onActivityDetailSkipped?.({ activityId: id, errorCode: err.code });
+            continue;
+          }
           if (isEmptyPayload(payload)) continue;
           const day = activityWindowDate(item, startAt);
           out.push({ endpoint: activityDetailEndpoint(id), windowStart: day, windowEnd: day, payload: stripLocationFields(payload) });

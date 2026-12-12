@@ -19,6 +19,7 @@ export type GarminEndpointKey =
   | "daily-stress"
   | "body-battery"
   | "sleep-daily"
+  | "sleep-summaries"
   | "hrv-daily"
   | "heart-rate-daily"
   | "spo2-daily"
@@ -120,6 +121,16 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     key: "sleep-daily",
     feeds: ["sleeps", "daily_metrics"],
     shape: { kind: "per-day", build: (d) => `/sleep-service/sleep/dailySleep?date=${d}` },
+  },
+  {
+    // Từng giấc ngủ trưa (`dailyNapDTOS[]`: giờ bắt đầu, kết thúc) của mỗi ngày trong khoảng; `sleep-daily`
+    // chỉ có tổng `napTimeSeconds`. Nhận khoảng 30 ngày (spike 14/11/2026).
+    key: "sleep-summaries",
+    feeds: ["day_series"],
+    shape: {
+      kind: "range",
+      build: (s, e) => `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${s}&endDate=${e}`,
+    },
   },
   {
     // HRV đêm, cao nhất 5 phút, trung bình tuần, khoảng nền, trạng thái, chuỗi 5 phút.

@@ -208,3 +208,14 @@ describe("normalizeGarmin: dữ liệu về muộn", () => {
   it.todo("trường đã có ở payload cũ nhưng vắng ở payload kéo sau rơi về nguồn kế tiếp (body-battery), không giữ số cũ");
   it.todo("fitness-age, menstrual-summary kéo lại cùng ngày: payload kéo sau thắng");
 });
+
+describe("normalizeGarmin: ngủ trưa từ sleep-summaries", () => {
+  it.todo("mỗi giấc trong dailyNapDTOS thành [phút bắt đầu, phút kết thúc] từ 00:00 giờ Việt Nam của calendarDate: 13:05–13:50 là [785, 830]");
+  it.todo("nhiều giấc trong ngày sắp theo phút bắt đầu; giấc 15:23:51–16:27:51 làm tròn thành [924, 988]");
+  it.todo("giấc thiếu napStartTimestampGMT hay napEndTimestampGMT, hoặc kết thúc không sau bắt đầu bị bỏ");
+  it.todo("ngày không có dailyNapDTOS hoặc mảng rỗng thì không có dòng day_series nap, không ghi 0");
+  it.todo("payload sleep-summaries kéo sau không còn giấc trưa của ngày chung thì chuỗi nap của ngày đó mất");
+  it.todo("ngày không có giấc ngủ chính: phần tử thiếu calendarDate lấy ngày từ dailyNapDTOS[].calendarDate");
+  it.todo("giấc trưa qua nửa đêm giữ phút kết thúc lớn hơn 1440, trong khoảng -1440…2880");
+  it.todo("các trường khác của sleep-summaries (giai đoạn ngủ, điểm) không đè sleeps hay daily_metrics của sleep-daily");
+});

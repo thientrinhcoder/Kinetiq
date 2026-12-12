@@ -294,7 +294,8 @@ export function stressDay(args: {
     }
   }
 
-  // Nhân trước rồi chia để độ phủ đúng 60% ra đúng 60, không lệch số thực.
+  // Nhân trước rồi chia để độ phủ đúng 60% ra đúng 60, không lệch số thực. Chưa có bước thức nào (đồng bộ
+  // ngay sau giờ dậy) thì độ phủ chưa xác định: ghi 0 nhưng không gắn `lowWear`.
   const coveragePct = awake === 0 ? 0 : (measuredAwake * 100) / awake;
   const avg = mean(scored.map((s) => s.score!));
   const sleepScores = steps.filter((s) => s.state === "sleep" && s.score !== null).map((s) => s.score!);
@@ -311,7 +312,7 @@ export function stressDay(args: {
     band: avg === null ? null : stressBandOf(avg),
     durations,
     coveragePct,
-    lowWear: coveragePct < STRESS_LOW_WEAR_COVERAGE_PCT,
+    lowWear: awake > 0 && coveragePct < STRESS_LOW_WEAR_COVERAGE_PCT,
     calibration,
     series,
     gaps: gapsOf(steps, (s) => (s.kind === "scored" ? null : GAP_KIND[s.kind])),

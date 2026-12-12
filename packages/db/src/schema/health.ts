@@ -589,9 +589,10 @@ export interface BodyBatteryEventRow {
 
 /**
  * Loại chuỗi trong ngày: `hrv` (HRV đêm, ms, 5 phút một mẫu), `body_battery` (mức 0–100 của Garmin),
- * `spo2` (SpO2 trung bình theo giờ, %), `hr_abnormal` (mốc nhịp tim vượt ngưỡng bất thường, nhịp/phút).
+ * `spo2` (SpO2 trung bình theo giờ, %), `hr_abnormal` (mốc nhịp tim vượt ngưỡng bất thường, nhịp/phút),
+ * `nap` (mỗi giấc ngủ trưa một cặp `[phút bắt đầu, phút kết thúc]` theo giờ Việt Nam của ngày bắt đầu giấc).
  */
-export const daySeriesKinds = ["hrv", "body_battery", "spo2", "hr_abnormal"] as const;
+export const daySeriesKinds = ["hrv", "body_battery", "spo2", "hr_abnormal", "nap"] as const;
 export type DaySeriesKind = (typeof daySeriesKinds)[number];
 
 /** Một điểm của chuỗi: `[phút từ 00:00 giờ Việt Nam của metric_date, giá trị | null]`; âm là trước nửa đêm. */
