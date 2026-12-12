@@ -18,4 +18,6 @@ describe("buildTrend", () => {
   it.todo("mã Garmin chưa từng có (VO2 max của tài khoản Cirqa): status unsupported");
   it.todo("mã có lịch sử nhưng khoảng trống: status no_data");
   it.todo("có cycle_days: thêm lớp cycle; không có thì bỏ trường cycle");
+  it.todo("nap.total mỗi ngày lấy sleeps.nap_seconds trước, không có thì daily_metrics.nap_seconds (đổi sang phút)");
+  it.todo("nap.total chưa từng có ở sleeps lẫn daily_metrics: unsupported; có lịch sử mà khoảng trống: no_data");
 });

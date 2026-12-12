@@ -86,6 +86,29 @@ call() { curl -s -w "\nHTTP %{http_code} %{time_total}s\n" -b "$MT/$1.jar" -H "O
 | MT-83-19 | Cách ly | `call b /api/activities/seed-7-2026-12-12` (của A); `call a /api/activities/25073232194` (của B); `call a /api/activities/25003648031` (của C); rồi `KINETIQ_ISOLATION_PORT=4923 pnpm --filter @kinetiq/api isolation:check -- --out $MT/isolation` | Ba lệnh curl đều 404 cùng câu. `isolation:check`: sáu màn (query `date` là ngày B có dữ liệu), xu hướng, catalog đạt với A (200, thân không chứa dấu của B) và khách (401); `/api/activities/act-<dấu>` của B: A 404, khách 401; dòng `derived_days` của B: A thấy 0. Tổng `76 route, 180 lượt kiểm: 180 đạt` |
 | MT-83-20 | p95 < 500 ms | `node tools/perf/today-p95.mjs --url "$API/api/<route>" --cookie-file $MT/a.cookie --requests 300 --concurrency 10 --warmup 30` cho từng route (cookie lấy từ `a.jar`, tệp quyền 600) | Mọi route p95 < 500 ms, `Không phải 2xx: 0` (bảng dưới) |
 | MT-83-21 | EXPLAIN | `explain analyze` truy vấn xu hướng (`generate_series` nối trái `daily_metrics`, `scores` chọn phiên bản, `derived_days`) 90 ngày của A | Thực thi < 1 ms; với `enable_seqscan=off` dùng `daily_metrics_natural_key (user_id, …)`; không cần index mới |
+| MT-83-22 | Ngủ trưa, ngày có giấc ngủ chính và ngủ trưa | Người có dữ liệu spike `sync:once` 16/10–14/11/2026 (garmin-fake): `call a "/api/metrics/sleep?date=2026-10-17"`; `call a "/api/metrics/sleep?date=2026-10-25"` | 17/10: `nap.total` `ok`, `value 64` (`sleeps.nap_seconds 3840`, `daily_metrics.nap_seconds` null); `naps` một giấc `startAt 2026-10-17T08:24:00.000Z`, `endAt …09:28:00.000Z` (15:24–16:28 giờ VN), `durationMin 64`, `source null`. 25/10: `nap.total 114`, `naps` hai giấc `[682, 718]` (11:22–11:58, 36p) và `[814, 892]` (13:34–14:52, 78p), sắp theo giờ bắt đầu |
+| MT-83-23 | Ngủ trưa, ngày chỉ có ngủ trưa | `call a "/api/metrics/sleep?date=2026-10-18"` | 18/10 không có giấc ngủ chính: `sleep.asleep` `no_data`, nhưng `nap.total` `ok` `93` (lấy `daily_metrics.nap_seconds 5580`); `naps` một giấc `[831, 924]` (13:51–15:24 giờ VN), `durationMin 93` |
+| MT-83-24 | Ngủ trưa, ngày không ngủ trưa | `call a "/api/metrics/sleep?date=2026-10-27"`; `call a "/api/metrics/sleep?date=2026-10-20"` | 27/10 (không có cột ngủ trưa ở hai bảng, người dùng từng có): `nap.total` `no_data`, `value null`, `naps []`. 20/10: Garmin báo `napTimeSeconds 0` nên `nap.total` `ok` `0` (số đo của nguồn, không phải thiếu dữ liệu), `naps []` |
+| MT-83-25 | Xu hướng `nap.total` | `call a "/api/metrics/trend?metric=nap.total&range=30&end=2026-11-14"` | `status ok`, 30 điểm; 17/10 `64`, 18/10 `93`, 20/10 `0`, 25/10 `114`, 06/11 `49` (ngày chỉ ngủ trưa, lấy từ `daily_metrics`); 4 ngày `null`. Người chưa từng có cột ngủ trưa ở cả `sleeps` lẫn `daily_metrics` (có dữ liệu khác): `status unsupported` |
+
+## Ngủ trưa (luồng `be-fix-w3`)
+
+Chạy 12/12/2026 trên `kinetiq_e5_befix` (API cổng 4953, garmin-fake cổng 4954, `.env` có
+`GARMIN_PERSONAL_API_BASE_URL=http://127.0.0.1:4954`): MT-83-22 … MT-83-25 **đạt**. Dữ liệu: một người (Quản trị)
+nối key giả `fake-key-mt83n-…` (tệp tạm quyền 600), `sync:once` 16/10–14/11/2026 từ spike, rồi `scores:recompute`
+15/10–14/11. Phản hồi thực tế (cookie không ghi):
+
+```text
+GET /api/metrics/sleep?date=2026-10-17 -> nap.total {status: ok, value: 64}; naps [{startAt: 2026-10-17T08:24:00.000Z, endAt: 2026-10-17T09:28:00.000Z, durationMin: 64, source: null}]
+GET /api/metrics/sleep?date=2026-10-18 -> sleep.asleep no_data; nap.total {ok, 93}; naps [{startAt: 2026-10-18T06:51:00.000Z, endAt: 2026-10-18T08:24:00.000Z, durationMin: 93, source: null}]
+GET /api/metrics/sleep?date=2026-10-25 -> nap.total {ok, 114}; naps 2 giấc (36p, 78p)
+GET /api/metrics/sleep?date=2026-10-27 -> nap.total {no_data, null}; naps []
+GET /api/metrics/sleep?date=2026-10-20 -> nap.total {ok, 0}; naps []
+GET /api/metrics/trend?metric=nap.total&range=30&end=2026-11-14 -> ok; 17/10 64, 18/10 93, 20/10 0, 25/10 114, 06/11 49; 4 ngày null
+```
+
+`nap.sessions` là mã `list`: giá trị nằm ở trường `naps`, không ở `metrics`; suy được từ `day_series` `nap` nên
+trả đúng cả ngày chỉ ngủ trưa.
 
 ## Kết quả lần chạy 12/12/2026
 

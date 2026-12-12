@@ -5,6 +5,7 @@ import {
   buildScreenSeries,
   type MetricCode,
   type MetricInput,
+  type NapSession,
   type RecoveryScreenResponse,
   type SleepScreenResponse,
 } from "@kinetiq/contracts";
@@ -16,6 +17,7 @@ import {
   SLEEP_COLUMNS,
   applyNeverSeen,
   codesOf,
+  napTotalMinutes,
   nightOfClock,
   readEverSeen,
   num,
@@ -50,6 +52,8 @@ export async function buildSleepScreen(tx: UserTransaction, ctx: ScreenContext):
     ...valuesFromRow(night, SLEEP_COLUMNS),
     ...valuesFromRow(day, daily, ranges),
   };
+  values["nap.total"] = napTotalMinutes(night, day);
+  const napSeries = await readDaySeries(tx, userId, date, ["nap"]);
   const seen = new Set([
     ...(await readEverSeen(tx, sleeps, userId, SLEEP_COLUMNS)),
     ...(await readEverSeen(tx, dailyMetrics, userId, daily, ranges)),
@@ -62,9 +66,22 @@ export async function buildSleepScreen(tx: UserTransaction, ctx: ScreenContext):
     ...screenHeader("sleep", ctx),
     metrics: buildScreenMetrics("sleep", applyNeverSeen(values, tracked, seen, ctx.hasAnyData)),
     series: buildScreenSeries("sleep", {}),
-    // Gói Personal chưa có endpoint liệt kê từng giấc ngủ trưa (`nap.sessions`); chỉ có tổng `nap.total`.
-    naps: [],
+    // `nap.sessions`: từng giấc lưu ở `day_series` loại `nap`; Garmin không trả nguồn ghi nên `source` là `null`.
+    naps: napSessions(napSeries.get("nap"), date),
   });
+}
+
+/** Các giấc ngủ trưa `[phút bắt đầu, phút kết thúc]` → `{ startAt, endAt, durationMin, source }`, sắp theo giờ bắt đầu; cặp hỏng bị bỏ. */
+function napSessions(points: DaySeriesPoint[] | undefined, date: string): NapSession[] {
+  return (points ?? [])
+    .filter((p): p is [number, number] => Array.isArray(p) && Number.isFinite(p[0]) && typeof p[1] === "number" && Number.isFinite(p[1]) && p[1] > p[0])
+    .sort((a, b) => a[0] - b[0])
+    .map(([start, end]) => ({
+      startAt: instantAt(date, Math.round(start)).toISOString(),
+      endAt: instantAt(date, Math.round(end)).toISOString(),
+      durationMin: Math.round(end - start),
+      source: null,
+    }));
 }
 
 /** Mốc nhịp tim cao bất thường của Garmin: `[phút, bpm]` → `{ at, bpm }`; điểm hỏng bị bỏ. */

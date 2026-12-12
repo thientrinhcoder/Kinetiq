@@ -44,7 +44,9 @@ type ScoreSource = { kind: "score"; scoreKind: "recovery" | "sleep" | "strain"; 
 type ClockSource = { kind: "sleepClock"; column: "sleep_start" | "sleep_end" };
 /** Căng thẳng, Năng lượng tự tính ở `derived_days`: chỉ đọc một trường số của `summary` (không đọc chuỗi trong ngày). */
 type DerivedSource = { kind: "derived"; derivedKind: "stress" | "energy"; field: string };
-export type TrendSource = ColumnSource | ScoreSource | ClockSource | DerivedSource;
+/** Tổng ngủ trưa: `sleeps.nap_seconds` của ngày có giấc ngủ chính, không thì `daily_metrics.nap_seconds`. */
+type NapSource = { kind: "nap"; spec: ColumnMetric<Record<string, unknown>> };
+export type TrendSource = ColumnSource | ScoreSource | ClockSource | DerivedSource | NapSource;
 
 function columnSources(table: PgTable, dateColumn: string, specs: ReadonlyArray<ColumnMetric<never>>): Array<[MetricCode, TrendSource]> {
   return specs
@@ -62,6 +64,7 @@ const SOURCES = new Map<MetricCode, TrendSource>([
   ...columnSources(sleeps, "sleepDate", SLEEP_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
   ...columnSources(fitnessMetrics, "metricDate", FITNESS_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
   ...columnSources(bodyMeasurements, "measureDate", BODY_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
+  ["nap.total", { kind: "nap", spec: DAILY_COLUMNS.find((c) => c.code === "nap.total") as ColumnMetric<Record<string, unknown>> }],
   ["sleep.start", { kind: "sleepClock", column: "sleep_start" }],
   ["sleep.end", { kind: "sleepClock", column: "sleep_end" }],
   ["sleep.score", { kind: "score", scoreKind: "sleep", expr: scoreValue }],
@@ -105,6 +108,12 @@ function trendQuery(source: TrendSource, userId: string, from: string, end: stri
     const user = columnOf(source.table, "userId");
     return sql`select to_char(g.d, 'YYYY-MM-DD') as date, avg(${value})::float8 as value
       from ${days} left join ${source.table} on ${user} = ${userId} and ${date} = g.d::date
+      group by g.d order by g.d`;
+  }
+  if (source.kind === "nap") {
+    return sql`select to_char(g.d, 'YYYY-MM-DD') as date, avg(coalesce(s.nap_seconds, d.nap_seconds))::float8 as value
+      from ${days} left join sleeps s on s.user_id = ${userId} and s.sleep_date = g.d::date
+      left join daily_metrics d on d.user_id = ${userId} and d.metric_date = g.d::date
       group by g.d order by g.d`;
   }
   if (source.kind === "sleepClock") {
@@ -164,6 +173,13 @@ async function readCycle(tx: UserTransaction, userId: string, from: string, end:
 async function neverSeen(tx: UserTransaction, userId: string, code: MetricCode, source: TrendSource): Promise<boolean> {
   if (METRIC_CATALOG[code].source !== "G") return false;
   if (source.kind === "column") return !(await readEverSeen(tx, source.table, userId, [source.spec])).has(code);
+  if (source.kind === "nap") {
+    const [inSleeps, inDaily] = await Promise.all([
+      readEverSeen(tx, sleeps, userId, SLEEP_COLUMNS.filter((c) => c.code === code)),
+      readEverSeen(tx, dailyMetrics, userId, [source.spec]),
+    ]);
+    return !inSleeps.has(code) && !inDaily.has(code);
+  }
   if (source.kind === "sleepClock") {
     const [row] = await tx.select({ id: sleeps.id }).from(sleeps).where(eq(sleeps.userId, userId)).limit(1);
     return row === undefined;
@@ -194,7 +210,7 @@ export async function buildTrend(tx: UserTransaction, input: TrendInput): Promis
     value:
       value === null || !Number.isFinite(value)
         ? null
-        : source.kind === "column"
+        : source.kind === "column" || source.kind === "nap"
           ? convertColumnValue(source.spec, value)
           : roundForCode(metric, value),
   }));
