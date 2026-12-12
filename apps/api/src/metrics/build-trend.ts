@@ -23,7 +23,6 @@ import {
   roundForCode,
   type ColumnMetric,
 } from "./metric-columns.js";
-import { readDerivedDays, type DerivedDay } from "./derived-days.js";
 import { readBandsAt } from "./recovery-baselines.js";
 import { CHRONIC_LOAD_DAYS } from "./screen-context.js";
 
@@ -41,7 +40,8 @@ type ColumnSource = {
 };
 type ScoreSource = { kind: "score"; scoreKind: "recovery" | "sleep" | "strain"; expr: (t: SQL) => SQL; chronic?: boolean };
 type ClockSource = { kind: "sleepClock"; column: "sleep_start" | "sleep_end" };
-type DerivedSource = { kind: "derived"; pick: (day: DerivedDay) => number | null };
+/** Căng thẳng, Năng lượng tự tính ở `derived_days`: chỉ đọc một trường số của `summary` (không đọc chuỗi trong ngày). */
+type DerivedSource = { kind: "derived"; derivedKind: "stress" | "energy"; field: string };
 export type TrendSource = ColumnSource | ScoreSource | ClockSource | DerivedSource;
 
 function columnSources(table: PgTable, dateColumn: string, specs: ReadonlyArray<ColumnMetric<never>>): Array<[MetricCode, TrendSource]> {
@@ -73,10 +73,10 @@ const SOURCES = new Map<MetricCode, TrendSource>([
   ["load.acute", { kind: "score", scoreKind: "strain", expr: loadPath("acute") }],
   ["load.chronic", { kind: "score", scoreKind: "strain", expr: loadPath("chronic"), chronic: true }],
   ["load.acwr", { kind: "score", scoreKind: "strain", expr: loadPath("acwr"), chronic: true }],
-  ["stress.self_avg", { kind: "derived", pick: (d) => d.stress?.avg ?? null }],
-  ["stress.self_sleep_avg", { kind: "derived", pick: (d) => d.stress?.sleepAvg ?? null }],
-  ["energy.self_wake", { kind: "derived", pick: (d) => d.energy?.atWake ?? null }],
-  ["energy.self_bed", { kind: "derived", pick: (d) => d.energy?.atBed ?? null }],
+  ["stress.self_avg", { kind: "derived", derivedKind: "stress", field: "avg" }],
+  ["stress.self_sleep_avg", { kind: "derived", derivedKind: "stress", field: "sleepAvg" }],
+  ["energy.self_wake", { kind: "derived", derivedKind: "energy", field: "atWake" }],
+  ["energy.self_bed", { kind: "derived", derivedKind: "energy", field: "atBed" }],
 ]);
 
 /** Nguồn xu hướng của mã; mọi mã `trend: true` của danh mục phải có nguồn (kiểm khi khởi động). */
@@ -101,7 +101,7 @@ interface DayRow {
 }
 
 /** Một truy vấn tổng hợp theo ngày cho nguồn từ database; `chronicFrom` là ngày đầu hiện tải 28 ngày. */
-function trendQuery(source: Exclude<TrendSource, DerivedSource>, userId: string, from: string, end: string, chronicFrom: string | null): SQL {
+function trendQuery(source: TrendSource, userId: string, from: string, end: string, chronicFrom: string | null): SQL {
   const days = sql`generate_series(${from}::date::timestamp, ${end}::date::timestamp, interval '1 day') as g(d)`;
   if (source.kind === "column") {
     const value = columnOf(source.table, source.spec.column);
@@ -115,6 +115,16 @@ function trendQuery(source: Exclude<TrendSource, DerivedSource>, userId: string,
     return sql`select to_char(g.d, 'YYYY-MM-DD') as date,
         avg(extract(epoch from (s.${sql.raw(source.column)} - (g.d at time zone 'Asia/Ho_Chi_Minh'))) / 60)::float8 as value
       from ${days} left join sleeps s on s.user_id = ${userId} and s.sleep_date = g.d::date
+      group by g.d order by g.d`;
+  }
+  if (source.kind === "derived") {
+    // Mỗi (ngày, loại) đọc phiên bản công thức hiện hành nếu có, không thì phiên bản mới nhất (như `readDerivedDays`).
+    const derived = sql`(select distinct on (metric_date) metric_date, summary from derived_days
+        where user_id = ${userId} and kind = ${source.derivedKind} and metric_date between ${from}::date and ${end}::date
+        order by metric_date, (algo_version = ${ALGO_VERSION}) desc, string_to_array(algo_version, '.')::int[] desc) t`;
+    return sql`select to_char(g.d, 'YYYY-MM-DD') as date,
+        avg(case when jsonb_typeof(t.summary -> ${source.field}) = 'number' then (t.summary ->> ${source.field})::float8 end)::float8 as value
+      from ${days} left join ${derived} on t.metric_date = g.d::date
       group by g.d order by g.d`;
   }
   // Điểm: mỗi ngày đọc phiên bản công thức hiện hành nếu có, không thì phiên bản mới nhất (như GET /api/scores).
@@ -179,19 +189,9 @@ export async function buildTrend(tx: UserTransaction, input: TrendInput): Promis
   if (!source) throw new Error(`build-trend: mã ${metric} có xu hướng mà chưa có nguồn`);
   const from = shiftDate(end, -(range - 1));
 
-  let rows: DayRow[];
-  if (source.kind === "derived") {
-    const derived = await readDerivedDays(tx, userId, from, end);
-    rows = Array.from({ length: range }, (_, i) => {
-      const date = shiftDate(from, i);
-      const day = derived.get(date);
-      return { date, value: day ? source.pick(day) : null };
-    });
-  } else {
-    const chronicFrom = input.firstDataDate === null ? null : shiftDate(input.firstDataDate, CHRONIC_LOAD_DAYS - 1);
-    const result = await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom));
-    rows = result.rows.map((r) => ({ date: r.date, value: r.value === null ? null : Number(r.value) }));
-  }
+  const chronicFrom = input.firstDataDate === null ? null : shiftDate(input.firstDataDate, CHRONIC_LOAD_DAYS - 1);
+  const result = await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom));
+  const rows: DayRow[] = result.rows.map((r) => ({ date: r.date, value: r.value === null ? null : Number(r.value) }));
 
   const points = rows.map(({ date, value }) => ({
     date,

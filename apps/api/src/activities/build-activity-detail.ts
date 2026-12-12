@@ -97,6 +97,8 @@ export function physiologicalDate(startAt: Date, mainSleepEnd: Date | null): str
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const field = (item: unknown, key: string): unknown => (item !== null && typeof item === "object" ? (item as Record<string, unknown>)[key] : undefined);
 const optional = (v: unknown): number | null => (finite(v) ? v : null);
+/** Số thô của Garmin làm tròn `digits` chữ số (tốc độ 2, quãng đường và nhịp bước 1); vắng là `null`. */
+const rounded = (v: unknown, digits: number): number | null => (finite(v) ? Math.round(v * 10 ** digits) / 10 ** digits : null);
 
 /**
  * `splitSummaries` thô của Garmin → tổng theo loại đoạn. Bỏ dòng tổng `INTERVAL_ACTIVE`, dòng thiếu
@@ -116,15 +118,15 @@ export function splitSummariesFrom(raw: unknown): ActivitySplitSummary[] {
       noOfSplits: field(item, "noOfSplits"),
       durationMin: duration === null ? null : round1(duration / 60),
       movingMin: moving === null ? null : round1(moving / 60),
-      distanceM: optional(field(item, "distance")),
-      avgSpeedMps: optional(field(item, "averageSpeed")),
-      maxSpeedMps: optional(field(item, "maxSpeed")),
+      distanceM: rounded(field(item, "distance"), 1),
+      avgSpeedMps: rounded(field(item, "averageSpeed"), 2),
+      maxSpeedMps: rounded(field(item, "maxSpeed"), 2),
       avgHr: optional(field(item, "averageHR")),
       maxHr: optional(field(item, "maxHR")),
       avgPowerW: optional(field(item, "averagePower")),
-      avgCadence: optional(field(item, "averageRunCadence")),
-      elevationGainM: optional(field(item, "elevationGain")),
-      elevationLossM: optional(field(item, "elevationLoss")),
+      avgCadence: rounded(field(item, "averageRunCadence"), 1),
+      elevationGainM: rounded(field(item, "elevationGain"), 1),
+      elevationLossM: rounded(field(item, "elevationLoss"), 1),
       kcal: optional(field(item, "calories")),
     });
     if (!parsed.success) continue;

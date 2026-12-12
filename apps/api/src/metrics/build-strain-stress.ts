@@ -84,24 +84,24 @@ export function bodyBatteryEvents(rows: readonly BodyBatteryEventRow[] | null): 
   return out.sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 }
 
-/** Mã tự tính của màn Stress lấy từ chính `StressDay`, `EnergyDay` đã lưu (cùng nguồn với chi tiết). */
+/** Mã tự tính của màn Stress lấy từ chính `StressDay`, `EnergyDay` đã lưu (cùng nguồn với chi tiết), làm tròn theo danh mục. */
 function derivedValues(stress: StressDay | null, energy: EnergyDay | null): Partial<Record<MetricCode, MetricInput>> {
   return {
-    "stress.self_avg": stress?.avg ?? null,
-    "stress.self_max": stress?.max ?? null,
-    "stress.self_sleep_avg": stress?.sleepAvg ?? null,
-    "stress.self_duration.rest": stress?.durations.rest ?? null,
-    "stress.self_duration.low": stress?.durations.low ?? null,
-    "stress.self_duration.medium": stress?.durations.medium ?? null,
-    "stress.self_duration.high": stress?.durations.high ?? null,
-    "stress.self_duration.activity": stress?.durations.activity ?? null,
-    "stress.self_duration.unmeasured": stress?.durations.unmeasured ?? null,
-    "stress.self_coverage": stress?.coveragePct ?? null,
-    "energy.self_wake": energy?.atWake ?? null,
-    "energy.self_bed": energy?.atBed ?? null,
-    "energy.self_min": energy?.min ?? null,
-    "energy.self_charged": energy?.charged ?? null,
-    "energy.self_drained": energy?.drained ?? null,
+    "stress.self_avg": num("stress.self_avg", stress?.avg),
+    "stress.self_max": num("stress.self_max", stress?.max),
+    "stress.self_sleep_avg": num("stress.self_sleep_avg", stress?.sleepAvg),
+    "stress.self_duration.rest": num("stress.self_duration.rest", stress?.durations.rest),
+    "stress.self_duration.low": num("stress.self_duration.low", stress?.durations.low),
+    "stress.self_duration.medium": num("stress.self_duration.medium", stress?.durations.medium),
+    "stress.self_duration.high": num("stress.self_duration.high", stress?.durations.high),
+    "stress.self_duration.activity": num("stress.self_duration.activity", stress?.durations.activity),
+    "stress.self_duration.unmeasured": num("stress.self_duration.unmeasured", stress?.durations.unmeasured),
+    "stress.self_coverage": num("stress.self_coverage", stress?.coveragePct),
+    "energy.self_wake": num("energy.self_wake", energy?.atWake),
+    "energy.self_bed": num("energy.self_bed", energy?.atBed),
+    "energy.self_min": num("energy.self_min", energy?.min),
+    "energy.self_charged": num("energy.self_charged", energy?.charged),
+    "energy.self_drained": num("energy.self_drained", energy?.drained),
   };
 }
 

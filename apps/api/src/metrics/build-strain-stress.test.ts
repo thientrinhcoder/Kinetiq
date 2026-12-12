@@ -18,6 +18,7 @@ describe("bodyBatteryEvents", () => {
 
 describe("buildStressScreen", () => {
   it.todo("chỉ số căng thẳng của Garmin từ daily_metrics");
-  it.todo("mã tự tính stress.self_* và energy.self_* là no_data khi chưa nối derived_days");
+  it.todo("mã tự tính stress.self_* và energy.self_* lấy từ derived_days, làm tròn theo danh mục (33,79 thành 34)");
+  it.todo("ngày chưa có dòng derived_days: stressDay, energyDay null và mã tự tính no_data, không bao giờ unsupported");
   it.todo("energy.vendor_series là chuỗi Body Battery của ngày");
 });
