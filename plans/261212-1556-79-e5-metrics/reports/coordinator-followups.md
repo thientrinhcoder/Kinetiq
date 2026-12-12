@@ -29,3 +29,9 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-metrics-api | Bốn mã không có cột lưu luôn trả `no_data` (khớp mục be-ingest ở trên) | chủ dự án quyết story sau | Mở |
 | be-metrics-api | Màn Hồi phục p95 178,8 ms vì tính lại 90 ngày lịch sử lệch nền mỗi lần gọi | đợt 4 perf #108 đo trên iPhone; tối ưu nếu vượt ngưỡng | Mở |
 | be-metrics-api | Log `isolation-check` che giá trị `metric`, `range` thành `<B>` (chỉ hiển thị) | — | Bỏ qua |
+| review-wave2 | Năng lượng tính tiếp từ số dư của ngày chưa đóng (`atBed` null) | `be-derived` sửa trước đợt 3 | Mở |
+| review-wave2 | Đổi `ALGO_VERSION` không xếp `recompute-derived` cho lịch sử | `be-derived` sửa cùng lượt | Mở |
+| review-wave2 | Lượt tính đầu đọc toàn bộ mẫu nhịp tim vào bộ nhớ, hạn 600 giây | đợt 4 perf đo | Mở |
+| review-wave2 | Chi tiết hoạt động không lọc `source`, `limit(1)` chưa sắp thứ tự | chỉ một nguồn Garmin ở E5; sửa khi thêm nguồn | Ghi nhận |
+| fixture-fix | `hrZones` màn Gắng sức (85p) không bằng tổng hai buổi mẫu (77p) | giữ: fixture màn độc lập, chú thích đã ghi | Đã chốt |
+| fixture-fix | Fixture Hôm nay E4 vẫn nêu chuỗi HRV `58, 52, 49` (không kèm nền) | giữ ở E5; không mâu thuẫn trên màn Hôm nay | Đã chốt |
