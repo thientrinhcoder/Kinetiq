@@ -1,6 +1,8 @@
 // Khuyến nghị trong ngày bằng luật cố định (Spec §10). Hàm thuần: cùng đầu vào cho cùng kết quả.
-// Phạm vi E4: §10.1 không có "khuyên đi khám" và hồ sơ trợ lý; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5.
-// §10.6 (Căng thẳng, Năng lượng) và §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`.
+// Phạm vi: §10.1 không có "khuyên đi khám" và hồ sơ trợ lý; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5; §10.6
+// thở chậm và Năng lượng 14:00 khi người gọi truyền Căng thẳng, Năng lượng tự tính (không truyền thì bỏ và
+// ghi `facts.skipped` như trước). §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`. Luật §10.6 không đổi
+// driver nên không đổi thứ tự ưu tiên §10.1; Năng lượng 14:00 thấp chỉ hạ dòng tập cường độ cao.
 // Thứ tự ưu tiên của driver: ốm → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
 // dải vàng → xanh với ACWR cao → xanh.
 import {
@@ -19,10 +21,12 @@ import {
   RECOVERY_ITEMS,
   SKIPPED_REASONS,
   SLEEP_ITEMS,
+  STRESS_ENERGY_ITEMS,
   TRAINING,
   nutritionItem,
 } from "./copy.js";
 import { RECOMMEND } from "./params.js";
+import { evaluateEnergyRule, evaluateStressRule } from "./stress-energy.js";
 import type { RecommendInput } from "./types.js";
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -203,7 +207,10 @@ export function recommend(input: RecommendInput): Recommendation {
         return TRAINING.green(sport);
     }
   };
-  const text = trainingText();
+  // §10.6 Năng lượng 14:00 dưới 30: không gợi ý cường độ cao (chỉ dòng xanh thường là cường độ cao).
+  const energyFacts = input.energyToday ? evaluateEnergyRule(input.energyToday, input.date) : null;
+  const lowEnergyHighIntensity = energyFacts?.low === true && driver === "recovery_green";
+  const text = lowEnergyHighIntensity ? STRESS_ENERGY_ITEMS.lowEnergyTraining : trainingText();
   items.push({ kind: "training", text });
 
   // §10.3 giấc ngủ.
@@ -241,13 +248,34 @@ export function recommend(input: RecommendInput): Recommendation {
   const nutritionText = nutritionItem({ caffeineCutoff, dinnerCutoff, waterMl });
   if (nutritionText !== null) items.push({ kind: "nutrition", text: nutritionText });
 
-  // §10.6, §10.7 chưa làm trong E4.
-  skipped.push({ rule: "stress_energy", reason: SKIPPED_REASONS.stressEnergy });
+  // §10.6 Căng thẳng và Năng lượng tự tính; người gọi chưa truyền thì bỏ như trước E5.
+  let stressFacts: RecommendationFacts["stress"];
+  let energyFactsOut: RecommendationFacts["energy"];
+  if (input.stressDays === undefined && input.energyToday === undefined) {
+    skipped.push({ rule: "stress_energy", reason: SKIPPED_REASONS.stressEnergy });
+  } else {
+    const stress = evaluateStressRule(input.stressDays ?? [], input.date);
+    if (stress.status === "skipped") {
+      stressFacts = null;
+      skipped.push({ rule: "stress_breathing", reason: SKIPPED_REASONS[stress.reason] });
+    } else {
+      stressFacts = stress.facts;
+      if (stress.facts.breathingAt !== null) {
+        items.push({ kind: "recovery", text: STRESS_ENERGY_ITEMS.breathing(stress.facts.breathingAt) });
+      }
+    }
+    energyFactsOut = energyFacts;
+    if (energyFacts === null) skipped.push({ rule: "energy_rest", reason: SKIPPED_REASONS.energyAt1400 });
+    else if (energyFacts.low) items.push({ kind: "recovery", text: STRESS_ENERGY_ITEMS.rest(energyFacts.at1400) });
+  }
   skipped.push({ rule: "journal_habits", reason: SKIPPED_REASONS.journalHabits });
 
   const facts = emptyFacts();
   facts.caffeineCutoff = caffeineCutoff;
   facts.dinnerCutoff = dinnerCutoff;
   facts.waterMl = waterMl;
-  return { status: "ready", driver, headline: HEADLINES[driver], items, targetStrain: target, facts };
+  if (stressFacts !== undefined) facts.stress = stressFacts;
+  if (energyFactsOut !== undefined) facts.energy = energyFactsOut;
+  const headline = lowEnergyHighIntensity ? STRESS_ENERGY_ITEMS.lowEnergyHeadline : HEADLINES[driver];
+  return { status: "ready", driver, headline, items, targetStrain: target, facts };
 }

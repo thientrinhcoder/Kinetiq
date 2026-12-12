@@ -38,6 +38,22 @@ describe("recommend: dinh dưỡng, nước (§10.5)", () => {
   it.todo("không gợi ý calo, thực đơn, thực phẩm bổ sung, liều lượng");
 });
 
+describe("recommend: Căng thẳng và Năng lượng (§10.6)", () => {
+  it.todo("Căng thẳng TB hôm qua ≥ μ + 1σ: thêm dòng Thở chậm 5 phút, khoảng 6 nhịp/phút, lúc HH:mm vào mục recovery");
+  it.todo("tỷ lệ dải Cao hôm qua ≥ μ + 1σ dù Căng thẳng TB bình thường: vẫn gợi ý thở chậm");
+  it.todo("không vượt ngưỡng nào: không có dòng thở, facts.stress.triggered false, breathingAt null");
+  it.todo("biên: Căng thẳng TB đúng μ + 1σ thì bật, thấp hơn 0,1 thì không");
+  it.todo("đủ 7 ngày gần nhất: khung là giờ có Căng thẳng TB cao nhất trong 08:00–20:00, breathingWindow peak_hour");
+  it.todo("thiếu một trong 7 ngày gần nhất: gợi ý 15:00, breathingWindow default");
+  it.todo("Năng lượng 14:00 dưới 30 ở dải xanh: thêm dòng nghỉ 10–20 phút, đổi dòng tập và câu mở đầu sang nhẹ, driver giữ recovery_green");
+  it.todo("Năng lượng 14:00 dưới 30 ở dải vàng hoặc đỏ: chỉ thêm dòng nghỉ, giữ dòng tập và câu mở đầu theo driver");
+  it.todo("biên: Năng lượng 14:00 đúng 30 hoặc 29,6 (hiển thị 30) không thấp; 29,4 thấp");
+  it.todo("chưa có điểm 14:00 hoặc không có Năng lượng hôm nay: bỏ luật, ghi facts.skipped energy_rest, facts.energy null");
+  it.todo("không có Căng thẳng hôm qua hoặc nền dưới 7 ngày: bỏ luật thở, ghi facts.skipped stress_breathing, facts.stress null");
+  it.todo("luật §10.6 không đổi driver: ốm, cảnh báo, dải đỏ vẫn thắng; Strain mục tiêu giữ theo driver");
+  it.todo("ném RangeError khi Năng lượng thuộc ngày khác hoặc Căng thẳng TB ngoài 0–100");
+});
+
 describe("recommend: thứ tự ưu tiên (§10.1)", () => {
   it.todo("ốm thắng cảnh báo HRV, cảnh báo HRV thắng dải đỏ");
   it.todo("cảnh báo thứ tự HRV, nhịp nghỉ, nhịp thở khi nhiều cảnh báo cùng bật");
@@ -47,7 +63,8 @@ describe("recommend: thứ tự ưu tiên (§10.1)", () => {
 describe("recommend: thiếu đầu vào và lỗi", () => {
   it.todo("không có Hồi phục: status insufficient_data, driver none, headline Chưa đủ dữ liệu để gợi ý");
   it.todo("thiếu cân nặng, giờ ngủ, tải, Strain mục tiêu: bỏ luật và ghi facts.skipped kèm lý do");
-  it.todo("luôn ghi facts.skipped cho Căng thẳng, Năng lượng và thói quen");
+  it.todo("không truyền Căng thẳng và Năng lượng tự tính: ghi facts.skipped stress_energy như trước, facts không có stress, energy");
+  it.todo("luôn ghi facts.skipped cho thói quen");
   it.todo("ném RangeError khi Hồi phục ngoài 0–100, dải không khớp điểm, cân nặng không dương, giờ ngủ sai dạng");
   it.todo("kết quả luôn hợp lệ với RecommendationSchema; headline ≤ 36 ký tự, dòng đầu ≤ 70 ký tự");
 });

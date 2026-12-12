@@ -21,3 +21,4 @@ export * from "./recommend/recommend.js";
 export * from "./stress/stress.js";
 export * from "./energy/energy.js";
 export * from "./baseline-deviation.js";
+export * from "./recommend/stress-energy.js";

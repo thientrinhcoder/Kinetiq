@@ -42,10 +42,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Mười bảy bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Mười tám bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười bảy bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz` (riêng `derived_days` chỉ có `computed_at`). RLS bật và ép (`FORCE`) trên đúng mười tám bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -67,6 +67,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `fitness_metrics` | VO2 max và tuổi thể lực theo ngày | `(user_id, source, metric_date)` |
 | `body_measurements` | Lần cân sau cùng của ngày và thành phần cơ thể | `(user_id, source, measure_date)` |
 | `cycle_days` | Ngày trong chu kỳ kinh nguyệt và giai đoạn | `(user_id, source, cycle_date)` |
+| `derived_days` | Căng thẳng và Năng lượng tự tính theo ngày (chuỗi 2 phút, tổng hợp, hiệu chỉnh, số dư Năng lượng) | `(user_id, metric_date, kind, algo_version)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -208,6 +209,32 @@ có dòng.
 
 **`cycle_days`**: `cycle_date`; `phase` (`menstrual`, `follicular`, `ovulation`, `luteal`, null khi
 nguồn không đủ thông tin); `day_in_cycle` (≥ 1); `cycle_start` (≤ `cycle_date`); `predicted`.
+
+**`derived_days`** (từ 0015): Căng thẳng (Spec §16) và Năng lượng (Spec §17) do worker tự tính, không gắn
+nguồn. `metric_date`; `kind` (`stress`, `energy`); `algo_version`; `summary jsonb` (object) là `StressDay`
+hoặc `EnergyDay` của `@kinetiq/contracts` bỏ `series` và `calibration`; `series jsonb` (mảng)
+`[[phút từ 00:00 giờ Việt Nam, giá trị | null], …]` (Căng thẳng mỗi 2 phút, `null` ở bước không tính;
+Năng lượng mỗi 10 phút); `calibration jsonb` (object; Căng thẳng: nền nhịp nghỉ theo §2.2, Năng lượng:
+`calibrating`/`ready` với `daysCollected` 0…3); `carry jsonb` số dư mang sang ngày sau
+`{ level, gapMin, daysCollected }` (CHECK: bắt buộc ở `energy`, null ở `stress`); `computed_at` lần tính gần
+nhất. Đối tượng đầy đủ để trả API là `{ ...summary, calibration, series }`, parse lại bằng `StressDaySchema`
+hoặc `EnergyDaySchema`. Ngày D của cả hai là cửa sổ từ `sleep_start` giấc chính D (thiếu thì 04:00 D) tới
+`sleep_start` giấc chính D + 1 (thiếu thì 04:00 D + 1), cắt ở lần đồng bộ cuối khi ngày chưa hết. Ngày không
+có mẫu nhịp tim thì không có dòng (thiếu dữ liệu, không ghi 0). Nền 28 ngày của `stress.avg` không lưu: tính
+khi đọc bằng `stressBaselines` của `@kinetiq/scoring` từ các dòng `stress` trước ngày đó.
+
+Job `recompute-derived` (xếp sau mỗi job `recompute-scores` xong, cùng ngày) tính lại trong một transaction
+giữ `pg_advisory_xact_lock` theo người dùng: Căng thẳng các ngày đổi P và P + 1 (chỉ cập nhật dòng có nội
+dung khác, bỏ qua `updatedAt`, nên `computed_at` chỉ đổi ở ngày thật sự đổi), Năng lượng tuần tự từ ngày
+sớm nhất đổi tới hôm nay, bắt đầu từ `carry` của dòng `energy` gần nhất trước đó (không có thì từ ngày đầu có
+mẫu, E = 50). Giấc ngủ trưa đọc từ `day_series` loại `nap` (`[[phút bắt đầu, phút kết thúc], …]`), chưa có
+dòng thì coi như không ngủ trưa.
+
+```bash
+# Tính lại Căng thẳng mọi ngày từ --from tới hôm nay và Năng lượng tuần tự (không qua hàng đợi); cần
+# scores:recompute của khoảng đó trước để có Hồi phục và nhu cầu ngủ. Mã thoát 1 khi có ngày không qua schema.
+pnpm --filter @kinetiq/worker derived:recompute -- --user <email hoặc id> --from YYYY-MM-DD
+```
 
 ## Từ bản thô tới bảng chuẩn hoá
 
@@ -534,6 +561,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0012_member_invite.sql` | Bảng `member_invite` (link mời thành viên): `token_hash` unique, index unique một phần "một link còn hiệu lực mỗi thành viên", CHECK `expires_at > created_at`; không RLS |
 | `0013_profiles_weight_kg.sql` | Cột `profiles.weight_kg real` (null được) kèm CHECK 30–250; RLS của `profiles` giữ nguyên, không thêm policy |
 | `0014_metric_detail_tables.sql` | Cột chỉ số mở rộng của `daily_metrics`, `sleeps`, `source_hr_profiles.training_method`; năm bảng `day_series`, `activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days` kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003. Lấp lịch sử: `renormalize` trên khoảng đã đồng bộ (không gọi nguồn) |
+| `0015_derived_days.sql` | Bảng `derived_days` (Căng thẳng, Năng lượng tự tính theo ngày; khoá `(user_id, metric_date, kind, algo_version)`; CHECK `kind`, dạng jsonb, `carry` theo loại) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003. Lấp dữ liệu: `derived:recompute` (tính lại từ dữ liệu đã có, không gọi nguồn); lùi lại: drop bảng |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

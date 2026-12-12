@@ -15,6 +15,25 @@ export const RECOMMEND = {
   recovery: { stretchMin: 15, napMin: 20, napBeforeHour: 15 },
   /** §10.5. */
   nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600, caffeineHoursBeforeBed: 8, dinnerHoursBeforeBed: 3 },
+  /**
+   * §10.6 Căng thẳng: bật khi hôm qua ≥ μ + `sigmas`·σ (nền 28 ngày §2.2) của Căng thẳng TB hoặc của tỷ lệ
+   * dải Cao; thở chậm `minutes` phút, khoảng `breathsPerMin` nhịp/phút, vào khung 1 giờ có Căng thẳng TB
+   * cao nhất `lookbackDays` ngày gần nhất trong `[windowFromHour, windowToHour)`; chưa đủ ngày thì
+   * `defaultClock`. Đặc tả không ghi sàn σ cho hai chỉ số này: `sigmaFloor` chặn σ = 0 khi nhiều ngày
+   * bằng nhau (ví dụ tỷ lệ dải Cao 0% nhiều ngày), cùng cách §2.2 áp sàn cho chỉ số khác.
+   */
+  stress: {
+    sigmas: 1,
+    sigmaFloor: { avg: 2, highPct: 1 },
+    minutes: 5,
+    breathsPerMin: 6,
+    lookbackDays: 7,
+    windowFromHour: 8,
+    windowToHour: 20,
+    defaultClock: "15:00",
+  },
+  /** §10.6 Năng lượng: E lúc `atMinute` (14:00) dưới `lowBelow` thì nghỉ `restMin`–`restMax` phút, không tập cường độ cao. */
+  energy: { atMinute: 14 * 60, lowBelow: 30, restMin: 10, restMax: 20 },
   /** Độ dài tối đa hiển thị (docs/design/today-screen.md mục 3.3). */
   maxLength: { headline: 36, firstItem: 70 },
 } as const;
