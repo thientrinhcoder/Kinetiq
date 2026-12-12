@@ -47,6 +47,45 @@ export const TodayScoresSchema = z
   .meta({ id: "TodayScores" });
 export type TodayScores = z.infer<typeof TodayScoresSchema>;
 
+/** Bốn dải Năng lượng theo Spec §17.2: 76–100 dồi dào, 51–75 ổn, 26–50 đang cạn, 0–25 cần nghỉ. */
+export const ENERGY_BANDS = ["full", "ok", "low", "drained"] as const;
+export const EnergyBandSchema = z.enum(ENERGY_BANDS).meta({ id: "EnergyBand" });
+export type EnergyBand = z.infer<typeof EnergyBandSchema>;
+
+/** Cận dưới của từng dải (số nguyên). */
+export const ENERGY_BAND_MIN = { full: 76, ok: 51, low: 26, drained: 0 } as const;
+
+/** Dải của một số Năng lượng nguyên 0–100. */
+export function energyBandOf(value: number): EnergyBand {
+  if (value >= ENERGY_BAND_MIN.full) return "full";
+  if (value >= ENERGY_BAND_MIN.ok) return "ok";
+  if (value >= ENERGY_BAND_MIN.low) return "low";
+  return "drained";
+}
+
+/**
+ * Năng lượng của ngày (giai đoạn 1: Body Battery của Garmin). `value` là mức mới nhất lúc `asOf`;
+ * ngày đã qua (`final`) là mức cuối ngày. `max`/`min` là cao nhất/thấp nhất trong ngày.
+ */
+export const EnergySchema = z
+  .object({
+    value: score100.nullable(),
+    max: score100.nullable(),
+    min: score100.nullable(),
+    band: EnergyBandSchema.nullable(),
+    source: z.literal("garmin"),
+    /** Lần đồng bộ gần nhất, hiển thị "Garmin · 14:02"; `null` khi chưa có số. */
+    asOf: IsoDateTimeSchema.nullable(),
+    /** Ngày đã qua: số là mức cuối ngày, hiển thị "Cuối ngày". */
+    final: z.boolean(),
+  })
+  .refine((e) => (e.value === null ? e.band === null : e.band === energyBandOf(e.value)), {
+    message: "band phải khớp ngưỡng của value (null khi value null)",
+    path: ["band"],
+  })
+  .meta({ id: "Energy" });
+export type Energy = z.infer<typeof EnergySchema>;
+
 /** Bốn ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
 export const METRIC_TILE_KEYS = ["hrv_night", "resting_hr", "sleep_duration", "steps"] as const;
 export const MetricTileKeySchema = z.enum(METRIC_TILE_KEYS).meta({ id: "MetricTileKey" });
@@ -186,6 +225,7 @@ export const TodayResponseSchema = z
     timezone: z.string().min(1),
     algoVersion: z.string().min(1),
     scores: TodayScoresSchema,
+    energy: EnergySchema,
     metrics: z
       .array(MetricTileSchema)
       .length(METRIC_TILE_KEYS.length)

@@ -1,4 +1,11 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import {
+  todayAlertFixture,
+  todayLearningFixture,
+  todayProvisionalFixture,
+  todayReadyFixture,
+} from "./fixtures/today.js";
+import { EnergySchema, TodayResponseSchema, energyBandOf } from "./today.js";
 
 describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận ba điểm Hồi phục 0–100, Giấc ngủ 0–100, Strain 0–21 kèm algoVersion");
@@ -22,4 +29,47 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("từ chối giờ khuyến nghị sai dạng HH:mm, ví dụ 25:70");
   it.todo("từ chối activities không sắp theo startAt hoặc strain 21,5");
   it.todo("từ chối date không đúng dạng YYYY-MM-DD hoặc updatedAt thiếu độ lệch múi giờ");
+});
+
+describe("energy: vòng Năng lượng", () => {
+  const BOUNDARIES: ReadonlyArray<readonly [number, "full" | "ok" | "low" | "drained"]> = [
+    [0, "drained"],
+    [25, "drained"],
+    [26, "low"],
+    [50, "low"],
+    [51, "ok"],
+    [75, "ok"],
+    [76, "full"],
+    [100, "full"],
+  ];
+
+  it.each(BOUNDARIES)("energyBandOf(%i) là %s", (value, band) => {
+    expect(energyBandOf(value)).toBe(band);
+  });
+
+  it("các fixture đều mang khối energy hợp lệ; fixture đang học không có số", () => {
+    expect(todayReadyFixture.energy.band).toBe("ok");
+    expect(todayProvisionalFixture.energy.band).toBe("low");
+    expect(todayAlertFixture.energy.band).toBe("drained");
+    expect(todayLearningFixture.energy).toMatchObject({ value: null, band: null, asOf: null });
+  });
+
+  it("chấp nhận số null kèm band null", () => {
+    const parsed = EnergySchema.parse({ value: null, max: null, min: null, band: null, source: "garmin", asOf: null, final: true });
+    expect(parsed.band).toBeNull();
+  });
+
+  it("từ chối band lệch ngưỡng, số ngoài 0–100 hoặc số thập phân", () => {
+    const base = { value: 76, max: 90, min: 20, band: "full", source: "garmin", asOf: null, final: false };
+    expect(EnergySchema.safeParse(base).success).toBe(true);
+    expect(EnergySchema.safeParse({ ...base, band: "ok" }).success).toBe(false);
+    expect(EnergySchema.safeParse({ ...base, value: null }).success).toBe(false);
+    expect(EnergySchema.safeParse({ ...base, value: 101, band: "full" }).success).toBe(false);
+    expect(EnergySchema.safeParse({ ...base, value: 75.5, band: "ok" }).success).toBe(false);
+  });
+
+  it("phản hồi thiếu energy bị từ chối", () => {
+    const { energy: _energy, ...rest } = todayReadyFixture;
+    expect(TodayResponseSchema.safeParse(rest).success).toBe(false);
+  });
 });

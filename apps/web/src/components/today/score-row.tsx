@@ -1,5 +1,6 @@
 import type { TodayResponse } from "@kinetiq/contracts";
 import Link from "next/link";
+import { EnergyRing } from "@/components/score/energy-ring";
 import { ScoreRing } from "@/components/score/score-ring";
 import type { ScoreKind } from "@/components/score/score-state";
 import { focusRing } from "@/components/ui/interaction";
@@ -15,8 +16,9 @@ export interface ScoreRowProps {
 }
 
 /**
- * Hàng ba vòng điểm đặt thẳng trên nền (không bọc thẻ, để màn đầu còn chỗ cho khuyến nghị).
- * Mỗi cột là một liên kết tới màn giải thích điểm của ngày đó.
+ * Hàng bốn vòng đặt thẳng trên nền (không bọc thẻ, để màn đầu còn chỗ cho khuyến nghị). Ba cột điểm
+ * là liên kết tới màn giải thích điểm của ngày đó; vòng Năng lượng (Body Battery của Garmin) chưa có
+ * màn giải thích nên không phải liên kết. Bốn vòng luôn một hàng, chật thì thu đường kính vòng.
  */
 export function ScoreRow({ date, today }: ScoreRowProps) {
   const states = todayScoreStates(today);
@@ -30,7 +32,7 @@ export function ScoreRow({ date, today }: ScoreRowProps) {
       <h2 id="diem-trong-ngay" className="sr-only">
         Điểm trong ngày
       </h2>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-4 gap-2">
         {KINDS.map((kind, order) => (
           // key theo ngày: đổi ngày dựng lại vòng nên cung chạy lại chuyển động.
           <Link
@@ -38,10 +40,11 @@ export function ScoreRow({ date, today }: ScoreRowProps) {
             href={scoreExplainHref(date, kind)}
             className={`flex min-w-0 flex-col items-stretch rounded-lg ${focusRing}`}
           >
-            <ScoreRing kind={kind} value={values[kind]} state={states[kind]} size="md" order={order} />
+            <ScoreRing kind={kind} value={values[kind]} state={states[kind]} size="sm" order={order} />
             <span className="sr-only">Xem giải thích.</span>
           </Link>
         ))}
+        <EnergyRing energy={today.energy} size="sm" order={KINDS.length} />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { activities, dailyMetrics, profiles, scores, sleeps, type UserTransaction } from "@kinetiq/db";
 import { vietnamDayBounds } from "@kinetiq/sources";
 import { and, asc, between, desc, eq, gte, lt, sql } from "drizzle-orm";
+import type { BodyBatteryRow } from "./energy.js";
 import type { ActivityRow } from "./today-activities.js";
 import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
 
@@ -56,6 +57,19 @@ export function readDailyMetrics(tx: UserTransaction, userId: string, from: stri
     })
     .from(dailyMetrics)
     .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, from, to)));
+}
+
+/** Body Battery của đúng ngày `date`; `undefined` khi ngày chưa có dòng `daily_metrics`. */
+export async function readBodyBattery(tx: UserTransaction, userId: string, date: string): Promise<BodyBatteryRow | undefined> {
+  const [row] = await tx
+    .select({
+      latest: dailyMetrics.bodyBatteryLatest,
+      max: dailyMetrics.bodyBatteryMax,
+      min: dailyMetrics.bodyBatteryMin,
+    })
+    .from(dailyMetrics)
+    .where(and(eq(dailyMetrics.userId, userId), eq(dailyMetrics.metricDate, date)));
+  return row;
 }
 
 export function readSleeps(tx: UserTransaction, userId: string, from: string, to: string): Promise<SleepRow[]> {
