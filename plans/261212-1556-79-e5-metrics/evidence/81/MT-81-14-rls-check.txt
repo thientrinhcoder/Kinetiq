@@ -1,0 +1,20 @@
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   activity_details
+ĐẠT   body_measurements
+ĐẠT   cycle_days
+ĐẠT   daily_metrics
+ĐẠT   day_series
+ĐẠT   derived_days
+ĐẠT   fitness_metrics
+ĐẠT   history_backfills
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   profiles
+ĐẠT   raw_payloads
+ĐẠT   scores
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   source_hr_profiles
+ĐẠT   sync_runs
+RLS phủ đủ 18 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle, member_invite)

@@ -1,0 +1,241 @@
+{
+  "ma_ca": "MT-83-23",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/sleep?date=2026-10-18",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 7,
+  "body_nhan": {
+    "screen": "sleep",
+    "date": "2026-10-18",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "calibration": {
+      "stage": "learning",
+      "daysCollected": 2,
+      "daysRequired": 14
+    },
+    "updatedAt": "2026-12-12T12:21:40.335Z",
+    "metrics": [
+      {
+        "code": "sleep.score",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.need",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.debt",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.efficiency",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.consistency",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.restorative_pct",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.bedtime_recommended",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.start",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.end",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.asleep",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage.deep",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage.light",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage.rem",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage.awake",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.unmeasurable",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.awake_count",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.hr_avg",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.resp_avg",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.resp_min",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.resp_max",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.spo2_avg",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.spo2_min",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.spo2_max",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.spo2_hr_avg",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stress_avg",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.breathing_disruption",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.vendor_score",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage_pct.deep",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage_pct.light",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.stage_pct.rem",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep_need.vendor_baseline",
+        "status": "ok",
+        "value": 440
+      },
+      {
+        "code": "sleep_need.vendor_actual",
+        "status": "ok",
+        "value": 390
+      },
+      {
+        "code": "sleep_need.vendor_next",
+        "status": "ok",
+        "value": 390
+      },
+      {
+        "code": "sleep.vendor_bedtime_window",
+        "status": "ok",
+        "value": null,
+        "range": {
+          "low": 1380,
+          "high": 1400
+        }
+      },
+      {
+        "code": "circadian.optimal_window",
+        "status": "ok",
+        "value": null,
+        "range": {
+          "low": -30,
+          "high": 410
+        }
+      },
+      {
+        "code": "circadian.last_midpoint",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "circadian.alignment_status",
+        "status": "ok",
+        "value": null,
+        "text": "NO_LAST_SLEEP_DATA"
+      },
+      {
+        "code": "nap.total",
+        "status": "ok",
+        "value": 93
+      }
+    ],
+    "series": [
+      {
+        "code": "sleep.hypnogram",
+        "status": "unsupported",
+        "points": []
+      }
+    ],
+    "naps": [
+      {
+        "startAt": "2026-10-18T06:51:00.000Z",
+        "endAt": "2026-10-18T08:24:00.000Z",
+        "durationMin": 93,
+        "source": null
+      }
+    ]
+  },
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3 kiểm tra)."
+}

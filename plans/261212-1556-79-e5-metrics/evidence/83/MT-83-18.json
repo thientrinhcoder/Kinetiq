@@ -1,0 +1,42 @@
+{
+  "ma_ca": "MT-83-18",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/999999",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 404,
+      "thoi_gian_ms": 3,
+      "body_nhan": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy hoạt động này."
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/%27%3Bdrop",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 404,
+      "thoi_gian_ms": 2,
+      "body_nhan": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy hoạt động này."
+        }
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (2/2 kiểm tra)."
+}

@@ -1,0 +1,133 @@
+{
+  "ma_ca": "MT-83-27",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_avg&range=7&end=2026-10-22",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "stress.self_avg",
+        "range": 7,
+        "end": "2026-10-22",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-10-16",
+            "value": 32
+          },
+          {
+            "date": "2026-10-17",
+            "value": 55
+          },
+          {
+            "date": "2026-10-18",
+            "value": 26
+          },
+          {
+            "date": "2026-10-19",
+            "value": 18
+          },
+          {
+            "date": "2026-10-20",
+            "value": 35
+          },
+          {
+            "date": "2026-10-21",
+            "value": 32
+          },
+          {
+            "date": "2026-10-22",
+            "value": 38
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-10-16",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-22",
+            "phase": "luteal"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_avg&range=7&end=2026-10-23",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "stress.self_avg",
+        "range": 7,
+        "end": "2026-10-23",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-10-17",
+            "value": 55
+          },
+          {
+            "date": "2026-10-18",
+            "value": 26
+          },
+          {
+            "date": "2026-10-19",
+            "value": 18
+          },
+          {
+            "date": "2026-10-20",
+            "value": 35
+          },
+          {
+            "date": "2026-10-21",
+            "value": 32
+          },
+          {
+            "date": "2026-10-22",
+            "value": 38
+          },
+          {
+            "date": "2026-10-23",
+            "value": 49
+          }
+        ],
+        "baseline": {
+          "mean": 32.47,
+          "sd": 8.78,
+          "low": 23.69,
+          "high": 41.25
+        },
+        "cycle": [
+          {
+            "start": "2026-10-17",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-23",
+            "phase": "luteal"
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Tài liệu ghi trùng mã; QA đặt MT-83-27. Kết quả QA: ĐẠT (2/2 kiểm tra)."
+}

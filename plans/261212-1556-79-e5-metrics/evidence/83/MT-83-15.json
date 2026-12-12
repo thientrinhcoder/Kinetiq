@@ -1,0 +1,51 @@
+{
+  "ma_ca": "MT-83-15",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_sleep_avg&range=7&end=2026-10-14",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 4,
+  "body_nhan": {
+    "metric": "stress.self_sleep_avg",
+    "range": 7,
+    "end": "2026-10-14",
+    "status": "no_data",
+    "points": [
+      {
+        "date": "2026-10-08",
+        "value": null
+      },
+      {
+        "date": "2026-10-09",
+        "value": null
+      },
+      {
+        "date": "2026-10-10",
+        "value": null
+      },
+      {
+        "date": "2026-10-11",
+        "value": null
+      },
+      {
+        "date": "2026-10-12",
+        "value": null
+      },
+      {
+        "date": "2026-10-13",
+        "value": null
+      },
+      {
+        "date": "2026-10-14",
+        "value": null
+      }
+    ],
+    "baseline": null
+  },
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (2/2 kiểm tra)."
+}

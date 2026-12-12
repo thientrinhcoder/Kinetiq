@@ -1,0 +1,15 @@
+$ pnpm --filter "@kinetiq/worker^..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scrub-raw-payloads.js
+Scope: 4 of 10 workspace projects
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+Dọn toạ độ, địa danh, đường chạy, ảnh trong bản thô buổi tập…
+người 1/3: 13 bản thô buổi tập, 0 dòng đã đổi
+người 2/3: 21 bản thô buổi tập, 0 dòng đã đổi
+người 3/3: 2 bản thô buổi tập, 0 dòng đã đổi
+Tổng: 3 người, 36 bản thô buổi tập, 0 dòng đã đổi.
