@@ -6,6 +6,8 @@ import {
   type MetricCode,
   type TrendRange,
   type TrendResponse,
+  TREND_BASELINE_KEYS,
+  trendHasBaseline,
 } from "@kinetiq/contracts";
 import { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, sleeps, type UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
@@ -88,12 +90,6 @@ export function trendSource(code: MetricCode): TrendSource | undefined {
 export function trendCodesWithoutSource(): MetricCode[] {
   return (Object.keys(METRIC_CATALOG) as MetricCode[]).filter((code) => METRIC_CATALOG[code].trend && !SOURCES.has(code));
 }
-
-const BASELINE_KEY: Partial<Record<MetricCode, "hrv" | "restingHr" | "respiration">> = {
-  "hrv.night_avg": "hrv",
-  "hr.resting": "restingHr",
-  "sleep.resp_avg": "respiration",
-};
 
 interface DayRow {
   date: string;
@@ -207,8 +203,7 @@ export async function buildTrend(tx: UserTransaction, input: TrendInput): Promis
   const status = hasValue ? "ok" : hasAnyData && (await neverSeen(tx, userId, metric, source)) ? "unsupported" : "no_data";
 
   let baseline: MetricBaseline | null = null;
-  const key = BASELINE_KEY[metric];
-  if (status === "ok" && key) baseline = (await readBandsAt(tx, userId, end))[key];
+  if (status === "ok" && trendHasBaseline(metric)) baseline = (await readBandsAt(tx, userId, end))[TREND_BASELINE_KEYS[metric]];
   const cycle = await readCycle(tx, userId, from, end);
 
   return TrendResponseSchema.parse({

@@ -8,6 +8,7 @@ import {
   type StressDay,
   type TrendResponse,
   type ZoneTime,
+  trendHasBaseline,
 } from "@kinetiq/contracts";
 import { scoreBand } from "@/components/score/score-bands";
 import {
@@ -158,9 +159,12 @@ function learningProgress(calibration: ScoreCalibration | null | undefined, days
   return { collected, required };
 }
 
-/** `true` khi xu hướng đang ở giai đoạn học nền: có số nhưng chưa có dải nền. */
+/**
+ * `true` khi xu hướng đang ở giai đoạn học nền: mã có dải nền cá nhân, đã có số nhưng chưa có dải. Mã không
+ * có dải nền (điểm Hồi phục, SpO2, bước chân…) luôn trả `baseline: null` nên không bao giờ là "đang học".
+ */
 export function isTrendLearning(trend: TrendResponse, calibration?: ScoreCalibration | null): boolean {
-  if (trend.status === "ok") return trend.baseline === null;
+  if (trend.status === "ok") return trendHasBaseline(trend.metric) && trend.baseline === null;
   return trend.status === "no_data" && calibration?.stage === "learning";
 }
 

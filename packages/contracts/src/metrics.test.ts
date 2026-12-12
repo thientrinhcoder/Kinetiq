@@ -8,6 +8,10 @@ describe("RecoveryScreenResponseSchema: dải nền và lịch sử cảnh báo"
   it.todo("lỗi: BaselineAlertEvent thiếu title hoặc message rỗng bị từ chối");
 });
 
+describe("TREND_BASELINE_KEYS", () => {
+  it.todo("chỉ hrv.night_avg, hr.resting, sleep.resp_avg có dải nền; trendHasBaseline sai với mọi mã khác");
+});
+
 describe("metrics: giá trị chỉ số", () => {
   it.todo("MetricValue ok có số ở value, nền { mean, sd, low, high } tuỳ chọn");
   it.todo("nền HRV không đối xứng { mean 58, sd 5, low 53,54, high 62,83 } được nhận");

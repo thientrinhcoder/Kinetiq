@@ -15,6 +15,7 @@ describe("describeTrend", () => {
   it.todo("no_data: 'Xu hướng Cân nặng 7 ngày: chưa có dữ liệu.'");
   it.todo("ngày cuối khoảng không phải hôm nay thì đọc ngày dd/mm thay cho 'hôm nay'");
   it.todo("isTrendLearning đúng khi calibration learning hoặc trend không có nền mà mã có nền");
+  it.todo("isTrendLearning sai với mã không có dải nền (điểm Hồi phục, SpO2, bước chân) dù baseline null và status ok");
   it.todo("trendPointValueText: 'Thứ Năm, 05/11: không có dữ liệu'; ngày có số đọc giá trị và chênh nền");
 });
 
