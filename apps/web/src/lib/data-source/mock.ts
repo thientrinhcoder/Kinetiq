@@ -31,6 +31,7 @@ import {
   metricScreenLearningFixtures,
   metricScreenNoDataFixtures,
   rateLimitedErrorFixture,
+  recoveryScreenAlertFixture,
   stressDayLowWearFixture,
   syncFailedFixture,
   todayAlertFixture,
@@ -332,6 +333,8 @@ function stressScreenLowWear(): MetricScreenResponseMap["stress"] {
 /** Phản hồi màn Chỉ số theo kịch bản; kịch bản không có ở đây dùng ca đầy đủ. */
 const METRIC_SCREEN_FIXTURES: Partial<Record<MockScenario, MetricScreenResponseMap>> = {
   "stress-low-wear": { ...metricScreenFullFixtures, stress: stressScreenLowWear() },
+  // Cảnh báo lệch nền: màn Hồi phục mang thẻ cảnh báo HRV thấp 3 ngày liên tiếp, các màn khác như ca đầy đủ.
+  alert: { ...metricScreenFullFixtures, recovery: recoveryScreenAlertFixture },
   learning: metricScreenLearningFixtures,
   "no-data": metricScreenNoDataFixtures,
   "cirqa-only": metricScreenCirqaFixtures,
