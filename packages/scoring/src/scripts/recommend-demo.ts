@@ -4,7 +4,7 @@
 import { RecommendationSchema, type Recommendation } from "@kinetiq/contracts";
 import { recommend } from "../recommend/recommend.js";
 import { RECOMMEND } from "../recommend/params.js";
-import type { RecommendDailyReading, RecommendInput } from "../recommend/types.js";
+import type { RecommendDailyReading, RecommendEnergyDay, RecommendInput, RecommendStressDay } from "../recommend/types.js";
 import type { BaselineStats } from "../types.js";
 
 type Target = { min: number | null; max: number } | null;
@@ -25,7 +25,9 @@ interface Expect {
   skipped?: string[];
   /** `facts.skipped` không được có các luật này. */
   notSkipped?: string[];
-  facts?: Partial<Record<"waterMl" | "caffeineCutoff" | "dinnerCutoff" | "highStrainStreakDays", unknown>>;
+  facts?: Partial<Record<"waterMl" | "caffeineCutoff" | "dinnerCutoff" | "highStrainStreakDays" | "stress" | "energy", unknown>>;
+  /** Câu mở đầu phải đúng chuỗi này. */
+  headline?: string;
   /** Đầu vào không hợp lệ phải ném `RangeError`. */
   throws?: boolean;
 }
@@ -81,6 +83,49 @@ const exactMinusOneBaseline = stats(Math.log(40) + 0.25, 0.25);
 const strainTail = (...tail: (number | null)[]) => [8, 9, 10, 7, 8, ...tail].slice(-7);
 
 const yellow = { recovery: { value: 55, zone: "yellow" as const }, target: { min: 8.5, max: 11.5, cap: null } };
+
+// ---- §10.6: Căng thẳng và Năng lượng tự tính ----
+const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const SCORED_SEC = 36_000;
+
+/**
+ * Một ngày Căng thẳng: TB `avg`, tỷ lệ dải Cao `highPct` (% của 10 giờ có điểm), chuỗi mỗi 30 phút từ 06:00
+ * tới 22:00 bằng `avg`, các giờ trong `peaks` cao hơn (giá trị riêng).
+ */
+function stressDay(daysAgo: number, avg: number, opts: { highPct?: number; peaks?: Record<number, number> } = {}): RecommendStressDay {
+  const high = Math.round((SCORED_SEC * (opts.highPct ?? 0)) / 100);
+  const series: [number, number | null][] = [];
+  for (let m = 6 * 60; m < 22 * 60; m += 30) series.push([m, opts.peaks?.[Math.floor(m / 60)] ?? avg]);
+  return {
+    date: shift(DATE, -daysAgo),
+    avg,
+    durations: { rest: SCORED_SEC - high, low: 0, medium: 0, high, activity: 1_800, unmeasured: 3_600 },
+    series,
+  };
+}
+
+/**
+ * Nền 28 ngày phẳng (TB 30, dải Cao 0%) cho hôm qua: σ chạm sàn nên ngưỡng TB đúng 32,0 và ngưỡng dải Cao
+ * đúng 1,0%. Ngày 2–7 trước có đỉnh 16:00 (60), 21:00 (90, ngoài khung) và 07:00 (95, ngoài khung).
+ */
+function stressHistory(yesterday: RecommendStressDay | null, opts: { skip?: number[]; count?: number } = {}): RecommendStressDay[] {
+  const out: RecommendStressDay[] = [];
+  for (let ago = 2; ago < 2 + (opts.count ?? 34); ago += 1) {
+    if (opts.skip?.includes(ago)) continue;
+    out.push(stressDay(ago, 30, ago <= 7 ? { peaks: { 7: 95, 16: 60, 21: 90 } } : {}));
+  }
+  return yesterday ? [yesterday, ...out] : out;
+}
+
+const energyDay = (at1400: number | null, date = DATE): RecommendEnergyDay => ({
+  date,
+  series: [
+    [-60, 31],
+    [420, 93.9],
+    [830, 71.2],
+    ...(at1400 === null ? [] : ([[840, at1400]] as [number, number][])),
+  ],
+});
 const red = { recovery: { value: 25, zone: "red" as const }, target: { min: 5, max: 12, cap: 10 } };
 
 const CASES: Case[] = [
@@ -371,6 +416,119 @@ const CASES: Case[] = [
     input: with_({ recovery: null }),
     expect: { status: "insufficient_data", driver: "none", target: null, skipped: ["recovery_zone"], items: ["Đeo đồng hồ khi ngủ"] },
   },
+  // ---- §10.6 Căng thẳng: thở chậm ----
+  {
+    name: "10.6 thở chậm: Căng thẳng TB hôm qua 45 ≥ μ + 1σ (32,0), khung cao nhất 7 ngày là 16:00",
+    input: with_({ stressDays: stressHistory(stressDay(1, 45, { peaks: { 16: 70 } })), energyToday: energyDay(64.2) }),
+    expect: {
+      driver: "recovery_green",
+      items: ["Thở chậm 5 phút, khoảng 6 nhịp/phút, lúc 16:00"],
+      notSkipped: ["stress_breathing", "stress_energy", "energy_rest"],
+      facts: {
+        stress: { yesterdayAvg: 45, yesterdayHighPct: 0, avgThreshold: 32, highPctThreshold: 1, triggered: true, breathingAt: "16:00", breathingWindow: "peak_hour" },
+        energy: { at1400: 64.2, low: false },
+      },
+    },
+  },
+  {
+    name: "10.6 thở chậm: TB bình thường nhưng dải Cao hôm qua 12% ≥ μ + 1σ (1,0%)",
+    input: with_({ stressDays: stressHistory(stressDay(1, 30, { highPct: 12 })) }),
+    expect: { driver: "recovery_green", items: ["lúc 16:00"], facts: { stress: { yesterdayAvg: 30, yesterdayHighPct: 12, avgThreshold: 32, highPctThreshold: 1, triggered: true, breathingAt: "16:00", breathingWindow: "peak_hour" } } },
+  },
+  {
+    name: "10.6 biên: Căng thẳng TB hôm qua đúng 32,0 = μ + 1σ thì bật",
+    input: with_({ stressDays: stressHistory(stressDay(1, 32)) }),
+    expect: { driver: "recovery_green", items: ["Thở chậm 5 phút"] },
+  },
+  {
+    name: "10.6 biên: Căng thẳng TB hôm qua 31,9 < μ + 1σ thì không gợi ý thở",
+    input: with_({ stressDays: stressHistory(stressDay(1, 31.9)) }),
+    expect: {
+      driver: "recovery_green",
+      absent: ["Thở chậm"],
+      notSkipped: ["stress_breathing"],
+      facts: { stress: { yesterdayAvg: 31.9, yesterdayHighPct: 0, avgThreshold: 32, highPctThreshold: 1, triggered: false, breathingAt: null, breathingWindow: null } },
+    },
+  },
+  {
+    name: "10.6 thiếu một ngày trong 7 ngày gần nhất: gợi ý giữa buổi chiều 15:00",
+    input: with_({ stressDays: stressHistory(stressDay(1, 45), { skip: [4] }) }),
+    expect: { driver: "recovery_green", items: ["lúc 15:00"], facts: { stress: { yesterdayAvg: 45, yesterdayHighPct: 0, avgThreshold: 32, highPctThreshold: 1, triggered: true, breathingAt: "15:00", breathingWindow: "default" } } },
+  },
+  {
+    name: "10.6 khung giờ: giờ ngoài 08:00–20:00 (07:00, 21:00) bị bỏ dù cao hơn",
+    input: with_({ stressDays: stressHistory(stressDay(1, 45, { peaks: { 7: 100, 20: 100, 10: 50 } })) }),
+    expect: { driver: "recovery_green", items: ["lúc 16:00"], absent: ["lúc 07:00", "lúc 20:00", "lúc 21:00"] },
+  },
+  {
+    name: "10.6 khung giờ hoà: chọn giờ sớm hơn",
+    input: with_({ stressDays: stressHistory(stressDay(1, 45, { peaks: { 9: 60, 16: 30 } })).map((d) => (d.date === shift(DATE, -1) ? d : { ...d, series: d.series.map(([m, v]) => [m, Math.floor(m / 60) === 9 || Math.floor(m / 60) === 16 ? 60 : v === null ? null : Math.min(v, 30)] as [number, number | null]) })) }),
+    expect: { driver: "recovery_green", items: ["lúc 09:00"] },
+  },
+  {
+    name: "10.6 nền Căng thẳng mới 5 ngày (đang học): bỏ luật thở, ghi facts.skipped",
+    input: with_({ stressDays: stressHistory(stressDay(1, 80), { count: 5 }) }),
+    expect: { driver: "recovery_green", absent: ["Thở chậm"], skipped: ["stress_breathing"], facts: { stress: null } },
+  },
+  {
+    name: "10.6 không có Căng thẳng hôm qua: bỏ luật thở, ghi facts.skipped",
+    input: with_({ stressDays: stressHistory(null) }),
+    expect: { driver: "recovery_green", skipped: ["stress_breathing"], facts: { stress: null } },
+  },
+  {
+    name: "10.6 dải đỏ vẫn là driver khi Căng thẳng cao: không đổi thứ tự ưu tiên",
+    input: with_({ ...red, stressDays: stressHistory(stressDay(1, 60)) }),
+    expect: { driver: "recovery_red", target: { min: null, max: 10 }, items: ["Đi bộ 30 phút vùng 1", "lúc 16:00"] },
+  },
+  // ---- §10.6 Năng lượng 14:00 ----
+  {
+    name: "10.6 Năng lượng 14:00 còn 27 ở dải xanh: nghỉ 10–20 phút, bỏ cường độ cao, driver giữ nguyên",
+    input: with_({ stressDays: stressHistory(stressDay(1, 30)), energyToday: energyDay(27.4) }),
+    expect: {
+      driver: "recovery_green",
+      headline: "Năng lượng thấp: hôm nay tập nhẹ",
+      items: ["Năng lượng lúc 14:00 còn 27: nghỉ 10–20 phút", "không tập cường độ cao"],
+      absent: ["Vùng 4–5"],
+      facts: { energy: { at1400: 27.4, low: true } },
+    },
+  },
+  {
+    name: "10.6 Năng lượng 14:00 thấp ở dải vàng: thêm dòng nghỉ, giữ dòng vùng 2 và câu mở đầu",
+    input: with_({ ...yellow, energyToday: energyDay(18) }),
+    expect: { driver: "recovery_yellow", headline: "Hồi phục vừa: tập nhẹ vùng 2", items: ["Vùng 2, 30–45 phút", "còn 18: nghỉ 10–20 phút"], skipped: ["stress_breathing"] },
+  },
+  {
+    name: "10.6 biên: Năng lượng 14:00 đúng 30 thì không thấp",
+    input: with_({ energyToday: energyDay(30) }),
+    expect: { driver: "recovery_green", items: ["Vùng 4–5"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 30, low: false } } },
+  },
+  {
+    name: "10.6 biên: Năng lượng 14:00 29,6 hiển thị 30 nên không thấp",
+    input: with_({ energyToday: energyDay(29.6) }),
+    expect: { driver: "recovery_green", items: ["Vùng 4–5"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 29.6, low: false } } },
+  },
+  {
+    name: "10.6 biên: Năng lượng 14:00 29,4 hiển thị 29 thì thấp",
+    input: with_({ energyToday: energyDay(29.4) }),
+    expect: { driver: "recovery_green", items: ["còn 29: nghỉ 10–20 phút"], facts: { energy: { at1400: 29.4, low: true } } },
+  },
+  {
+    name: "10.6 chưa tới 14:00 (chuỗi chưa có điểm phút 840): bỏ luật Năng lượng, ghi facts.skipped",
+    input: with_({ energyToday: energyDay(null) }),
+    expect: { driver: "recovery_green", skipped: ["energy_rest"], notSkipped: ["stress_energy"], facts: { energy: null } },
+  },
+  {
+    name: "10.6 không có Năng lượng hôm nay: bỏ luật Năng lượng, ghi facts.skipped",
+    input: with_({ stressDays: [], energyToday: null }),
+    expect: { driver: "recovery_green", skipped: ["energy_rest", "stress_breathing"] },
+  },
+  {
+    name: "10.6 ốm vẫn thắng: Căng thẳng cao và Năng lượng thấp chỉ thêm dòng, Strain mục tiêu ≤ 8",
+    input: with_({ illnessSigns: true, recovery: { value: 38, zone: "yellow" }, target: { min: 7, max: 10, cap: 8 }, stressDays: stressHistory(stressDay(1, 60)), energyToday: energyDay(22) }),
+    expect: { driver: "illness", target: { min: null, max: 8 }, items: ["Nghỉ hoàn toàn", "lúc 16:00", "còn 22: nghỉ 10–20 phút"] },
+  },
+  { name: "lỗi: Năng lượng của ngày khác", input: with_({ energyToday: energyDay(40, "2026-12-10") }), expect: { driver: "none", throws: true } },
+  { name: "lỗi: Căng thẳng TB 120", input: with_({ stressDays: [stressDay(1, 120)] }), expect: { driver: "none", throws: true } },
   // ---- lỗi đầu vào ----
   { name: "lỗi: Hồi phục 120", input: with_({ recovery: { value: 120, zone: "green" } }), expect: { driver: "none", throws: true } },
   { name: "lỗi: dải xanh không khớp Hồi phục 50", input: with_({ recovery: { value: 50, zone: "green" } }), expect: { driver: "none", throws: true } },
@@ -401,6 +559,7 @@ function check(c: Case): { failures: string[]; actual: Recommendation | null } {
   if (!parsed.success) failures.push(`không hợp lệ với RecommendationSchema: ${parsed.error.issues[0]?.message}`);
   if (actual.status !== (e.status ?? "ready")) failures.push(`status ${actual.status}`);
   if (actual.driver !== e.driver) failures.push(`driver ${actual.driver}, cần ${e.driver}`);
+  if (e.headline !== undefined && actual.headline !== e.headline) failures.push(`headline "${actual.headline}", cần "${e.headline}"`);
   if (e.target !== undefined && !same(actual.targetStrain, e.target)) {
     failures.push(`targetStrain ${JSON.stringify(actual.targetStrain)}, cần ${JSON.stringify(e.target)}`);
   }

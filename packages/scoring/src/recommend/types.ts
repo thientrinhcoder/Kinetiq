@@ -1,6 +1,6 @@
 // Đầu vào và chữ ký của `recommend()` (Spec §10). Hàm thuần, không I/O: cùng đầu vào cho cùng kết quả.
 // Kết quả là `Recommendation` của `@kinetiq/contracts`; câu tiếng Việt dựng theo mẫu cố định từ `facts`.
-import type { Recommendation, RecoveryZone } from "@kinetiq/contracts";
+import type { EnergyDay, Recommendation, RecoveryZone, StressDay } from "@kinetiq/contracts";
 import type { BaselineStats, LoadBand } from "../types.js";
 
 /** Một điểm của chuỗi ba ngày gần nhất cho cảnh báo §9; `null` khi ngày đó thiếu số đo. */
@@ -55,6 +55,21 @@ export interface RecommendInput {
   exerciseHoursToday: number;
   /** Môn tập nhiều nhất trong 28 ngày; `null` khi chưa có hoạt động. */
   topSport28d: string | null;
+
+  /**
+   * Căng thẳng tự tính theo ngày (`derived_days`), mọi thứ tự; nên phủ 35 ngày trước `date` (nền 28 ngày
+   * của hôm qua và 7 ngày gần nhất). Vắng (`undefined`) thì bỏ cả hai luật §10.6 như trước E5; mảng rỗng
+   * thì bỏ luật thở và ghi lý do.
+   */
+  stressDays?: readonly RecommendStressDay[];
+  /** Năng lượng tự tính của ngày `date` (tới lần đồng bộ cuối); `null` khi chưa có. */
+  energyToday?: RecommendEnergyDay | null;
 }
+
+/** Phần của `StressDay` mà luật thở chậm đọc. */
+export type RecommendStressDay = Pick<StressDay, "date" | "avg" | "durations" | "series">;
+
+/** Phần của `EnergyDay` mà luật Năng lượng 14:00 đọc. */
+export type RecommendEnergyDay = Pick<EnergyDay, "date" | "series">;
 
 export type RecommendFn = (input: RecommendInput) => Recommendation;

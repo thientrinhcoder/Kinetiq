@@ -1,4 +1,4 @@
-// Mười bảy bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười tám bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
@@ -832,7 +832,57 @@ export const cycleDays = pgTable(
   ],
 );
 
-/** Mười bảy bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Loại chỉ số tự tính theo ngày: `stress` Căng thẳng (Spec §16), `energy` Năng lượng (Spec §17). Trùng
+ * `StressDay`, `EnergyDay` của contracts.
+ */
+export const derivedKinds = ["stress", "energy"] as const;
+export type DerivedKind = (typeof derivedKinds)[number];
+
+/** Số dư Năng lượng mang sang ngày sau (`EnergyCarry` của `@kinetiq/scoring`). */
+export interface DerivedEnergyCarry {
+  level: number;
+  gapMin: number;
+  daysCollected: number;
+}
+
+/**
+ * Căng thẳng và Năng lượng tự tính theo ngày, mỗi (ngày, loại, phiên bản công thức) một dòng; không gắn
+ * nguồn vì tính từ dữ liệu đã gộp. Đối tượng đầy đủ `StressDay` hoặc `EnergyDay` của contracts là
+ * `{ ...summary, calibration, series }` (worker kiểm schema trước khi ghi). Ngày D của Năng lượng là cửa
+ * sổ `sleep_start` giấc chính D tới `sleep_start` giấc chính D + 1; `carry` là số dư mang sang D + 1, chỉ
+ * có ở dòng `energy`. `computed_at` là lần tính gần nhất của dòng.
+ */
+export const derivedDays = pgTable(
+  "derived_days",
+  {
+    id: id(),
+    userId: userId(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    algoVersion: text("algo_version").notNull(),
+    /** `StressDay` hoặc `EnergyDay` bỏ `series` và `calibration`. */
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull(),
+    /** `[[phút từ 00:00 giờ Việt Nam của metric_date, giá trị | null], …]`. */
+    series: jsonb("series").$type<DaySeriesPoint[]>().notNull(),
+    calibration: jsonb("calibration").$type<Record<string, unknown>>().notNull(),
+    carry: jsonb("carry").$type<DerivedEnergyCarry>(),
+    computedAt: timestamptz("computed_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("derived_days_natural_key").on(t.userId, t.metricDate, t.kind, t.algoVersion),
+    check("derived_days_kind_check", oneOf(t.kind, derivedKinds)),
+    check("derived_days_summary_check", sql`jsonb_typeof(${t.summary}) = 'object'`),
+    check("derived_days_series_check", sql`jsonb_typeof(${t.series}) = 'array'`),
+    check("derived_days_calibration_check", sql`jsonb_typeof(${t.calibration}) = 'object'`),
+    check(
+      "derived_days_carry_check",
+      sql`(${t.kind} = 'energy' and jsonb_typeof(${t.carry}) = 'object') or (${t.kind} = 'stress' and ${t.carry} is null)`,
+    ),
+  ],
+);
+
+/** Mười tám bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -851,4 +901,5 @@ export const healthSchema = {
   fitnessMetrics,
   bodyMeasurements,
   cycleDays,
+  derivedDays,
 };
