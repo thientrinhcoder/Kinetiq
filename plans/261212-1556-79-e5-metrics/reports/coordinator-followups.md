@@ -56,3 +56,8 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-stress-energy | Khung xương Hôm nay chưa có chỗ cho thẻ Năng lượng (lệch bố cục khi tải) | luồng đánh bóng dùng chung | Mở |
 | fe-stress-energy | Mở thẳng `/chi-so/stress#nang-luong` không tự cuộn (mục nằm trong `Suspense`) | luồng đánh bóng dùng chung | Mở |
 | fe-stress-energy | Không có fixture xu hướng Căng thẳng/Năng lượng nên sáu thẻ xu hướng mock trống | luồng đánh bóng dùng chung (thêm fixture) | Mở |
+| fe-sleep-strain | MT-87-12: so màn Giấc ngủ với Garmin Connect | chủ dự án | Mở |
+| fe-sleep-strain | `metricsDataSource` trong `load-metrics.ts` là private nên `load-activity-detail.ts` lặp lại | luồng đánh bóng dùng chung | Mở |
+| fe-sleep-strain | `MiniRing` cố định tên "Strain", không có dòng phụ; vòng buổi tập đang làm phẳng bằng `twMerge` | luồng đánh bóng dùng chung | Mở |
+| fe-sleep-strain | Chữ vùng công suất không hỗ trợ của `HrZoneBars` khác thiết kế | luồng đánh bóng dùng chung | Mở |
+| fe-sleep-strain | Seed không có `splitSummaries` (API đọc từ `raw_payloads`) | đợt 4 seed 90 ngày | Mở |
