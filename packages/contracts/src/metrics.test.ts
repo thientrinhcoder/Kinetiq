@@ -9,7 +9,8 @@ describe("RecoveryScreenResponseSchema: dải nền và lịch sử cảnh báo"
 });
 
 describe("TREND_BASELINE_KEYS", () => {
-  it.todo("chỉ hrv.night_avg, hr.resting, sleep.resp_avg có dải nền; trendHasBaseline sai với mọi mã khác");
+  it.todo("chỉ hrv.night_avg, hr.resting, sleep.resp_avg, stress.self_avg có dải nền; trendHasBaseline sai với mọi mã khác");
+  it.todo("stress.self_avg trỏ nguồn 'stress' (nền Căng thẳng 28 ngày), ba mã còn lại trỏ khoá của RecoveryBaselineBands");
 });
 
 describe("metrics: giá trị chỉ số", () => {

@@ -12,3 +12,9 @@ describe("readDerivedDays", () => {
   it.todo("ngày chưa tính không có trong Map; màn Căng thẳng hiện stressDay null và mã tự tính no_data");
   it.todo("dòng hỏng bị bỏ và ghi log cảnh báo không kèm số đo; các ngày khác vẫn trả");
 });
+
+describe("readStressSummaries", () => {
+  it.todo("chỉ đọc avg và durations của dòng stress trong khoảng, cũ trước, không đọc series");
+  it.todo("cùng ngày hai phiên bản công thức: lấy phiên bản hiện hành, không có thì mới nhất");
+  it.todo("lỗi: avg ngoài 0–100 hoặc durations thiếu dải bị bỏ, không ném");
+});

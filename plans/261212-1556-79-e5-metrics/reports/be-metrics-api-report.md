@@ -68,6 +68,9 @@ phần API của #82 và #95. Manual test: [83-metrics-api.md](../manual-tests/8
   - Câu cho ngày khác: `Ngày 09/12 có {n} chỉ số cùng lệch khỏi mức nền.`
   - Fixture E4 vẫn parse.
 - `packages/contracts/src/metrics.ts`:
+  - `TREND_BASELINE_KEYS` thêm `"stress.self_avg": "stress"` (chỉ thêm khoá); kiểu giá trị mở rộng thành
+    `keyof RecoveryBaselineBands | "stress"`, thêm kiểu `TrendBaselineSource`. `trendHasBaseline` giữ nguyên
+    nên API và web (`isTrendLearning`) cùng coi Căng thẳng là mã có nền.
   - `RecoveryBaselineBandsSchema`: `{hrv, restingHr, respiration}`, mỗi dải `MetricBaseline | null`.
   - `BaselineAlertEventSchema`: `RecommendationAlert` kèm `date`, `title`, `message`.
   - `BaselineAlertHistorySchema`: `{from, to, note, events}`, sự kiện mới nhất trước, `from ≤ to`.
@@ -88,6 +91,26 @@ phần API của #82 và #95. Manual test: [83-metrics-api.md](../manual-tests/8
 - Trước khi áp 0015 và trước khi sửa dữ liệu ở MT-95-03/04, đã sao lưu bằng `pg_dump` (tệp trong thư mục tạm). Dữ
   liệu đã khôi phục sau đó.
 - Cổng chất lượng: xem mục cuối.
+
+## Bổ sung: dải nền Căng thẳng trên xu hướng
+
+Theo phiên điều phối, sau khi merge lại `feat/e5-metrics`:
+
+- `GET /api/metrics/trend?metric=stress.self_avg` trả `baseline` từ `stressBaselines(days, end)` của
+  `@kinetiq/scoring` (nền 28 ngày §2.2, không gồm `end`), trên các ngày Căng thẳng ở `derived_days` của chính
+  người gọi (`apps/api/src/metrics/stress-baseline.ts`).
+- Quy ước dải, thống nhất với dải HRV, nhịp nghỉ, nhịp thở của `recovery-baselines.ts` (hàm `band` của
+  `baseline-deviation.ts`): `mean` = μ, `sd` = σ, `low` = μ − σ, `high` = μ + σ, làm tròn 2 chữ số; nền
+  `learning` thì `baseline: null`. (HRV tính trên ln nên dải của HRV không đối xứng; Căng thẳng tính trực tiếp
+  nên đối xứng.)
+- Đọc qua `readStressSummaries` (cùng RLS, cùng luật chọn phiên bản với `readDerivedDays`) chỉ lấy
+  `summary.avg` và `summary.durations`. Lý do lệch so với gợi ý dùng `readDerivedDays`: parse đủ `StressDay`
+  (chuỗi ~730 điểm mỗi ngày) cho 28 ngày đẩy p95 trend Căng thẳng 90 ngày lên 108,7 ms; đọc tóm tắt đưa về
+  16,2 ms. `stressBaselines` không đọc chuỗi khi tính nền.
+- Chạy thật (MT-83-22, MT-83-23): C 14/11 có dải 28,55–53,38; 22/10 còn `learning` (`null`), 23/10 có dải.
+- Sự cố môi trường: tệp mật khẩu tạm cũ ở `scratchpad/mt/` đã bị một phiên khác ghi đè (trùng đường dẫn),
+  nên không đăng nhập lại được người A; không đổi gì ở tài khoản A. Lượt này chạy bằng phiên của C trong thư
+  mục riêng `scratchpad/api-mt/`.
 
 ## Lệch so với plan và lý do
 
