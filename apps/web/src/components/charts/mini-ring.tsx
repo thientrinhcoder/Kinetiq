@@ -55,6 +55,12 @@ interface MiniRingBase {
   href?: string;
   /** Thứ tự trong danh sách để lệch nhịp `--stagger-ring`. */
   order?: number;
+  /** Tên hiện bên phải vòng và đầu câu đọc; mặc định theo loại (`Hồi phục`, `Giấc ngủ`, `Strain`, ...). */
+  name?: string;
+  /** Dòng phụ dưới nhãn dải (`Cập nhật lúc 14:02`); cũng được đọc ở cuối câu đọc. */
+  detail?: string;
+  /** Vòng nằm trong thẻ khác: bỏ nền, đệm và chiều cao tối thiểu của thẻ riêng. */
+  flat?: boolean;
   className?: string;
 }
 
@@ -94,7 +100,7 @@ interface RingView {
   label: string;
 }
 
-function scoreView(kind: ScoreKind, value: number | null, state: ScoreState): RingView {
+function scoreView(kind: ScoreKind, value: number | null, state: ScoreState, name: string | undefined): RingView {
   const scored = state.kind !== "learning" && state.kind !== "unscored" && value !== null && Number.isFinite(value);
   const shownValue = scored ? value : null;
   const band = scored ? scoreBand(kind, shownValue) : null;
@@ -110,15 +116,15 @@ function scoreView(kind: ScoreKind, value: number | null, state: ScoreState): Ri
         {formatScoreValue(kind, shownValue)}
       </span>
     ),
-    name: SCORE_LABELS[kind],
+    name: name ?? SCORE_LABELS[kind],
     band: band ? <MiniBandLabel kind={kind} info={band} /> : null,
     notes: <CalibrationNotes state={state} align="start" />,
-    label: describeScore(kind, shownValue, state, spokenBand),
+    label: describeScore(kind, shownValue, state, spokenBand, name),
   };
 }
 
 function levelView(props: Extract<MiniRingProps, { kind: "energy" | "stress" }>): RingView {
-  const name = LEVEL_NAMES[props.kind];
+  const name = props.name ?? LEVEL_NAMES[props.kind];
   const value = props.value !== null && Number.isFinite(props.value) ? props.value : null;
   const band =
     value === null
@@ -154,8 +160,9 @@ function levelView(props: Extract<MiniRingProps, { kind: "energy" | "stress" }>)
 }
 
 export function MiniRing(props: MiniRingProps) {
-  const { href, order = 0, className } = props;
-  const view = props.kind === "energy" || props.kind === "stress" ? levelView(props) : scoreView(props.kind, props.value, props.state);
+  const { href, order = 0, className, detail, flat = false } = props;
+  const view = props.kind === "energy" || props.kind === "stress" ? levelView(props) : scoreView(props.kind, props.value, props.state, props.name);
+  const label = detail ? `${view.label} ${detail}.` : view.label;
   const dataState =
     props.kind === "energy" || props.kind === "stress"
       ? props.value === null
@@ -197,6 +204,7 @@ export function MiniRing(props: MiniRingProps) {
         <span className="text-footnote font-semibold text-text-muted">{view.name}</span>
         {view.band}
         {view.notes}
+        {detail ? <span className="text-caption text-text-subtle">{detail}</span> : null}
       </span>
       {href ? <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-subtle" /> : null}
     </>
@@ -207,17 +215,22 @@ export function MiniRing(props: MiniRingProps) {
     "data-score": props.kind,
     "data-state": dataState,
   } as const;
-  const layout = "min-h-22 flex-row items-center gap-3";
+  const layout = "flex-row items-center gap-3";
 
   if (href) {
     return (
-      <Link href={href} aria-label={view.label} {...shared} className={cn(cardVariants({ interactive: true }), layout, className)}>
+      <Link href={href} aria-label={label} {...shared} className={cn(cardVariants({ interactive: true }), layout, "min-h-22", className)}>
         {body}
       </Link>
     );
   }
   return (
-    <div role="img" aria-label={view.label} {...shared} className={cn(cardVariants(), layout, className)}>
+    <div
+      role="img"
+      aria-label={label}
+      {...shared}
+      className={flat ? cn("flex min-w-0 items-center gap-3", className) : cn(cardVariants(), layout, "min-h-22", className)}
+    >
       {body}
     </div>
   );

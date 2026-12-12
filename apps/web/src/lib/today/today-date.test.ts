@@ -8,6 +8,12 @@ describe("nhãn bộ chọn ngày (hôm nay 11/12/2026, Thứ Sáu)", () => {
   it.todo("đầu ngày giờ Việt Nam (00:30 ngày 11/12 giờ Việt Nam, vẫn là 10/12 theo UTC) vẫn là 'Hôm nay'");
 });
 
+describe("nhãn gọn dateLabelShort (hôm nay 11/12/2026, Thứ Sáu)", () => {
+  it.todo("hôm nay là 'Hôm nay', hôm qua là 'Hôm qua'");
+  it.todo("09/12 là 'T4, 09/12'; Chủ Nhật 06/12 là 'CN, 06/12'");
+  it.todo("năm khác là 'T4, 31/12/2025' kèm năm");
+});
+
 describe("đọc ?ngay=", () => {
   it.todo("không có tham số: ngày đang xem là hôm nay");
   it.todo("ngày hợp lệ trong quá khứ (2026-12-09): giữ nguyên ngày");

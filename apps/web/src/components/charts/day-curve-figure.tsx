@@ -114,6 +114,7 @@ export interface DayCurveFigureProps {
   sleep: MinuteRange | null;
   activities: MinuteRange[];
   demoSelected?: number;
+  footer?: ReactNode;
 }
 
 function seriesOf(data: DayCurveData): IntradaySeries {
@@ -136,7 +137,7 @@ function clipToNow(data: DayCurveData, now: number | null): DayCurveData {
 
 export function DayCurveFigure(props: DayCurveFigureProps) {
   const data = clipToNow(props.data, props.nowMinute);
-  const { title, name, aside, headingLevel, idBase, summary, state, date, nowMinute, sleep, activities, demoSelected } = props;
+  const { title, name, aside, headingLevel, idBase, summary, state, date, nowMinute, sleep, activities, demoSelected, footer } = props;
   const ids = chartIds(idBase);
   const window = data.kind === "series" && data.window ? data.window : FULL_DAY;
   const [plotRef, width] = useChartWidth();
@@ -172,8 +173,8 @@ export function DayCurveFigure(props: DayCurveFigureProps) {
   });
 
   const stressBlocks = data.kind === "stress" ? blockAverages(data.day.series) : null;
-  const readout = readoutFor(data, { selected, blockStart, track, stressBlocks, isToday: nowMinute !== null });
-  const currentReadout = selected === null ? readoutFor(data, { selected: current, blockStart, track, stressBlocks, isToday: nowMinute !== null }) : readout;
+  const readout = readoutFor(data, { selected, blockStart, track, stressBlocks, isToday: nowMinute !== null, date });
+  const currentReadout = selected === null ? readoutFor(data, { selected: current, blockStart, track, stressBlocks, isToday: nowMinute !== null, date }) : readout;
   const chips = chipsFor(data);
 
   return (
@@ -271,6 +272,7 @@ export function DayCurveFigure(props: DayCurveFigureProps) {
 
       {data.kind === "stress" ? <StressLegend day={data.day} hidden={empty} /> : null}
       {data.kind === "energy" ? <EnergyLegend withVendor={data.vendorSeries.length > 0} hidden={empty} /> : null}
+      {footer}
     </ChartFigure>
   );
 }
@@ -285,21 +287,28 @@ interface ReadoutContext {
   track: DayTrack;
   stressBlocks: Array<number | null> | null;
   isToday: boolean;
+  /** Ngày đang xem `YYYY-MM-DD`, cho `Trung bình ngày 01/12`. */
+  date: string;
 }
 
 function noValue(sub: string): Readout {
   return { text: EMPTY_VALUE, unit: null, band: null, sub, spoken: `${sub.replace(" · ", ": ").toLowerCase()}` };
 }
 
-function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlocks, isToday }: ReadoutContext): Readout {
+function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlocks, isToday, date }: ReadoutContext): Readout {
   if (data.kind === "stress") {
     const { day } = data;
     if (selected === null) {
       if (day.avg === null) return noValue("Không có dữ liệu");
       const band = stressBandOf(day.avg);
       const label = stressBandLabel(band);
-      const max = day.max === null ? "" : ` · cao nhất ${formatNumber(day.max)}`;
-      const sub = `${isToday ? "Trung bình hôm nay" : "Trung bình cả ngày"}${max}`;
+      const sub = [
+        isToday ? "Trung bình hôm nay" : `Trung bình ngày ${formatDayMonth(date)}`,
+        day.max === null ? null : `cao nhất ${formatNumber(day.max)}`,
+        day.sleepAvg === null ? null : `khi ngủ ${formatNumber(day.sleepAvg)}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
       return { text: formatNumber(day.avg), unit: null, band: { label, tone: stressTone(band) }, sub, spoken: `${sub}: ${formatNumber(day.avg)}, mức ${label}` };
     }
     const minute = blockStart(selected);

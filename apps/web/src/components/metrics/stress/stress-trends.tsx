@@ -61,23 +61,17 @@ interface TrendCardViewProps {
 /** Thẻ xu hướng; `trend = null` là khung xương. Chữ `Ước tính từ nhịp tim` đứng bên phải tiêu đề. */
 function TrendCard({ spec, trend, error, today, calibration }: TrendCardViewProps) {
   return (
-    <div className="relative min-w-0">
-      <TrendChart
-        metric={spec.metric}
-        title={spec.title}
-        trend={trend}
-        error={error}
-        today={today}
-        calibration={calibration}
-        headingLevel={3}
-        readoutDefault="end"
-      />
-      {spec.estimated ? (
-        <span className="pointer-events-none absolute top-4 right-4 flex h-6 items-center text-caption text-text-subtle">
-          Ước tính từ nhịp tim
-        </span>
-      ) : null}
-    </div>
+    <TrendChart
+      metric={spec.metric}
+      title={spec.title}
+      aside={spec.estimated ? "Ước tính từ nhịp tim" : undefined}
+      trend={trend}
+      error={error}
+      today={today}
+      calibration={calibration}
+      headingLevel={3}
+      readoutDefault="end"
+    />
   );
 }
 
