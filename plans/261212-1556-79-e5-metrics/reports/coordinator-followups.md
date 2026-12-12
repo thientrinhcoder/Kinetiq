@@ -18,7 +18,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-derived | `maxRollingMean` cộng dồn sai số làm `max` vượt 100 | điều phối | Đã sửa (`a3e9c69`), bỏ `settleStressFloat` ở worker |
 | be-derived | Luật thở §10.6: thêm sàn σ (2 điểm cho trung bình, 1 điểm % cho thời gian Cao) vì spec không có sàn | chủ dự án xác nhận | Mở |
 | be-derived | `recommend()` cần nhận `stressDays`, `energyToday` từ `derived_days` | `be-today-spikes` (đợt 3) | Mở |
-| be-derived | MT-224-08, MT-231S-07 (giấc ngủ trưa) chỉ kiểm được sau khi `be-ingest-fix` merge | `be-ingest-fix` / đợt QA | Mở |
+| be-derived | MT-224-08, MT-231S-07 (giấc ngủ trưa) chỉ kiểm được sau khi `be-ingest-fix` merge | `be-ingest-fix` | Đã đạt |
 | fe-charts | `nameVi` của `fitness.training_readiness` là tiếng Anh `Training Readiness` | giữ nguyên: tên tính năng Garmin, mọi tài liệu thiết kế dùng đúng chữ này | Đã chốt |
 | fe-charts | Chú thích `EnergyCalibrationSchema` ghi `daysCollected/3`, thiết kế hiện `daysCollected + 1` | điều phối sửa chú thích | Đã sửa |
 | fe-charts | Mock `ready` đổi mốc cập nhật Hôm nay sang 16:12: ảnh E4 cũ (14:02) lệch | đợt QA chụp lại, không so ảnh cũ | Đã chốt |
@@ -29,8 +29,8 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-metrics-api | Bốn mã không có cột lưu luôn trả `no_data` (khớp mục be-ingest ở trên) | chủ dự án quyết story sau | Mở |
 | be-metrics-api | Màn Hồi phục p95 178,8 ms vì tính lại 90 ngày lịch sử lệch nền mỗi lần gọi | đợt 4 perf #108 đo trên iPhone; tối ưu nếu vượt ngưỡng | Mở |
 | be-metrics-api | Log `isolation-check` che giá trị `metric`, `range` thành `<B>` (chỉ hiển thị) | — | Bỏ qua |
-| review-wave2 | Năng lượng tính tiếp từ số dư của ngày chưa đóng (`atBed` null) | `be-derived` sửa trước đợt 3 | Mở |
-| review-wave2 | Đổi `ALGO_VERSION` không xếp `recompute-derived` cho lịch sử | `be-derived` sửa cùng lượt | Mở |
+| review-wave2 | Năng lượng tính tiếp từ số dư của ngày chưa đóng (`atBed` null) | `be-derived` sửa trước đợt 3 | Đã sửa (MT-231S-08 đạt) |
+| review-wave2 | Đổi `ALGO_VERSION` không xếp `recompute-derived` cho lịch sử | `be-derived` sửa cùng lượt | Đã sửa; MT-231S-09 chạy ở đợt QA |
 | review-wave2 | Lượt tính đầu đọc toàn bộ mẫu nhịp tim vào bộ nhớ, hạn 600 giây | đợt 4 perf đo | Mở |
 | review-wave2 | Chi tiết hoạt động không lọc `source`, `limit(1)` chưa sắp thứ tự | chỉ một nguồn Garmin ở E5; sửa khi thêm nguồn | Ghi nhận |
 | fixture-fix | `hrZones` màn Gắng sức (85p) không bằng tổng hai buổi mẫu (77p) | giữ: fixture màn độc lập, chú thích đã ghi | Đã chốt |
