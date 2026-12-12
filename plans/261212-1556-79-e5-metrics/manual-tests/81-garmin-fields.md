@@ -146,7 +146,7 @@ cov() { psql_admin -x -v u="$1" < "$MT/cov.sql"; }
 
 Báo cáo: [be-ingest-fix-report.md](../reports/be-ingest-fix-report.md). Agent phát triển chạy 12/12/2026 trên
 `kinetiq_e5_ingestfix`, giả lập cổng 4944, sau khi rebase lên `feat/e5-metrics` (có `0015_derived_days`):
-MT-81-13 … MT-81-21 **đạt**. Chạy các ca này **trước** bước dừng máy chủ giả lập của MT-81-12 và sau MT-81-01.
+MT-81-13 … MT-81-21 **đạt**; MT-81-22 và MT-81-23 chạy lại 12/12/2026 ở luồng `be-fix-w3` (**đạt**). Chạy các ca này **trước** bước dừng máy chủ giả lập của MT-81-12 và sau MT-81-01.
 Hai tệp trợ giúp đặt trong `$MT` (ngoài repo): `sync-at.mjs` (khối "Đồng bộ với mốc giờ giả định") và
 `legacy.sql` (khối "Bản thô cũ có toạ độ") ở cuối tệp. Không có mật khẩu, cookie hay key Garmin nào.
 
@@ -161,6 +161,43 @@ Hai tệp trợ giúp đặt trong `$MT` (ngoài repo): `sync-at.mjs` (khối "�
 | MT-81-19 | Dọn toạ độ bản thô cũ: `psql_admin -At < $MT/legacy.sql`; `psql_admin -At < $MT/coords.sql`; `docker exec kinetiq-postgres pg_dump -U postgres -Fc "$DB" > data/db-backups/$DB-before-scrub-$(date +%y%m%d-%H%M).dump`; `w raw-payloads:scrub -- --dry-run`; `psql_admin -At < $MT/coords.sql`; `w raw-payloads:scrub` hai lần; `psql_admin -At < $MT/coords.sql` | 2 bản thô buổi tập kiểu cũ của `mt81-other` (`activities-search` có `startLatitude`, `locationName` `Quan 2`; `activity-detail:99000000001` có `geoPolylineDTO`, `metadataDTO.activityImages`) và 1 bản thô `sleep-daily` có khoá `latitude` | Trước: `bản thô buổi tập còn khoá vị trí\|mt81-other\|2`. `--dry-run`: `Tổng: 2 người, … 2 dòng sẽ đổi.`, sau đó vẫn còn dòng `…\|mt81-other\|2`. Lần 1: `người …: 2 bản thô buổi tập, 2 dòng đã đổi`, `Tổng: 2 người, 22 bản thô buổi tập, 2 dòng đã đổi.` (con số 22 phụ thuộc số bản thô của `mt81-owner`). Lần 2: `0 dòng đã đổi`. Sau: không còn dòng `bản thô buổi tập còn khoá vị trí`; `bản thô khác giữ nguyên\|sleep-daily\|t\|legacy-non-activity` (endpoint khác không bị sửa); `tên buổi tập giữ nguyên\|Quan 2 Running\|t` (tên giữ nguyên văn, băm 64 ký tự hex). Đầu ra lệnh không có payload, địa danh hay mã người dùng |
 | MT-81-20 | Dọn không đổi chuẩn hoá: `curl -s -XDELETE $FAKE/__fake/requests; w renormalize -- --user mt81-owner --from 2026-10-16 --to 2026-11-14 --compare; reqs`; `node $MT/scrub-normalize-same.mjs $MT/legacy.sql` (khối "So chuẩn hoá") | Sau MT-81-19 | `Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả 9 bảng.`, `reqs` `tổng 0`; `payload: 2; activities trước/sau: 1/1; chuẩn hoá giống hệt: true` |
 | MT-81-21 | Căng thẳng, Năng lượng dùng giấc trưa (MT-224-08, MT-231S-07 trên dữ liệu spike): `w scores:recompute -- --user mt81-owner --from 2026-10-16 --to 2026-11-14`; `w derived:recompute -- --user mt81-owner --from 2026-10-16`; đọc `series`, `summary->'gaps'`, `summary->'durations'` ngày 23/10 phút 840–890; rồi xoá dòng `nap` ngày 23/10, `w derived:recompute -- --user mt81-owner --from 2026-10-23`, đọc lại; cuối cùng `w renormalize … --compare` để khôi phục và `derived:recompute` lại | Giấc trưa 23/10 `[[850, 881]]` | Có `nap`: Căng thẳng bước 850 … 880 là `null`, `gaps` có `{"kind": "sleep", "startMin": 850, "endMin": 882}`; Năng lượng đi lên trong giấc (850 → 880: 32,30 → 34,07). Không có dòng `nap`: bước 850 … 880 có giá trị (17,3 … 4,4), không có khoảng `sleep` 850; `durations.rest` tăng 1.920 giây (32 phút); Năng lượng 850 → 880 chỉ 32,59 → 33,34. Sau khôi phục, `md5(series)` hai loại trùng lần đầu |
+| MT-81-22 | Ngưỡng lỗi chi tiết buổi tập, lỗi nguồn: lưu khối "Ngưỡng chi tiết" dưới vào `$MT/detail-threshold.mjs`; `cd apps/worker && node $MT/detail-threshold.mjs 500 1004,1003,1002` | `fetch` giả: 5 buổi (1004 … 1000) cùng ngày; chi tiết 1004, 1003, 1002 trả 500, các endpoint khác 200. Không gọi mạng | Không ném lỗi. Log `[garmin] chi tiết buổi tập: 3 lỗi liên tiếp, ngừng kéo chi tiết 2 buổi còn lại của lần này` (không có payload). Dòng `OK payloads 7 \| chi tiết 0 \| bỏ qua ["1004","1003","1002","1001","1000"] \| lời gọi chi tiết 3 \| tổng lời gọi 26`: 7 payload của các endpoint khác được giữ, chỉ gọi chi tiết 3 lần, 5 buổi đếm vào bỏ qua. Trong `sync:once` thật đây là `succeeded` với `activityDetailsSkipped 5` (trước đây ném `UPSTREAM_UNAVAILABLE`, mất toàn bộ payload) |
+| MT-81-23 | Lỗi riêng vĩnh viễn của buổi không chạm ngưỡng: `node $MT/detail-threshold.mjs 403 1003,1002,1001`; `node $MT/detail-threshold.mjs 400 1004`; `node $MT/detail-threshold.mjs 500 1004,1003,1000` | Như MT-81-22: ba buổi liền nhau 403 (riêng tư); một buổi 400; hai buổi 500 rồi một buổi 200 rồi một buổi 500 | `403`: `OK payloads 9 \| chi tiết 2 \| bỏ qua ["1003","1002","1001"] \| lời gọi chi tiết 5`, không có dòng cảnh báo ngưỡng (4xx không tính vào lỗi liên tiếp, các buổi sau vẫn được kéo). `400`: `chi tiết 4 \| bỏ qua ["1004"]`. `500` xen kẽ: `chi tiết 2 \| bỏ qua ["1004","1003","1000"] \| lời gọi chi tiết 5`, bộ đếm về 0 sau buổi 200 nên không chạm ngưỡng |
+
+Khối "Ngưỡng chi tiết" (`$MT/detail-threshold.mjs`, chạy ở `apps/worker` sau `pnpm build`; `fetch` giả, không gọi mạng):
+
+```js
+// Dùng: cd apps/worker && node $MT/detail-threshold.mjs <mã HTTP lỗi> <mã buổi lỗi, cách nhau dấu phẩy>
+import { createRequire } from "node:module";
+const sources = await import(createRequire(`${process.cwd()}/package.json`).resolve("@kinetiq/sources"));
+const [status, ids] = [Number(process.argv[2]), new Set((process.argv[3] ?? "").split(","))];
+let calls = 0;
+let detailCalls = 0;
+const json = (body) => new Response(JSON.stringify(body), { status: 200 });
+const fetch = async (url) => {
+  calls++;
+  const { pathname } = new URL(url);
+  if (pathname.includes("token")) return new Response("tok", { status: 200 });
+  if (pathname.includes("activities/search")) {
+    return json([1004, 1003, 1002, 1001, 1000].map((id) => ({ activityId: id, startTimeGMT: "2026-12-10 01:00:00", startTimeLocal: "2026-12-10 08:00:00" })));
+  }
+  const m = pathname.match(/activity-service\/activity\/(\d+)/);
+  if (m) {
+    detailCalls++;
+    return ids.has(m[1]) ? new Response("", { status }) : json({ activityId: Number(m[1]) });
+  }
+  return json([]);
+};
+const adapter = new sources.GarminPersonalApiAdapter({ baseUrl: "http://fake.local", minIntervalMs: 0, fetch, sleep: async () => {} });
+const skipped = [];
+try {
+  const out = await adapter.fetchWindow({ apiKey: "k", previouslyActive: true }, { from: "2026-12-10", to: "2026-12-12" }, { onActivityDetailSkipped: (i) => skipped.push(i.activityId) });
+  const details = out.filter((p) => p.endpoint.startsWith("activity-detail:")).length;
+  console.log(`OK payloads ${out.length} | chi tiết ${details} | bỏ qua ${JSON.stringify(skipped)} | lời gọi chi tiết ${detailCalls} | tổng lời gọi ${calls}`);
+} catch (e) {
+  console.log(`THROWN ${e.code} | bỏ qua ${JSON.stringify(skipped)} | lời gọi chi tiết ${detailCalls} | tổng ${calls}`);
+}
+```
 
 Khối "Đồng bộ với mốc giờ giả định" (`$MT/sync-at.mjs`, chạy ở gốc worktree sau `pnpm build`):
 
