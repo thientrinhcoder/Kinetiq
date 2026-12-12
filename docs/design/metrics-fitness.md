@@ -184,7 +184,7 @@ Hai mã có xu hướng (`fitness.vo2max`, `fitness.vendor_age`) đều có th�
 | Ca (kịch bản mock) | Khối 1 | Khối 2 | Khối 3 | Khối 4 |
 |---|---|---|---|---|
 | Đầy đủ (`ready`, `fitnessScreenFullFixture`) | `48,6 ml/kg/phút` | `34 tuổi` + lưới | Năm vùng | Năm dòng |
-| Chỉ Cirqa (`cirqa-only`, `fitnessScreenCirqaFixture`) | `Thiết bị không hỗ trợ` + câu chưa từng có (khi API trả `unsupported`; fixture hiện trả `no_data`, xem báo cáo luồng) | `38 tuổi` + lưới | Năm vùng | Năm dòng |
+| Chỉ Cirqa (`cirqa-only`, `fitnessScreenCirqaFixture`) | `Thiết bị không hỗ trợ` + câu chưa từng có (API và fixture đều trả `unsupported`) | `38 tuổi` + lưới | Năm vùng | Năm dòng |
 | Không có dữ liệu (`no-data`) | Khối trống | Khối trống, không lưới | `Chưa có vùng nhịp tim` | Năm dòng |
 | Đang tải, lỗi | `metrics-stress-energy.md` §1 | | | |
 

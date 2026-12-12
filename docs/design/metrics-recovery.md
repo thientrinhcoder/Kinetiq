@@ -84,7 +84,7 @@ Thẻ tóm tắt cao 16 + hàng vòng 56 + 12 + ô số 58 + 16 = **158**. Hai �
 │ (!)  HRV thấp hơn mức nền                                         │ tiêu đề footnote semibold 18
 │      HRV của bạn thấp hơn mức nền 3 ngày liên tiếp               │ mô tả footnote 2 dòng 36
 │      (29/11–01/12).                                               │
-│      58 → 52 → 49 ms · nền 58 ms                                  │ chuỗi số caption 16
+│      53 → 51 → 49 ms · nền 58 ms                                  │ chuỗi số caption 16
 └───────────────────────────────────────────────────────────────────┘
 Đây là so sánh với mức nền của bạn, không phải chẩn đoán.            caption text-muted
 ```
@@ -103,7 +103,7 @@ Lời văn (PO #94, không đổi chữ):
 
 | `code` | Tiêu đề | Mô tả | Biến | Chuỗi số (ví dụ) |
 |---|---|---|---|---|
-| `hrv_low_streak` | `HRV thấp hơn mức nền` | `HRV của bạn thấp hơn mức nền 3 ngày liên tiếp ({ngày đầu}–{ngày cuối}).` | `{ngày cuối}` = ngày đang xem; `{ngày đầu}` = ngày đang xem − (`series.length` − 1) ngày; dạng `dd/mm`, gạch en | `58 → 52 → 49 ms · nền 58 ms` |
+| `hrv_low_streak` | `HRV thấp hơn mức nền` | `HRV của bạn thấp hơn mức nền 3 ngày liên tiếp ({ngày đầu}–{ngày cuối}).` | `{ngày cuối}` = ngày đang xem; `{ngày đầu}` = ngày đang xem − (`series.length` − 1) ngày; dạng `dd/mm`, gạch en | `53 → 51 → 49 ms · nền 58 ms` |
 | `rhr_high_streak` | `Nhịp tim nghỉ cao hơn mức nền` | `Nhịp tim nghỉ cao hơn mức nền {+n bpm} trong 3 ngày liên tiếp.` | `n` = `round(min(series) − baseline)`, viết `formatDelta(n, "bpm")` (`+5 bpm`): mức vượt nhỏ nhất, đúng với cả 3 ngày | `61 → 62 → 63 bpm · nền 56 bpm` |
 | `resp_high` | `Nhịp thở khi ngủ cao hơn mức nền` | `Nhịp thở khi ngủ cao hơn mức nền 2 đêm liên tiếp.` | — | `16,9 → 17,2 nhịp thở/phút · nền 15,1 nhịp thở/phút` |
 | `illness` | `Nhiều chỉ số cùng lệch nền` | `Hôm nay có {n} chỉ số cùng lệch khỏi mức nền. Nên ưu tiên nghỉ ngơi.` | `{n}` = số dấu hiệu (≥ 2). **Hợp đồng hiện chưa có trường này** (`series: []`), xem báo cáo luồng | — |
@@ -243,7 +243,7 @@ cùng lúc là tình huống cần đọc cảnh báo trước. Ca Đang học (
 | Phần tử | Câu đọc |
 |---|---|
 | Màn | `section aria-labelledby` trỏ `h1` `Hồi phục` |
-| Thẻ cảnh báo | Theo thứ tự tài liệu, trước thẻ tóm tắt: `Cảnh báo lệch nền, tiêu đề cấp 2. Lưu ý: HRV thấp hơn mức nền, tiêu đề cấp 3. HRV của bạn thấp hơn mức nền 3 ngày liên tiếp, từ 29/11 tới 01/12. HRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mili giây; nền 58 mili giây. Đây là so sánh với mức nền của bạn, không phải chẩn đoán.` Ngày và chuỗi số nhìn thấy `aria-hidden`, kèm bản `sr-only` như trên |
+| Thẻ cảnh báo | Theo thứ tự tài liệu, trước thẻ tóm tắt: `Cảnh báo lệch nền, tiêu đề cấp 2. Lưu ý: HRV thấp hơn mức nền, tiêu đề cấp 3. HRV của bạn thấp hơn mức nền 3 ngày liên tiếp, từ 29/11 tới 01/12. HRV 3 ngày gần nhất: 53, rồi 51, rồi 49 mili giây; nền 58 mili giây. Đây là so sánh với mức nền của bạn, không phải chẩn đoán.` Ngày và chuỗi số nhìn thấy `aria-hidden`, kèm bản `sr-only` như trên |
 | `rhr_high_streak` | `Lưu ý: Nhịp tim nghỉ cao hơn mức nền. Nhịp tim nghỉ cao hơn mức nền tăng 5 nhịp mỗi phút trong 3 ngày liên tiếp. Nhịp tim nghỉ 3 ngày gần nhất: 61, rồi 62, rồi 63 nhịp mỗi phút; nền 56.` |
 | Vòng | `Hồi phục 72%, hồi phục tốt.` (`describeScore`); đang học `Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu.` |
 | Ô số | `HRV đêm qua, 58 mili giây, tăng 4 so với nền.`; `Nhịp tim nghỉ, 54 nhịp mỗi phút, giảm 2 so với nền.` |
@@ -273,7 +273,7 @@ Ngày Thứ Ba 01/12/2026 (fixture, mock trả đúng ngày này), hôm nay Th�
 | Nhịp thở khi ngủ | `14,2 nhịp thở/phút`, `+0,2 nhịp thở/phút so với nền`, dải `13,4–14,6 nhịp thở/phút` |
 | SpO2 | trung bình ngày `96%`, thấp nhất `90%`, khi ngủ `95%` |
 | Body Battery (Garmin) | cao nhất `92` |
-| Cảnh báo HRV | `HRV thấp hơn mức nền` / `HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (29/11–01/12).` / `58 → 52 → 49 ms · nền 58 ms` |
+| Cảnh báo HRV | `HRV thấp hơn mức nền` / `HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (29/11–01/12).` / `53 → 51 → 49 ms · nền 58 ms` |
 | Cảnh báo nhịp nghỉ | `Nhịp tim nghỉ cao hơn mức nền` / `Nhịp tim nghỉ cao hơn mức nền +5 bpm trong 3 ngày liên tiếp.` |
 | Cảnh báo nhịp thở | `Nhịp thở khi ngủ cao hơn mức nền` / `Nhịp thở khi ngủ cao hơn mức nền 2 đêm liên tiếp.` |
 | Cảnh báo nhiều chỉ số | `Nhiều chỉ số cùng lệch nền` / `Hôm nay có 2 chỉ số cùng lệch khỏi mức nền. Nên ưu tiên nghỉ ngơi.` |

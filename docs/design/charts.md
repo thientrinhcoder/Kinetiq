@@ -374,9 +374,9 @@ Một ngày, trục **00:00–24:00** giờ Việt Nam của ngày `date`. Dữ 
 │ │ 00:00   06:00   12:00   18:00   24:00              │ nhãn y 152–168│
 │ └────────────────────────────────────────────────────┘             │
 │ ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬ thanh thời gian 8      │
-│ ■ Nghỉ 5g38p        ■ Thấp 4g20p                                   │ chú giải 2 cột
-│ ■ Vừa 1g48p         ■ Cao 20p                                      │
-│ ▨ Vận động 2g16p    ▧ Không đo 1g58p                               │
+│ ■ Nghỉ 4g56p        ■ Thấp 5g06p                                   │ chú giải 2 cột
+│ ■ Vừa 2g06p         ■ Cao 56p                                      │
+│ ▨ Vận động 2g16p    ▧ Không đo 1g00p                               │
 └────────────────────────────────────────────────────────────────────┘
 ▒ Vận động (gạch chéo 45°)   ╳ Không đo (gạch chéo −45°)   ┊ Bây giờ (nét đứt)
 ```
@@ -541,7 +541,7 @@ Năm hàng `ZoneTime` (`hrZones`, `powerZones`). Nhãn khi chạm: `Vùng 2 · 3
 | Câu đọc hàng | `aria-label="Vùng 2, 32 phút, nền hiếu khí"` |
 
 Màu không phân biệt vùng (mọi thanh `strain`); nhãn `Vùng n` làm việc đó. Ví dụ nhãn `Vùng 2 · 32p` là
-tiêu chí chấp nhận của story; fixture `strainScreenFullFixture` cho `Vùng 2 · 24p`, `activityRunFixture`
+tiêu chí chấp nhận của story; fixture `strainScreenFullFixture` cho `Vùng 2 · 32p`, `activityRunFixture`
 cho `Vùng 2 · 9p`.
 
 | Trạng thái | Hình | Câu đọc (`figure`) |
