@@ -76,6 +76,8 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | #108 đo bằng Playwright WebKit giả lập iPhone 16 (402×874, DPR 3), CPU chậm 4×, Fast 4G trên bản `pnpm build`; đo trên iPhone thật để chủ dự án làm, ghi trong manual test | Agent không điều khiển được máy thật |
 | #87 đối chiếu số trên màn với giá trị gốc trong `raw_payloads`; đối chiếu app Garmin Connect 3 ngày do chủ dự án làm | Agent không mở được app Garmin Connect |
 | #226, #232 chạy trên bản sao `kinetiq_e5_real` của `kinetiq_e3_real` (84 ngày thật); không gọi Garmin; báo cáo chỉ số tổng hợp; không đổi tham số | Giống spike E3 `docs/spikes/score-calibration-30d.md` |
+| Mã chỉ số theo khoá chuẩn của danh mục dữ liệu (`hrv.night_avg`, `hr.resting`, `sleep.stage.deep`…), không theo ví dụ ở phase-00; danh sách đủ ở [contracts-report](./reports/contracts-report.md) | Một bộ tên với danh mục Garmin (đợt 0) |
+| Mã `supported` mà người dùng **chưa từng** có giá trị (ví dụ VO2 max với tài khoản chỉ Cirqa) trả `unsupported` (`Thiết bị không hỗ trợ`); đã có lịch sử nhưng ngày đó trống trả `no_data` | AC #101 |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử
