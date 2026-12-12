@@ -1,15 +1,6 @@
 import { DEFAULT_TIMEZONE } from "../common.js";
-import {
-  METRIC_CATALOG,
-  MetricCatalogResponseSchema,
-  metricCatalogItems,
-  scalarMetricsForScreen,
-  seriesMetricsForScreen,
-  type IntradaySeries,
-  type MetricCatalogScreen,
-  type MetricCode,
-  type MetricScreen,
-} from "../metric-catalog.js";
+import { buildScreenMetrics, buildScreenSeries, type MetricInput } from "../metric-builders.js";
+import { MetricCatalogResponseSchema, metricCatalogItems, type IntradaySeries, type MetricCode } from "../metric-catalog.js";
 import {
   BodyScreenResponseSchema,
   FitnessScreenResponseSchema,
@@ -19,15 +10,12 @@ import {
   StressScreenResponseSchema,
   TrendResponseSchema,
   type MetricBaseline,
-  type MetricRange,
   type MetricScreenResponseMap,
-  type MetricSeries,
-  type MetricStatus,
-  type MetricValue,
   type TrendRange,
   type TrendResponse,
 } from "../metrics.js";
 import type { ScoreCalibration } from "../score-common.js";
+import type { EnergyDay, StressDay } from "../derived.js";
 import { energyDayCalibratingFixture, energyDayTestVectorFixture, intradaySeries, stressDayFullFixture, stressDayLearningFixture } from "./derived.js";
 import { todayReadyFixture } from "./today.js";
 
@@ -37,33 +25,11 @@ import { todayReadyFixture } from "./today.js";
 
 export const metricCatalogFixture = MetricCatalogResponseSchema.parse({ metrics: metricCatalogItems() });
 
-type MetricInput =
-  | number
-  | { value?: number | null; text?: string; range?: MetricRange; baseline?: MetricBaseline | null; status?: MetricStatus };
+/** Nền đối xứng `mean ± sd` (dải `low`…`high`). */
+const sym = (mean: number, sd: number): MetricBaseline => ({ mean, sd, low: mean - sd, high: mean + sd });
 
-/**
- * Đủ mọi mã giá trị đơn của màn theo thứ tự danh mục: mã `unsupported` của danh mục là `unsupported`,
- * mã có trong `values` là `ok`, mã còn lại là `no_data`.
- */
-export function screenMetrics(screen: MetricCatalogScreen, values: Partial<Record<MetricCode, MetricInput>>): MetricValue[] {
-  return scalarMetricsForScreen(screen).map((code): MetricValue => {
-    if (METRIC_CATALOG[code].support === "unsupported") return { code, status: "unsupported", value: null };
-    const input = values[code];
-    if (input === undefined) return { code, status: "no_data", value: null };
-    if (typeof input === "number") return { code, status: "ok", value: input };
-    const { status = "ok", value = null, ...rest } = input;
-    return { code, status, value, ...rest };
-  });
-}
-
-/** Đủ mọi mã chuỗi của màn: `unsupported` theo danh mục, có điểm là `ok`, còn lại `no_data`. */
-export function screenSeries(screen: MetricScreen, values: Partial<Record<MetricCode, IntradaySeries>>): MetricSeries[] {
-  return seriesMetricsForScreen(screen).map((code): MetricSeries => {
-    if (METRIC_CATALOG[code].support === "unsupported") return { code, status: "unsupported", points: [] };
-    const points = values[code] ?? [];
-    return { code, status: points.length > 0 ? "ok" : "no_data", points };
-  });
-}
+/** Nền HRV tính trên thang log nên không đối xứng quanh tâm (thấp gần tâm hơn cao). */
+const HRV_BASELINE: MetricBaseline = { mean: 54, sd: 6, low: 48.6, high: 60.1 };
 
 const DATE = "2026-12-01";
 const FULL: ScoreCalibration = { stage: "full", daysCollected: 14, daysRequired: 14 };
@@ -71,7 +37,9 @@ const LEARNING: ScoreCalibration = { stage: "learning", daysCollected: 5, daysRe
 const UPDATED_AT = "2026-12-01T14:02:00+07:00";
 const base = { date: DATE, timezone: DEFAULT_TIMEZONE };
 
-// Giấc ngủ: 23:30–06:10, ngủ 6g12p, ngủ sâu 1g05p (chạm cột hiện "Sâu · 1g05p").
+// Giấc ngủ: 23:30–06:10, ngủ 6g12p, ngủ sâu 1g05p (chạm cột hiện "Sâu · 1g05p"). Mốc giờ tính phút từ
+// 00:00 ngày 01/12: đêm trước (đi ngủ −30, dậy 370, điểm giữa 170, khung tối ưu −20…420) và đêm nay (giờ
+// nên đi ngủ 1350, khung Garmin 1320…1380).
 
 const sleepFullValues: Partial<Record<MetricCode, MetricInput>> = {
   "sleep.score": 84,
@@ -83,7 +51,7 @@ const sleepFullValues: Partial<Record<MetricCode, MetricInput>> = {
   "sleep.bedtime_recommended": 1350,
   "sleep.start": -30,
   "sleep.end": 370,
-  "sleep.asleep": { value: 372, baseline: { mean: 414, sd: 28 } },
+  "sleep.asleep": { value: 372, baseline: sym(414, 28) },
   "sleep.stage.deep": 65,
   "sleep.stage.light": 210,
   "sleep.stage.rem": 97,
@@ -91,7 +59,7 @@ const sleepFullValues: Partial<Record<MetricCode, MetricInput>> = {
   "sleep.unmeasurable": 0,
   "sleep.awake_count": 3,
   "sleep.hr_avg": 52,
-  "sleep.resp_avg": { value: 14.2, baseline: { mean: 14.0, sd: 0.6 } },
+  "sleep.resp_avg": { value: 14.2, baseline: sym(14.0, 0.6) },
   "sleep.resp_min": 11.5,
   "sleep.resp_max": 18,
   "sleep.spo2_avg": 95,
@@ -108,7 +76,8 @@ const sleepFullValues: Partial<Record<MetricCode, MetricInput>> = {
   "sleep_need.vendor_actual": 490,
   "sleep_need.vendor_next": 470,
   "sleep.vendor_bedtime_window": { range: { low: 1320, high: 1380 } },
-  "circadian.optimal_window": { range: { low: 1335, high: 1815 } },
+  // Garmin trả khung tối ưu của đêm vừa ngủ (âm là tối hôm trước): 23:40–07:00.
+  "circadian.optimal_window": { range: { low: -20, high: 420 } },
   "circadian.last_midpoint": 170,
   "circadian.alignment_status": { text: "ALIGNED" },
   "nap.total": 25,
@@ -119,8 +88,8 @@ export const sleepScreenFullFixture = SleepScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("sleep", sleepFullValues),
-  series: screenSeries("sleep", {}),
+  metrics: buildScreenMetrics("sleep", sleepFullValues),
+  series: buildScreenSeries("sleep", {}),
   naps: [{ startAt: "2026-12-01T12:40:00+07:00", endAt: "2026-12-01T13:05:00+07:00", durationMin: 25, source: "DEVICE" }],
 });
 
@@ -130,8 +99,8 @@ export const sleepScreenNoDataFixture = SleepScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("sleep", {}),
-  series: screenSeries("sleep", {}),
+  metrics: buildScreenMetrics("sleep", {}),
+  series: buildScreenSeries("sleep", {}),
   naps: [],
 });
 
@@ -141,7 +110,7 @@ export const sleepScreenLearningFixture = SleepScreenResponseSchema.parse({
   ...base,
   calibration: LEARNING,
   updatedAt: "2026-12-01T07:15:00+07:00",
-  metrics: screenMetrics("sleep", {
+  metrics: buildScreenMetrics("sleep", {
     ...sleepFullValues,
     "sleep.score": { status: "no_data" },
     "sleep.debt": { status: "no_data" },
@@ -149,7 +118,7 @@ export const sleepScreenLearningFixture = SleepScreenResponseSchema.parse({
     "sleep.asleep": 365,
     "sleep.resp_avg": 14.6,
   }),
-  series: screenSeries("sleep", {}),
+  series: buildScreenSeries("sleep", {}),
   naps: [],
 });
 
@@ -160,12 +129,12 @@ const spo2Hourly: IntradaySeries = intradaySeries(0, 840, 60, (m) => (m < 360 ? 
 
 const recoveryFullValues: Partial<Record<MetricCode, MetricInput>> = {
   "recovery.score": 72,
-  "hrv.night_avg": { value: 58, baseline: { mean: 54, sd: 6 } },
+  "hrv.night_avg": { value: 58, baseline: HRV_BASELINE },
   "hrv.night_5min_high": 81,
   "hrv.vendor_weekly_avg": 55,
   "hrv.vendor_baseline": { range: { low: 48, high: 63 } },
   "hrv.vendor_status": { text: "BALANCED" },
-  "hr.resting": { value: 54, baseline: { mean: 56, sd: 2.5 } },
+  "hr.resting": { value: 54, baseline: sym(56, 2.5) },
   "hr.resting_7d": 55,
   "spo2.day_avg": 96,
   "spo2.day_min": 90,
@@ -182,8 +151,8 @@ export const recoveryScreenFullFixture = RecoveryScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("recovery", recoveryFullValues),
-  series: screenSeries("recovery", { "hrv.night_series": hrvNight, "spo2.hourly": spo2Hourly }),
+  metrics: buildScreenMetrics("recovery", recoveryFullValues),
+  series: buildScreenSeries("recovery", { "hrv.night_series": hrvNight, "spo2.hourly": spo2Hourly }),
   alerts: [],
   abnormalHr: { thresholdBpm: 120, events: [] },
 });
@@ -191,10 +160,10 @@ export const recoveryScreenFullFixture = RecoveryScreenResponseSchema.parse({
 /** Cảnh báo `hrv_low_streak` 58 → 52 → 49 ms đang bật, HRV dưới nền. */
 export const recoveryScreenAlertFixture = RecoveryScreenResponseSchema.parse({
   ...recoveryScreenFullFixture,
-  metrics: screenMetrics("recovery", {
+  metrics: buildScreenMetrics("recovery", {
     ...recoveryFullValues,
     "recovery.score": 49,
-    "hrv.night_avg": { value: 49, baseline: { mean: 58, sd: 5 } },
+    "hrv.night_avg": { value: 49, baseline: { mean: 58, sd: 5, low: 53.54, high: 62.83 } },
     "hrv.vendor_status": { text: "UNBALANCED" },
   }),
   alerts: [{ code: "hrv_low_streak", series: [58, 52, 49], unit: "ms", baseline: 58 }],
@@ -205,8 +174,8 @@ export const recoveryScreenNoDataFixture = RecoveryScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("recovery", {}),
-  series: screenSeries("recovery", {}),
+  metrics: buildScreenMetrics("recovery", {}),
+  series: buildScreenSeries("recovery", {}),
   alerts: [],
   abnormalHr: { thresholdBpm: null, events: [] },
 });
@@ -217,13 +186,13 @@ export const recoveryScreenLearningFixture = RecoveryScreenResponseSchema.parse(
   ...base,
   calibration: LEARNING,
   updatedAt: "2026-12-01T07:15:00+07:00",
-  metrics: screenMetrics("recovery", {
+  metrics: buildScreenMetrics("recovery", {
     ...recoveryFullValues,
     "recovery.score": { status: "no_data" },
     "hrv.night_avg": 41,
     "hr.resting": 63,
   }),
-  series: screenSeries("recovery", { "hrv.night_series": hrvNight }),
+  series: buildScreenSeries("recovery", { "hrv.night_series": hrvNight }),
   alerts: [],
   abnormalHr: { thresholdBpm: 120, events: [] },
 });
@@ -237,7 +206,7 @@ const hrDay: IntradaySeries = intradaySeries(0, 1440, 30, (m) => {
 });
 
 const strainFullValues: Partial<Record<MetricCode, MetricInput>> = {
-  "strain.day": { value: 12.4, baseline: { mean: 10.8, sd: 2.6 } },
+  "strain.day": { value: 12.4, baseline: sym(10.8, 2.6) },
   "strain.target": { range: { low: 11.1, high: 14.1 } },
   "load.acute": 86,
   "load.chronic": 79,
@@ -264,8 +233,8 @@ export const strainScreenFullFixture = StrainScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("strain", strainFullValues),
-  series: screenSeries("strain", { "hr.series": hrDay }),
+  metrics: buildScreenMetrics("strain", strainFullValues),
+  series: buildScreenSeries("strain", { "hr.series": hrDay }),
   activities: strainActivities,
   hrZones: strainZones,
 });
@@ -275,8 +244,8 @@ export const strainScreenNoDataFixture = StrainScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("strain", {}),
-  series: screenSeries("strain", {}),
+  metrics: buildScreenMetrics("strain", {}),
+  series: buildScreenSeries("strain", {}),
   activities: [],
   hrZones: null,
 });
@@ -287,7 +256,7 @@ export const strainScreenLearningFixture = StrainScreenResponseSchema.parse({
   ...base,
   calibration: LEARNING,
   updatedAt: "2026-12-01T07:15:00+07:00",
-  metrics: screenMetrics("strain", {
+  metrics: buildScreenMetrics("strain", {
     ...strainFullValues,
     "strain.day": 8.7,
     "strain.target": { status: "no_data" },
@@ -295,25 +264,34 @@ export const strainScreenLearningFixture = StrainScreenResponseSchema.parse({
     "load.chronic": { status: "no_data" },
     "load.acwr": { status: "no_data" },
   }),
-  series: screenSeries("strain", { "hr.series": hrDay }),
+  series: buildScreenSeries("strain", { "hr.series": hrDay }),
   activities: [],
   hrZones: null,
 });
 
 // Stress và năng lượng
 
-const minutes = (seconds: number) => seconds / 60;
-const stressSelfValues = (day: typeof stressDayFullFixture): Partial<Record<MetricCode, MetricInput>> => ({
-  "stress.self_avg": day.avg === null ? { status: "no_data" } : { value: day.avg, baseline: { mean: 31, sd: 6 } },
-  "stress.self_max": day.max ?? { status: "no_data" },
-  "stress.self_sleep_avg": day.sleepAvg ?? { status: "no_data" },
-  "stress.self_duration.rest": minutes(day.durations.rest),
-  "stress.self_duration.low": minutes(day.durations.low),
-  "stress.self_duration.medium": minutes(day.durations.medium),
-  "stress.self_duration.high": minutes(day.durations.high),
-  "stress.self_duration.activity": minutes(day.durations.activity),
-  "stress.self_duration.unmeasured": minutes(day.durations.unmeasured),
+/** Số tự tính của màn Stress lấy từ chính `stressDay`; thời lượng giây như `StressDurations`. */
+const stressSelfValues = (day: StressDay): Partial<Record<MetricCode, MetricInput>> => ({
+  "stress.self_avg": { value: day.avg, baseline: sym(31, 6) },
+  "stress.self_max": day.max,
+  "stress.self_sleep_avg": day.sleepAvg,
+  "stress.self_duration.rest": day.durations.rest,
+  "stress.self_duration.low": day.durations.low,
+  "stress.self_duration.medium": day.durations.medium,
+  "stress.self_duration.high": day.durations.high,
+  "stress.self_duration.activity": day.durations.activity,
+  "stress.self_duration.unmeasured": day.durations.unmeasured,
   "stress.self_coverage": day.coveragePct,
+});
+
+/** Số Năng lượng tự tính của màn Stress lấy từ chính `energyDay` (cùng cửa sổ Năng lượng). */
+const energySelfValues = (day: EnergyDay): Partial<Record<MetricCode, MetricInput>> => ({
+  "energy.self_wake": day.atWake,
+  "energy.self_bed": day.atBed,
+  "energy.self_min": day.min,
+  "energy.self_charged": day.charged,
+  "energy.self_drained": day.drained,
 });
 
 const bodyBatterySeries: IntradaySeries = [
@@ -328,12 +306,12 @@ const bodyBatterySeries: IntradaySeries = [
 const stressGarminValues: Partial<Record<MetricCode, MetricInput>> = {
   "stress.avg": 32,
   "stress.max": 88,
-  "stress.duration.rest": 412,
-  "stress.duration.low": 186,
-  "stress.duration.medium": 92,
-  "stress.duration.high": 28,
-  "stress.duration.activity": 77,
-  "stress.duration.uncategorized": 64,
+  "stress.duration.rest": 24720,
+  "stress.duration.low": 11160,
+  "stress.duration.medium": 5520,
+  "stress.duration.high": 1680,
+  "stress.duration.activity": 4620,
+  "stress.duration.uncategorized": 3840,
   "stress.qualifier": { text: "BALANCED" },
   "energy.vendor_max": 92,
   "energy.vendor_min": 24,
@@ -342,21 +320,13 @@ const stressGarminValues: Partial<Record<MetricCode, MetricInput>> = {
   "energy.vendor_drained": 68,
 };
 
-const energySelfValues: Partial<Record<MetricCode, MetricInput>> = {
-  "energy.self_wake": 93.9,
-  "energy.self_bed": 29.1,
-  "energy.self_min": 27.9,
-  "energy.self_charged": 65.1,
-  "energy.self_drained": 66,
-};
-
 export const stressScreenFullFixture = StressScreenResponseSchema.parse({
   screen: "stress",
   ...base,
   calibration: FULL,
   updatedAt: "2026-12-01T23:05:00+07:00",
-  metrics: screenMetrics("stress", { ...stressGarminValues, ...stressSelfValues(stressDayFullFixture), ...energySelfValues }),
-  series: screenSeries("stress", { "energy.vendor_series": bodyBatterySeries }),
+  metrics: buildScreenMetrics("stress", { ...stressGarminValues, ...stressSelfValues(stressDayFullFixture), ...energySelfValues(energyDayTestVectorFixture) }),
+  series: buildScreenSeries("stress", { "energy.vendor_series": bodyBatterySeries }),
   stressDay: stressDayFullFixture,
   energyDay: energyDayTestVectorFixture,
   bodyBatteryEvents: [
@@ -371,29 +341,27 @@ export const stressScreenNoDataFixture = StressScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("stress", {}),
-  series: screenSeries("stress", {}),
+  metrics: buildScreenMetrics("stress", {}),
+  series: buildScreenSeries("stress", {}),
   stressDay: null,
   energyDay: null,
   bodyBatteryEvents: [],
 });
 
-/** Người mới: Căng thẳng `Tạm tính` (nhịp nghỉ hồ sơ), Năng lượng `Đang hiệu chỉnh` 2/3 ngày. */
+/** Người mới: Căng thẳng `Tạm tính` (nhịp nghỉ hồ sơ), Năng lượng `Đang hiệu chỉnh` ngày thứ hai. */
 export const stressScreenLearningFixture = StressScreenResponseSchema.parse({
   screen: "stress",
   ...base,
   calibration: LEARNING,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("stress", {
+  metrics: buildScreenMetrics("stress", {
     ...stressGarminValues,
     ...stressSelfValues(stressDayLearningFixture),
-    "stress.self_avg": stressDayLearningFixture.avg ?? { status: "no_data" },
-    "energy.self_wake": 71.4,
-    "energy.self_min": 48.2,
-    "energy.self_charged": 38.5,
-    "energy.self_drained": 25.1,
+    // Đang học: chưa có nền cá nhân cho Căng thẳng.
+    "stress.self_avg": stressDayLearningFixture.avg,
+    ...energySelfValues(energyDayCalibratingFixture),
   }),
-  series: screenSeries("stress", { "energy.vendor_series": bodyBatterySeries }),
+  series: buildScreenSeries("stress", { "energy.vendor_series": bodyBatterySeries }),
   stressDay: stressDayLearningFixture,
   energyDay: energyDayCalibratingFixture,
   bodyBatteryEvents: [],
@@ -415,8 +383,8 @@ export const fitnessScreenFullFixture = FitnessScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("fitness", fitnessFullValues),
-  series: screenSeries("fitness", {}),
+  metrics: buildScreenMetrics("fitness", fitnessFullValues),
+  series: buildScreenSeries("fitness", {}),
   hrZoneFloors: [110, 129, 147, 160, 170],
   fitnessAgeComponents: { bmi: 22.4, restingHr: 54, vigorousDaysAvg: 3.1, vigorousMinutesAvg: 142 },
 });
@@ -427,8 +395,8 @@ export const fitnessScreenCirqaFixture = FitnessScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("fitness", { ...fitnessFullValues, "fitness.vo2max": { status: "no_data" }, "fitness.vendor_age": 38 }),
-  series: screenSeries("fitness", {}),
+  metrics: buildScreenMetrics("fitness", { ...fitnessFullValues, "fitness.vo2max": { status: "no_data" }, "fitness.vendor_age": 38 }),
+  series: buildScreenSeries("fitness", {}),
   hrZoneFloors: [110, 129, 147, 160, 170],
   fitnessAgeComponents: { bmi: 23.1, restingHr: 58, vigorousDaysAvg: 1.4, vigorousMinutesAvg: 46 },
 });
@@ -438,8 +406,8 @@ export const fitnessScreenNoDataFixture = FitnessScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: null,
-  metrics: screenMetrics("fitness", {}),
-  series: screenSeries("fitness", {}),
+  metrics: buildScreenMetrics("fitness", {}),
+  series: buildScreenSeries("fitness", {}),
   hrZoneFloors: null,
   fitnessAgeComponents: null,
 });
@@ -447,7 +415,7 @@ export const fitnessScreenNoDataFixture = FitnessScreenResponseSchema.parse({
 // Sinh hoạt và cơ thể: bước chân hiển thị `8.432 bước`.
 
 const activityDayValues: Partial<Record<MetricCode, MetricInput>> = {
-  "activity_day.steps": { value: 8432, baseline: { mean: 7650, sd: 1900 } },
+  "activity_day.steps": { value: 8432, baseline: sym(7650, 1900) },
   "activity_day.steps_goal": 8000,
   "activity_day.distance": 6120,
   "activity_day.floors_up": 9,
@@ -465,7 +433,7 @@ export const bodyScreenFullFixture = BodyScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("body", {
+  metrics: buildScreenMetrics("body", {
     ...activityDayValues,
     "body.weight": 58.4,
     "body.bmi": 21.7,
@@ -478,7 +446,7 @@ export const bodyScreenFullFixture = BodyScreenResponseSchema.parse({
     "body.weight_goal": 57,
     "cycle.phase": { text: "follicular" },
   }),
-  series: screenSeries("body", {}),
+  series: buildScreenSeries("body", {}),
 });
 
 /** Tài khoản chỉ đeo Cirqa, chưa ghi cân nặng, không theo dõi chu kỳ (Garmin trả 204). */
@@ -487,8 +455,8 @@ export const bodyScreenCirqaFixture = BodyScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: screenMetrics("body", activityDayValues),
-  series: screenSeries("body", {}),
+  metrics: buildScreenMetrics("body", activityDayValues),
+  series: buildScreenSeries("body", {}),
 });
 
 export const bodyScreenNoDataFixture = BodyScreenResponseSchema.parse({
@@ -496,8 +464,8 @@ export const bodyScreenNoDataFixture = BodyScreenResponseSchema.parse({
   ...base,
   calibration: FULL,
   updatedAt: null,
-  metrics: screenMetrics("body", {}),
-  series: screenSeries("body", {}),
+  metrics: buildScreenMetrics("body", {}),
+  series: buildScreenSeries("body", {}),
 });
 
 /** Ca đầy đủ của từng màn. */
@@ -571,7 +539,7 @@ export const trendHrv30Fixture = TrendResponseSchema.parse({
     52, 55, 57, null, 54, 51, 49, 53, 56, 58, 60, 57, null, 55, 54, 52, 50, 53, 55, 57, 59, null, 56, 54, 53, 55, 57,
     58, 52, 58,
   ]),
-  baseline: { mean: 54, sd: 6 },
+  baseline: HRV_BASELINE,
 });
 
 /** Nhịp tim nghỉ 7 ngày. */
@@ -581,7 +549,7 @@ export const trendRestingHr7Fixture = TrendResponseSchema.parse({
   end: DATE,
   status: "ok",
   points: trendPoints(DATE, [56, 55, 57, 56, 54, 55, 54]),
-  baseline: { mean: 56, sd: 2.5 },
+  baseline: sym(56, 2.5),
 });
 
 /** Bước chân 90 ngày, đủ dữ liệu. */
@@ -594,7 +562,7 @@ export const trendSteps90Fixture = TrendResponseSchema.parse({
     DATE,
     Array.from({ length: 90 }, (_, i) => 6200 + ((i * 1373) % 4100)),
   ),
-  baseline: { mean: 8250, sd: 1180 },
+  baseline: sym(8250, 1180),
 });
 
 /** Hồi phục 90 ngày của người mới: chỉ 5 ngày cuối có số, chưa có nền. */
@@ -625,10 +593,8 @@ export const trendHrvCycleFixture = TrendResponseSchema.parse({
   ],
 });
 
-/** Xu hướng mẫu theo mã chỉ số và cửa sổ, cho chế độ mock. */
-export const trendFixtures: ReadonlyArray<TrendResponse> = [
-  trendHrv30Fixture,
-  trendRestingHr7Fixture,
-  trendSteps90Fixture,
-  trendRecoveryLearning90Fixture,
-];
+/**
+ * Xu hướng mẫu theo mã chỉ số và cửa sổ cho chế độ mock, ca có nền đầy đủ. Ca đang học
+ * (`trendRecoveryLearning90Fixture`) chỉ dùng cho kịch bản `learning`.
+ */
+export const trendFixtures: ReadonlyArray<TrendResponse> = [trendHrv30Fixture, trendRestingHr7Fixture, trendSteps90Fixture];

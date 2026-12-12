@@ -193,10 +193,14 @@ export const TodayEnergySchema = z
     atWake: z.number().min(5).max(100).nullable(),
     current: z.number().min(5).max(100),
     band: EnergyBandSchema,
-    /** Tổng nạp và rút từ lúc dậy tới `updatedAt`. */
+    /**
+     * Tổng nạp và rút trong cửa sổ Năng lượng của ngày (từ `sleep_start` giấc ngủ chính đêm qua) tới
+     * `updatedAt`, cùng cửa sổ và cùng số với `EnergyDay.charged`, `drained` (xem `EnergyDaySchema`):
+     * giấc ngủ đêm qua được tính vào `charged`.
+     */
     charged: z.number().min(0),
     drained: z.number().min(0),
-    /** Ba ngày đầu và sau khi đặt lại hiển thị `Đang hiệu chỉnh`. */
+    /** Ngày 1, 2, 3 kể từ ngày đầu hoặc lần đặt lại hiển thị `Đang hiệu chỉnh`; ngày 4 mới `ready`. */
     calibration: EnergyCalibrationSchema,
     /** Body Battery gần nhất của Garmin để đối chiếu, nhãn `Body Battery (Garmin)`; `null` khi không có. */
     vendorBodyBattery: z.number().int().min(0).max(100).nullable(),

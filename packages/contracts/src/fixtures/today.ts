@@ -1,5 +1,6 @@
 import { DEFAULT_TIMEZONE } from "../common.js";
 import { TodayResponseSchema } from "../today.js";
+import { energyCalibrationForDay } from "../derived.js";
 
 /** Người dùng đã đủ 14 ngày nền, ngủ khá, hồi phục vùng xanh, có hai hoạt động và khuyến nghị đầy đủ. */
 export const todayReadyFixture = TodayResponseSchema.parse({
@@ -229,23 +230,31 @@ export const todayAlertFixture = TodayResponseSchema.parse({
   updatedAt: "2026-12-01T08:20:00+07:00",
 });
 
-/** Như `todayReadyFixture`, kèm thẻ Năng lượng (dậy 94, hiện tại 58, Ổn) và Căng thẳng hôm qua 34 (Thấp). */
+/**
+ * Như `todayReadyFixture`, kèm thẻ Năng lượng và Căng thẳng hôm qua 34 (Thấp). Năng lượng theo test vector
+ * Spec §17.3 tới 16:12: ngủ từ 23:00 đêm qua nạp 63,9 (dậy 94), thức 10 giờ tiêu 36,0 còn 58 (Ổn); cùng cửa
+ * sổ và cùng số với `energyDayTestVectorFixture` tại thời điểm đó.
+ */
 export const todayEnergyFixture = TodayResponseSchema.parse({
   ...todayReadyFixture,
+  updatedAt: "2026-12-01T16:12:00+07:00",
   energy: {
     atWake: 93.9,
     current: 57.9,
     band: "good",
-    charged: 0,
+    charged: 63.9,
     drained: 36,
-    calibration: { stage: "ready", daysCollected: 21, daysRequired: 3 },
+    calibration: energyCalibrationForDay(22),
     vendorBodyBattery: 61,
-    updatedAt: "2026-12-01T14:02:00+07:00",
+    updatedAt: "2026-12-01T16:12:00+07:00",
   },
   stressYesterday: { avg: 34.2, band: "low", lowWear: false },
 });
 
-/** Người mới: Năng lượng `Đang hiệu chỉnh` (1/3 ngày), chưa có Căng thẳng hôm qua. */
+/**
+ * Người mới, ngày đầu có dữ liệu: Năng lượng `Đang hiệu chỉnh` (đã trọn 0/3 ngày), khởi tạo E = 50 lúc
+ * mẫu đầu tiên 07:15 nên chưa nạp, chưa tiêu; chưa có Căng thẳng hôm qua.
+ */
 export const todayEnergyCalibratingFixture = TodayResponseSchema.parse({
   ...todayLearningFixture,
   energy: {
@@ -254,7 +263,7 @@ export const todayEnergyCalibratingFixture = TodayResponseSchema.parse({
     band: "low",
     charged: 0,
     drained: 0,
-    calibration: { stage: "calibrating", daysCollected: 1, daysRequired: 3 },
+    calibration: energyCalibrationForDay(1),
     vendorBodyBattery: null,
     updatedAt: "2026-12-01T07:15:00+07:00",
   },

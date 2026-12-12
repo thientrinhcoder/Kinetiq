@@ -1,8 +1,9 @@
 import type { IntradaySeries } from "../metric-catalog.js";
-import { EnergyDaySchema, StressDaySchema, stressBandOf, type DerivedGap } from "../derived.js";
+import { EnergyDaySchema, StressDaySchema, energyCalibrationForDay, stressBandOf, type DerivedGap } from "../derived.js";
 
 // Căng thẳng và Năng lượng tự tính của ngày 01/12/2026, cùng người dùng mẫu của Spec §13 (HRmax 184,
 // nền nhịp nghỉ 54). Thức dậy 06:10, đi ngủ 22:30; chạy bộ 06:12–06:54, tập sức mạnh 17:45–18:20.
+// Phút tính từ 00:00 giờ Việt Nam ngày 01/12/2026.
 
 /** Chuỗi đều bước `step` phút từ `from` tới `to` (không gồm `to`), giá trị theo `valueAt`. */
 export function intradaySeries(
@@ -18,40 +19,68 @@ export function intradaySeries(
 
 const WAKE_MIN = 370; // 06:10
 const BED_MIN = 1350; // 22:30
+const SAMPLE_SEC = 120; // bước 2 phút
 
 const ACTIVITY_GAPS: DerivedGap[] = [
   { kind: "activity", startMin: 372, endMin: 444 }, // chạy 06:12–06:54 và 30 phút sau
+  { kind: "unmeasured", startMin: 780, endMin: 840 }, // tháo đồng hồ 13:00–14:00
   { kind: "activity", startMin: 1065, endMin: 1130 }, // sức mạnh 17:45–18:20 và 30 phút sau
 ];
 
-const inGaps = (gaps: DerivedGap[], minute: number) => gaps.some((g) => minute >= g.startMin && minute < g.endMin);
+const gapAt = (gaps: DerivedGap[], minute: number) => gaps.find((g) => minute >= g.startMin && minute < g.endMin);
 
-/** Căng thẳng ban ngày dao động quanh 34, đỉnh đầu giờ chiều; làm tròn một chữ số thập phân. */
+/**
+ * Căng thẳng ban ngày dao động quanh 34, thêm một cơn căng thẳng 14:30–16:30 lên tới 84 (dải Cao);
+ * làm tròn một chữ số thập phân.
+ */
 function stressAt(minute: number): number {
-  const wave = 18 * Math.sin(((minute - WAKE_MIN) / 240) * Math.PI);
-  return Math.round(Math.min(100, Math.max(0, 34 + wave)) * 10) / 10;
+  const wave = 34 + 18 * Math.sin(((minute - WAKE_MIN) / 240) * Math.PI);
+  const peak = Math.max(0, 1 - Math.abs(minute - 930) / 60) * 50;
+  return Math.round(Math.min(100, Math.max(0, wave + peak)) * 10) / 10;
 }
 
-function stressSeries(gaps: DerivedGap[]): IntradaySeries {
-  return intradaySeries(WAKE_MIN, BED_MIN, 2, (m) => (inGaps(gaps, m) ? null : stressAt(m)));
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * Ngày Căng thẳng có tổng hợp sinh từ chính chuỗi: thời lượng theo dải đếm mẫu × 120 giây, `avg` là
+ * trung bình mẫu được tính, `max` là trung bình trượt 30 phút (15 mẫu liền) lớn nhất, độ phủ là phần mẫu
+ * thức có nhịp tim (mọi mẫu trừ `unmeasured`).
+ */
+function stressDayFromSeries(gaps: DerivedGap[], sleepAvg: number) {
+  const series = intradaySeries(WAKE_MIN, BED_MIN, 2, (m) => (gapAt(gaps, m) ? null : stressAt(m)));
+  const durations = { rest: 0, low: 0, medium: 0, high: 0, activity: 0, unmeasured: 0 };
+  for (const [minute, value] of series) {
+    const gap = gapAt(gaps, minute);
+    if (gap) durations[gap.kind === "activity" ? "activity" : "unmeasured"] += SAMPLE_SEC;
+    else if (value !== null) durations[stressBandOf(value)] += SAMPLE_SEC;
+  }
+  const scored = series.flatMap(([, v]) => (v === null ? [] : [v]));
+  const avg = round1(scored.reduce((a, b) => a + b, 0) / scored.length);
+  let max = 0;
+  for (let i = 0; i + 15 <= series.length; i += 1) {
+    const window = series.slice(i, i + 15).map(([, v]) => v);
+    if (window.every((v) => v !== null)) max = Math.max(max, (window as number[]).reduce((a, b) => a + b, 0) / 15);
+  }
+  const coveragePct = round1((1 - durations.unmeasured / (series.length * SAMPLE_SEC)) * 100);
+  return {
+    date: "2026-12-01",
+    algoVersion: "1.1.0",
+    avg,
+    max: round1(max),
+    sleepAvg,
+    band: stressBandOf(avg),
+    durations,
+    coveragePct,
+    lowWear: coveragePct < 60,
+    calibration: { stage: "full", daysCollected: 14, daysRequired: 14 },
+    series,
+    gaps,
+    updatedAt: "2026-12-01T22:35:00+07:00",
+  } as const;
 }
 
-/** Ngày đeo đủ: phủ 88% giờ thức, trung bình 34 (dải Thấp), hai khoảng vận động. */
-export const stressDayFullFixture = StressDaySchema.parse({
-  date: "2026-12-01",
-  algoVersion: "1.1.0",
-  avg: 34.2,
-  max: 71.4,
-  sleepAvg: 12.3,
-  band: stressBandOf(34.2),
-  durations: { rest: 20_280, low: 15_600, medium: 6_480, high: 1_200, activity: 8_160, unmeasured: 7_080 },
-  coveragePct: 88,
-  lowWear: false,
-  calibration: { stage: "full", daysCollected: 14, daysRequired: 14 },
-  series: stressSeries(ACTIVITY_GAPS),
-  gaps: ACTIVITY_GAPS,
-  updatedAt: "2026-12-01T22:35:00+07:00",
-});
+/** Ngày đeo đủ (tháo đồng hồ một giờ trưa), có cơn căng thẳng dải Cao chiều, hai khoảng vận động. */
+export const stressDayFullFixture = StressDaySchema.parse(stressDayFromSeries(ACTIVITY_GAPS, 12.3));
 
 const LOW_WEAR_GAPS: DerivedGap[] = [
   { kind: "activity", startMin: 372, endMin: 444 },
@@ -59,21 +88,7 @@ const LOW_WEAR_GAPS: DerivedGap[] = [
 ];
 
 /** Phủ 48% giờ thức: vẫn tính, gắn nhãn `Thiếu dữ liệu đeo`. */
-export const stressDayLowWearFixture = StressDaySchema.parse({
-  date: "2026-12-01",
-  algoVersion: "1.1.0",
-  avg: 27.6,
-  max: 58.0,
-  sleepAvg: 11.8,
-  band: stressBandOf(27.6),
-  durations: { rest: 13_680, low: 8_400, medium: 1_800, high: 0, activity: 4_320, unmeasured: 30_600 },
-  coveragePct: 48,
-  lowWear: true,
-  calibration: { stage: "full", daysCollected: 14, daysRequired: 14 },
-  series: stressSeries(LOW_WEAR_GAPS),
-  gaps: LOW_WEAR_GAPS,
-  updatedAt: "2026-12-01T22:35:00+07:00",
-});
+export const stressDayLowWearFixture = StressDaySchema.parse(stressDayFromSeries(LOW_WEAR_GAPS, 11.8));
 
 /** Người mới 4/14 ngày: vẫn tính bằng nhịp nghỉ hồ sơ, hiển thị `Tạm tính`. */
 export const stressDayLearningFixture = StressDaySchema.parse({
@@ -89,7 +104,7 @@ export const stressDayNoDataFixture = StressDaySchema.parse({
   max: null,
   sleepAvg: null,
   band: null,
-  durations: { rest: 0, low: 0, medium: 0, high: 0, activity: 0, unmeasured: 58_800 },
+  durations: { rest: 0, low: 0, medium: 0, high: 0, activity: 0, unmeasured: (BED_MIN - WAKE_MIN) * 60 },
   coveragePct: 0,
   lowWear: true,
   calibration: { stage: "full", daysCollected: 14, daysRequired: 14 },
@@ -98,28 +113,32 @@ export const stressDayNoDataFixture = StressDaySchema.parse({
   updatedAt: "2026-12-01T22:35:00+07:00",
 });
 
-/**
- * Test vector Spec §17.3: E lúc đi ngủ đêm trước 30,0; ngủ 7,2 giờ lên 93,9; thức 10 giờ S = 40 xuống
- * 57,9; chạy 1 giờ x = 0,60 xuống 43,9; thức 5 giờ S = 30 xuống 27,9; nghỉ 0,8 giờ lên 29,1.
- * Chuỗi lấy mẫu 10 phút theo từng đoạn tuyến tính, phút tính từ 00:00 ngày 01/12/2026.
- */
-function testVectorEnergyAt(minute: number): number {
-  // Mốc (phút, E): ngủ 23:00 hôm trước → dậy 06:12, rồi các đoạn thức, chạy, thức, nghỉ.
-  const knots: ReadonlyArray<readonly [number, number]> = [
-    [-60, 30.0],
-    [372, 93.9],
-    [972, 57.9],
-    [1032, 43.9],
-    [1332, 27.9],
-    [1380, 29.1],
-  ];
-  for (let i = 1; i < knots.length; i += 1) {
-    const [m0, e0] = knots[i - 1]!;
-    const [m1, e1] = knots[i]!;
-    if (minute <= m1) return Math.round((e0 + ((e1 - e0) * (minute - m0)) / (m1 - m0)) * 10) / 10;
-  }
-  return knots[knots.length - 1]![1];
+/** E(t) nội suy tuyến tính giữa các mốc `[phút, E]`, làm tròn một chữ số thập phân. */
+function linearKnots(knots: ReadonlyArray<readonly [number, number]>) {
+  return (minute: number): number => {
+    for (let i = 1; i < knots.length; i += 1) {
+      const [m0, e0] = knots[i - 1]!;
+      const [m1, e1] = knots[i]!;
+      if (minute <= m1) return round1(e0 + ((e1 - e0) * (minute - m0)) / (m1 - m0));
+    }
+    return knots[knots.length - 1]![1];
+  };
 }
+
+/**
+ * Test vector Spec §17.3 trên cửa sổ Năng lượng của ngày 01/12/2026: từ `sleep_start` đêm trước (23:00,
+ * phút −60) tới `sleep_start` đêm nay (23:00, phút 1380). E lúc đi ngủ đêm trước 30,0; ngủ 7,2 giờ lên 93,9
+ * (dậy 06:12); thức 10 giờ S = 40 xuống 57,9; chạy 1 giờ x = 0,60 xuống 43,9; thức 5 giờ S = 30 xuống 27,9;
+ * nghỉ 0,8 giờ lên 29,1. Nạp 63,9 + 1,2 = 65,1; tiêu 36 + 14 + 16 = 66,0.
+ */
+const testVectorEnergyAt = linearKnots([
+  [-60, 30.0],
+  [372, 93.9],
+  [972, 57.9],
+  [1032, 43.9],
+  [1332, 27.9],
+  [1380, 29.1],
+]);
 
 export const energyDayTestVectorFixture = EnergyDaySchema.parse({
   date: "2026-12-01",
@@ -131,26 +150,38 @@ export const energyDayTestVectorFixture = EnergyDaySchema.parse({
   charged: 65.1,
   drained: 66.0,
   band: "low",
-  calibration: { stage: "ready", daysCollected: 21, daysRequired: 3 },
+  calibration: energyCalibrationForDay(22),
   series: intradaySeries(-60, 1390, 10, testVectorEnergyAt),
   gaps: [],
   updatedAt: "2026-12-01T23:05:00+07:00",
 });
 
-/** Ngày thứ hai sau khi kết nối: `Đang hiệu chỉnh` (2/3 ngày), số liệu mới tới 14:02. */
+/**
+ * Ngày thứ hai sau khi kết nối (`Đang hiệu chỉnh`, đã trọn 1/3 ngày), số liệu tới 14:02. Đi ngủ 23:10 đêm
+ * trước ở 42,0, dậy 06:10 ở 71,4 (nạp 29,4); thức tới 11:30 xuống 48,2; tháo đồng hồ 11:30–12:30 tiêu
+ * 2,0 còn 46,2; nghỉ tới 14:02 nạp 2,3 lên 48,5. Nạp 31,7; tiêu 25,2.
+ */
+const calibratingEnergyAt = linearKnots([
+  [-50, 42.0],
+  [370, 71.4],
+  [690, 48.2],
+  [750, 46.2],
+  [842, 48.5],
+]);
+
 export const energyDayCalibratingFixture = EnergyDaySchema.parse({
   date: "2026-12-01",
   algoVersion: "1.1.0",
   atWake: 71.4,
   atBed: null,
-  min: 48.2,
-  current: 52.6,
-  charged: 38.5,
-  drained: 25.1,
-  band: "good",
-  calibration: { stage: "calibrating", daysCollected: 2, daysRequired: 3 },
-  series: intradaySeries(370, 850, 10, (m) => Math.round((71.4 - ((71.4 - 52.6) * (m - 370)) / 480) * 10) / 10),
-  gaps: [{ kind: "unmeasured", startMin: 720, endMin: 780 }],
+  min: 46.2,
+  current: 48.5,
+  charged: 31.7,
+  drained: 25.2,
+  band: "low",
+  calibration: energyCalibrationForDay(2),
+  series: intradaySeries(-50, 850, 10, calibratingEnergyAt),
+  gaps: [{ kind: "unmeasured", startMin: 690, endMin: 750 }],
   updatedAt: "2026-12-01T14:02:00+07:00",
 });
 
@@ -165,7 +196,7 @@ export const energyDayNoDataFixture = EnergyDaySchema.parse({
   charged: null,
   drained: null,
   band: null,
-  calibration: { stage: "calibrating", daysCollected: 0, daysRequired: 3 },
+  calibration: energyCalibrationForDay(1),
   series: [],
   gaps: [],
   updatedAt: "2026-12-01T14:02:00+07:00",

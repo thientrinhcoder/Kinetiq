@@ -14,3 +14,4 @@ export * from "./metric-catalog.js";
 export * from "./derived.js";
 export * from "./metrics.js";
 export * from "./activity-detail.js";
+export * from "./metric-builders.js";

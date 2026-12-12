@@ -77,7 +77,7 @@ describe("createMockDataSource Chỉ số", () => {
     it.todo("learning: getMetricsScreen('recovery') trả điểm Hồi phục no_data, calibration learning 5/14");
     it.todo("cirqa-only: getMetricsScreen('fitness') có fitness.vo2max no_data; 'body' có cân nặng no_data");
     it.todo("no-data: mọi màn đủ mã, tất cả no_data hoặc unsupported");
-    it.todo("getMetricTrend trả fixture khớp mã, cửa sổ và end, ví dụ hrv.night_avg 30 ngày có dải nền 54 ± 6 ms");
+    it.todo("getMetricTrend trả fixture khớp mã, cửa sổ và end, ví dụ hrv.night_avg 30 ngày có dải nền 48,6–60,1 ms quanh 54 ms");
     it.todo("getActivityDetail('act-20261201-0612') trả buổi chạy có route unsupported, không có toạ độ");
   });
   describe("ca biên", () => {
@@ -85,6 +85,8 @@ describe("createMockDataSource Chỉ số", () => {
     it.todo("no-data: getMetricTrend luôn trả no_data kể cả mã có fixture");
     it.todo("learning: recovery.score 90 ngày chỉ 5 ngày cuối có số, không có nền");
     it.todo("kịch bản không có biến thể Chỉ số (sync-running, garmin-*) dùng ca đầy đủ");
+    it.todo("getMetricsScreen với date khác 01/12/2026 trả ca no_data mang đúng date được hỏi, updatedAt null");
+    it.todo("ready: getMetricTrend recovery.score 90 ngày không trả ca đang học (chỉ kịch bản learning có)");
     it.todo("trả bản sao, sửa kết quả không làm hỏng fixture dùng chung");
   });
   describe("ca lỗi", () => {

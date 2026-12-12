@@ -31,4 +31,6 @@ describe("today: Năng lượng và Căng thẳng hôm qua", () => {
   it.todo("biên: atWake null khi đêm qua không có giấc ngủ chính; Body Battery của Garmin null khi không có");
   it.todo("từ chối band của energy lệch dải của current, band của stressYesterday lệch dải của avg");
   it.todo("từ chối energy current dưới 5 hoặc trên 100, vendorBodyBattery 101");
+  it.todo("energy charged, drained tính trong cửa sổ Năng lượng từ giờ đi ngủ đêm qua: 16:12 nạp 63,9, tiêu 36,0 như test vector");
+  it.todo("từ chối energy calibration ready ở ngày thứ 3 (daysCollected 2)");
 });

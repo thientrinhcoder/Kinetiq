@@ -32,11 +32,13 @@ cd packages/contracts && node --input-type=module < "$MT/mt82.mjs"; echo "exit=$
 |---|---|---|---|
 | MT-82-01 | Chạy `pnpm --filter @kinetiq/contracts build` | Toàn bộ fixture trong `src/fixtures/` | Build thoát 0; `metricCatalogFixture` có đủ 196 mã; mọi fixture màn, xu hướng, hoạt động, Căng thẳng, Năng lượng, Hôm nay parse được |
 | MT-82-02 | Chạy script, đọc nhóm dòng `… unsupported` | 15 trường danh mục mục 11: `fitness.training_readiness`, `fitness.training_status`, `load.vendor_acute`, `load.vendor_ratio`, `recovery.vendor_recovery_time`, `fitness.endurance_score`, `fitness.hill_score`, `fitness.race_prediction`, `fitness.heat_acclimation`, `fitness.altitude_acclimation`, `recovery.skin_temp`, `sleep.hypnogram`, `stress.vendor_series`, `device.model`, `device.battery` | Mỗi mã `ĐẠT`: `support` là `unsupported`, `trend` là `false`; ngoài 15 mã này chỉ có `workout.route` là `unsupported` (quyết định không vẽ đường chạy) |
-| MT-82-03 | Đọc các dòng toạ độ | Mọi mã danh mục; `activityRunFixture` thêm `startLatitude: 10.7769`, đoạn thêm `lat: 10.7769` | Không có mã nào chứa `lat`, `lon`, `latitude`, `longitude`, `location`, `gps`, `coord`; `ActivityDetailSchema` từ chối cả hai bản có toạ độ; mọi chi tiết hoạt động có `route: { status: "unsupported" }` |
-| MT-82-04 | Đọc các dòng tên và đơn vị | 15 mã mẫu ở bảng dưới | Tên tiếng Việt, đơn vị và định dạng khớp từng dòng của bảng; mọi mã có tên; mọi mã định dạng `duration` có đơn vị `phút` |
+| MT-82-03 | Đọc các dòng toạ độ | Mọi mã danh mục; `activityRunFixture` thêm `startLatitude: 10.7769`, một dòng `splitSummaries` thêm `lat: 10.7769` | Không có mã nào chứa `lat`, `lon`, `latitude`, `longitude`, `location`, `gps`, `coord`; `ActivityDetailSchema` từ chối cả hai bản có toạ độ; mọi chi tiết hoạt động có `route: { status: "unsupported" }` |
+| MT-82-04 | Đọc các dòng tên và đơn vị | 15 mã mẫu ở bảng dưới | Tên tiếng Việt, đơn vị và định dạng khớp từng dòng của bảng; mọi mã có tên; mọi mã định dạng `duration` có đơn vị `phút`, riêng 12 mã `stress.duration.*`, `stress.self_duration.*` là `giây` (cùng đơn vị `StressDurations`) |
 | MT-82-05 | Đọc các dòng `unsupported`, `no_data`, `Cirqa` | Mọi fixture màn (đầy đủ, không có dữ liệu, đang học 5/14 ngày, chỉ Cirqa) và ba chi tiết hoạt động | Mã `unsupported` luôn `status: "unsupported"`, `value: null`; `no_data` luôn `value: null`, không bao giờ 0; tài khoản chỉ Cirqa có `fitness.vo2max` là `no_data`; `MetricValueSchema` từ chối `recovery.skin_temp` có số và `hr.resting` `no_data` với `value: 0` |
 | MT-82-06 | Đọc dòng `màn thiếu …` và sáu dòng số mã theo màn | `recoveryScreenFullFixture` bỏ `recovery.skin_temp` | Schema từ chối (không bỏ vắng mã); số mã: `sleep` 38 đơn + 1 chuỗi, `strain` 13 + 1, `recovery` 19 + 2, `stress` 29 + 2, `fitness` 11 + 0, `body` 22 + 0 |
 | MT-82-07 | Xem dòng cuối của script và `exit=` | — | `TẤT CẢ ĐẠT`, `exit=0` |
+| MT-82-08 | Chạy probe đối kháng: `pnpm --filter @kinetiq/contracts contracts:probe; echo "exit=$?"` (lệnh tự build rồi chạy `dist/scripts/contracts-probe.js`) | Dữ liệu sai do script tự tạo: `end` `2026-13-45`; `hr.resting` `ok` chỉ có `range`, kèm `text`; nhãn rỗng; NaN, Infinity; nền `low > mean`; chuỗi Căng thẳng 250, −9; Năng lượng 0, 140; `gaps` Năng lượng loại `activity`; `ready` ngày thứ 3; HRV `16:55:15Z`; Body Battery mốc trùng, sai thứ tự; dòng `INTERVAL_ACTIVE`, `lat` trong `splitSummaries`; màn Stress dựng từ toàn NaN | Mỗi dòng `ĐẠT`: schema trả issue (không ném lỗi) cho dữ liệu sai; `normalizeIntradaySeries` cho phút 1435 và `[[30,38],[60,40],[61,55]]`; builder hạ dữ liệu hỏng thành `no_data`, màn vẫn qua schema; ngày 1–3 `calibrating`, ngày 4 `ready`; dòng cuối `TẤT CẢ ĐẠT (65 ca)`, `exit=0`. Có dòng `LỆCH` thì lệnh thoát 1 |
+| MT-82-09 | Đọc nhóm dòng `Cửa sổ Năng lượng`, `Căng thẳng`, `Mốc giờ theo đêm` của probe | `energyDayTestVectorFixture`, `todayEnergyFixture`, `stressDayFullFixture`, `sleepScreenFullFixture` | Chuỗi Năng lượng từ phút −60 (đi ngủ 23:00 đêm trước) tới 1380, `charged` 65,1; thẻ Hôm nay 16:12 nạp 63,9, tiêu 36,0; tổng thời lượng Căng thẳng bằng số mẫu × 120 giây, có thời lượng dải Cao vì chuỗi có điểm trên 75; `circadian.optimal_window` âm (đêm trước), `sleep.vendor_bedtime_window` sau 18:00 (đêm nay) |
 
 Tên và đơn vị mẫu (MT-82-04):
 
@@ -87,8 +89,8 @@ const geo = c.METRIC_CODES.filter((k) => /(^|[._])(lat|lon|latitude|longitude|lo
 ok("không có mã toạ độ", geo.length === 0, geo.join(", "));
 const withLat = { ...f.activityRunFixture, startLatitude: 10.7769 };
 ok("ActivityDetail từ chối startLatitude", !c.ActivityDetailSchema.safeParse(withLat).success);
-const lapLat = structuredClone(f.activityRunFixture); lapLat.laps[0].lat = 10.7769;
-ok("ActivityDetail từ chối lat trong đoạn", !c.ActivityDetailSchema.safeParse(lapLat).success);
+const splitLat = structuredClone(f.activityRunFixture); splitLat.splitSummaries[0].lat = 10.7769;
+ok("ActivityDetail từ chối lat trong splitSummaries", !c.ActivityDetailSchema.safeParse(splitLat).success);
 ok("route luôn unsupported", f.activityDetailFixtures.every((a) => a.route.status === "unsupported"));
 
 // MT-82-04: tên tiếng Việt và đơn vị
@@ -115,8 +117,9 @@ for (const [code, [name, unit, format]] of Object.entries(expected)) {
 }
 const noName = c.METRIC_CODES.filter((k) => !D[k].nameVi.trim());
 ok("mọi mã có tên", noName.length === 0, noName.join(", "));
-const durationsInMinutes = c.METRIC_CODES.filter((k) => D[k].format === "duration" && D[k].unit !== "phút");
-ok("mọi mã duration có đơn vị phút", durationsInMinutes.length === 0, durationsInMinutes.join(", "));
+const isStressDuration = (k) => k.startsWith("stress.duration.") || k.startsWith("stress.self_duration.");
+const wrongDurationUnit = c.METRIC_CODES.filter((k) => D[k].format === "duration" && D[k].unit !== (isStressDuration(k) ? "giây" : "phút"));
+ok("mã duration có đơn vị phút, riêng thời lượng Căng thẳng là giây", wrongDurationUnit.length === 0, wrongDurationUnit.join(", "));
 ok("catalog fixture đủ mọi mã", f.metricCatalogFixture.metrics.length === c.METRIC_CODES.length);
 
 // MT-82-05: không có số cho trường không có; thiếu dữ liệu không bao giờ là 0
@@ -142,6 +145,12 @@ for (const screen of c.METRIC_SCREENS) {
 console.log(failed === 0 ? "\nTẤT CẢ ĐẠT" : `\n${failed} CA LỖI`);
 process.exitCode = failed === 0 ? 0 : 1;
 ```
+
+## Kết quả lần chạy sau khi sửa theo review (12/12/2026)
+
+`pnpm --filter @kinetiq/contracts build` thoát 0; script MT-82 in toàn `ĐẠT`, `TẤT CẢ ĐẠT`, `exit=0`;
+`contracts:probe` in 65 dòng `ĐẠT`, `TẤT CẢ ĐẠT (65 ca)`, `exit=0`. QA lưu đầu ra vào
+`evidence/82/MT-82-08.txt`.
 
 ## Kết quả lần chạy của luồng contracts (12/12/2026)
 
