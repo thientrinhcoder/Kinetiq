@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today?date=11/12/2026",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 400,
+  "responseBody": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Dữ liệu gửi lên không hợp lệ.",
+      "details": [
+        {
+          "path": "date",
+          "message": "Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."
+        }
+      ]
+    }
+  },
+  "ranAt": "2026-12-11T15:12:29Z"
+}

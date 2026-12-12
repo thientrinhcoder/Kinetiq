@@ -1,0 +1,26 @@
+LCP của `/` (màn Hôm nay) với API thật, bản production, 11/12/2026
+
+Môi trường: database kinetiq_e4_wire (kinetiq-postgres 127.0.0.1:5433), người dùng thử có 90 ngày dữ liệu
+(seed:days --days 90 --seed 7 --end 2026-12-11, 263 dòng điểm). API apps/api cổng 4823 (node dist/main.js),
+web `next start -p 4834` từ bản build NEXT_PUBLIC_KINETIQ_DATA_SOURCE=api KINETIQ_API_URL=http://localhost:4823
+(commit fc0a01c, đã gồm commit sửa recommend() bỏ cụm "· Strain"). Cùng một máy, localhost.
+
+Phương pháp: playwright-core cài ngoài repo, Chromium headless shell trong cache Playwright, CDP:
+- viewport 402×874, deviceScaleFactor 3, mobile, múi giờ Asia/Saigon;
+- Network.emulateNetworkConditions: tải xuống 1,6 Mb/s, tải lên 750 kb/s, trễ 150 ms (Fast 4G);
+- Emulation.setCPUThrottlingRate 4; Network.setCacheDisabled true;
+- mỗi lần một ngữ cảnh mới (cold), cookie phiên nạp từ tệp jar (không in); 5 lần;
+- PerformanceObserver 'largest-contentful-paint' (buffered), lấy mốc cuối sau khi trang ổn định 2,5 giây;
+- kiểm đã ở `/` (không bị chuyển đăng nhập) và có vùng data-slot="recommendation".
+Script: evidence/78/lcp-measure.mjs. Lệnh:
+  node lcp-measure.mjs --base http://localhost:4834 --cookie-jar <jar> --runs 5 --out lcp-dev.json
+
+Kết quả (ms): 1868, 1892, 1884, 1876, 1860. Trung vị 1876, lớn nhất 1892; ngưỡng 2000 ms: đạt.
+Phần tử LCP: <p> (headline "Hồi phục vừa: tập nhẹ vùng 2" của thẻ khuyến nghị).
+Không cần tối ưu (không có số trước/sau). Biên còn khoảng 6%; lưu ý giá trị ở máy dev có API cục bộ,
+QA đo lại chính thức trên máy cuối.
+
+Màn đầu và cuộn ngang trên dữ liệu thật: dev-wired-measurements.json (402×874: ba vòng kết thúc 388, thẻ bắt đầu
+400, đáy dòng đầu 556, đỉnh thanh đáy 775 với safe-area mô phỏng 62/34; 430×932: 385, 397, 529, 833). scrollWidth
+= clientWidth ở cả hai cỡ và cả ngày cũ (10/12); không role="alert"; không vùng chạm nhỏ hơn 44×44.
+Ảnh: dev-wired-402x874.png, dev-wired-430x932.png (khung nhìn), dev-wired-full-*.png (cả trang), dev-wired-hom-qua-*.png.

@@ -1,20 +1,7 @@
 import { z } from "zod";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
-
-/** Ngưỡng màu Hồi phục: xanh ≥ 67, vàng 34–66, đỏ ≤ 33. */
-export const RECOVERY_ZONE_THRESHOLDS = { greenMin: 67, yellowMin: 34 } as const;
-
-export const RecoveryZoneSchema = z.enum(["green", "yellow", "red"]).meta({ id: "RecoveryZone" });
-export type RecoveryZone = z.infer<typeof RecoveryZoneSchema>;
-
-export function recoveryZoneOf(score: number): RecoveryZone {
-  if (score >= RECOVERY_ZONE_THRESHOLDS.greenMin) return "green";
-  if (score >= RECOVERY_ZONE_THRESHOLDS.yellowMin) return "yellow";
-  return "red";
-}
-
-/** Số ngày dữ liệu cần để có nền cá nhân. */
-export const BASELINE_DAYS_REQUIRED = 14;
+import { RecoveryZoneSchema, ScoreCalibrationSchema, recoveryZoneOf } from "./score-common.js";
+import { LoadBandSchema, ScoreFlagSchema } from "./scores.js";
 
 const score100 = z.number().int().min(0).max(100);
 
@@ -23,6 +10,8 @@ export const RecoveryScoreSchema = z
   .object({
     value: score100.nullable(),
     zone: RecoveryZoneSchema.nullable(),
+    /** Cờ lý do của điểm (ví dụ `missing_hrv`), lấy từ `scores.components.flags`; rỗng khi chưa có dòng điểm. */
+    flags: z.array(ScoreFlagSchema),
   })
   .refine((s) => (s.value === null ? s.zone === null : s.zone === recoveryZoneOf(s.value)), {
     message: "zone phải khớp ngưỡng của value (null khi value null)",
@@ -31,7 +20,7 @@ export const RecoveryScoreSchema = z
   .meta({ id: "RecoveryScore" });
 
 export const SleepScoreSchema = z
-  .object({ value: score100.nullable() })
+  .object({ value: score100.nullable(), flags: z.array(ScoreFlagSchema) })
   .meta({ id: "SleepScore" });
 
 /** Strain 0–21, một chữ số thập phân. */
@@ -45,6 +34,7 @@ export const StrainScoreSchema = z
         message: "Strain chỉ có một chữ số thập phân",
       })
       .nullable(),
+    flags: z.array(ScoreFlagSchema),
   })
   .meta({ id: "StrainScore" });
 
@@ -75,24 +65,121 @@ export const MetricTileSchema = z
   .meta({ id: "MetricTile" });
 export type MetricTile = z.infer<typeof MetricTileSchema>;
 
-export const CalibrationSchema = z
+const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Giờ phải có dạng HH:mm");
+
+/** Một hoạt động trong ngày; `strain` null khi ngày chưa có điểm Strain. */
+export const TodayActivitySchema = z
   .object({
-    status: z.enum(["learning", "ready"]),
-    daysCollected: z.number().int().min(0),
-    daysRequired: z.literal(BASELINE_DAYS_REQUIRED),
+    activityId: z.string().min(1),
+    type: z.string().min(1),
+    name: z.string().nullable(),
+    startAt: IsoDateTimeSchema,
+    durationMin: z.number().nonnegative(),
+    strain: z
+      .number()
+      .min(0)
+      .max(21)
+      .refine((v) => Math.round(v * 10) / 10 === v, { message: "Strain chỉ có một chữ số thập phân" })
+      .nullable(),
   })
-  .refine((c) => c.daysCollected <= c.daysRequired, {
-    message: "daysCollected không vượt daysRequired",
-    path: ["daysCollected"],
+  .meta({ id: "TodayActivity" });
+export type TodayActivity = z.infer<typeof TodayActivitySchema>;
+
+/** Luật ưu tiên cao nhất đã quyết định phần tập luyện (Spec §10.1). */
+export const RECOMMENDATION_DRIVERS = [
+  "illness",
+  "hrv_low_streak",
+  "rhr_high_streak",
+  "resp_high",
+  "strain_streak",
+  "recovery_red",
+  "recovery_yellow",
+  "recovery_green_high_load",
+  "recovery_green",
+  "none",
+] as const;
+export const RecommendationDriverSchema = z.enum(RECOMMENDATION_DRIVERS).meta({ id: "RecommendationDriver" });
+export type RecommendationDriver = z.infer<typeof RecommendationDriverSchema>;
+
+export const RecommendationItemSchema = z
+  .object({
+    kind: z.enum(["training", "sleep", "recovery", "nutrition"]),
+    text: z.string().min(1),
   })
-  .refine((c) => (c.status === "ready") === (c.daysCollected >= c.daysRequired), {
-    message: "status là ready khi và chỉ khi đủ số ngày",
+  .meta({ id: "RecommendationItem" });
+export type RecommendationItem = z.infer<typeof RecommendationItemSchema>;
+
+/** Cảnh báo đang bật (Spec §9) kèm chuỗi số đã kích hoạt, ví dụ HRV `[58, 52, 49]`; dấu hiệu ốm không có chuỗi. */
+export const RecommendationAlertSchema = z
+  .object({
+    code: z.enum(["illness", "hrv_low_streak", "rhr_high_streak", "resp_high"]),
+    series: z.array(z.number()),
+    unit: z.enum(["ms", "bpm", "brpm"]).nullable(),
+    /** Nền cá nhân cùng đơn vị với `series` (HRV theo ms, không phải ln); `null` với dấu hiệu ốm. */
+    baseline: z.number().nullable(),
+  })
+  .meta({ id: "RecommendationAlert" });
+
+/** Luật đã bỏ qua vì thiếu đầu vào, kèm lý do để E8 và người kiểm thử đọc được. */
+export const RecommendationSkippedSchema = z
+  .object({ rule: z.string().min(1), reason: z.string().min(1) })
+  .meta({ id: "RecommendationSkipped" });
+
+/** Dữ kiện có cấu trúc đứng sau khuyến nghị; trợ lý AI (E8) chỉ viết lời từ đây, không đổi số. */
+export const RecommendationFactsSchema = z
+  .object({
+    recoveryZone: RecoveryZoneSchema.nullable(),
+    /** Điểm Hồi phục đã làm tròn. */
+    recoveryScore: z.number().int().min(0).max(100).nullable(),
+    alerts: z.array(RecommendationAlertSchema),
+    acwr: z.number().nonnegative().nullable(),
+    loadBand: LoadBandSchema.nullable(),
+    /** Số ngày liên tiếp có Strain ≥ 14, tính tới ngày đang xem. */
+    highStrainStreakDays: z.number().int().min(0),
+    sleepDebtMin: z.number().nonnegative().nullable(),
+    sleepConsistency: z.number().nullable(),
+    bedtime: clockTime.nullable(),
+    caffeineCutoff: clockTime.nullable(),
+    dinnerCutoff: clockTime.nullable(),
+    /** Nước nên uống trong ngày, ml; null khi chưa có cân nặng. */
+    waterMl: z.number().int().nonnegative().nullable(),
+    /** Môn tập nhiều nhất trong 28 ngày. */
+    topSport28d: z.string().min(1).nullable(),
+    skipped: z.array(RecommendationSkippedSchema),
+  })
+  .meta({ id: "RecommendationFacts" });
+export type RecommendationFacts = z.infer<typeof RecommendationFactsSchema>;
+
+/** Khuyến nghị trong ngày (Spec §10): hàm thuần `recommend()` của `@kinetiq/scoring` trả đúng dạng này. */
+export const RecommendationSchema = z
+  .object({
+    /** `ready`: có dải Hồi phục; `insufficient_data`: chưa đủ dữ liệu để gợi ý. */
+    status: z.enum(["ready", "insufficient_data"]),
+    driver: RecommendationDriverSchema,
+    headline: z.string().min(1),
+    items: z.array(RecommendationItemSchema),
+    targetStrain: z.object({ min: z.number().min(0).max(21).nullable(), max: z.number().min(0).max(21) }).nullable(),
+    facts: RecommendationFactsSchema,
+  })
+  .refine((r) => r.status === "ready" || (r.driver === "none" && r.targetStrain === null), {
+    message: "insufficient_data thì driver là none và không có Strain mục tiêu",
     path: ["status"],
   })
-  .meta({ id: "Calibration" });
-export type Calibration = z.infer<typeof CalibrationSchema>;
+  .refine((r) => r.status === "insufficient_data" || r.facts.recoveryZone !== null, {
+    message: "ready cần dải Hồi phục",
+    path: ["facts", "recoveryZone"],
+  })
+  .refine(
+    (r) =>
+      r.facts.recoveryScore === null
+        ? r.facts.recoveryZone === null
+        : r.facts.recoveryZone === recoveryZoneOf(r.facts.recoveryScore),
+    { message: "recoveryZone phải khớp ngưỡng của recoveryScore", path: ["facts", "recoveryZone"] },
+  )
+  .meta({ id: "Recommendation" });
+export type Recommendation = z.infer<typeof RecommendationSchema>;
 
-/** Phản hồi màn Hôm nay (bản đầu), ví dụ `GET /api/today?date=2026-12-01`. */
+/** Phản hồi màn Hôm nay, ví dụ `GET /api/today?date=2026-12-01`. */
 export const TodayResponseSchema = z
   .object({
     date: LocalDateSchema,
@@ -105,7 +192,13 @@ export const TodayResponseSchema = z
       .refine((tiles) => new Set(tiles.map((t) => t.key)).size === tiles.length, {
         message: "mỗi key ô chỉ số chỉ xuất hiện một lần",
       }),
-    calibration: CalibrationSchema,
+    calibration: ScoreCalibrationSchema,
+    recommendation: RecommendationSchema,
+    /** Hoạt động trong ngày, sắp theo `startAt` tăng dần. */
+    activities: z.array(TodayActivitySchema).refine(
+      (list) => list.every((a, i) => i === 0 || Date.parse(list[i - 1]!.startAt) <= Date.parse(a.startAt)),
+      { message: "activities phải sắp theo startAt tăng dần" },
+    ),
     /** Thời điểm dữ liệu được cập nhật gần nhất, hiển thị "Cập nhật lúc 14:02". */
     updatedAt: IsoDateTimeSchema,
   })

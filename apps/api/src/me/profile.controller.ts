@@ -18,7 +18,7 @@ export class ProfileController {
     return this.profiles.get(session);
   }
 
-  /** Cập nhật trường có trong thân (upsert), trả 200 với hồ sơ sau khi lưu. */
+  /** Cập nhật trường có trong thân (upsert), trả 200 với hồ sơ sau khi lưu; 503 khi chưa xếp được job tính lại điểm. */
   @Put()
   update(
     @CurrentSession() session: AuthSession,

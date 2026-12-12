@@ -60,7 +60,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
 | `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
-| `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ | khoá chính `user_id` |
+| `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
@@ -135,9 +135,12 @@ song.
 
 **`profiles`**: `birth_year integer` (null được, CHECK `1900` đến năm hiện tại giờ Asia/Ho_Chi_Minh;
 giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,
-mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút). Chưa có dòng
-thì `GET /api/me/profile` trả mặc định `{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null }`;
-`PUT` upsert trong `withUserContext` của chính người gọi.
+mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút);
+`weight_kg real` (null được, CHECK 30–250 kg, đầu vào tải sức mạnh của Strain; null thì Strain bỏ hiệp không tạ khỏi tải cơ bắp, cờ
+`bodyweight_sets_skipped`). Chưa có dòng thì `GET /api/me/profile` trả mặc định
+`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null }`;
+`PUT` upsert trong `withUserContext` của chính người gọi và xếp tính lại 28 ngày gần nhất (kể cả khi chỉ
+đổi cân nặng). Chính sách RLS của `profiles` lọc theo dòng nên phủ cả cột này.
 
 **`source_hr_profiles`**: `source`; `hr_max_used_bpm` (CHECK 100–240), `hr_rest_used_bpm` (25–120),
 `lthr_bpm` (80–240), `zone1_floor_bpm` … `zone5_floor_bpm` (mỗi mốc 30–240, hai mốc liền nhau cùng có
@@ -452,7 +455,9 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0008_history_backfills.sql` | Bảng `history_backfills` (tiến độ, điểm dừng nạp lịch sử) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; `sync_runs.trigger` nhận thêm `backfill` |
 | `0009_profiles_and_score_components.sql` | Bảng `profiles` (năm sinh, giới tính, nền nhu cầu ngủ) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; cột `scores.components jsonb not null default '{}'` |
 | `0010_source_hr_profiles.sql` | Bảng `source_hr_profiles` (HRmax, nhịp nghỉ, LTHR, mốc năm vùng từ `heart-rate-zones`, khoá `(user_id, source)`, CHECK khoảng bpm và thứ tự mốc) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003 |
+| `0011_scores_nullable_value_confidence.sql` | `scores.value` và `scores.confidence` cho phép null |
 | `0012_member_invite.sql` | Bảng `member_invite` (link mời thành viên): `token_hash` unique, index unique một phần "một link còn hiệu lực mỗi thành viên", CHECK `expires_at > created_at`; không RLS |
+| `0013_profiles_weight_kg.sql` | Cột `profiles.weight_kg real` (null được) kèm CHECK 30–250; RLS của `profiles` giữ nguyên, không thêm policy |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

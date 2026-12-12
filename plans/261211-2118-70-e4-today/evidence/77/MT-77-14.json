@@ -1,0 +1,17 @@
+{
+  "A": {
+    "ringsBottom": 388,
+    "navTop": 775,
+    "fits": true
+  },
+  "B": {
+    "ringsBottom": 416,
+    "navTop": 775,
+    "fits": true
+  },
+  "N": {
+    "ringsBottom": 424,
+    "navTop": 775,
+    "fits": true
+  }
+}

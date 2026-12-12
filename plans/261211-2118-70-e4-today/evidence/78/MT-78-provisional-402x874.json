@@ -1,0 +1,55 @@
+{
+  "sample": "provisional",
+  "size": "402x874",
+  "rec": "Khuyến nghị hôm nay\nHồi phục vừa\n\nHồi phục vừa: tập nhẹ vùng 2\n\nTập luyện:\nVùng 2, 30–45 phút\n\nStrain mục tiêu 10,5–13,0\nStrain mục tiêu từ 10,5 đến 13,0.\n\nGiấc ngủ:\nĐi ngủ lúc 22:15 để trả dần nợ ngủ 1g05p\n\nDinh dưỡng:\nHạn cà phê 14:45 · Hạn ăn tối 19:45",
+  "metrics": "Chỉ số chính\nHRV đêm\n47\nms\n−3 ms so với nền\nNhịp tim nghỉ\n58\nbpm\n+1 bpm so với nền\nThời lượng ngủ\n6g42p\n−12p so với nền\nSố bước\n6.718\nbước",
+  "activities": "Hoạt động trong ngày\nĐạp xe quanh hồ\nĐạp xe quanh hồ, bắt đầu 06:30, 55 phút, Strain 9,3.\nĐạp xe · 06:30 · 55p\n9,3\nStrain",
+  "journal": "Ghi nhật ký",
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "journalBox": [
+    370,
+    48
+  ],
+  "tiles": [
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ],
+    [
+      179,
+      98
+    ]
+  ],
+  "navBtns": [
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ]
+  ],
+  "errors": []
+}

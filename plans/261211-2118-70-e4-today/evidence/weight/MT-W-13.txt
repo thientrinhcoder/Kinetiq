@@ -1,0 +1,14 @@
+# MT-W-13: CHECK profiles_weight_kg_check (chạy bằng superuser cục bộ qua docker exec, cùng cách helper db)
+ranAt=2026-12-11T15:16:46Z
+--- insert/upsert weight_kg=29.9
+ERROR:  new row for relation "profiles" violates check constraint "profiles_weight_kg_check"
+DETAIL:  Failing row contains (<user-id-B>, null, unspecified, null, 2026-12-11 15:16:46.3+00, 2026-12-11 15:16:46.3+00, 29.9).
+--- insert/upsert weight_kg=250.1
+ERROR:  new row for relation "profiles" violates check constraint "profiles_weight_kg_check"
+DETAIL:  Failing row contains (<user-id-B>, null, unspecified, null, 2026-12-11 15:16:46.345125+00, 2026-12-11 15:16:46.345125+00, 250.1).
+--- insert/upsert weight_kg=30
+INSERT 0 1
+--- insert/upsert weight_kg=250
+INSERT 0 1
+--- kết quả cuối
+250

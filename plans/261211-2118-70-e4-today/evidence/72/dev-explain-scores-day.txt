@@ -1,0 +1,19 @@
+# Dev evidence, database kinetiq_e4_today, 90 ngày dữ liệu của một người, role kinetiq_app với app.user_id đặt. Bảng còn nhỏ nên planner chọn Seq Scan; QA chạy lại trên dữ liệu chính thức.
+== 1. scores của ngày xem
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on scores  (cost=4.32..20.21 rows=3 width=1266) (actual time=0.024..0.026 rows=3.00 loops=1)
+   Recheck Cond: ((user_id = '<user_id>'::text) AND (score_date = '2026-12-11'::date))
+   Filter: ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text))
+   Heap Blocks: exact=2
+   Buffers: shared hit=4
+   ->  Bitmap Index Scan on scores_natural_key  (cost=0.00..4.32 rows=5 width=0) (actual time=0.014..0.014 rows=3.00 loops=1)
+         Index Cond: ((user_id = '<user_id>'::text) AND (score_date = '2026-12-11'::date))
+         Index Searches: 1
+         Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=162
+ Planning Time: 0.472 ms
+ Execution Time: 0.055 ms
+(13 rows)
+

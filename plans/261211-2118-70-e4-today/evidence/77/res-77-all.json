@@ -1,0 +1,212 @@
+{
+  "MT-77-01": {
+    "size": "402x874",
+    "user": "A",
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "slots": [
+      "date-stepper",
+      "sync",
+      "score-row",
+      "recommendation",
+      "metrics",
+      "activities",
+      "journal"
+    ],
+    "errors": []
+  },
+  "MT-77-02": {
+    "out": [
+      {
+        "q": "2026-12-10",
+        "h1": "Hôm qua, 10/12"
+      },
+      {
+        "q": "2026-12-09",
+        "h1": "Thứ Tư, 09/12"
+      },
+      {
+        "q": "2025-12-31",
+        "h1": "Thứ Tư, 31/12/2025"
+      }
+    ]
+  },
+  "MT-77-03": {
+    "stepper": [
+      [
+        "A",
+        44,
+        44,
+        null,
+        "Xem ngày trước, Thứ Năm 10/12"
+      ],
+      [
+        "BUTTON",
+        44,
+        44,
+        true,
+        "Không có ngày sau hôm nay"
+      ]
+    ],
+    "firstTab": "Xem ngày trước, Thứ Năm 10/12"
+  },
+  "MT-77-04": {
+    "urls": [
+      "?ngay=2026-12-10",
+      "?ngay=2026-12-09",
+      "?ngay=2026-12-10",
+      "/",
+      "back:?ngay=2026-12-10"
+    ]
+  },
+  "MT-77-05": {
+    "/?ngay=2026-12-12": {
+      "url": "/",
+      "h1": "Hôm nay, 11/12"
+    },
+    "/?ngay=abc": {
+      "url": "/",
+      "h1": "Hôm nay, 11/12"
+    },
+    "/?ngay=2026-02-30": {
+      "url": "/",
+      "h1": "Hôm nay, 11/12"
+    },
+    "/?ngay=2026-12-11&ngay=2026-12-10": {
+      "url": "/",
+      "h1": "Hôm nay, 11/12"
+    }
+  },
+  "MT-77-06": {
+    "rings": [
+      [
+        "/diem/2026-12-09/hoi-phuc",
+        115,
+        154,
+        "88 % Hồi phục Hồi phục tốt Xem giải thích."
+      ],
+      [
+        "/diem/2026-12-09/giac-ngu",
+        115,
+        154,
+        "83 Giấc ngủ Đủ Xem giải thích."
+      ],
+      [
+        "/diem/2026-12-09/strain",
+        115,
+        154,
+        "0,0 Strain Ít vận động Xem giải thích."
+      ]
+    ],
+    "afterClick": "/diem/2026-12-09/giac-ngu",
+    "h1": "Giấc ngủ"
+  },
+  "MT-77-07-402x874": {
+    "id": "MT-77-07",
+    "size": "402x874",
+    "user": "A",
+    "scoreRow": "Điểm trong ngày\n58\n%\nHồi phục\nHồi phục vừa\nXem giải thích.\n73\nGiấc ngủ\nĐủ\nXem giải thích.\n8,5\nStrain\nNhẹ\nXem giải thích.",
+    "scrollWidth": 402,
+    "clientWidth": 402
+  },
+  "MT-77-07-430x932": {
+    "id": "MT-77-07",
+    "size": "430x932",
+    "user": "A",
+    "scoreRow": "Điểm trong ngày\n58\n%\nHồi phục\nHồi phục vừa\nXem giải thích.\n73\nGiấc ngủ\nĐủ\nXem giải thích.\n8,5\nStrain\nNhẹ\nXem giải thích.",
+    "scrollWidth": 430,
+    "clientWidth": 430
+  },
+  "MT-77-08-402x874": {
+    "id": "MT-77-08",
+    "size": "402x874",
+    "user": "B",
+    "scoreRow": "Điểm trong ngày\n66\n%\nHồi phục\nHồi phục vừa\nTạm tính\nXem giải thích.\n84\nGiấc ngủ\nĐủ\nXem giải thích.\n11,4\nStrain\nVừa\nXem giải thích.",
+    "scrollWidth": 402,
+    "clientWidth": 402
+  },
+  "MT-77-08-430x932": {
+    "id": "MT-77-08",
+    "size": "430x932",
+    "user": "B",
+    "scoreRow": "Điểm trong ngày\n66\n%\nHồi phục\nHồi phục vừa\nTạm tính\nXem giải thích.\n84\nGiấc ngủ\nĐủ\nXem giải thích.\n11,4\nStrain\nVừa\nXem giải thích.",
+    "scrollWidth": 430,
+    "clientWidth": 430
+  },
+  "MT-77-09-402x874": {
+    "id": "MT-77-09",
+    "size": "402x874",
+    "user": "N",
+    "scoreRow": "Điểm trong ngày\n4/14\nngày\nHồi phục\nĐang học cơ thể bạn (4/14 ngày)\nXem giải thích.\n100\nGiấc ngủ\nTối ưu\nXem giải thích.\n0,0\nStrain\nÍt vận động\nXem giải thích.",
+    "scrollWidth": 402,
+    "clientWidth": 402
+  },
+  "MT-77-09-430x932": {
+    "id": "MT-77-09",
+    "size": "430x932",
+    "user": "N",
+    "scoreRow": "Điểm trong ngày\n4/14\nngày\nHồi phục\nĐang học cơ thể bạn (4/14 ngày)\nXem giải thích.\n100\nGiấc ngủ\nTối ưu\nXem giải thích.\n0,0\nStrain\nÍt vận động\nXem giải thích.",
+    "scrollWidth": 430,
+    "clientWidth": 430
+  },
+  "MT-77-11-12": {
+    "head": "Kinetiq\nHệ thống thiết kế · điểm\nDải điểm\n\nDải, nhãn chữ và cách làm tròn của ba điểm. Thành phần chỉ trình bày, không gọi máy chủ.\n\n01\nDải điểm\n\nDải, nhãn chữ và cách làm tròn của Hồi phục, Giấc ngủ, Strain. Màu không bao giờ đứng một mình: luôn có chữ và biểu tượng.\n\nHồi phục\n\nBa dải màu theo ngưỡng 67 và 34. Mỗi dải có chữ và biểu tượng riêng.\n\nHồi phục tốt\n67–100\nHồi phục vừa\n34–66\nCần nghỉ ngơi\n0–33\n0\nCần nghỉ ngơi\nvào 0\n33\nCần nghỉ ngơi\nvào 33\n34\nHồi phục vừa\nvào 34\n66\nHồi phục vừa\nvào 66\n67\nHồi phục tốt\nvào 67\n100\nHồi phục tốt\nvào 100\n67\nHồi phục tốt\nvào 66,5 · làm tròn\n—\nChưa có điểm\nvào chưa có số\nGiấc ngủ\n\nGiữ màu tím ở mọi dải; dải đọc từ chữ và biểu tượng. Ngưỡng 85 và 70.\n\nTối ưu\n85–100\nĐủ\n70–84\nThiếu\n0–69\n0\nThiếu\nvào 0\n33\nThiếu\nvào 33\n34\nThiếu\nvào 34\n66\nThiếu\nvào 66\n67\nThiếu\nvào 67\n69\nThiếu\nvào 69\n70\nĐủ\nvào 70\n84\nĐủ\nvào 84\n85\nTối ưu\nvào 85\n100\nTối ưu\nvào 100\n85\nTối ưu\nvào 84,5 · làm tròn\n—\nChưa có điểm\nvào chưa có số\nStrain\n\nGiữ màu xanh dương ở mọi mức; số vạch tăng theo mức. Một chữ số thập phân.\n\nRất cao\n18,0–21,0\nCao\n14,0–17,9\nVừa\n10,0–13,9\nNhẹ\n6,0–9,9\nÍt vận động\n0,0–5,9\n0,0\nÍt vận động\nvào 0\n5,9\nÍt vận động\nvào 5,9\n6,0\nNhẹ\nvào 6\n9,9\nNhẹ\nvào 9,9\n10,0\nVừa\nvào 10\n13,9\nVừa\nvào 13,9\n14,0\nCao\nvào 14\n17,9\nCao\nvào 17,9\n18,0\nRất cao\nvào 18\n21,0\nRất cao\nvào 21\n10,0\nVừa\nvào 9,96 · làm tròn\n—\nChưa có điểm\nvào chưa có số\nHôm nay\nChỉ số\nTrợ lý\nNhật ký\nTôi"
+  },
+  "MT-77-13-402x874": {
+    "scrollWidth": 402,
+    "clientWidth": 402
+  },
+  "MT-77-13-430x932": {
+    "scrollWidth": 430,
+    "clientWidth": 430
+  },
+  "MT-77-14": {
+    "A": {
+      "ringsBottom": 388,
+      "navTop": 775,
+      "fits": true
+    },
+    "B": {
+      "ringsBottom": 416,
+      "navTop": 775,
+      "fits": true
+    },
+    "N": {
+      "ringsBottom": 424,
+      "navTop": 775,
+      "fits": true
+    }
+  },
+  "MT-77-15": {
+    "h2s": [
+      [
+        "Điểm trong ngày",
+        true
+      ],
+      [
+        "Khuyến nghị hôm nay",
+        false
+      ],
+      [
+        "Chỉ số chính",
+        false
+      ],
+      [
+        "Hoạt động trong ngày",
+        false
+      ]
+    ],
+    "links": [
+      "58 % Hồi phục Hồi phục vừa Xem giải thích.",
+      "73 Giấc ngủ Đủ Xem giải thích.",
+      "8,5 Strain Nhẹ Xem giải thích."
+    ]
+  },
+  "MT-77-16": {
+    "h1": [
+      "Thứ Sáu, 20/11"
+    ],
+    "scoreRow": "Điểm trong ngày\n20\n%\nHồi phục\nCần nghỉ ngơi\nXem giải thích.\n83\nGiấc ngủ\nĐủ\nXem giải thích.\n11,4\nStrain\nVừa\nXem giải thích."
+  }
+}

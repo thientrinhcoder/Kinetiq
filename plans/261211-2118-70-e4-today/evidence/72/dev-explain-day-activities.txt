@@ -1,0 +1,18 @@
+# Dev evidence, database kinetiq_e4_today, 90 ngày dữ liệu của một người, role kinetiq_app với app.user_id đặt. Bảng còn nhỏ nên planner chọn Seq Scan; QA chạy lại trên dữ liệu chính thức.
+== 7. buổi tập của ngày (khi chưa có Strain)
+                                                                                                                                                                                  QUERY PLAN                                                                                                                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=5.51..5.52 rows=1 width=64) (actual time=0.014..0.014 rows=1.00 loops=1)
+   Sort Key: start_at
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=6
+   ->  Seq Scan on activities  (cost=0.00..5.50 rows=1 width=64) (actual time=0.005..0.006 rows=1.00 loops=1)
+         Filter: ((start_at >= '2026-12-10 17:00:00+00'::timestamp with time zone) AND (start_at < '2026-12-11 17:00:00+00'::timestamp with time zone) AND (user_id = '<user_id>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+         Rows Removed by Filter: 76
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.046 ms
+ Execution Time: 0.020 ms
+(12 rows)
+

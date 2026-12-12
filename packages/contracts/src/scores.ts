@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_TIMEZONE, LocalDateSchema } from "./common.js";
-import { BASELINE_DAYS_REQUIRED, RecoveryZoneSchema } from "./today.js";
+import { RecoveryZoneSchema, ScoreCalibrationSchema, type ScoreCalibration } from "./score-common.js";
 
 // Hồ sơ người dùng cho công thức điểm (`GET/PUT /api/me/profile`) và điểm của một ngày kèm phần
 // giải thích (`GET /api/scores/:date`). Công thức ở docs/health-metrics-formula-spec.md.
@@ -10,6 +10,9 @@ export type Sex = z.infer<typeof SexSchema>;
 
 /** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1). */
 export const SLEEP_NEED_BASE_RANGE = { min: 390, max: 570 } as const;
+
+/** Cân nặng người dùng nhập, kg (đầu vào tải sức mạnh của Strain). */
+export const WEIGHT_KG_RANGE = { min: 30, max: 250 } as const;
 
 /** Năm hiện tại theo giờ Việt Nam, tính ở mỗi lần kiểm để API chạy qua giao thừa vẫn đúng. */
 function currentYearInVietnam(now: Date = new Date()): number {
@@ -32,6 +35,7 @@ export const ProfileSchema = z
       .min(SLEEP_NEED_BASE_RANGE.min)
       .max(SLEEP_NEED_BASE_RANGE.max)
       .nullable(),
+    weightKg: z.number().min(WEIGHT_KG_RANGE.min).max(WEIGHT_KG_RANGE.max).nullable(),
   })
   .meta({ id: "Profile" });
 export type Profile = z.infer<typeof ProfileSchema>;
@@ -156,14 +160,6 @@ export const StrainScoreDetailSchema = z
   })
   .meta({ id: "StrainScoreDetail" });
 
-export const ScoreCalibrationSchema = z
-  .object({
-    stage: z.enum(["learning", "provisional", "full"]),
-    daysCollected: z.number().int().min(0),
-    daysRequired: z.literal(BASELINE_DAYS_REQUIRED),
-  })
-  .meta({ id: "ScoreCalibration" });
-
 /** Phản hồi `GET /api/scores/:date`. */
 export const ScoreDaySchema = z
   .object({
@@ -194,8 +190,6 @@ export type StoredSleepComponents = z.infer<typeof StoredSleepComponentsSchema>;
 /** `scores.components` của dòng `kind = strain`: `{ trimp, activities, target, load, components, flags }`. */
 export const StoredStrainComponentsSchema = StrainScoreDetailSchema.omit({ value: true, confidence: true });
 export type StoredStrainComponents = z.infer<typeof StoredStrainComponentsSchema>;
-
-export type ScoreCalibration = z.infer<typeof ScoreCalibrationSchema>;
 
 /** Một dòng `scores` đã đọc từ database, chỉ các cột cần để ghép `ScoreDay`. */
 export interface ScoreRow {

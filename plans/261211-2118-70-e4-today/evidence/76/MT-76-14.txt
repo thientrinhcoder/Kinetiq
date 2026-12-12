@@ -1,0 +1,9 @@
+# MT-76-14: HRV đêm ngày 11/12 của người A thành null, tính lại, chụp, rồi khôi phục
+SQL: update daily_metrics set hrv_night_avg_ms = null where user_id=<A> and metric_date='2026-12-11'
+lệnh: pnpm --filter @kinetiq/worker scores:recompute -- --user <A> --from 2026-12-11 --to 2026-12-11
+UPDATE 1
+recompute exit=0
+│ dong_xoa      │ 0      │
+└───────────────┴────────┘
+{"score":"Điểm trong ngày — Hồi phục Thiếu HRV đêm qua Xem giải thích. 73 Giấc ngủ Đủ Xem giải thích. 8,5 Strain Nhẹ Xem giải thích.","rec":"Khuyến nghị hôm nay | Chưa có Hồi phục |  | Chưa đủ dữ liệu để gợi ý |  | Đêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai. |  | Giấc ngủ: | Đeo đồng hồ khi ngủ ","metrics":"Chỉ số chính HRV đêm — Chưa có dữ liệu Nhịp tim nghỉ 56 bpm +2 bpm so với nền Thời lượng ngủ 6g13p −1g06p so với nền Số "}
+HRV đã khôi phục theo giá trị gốc (không in)

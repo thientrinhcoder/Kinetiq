@@ -1,0 +1,17 @@
+{
+  "size": "402x874",
+  "user": "A",
+  "h1": [
+    "Hôm nay, 11/12"
+  ],
+  "slots": [
+    "date-stepper",
+    "sync",
+    "score-row",
+    "recommendation",
+    "metrics",
+    "activities",
+    "journal"
+  ],
+  "errors": []
+}

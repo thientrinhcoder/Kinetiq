@@ -29,3 +29,13 @@ describe("PUT /api/me/profile", () => {
   it.todo("lỗi: thân sai thì không có dòng nào bị tạo hay đổi trong profiles");
   it.todo("lỗi: không có phiên thì 401 UNAUTHENTICATED; đang dùng mật khẩu tạm thì 403 PASSWORD_CHANGE_REQUIRED");
 });
+
+describe("cân nặng trong hồ sơ", () => {
+  it.todo("Nguyễn Minh Anh gửi PUT { weightKg: 68.5 } thì 200 trả weightKg 68.5; GET sau đó trả đúng 68.5 và giữ nguyên các trường khác");
+  it.todo("chưa có dòng hồ sơ thì GET trả weightKg null cùng ba trường mặc định");
+  it.todo("biên: weightKg 30 và 250 được nhận và lưu nguyên");
+  it.todo("gửi { weightKg: null } thì xoá cân nặng, trả weightKg null; các trường khác giữ nguyên");
+  it.todo("đổi cân nặng xếp đúng một job recompute-scores { userId, dates } với 28 ngày kết thúc hôm nay giờ Asia/Saigon");
+  it.todo("lỗi: weightKg 29.9 hoặc 250.1 thì 400 VALIDATION_FAILED, details[0] { path: \"weightKg\", message: câu nhắc 30 đến 250 kg }");
+  it.todo("lỗi: weightKg \"68\" (chuỗi) hoặc true thì 400 VALIDATION_FAILED với path weightKg và không đổi dòng profiles");
+});

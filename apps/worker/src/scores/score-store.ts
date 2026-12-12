@@ -93,7 +93,7 @@ export async function loadScoreDataset(
     const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples) =>
       and(eq(t.userId, userId), eq(t.source, source));
     const [profile] = await tx
-      .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin })
+      .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin, weightKg: profiles.weightKg })
       .from(profiles)
       .where(eq(profiles.userId, userId));
     const sleepRows = await tx
@@ -143,7 +143,7 @@ export async function loadScoreDataset(
   };
   return {
     profile,
-    bodyWeightKg: null,
+    bodyWeightKg: base.profile?.weightKg ?? null,
     sleeps: base.sleepRows.map((s) => ({
       date: s.sleepDate,
       sleepStart: s.sleepStart,

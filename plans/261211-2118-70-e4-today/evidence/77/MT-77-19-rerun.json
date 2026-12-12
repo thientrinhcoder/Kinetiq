@@ -1,0 +1,5 @@
+{
+  "id": "MT-77-19",
+  "note": "Same REVOKE/GRANT run as MT-76-21 (API up, only /api/today fails); API-fully-down variant is MT-76-21b",
+  "source": "76/MT-76-21-rerun.json"
+}

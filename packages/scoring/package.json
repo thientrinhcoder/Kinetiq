@@ -25,9 +25,10 @@
     "recovery:demo": "tsc -p tsconfig.build.json && node dist/scripts/recovery-demo.js",
     "load:demo": "tsc -p tsconfig.build.json && node dist/scripts/load-demo.js",
     "sleep:demo": "tsc -p tsconfig.build.json && node dist/scripts/sleep-demo.js",
+    "recommend:demo": "tsc -p tsconfig.build.json && node dist/scripts/recommend-demo.js",
     "strain:demo": "tsc -p tsconfig.build.json && node dist/scripts/strain-demo.js"
   },
-  "devDependencies": {
+  "dependencies": {
     "@kinetiq/contracts": "workspace:*"
   }
 }

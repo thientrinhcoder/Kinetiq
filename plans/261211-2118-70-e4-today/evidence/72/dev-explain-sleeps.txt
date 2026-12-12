@@ -1,0 +1,14 @@
+# Dev evidence, database kinetiq_e4_today, 90 ngày dữ liệu của một người, role kinetiq_app với app.user_id đặt. Bảng còn nhỏ nên planner chọn Seq Scan; QA chạy lại trên dữ liệu chính thức.
+== 4. sleeps 29 ngày
+                                                                                                                                                  QUERY PLAN                                                                                                                                                  
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sleeps  (cost=0.00..6.90 rows=33 width=12) (actual time=0.010..0.021 rows=29.00 loops=1)
+   Filter: ((sleep_date >= '2026-11-13'::date) AND (sleep_date <= '2026-12-11'::date) AND (user_id = '<user_id>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+   Rows Removed by Filter: 91
+   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=49
+ Planning Time: 0.140 ms
+ Execution Time: 0.025 ms
+(8 rows)
+

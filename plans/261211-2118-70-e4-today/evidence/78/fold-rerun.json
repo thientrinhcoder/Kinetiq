@@ -1,0 +1,24 @@
+{
+  "id": "fold-rerun",
+  "method": "FIRST_SCREEN_JS from mt-76 measurement, logged-in account A, production build",
+  "402x874": {
+    "navTop": 775,
+    "ringsBottom": 388,
+    "badgeBottom": 440,
+    "firstItemBottom": 556,
+    "fits": true,
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "foldPass": true
+  },
+  "430x932": {
+    "navTop": 833,
+    "ringsBottom": 385,
+    "badgeBottom": 437,
+    "firstItemBottom": 529,
+    "fits": true,
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "foldPass": true
+  }
+}

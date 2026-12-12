@@ -1,0 +1,146 @@
+Kinetiq
+Hệ thống thiết kế · điểm
+Dải điểm
+
+Dải, nhãn chữ và cách làm tròn của ba điểm. Thành phần chỉ trình bày, không gọi máy chủ.
+
+01
+Dải điểm
+
+Dải, nhãn chữ và cách làm tròn của Hồi phục, Giấc ngủ, Strain. Màu không bao giờ đứng một mình: luôn có chữ và biểu tượng.
+
+Hồi phục
+
+Ba dải màu theo ngưỡng 67 và 34. Mỗi dải có chữ và biểu tượng riêng.
+
+Hồi phục tốt
+67–100
+Hồi phục vừa
+34–66
+Cần nghỉ ngơi
+0–33
+0
+Cần nghỉ ngơi
+vào 0
+33
+Cần nghỉ ngơi
+vào 33
+34
+Hồi phục vừa
+vào 34
+66
+Hồi phục vừa
+vào 66
+67
+Hồi phục tốt
+vào 67
+100
+Hồi phục tốt
+vào 100
+67
+Hồi phục tốt
+vào 66,5 · làm tròn
+—
+Chưa có điểm
+vào chưa có số
+Giấc ngủ
+
+Giữ màu tím ở mọi dải; dải đọc từ chữ và biểu tượng. Ngưỡng 85 và 70.
+
+Tối ưu
+85–100
+Đủ
+70–84
+Thiếu
+0–69
+0
+Thiếu
+vào 0
+33
+Thiếu
+vào 33
+34
+Thiếu
+vào 34
+66
+Thiếu
+vào 66
+67
+Thiếu
+vào 67
+69
+Thiếu
+vào 69
+70
+Đủ
+vào 70
+84
+Đủ
+vào 84
+85
+Tối ưu
+vào 85
+100
+Tối ưu
+vào 100
+85
+Tối ưu
+vào 84,5 · làm tròn
+—
+Chưa có điểm
+vào chưa có số
+Strain
+
+Giữ màu xanh dương ở mọi mức; số vạch tăng theo mức. Một chữ số thập phân.
+
+Rất cao
+18,0–21,0
+Cao
+14,0–17,9
+Vừa
+10,0–13,9
+Nhẹ
+6,0–9,9
+Ít vận động
+0,0–5,9
+0,0
+Ít vận động
+vào 0
+5,9
+Ít vận động
+vào 5,9
+6,0
+Nhẹ
+vào 6
+9,9
+Nhẹ
+vào 9,9
+10,0
+Vừa
+vào 10
+13,9
+Vừa
+vào 13,9
+14,0
+Cao
+vào 14
+17,9
+Cao
+vào 17,9
+18,0
+Rất cao
+vào 18
+21,0
+Rất cao
+vào 21
+10,0
+Vừa
+vào 9,96 · làm tròn
+—
+Chưa có điểm
+vào chưa có số
+Hôm nay
+Chỉ số
+Trợ lý
+Nhật ký
+Tôi

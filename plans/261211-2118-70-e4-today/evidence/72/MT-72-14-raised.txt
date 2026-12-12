@@ -1,0 +1,3 @@
+# MT-72-14 (phần 2): API với KINETIQ_RATE_LIMIT_PER_MIN=100000, 65 request liên tiếp cho người A.
+ranAt=2026-12-11T15:17:41Z
+  65 200

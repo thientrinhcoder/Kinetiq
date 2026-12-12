@@ -1,0 +1,15 @@
+{
+  "id": "MT-76-02",
+  "size": "402x874",
+  "user": "A",
+  "measure": {
+    "navTop": 775,
+    "ringsBottom": 388,
+    "badgeBottom": 440,
+    "firstItemBottom": 556,
+    "fits": true,
+    "scrollWidth": 402,
+    "clientWidth": 402
+  },
+  "errors": []
+}

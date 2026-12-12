@@ -1,0 +1,427 @@
+# Màn Hôm nay và thẻ khuyến nghị
+
+Đặc tả giao diện màn `/` (tab **Hôm nay**): thứ tự khối, chiều cao thật, phép tính màn đầu, giải phẫu
+thẻ khuyến nghị, mọi trạng thái, bộ chọn ngày, định dạng ô chỉ số và dòng hoạt động, lời cho trình đọc
+màn hình. Hình dạng dữ liệu là `TodayResponse` trong `packages/contracts/src/today.ts` (mở rộng ở phase 0
+của [plan E4](../../plans/261211-2118-70-e4-today/plan.md): `recommendation`, `activities`,
+`calibration` kiểu `ScoreCalibration`). Nội dung khuyến nghị do luật cố định §10 sinh ra
+([đặc tả công thức](../health-metrics-formula-spec.md) §9, §10); tệp này chỉ nói giao diện thể hiện
+chúng thế nào.
+
+| Nội dung | Nguồn dùng lại |
+|---|---|
+| Khung, safe-area, thanh đáy | [`app-frame.md`](app-frame.md), `apps/web/src/app/layout.tsx`, `components/navigation/*` |
+| Vòng điểm, dải, chip hiệu chỉnh | [`score-states.md`](score-states.md), [`score-bands.md`](score-bands.md), `components/score/*` |
+| Nút đồng bộ | [`sync-button.md`](sync-button.md), `app/today-sync.tsx` |
+| Chuyển động | [`motion.md`](motion.md) |
+| Chữ, định dạng số | [`typography-vi.md`](typography-vi.md), `apps/web/src/lib/format/*` |
+| Bốn trạng thái dữ liệu | [`design-guidelines.md`](../design-guidelines.md) §5, `components/states/*` |
+
+Không cần token mới. Mọi màu, cỡ chữ, khoảng cách dưới đây đã có trong `apps/web/src/styles/tokens.css`
+và mọi cặp màu chữ–nền đã đo trong [`contrast-report.md`](contrast-report.md).
+
+**Không có bộ chọn thành viên ở E4.** Theo quyết định 06/12/2026 và [báo cáo PO](../../plans/261211-2118-70-e4-today/reports/po-member-picker.md),
+bộ chọn chỉ dành cho **chủ gia đình** và làm ở E9. Ở E4, đầu trang giữ nguyên chữ `Kinetiq` của
+`layout.tsx`; ô ảnh đại diện bên trái trong sơ đồ của `app-frame.md` để trống cho mọi vai trò
+(`member`, người chưa có gia đình, Admin).
+
+## 1. Thứ tự khối
+
+Màn là một `<section aria-labelledby>` bọc toàn bộ, `flex min-w-0 flex-col gap-3` (12px giữa các khối,
+giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` để luồng FE ghép và để QA đo.
+
+| # | Khối | `data-slot` | Thành phần | Sở hữu |
+|---|---|---|---|---|
+| 1 | Bộ chọn ngày, cũng là `h1` | `date-stepper` | `IconButton` hoặc `Link` tô như `IconButton` ×2, `h1` | `fe-rings` |
+| 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
+| 3 | Ba vòng điểm | `score-row` | `ScoreRing size="md"` ×3 bọc `Link` | `fe-rings` |
+| 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
+| 5 | Chỉ số chính 2×2 | `metrics` | `SectionHeader` + `MetricTile` ×4 | `fe-cards` |
+| 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
+| 7 | Nút **Ghi nhật ký** | `journal` | `Link` tô `buttonVariants({ variant: "primary" })` | `fe-cards` |
+
+Banner phụ có điều kiện nằm giữa khối 2 và 3: `PasskeyAdminBanner` (chỉ Admin chưa có passkey) và
+`OfflineState layout="banner"` (khi đang xem bản lưu). Hai banner này không thuộc phép tính màn đầu ở
+mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
+
+```text
+402×874                                   y (pt)
+ ┌──────────────────────────────────────┐   0
+ │ ░░░░░░░ [ Dynamic Island ] ░░░░░░░░░ │      --safe-top 62
+ ├──────────────────────────────────────┤  62
+ │ Kinetiq                              │      header h-header 52
+ ├──────────────────────────────────────┤ 114   main pt-2 = 8
+ │ [‹]       Hôm nay, 11/12        [›]  │ 122   (1) h1 + 2 nút 44×44
+ │ Cập nhật lúc 06:58  [⟳ Đồng bộ ngay] │ 178   (2) cao 44
+ │  ( 72 )      ( 86 )      (12,8)      │ 234   (3) vòng md 104
+ │ Hồi phục    Giấc ngủ     Strain      │
+ │ ✓Hồi phục tốt ✓Tối ưu   ▂▄ Vừa       │       cột 115×154
+ │ ┌──────────────────────────────────┐ │ 400   (4) thẻ khuyến nghị
+ │ │ Khuyến nghị hôm nay [✓Hồi phục tốt]│ │
+ │ │ Hồi phục tốt: được tập chất lượng│ │
+ │ │ [T] Chạy bộ vùng 4–5 hoặc tập    │ │
+ │ │      sức mạnh nặng.              │ │
+ │ │      Strain mục tiêu 13,5–16,5   │ │ 556   đáy dòng đầu
+ │ │ [N] Nên đi ngủ lúc 22:45 …      │ │
+ │ … cuộn: dòng còn lại, Chỉ số chính,  │
+ │    Hoạt động trong ngày, Ghi nhật ký │
+ ├──────────────────────────────────────┤ 776
+ │ Hôm nay  Chỉ số  Trợ lý  Nhật ký  Tôi│      thanh đáy h-tabbar 64
+ ├──────────────────────────────────────┤ 840
+ │              ▬▬▬▬▬▬▬                 │      --safe-bottom 34
+ └──────────────────────────────────────┘ 874
+```
+
+## 2. Chiều cao và phép tính màn đầu
+
+### 2.1 Số đo từng phần, lấy từ code
+
+| Phần | Cao | Nguồn |
+|---|---|---|
+| Safe-area trên | 62 (402×874), 59 (430×932) | `--safe-top` = `env(safe-area-inset-top)`, `tokens.css`; giá trị máy theo `app-frame.md` |
+| Đầu trang | 52 | `layout.tsx` `<header … pt-(--safe-top)>` + `h-header` (`--spacing-header: 3.25rem`) |
+| Đệm trên vùng nội dung | 8 | `app-main.tsx` `pt-2` |
+| Khoảng giữa khối | 12 | `gap-3` của section màn |
+| (1) Bộ chọn ngày | 44 | `IconButton` `size-touch` (44), `icon-button.tsx`; `h1` `text-headline` dòng 24 nằm giữa |
+| (2) Hàng đồng bộ | 44 | `sync-button.tsx`: `Button size="sm"` = `h-touch` (`button-variants.ts`); cột trái 1–2 dòng `text-caption` 16 ≤ 44 |
+| (3) Vòng `md` | 104 | `score-ring.tsx` `SIZE.md.box = "size-26"` (26 × 4px) |
+| (3) Cột vòng, trạng thái Đủ | 154 | 104 + `gap-2` 8 + tên `text-footnote` 18 + 8 + nhãn dải `text-caption` 16 |
+| (3) Cột vòng, Tạm tính | 182 | 154 + 8 + chip `CalibrationNotes` (`py-0.5` + dòng 16 = 20) |
+| (3) Cột vòng, Đang học | 190 | 104 + 8 + 18 + 8 + chip "Đang học cơ thể bạn (5/14 ngày)" xuống 3 dòng trong cột 115: 3×16 + 4 = 52 |
+| (3) Cột vòng, xấu nhất | 274 | 154 + 8 + hai chip "Tạm tính" (20) và "Độ tin cậy thấp" xuống 2 dòng (36) cách `gap-1` 4 = 60, + `gap-1` 4 + dòng lý do "Thiếu dữ liệu đeo · Chỉ tính buổi tập" 3 dòng 48 = 112 |
+| (4) Đệm thẻ | 16 | `cardVariants` `p-4`; con cách nhau `gap-3` 12 |
+| (4) Hàng đầu thẻ | 24 | `RecoveryBadge size="sm"` `h-6` (`badge.tsx`); `h2` `text-footnote` dòng 18 |
+| (4) Headline | 24 | `text-headline` dòng 24, **một dòng** (giới hạn ở mục 3.3) |
+| (4) Dòng đầu `items` | 68 | Chữ `text-body` 2 dòng 48 + `gap-0.5` 2 + dòng Strain mục tiêu `text-footnote` 18 |
+| (4) Khối cảnh báo §9 | 80 + 12 | `py-3` 24 + tiêu đề `text-footnote` 18 + `gap-0.5` 2 + mô tả 2 dòng 36; cách hàng đầu thẻ 12 |
+| Thanh đáy | 64 + 34 | `bottom-nav.tsx` `h-tabbar` + `pb-(--safe-bottom)` |
+
+### 2.2 Phép tính ở 402×874
+
+Giới hạn màn đầu là đỉnh thanh đáy: 874 − 34 − 64 = **776**. Vùng nội dung bắt đầu ở 62 + 52 + 8 = **122**.
+Mốc cần nằm trên 776 là **đáy dòng đầu tiên của `items`** (gồm dòng Strain mục tiêu nếu có).
+
+| Bước | Đủ, xanh | Tạm tính | Xấu nhất: hai cờ tin cậy thấp + cảnh báo §9 |
+|---|---|---|---|
+| Đỉnh vùng nội dung | 122 | 122 | 122 |
+| + bộ chọn ngày 44 + 12 | 178 | 178 | 178 |
+| + hàng đồng bộ 44 + 12 | 234 | 234 | 234 |
+| + hàng ba vòng | 154 → 388 | 182 → 416 | 274 → 508 |
+| + 12 | 400 | 428 | 520 |
+| + đệm thẻ 16 | 416 | 444 | 536 |
+| + khối cảnh báo 80 + 12 | — | — | 628 |
+| + hàng đầu thẻ (badge) 24 + 12 | 452 | 480 | 664 |
+| + headline 24 + 12 | 488 | 516 | 700 |
+| + dòng đầu `items` 68 | **556** | **584** | **768** |
+| Còn trống tới 776 | 220 | 192 | 8 |
+
+Ngay cả ca xấu nhất, đầu thẻ khuyến nghị nằm trọn trên thanh đáy. Ca Đang học (cột 190, thẻ
+`insufficient_data` có badge, headline và một dòng giải thích 48) kết thúc ở 234 + 190 + 12 + 16 + 36 + 36
++ 48 = 572.
+
+### 2.3 Phép tính ở 430×932
+
+Giới hạn: 932 − 34 − 64 = **834**; vùng nội dung bắt đầu ở 59 + 52 + 8 = **119**. Bề rộng nội dung
+398 (cột vòng khoảng 124,7, lòng thẻ 366) nên không khối nào cao hơn ở 402. Ca xấu nhất kết thúc ở
+khoảng 765, còn 69; ca Đủ ở 553, còn 281.
+
+### 2.4 Điều kiện để phép tính đúng
+
+- Ba vòng **không** bọc trong `Card` (đặt thẳng trên nền `bg`, như `score-states.md` mô tả). Bọc thẻ tốn
+  thêm 32 và làm ca xấu nhất tràn 24.
+- `h1` nằm trong hàng bộ chọn ngày, không có dòng tiêu đề `text-title-2` "Hôm nay" riêng (trang hiện tại
+  có, cao 32 + 12; bỏ đi khi dựng màn mới).
+- Headline một dòng, dòng `items` tối đa hai dòng ở 402 (mục 3.3).
+- Ngoại lệ có chủ ý: khối lỗi đồng bộ ("Chưa đồng bộ được"), banner passkey của Admin, banner ngoại tuyến
+  được phép đẩy thẻ khuyến nghị xuống dưới màn đầu, vì chúng là thông tin ưu tiên hơn.
+- Playwright Chromium luôn trả `env(safe-area-inset-*) = 0`. Khi đo màn đầu, QA chèn
+  `:root { --safe-top: 62px; --safe-bottom: 34px }` (402×874) hoặc `59px` / `34px` (430×932) để mô phỏng
+  máy thật (xem kịch bản manual test).
+
+## 3. Thẻ khuyến nghị
+
+### 3.1 Giải phẫu
+
+```text
+┌ Card (bg-surface, rounded-lg, p-4, gap-3) ───────────────────────┐
+│ ┌ Khối cảnh báo §9 (chỉ khi có) ─────────────────────────────┐   │ data-part="alert"
+│ │ [!] Lưu ý: HRV thấp 3 ngày liền                            │   │
+│ │     58 → 52 → 49 ms, dưới nền 61 ms của bạn.               │   │
+│ └────────────────────────────────────────────────────────────┘   │
+│ Khuyến nghị hôm nay                         [⊖ Hồi phục vừa]     │ data-part="header" (h2 + badge)
+│ HRV thấp 3 ngày: ưu tiên giãn cơ                                 │ data-part="headline"
+│ [T] Vùng 2 trong 30–45 phút, không tập cường độ cao.           │ data-part="item" kind=training
+│      Strain mục tiêu 8,0–11,0                                    │   dòng Strain mục tiêu
+│ [H] Giãn cơ 15 phút trong ngày.                                 │ kind=recovery
+│ [N] Nên đi ngủ lúc 22:30 để đủ 7g50p.                           │ kind=sleep
+│ [D] Uống khoảng 2.550 ml nước · Hạn cà phê 14:30 · Hạn ăn tối   │ kind=nutrition
+│      19:30                                                       │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+Trong sơ đồ, `[T]`, `[H]`, `[N]`, `[D]` là ô biểu tượng của `training`, `recovery`, `sleep`,
+`nutrition` (mục 3.3); `[!]` là biểu tượng khối cảnh báo.
+
+| Phần | Lớp và thành phần | Nội dung |
+|---|---|---|
+| Vỏ | `<section aria-labelledby="khuyen-nghi-tieu-de">` bọc `Card` (mặc định `bg-surface`) | Thẻ không bấm được |
+| Khối cảnh báo | `div` `flex items-start gap-3 rounded-md border px-3.5 py-3`, cùng cấu trúc với `AuthNotice` (không dùng thẳng `AuthNotice` vì đó là thành phần đăng nhập và mang `role`) | Mục 3.4 |
+| Hàng đầu | `CardHeader` (`flex items-start justify-between gap-3`) | Trái: `h2 id="khuyen-nghi-tieu-de"` `text-footnote font-semibold text-text-muted`. Phải: badge (mục 3.2) |
+| Headline | `p` `text-headline text-text` | `recommendation.headline` |
+| Danh sách | `ul` `flex flex-col gap-3` | Mỗi `recommendation.items[i]` một `li`, giữ đúng thứ tự API (§10.1) |
+| Dòng | `li` `flex items-start gap-3`; ô biểu tượng `size-8 rounded-sm bg-surface-raised text-text-muted`, biểu tượng `size-5`, `aria-hidden`; chữ `text-body text-text` xuống dòng tự do, không cắt | `item.text`; trước chữ có `sr-only` tên nhóm (mục 7) |
+| Strain mục tiêu | `p` `font-numeric text-footnote text-strain tabular-nums` ngay dưới chữ của dòng `training` (`gap-0.5`) | Mục 3.3 |
+
+Nhãn `h2` theo ngày đang xem: `Khuyến nghị hôm nay`, `Khuyến nghị hôm qua`, `Khuyến nghị ngày 09/12`.
+
+### 3.2 Badge
+
+| Tình huống | Badge | Ví dụ |
+|---|---|---|
+| Có điểm Hồi phục | `RecoveryBadge size="sm"` theo dải của `scores.recovery.value` đã làm tròn (`scoreBand`) | `✓ Hồi phục tốt`, `⊖ Hồi phục vừa`, `▲ Cần nghỉ ngơi` |
+| Đang học nền | `Badge tone="neutral" size="sm" icon={<CalendarClock />}` | `Đang học 5/14 ngày` |
+| Không tính được Hồi phục | `Badge tone="neutral" size="sm" icon={<CircleSlash />}` | `Chưa có Hồi phục` |
+
+Badge lấy dải từ điểm (giống vòng Hồi phục) để thẻ và vòng không bao giờ lệch nhau.
+
+### 3.3 Nội dung và giới hạn độ dài
+
+| Trường | Hiển thị | Giới hạn để giữ phép tính màn đầu |
+|---|---|---|
+| `headline` | Nguyên văn | Tối đa 36 ký tự (một dòng `text-headline` trong 338px). Ví dụ `Hồi phục vừa: tập nhẹ vùng 2` (28) |
+| `items[].text` | Nguyên văn | Tối đa 70 ký tự cho dòng đầu (hai dòng `text-body` trong 294px). Dòng sau không giới hạn cứng nhưng nên dưới 90 |
+| `targetStrain = { min, max }` | `Strain mục tiêu 13,5–16,5` (`formatRange(min, max, undefined, { fractionDigits: 1 })`) | — |
+| `targetStrain = { min: null, max }` | `Strain tối đa 10,0` | — |
+| `targetStrain = null` hoặc không có dòng `training` | Không hiện dòng Strain mục tiêu | — |
+
+Giới hạn ký tự là ràng buộc cho mẫu câu trong `packages/scoring/src/recommend/copy.ts` (luồng
+`be-recommend`); giao diện không cắt chữ, nên câu dài hơn chỉ làm thẻ cao hơn.
+
+Biểu tượng theo `kind` (bộ `lucide-react`, bộ biểu tượng duy nhất của app):
+
+| `kind` | Biểu tượng | Tên đọc (`sr-only`) | Ví dụ chữ |
+|---|---|---|---|
+| `training` | `Dumbbell` | `Tập luyện:` | `Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng.` |
+| `recovery` | `BatteryCharging` | `Hồi phục:` | `Giãn cơ 15 phút trong ngày.` |
+| `sleep` | `BedDouble` | `Giấc ngủ:` | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` |
+| `nutrition` | `Utensils` | `Dinh dưỡng:` | `Uống khoảng 2.550 ml nước · Hạn cà phê 14:45 · Hạn ăn tối 19:45` |
+
+Không dùng `Activity` (đã là biểu tượng tab Chỉ số), `House`, `NotebookPen` (tab Nhật ký) hay biểu tượng
+dải điểm (`CircleCheck`, `CircleMinus`, `TriangleAlert`) cho dòng để tránh trùng nghĩa. Bốn biểu tượng
+trên chưa được import ở đâu trong `apps/web`; luồng FE xác nhận chúng có trong `lucide-react` 1.83.0
+trước khi dùng (đều là biểu tượng lâu năm của lucide).
+
+### 3.4 Khối cảnh báo §9
+
+Trong E4 chỉ có bốn mã: dấu hiệu ốm cùng ngày, `hrv_low_streak`, `rhr_high_streak`, `resp_high`.
+**Không** có câu "nên đi khám". Hợp đồng `Recommendation` không có trường lời cảnh báo riêng, nên giao
+diện dựng câu từ `recommendation.facts` (mã cảnh báo và chuỗi số) bằng mẫu cố định dưới đây, đặt cạnh
+component (`recommendation-card.tsx`).
+
+| Mã | Mức | Nền, viền, biểu tượng | Tiêu đề | Mô tả (ví dụ) |
+|---|---|---|---|---|
+| dấu hiệu ốm | Cảnh báo | `bg-recovery-low-soft border-danger`, `TriangleAlert` `text-danger` | `Cảnh báo: có dấu hiệu sắp ốm` | `HRV thấp và nhịp tim nghỉ cao cùng sáng nay. Hôm nay nên nghỉ.` |
+| `hrv_low_streak` | Lưu ý | `bg-recovery-fair-soft border-recovery-fair`, `CircleAlert` `text-recovery-fair` | `Lưu ý: HRV thấp 3 ngày liền` | `58 → 52 → 49 ms, dưới nền 61 ms của bạn.` |
+| `rhr_high_streak` | Lưu ý | như trên | `Lưu ý: nhịp tim nghỉ cao 3 ngày liền` | `57 → 58 → 60 bpm, nền 52 bpm.` |
+| `resp_high` | Lưu ý | như trên | `Lưu ý: nhịp thở khi ngủ cao 2 đêm liền` | `16,9 → 17,2 lần/phút, nền 15,1.` |
+
+- Chữ tiêu đề và mô tả `text-footnote text-text` (`font-semibold` cho tiêu đề): `text` trên
+  `recovery-low-soft` 15,32:1, trên `recovery-fair-soft` 14,09:1; biểu tượng `danger` trên
+  `recovery-low-soft` 6,01:1, `recovery-fair` trên `recovery-fair-soft` 9,28:1.
+- Chữ "Cảnh báo" và "Lưu ý" đứng đầu tiêu đề cùng hai biểu tượng khác hình, nên mức không chỉ dựa vào
+  màu.
+- Nhiều cảnh báo cùng lúc: **một** khối, tiêu đề của mã ưu tiên cao nhất (ốm → HRV → nhịp nghỉ → nhịp
+  thở), mỗi mã còn lại thêm một dòng mô tả bắt đầu bằng tên của nó ("Nhịp tim nghỉ: 57 → 58 → 60 bpm.").
+- Khối không có `role="alert"`: nó là nội dung lúc mở màn, không phải sự kiện vừa xảy ra; trình đọc đọc
+  nó đầu tiên trong thẻ theo thứ tự tài liệu.
+- Chuỗi số dùng `→` có khoảng trắng hai bên, đơn vị một lần ở cuối; trình đọc nhận bản `sr-only`
+  "58, rồi 52, rồi 49 mi-li-giây" (mục 7).
+
+## 4. Trạng thái
+
+Thứ tự chọn theo `design-guidelines.md` §5: ngoại tuyến (banner, vẫn hiện bản lưu) → đang tải lần đầu
+→ lỗi → dữ liệu. Bộ chọn ngày luôn hiện ở mọi trạng thái để người dùng đổi ngày được.
+
+| Trạng thái | Khi nào (API) | Ba vòng | Thẻ khuyến nghị | Ô chỉ số | Hoạt động |
+|---|---|---|---|---|---|
+| Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, dải, không chip | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
+| Tạm tính | `stage = "provisional"` (9/14) | Chip `Tạm tính` dưới vòng có `confidence = "provisional"` | Như đầy đủ | Như đầy đủ, không chip (chip chỉ nằm ở vòng để màn không lặp 7 lần) | Danh sách |
+| Đang học | `stage = "learning"` (5/14) | Hồi phục: `5/14 ngày`, cung xám 5/14, chip `Đang học cơ thể bạn (5/14 ngày)`; Giấc ngủ, Strain có điểm | Badge `Đang học 5/14 ngày`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Kinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.` rồi các dòng `items` nếu luật vẫn chạy (ngủ, dinh dưỡng) | `MetricTile` `state = learning`: số đo nếu có, thanh tiến độ 5/14 thay dòng so với nền | Danh sách |
+| `insufficient_data` ngoài giai đoạn học | `status = "insufficient_data"`, Hồi phục `value = null` có cờ `missing_hrv` | Hồi phục `—`, chip `Thiếu HRV đêm qua` | Badge `Chưa có Hồi phục`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Đêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.` rồi `items` nếu có | Ô HRV `—` (đọc "Chưa có dữ liệu") | Danh sách |
+| Có cảnh báo | `facts` có mã §9 đang bật | Như trạng thái hiệu chỉnh tương ứng | Khối cảnh báo trên đầu thẻ (mục 3.4) | Như đầy đủ | Danh sách |
+| Ngày cũ | `?ngay=` khác hôm nay | Điểm của ngày đó | `h2` `Khuyến nghị hôm qua` / `Khuyến nghị ngày 09/12`; nội dung là khuyến nghị tính lại cho ngày đó | Số của ngày đó | Hoạt động của ngày đó |
+| Không có hoạt động | `activities = []` | — | — | — | Một `ListRow` tĩnh, biểu tượng `Watch`: tiêu đề `Chưa có hoạt động`; mô tả hôm nay `Buổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.`, ngày cũ `Ngày này không có buổi tập nào.` |
+| Lỗi | `GET /api/today` lỗi mạng, 5xx | Không hiện | Không hiện | Không hiện | Không hiện; thay toàn bộ khối 3–7 bằng `ErrorState layout="section"`: `Không tải được dữ liệu`, mô tả `error.userMessage` hoặc mặc định, nút `Thử lại` (`router.refresh()`). Bộ chọn ngày và hàng đồng bộ vẫn hiện |
+| Đang tải | Lần đầu mở hoặc đổi ngày (`loading.tsx`) | Khung xương | Khung xương | Khung xương | Khung xương (mục 4.1) |
+
+Ngày tương lai hoặc `?ngay=` sai dạng không có trạng thái riêng: trang chuyển hướng về `/` trước khi gọi
+API (API cũng trả 400 tiếng Việt nếu bị gọi thẳng).
+
+### 4.1 Khung xương
+
+`LoadingState` có `children` (`role="status"`, `aria-busy="true"`, chữ ẩn `Đang tải dữ liệu hôm nay…`
+hoặc `Đang tải dữ liệu ngày 09/12…`). Khung giữ đúng chiều cao thật để màn không nhảy khi dữ liệu về:
+
+| Khối | Khung |
+|---|---|
+| Bộ chọn ngày | Hàng 44: `Skeleton shape="title"` `w-36` căn giữa (hai nút thật vẫn hiện nếu `loading.tsx` biết ngày; không biết thì cũng là khung) |
+| Hàng đồng bộ | `Skeleton` `w-32` bên trái, `Skeleton` `h-11 w-44 rounded-sm` bên phải |
+| Ba vòng | Mỗi cột: `Skeleton shape="circle" className="size-26"`, dưới là `Skeleton` `h-4 w-16` |
+| Thẻ khuyến nghị | `Skeleton shape="block"` `h-40` |
+| Chỉ số | Lưới 2×2 `Skeleton shape="block"` (`h-24`) |
+| Hoạt động | `Skeleton shape="block"` `h-28` |
+
+Giảm chuyển động: `animate-skeleton` tự tắt, khối đứng yên màu `surface-raised`.
+
+## 5. Bộ chọn ngày
+
+```text
+┌───────────────────────── 370 ─────────────────────────┐
+│ [‹ 44×44]         Hôm nay, 11/12          [› 44×44]  │  h = 44
+└───────────────────────────────────────────────────────┘
+```
+
+| Ngày đang xem (giờ `Asia/Ho_Chi_Minh`, hôm nay 11/12/2026) | Nhãn `h1` | URL |
+|---|---|---|
+| Hôm nay | `Hôm nay, 11/12` | `/` |
+| Hôm qua | `Hôm qua, 10/12` | `/?ngay=2026-12-10` |
+| Cũ hơn, cùng năm | `Thứ Tư, 09/12` (`formatWeekday`, rồi `dd/mm`) | `/?ngay=2026-12-09` |
+| Năm khác | `Thứ Tư, 31/12/2025` | `/?ngay=2025-12-31` |
+
+Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và 08/12/2026 là Thứ Ba. Ví dụ
+"Thứ Ba, 09/12" trong phase 1 chỉ minh hoạ dạng nhãn; test case và ảnh phải dùng thứ đúng theo lịch.
+
+- Bố cục: `flex items-center justify-between`; `h1` `text-headline text-text text-center min-w-0 flex-1`
+  nằm giữa hai nút; nhãn dài nhất (`Chủ Nhật, 31/12/2025`, khoảng 170px) vừa 282px ở giữa.
+- `‹`: `Link` tô `IconButton` `ghost` (vùng chạm 44×44, `ChevronLeft`), luôn bật, tới ngày trước.
+- `›`: tới ngày sau; ngày sau là hôm nay thì URL `/`. **Ở hôm nay nút tắt**: `button disabled`,
+  biểu tượng `text-subtle` (6,79:1 trên `bg`), không nằm trong thứ tự Tab, vẫn giữ chỗ 44×44 để nhãn
+  không lệch.
+- Đổi ngày là điều hướng thật (`push`), nên nút Quay lại của trình duyệt trở về ngày trước đó và URL chia
+  sẻ được. Trang render ở server theo `?ngay=`.
+- Về hôm nay: bấm `›` liên tục, hoặc bấm tab **Hôm nay** của thanh đáy (liên kết `/`). Không thêm nút
+  "Về hôm nay" để giữ phép tính màn đầu.
+- E4 không đặt giới hạn lùi; ngày trước khi có dữ liệu hiện trạng thái Đang học hoặc điểm `—`.
+- Không vuốt ngang để đổi ngày (tránh xung đột với cử chỉ quay lại của iOS).
+
+## 6. Ô chỉ số và dòng hoạt động
+
+### 6.1 Chỉ số chính (lưới 2×2)
+
+`SectionHeader title="Chỉ số chính"` rồi `grid grid-cols-2 gap-3`, mỗi ô `MetricTile` có
+`href="/chi-so"`. Thứ tự theo `METRIC_TILE_KEYS`.
+
+| `key` | `label` | `value` | `unit` | `delta` | Ví dụ hiển thị |
+|---|---|---|---|---|---|
+| `hrv_night` | `HRV đêm` | `formatNumber(58)` | `ms` | `formatDelta(4, "ms")` + ` so với nền` | `58 ms` · `+4 ms so với nền` |
+| `resting_hr` | `Nhịp tim nghỉ` | `formatNumber(52)` | `bpm` | `formatDelta(-3, "bpm")` + ` so với nền` | `52 bpm` · `−3 bpm so với nền` |
+| `sleep_duration` | `Thời lượng ngủ` | `formatDuration(432)` | (không) | thời lượng có dấu: `+12p`, `−1g05p` + ` so với nền` | `7g12p` · `+12p so với nền` |
+| `steps` | `Số bước` | `formatNumber(8432)` | `bước` | `formatDelta(1204, "bước")` + ` so với nền` | `8.432 bước` · `+1.204 bước so với nền` |
+
+- Dấu trừ là `−` (U+2212, `MINUS_SIGN`), không phải gạch nối.
+- `deltaFromBaseline = null` thì không có dòng so với nền. `value = null` thì `—` kèm chữ ẩn
+  `Chưa có dữ liệu`.
+- Trạng thái ô: `learning` khi `calibration.stage = "learning"`, còn lại `full` (mục 4).
+- Đơn vị nhịp tim là `bpm` như trang hiện tại; `score-states.md` có ví dụ `nhịp/phút` cũ, màn này theo
+  `bpm` cho ngắn trong ô 179px.
+
+### 6.2 Hoạt động trong ngày
+
+`SectionHeader title="Hoạt động trong ngày"` rồi `ListGroup label="Hoạt động trong ngày"`, mỗi buổi một
+`ListRow` tĩnh (không có màn chi tiết buổi tập ở E4), sắp theo `startAt`.
+
+| Phần `ListRow` | Nội dung | Ví dụ |
+|---|---|---|
+| `icon` | Theo `type` (bảng dưới) | `Footprints` |
+| `title` | `name` nếu có, không thì `activityTypeLabel(type)` (`lib/scores/explain.ts`) | `Chạy bộ` |
+| `description` | [loại nếu `name` có] · `formatTime(startAt)` · `formatDuration(durationMin)` | `06:10 · 45p`; có tên: `Chạy bộ · 06:10 · 45p` |
+| `value` | `formatNumber(strain, { fractionDigits: 1 })`, lớp `text-strain` | `11,4` |
+| `trailing` | `span text-caption text-text-muted` `Strain` | `Strain` |
+
+Đọc liền một dòng: **Chạy bộ · 06:10 · 45p · Strain 11,4**. Buổi thứ hai ví dụ: **Đi bộ · 18:30 · 32p ·
+Strain 4,2**. `strain = null` (ngày chưa có điểm Strain) thì `value` là `—` màu `text-subtle`.
+
+| `type` | Biểu tượng |
+|---|---|
+| `running`, `trail_running`, `treadmill_running`, `walking` | `Footprints` |
+| `hiking` | `Mountain` |
+| `cycling`, `indoor_cycling` | `Bike` |
+| `swimming`, `lap_swimming` | `Waves` |
+| `strength_training` | `Dumbbell` |
+| `yoga` | `PersonStanding` |
+| loại khác | `Timer` |
+
+Biểu tượng chỉ trang trí (`aria-hidden`); tên loại luôn có bằng chữ.
+
+### 6.3 Nút Ghi nhật ký
+
+`Link href="/nhat-ky"` tô `buttonVariants({ variant: "primary" })` (cao 48), `w-full`, biểu tượng
+`NotebookPen`, chữ `Ghi nhật ký`. Khối cuối màn; `main` đã có `pb-[calc(var(--tabbar-total)+1rem)]`
+nên nút không bị thanh đáy che khi cuộn hết. Biểu mẫu thuộc E6; trang `/nhat-ky` hiện còn trống.
+
+## 7. Trình đọc màn hình
+
+| Phần tử | Vai trò, tên đọc |
+|---|---|
+| Màn | `section aria-labelledby` trỏ vào `h1`; đúng một `h1` |
+| `h1` | Nhãn nhìn thấy: "Hôm nay, 11/12" |
+| `‹` | `aria-label="Xem ngày trước, Thứ Năm 10/12"` |
+| `›` | `aria-label="Xem ngày sau, Thứ Sáu 11/12"`; ở hôm nay: nút tắt `aria-label="Không có ngày sau hôm nay"` |
+| Hàng ba vòng | `section` có `h2 sr-only` "Điểm trong ngày" |
+| Mỗi vòng | `Link href={scoreExplainHref(date, kind)}` bọc `ScoreRing` (`role="img"`, `aria-label` từ `describeScore`) + `span sr-only` "Xem giải thích." |
+| Thẻ khuyến nghị | `section aria-labelledby="khuyen-nghi-tieu-de"`; danh sách dòng là `ul` |
+| Dòng khuyến nghị | `sr-only` tên nhóm rồi chữ: "Tập luyện: Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng." |
+| Strain mục tiêu | Chữ nhìn thấy `aria-hidden`, kèm `sr-only` "Strain mục tiêu từ 13,5 đến 16,5." hoặc "Strain tối đa 10,0." |
+| Chuỗi cảnh báo | Chữ nhìn thấy `aria-hidden`, kèm `sr-only` "HRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61." |
+| Dòng hoạt động | Phần nhìn thấy `aria-hidden`, một câu `sr-only`: "Chạy bộ, bắt đầu 06:10, 45 phút, Strain 11,4." |
+
+Lời đọc vòng điểm (đã có trong `score-state.ts`, liên kết thêm câu cuối):
+
+| Trạng thái | Câu đọc của liên kết vòng |
+|---|---|
+| Đủ | "Hồi phục 72%, hồi phục tốt. Xem giải thích." · "Giấc ngủ 86 trên 100, mức Tối ưu. Xem giải thích." · "Strain 12,8 trên 21, mức Vừa. Xem giải thích." |
+| Tạm tính | "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Xem giải thích." |
+| Đang học | "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu. Xem giải thích." |
+| Không tính được | "Hồi phục: chưa có điểm. Thiếu HRV đêm qua. Xem giải thích." |
+
+Lời đọc thẻ khuyến nghị ở trạng thái có cảnh báo, theo thứ tự tài liệu: "Lưu ý: HRV thấp 3 ngày liền.
+HRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61. Khuyến nghị hôm nay, tiêu đề cấp 2. Hồi
+phục vừa. HRV thấp 3 ngày: ưu tiên giãn cơ. Danh sách 4 mục. Tập luyện: Vùng 2 trong 30–45 phút, không
+tập cường độ cao. Strain mục tiêu từ 8,0 đến 11,0. …"
+
+## 8. Màu, vùng chạm, chuyển động
+
+- **Màu không là tín hiệu duy nhất:** vòng điểm có nhãn dải chữ và biểu tượng; badge có chữ và biểu
+  tượng; khối cảnh báo có chữ "Cảnh báo"/"Lưu ý" và biểu tượng khác hình; Strain buổi tập có chữ
+  "Strain". Màu đỏ, vàng, xanh lá chỉ dùng cho Hồi phục và cảnh báo.
+- **Tương phản** (đều có trong `contrast-report.md`): `text` trên `surface` cho headline và dòng;
+  `text-muted` trên `surface` cho `h2` thẻ và ô biểu tượng; `strain` trên `surface` 7,23:1 cho Strain mục
+  tiêu và Strain buổi tập; chip badge như `badge.tsx` ghi; `text-subtle` trên `bg` 6,79:1 cho nút `›`
+  tắt.
+- **Vùng chạm:** `‹ ›` 44×44; nút đồng bộ 176×44; mỗi vòng là liên kết cả cột (khoảng 115×154);
+  `MetricTile` cả ô (khoảng 179×98); nút Ghi nhật ký 370×48; mục thanh đáy 80×64. Dòng khuyến nghị và
+  dòng hoạt động không bấm được.
+- **Không cuộn ngang:** mọi khối `min-w-0`; badge `max-w-full` và `truncate`; chữ dòng và tên buổi tập
+  xuống dòng; không có bề rộng cố định lớn hơn 370.
+- **Dynamic Island:** đầu trang `sticky` có `pt-(--safe-top)` và nền `bg` đặc, nên nội dung cuộn không
+  hiện dưới Island.
+- **Chuyển động:** ba vòng chạy `animate-ring-fill` lệch `--stagger-ring` (120ms) khi mở màn và khi đổi
+  ngày (giá trị đổi); `main` có `animate-page-enter`; khung xương nhấp nháy. Thẻ, ô và dòng không có
+  chuyển động riêng. Với `prefers-reduced-motion: reduce`: vòng hiện ngay giá trị cuối, khung xương
+  đứng yên, chuyển trang chỉ mờ dần 160ms, nút nhấn không thu nhỏ.
+
+## 9. Dữ liệu mẫu dùng cho ảnh và test
+
+Một người dùng, hôm nay Thứ Sáu 11/12/2026, đồng bộ lúc 06:58.
+
+| Trường | Đầy đủ (`todayReadyFixture`) | Có cảnh báo (`todayAlertFixture`) |
+|---|---|---|
+| Hồi phục, Giấc ngủ, Strain | `72` Hồi phục tốt · `86` Tối ưu · `12,8` Vừa | `52` Hồi phục vừa · `74` Đủ · `6,3` Nhẹ |
+| headline | `Hồi phục tốt: được tập chất lượng` | `HRV thấp 3 ngày: ưu tiên giãn cơ` |
+| Dòng đầu, Strain mục tiêu | `Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng.` · `13,5–16,5` | `Vùng 2 trong 30–45 phút, không tập cường độ cao.` · `8,0–11,0` |
+| Giấc ngủ, dinh dưỡng | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` · `Uống khoảng 2.550 ml nước · Hạn cà phê 14:45 · Hạn ăn tối 19:45` | `Nên đi ngủ lúc 22:30 để đủ 8g05p.` · `… Hạn cà phê 14:30 · Hạn ăn tối 19:30` |
+| Ô chỉ số | `58 ms` (+4) · `52 bpm` (−3) · `7g12p` (+12p) · `8.432 bước` (+1.204) | `49 ms` (−12) · `57 bpm` (+5) · `6g48p` (−12p) · `5.120 bước` |
+| Hoạt động | `Chạy bộ · 06:10 · 45p · Strain 11,4`; `Đi bộ · 18:30 · 32p · Strain 4,2` | `Đi bộ · 07:05 · 28p · Strain 3,9` |
+
+Con số chính xác của fixture do phase 0 quyết định; bảng này chỉ là mẫu định dạng. Không dùng số tròn
+giả hay lorem ipsum trong trang mẫu.

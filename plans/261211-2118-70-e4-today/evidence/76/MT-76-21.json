@@ -1,0 +1,44 @@
+{
+  "id": "MT-76-21",
+  "apiDown": {
+    "402x874": {
+      "h1": [],
+      "sync": false,
+      "stepper": false,
+      "alert": [
+        "Chưa kiểm tra được phiên đăng nhập |  | Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút. |  | Thử lại"
+      ],
+      "retry": 1,
+      "scrollWidth": 402,
+      "clientWidth": 402,
+      "slots": []
+    },
+    "430x932": {
+      "h1": [],
+      "sync": false,
+      "stepper": false,
+      "alert": [
+        "Chưa kiểm tra được phiên đăng nhập |  | Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút. |  | Thử lại"
+      ],
+      "retry": 1,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "slots": []
+    }
+  },
+  "retry": {
+    "down": [
+      "Chưa kiểm tra được phiên đăng nhập |  | Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút. |  | Thử lại"
+    ],
+    "after": {
+      "h1": [
+        "Hôm nay, 11/12"
+      ],
+      "score": "",
+      "alerts": [
+        "Không tải được dữ liệu\n\nKhông kết nối được máy chủ. Kiểm tra mạng rồi thử lại.\n\nThử lại",
+        ""
+      ]
+    }
+  }
+}

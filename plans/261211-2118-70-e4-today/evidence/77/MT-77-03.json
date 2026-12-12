@@ -1,0 +1,19 @@
+{
+  "stepper": [
+    [
+      "A",
+      44,
+      44,
+      null,
+      "Xem ngày trước, Thứ Năm 10/12"
+    ],
+    [
+      "BUTTON",
+      44,
+      44,
+      true,
+      "Không có ngày sau hôm nay"
+    ]
+  ],
+  "firstTab": "Xem ngày trước, Thứ Năm 10/12"
+}

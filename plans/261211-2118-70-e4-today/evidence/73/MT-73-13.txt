@@ -1,0 +1,29 @@
+# MT-73-13: đầu vào sai ném RangeError
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 5, PASS: 5, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 487, 491, 495, 499, 503
+
+[PASS] lỗi: Hồi phục 120
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+
+[PASS] lỗi: dải xanh không khớp Hồi phục 50
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+
+[PASS] lỗi: cân nặng 0
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+
+[PASS] lỗi: giờ ngủ 25:00
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+
+
+[PASS] lỗi: ngày sai dạng
+  kỳ vọng: ném RangeError
+  thực tế: ném RangeError
+

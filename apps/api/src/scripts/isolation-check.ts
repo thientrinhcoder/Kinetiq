@@ -245,7 +245,12 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
     rule?.target === "passkey" ? seeded.passkeyId : rule?.target === "syncRun" ? (seeded.rowIds.sync_runs ?? b.id) : b.id;
   const pathValue = rule?.target === "syncRun" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
   const path = fillPathParams(route.path, pathValue);
-  if (route.method === "GET") return { path, query: { id: targetId, userId: b.id, email: b.email } };
+  if (route.method === "GET") {
+    const query: Record<string, string> = { id: targetId, userId: b.id, email: b.email };
+    // Route đọc ngày từ query (`?date=`): gửi ngày B có điểm để chắc A không thấy dữ liệu ngày đó của B.
+    if (rule?.target === "scoreDate" && !route.path.includes(":date")) query.date = seeded.scoreDate;
+    return { path, query };
+  }
   return {
     path,
     body: {

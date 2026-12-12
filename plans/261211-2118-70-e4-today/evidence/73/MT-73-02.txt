@@ -1,0 +1,15 @@
+# MT-73-02: 10.2 dòng 2: dải đỏ, trần 10
+# Nguồn: evidence/73/recommend-demo.txt, các khối ca được chọn giữ nguyên nội dung.
+# Ca: 1, PASS: 1, FAIL: 0. Tổng: 58 ca, 0 FAIL. exit=0
+# Dòng nguồn: 42
+
+[PASS] 10.2 dòng 2: dải đỏ, target đầu vào 12 bị chặn ở 10
+  kỳ vọng: driver=recovery_red targetStrain={"min":null,"max":10}
+  thực tế: status=ready driver=recovery_red targetStrain={"min":null,"max":10}
+  headline: Hồi phục thấp: ưu tiên hồi phục (31 ký tự)
+  - [training] Đi bộ 30 phút vùng 1, giãn cơ 15 phút
+  - [sleep] Đi ngủ lúc 22:30 để đủ 7g30p
+  - [recovery] Ngủ trưa 20 phút trước 15:00 để bù giấc ngủ
+  - [nutrition] Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước
+  skipped: stress_energy, journal_habits
+

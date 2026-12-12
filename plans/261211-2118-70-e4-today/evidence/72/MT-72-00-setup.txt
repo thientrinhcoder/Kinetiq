@@ -1,0 +1,11 @@
+# MT-72-00 chuẩn bị: tạo Admin, hai thành viên, đổi mật khẩu tạm, đăng nhập lại (chỉ mã HTTP, không có mật khẩu/cookie)
+ranAt=2026-12-11T15:10:40Z
+admin login: 200
+create A: 201
+create B: 201
+login A tmp: 200
+login B tmp: 200
+change A pw: 204
+change B pw: 204
+relogin A: 200
+relogin B: 200

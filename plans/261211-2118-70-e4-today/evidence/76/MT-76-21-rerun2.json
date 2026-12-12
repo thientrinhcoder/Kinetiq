@@ -1,0 +1,56 @@
+{
+  "id": "MT-76-21",
+  "note": "sanity re-run after the 401 change; REVOKE then GRANT in finally",
+  "MT-76-21-402x874-down": {
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "stepper": true,
+    "sync": true,
+    "alerts": [
+      "Không tải được dữ liệu |  | Đã có lỗi xảy ra. Vui lòng thử lại sau. |  | Thử lại"
+    ],
+    "retry": 1,
+    "score": false,
+    "sw": 402,
+    "cw": 402
+  },
+  "MT-76-21-402x874-after-retry": {
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "stepper": true,
+    "sync": true,
+    "alerts": [],
+    "retry": 0,
+    "score": true,
+    "sw": 402,
+    "cw": 402
+  },
+  "MT-76-21-430x932-down": {
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "stepper": true,
+    "sync": true,
+    "alerts": [
+      "Không tải được dữ liệu |  | Đã có lỗi xảy ra. Vui lòng thử lại sau. |  | Thử lại"
+    ],
+    "retry": 1,
+    "score": false,
+    "sw": 430,
+    "cw": 430
+  },
+  "MT-76-21-430x932-after-retry": {
+    "h1": [
+      "Hôm nay, 11/12"
+    ],
+    "stepper": true,
+    "sync": true,
+    "alerts": [],
+    "retry": 0,
+    "score": true,
+    "sw": 430,
+    "cw": 430
+  }
+}

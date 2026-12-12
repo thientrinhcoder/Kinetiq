@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851"
+  },
+  "requestBody": null,
+  "status": 401,
+  "responseBody": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+    }
+  },
+  "ranAt": "2026-12-11T15:12:29Z"
+}

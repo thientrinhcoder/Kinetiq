@@ -1,0 +1,115 @@
+{
+  "id": "MT-76-07",
+  "size": "402x874",
+  "targets": {
+    "stepper": [
+      {
+        "tag": "A",
+        "label": "Xem ngày trước, Thứ Năm 10/12",
+        "w": 44,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Không có ngày sau hôm nay",
+        "w": 44,
+        "h": 44
+      }
+    ],
+    "sync": [
+      {
+        "tag": "BUTTON",
+        "label": "Đồng bộ ngay",
+        "w": 176,
+        "h": 44
+      }
+    ],
+    "rings": [
+      {
+        "tag": "A",
+        "label": "58%Hồi phụcHồi phục vừaXem giải thích.",
+        "w": 115,
+        "h": 154
+      },
+      {
+        "tag": "A",
+        "label": "73Giấc ngủĐủXem giải thích.",
+        "w": 115,
+        "h": 154
+      },
+      {
+        "tag": "A",
+        "label": "8,5StrainNhẹXem giải thích.",
+        "w": 115,
+        "h": 154
+      }
+    ],
+    "metrics": [
+      {
+        "tag": "A",
+        "label": "HRV đêm61ms+6 ms so với nền",
+        "w": 179,
+        "h": 98
+      },
+      {
+        "tag": "A",
+        "label": "Nhịp tim nghỉ56bpm+2 bpm so với nền",
+        "w": 179,
+        "h": 98
+      },
+      {
+        "tag": "A",
+        "label": "Thời lượng ngủ6g13p−1g06p so với nền",
+        "w": 179,
+        "h": 98
+      },
+      {
+        "tag": "A",
+        "label": "Số bước11.465bước+1.648 bước so với nền",
+        "w": 179,
+        "h": 98
+      }
+    ],
+    "journal": [
+      {
+        "tag": "A",
+        "label": "Ghi nhật ký",
+        "w": 370,
+        "h": 48
+      }
+    ],
+    "nav": [
+      {
+        "tag": "A",
+        "label": "Hôm nay",
+        "w": 80,
+        "h": 64
+      },
+      {
+        "tag": "A",
+        "label": "Chỉ số",
+        "w": 80,
+        "h": 64
+      },
+      {
+        "tag": "A",
+        "label": "Trợ lý",
+        "w": 80,
+        "h": 64
+      },
+      {
+        "tag": "A",
+        "label": "Nhật ký",
+        "w": 80,
+        "h": 64
+      },
+      {
+        "tag": "A",
+        "label": "Tôi",
+        "w": 80,
+        "h": 64
+      }
+    ]
+  },
+  "under44": []
+}

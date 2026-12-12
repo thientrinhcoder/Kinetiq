@@ -1,0 +1,17 @@
+# MT-72-13: cân nặng và môn tập nhiều nhất (người A, 20/11/2026). SQL kiểm topSport28d và nước; user id đã che.
+ranAt=2026-12-11T15:13:25Z
+--- 28 ngày kết thúc 20/11 (đếm buổi theo môn, rồi tổng phút)
+running|10|520
+cycling|6|389
+strength_training|3|143
+walking|2|67
+--- giờ vận động 20/11 (VN)
+ERROR:  function round(double precision, integer) does not exist
+LINE 1: select round(sum(duration_seconds)/3600.0, 4) from activitie...
+               ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+--- công thức: 30*68 + 600*giờ = 2560 làm tròn
+--- cân nặng đã lưu
+68
+--- giờ vận động 20/11 (VN)
+0.8667

@@ -1,0 +1,128 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today?date=2026-10-20",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 200,
+  "responseBody": {
+    "date": "2026-10-20",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "algoVersion": "1.1.0",
+    "scores": {
+      "recovery": {
+        "value": 49,
+        "zone": "yellow",
+        "flags": []
+      },
+      "sleep": {
+        "value": 96,
+        "flags": [
+          "default_profile_used"
+        ]
+      },
+      "strain": {
+        "value": 0,
+        "flags": [
+          "default_profile_used"
+        ]
+      }
+    },
+    "metrics": [
+      {
+        "key": "hrv_night",
+        "value": 52.6,
+        "unit": "ms",
+        "deltaFromBaseline": -2.9
+      },
+      {
+        "key": "resting_hr",
+        "value": 55,
+        "unit": "bpm",
+        "deltaFromBaseline": 0.6
+      },
+      {
+        "key": "sleep_duration",
+        "value": 490,
+        "unit": "min",
+        "deltaFromBaseline": 54
+      },
+      {
+        "key": "steps",
+        "value": 9101,
+        "unit": "steps",
+        "deltaFromBaseline": -60
+      }
+    ],
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "recommendation": {
+      "status": "ready",
+      "driver": "recovery_yellow",
+      "headline": "Hồi phục vừa: tập nhẹ vùng 2",
+      "items": [
+        {
+          "kind": "training",
+          "text": "Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ"
+        },
+        {
+          "kind": "sleep",
+          "text": "Đi ngủ lúc 21:49 để đủ 8g30p"
+        },
+        {
+          "kind": "sleep",
+          "text": "Nợ ngủ 1g02p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+        },
+        {
+          "kind": "sleep",
+          "text": "Độ đều giấc ngủ 50/100, lệch trung bình khoảng 45 phút: giữ giờ dậy cố định"
+        },
+        {
+          "kind": "nutrition",
+          "text": "Hạn cà phê 13:49 · Hạn ăn tối 18:49"
+        }
+      ],
+      "targetStrain": {
+        "min": 8.4,
+        "max": 11.4
+      },
+      "facts": {
+        "recoveryZone": "yellow",
+        "recoveryScore": 49,
+        "alerts": [],
+        "acwr": 0.13947950678624849,
+        "loadBand": "decreasing",
+        "highStrainStreakDays": 0,
+        "sleepDebtMin": 61.91203253970696,
+        "sleepConsistency": 49.58201050435062,
+        "bedtime": "21:49",
+        "caffeineCutoff": "13:49",
+        "dinnerCutoff": "18:49",
+        "waterMl": null,
+        "topSport28d": "cycling",
+        "skipped": [
+          {
+            "rule": "water",
+            "reason": "Chưa có cân nặng"
+          },
+          {
+            "rule": "stress_energy",
+            "reason": "Chưa có điểm Căng thẳng và Năng lượng"
+          },
+          {
+            "rule": "journal_habits",
+            "reason": "Chưa có nhật ký"
+          }
+        ]
+      }
+    },
+    "activities": [],
+    "updatedAt": "2026-12-11T15:10:47.611Z"
+  },
+  "ranAt": "2026-12-11T15:12:38Z"
+}

@@ -1,0 +1,17 @@
+MT-W-15: PUT /api/me/profile khi chưa xếp được job tính lại điểm
+Ngày chạy: 12/12/2026 (Asia/Ho_Chi_Minh). Database tạm kinetiq_e4_iso (chưa chạy queue:migrate), API cổng 4860.
+Tài khoản: admin tạo bằng seed:admin cho ca này; mật khẩu và cookie không ghi lại.
+
+1) Chưa có hàng đợi
+PUT /api/me/profile {"weightKg":68}
+→ 503 {"error":{"code":"SERVICE_UNAVAILABLE","message":"Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút."}}
+select count(*) from profiles → 0 (lần ghi đã rollback)
+Log API: 1 dòng "Không xếp được job tính lại điểm sau khi đổi hồ sơ"
+
+2) Sau pnpm --filter @kinetiq/worker queue:migrate
+PUT {"weightKg":68} → 200 {"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":68}
+PUT {"weightKg":70} → 200 {"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":70}
+select weight_kg from profiles → 70
+select count(*) from pgboss.job where name='recompute-scores' → 2
+
+Kết luận: Đạt.

@@ -1,0 +1,55 @@
+{
+  "sample": "learning",
+  "size": "402x874",
+  "rec": "Khuyến nghị hôm nay\nĐang học 5/14 ngày\n\nChưa đủ dữ liệu để gợi ý\n\nKinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.\n\nGiấc ngủ:\nĐeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn (5/14 ngày)",
+  "metrics": "Chỉ số chính\nHRV đêm\n41\nms\nNhịp tim nghỉ\n63\nbpm\nThời lượng ngủ\n6g05p\nSố bước\n5.210\nbước",
+  "activities": "Hoạt động trong ngày\nĐi bộ\nĐi bộ, bắt đầu 07:05, 28 phút, chưa có điểm Strain.\n07:05 · 28p\n—\nStrain",
+  "journal": "Ghi nhật ký",
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "journalBox": [
+    370,
+    48
+  ],
+  "tiles": [
+    [
+      179,
+      86
+    ],
+    [
+      179,
+      86
+    ],
+    [
+      179,
+      86
+    ],
+    [
+      179,
+      86
+    ]
+  ],
+  "navBtns": [
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ],
+    [
+      80,
+      64
+    ]
+  ],
+  "errors": []
+}

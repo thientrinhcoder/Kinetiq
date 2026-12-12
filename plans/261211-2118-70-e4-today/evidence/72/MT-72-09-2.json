@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "url": "http://localhost:4851/api/today",
+  "requestHeaders": {
+    "Origin": "http://localhost:4851",
+    "cookie": "[đã che]"
+  },
+  "requestBody": null,
+  "status": 403,
+  "responseBody": {
+    "error": {
+      "code": "PASSWORD_CHANGE_REQUIRED",
+      "message": "Bạn cần đặt mật khẩu mới trước khi tiếp tục."
+    }
+  },
+  "ranAt": "2026-12-11T15:12:48Z"
+}

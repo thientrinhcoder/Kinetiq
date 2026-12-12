@@ -1,0 +1,17 @@
+# MT-W-14: pnpm --filter @kinetiq/db rls:check (URL app role QA truyền qua biến môi trường của lệnh, không ghi vào tệp)
+ranAt=2026-12-11T15:16:53Z
+$ node --env-file-if-exists=../../.env src/scripts/check-rls-coverage.ts
+ĐẠT   activities
+ĐẠT   daily_metrics
+ĐẠT   history_backfills
+ĐẠT   hr_samples
+ĐẠT   notification_prefs
+ĐẠT   profiles
+ĐẠT   raw_payloads
+ĐẠT   scores
+ĐẠT   sleeps
+ĐẠT   source_connections
+ĐẠT   source_hr_profiles
+ĐẠT   sync_runs
+RLS phủ đủ 12 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle)
+exit=0

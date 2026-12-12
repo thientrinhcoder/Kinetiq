@@ -1,0 +1,24 @@
+{
+  "rings": [
+    [
+      "/diem/2026-12-09/hoi-phuc",
+      115,
+      154,
+      "88 % Hồi phục Hồi phục tốt Xem giải thích."
+    ],
+    [
+      "/diem/2026-12-09/giac-ngu",
+      115,
+      154,
+      "83 Giấc ngủ Đủ Xem giải thích."
+    ],
+    [
+      "/diem/2026-12-09/strain",
+      115,
+      154,
+      "0,0 Strain Ít vận động Xem giải thích."
+    ]
+  ],
+  "afterClick": "/diem/2026-12-09/giac-ngu",
+  "h1": "Giấc ngủ"
+}

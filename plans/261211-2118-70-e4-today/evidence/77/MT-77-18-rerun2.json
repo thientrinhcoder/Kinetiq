@@ -1,0 +1,19 @@
+{
+  "id": "MT-77-18",
+  "part": "b: sessions deleted on server, then ‹; then sign in",
+  "polls": [
+    {
+      "sec": 1,
+      "url": "/dang-nhap?tiep=%2F%3Fngay%3D2026-12-10&ly-do=het-phien"
+    }
+  ],
+  "deleted": "1",
+  "loginUrl": "/dang-nhap?tiep=%2F%3Fngay%3D2026-12-10&ly-do=het-phien",
+  "loginHasExpiredNotice": "Kinetiq | Kinetiq | Đăng nhập |  | Theo dõi hồi phục, giấc ngủ và vận động của cả nhà. |  | Phiên đăng nhập đã hết. Vui lòng đăng nhập lại. |  | Email | Mật khẩu | Đăng nhập | hoặc | Đăng nhập bằng passkey |  | Quên mật khẩu? Nhờ Admin đặt lại cho bạn.",
+  "afterSignIn": {
+    "url": "/?ngay=2026-12-10",
+    "h1": [
+      "Hôm qua, 10/12"
+    ]
+  }
+}

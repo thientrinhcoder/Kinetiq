@@ -1,0 +1,6 @@
+# MT-W-09 chạy lại (lượt QA giao diện, database kinetiq_e4_qaui, worker đang chạy cùng database)
+Trước: pgboss.job có recompute-scores = 0. Lệnh: PUT /api/me/profile { "weightKg": 70 } của người A.
+Kết quả PUT: HTTP 200; weight_kg trong profiles = 70.
+Sau: số job recompute-scores = 1; trạng thái = completed; ngày đầu tiên và cuối cùng trong job: 2026-12-11 / n=28.
+Worker log: "recompute-scores: job ... xong 28 ngày, ghi 84 dòng, xoá 0 dòng".
+Kết luận: PASS. Hàng đợi đã có migration (queue:migrate); job được worker xử lý.

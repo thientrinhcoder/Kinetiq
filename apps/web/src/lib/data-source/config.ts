@@ -20,6 +20,8 @@ export function resolveDataSourceKind(raw: string | undefined): DataSourceKind {
 export const MOCK_SCENARIOS = [
   "ready",
   "learning",
+  "provisional",
+  "alert",
   "sync-failed",
   "rate-limited",
   "unauthorized",

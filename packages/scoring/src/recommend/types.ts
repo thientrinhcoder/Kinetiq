@@ -1,0 +1,60 @@
+// Đầu vào và chữ ký của `recommend()` (Spec §10). Hàm thuần, không I/O: cùng đầu vào cho cùng kết quả.
+// Kết quả là `Recommendation` của `@kinetiq/contracts`; câu tiếng Việt dựng theo mẫu cố định từ `facts`.
+import type { Recommendation, RecoveryZone } from "@kinetiq/contracts";
+import type { BaselineStats, LoadBand } from "../types.js";
+
+/** Một điểm của chuỗi ba ngày gần nhất cho cảnh báo §9; `null` khi ngày đó thiếu số đo. */
+export interface RecommendDailyReading {
+  /** Ngày `YYYY-MM-DD` giờ Việt Nam. */
+  date: string;
+  /** HRV đêm, ms. */
+  hrvMs: number | null;
+  /** Nhịp tim nghỉ, bpm. */
+  restingHrBpm: number | null;
+  /** Nhịp thở khi ngủ, nhịp/phút. */
+  respirationBrpm: number | null;
+}
+
+export interface RecommendInput {
+  /** Ngày đang khuyến nghị, `YYYY-MM-DD` giờ Việt Nam. */
+  date: string;
+
+  /** Hồi phục của ngày: điểm (số thực, làm tròn khi xếp dải) và dải; `null` khi chưa có điểm. */
+  recovery: { value: number; zone: RecoveryZone } | null;
+  /** Giấc ngủ của ngày, 0–100; `null` khi chưa có. */
+  sleepScore: number | null;
+
+  /** z HRV (theo ln HRV) của ngày; `null` khi thiếu số đo hoặc nền đang học. */
+  hrvZ: number | null;
+  /** Nền 28 ngày (μ, σ) của nhịp tim nghỉ và nhịp thở, và của ln HRV. */
+  baselines: { lnHrv: BaselineStats; restingHr: BaselineStats; respiration: BaselineStats };
+  /** Số đo của 3 ngày gần nhất, cũ trước, ngày đang xét ở cuối; dùng cho chuỗi cảnh báo §9. */
+  recentReadings: readonly RecommendDailyReading[];
+  /** Ngày đang xét có từ 2 dấu hiệu sắp ốm trở lên (`illnessSignsForDay`). */
+  illnessSigns: boolean;
+
+  /** Strain của 7 ngày gần nhất, cũ trước, ngày đang xét ở cuối; `null` khi ngày đó chưa có điểm. */
+  strainLast7Days: readonly (number | null)[];
+  /** Tải 7/28 ngày; `null` khi chưa có tải. */
+  load: { acwr: number; band: LoadBand } | null;
+  /** Strain mục tiêu của ngày; `null` khi không có Hồi phục. */
+  target: { min: number; max: number; cap: number | null } | null;
+
+  /** Nhu cầu ngủ tối nay, phút. */
+  sleepNeedMin: number | null;
+  /** Nợ ngủ, phút. */
+  sleepDebtMin: number | null;
+  /** Độ đều giấc ngủ 0–100; `null` khi chưa đủ đêm. */
+  sleepConsistency: number | null;
+  /** Giờ nên đi ngủ `HH:mm` giờ Việt Nam; `null` khi chưa đủ dữ liệu. */
+  bedtime: string | null;
+
+  /** Cân nặng, kg; `null` thì bỏ dòng nước và ghi vào `facts.skipped`. */
+  weightKg: number | null;
+  /** Số giờ vận động trong ngày. */
+  exerciseHoursToday: number;
+  /** Môn tập nhiều nhất trong 28 ngày; `null` khi chưa có hoạt động. */
+  topSport28d: string | null;
+}
+
+export type RecommendFn = (input: RecommendInput) => Recommendation;

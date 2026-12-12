@@ -1,0 +1,155 @@
+# EXPLAIN (ANALYZE, BUFFERS) 8 truy vấn tóm tắt GET /api/today, người A (90 ngày), role kinetiq_qa_app (bản QA của kinetiq_app), app.user_id đặt.
+# Lệnh gốc: plans/261211-2118-70-e4-today/evidence/72/dev-explain-queries.sql; thay <user_id> bằng id người A, đổi role sang kinetiq_qa_app, đặt app.user_id và app.role.
+ranAt=2026-12-11T15:17:57Z
+BEGIN
+SET
+            set_config            | set_config 
+----------------------------------+------------
+ <user-id-A> | member
+(1 row)
+
+== 1. scores của ngày xem
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using scores_natural_key on scores  (cost=0.27..16.08 rows=3 width=1266) (actual time=0.015..0.018 rows=3.00 loops=1)
+   Index Cond: ((user_id = '<user-id-A>'::text) AND (score_date = '2026-12-11'::date))
+   Filter: ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text))
+   Index Searches: 1
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=163
+ Planning Time: 0.395 ms
+ Execution Time: 0.039 ms
+(9 rows)
+
+== 2. Strain 7 ngày
+                                                                                                    QUERY PLAN                                                                                                     
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using scores_natural_key on scores  (cost=0.27..24.80 rows=7 width=15) (actual time=0.029..0.033 rows=6.00 loops=1)
+   Index Cond: ((user_id = '<user-id-A>'::text) AND (score_date >= '2026-12-05'::date) AND (score_date <= '2026-12-10'::date) AND (kind = 'strain'::text) AND (algo_version = '1.1.0'::text))
+   Filter: ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text))
+   Index Searches: 1
+   Buffers: shared hit=12
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.086 ms
+ Execution Time: 0.040 ms
+(9 rows)
+
+== 3. daily_metrics 29 ngày
+                                                                                                                                                   QUERY PLAN                                                                                                                                                   
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on daily_metrics  (cost=0.00..7.90 rows=33 width=16) (actual time=0.016..0.021 rows=29.00 loops=1)
+   Filter: ((metric_date >= '2026-11-13'::date) AND (metric_date <= '2026-12-11'::date) AND (user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+   Rows Removed by Filter: 91
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=57
+ Planning Time: 0.143 ms
+ Execution Time: 0.036 ms
+(8 rows)
+
+== 4. sleeps 29 ngày
+                                                                                                                                                  QUERY PLAN                                                                                                                                                  
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on sleeps  (cost=0.00..8.90 rows=33 width=12) (actual time=0.027..0.035 rows=29.00 loops=1)
+   Filter: ((sleep_date >= '2026-11-13'::date) AND (sleep_date <= '2026-12-11'::date) AND (user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+   Rows Removed by Filter: 91
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=49
+ Planning Time: 0.120 ms
+ Execution Time: 0.039 ms
+(8 rows)
+
+== 5. cân nặng
+                                                                             QUERY PLAN                                                                              
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using profiles_pkey on profiles  (cost=0.15..8.18 rows=1 width=4) (actual time=0.008..0.008 rows=1.00 loops=1)
+   Index Cond: (user_id = '<user-id-A>'::text)
+   Filter: ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text))
+   Index Searches: 1
+   Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=33
+ Planning Time: 0.089 ms
+ Execution Time: 0.013 ms
+(9 rows)
+
+== 6. môn tập nhiều nhất 28 ngày
+                                                                                                                                                                                        QUERY PLAN                                                                                                                                                                                         
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=7.60..7.60 rows=1 width=22) (actual time=0.059..0.059 rows=1.00 loops=1)
+   Buffers: shared hit=13
+   ->  Sort  (cost=7.60..7.61 rows=4 width=22) (actual time=0.058..0.058 rows=1.00 loops=1)
+         Sort Key: (count(*)) DESC, (sum(duration_seconds)) DESC, activity_type
+         Sort Method: top-N heapsort  Memory: 25kB
+         Buffers: shared hit=13
+         ->  HashAggregate  (cost=7.54..7.58 rows=4 width=22) (actual time=0.029..0.030 rows=4.00 loops=1)
+               Group Key: activity_type
+               Batches: 1  Memory Usage: 32kB
+               Buffers: shared hit=4
+               ->  Seq Scan on activities  (cost=0.00..7.35 rows=26 width=14) (actual time=0.014..0.019 rows=19.00 loops=1)
+                     Filter: ((start_at >= '2026-11-14 17:00:00+00'::timestamp with time zone) AND (start_at < '2026-12-11 17:00:00+00'::timestamp with time zone) AND (user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+                     Rows Removed by Filter: 58
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=148
+ Planning Time: 0.345 ms
+ Execution Time: 0.098 ms
+(18 rows)
+
+== 7. buổi tập của ngày (khi chưa có Strain)
+                                                                                                                                                                                  QUERY PLAN                                                                                                                                                                                   
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=7.36..7.36 rows=1 width=64) (actual time=0.018..0.018 rows=1.00 loops=1)
+   Sort Key: start_at
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=7
+   ->  Seq Scan on activities  (cost=0.00..7.35 rows=1 width=64) (actual time=0.008..0.008 rows=1.00 loops=1)
+         Filter: ((start_at >= '2026-12-10 17:00:00+00'::timestamp with time zone) AND (start_at < '2026-12-11 17:00:00+00'::timestamp with time zone) AND (user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+         Rows Removed by Filter: 76
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.071 ms
+ Execution Time: 0.026 ms
+(12 rows)
+
+== 8. updatedAt
+                                                                                                                  QUERY PLAN                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=25.51..25.52 rows=1 width=16) (actual time=0.054..0.055 rows=1.00 loops=1)
+   Buffers: shared hit=11
+   InitPlan 1
+     ->  Aggregate  (cost=9.54..9.55 rows=1 width=8) (actual time=0.003..0.004 rows=1.00 loops=1)
+           Buffers: shared hit=2
+           ->  Bitmap Heap Scan on sync_runs  (cost=4.16..9.54 rows=1 width=8) (actual time=0.003..0.003 rows=0.00 loops=1)
+                 Recheck Cond: (user_id = '<user-id-A>'::text)
+                 Filter: ((status = 'succeeded'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+                 Buffers: shared hit=2
+                 ->  Bitmap Index Scan on sync_runs_user_requested_idx  (cost=0.00..4.16 rows=2 width=0) (actual time=0.001..0.001 rows=0.00 loops=1)
+                       Index Cond: (user_id = '<user-id-A>'::text)
+                       Index Searches: 1
+                       Buffers: shared hit=2
+   InitPlan 2
+     ->  Aggregate  (cost=7.47..7.48 rows=1 width=8) (actual time=0.024..0.024 rows=1.00 loops=1)
+           Buffers: shared hit=4
+           ->  Seq Scan on daily_metrics  (cost=0.00..7.30 rows=68 width=8) (actual time=0.003..0.018 rows=90.00 loops=1)
+                 Filter: ((user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+                 Rows Removed by Filter: 30
+                 Buffers: shared hit=4
+   InitPlan 3
+     ->  Aggregate  (cost=8.47..8.48 rows=1 width=8) (actual time=0.024..0.024 rows=1.00 loops=1)
+           Buffers: shared hit=5
+           ->  Seq Scan on sleeps  (cost=0.00..8.30 rows=68 width=8) (actual time=0.004..0.018 rows=90.00 loops=1)
+                 Filter: ((user_id = '<user-id-A>'::text) AND ((user_id = NULLIF(current_setting('app.user_id'::text, true), ''::text)) OR (NULLIF(current_setting('app.role'::text, true), ''::text) = 'admin'::text)))
+                 Rows Removed by Filter: 30
+                 Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=71
+ Planning Time: 0.302 ms
+ Execution Time: 0.093 ms
+(31 rows)
+
+ROLLBACK

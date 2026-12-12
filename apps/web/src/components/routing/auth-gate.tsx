@@ -34,6 +34,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setRetrying(true);
     try {
       await refresh();
+      // Phần server của trang được dựng lúc máy chủ chưa phản hồi: dựng lại để không hiện lỗi cũ.
+      router.refresh();
     } finally {
       setRetrying(false);
     }

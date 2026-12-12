@@ -1,0 +1,105 @@
+{
+  "id": "MT-77-18",
+  "a": {
+    "MT-77-18-a1-no-cookie": {
+      "url": "/dang-nhap?tiep=%2F%3Fngay%3D2026-11-20",
+      "hasReason": false,
+      "h1": [
+        "Đăng nhập"
+      ]
+    },
+    "MT-77-18-a2-bogus-cookie": {
+      "url": "/dang-nhap?tiep=%2F%3Fngay%3D2026-11-20",
+      "hasReason": false,
+      "h1": [
+        "Đăng nhập"
+      ]
+    },
+    "MT-77-18-b-expired": {
+      "deletedSessions": "2",
+      "beforeUrl": "http://localhost:4853/",
+      "afterUrl": "/",
+      "hasReason": false,
+      "h1": [
+        "Hôm nay, 11/12"
+      ],
+      "errorBlocks": 1
+    }
+  },
+  "bDeletedSessionFixedPoll": {
+    "polls": [
+      {
+        "sec": 1,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 2,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 3,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 4,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 5,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 6,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 7,
+        "url": "/",
+        "h1": [
+          "Hôm nay, 11/12"
+        ],
+        "busy": true,
+        "alert": []
+      },
+      {
+        "sec": 8,
+        "url": "/",
+        "h1": [],
+        "busy": true,
+        "alert": []
+      }
+    ],
+    "deleted": "1",
+    "lastUrl": "/"
+  }
+}

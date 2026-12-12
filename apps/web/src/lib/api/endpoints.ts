@@ -71,7 +71,7 @@ export const endpoints = {
       path: `/api/scores/${encodeURIComponent(date)}`,
       response: ScoreDaySchema,
     }),
-  // API chưa có endpoint này; hợp đồng đã chốt ở `TodayResponseSchema` (`?date=YYYY-MM-DD`).
+  /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
