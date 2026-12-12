@@ -104,3 +104,18 @@ Garmin (0,50 đến 0,62), hợp lý vì hai công thức khác nhau.
   người, nên đây là bằng chứng của chính người này.
 - Body Battery sáng là xấp xỉ bằng mức cao nhất trong ngày.
 - Ngày thiếu HRV (8) và ngày thiếu giấc ngủ chính (8) bị loại khỏi chỉ tiêu liên quan.
+
+## Kết quả sau khi hạ ngưỡng TRIMP (12/12/2026)
+
+Theo đề xuất 2 ở trên, `trimpMinReserve` hạ từ 0,30 xuống 0,20 và `algo_version` lên 1.2.0 (mục 6.2 và 14
+của spec). Cơ sở là [backtest ngưỡng TRIMP](../../plans/reports/backtest-261212-1550-strain-trimp-threshold.md)
+trên cùng 84 ngày dữ liệu thật. Kết quả tính lại lịch sử và đo lại nằm trong
+`plans/261212-1550-strain-daily-activity-and-energy-ring/evidence/strain-recompute.txt`.
+
+| Chỉ tiêu | Mục tiêu | Trước (1.1.0) | Sau (1.2.0) |
+|---|---|---|---|
+| Strain ngày không có buổi tập, trung vị | 2–6 | 0,5 | chưa đo, chờ tính lại |
+| Strain ngày có buổi tập, trung vị | không có trong 12.3 | 8,7 | chưa đo, chờ tính lại |
+
+Các chỉ tiêu Hồi phục và Giấc ngủ không đổi vì không phụ thuộc TRIMP. Chỉ tiêu Strain buổi chạy
+35–55 phút vẫn cần thêm buổi chạy mới để kết luận.

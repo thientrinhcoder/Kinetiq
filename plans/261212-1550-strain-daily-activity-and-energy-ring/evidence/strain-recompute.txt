@@ -1,0 +1,7 @@
+Tính lại điểm lịch sử trên kinetiq_e3_real: CHƯA CHẠY ĐƯỢC.
+
+Đã làm: sao lưu pg_dump -Fc (836.564 byte) trước khi tính lại.
+Chặn: kinetiq_e3_real mới áp 12 migration (đến 0011); mã hiện hành cần thêm 0012 (member_invite) và 0013
+(profiles.weight_kg). scores:recompute lỗi ở câu select profiles vì thiếu cột weight_kg. Chạy `pnpm migrate`
+bằng role kinetiq_owner trên DB thật bị hệ thống phân quyền từ chối, nên chưa đo lại được.
+Hiện trong DB: 1.1.0 recovery 77, sleep 76, strain 84; chưa có dòng 1.2.0.
