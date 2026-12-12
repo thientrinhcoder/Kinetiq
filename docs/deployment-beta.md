@@ -128,6 +128,12 @@ lược đồ, hoặc khôi phục snapshot.
 **Rollback cả commit.** `gh run rerun <run-id>` trên lượt chạy của commit đó; nó cài lại `compose.yaml` và
 site block của commit ấy.
 
+**Đổi công thức điểm (`ALGO_VERSION`).** Migration chạy ở bước 5 của job deploy. Không cần lệnh tay để tính
+lại điểm: lúc khởi động, worker xếp job tính lại lịch sử cho mọi người chưa có điểm ở phiên bản mới
+(`apps/worker/src/main.ts`). Trong lúc chờ, API trả phiên bản mới nhất đang có. Muốn xếp lại thủ công:
+`dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js`. Thêm `-- --force` để tính lại cả người
+đã có điểm ở phiên bản hiện hành.
+
 **Sao lưu.** Lightsail chụp snapshot toàn đĩa mỗi ngày (cấu hình của Rikkaus), gồm cả volume Postgres của
 Kinetiq. Bản dump mang đi được:
 
