@@ -49,7 +49,7 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/today": {
     access: "session",
     target: "scoreDate",
-    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động của B",
+    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động, Năng lượng và Căng thẳng hôm qua của B",
   },
   "GET /api/metrics/catalog": { access: "session", note: "danh mục tĩnh, không có dữ liệu người dùng" },
   "GET /api/metrics/trend": {

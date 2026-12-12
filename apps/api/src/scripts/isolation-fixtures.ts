@@ -27,9 +27,18 @@ import {
   user,
   withUserContext,
   type Database,
+  type DaySeriesPoint,
   type UserTransaction,
 } from "@kinetiq/db";
-import type { StoredRecoveryComponents, StoredStrainComponents } from "@kinetiq/contracts";
+import {
+  EnergyDaySchema,
+  StressDaySchema,
+  energyBandOf,
+  energyCalibrationForDay,
+  stressBandOf,
+  type StoredRecoveryComponents,
+  type StoredStrainComponents,
+} from "@kinetiq/contracts";
 import { asc, eq, getTableName, inArray, like, sql } from "drizzle-orm";
 
 /** Ngày B có điểm trong dữ liệu thử. */
@@ -109,6 +118,13 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   const lastCheckedAt = new Date(Date.UTC(2026, 11, 7, 0, 15, 0, randomBytes(2).readUInt16BE() % 1000));
   // Điểm Hồi phục riêng của lượt chạy, 61,0001–67,5535: không trùng số nào trong phản hồi learning của A.
   const recoveryValue = 61 + (randomBytes(2).readUInt16BE() + 1) / 10_000;
+  // Số Căng thẳng và Năng lượng riêng của lượt chạy, bốn chữ số thập phân: Căng thẳng 31–36 và 41–46
+  // (dải Thấp), Năng lượng lúc dậy 81–86 và lúc đi ngủ 13–18, không trùng số nào trong phản hồi của A.
+  const randomLevel = (base: number): number => base + ((randomBytes(2).readUInt16BE() % 50_000) + 1) / 10_000;
+  const stressAvg = randomLevel(31);
+  const stressYesterdayAvg = randomLevel(41);
+  const energyAtWake = randomLevel(81);
+  const energyAtBed = randomLevel(13);
   const rowIds = await withUserContext(db, { userId: owner.id, role: "member" }, async (tx) => {
     const ids: Record<string, string> = {};
     const conn = one(await tx
@@ -190,19 +206,52 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       .insert(daySeries)
       .values({ userId: owner.id, metricDate: "2026-12-07", kind: "body_battery", rawPayloadId: raw.id, points: [[0, 31], [360, 84], [420, 81]] })
       .returning({ id: daySeries.id })).id;
-    // Căng thẳng tự tính của B: số riêng của lượt chạy nằm trong `summary`, như `StressDay` đã lưu.
-    ids.derived_days = one(await tx
-      .insert(derivedDays)
-      .values({
-        userId: owner.id,
-        metricDate: SCORE_DATE,
-        kind: "stress",
+    // Căng thẳng và Năng lượng tự tính của B theo đúng dạng `derived_days` đã lưu (qua được schema của
+    // contracts, nên API thật đọc và trả được): Căng thẳng hôm trước và đúng ngày SCORE_DATE, Năng lượng
+    // ngày SCORE_DATE. Số riêng của lượt chạy; thấy một trong các số này ở phản hồi cho A là lộ.
+    const stressDay = (date: string, avg: number) => {
+      const day = StressDaySchema.parse({
+        date,
         algoVersion: "1.1.0",
-        summary: { date: SCORE_DATE, algoVersion: "1.1.0", avg: recoveryValue - 20, note: marker },
-        series: [[480, 31], [482, 33]],
+        avg,
+        max: Math.min(100, avg + 20),
+        sleepAvg: 12,
+        band: stressBandOf(avg),
+        durations: { rest: 3_600, low: 7_200, medium: 3_600, high: 1_200, activity: 600, unmeasured: 0 },
+        coveragePct: 100,
+        lowWear: false,
         calibration: { stage: "full", daysCollected: 28, daysRequired: 14 },
-      })
-      .returning({ id: derivedDays.id })).id;
+        series: [[480, avg], [482, avg]],
+        gaps: [],
+        updatedAt: "2026-12-07T22:00:00+07:00",
+      });
+      const { calibration, series, ...summary } = day;
+      return { summary: { ...summary, note: marker }, calibration, series };
+    };
+    const insertDerived = async (kind: "stress" | "energy", date: string, parts: { summary: Record<string, unknown>; calibration: Record<string, unknown>; series: DaySeriesPoint[] }) =>
+      one(await tx
+        .insert(derivedDays)
+        .values({ userId: owner.id, metricDate: date, kind, algoVersion: "1.1.0", ...parts })
+        .returning({ id: derivedDays.id })).id;
+    ids.derived_days = await insertDerived("stress", SCORE_DATE, stressDay(SCORE_DATE, stressAvg));
+    await insertDerived("stress", "2026-12-06", stressDay("2026-12-06", stressYesterdayAvg));
+    const energyDay = EnergyDaySchema.parse({
+      date: SCORE_DATE,
+      algoVersion: "1.1.0",
+      atWake: energyAtWake,
+      atBed: energyAtBed,
+      min: 9,
+      current: energyAtBed,
+      charged: 71.5,
+      drained: 58.5,
+      band: energyBandOf(energyAtBed),
+      calibration: energyCalibrationForDay(22),
+      series: [[480, energyAtWake], [840, 27]],
+      gaps: [],
+      updatedAt: "2026-12-07T22:30:00+07:00",
+    });
+    const { calibration: energyCalibration, series: energySeries, ...energySummary } = energyDay;
+    await insertDerived("energy", SCORE_DATE, { summary: { ...energySummary, note: marker }, calibration: energyCalibration, series: energySeries });
     ids.fitness_metrics = one(await tx
       .insert(fitnessMetrics)
       .values({ userId: owner.id, metricDate: "2026-12-07", vo2max: 47.3, fitnessAge: 33.4, chronologicalAge: 39 })
@@ -308,6 +357,10 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { label: "mã passkey", value: passkeyId },
       { label: "giờ kiểm tra kết nối Garmin của B", value: lastCheckedAt.toISOString() },
       { label: "điểm Hồi phục của B", value: String(recoveryValue) },
+      { label: "Căng thẳng trung bình ngày xem của B", value: String(stressAvg) },
+      { label: "Căng thẳng trung bình hôm qua của B", value: String(stressYesterdayAvg) },
+      { label: "Năng lượng lúc dậy của B", value: String(energyAtWake) },
+      { label: "Năng lượng lúc đi ngủ của B", value: String(energyAtBed) },
       ...Object.entries(rowIds).map(([table, id]) => ({ label: `mã dòng ${table}`, value: id })),
     ],
   };

@@ -262,6 +262,27 @@ export const TodayStressYesterdaySchema = z
   .meta({ id: "TodayStressYesterday" });
 export type TodayStressYesterday = z.infer<typeof TodayStressYesterdaySchema>;
 
+/**
+ * Dữ kiện Căng thẳng và Năng lượng của một ngày cho công cụ đọc của trợ lý (`getStressEnergy(date)`): chỉ
+ * số, không có lời văn. Các phần cùng nguồn và cùng số với `TodayResponse.energy`, `stressYesterday` và
+ * `recommendation.facts.stress`, `energy`; trợ lý (E8) tự viết lời, không đổi số. Mọi số Căng thẳng là
+ * `Ước tính từ nhịp tim`, không phải số đo của Garmin.
+ */
+export const StressEnergyFactsSchema = z
+  .object({
+    date: LocalDateSchema,
+    /** Căng thẳng trung bình ngày hôm trước `date`; `null` khi hôm trước không có mẫu nhịp tim nào được tính. */
+    stressYesterday: TodayStressYesterdaySchema.nullable(),
+    /** Năng lượng của `date`: ngày hôm nay là số hiện tại, ngày cũ là số cuối ngày (`current` = `atBed`). */
+    energy: TodayEnergySchema.nullable(),
+    /** Luật thở chậm (Spec §10.6); `null` khi luật bị bỏ vì thiếu đầu vào. */
+    breathing: RecommendationStressFactsSchema.nullable(),
+    /** Năng lượng lúc 14:00 của `date` (Spec §10.6); `null` khi chuỗi chưa có điểm 14:00. */
+    energyAt1400: RecommendationEnergyFactsSchema.nullable(),
+  })
+  .meta({ id: "StressEnergyFacts" });
+export type StressEnergyFacts = z.infer<typeof StressEnergyFactsSchema>;
+
 /** Phản hồi màn Hôm nay, ví dụ `GET /api/today?date=2026-12-01`. */
 export const TodayResponseSchema = z
   .object({

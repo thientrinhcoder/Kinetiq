@@ -21,4 +21,13 @@ describe("buildTodaySummary", () => {
   it.todo("lỗi: dòng scores lệch hợp đồng làm hàm ném lỗi, không trả điểm sai");
   it.todo("cùng dữ liệu hai lần gọi trả cùng khuyến nghị");
   it.todo("môn tập nhiều nhất 28 ngày: hòa số buổi thì chọn môn có tổng thời lượng dài hơn, hòa nữa thì theo tên");
+  it.todo("hôm nay có Năng lượng: energy.current là số hiện tại, charged, drained, calibration, vendorBodyBattery, updatedAt khớp dòng đã lưu");
+  it.todo("ngày đã qua có Năng lượng: energy.current là số cuối ngày (atBed), không đổi theo giờ gọi");
+  it.todo("ngày chưa có Năng lượng: energy null, stressYesterday null, khuyến nghị vẫn tính được");
+  it.todo("hôm qua có Căng thẳng 61,2 dải medium: stressYesterday avg 61,2, band medium, lowWear false");
+  it.todo("hôm qua thiếu dữ liệu đeo: stressYesterday.lowWear true");
+  it.todo("Căng thẳng hôm qua vượt μ + 1σ: facts.stress.triggered true và thêm câu thở chậm vào khung giờ cao nhất");
+  it.todo("Năng lượng lúc 14:00 dưới 30: facts.energy.low true và khuyến nghị không có tập cường độ cao");
+  it.todo("nền Căng thẳng dưới 7 ngày: facts.stress null và facts.skipped ghi lý do");
+  it.todo("hai lần gọi cùng dữ liệu trả cùng energy và stressYesterday");
 });
