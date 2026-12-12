@@ -69,3 +69,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-polish | API chưa trả dải nền Căng thẳng (`stress.self_avg`) trong khi thiết kế §8 có `Nền của bạn 25–37` | điều phối chốt: API trả dải từ `stressBaselines` (μ ± σ, `null` khi đang học) | Đã sửa |
 | fe-polish | Ngủ trưa `ok` bằng 0 hiện `0p` + câu "Không có giấc ngủ trưa trong ngày này" (thiết kế cũ ghi `—`) | điều phối chốt | Đã chốt |
 | be-metrics-api | DB thử `kinetiq_e5_api`: mất mật khẩu admin A do ghi đè `scratchpad/mt/` | đợt QA dựng DB và người dùng riêng; không dùng lại `kinetiq_e5_api` | Đã chốt |
+| perf | Mọi màn tải ~2,05–2,16 s (ngưỡng 2 s); `/` 2052 ms so với E4 1884 ms → hồi quy do E5 | `fe-perf` chứng minh nguyên nhân rồi sửa, đo lại | Mở |
+| perf | Đổi 7 → 90 ngày ở màn Căng thẳng 597 ms | `fe-perf` | Mở |
+| perf | Đo bằng Chromium (CPU 4× qua CDP) vì máy không có WebKit | chấp nhận; ca iPhone thật MT-108-06 do chủ dự án | Đã chốt |
+| perf | `db:setup` ghi lại mật khẩu role `kinetiq_owner`/`kinetiq_app` trên cụm Postgres dùng chung theo `.env` của worktree | ghi nhận; mọi worktree dùng cùng giá trị mẫu | Ghi nhận |
