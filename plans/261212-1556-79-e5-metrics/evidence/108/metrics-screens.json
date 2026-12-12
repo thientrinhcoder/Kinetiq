@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-12-12T12:15:26.629Z",
+  "environment": {
+    "browser": "Chromium 159.0.8154.6",
+    "engine": "WebKit không được cài trong môi trường này; đo bằng Chromium",
+    "device": "iPhone 402×874, DPR 3, cảm ứng",
+    "network": "Fast 4G: 150 ms, 1,6 Mb/s xuống, 750 kb/s lên",
+    "cpuRate": 4,
+    "date": "2026-12-12",
+    "budgets": {
+      "loadMs": 2000,
+      "frameMs": 50
+    }
+  },
+  "screens": [
+    {
+      "path": "/",
+      "runs": 3,
+      "readyMs": 2050.2999999523163,
+      "lcpMs": 2052,
+      "longtaskMaxMs": 107,
+      "rangeSwitch7to90Ms": null,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": null,
+      "dragMaxGapMs": null,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/giac-ngu",
+      "runs": 3,
+      "readyMs": 2105.3000000715256,
+      "lcpMs": 2112,
+      "longtaskMaxMs": 113,
+      "rangeSwitch7to90Ms": 308.5,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/strain",
+      "runs": 3,
+      "readyMs": 2139.8000000715256,
+      "lcpMs": 2140,
+      "longtaskMaxMs": 110,
+      "rangeSwitch7to90Ms": 299.5,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.799999999999272,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/hoi-phuc",
+      "runs": 3,
+      "readyMs": 2137.6999999284744,
+      "lcpMs": 2144,
+      "longtaskMaxMs": 110,
+      "rangeSwitch7to90Ms": 320.39999997615814,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/stress",
+      "runs": 3,
+      "readyMs": 2159.2999999523163,
+      "lcpMs": 2160,
+      "longtaskMaxMs": 111,
+      "rangeSwitch7to90Ms": 596.7000000476837,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/the-luc",
+      "runs": 3,
+      "readyMs": 2070.899999976158,
+      "lcpMs": 2072,
+      "longtaskMaxMs": 103,
+      "rangeSwitch7to90Ms": 248.69999992847443,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/chi-so/sinh-hoat",
+      "runs": 3,
+      "readyMs": 2093.399999976158,
+      "lcpMs": 2092,
+      "longtaskMaxMs": 103,
+      "rangeSwitch7to90Ms": 358.2999999523163,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": false
+    },
+    {
+      "path": "/thu-bieu-do",
+      "runs": 3,
+      "readyMs": 1887.5,
+      "lcpMs": 652,
+      "longtaskMaxMs": 104,
+      "rangeSwitch7to90Ms": null,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": 16.800000000000182,
+      "dragMaxGapMs": 16.800000000000182,
+      "loadWithinBudget": true
+    },
+    {
+      "path": "/chi-so/hoat-dong/seed-7-2026-12-12",
+      "runs": 3,
+      "readyMs": 2026.2000000476837,
+      "lcpMs": 2068,
+      "longtaskMaxMs": 105,
+      "rangeSwitch7to90Ms": null,
+      "rangeUrlOk": true,
+      "tapMaxGapMs": null,
+      "dragMaxGapMs": null,
+      "loadWithinBudget": false
+    }
+  ],
+  "api": {
+    "today": {
+      "path": "/api/today?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 151.9187090000196,
+      "p95Ms": 176.06245800000033,
+      "maxMs": 205.1856250000128,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:sleep": {
+      "path": "/api/metrics/sleep?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 14.4335419999843,
+      "p95Ms": 16.96187500000815,
+      "maxMs": 18.14024999999674,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:strain": {
+      "path": "/api/metrics/strain?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 23.587208999990253,
+      "p95Ms": 29.465666999982204,
+      "maxMs": 32.51425000000745,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:recovery": {
+      "path": "/api/metrics/recovery?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 151.0532500000263,
+      "p95Ms": 183.83629199999268,
+      "maxMs": 247.8155829999887,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:stress": {
+      "path": "/api/metrics/stress?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 18.83979100000579,
+      "p95Ms": 22.705000000016298,
+      "maxMs": 25.984041999996407,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:fitness": {
+      "path": "/api/metrics/fitness?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 12.018249999993714,
+      "p95Ms": 15.082083999994211,
+      "maxMs": 16.13666600000579,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "metrics:body": {
+      "path": "/api/metrics/body?date=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 14.206500000000233,
+      "p95Ms": 17.202416999993147,
+      "maxMs": 18.064165999996476,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "trend:hrv.night_avg:90": {
+      "path": "/api/metrics/trend?metric=hrv.night_avg&range=90&end=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 11.496707999991486,
+      "p95Ms": 15.424291000002995,
+      "maxMs": 16.903375000023516,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "trend:hr.resting:90": {
+      "path": "/api/metrics/trend?metric=hr.resting&range=90&end=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 11.549792000005255,
+      "p95Ms": 13.518624999996973,
+      "maxMs": 14.69666600000346,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "trend:nap.total:90": {
+      "path": "/api/metrics/trend?metric=nap.total&range=90&end=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 9.32837499998277,
+      "p95Ms": 18.010999999998603,
+      "maxMs": 19.96433300001081,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "trend:stress.self_avg:90": {
+      "path": "/api/metrics/trend?metric=stress.self_avg&range=90&end=2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 8.579250000009779,
+      "p95Ms": 10.223625000013271,
+      "maxMs": 11.996125000005122,
+      "non2xx": 0,
+      "statuses": {}
+    },
+    "activity": {
+      "path": "/api/activities/seed-7-2026-12-12",
+      "requests": 100,
+      "concurrency": 10,
+      "p50Ms": 12.682957999990322,
+      "p95Ms": 14.798083000001498,
+      "maxMs": 16.335290999995777,
+      "non2xx": 0,
+      "statuses": {}
+    }
+  }
+}
