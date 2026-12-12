@@ -19,6 +19,11 @@ export interface RecomputeUserDerivedInput {
   stressDates: readonly string[];
   /** Ngày sớm nhất có dữ liệu đổi: Năng lượng tính lại từ đây tới hôm nay. */
   energyFrom: string;
+  /**
+   * Bỏ qua số dư đã lưu, tính lại Căng thẳng mọi ngày và Năng lượng cả chuỗi từ ngày đầu có mẫu nhịp tim
+   * (sau khi tính lại điểm lịch sử của phiên bản mới).
+   */
+  full?: boolean;
 }
 
 export interface RecomputeUserDerivedResult {
@@ -52,14 +57,17 @@ export async function recomputeUserDerived(
   try {
     return await withUserContext(db, { userId: input.userId, role: "member" }, async (tx) => {
       await lockUserDerived(tx, input.userId);
-      const previous = await readCarryBefore(tx, input.userId, energyFrom);
-      // Có số dư đã lưu: tính tiếp từ ngày sau nó (ngày không mẫu ở giữa được đếm lại khoảng thiếu).
-      // Chưa có: tính cả chuỗi từ ngày đầu có mẫu nhịp tim.
+      const previous = input.full ? null : await readCarryBefore(tx, input.userId, energyFrom);
+      // Có số dư của ngày đã đóng: tính tiếp từ ngày sau nó. Ngày chưa đóng hoặc không mẫu ở giữa được tính
+      // lại (đủ cửa sổ, đếm khoảng thiếu). Chưa có: tính cả chuỗi từ ngày đầu có mẫu nhịp tim.
       const begin = previous ? shiftDate(previous.date, 1) : await readFirstSampleDate(tx, input.userId, source);
       if (begin === null || begin > today) {
         return { range: null, stress: EMPTY, energy: EMPTY, invalid: [] };
       }
-      const stressDates = new Set(input.stressDates.filter((d) => d >= begin && d <= today));
+      // Ngày trước `energyFrom` mà lượt này lùi về (ngày chưa đóng) cũng có cửa sổ Căng thẳng bị cắt: tính
+      // lại luôn. Dòng có nội dung không đổi không bị ghi, nên thêm ngày không làm đổi `computed_at`.
+      const reopened = datesBetween(begin, input.full ? today : shiftDate(energyFrom, -1));
+      const stressDates = new Set([...input.stressDates, ...reopened].filter((d) => d >= begin && d <= today));
       const data = await loadDerivedDataset(tx, { userId: input.userId, source, begin, today, now });
       const result = computeDerived(data, { begin, today, startCarry: previous?.carry ?? null, stressDates });
       const stress = await saveStressDays(tx, input.userId, result.stress);

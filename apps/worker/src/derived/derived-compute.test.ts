@@ -21,7 +21,6 @@ describe("computeDerived: Căng thẳng", () => {
   it.todo("nền nhịp nghỉ dưới 7 ngày dùng hr_rest_used của hồ sơ, calibration learning (hiển thị Tạm tính)");
   it.todo("giấc ngủ trưa từ day_series kind nap được loại khỏi Căng thẳng lúc thức");
   it.todo("hoạt động kết thúc trong 30 phút trước đầu cửa sổ vẫn loại mẫu đầu cửa sổ");
-  it.todo("max lệch trên 100 hoặc dưới avg chỉ do sai số số thực (dưới một phần tỷ) được nắn về biên trước khi kiểm schema");
   it.todo("đầu ra không qua StressDaySchema: không ghi ngày đó, ghi vào invalid kèm lỗi đầu tiên, các ngày khác vẫn ghi");
 });
 

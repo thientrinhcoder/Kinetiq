@@ -230,8 +230,9 @@ khi đọc bằng `stressBaselines` của `@kinetiq/scoring` từ các dòng `st
 Job `recompute-derived` (xếp sau mỗi job `recompute-scores` xong, cùng ngày) tính lại trong một transaction
 giữ `pg_advisory_xact_lock` theo người dùng: Căng thẳng các ngày đổi P và P + 1 (chỉ cập nhật dòng có nội
 dung khác, bỏ qua `updatedAt`, nên `computed_at` chỉ đổi ở ngày thật sự đổi), Năng lượng tuần tự từ ngày
-sớm nhất đổi tới hôm nay, bắt đầu từ `carry` của dòng `energy` gần nhất trước đó (không có thì từ ngày đầu có
-mẫu, E = 50). Giấc ngủ trưa đọc từ `day_series` loại `nap` (`[[phút bắt đầu, phút kết thúc], …]`), chưa có
+sớm nhất đổi tới hôm nay, bắt đầu từ `carry` của dòng `energy` đã đóng (`atBed` khác null) gần nhất trước
+đó; dòng chưa đóng ở giữa được tính lại cả Căng thẳng và Năng lượng (không có thì từ ngày đầu có mẫu,
+E = 50). Lô cuối của `recompute-history` xếp job `full` tính lại cả chuỗi với điểm của phiên bản mới. Giấc ngủ trưa đọc từ `day_series` loại `nap` (`[[phút bắt đầu, phút kết thúc], …]`), chưa có
 dòng thì coi như không ngủ trưa.
 
 ```bash

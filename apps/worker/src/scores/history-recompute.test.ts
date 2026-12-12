@@ -18,3 +18,9 @@ describe("scores: tính lại lịch sử theo lô", () => {
   it.todo("lỗi: một người lỗi đọc thì ghi failed cho người đó, người khác vẫn được xếp");
   it.todo("RLS: job của người A chỉ đọc và ghi dòng của A, không đổi dòng nào của B");
 });
+
+describe("recompute-history xếp recompute-derived ở lô cuối", () => {
+  it.todo("đổi ALGO_VERSION: lô cuối xếp recompute-derived full true, Năng lượng lịch sử đọc Hồi phục của phiên bản mới thay vì mặc định 50");
+  it.todo("lô chưa phải cuối, người dùng đã bị xoá hoặc nhãn dev khác ALGO_VERSION: không xếp recompute-derived");
+  it.todo("lô cuối chạy lại sau lỗi: id cố định từ id job lô cuối nên không sinh job recompute-derived thứ hai");
+});

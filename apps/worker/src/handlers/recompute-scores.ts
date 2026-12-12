@@ -28,7 +28,7 @@ export const recomputeScoresHandler = defineHandler<RecomputeScoresJob>(QUEUES.r
           `[worker] recompute-scores: job ${job.id} xong ${recomputedDays} ngày, ghi ${savedRows} dòng, xoá ${deletedRows} dòng`,
         );
         if (userGone) continue;
-        const derivedJobId = await sendRecomputeDerived(boss, { userId: job.data.userId, dates: job.data.dates }, { scoresJobId: job.id });
+        const derivedJobId = await sendRecomputeDerived(boss, { userId: job.data.userId, dates: job.data.dates }, { afterJobId: job.id });
         console.log(`[worker] recompute-scores: job ${job.id} xếp recompute-derived ${derivedJobId ?? "(đã có)"}`);
       } catch (err) {
         console.error(
