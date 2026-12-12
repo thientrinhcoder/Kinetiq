@@ -78,6 +78,8 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | #226, #232 chạy trên bản sao `kinetiq_e5_real` của `kinetiq_e3_real` (84 ngày thật); không gọi Garmin; báo cáo chỉ số tổng hợp; không đổi tham số | Giống spike E3 `docs/spikes/score-calibration-30d.md` |
 | Mã chỉ số theo khoá chuẩn của danh mục dữ liệu (`hrv.night_avg`, `hr.resting`, `sleep.stage.deep`…), không theo ví dụ ở phase-00; danh sách đủ ở [contracts-report](./reports/contracts-report.md) | Một bộ tên với danh mục Garmin (đợt 0) |
 | Mã `supported` mà người dùng **chưa từng** có giá trị (ví dụ VO2 max với tài khoản chỉ Cirqa) trả `unsupported` (`Thiết bị không hỗ trợ`); đã có lịch sử nhưng ngày đó trống trả `no_data` | AC #101 |
+| Cửa sổ Năng lượng ngày D: từ `sleep_start` của giấc chính ngày D (đi ngủ tối D−1) tới `sleep_start` của giấc chính ngày D+1 (thiếu dòng ngủ thì 04:00); `charged`, `drained`, `min` tính trong cửa sổ này; `atWake` = E tại `sleep_end` ngày D | Khớp test vector §17.3 (charged 65,1) và điểm kết thúc của Strain §2.1 (review đợt 0) |
+| Chuỗi trong ngày luôn đi qua hàm chuẩn hoá của `@kinetiq/contracts` (làm tròn phút giờ VN, sắp tăng, bỏ trùng, bỏ giá trị không hữu hạn) trước khi kiểm schema; dữ liệu xấu thành `no_data`, không 500 | Spike thật có mốc trùng, sai thứ tự, lẻ giây (review đợt 0) |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử
