@@ -126,7 +126,16 @@ export const SLEEP_COLUMNS: ReadonlyArray<ColumnMetric<SleepRow>> = [
   { code: "sleep.stage_pct.deep", column: "deepPct" },
   { code: "sleep.stage_pct.light", column: "lightPct" },
   { code: "sleep.stage_pct.rem", column: "remPct" },
+  // Ngủ trưa của ngày có giấc ngủ chính nằm ở đây; ngày không có giấc ngủ chính thì ở `daily_metrics`.
+  { code: "nap.total", column: "napSeconds", secToMin: true },
 ];
+
+const NAP_TOTAL = { code: "nap.total", secToMin: true } as const satisfies Pick<ColumnMetric<unknown>, "code" | "secToMin">;
+
+/** Tổng ngủ trưa (phút) của ngày: `sleeps.nap_seconds` nếu có giấc ngủ chính, không thì `daily_metrics.nap_seconds`. */
+export function napTotalMinutes(night: { napSeconds: number | null } | null | undefined, day: { napSeconds: number | null } | null | undefined): number | null {
+  return convertColumnValue(NAP_TOTAL, night?.napSeconds ?? day?.napSeconds ?? null);
+}
 
 /** Đo không theo ngày: màn lấy lần đo gần nhất không sau ngày đang xem. */
 export const FITNESS_COLUMNS: ReadonlyArray<ColumnMetric<FitnessRow>> = [

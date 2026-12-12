@@ -111,13 +111,18 @@ describe("stripLocationFields", () => {
 
 describe("GarminPersonalApiAdapter.fetchWindow: chi tiết buổi tập lỗi", () => {
   it.todo("chi tiết một buổi trả 500: bỏ qua buổi đó, các buổi khác và endpoint sau vẫn có payload, không ném lỗi");
-  it.todo("chi tiết một buổi trả 403 (buổi riêng tư) hoặc hết giờ chờ: bỏ qua như 500");
+  it.todo("chi tiết một buổi trả 403 (buổi riêng tư), 404 hoặc hết giờ chờ: bỏ qua như 500");
   it.todo("buổi bị bỏ gọi onActivityDetailSkipped với activityId và errorCode UPSTREAM_UNAVAILABLE, không kèm payload");
   it.todo("buổi bị bỏ không có payload activity-detail:<id>, nên lần kéo sau gọi lại chi tiết của nó");
   it.todo("chi tiết trả 429 vẫn ném RATE_LIMITED và dừng cả lần kéo");
   it.todo("401 lặp lại ở chi tiết (key bị thu hồi) vẫn ném INVALID_KEY hoặc KEY_EXPIRED");
   it.todo("biên: 2 buổi lỗi liên tiếp rồi một buổi 200 thì đếm lại từ 0, không ném");
-  it.todo("lỗi: 3 buổi lỗi liên tiếp (nguồn đang sập) ném UPSTREAM_UNAVAILABLE thay vì chờ hết giờ từng buổi");
+  it.todo("lỗi: 3 buổi lỗi nguồn liên tiếp (5xx, hết giờ) ngừng kéo chi tiết các buổi còn lại, không ném, trả mọi payload đã kéo của lần đó");
+  it.todo("chạm ngưỡng: buổi lỗi và mọi buổi còn lại đều gọi onActivityDetailSkipped; số lời gọi chi tiết dừng ở 3");
+  it.todo("chạm ngưỡng ghi một console.warn có số buổi còn lại, không kèm payload hay mã người dùng");
+  it.todo("ba buổi liền nhau trả 403 (riêng tư) không chạm ngưỡng: cả ba bị bỏ qua, các buổi sau vẫn được kéo");
+  it.todo("JSON hỏng của chi tiết một buổi chỉ bỏ buổi đó, không tính vào lỗi liên tiếp");
+  it.todo("biên: 2 lỗi 5xx, một 403, một 5xx thì bộ đếm đã về 0 sau 403, không chạm ngưỡng");
 });
 
 describe("GarminPersonalApiAdapter.fetchWindow: sleep-summaries", () => {

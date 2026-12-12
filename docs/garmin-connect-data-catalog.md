@@ -85,6 +85,8 @@ Không có số đo trằn trọc (chỉ có nhãn), không có chuỗi giai đo
 `nap.sessions` lưu ở `day_series` `kind = 'nap'`, mỗi giấc một cặp `[phút bắt đầu, phút kết thúc]` tính từ
 00:00 giờ Việt Nam của `calendarDate` (giấc 13:05–13:50 là `[785, 830]`); thời lượng suy ra từ hai mốc.
 Căng thẳng (§16.1) và Năng lượng (§17.1) dùng các giấc này; ngày không có dòng `nap` thì coi là thức.
+Màn Giấc ngủ trả các giấc này ở trường `naps` (`source` là `null`: Garmin không trả `napSource` ở bản chuẩn hoá).
+`nap.total` của màn và xu hướng lấy `sleeps.nap_seconds` khi ngày có giấc ngủ chính, không thì `daily_metrics.nap_seconds`.
 
 ## 4. Hồi phục
 
@@ -158,6 +160,15 @@ Căng thẳng (§16.1) và Năng lượng (§17.1) dùng các giấc này; ngày
 
 Lấy danh sách qua `activities-search`, chi tiết qua `activity-detail`, giáo án qua `activity-workouts`.
 18 buổi trong 30 ngày: chạy, chạy địa hình, sức mạnh, đấm bốc, cardio trong nhà, bấm giờ.
+
+Lỗi khi kéo `activity-detail` của từng buổi không làm hỏng lần đồng bộ: buổi đó bị bỏ qua (không có bản thô nên lần
+sau kéo lại), đếm vào `activityDetailsSkipped` và ghi cảnh báo không kèm payload.
+- Lỗi 4xx riêng của buổi (403 buổi riêng tư) và JSON hỏng là lỗi vĩnh viễn của buổi: chỉ bỏ buổi đó, không tính vào
+  bộ đếm lỗi liên tiếp (Garmin vẫn trả lời nên nguồn không sập).
+- Lỗi nguồn (5xx, mạng, hết giờ) 3 lần liên tiếp: ngừng kéo chi tiết các buổi còn lại của lần này (cũng đếm vào
+  `activityDetailsSkipped`), trả về mọi payload đã kéo (ngủ, nhịp tim, stress, các buổi đã có chi tiết); lần đồng bộ
+  vẫn `succeeded`.
+- Lỗi key (401 lặp lại) và 429 vẫn dừng cả lần kéo như mọi endpoint khác.
 
 | Khoá chuẩn | Ý nghĩa | Đơn vị | Garmin (`activities-search: []` hoặc `activity-detail: summaryDTO`) |
 |---|---|---|---|
