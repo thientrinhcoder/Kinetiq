@@ -9,7 +9,7 @@ Luồng `be-metrics-api` trong [phase-02](../phase-02-chart-lib-api-derived-scre
 |---|---|
 | `GET /api/metrics/catalog` | Danh mục 196 mã (cùng bảng `METRIC_CATALOG` mà trợ lý đọc) |
 | `GET /api/metrics/:screen?date=` | `sleep`, `strain`, `recovery`, `stress`, `fitness`, `body`; mọi mã của màn có mặt kèm `status` |
-| `GET /api/metrics/trend?metric=&range=7\|30\|90&end=` | Một điểm mỗi ngày, ngày thiếu `null`; `baseline` cho HRV, nhịp nghỉ, nhịp thở; lớp `cycle` khi có |
+| `GET /api/metrics/trend?metric=&range=7\|30\|90&end=` | Một điểm mỗi ngày, ngày thiếu `null`; `baseline` cho HRV, nhịp nghỉ, nhịp thở, Căng thẳng TB (`TREND_BASELINE_KEYS`); lớp `cycle` khi có |
 | `GET /api/activities/:id` | Chi tiết buổi tập của chính mình; `route` luôn `unsupported` |
 
 Quy tắc trạng thái: mã Garmin mà người dùng (đã có dữ liệu) **chưa từng** có giá trị là `unsupported`; có
@@ -109,10 +109,12 @@ GET /api/metrics/trend?metric=nap.total&range=30&end=2026-11-14 -> ok; 17/10 64,
 
 `nap.sessions` là mã `list`: giá trị nằm ở trường `naps`, không ở `metrics`; suy được từ `day_series` `nap` nên
 trả đúng cả ngày chỉ ngủ trưa.
+| MT-83-22 | Dải nền Căng thẳng trên xu hướng | `call c "/api/metrics/trend?metric=stress.self_avg&range=30&end=2026-11-14"` (C, dữ liệu garmin-fake, `derived_days` từ 15/10) | `status "ok"`, `baseline {mean 40.96, sd 12.42, low 28.55, high 53.38}`: nền 28 ngày 17/10–13/11, không gồm 14/11; `low = μ − σ`, `high = μ + σ` như dải HRV. Giao diện ghi `Nền của bạn 29–53`. Cùng nền khi `range=90` (nền theo `end`, không theo cửa sổ) |
+| MT-83-23 | Nền Căng thẳng đang học | `call c "/api/metrics/trend?metric=stress.self_avg&range=7&end=2026-10-22"`; rồi `end=2026-10-23` | 22/10 (7 ngày Căng thẳng trước đó): `status "ok"`, `baseline null` (`learning`, web hiện đang học vì `trendHasBaseline("stress.self_avg")` đúng). 23/10 (8 ngày): `baseline {32.47, 8.78, 23.69, 41.25}` |
 
 ## Kết quả lần chạy 12/12/2026
 
-21/21 ca ĐẠT trên `kinetiq_e5_api` (đã merge `feat/e5-metrics`, migration tới 0015).
+21/21 ca ĐẠT trên `kinetiq_e5_api` (đã merge `feat/e5-metrics`, migration tới 0015). Lượt bổ sung nền Căng thẳng (sau khi merge lại `feat/e5-metrics`): MT-83-22, MT-83-23 ĐẠT; trend `stress.self_avg` 90 ngày p50 12,4 ms, p95 16,2 ms, max 24,1 ms (C, 300 request, 10 luồng); truy vấn nền dùng `derived_days_natural_key`, thực thi 0,1 ms.
 
 p95 với 300 request, 10 luồng, dữ liệu 90 ngày của A:
 

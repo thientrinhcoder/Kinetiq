@@ -26,6 +26,7 @@ import {
   type ColumnMetric,
 } from "./metric-columns.js";
 import { readBandsAt } from "./recovery-baselines.js";
+import { readStressBaselineAt } from "./stress-baseline.js";
 import { CHRONIC_LOAD_DAYS } from "./screen-context.js";
 
 /*
@@ -219,7 +220,10 @@ export async function buildTrend(tx: UserTransaction, input: TrendInput): Promis
   const status = hasValue ? "ok" : hasAnyData && (await neverSeen(tx, userId, metric, source)) ? "unsupported" : "no_data";
 
   let baseline: MetricBaseline | null = null;
-  if (status === "ok" && trendHasBaseline(metric)) baseline = (await readBandsAt(tx, userId, end))[TREND_BASELINE_KEYS[metric]];
+  if (status === "ok" && trendHasBaseline(metric)) {
+    const key = TREND_BASELINE_KEYS[metric];
+    baseline = key === "stress" ? await readStressBaselineAt(tx, userId, end) : (await readBandsAt(tx, userId, end))[key];
+  }
   const cycle = await readCycle(tx, userId, from, end);
 
   return TrendResponseSchema.parse({

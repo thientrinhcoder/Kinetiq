@@ -412,14 +412,17 @@ function addDays(date: string, days: number): string | null {
 
 
 /**
- * Mã có dải nền cá nhân trên biểu đồ xu hướng, kèm khoá dải trong `RecoveryBaselineBands`. Chỉ các mã này
- * có `baseline`; mã khác luôn `baseline: null` dù đã đủ dữ liệu, nên không được coi là "đang học".
+ * Mã có dải nền cá nhân trên biểu đồ xu hướng, kèm nguồn của dải: `hrv`, `restingHr`, `respiration` là khoá
+ * trong `RecoveryBaselineBands` (nền lệch §9); `stress` là nền 28 ngày của Căng thẳng TB tự tính (§2.2). Chỉ
+ * các mã này có `baseline`; mã khác luôn `baseline: null` dù đã đủ dữ liệu, nên không được coi là "đang học".
  */
 export const TREND_BASELINE_KEYS = {
   "hrv.night_avg": "hrv",
   "hr.resting": "restingHr",
   "sleep.resp_avg": "respiration",
-} as const satisfies Partial<Record<MetricCode, string>>;
+  "stress.self_avg": "stress",
+} as const satisfies Partial<Record<MetricCode, keyof RecoveryBaselineBands | "stress">>;
+export type TrendBaselineSource = (typeof TREND_BASELINE_KEYS)[keyof typeof TREND_BASELINE_KEYS];
 
 /** `true` khi mã có dải nền cá nhân trên biểu đồ xu hướng. */
 export function trendHasBaseline(code: MetricCode): code is keyof typeof TREND_BASELINE_KEYS {
