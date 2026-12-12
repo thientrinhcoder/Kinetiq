@@ -124,7 +124,7 @@ export const ENERGY_CALIBRATION_DAYS = 3;
 
 /**
  * `daysCollected` là số ngày **đã trọn** trước ngày đang xem kể từ ngày đầu hoặc lần đặt lại: ngày 1 là 0,
- * ngày 3 là 2 (vẫn `calibrating`), ngày 4 là 3 (`ready`). Giao diện hiện tiến độ `daysCollected/3`.
+ * ngày 3 là 2 (vẫn `calibrating`), ngày 4 là 3 (`ready`). Giao diện hiện tiến độ theo ngày đang xem: `daysCollected + 1`/3 (ngày 1 hiện 1/3).
  */
 export const EnergyCalibrationSchema = z
   .object({

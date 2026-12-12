@@ -19,9 +19,9 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-derived | Luật thở §10.6: thêm sàn σ (2 điểm cho trung bình, 1 điểm % cho thời gian Cao) vì spec không có sàn | chủ dự án xác nhận | Mở |
 | be-derived | `recommend()` cần nhận `stressDays`, `energyToday` từ `derived_days` | `be-today-spikes` (đợt 3) | Mở |
 | be-derived | MT-224-08, MT-231S-07 (giấc ngủ trưa) chỉ kiểm được sau khi `be-ingest-fix` merge | `be-ingest-fix` / đợt QA | Mở |
-| fe-charts | `nameVi` của `fitness.training_readiness` là tiếng Anh `Training Readiness` | điều phối sửa contracts | Mở |
-| fe-charts | Chú thích `EnergyCalibrationSchema` ghi `daysCollected/3`, thiết kế hiện `daysCollected + 1` | điều phối sửa chú thích | Mở |
+| fe-charts | `nameVi` của `fitness.training_readiness` là tiếng Anh `Training Readiness` | giữ nguyên: tên tính năng Garmin, mọi tài liệu thiết kế dùng đúng chữ này | Đã chốt |
+| fe-charts | Chú thích `EnergyCalibrationSchema` ghi `daysCollected/3`, thiết kế hiện `daysCollected + 1` | điều phối sửa chú thích | Đã sửa |
 | fe-charts | Mock `ready` đổi mốc cập nhật Hôm nay sang 16:12: ảnh E4 cũ (14:02) lệch | đợt QA chụp lại, không so ảnh cũ | Đã chốt |
-| fe-charts | MT-106-10 ghi "90 ngày" cho fixture cân nặng 7 ngày | điều phối sửa manual test | Mở |
+| fe-charts | MT-106-10 ghi "90 ngày" cho fixture cân nặng 7 ngày | điều phối sửa manual test | Đã sửa |
 | fe-charts | Kịch bản mock `stress-low-wear` chỉ đổi màn Căng thẳng; màn Hôm nay giữ nguyên ở E5 | — | Đã chốt |
 | fe-charts | `readoutDefault="latest"` khi cả khoảng không có số: hiện `—` kèm câu tóm tắt "Chưa có dữ liệu trong khoảng này" | `fe-stress-energy` (đợt 3) | Đã chốt |
