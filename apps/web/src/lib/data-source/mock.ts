@@ -1,10 +1,13 @@
 import {
   METRIC_CATALOG,
+  StressScreenResponseSchema,
   SYNC_COOLDOWN_SEC,
   type ActivityDetail,
   type ConnectionCheckResult,
+  type MetricCode,
   type MetricScreen,
   type MetricScreenResponseMap,
+  type MetricValue,
   type SourceConnection,
   type SourceErrorCode,
   type SyncRun,
@@ -28,9 +31,11 @@ import {
   metricScreenLearningFixtures,
   metricScreenNoDataFixtures,
   rateLimitedErrorFixture,
+  stressDayLowWearFixture,
   syncFailedFixture,
   todayAlertFixture,
-  todayLearningFixture,
+  todayEnergyCalibratingFixture,
+  todayEnergyFixture,
   todayProvisionalFixture,
   todayReadyFixture,
   trendFixtures,
@@ -180,10 +185,9 @@ function nextMockRunId(): string {
 }
 
 function initialSync(scenario: MockScenario, now: number): SyncMockEntry {
-  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayReadyFixture.updatedAt };
+  // Mốc đồng bộ gần nhất khớp `updatedAt` của màn Hôm nay cùng kịch bản.
+  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayFixtureFor(scenario).updatedAt };
   switch (scenario) {
-    case "learning":
-      return { ...base, initialLastSucceededAt: todayLearningFixture.updatedAt };
     case "sync-running":
       // Lần chạy theo lịch vừa bắt đầu: màn mở ra phải thấy "Đang đồng bộ…" rồi tự xong.
       return { ...base, runs: [{ runId: nextMockRunId(), requestedAt: now - 500, outcome: "succeeded" }] };
@@ -278,15 +282,56 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
   return { ...previous, status, errorCode, lastCheckedAt: nowIso() };
 }
 
-/** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
+/**
+ * Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. `ready` và `learning`
+ * mang thẻ Năng lượng (đầy đủ 16:12, đang hiệu chỉnh ngày đầu) để thẻ Năng lượng chụp được trên bản mock.
+ */
 const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
-  learning: todayLearningFixture,
+  ready: todayEnergyFixture,
+  learning: todayEnergyCalibratingFixture,
   provisional: todayProvisionalFixture,
   alert: todayAlertFixture,
 };
 
+function todayFixtureFor(scenario: MockScenario): TodayResponse {
+  return TODAY_FIXTURES[scenario] ?? todayReadyFixture;
+}
+
+/** Đổi số của một mã theo ngày Căng thẳng khác; `null` thành `no_data` (không mang nền sang). */
+function withValue(metric: MetricValue, value: number | null): MetricValue {
+  if (value === null) return { code: metric.code, status: "no_data", value: null };
+  return { ...metric, status: "ok", value };
+}
+
+/**
+ * Màn Stress của ngày thiếu dữ liệu đeo: như ca đầy đủ, nhưng ngày Căng thẳng là `stressDayLowWearFixture`
+ * (phủ 48% giờ thức) và các số `stress.self_*` lấy từ chính ngày đó; nền cá nhân giữ nguyên.
+ */
+function stressScreenLowWear(): MetricScreenResponseMap["stress"] {
+  const day = stressDayLowWearFixture;
+  const values: Partial<Record<MetricCode, number | null>> = {
+    "stress.self_avg": day.avg,
+    "stress.self_max": day.max,
+    "stress.self_sleep_avg": day.sleepAvg,
+    "stress.self_duration.rest": day.durations.rest,
+    "stress.self_duration.low": day.durations.low,
+    "stress.self_duration.medium": day.durations.medium,
+    "stress.self_duration.high": day.durations.high,
+    "stress.self_duration.activity": day.durations.activity,
+    "stress.self_duration.unmeasured": day.durations.unmeasured,
+    "stress.self_coverage": day.coveragePct,
+  };
+  const full = metricScreenFullFixtures.stress;
+  return StressScreenResponseSchema.parse({
+    ...full,
+    metrics: full.metrics.map((m) => (Object.hasOwn(values, m.code) ? withValue(m, values[m.code] ?? null) : m)),
+    stressDay: day,
+  });
+}
+
 /** Phản hồi màn Chỉ số theo kịch bản; kịch bản không có ở đây dùng ca đầy đủ. */
 const METRIC_SCREEN_FIXTURES: Partial<Record<MockScenario, MetricScreenResponseMap>> = {
+  "stress-low-wear": { ...metricScreenFullFixtures, stress: stressScreenLowWear() },
   learning: metricScreenLearningFixtures,
   "no-data": metricScreenNoDataFixtures,
   "cirqa-only": metricScreenCirqaFixtures,
@@ -405,7 +450,7 @@ export function createMockDataSource({
 
   return {
     getHealth: () => respond(healthOkFixture),
-    getToday: () => respond(TODAY_FIXTURES[scenario] ?? todayReadyFixture),
+    getToday: () => respond(todayFixtureFor(scenario)),
     requestSync: () =>
       respondLater(() => {
         const entry = readSync();
