@@ -24,7 +24,11 @@ export type MetricSupport = z.infer<typeof MetricSupportSchema>;
 
 /**
  * Cách hiển thị `value` (đơn vị của `value` là trường `unit` của mục danh mục):
- * - `duration`: phút → `7g12p`; `clock`: phút từ 00:00 giờ Việt Nam → `22:45` (âm là trước nửa đêm);
+ * - `duration`: thời lượng theo `unit` của mục (`phút`, riêng thời lượng Căng thẳng `stress.duration.*` và
+ *   `stress.self_duration.*` là `giây` cho khớp `StressDurations`) → `7g12p`;
+ * - `clock`: mốc giờ, phút tính từ 00:00 giờ Việt Nam **của ngày đang xem D** → `22:45`. Âm là tối D−1
+ *   (23:30 hôm trước là −30), lớn hơn 1440 là sang D+1. Mỗi mã `clock` ghi rõ nó thuộc đêm nào: đêm trước
+ *   ngày D (giấc ngủ chính của D, kết thúc sáng D) hay đêm của ngày D (tối D, đi ngủ cho giấc chính D+1);
  * - `integer`, `decimal1`, `decimal2`: số kiểu Việt Nam `8.432`, `12,4`, `1,05`;
  * - `percent`: điểm phần trăm 0–100 → `72%`; `steps` → `8.432 bước`; `bpm` → `54 nhịp/phút`;
  *   `brpm` → `14,2 nhịp thở/phút`; `ms` → `58 ms`; `kcal` → `2.140 kcal`;
@@ -68,10 +72,19 @@ export const MetricDefinitionSchema = z
     format: MetricFormatSchema,
     /** Có biểu đồ xu hướng 7/30/90 ngày (`GET /api/metrics/trend`). */
     trend: z.boolean(),
+    /**
+     * Giá trị là một khoảng: `MetricValue` `ok` mang số ở `range` (`value` có thể `null`). Mã khác bắt
+     * buộc có `value` khi `ok`, `range` chỉ là thông tin phụ.
+     */
+    range: z.boolean(),
   })
   .refine((d) => !d.trend || (d.support === "supported" && d.format !== "label" && !NON_SCALAR_FORMATS.has(d.format)), {
     message: "chỉ chỉ số số học được hỗ trợ mới có xu hướng",
     path: ["trend"],
+  })
+  .refine((d) => !d.range || (d.format !== "label" && !NON_SCALAR_FORMATS.has(d.format)), {
+    message: "chỉ chỉ số số học mới là dạng khoảng",
+    path: ["range"],
   })
   .meta({ id: "MetricDefinition" });
 export type MetricDefinition = z.infer<typeof MetricDefinitionSchema>;
@@ -86,8 +99,10 @@ function def(
   format: MetricFormat,
   trend: boolean,
 ): MetricDefinition {
-  return { nameVi, unit, source, screen, support: "supported", format, trend };
+  return { nameVi, unit, source, screen, support: "supported", format, trend, range: false };
 }
+/** Đánh dấu mục danh mục có giá trị là một khoảng (`MetricValue.range`). */
+const asRange = (d: MetricDefinition): MetricDefinition => ({ ...d, range: true });
 /** Trường Garmin có trong gói Personal. */
 const g = (screen: Screen, nameVi: string, unit: string | null, format: MetricFormat, trend = false) =>
   def("G", screen, nameVi, unit, format, trend);
@@ -101,21 +116,26 @@ const unsupported = (screen: Screen, nameVi: string, unit: string | null, format
 });
 
 const MIN = "phút";
+const SEC = "giây";
 const BPM = "nhịp/phút";
 const BRPM = "nhịp thở/phút";
 const PCT = "%";
 
 const DEFINITIONS = {
   // Giấc ngủ: tự tính (Spec §5)
-  "sleep.score": t("sleep", "Giấc ngủ", PCT, "integer", true),
+  /** Không ghi `%`, khớp vòng điểm Giấc ngủ (`score-ring.tsx` chỉ ghi `%` cho Hồi phục). */
+  "sleep.score": t("sleep", "Giấc ngủ", null, "integer", true),
   "sleep.need": t("sleep", "Nhu cầu ngủ", MIN, "duration", true),
   "sleep.debt": t("sleep", "Nợ ngủ", MIN, "duration", true),
   "sleep.efficiency": t("sleep", "Hiệu quả giấc ngủ", PCT, "percent", true),
   "sleep.consistency": t("sleep", "Độ đều giờ ngủ", PCT, "percent", true),
   "sleep.restorative_pct": t("sleep", "Ngủ phục hồi (sâu và REM)", PCT, "percent", true),
+  /** Đêm của ngày D: giờ nên đi ngủ tối D (Spec §5.4), ví dụ 1350 là 22:30. */
   "sleep.bedtime_recommended": t("sleep", "Giờ nên đi ngủ", null, "clock"),
   // Giấc ngủ: Garmin (danh mục 3.1–3.4)
+  /** Đêm trước ngày D: giờ đi ngủ của giấc chính ngày D, ví dụ −30 là 23:30 tối D−1. */
   "sleep.start": g("sleep", "Giờ đi ngủ", null, "clock", true),
+  /** Đêm trước ngày D: giờ thức dậy sáng D, ví dụ 370 là 06:10. */
   "sleep.end": g("sleep", "Giờ thức dậy", null, "clock", true),
   "sleep.asleep": g("sleep", "Tổng thời gian ngủ", MIN, "duration", true),
   "sleep.stage.deep": g("sleep", "Ngủ sâu", MIN, "duration", true),
@@ -141,10 +161,17 @@ const DEFINITIONS = {
   "sleep_need.vendor_baseline": g("sleep", "Nhu cầu ngủ nền (Garmin)", MIN, "duration"),
   "sleep_need.vendor_actual": g("sleep", "Nhu cầu ngủ đêm qua (Garmin)", MIN, "duration", true),
   "sleep_need.vendor_next": g("sleep", "Nhu cầu ngủ đêm nay (Garmin)", MIN, "duration"),
-  /** Khoảng giờ ở `MetricValue.range` (phút từ 00:00). */
-  "sleep.vendor_bedtime_window": g("sleep", "Khung giờ nên đi ngủ (Garmin)", null, "clock"),
-  /** Khoảng giờ ở `MetricValue.range` (phút từ 00:00). */
-  "circadian.optimal_window": g("sleep", "Khung ngủ tối ưu theo nhịp sinh học", null, "clock"),
+  /**
+   * Đêm của ngày D: khung giờ nên đi ngủ tối D ở `MetricValue.range`, lấy nguyên
+   * `sleepNeed.recommendedBedtimeStartMins`…`EndMins` (Garmin trả khoảng 1370…1410).
+   */
+  "sleep.vendor_bedtime_window": asRange(g("sleep", "Khung giờ nên đi ngủ (Garmin)", null, "clock")),
+  /**
+   * Đêm trước ngày D: khung ngủ tối ưu của giấc vừa ngủ ở `MetricValue.range`, lấy nguyên
+   * `sleepAlignment.optimalSleepWindowStartMins`…`EndMins` (Garmin trả âm, ví dụ −10…430 là 23:50–07:10).
+   */
+  "circadian.optimal_window": asRange(g("sleep", "Khung ngủ tối ưu theo nhịp sinh học", null, "clock")),
+  /** Đêm trước ngày D: điểm giữa giấc ngủ chính ngày D, ví dụ 170 là 02:50. */
   "circadian.last_midpoint": g("sleep", "Điểm giữa giấc ngủ", null, "clock", true),
   "circadian.alignment_status": g("sleep", "Độ khớp nhịp sinh học", null, "label"),
   "nap.total": g("sleep", "Ngủ trưa", MIN, "duration", true),
@@ -158,7 +185,7 @@ const DEFINITIONS = {
   "hrv.night_series": g("recovery", "HRV trong đêm", "ms", "series"),
   "hrv.vendor_weekly_avg": g("recovery", "HRV trung bình 7 ngày (Garmin)", "ms", "ms"),
   /** Khoảng nền cân bằng `balancedLow`–`balancedUpper` ở `MetricValue.range`. */
-  "hrv.vendor_baseline": g("recovery", "Khoảng nền HRV (Garmin)", "ms", "ms"),
+  "hrv.vendor_baseline": asRange(g("recovery", "Khoảng nền HRV (Garmin)", "ms", "ms")),
   "hrv.vendor_status": g("recovery", "HRV Status (Garmin)", null, "label"),
   "hr.resting": g("recovery", "Nhịp tim nghỉ", BPM, "bpm", true),
   "hr.resting_7d": g("recovery", "Nhịp tim nghỉ trung bình 7 ngày", BPM, "bpm"),
@@ -179,29 +206,30 @@ const DEFINITIONS = {
   // Strain và tải (Spec §6, §7)
   "strain.day": t("strain", "Strain", null, "decimal1", true),
   /** Khoảng Strain mục tiêu ở `MetricValue.range`. */
-  "strain.target": t("strain", "Strain mục tiêu", null, "decimal1"),
+  "strain.target": asRange(t("strain", "Strain mục tiêu", null, "decimal1")),
   "load.acute": t("strain", "Tải 7 ngày", "TRIMP", "integer", true),
   "load.chronic": t("strain", "Tải 28 ngày", "TRIMP", "integer", true),
   "load.acwr": t("strain", "Tỷ lệ tải 7/28 ngày", null, "decimal2", true),
   "hr.min": g("strain", "Nhịp tim thấp nhất ngày", BPM, "bpm"),
   "hr.max": g("strain", "Nhịp tim cao nhất ngày", BPM, "bpm", true),
   "hr.series": g("strain", "Nhịp tim trong ngày", BPM, "series"),
-  "activity_day.intensity_min.moderate": g("strain", "Phút vận động vừa", MIN, "integer", true),
-  "activity_day.intensity_min.vigorous": g("strain", "Phút vận động mạnh", MIN, "integer", true),
-  "activity_day.intensity_min.goal": g("strain", "Mục tiêu phút vận động trong tuần", MIN, "integer"),
+  "activity_day.intensity_min.moderate": g("strain", "Phút vận động vừa", MIN, "duration", true),
+  "activity_day.intensity_min.vigorous": g("strain", "Phút vận động mạnh", MIN, "duration", true),
+  "activity_day.intensity_min.goal": g("strain", "Mục tiêu phút vận động trong tuần", MIN, "duration"),
   "fitness.training_status": unsupported("strain", "Training Status", null, "label"),
   "load.vendor_acute": unsupported("strain", "Acute Load (Garmin)", null, "integer"),
   "load.vendor_ratio": unsupported("strain", "Tỷ lệ tải (Garmin)", null, "decimal2"),
 
-  // Stress và năng lượng: Garmin (danh mục mục 5, 4.4), hiển thị phụ để đối chiếu
+  // Stress và năng lượng: Garmin (danh mục mục 5, 4.4), hiển thị phụ để đối chiếu. Thời lượng Căng thẳng
+  // (Garmin và tự tính) tính giây, cùng đơn vị với `StressDurations` trong cùng phản hồi màn Stress.
   "stress.avg": g("stress", "Stress trung bình (Garmin)", null, "integer", true),
   "stress.max": g("stress", "Stress cao nhất (Garmin)", null, "integer"),
-  "stress.duration.rest": g("stress", "Thời gian Nghỉ (Garmin)", MIN, "duration"),
-  "stress.duration.low": g("stress", "Thời gian Thấp (Garmin)", MIN, "duration"),
-  "stress.duration.medium": g("stress", "Thời gian Vừa (Garmin)", MIN, "duration"),
-  "stress.duration.high": g("stress", "Thời gian Cao (Garmin)", MIN, "duration"),
-  "stress.duration.activity": g("stress", "Thời gian Vận động (Garmin)", MIN, "duration"),
-  "stress.duration.uncategorized": g("stress", "Thời gian không phân loại (Garmin)", MIN, "duration"),
+  "stress.duration.rest": g("stress", "Thời gian Nghỉ (Garmin)", SEC, "duration"),
+  "stress.duration.low": g("stress", "Thời gian Thấp (Garmin)", SEC, "duration"),
+  "stress.duration.medium": g("stress", "Thời gian Vừa (Garmin)", SEC, "duration"),
+  "stress.duration.high": g("stress", "Thời gian Cao (Garmin)", SEC, "duration"),
+  "stress.duration.activity": g("stress", "Thời gian Vận động (Garmin)", SEC, "duration"),
+  "stress.duration.uncategorized": g("stress", "Thời gian không phân loại (Garmin)", SEC, "duration"),
   "stress.qualifier": g("stress", "Mức stress ngày (Garmin)", null, "label"),
   "stress.vendor_series": unsupported("stress", "Stress theo giờ (Garmin)", null, "series"),
   "energy.vendor_max": g("stress", "Body Battery cao nhất (Garmin)", null, "integer", true),
@@ -215,12 +243,12 @@ const DEFINITIONS = {
   "stress.self_avg": t("stress", "Căng thẳng", null, "integer", true),
   "stress.self_max": t("stress", "Căng thẳng cao nhất", null, "integer"),
   "stress.self_sleep_avg": t("stress", "Căng thẳng khi ngủ", null, "integer", true),
-  "stress.self_duration.rest": t("stress", "Thời gian Nghỉ", MIN, "duration"),
-  "stress.self_duration.low": t("stress", "Thời gian Thấp", MIN, "duration"),
-  "stress.self_duration.medium": t("stress", "Thời gian Vừa", MIN, "duration"),
-  "stress.self_duration.high": t("stress", "Thời gian Cao", MIN, "duration"),
-  "stress.self_duration.activity": t("stress", "Thời gian Vận động", MIN, "duration"),
-  "stress.self_duration.unmeasured": t("stress", "Thời gian Không đo", MIN, "duration"),
+  "stress.self_duration.rest": t("stress", "Thời gian Nghỉ", SEC, "duration"),
+  "stress.self_duration.low": t("stress", "Thời gian Thấp", SEC, "duration"),
+  "stress.self_duration.medium": t("stress", "Thời gian Vừa", SEC, "duration"),
+  "stress.self_duration.high": t("stress", "Thời gian Cao", SEC, "duration"),
+  "stress.self_duration.activity": t("stress", "Thời gian Vận động", SEC, "duration"),
+  "stress.self_duration.unmeasured": t("stress", "Thời gian Không đo", SEC, "duration"),
   "stress.self_coverage": t("stress", "Độ phủ dữ liệu đeo", PCT, "percent"),
   // Năng lượng tự tính (Spec §17)
   "energy.self_wake": t("stress", "Năng lượng lúc dậy", null, "integer", true),
@@ -302,8 +330,8 @@ const DEFINITIONS = {
   "workout.vendor_load": g("activity", "Tải buổi tập (Garmin)", null, "integer"),
   "workout.kcal": g("activity", "Calo", "kcal", "kcal"),
   "workout.kcal_bmr": g("activity", "Calo nền trong buổi", "kcal", "kcal"),
-  "workout.intensity_min.moderate": g("activity", "Phút vận động vừa", MIN, "integer"),
-  "workout.intensity_min.vigorous": g("activity", "Phút vận động mạnh", MIN, "integer"),
+  "workout.intensity_min.moderate": g("activity", "Phút vận động vừa", MIN, "duration"),
+  "workout.intensity_min.vigorous": g("activity", "Phút vận động mạnh", MIN, "duration"),
   "workout.body_battery_delta": g("activity", "Body Battery thay đổi (Garmin)", null, "integer"),
   "workout.water_loss_est": g("activity", "Nước mất ước tính", "ml", "integer"),
   "workout.stamina_begin": g("activity", "Sức bền tiềm năng lúc bắt đầu", PCT, "percent"),
@@ -314,7 +342,9 @@ const DEFINITIONS = {
   "workout.temp_min": g("activity", "Nhiệt độ thấp nhất", "°C", "decimal1"),
   "workout.temp_max": g("activity", "Nhiệt độ cao nhất", "°C", "decimal1"),
   "workout.recovery_hr": g("activity", "Nhịp tim hồi phục", BPM, "bpm"),
+  /** Thang 1–10: API chia `directWorkoutRpe` thô (thang 10–100 của Garmin) cho 10. */
   "workout.rpe": g("activity", "Cảm nhận gắng sức", null, "integer"),
+  /** Thang 0–100 giữ nguyên `directWorkoutFeel` của Garmin. */
   "workout.feel": g("activity", "Cảm giác sau buổi tập", null, "integer"),
   "workout.compliance": g("activity", "Mức tuân thủ giáo án", PCT, "percent"),
   "workout.splits": g("activity", "Các đoạn", null, "list"),
@@ -329,7 +359,10 @@ export type MetricCode = keyof typeof DEFINITIONS;
 /** Mọi mã chỉ số, theo thứ tự khai báo trong danh mục. */
 // `Object.keys` trả `string[]`; ép về bộ mã vì khoá đến từ chính hằng `DEFINITIONS` ở trên.
 export const METRIC_CODES = Object.keys(DEFINITIONS) as [MetricCode, ...MetricCode[]];
-export const MetricCodeSchema = z.enum(METRIC_CODES).meta({ id: "MetricCode" });
+// Lời lỗi ngắn: lời mặc định liệt kê cả danh mục, làm thân lỗi 400 của `metric=foo` rất dài.
+export const MetricCodeSchema = z
+  .enum(METRIC_CODES, { error: "mã chỉ số không có trong danh mục" })
+  .meta({ id: "MetricCode" });
 
 /** Danh mục chỉ số; `GET /api/metrics/catalog` trả đúng hằng này dưới dạng danh sách. */
 export const METRIC_CATALOG: Readonly<Record<MetricCode, MetricDefinition>> = DEFINITIONS;
@@ -385,15 +418,29 @@ export function trendMetricCodes(): MetricCode[] {
   return METRIC_CODES.filter((code) => METRIC_CATALOG[code].trend);
 }
 
+/** Biên phút của chuỗi trong ngày: một ngày trước tới hết ngày sau ngày đang xem. */
+export const INTRADAY_MINUTE_MIN = -1440;
+export const INTRADAY_MINUTE_MAX = 2880;
+
+/** Phút của chuỗi trong ngày và khoảng trống: số nguyên trong −1440…2880. */
+export const IntradayMinuteSchema = z.number().int().min(INTRADAY_MINUTE_MIN).max(INTRADAY_MINUTE_MAX);
+
 /**
- * Chuỗi trong ngày: `[[phút, giá trị|null], …]`, phút tính từ 00:00 giờ Việt Nam của ngày đang xem
- * (âm là trước nửa đêm, ví dụ 23:30 hôm trước là −30; lớn hơn 1440 là sang ngày sau, cho chuỗi theo
- * ngày sinh lý). `null` là khoảng không có mẫu, biểu đồ để trống, không nối liền. Phút tăng dần.
+ * Schema chuỗi trong ngày, tuỳ chọn chặn dải giá trị (ví dụ Căng thẳng 0–100, Năng lượng 5–100).
+ * Phút tính từ 00:00 giờ Việt Nam của ngày đang xem D (âm là tối D−1, lớn hơn 1440 là sang D+1),
+ * tăng ngặt; `null` là khoảng không có mẫu, biểu đồ để trống, không nối liền.
  */
-export const IntradaySeriesSchema = z
-  .array(z.tuple([z.number().int().min(-1440).max(2880), z.number().nullable()]))
-  .refine((points) => points.every((p, i) => i === 0 || points[i - 1]![0] < p[0]), {
-    message: "phút của chuỗi phải tăng dần, không trùng",
-  })
-  .meta({ id: "IntradaySeries" });
+export function intradaySeriesSchema(bounds?: { min: number; max: number }) {
+  const value = bounds ? z.number().min(bounds.min).max(bounds.max) : z.number();
+  return z.array(z.tuple([IntradayMinuteSchema, value.nullable()])).refine(
+    (points) => points.every((p, i) => i === 0 || points[i - 1]![0] < p[0]),
+    { message: "phút của chuỗi phải tăng dần, không trùng" },
+  );
+}
+
+/**
+ * Chuỗi trong ngày: `[[phút, giá trị|null], …]`. Dữ liệu nguồn (mili giây, giây, ISO) phải đi qua
+ * `normalizeIntradaySeries` trước khi kiểm schema này.
+ */
+export const IntradaySeriesSchema = intradaySeriesSchema().meta({ id: "IntradaySeries" });
 export type IntradaySeries = z.infer<typeof IntradaySeriesSchema>;

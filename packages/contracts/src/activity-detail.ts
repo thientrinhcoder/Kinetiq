@@ -6,27 +6,43 @@ import { FiveZonesSchema, MetricValueSchema, checkMetricCoverage } from "./metri
 // thống không tải tệp FIT và không lưu `start_lat/lon`; `route` luôn `unsupported`, giao diện ghi
 // `Chưa hỗ trợ bản đồ`. Các object dùng `strictObject` để khoá thừa (ví dụ `lat`, `lon`) làm hỏng parse.
 
+/** Dòng tổng của `splitSummaries` (trùng toàn buổi): API bỏ dòng này, schema từ chối. */
+export const ACTIVITY_SPLIT_TOTAL_TYPES = ["INTERVAL_ACTIVE"] as const;
+
 /**
- * Một đoạn của buổi tập theo `splitSummaries` của Garmin (gói Personal không trả lap từng vòng, chỉ có
- * số lap), sắp theo thứ tự trong buổi.
+ * Một dòng của `splitSummaries` của Garmin: **tổng theo loại đoạn**, không phải lap theo thời gian. Mỗi loại
+ * (`RWD_RUN`, `RWD_WALK`, `RWD_STAND`, …) một dòng gộp `noOfSplits` đoạn; thứ tự các dòng không mang nghĩa
+ * thời gian. Giao diện hiện ví dụ `Chạy · 26 đoạn · 15p`. Gói Personal không trả lap từng vòng.
  */
-export const ActivityLapSchema = z
+export const ActivitySplitSummarySchema = z
   .strictObject({
-    index: z.number().int().min(1),
-    /** Loại đoạn thô của Garmin, ví dụ `RWD_RUN`, `RWD_WALK`, `RWD_STAND`; `null` khi không có. */
-    type: z.string().min(1).nullable(),
+    /** Loại đoạn thô của Garmin (`splitType`), ví dụ `RWD_RUN`, `RWD_WALK`, `RWD_STAND`; không có dòng tổng. */
+    splitType: z
+      .string()
+      .min(1)
+      .refine((t) => !(ACTIVITY_SPLIT_TOTAL_TYPES as readonly string[]).includes(t), {
+        message: "dòng tổng INTERVAL_ACTIVE không thuộc splitSummaries",
+      }),
+    /** Số đoạn được gộp (`noOfSplits`). */
+    noOfSplits: z.number().int().min(1),
+    /** Tổng thời lượng các đoạn (`duration` giây → phút). */
     durationMin: z.number().min(0),
+    /** Tổng thời gian di chuyển (`movingDuration` giây → phút). */
+    movingMin: z.number().min(0).nullable(),
     distanceM: z.number().min(0).nullable(),
     avgSpeedMps: z.number().min(0).nullable(),
-    avgHr: z.number().int().positive().nullable(),
-    maxHr: z.number().int().positive().nullable(),
+    maxSpeedMps: z.number().min(0).nullable(),
+    avgHr: z.number().positive().nullable(),
+    maxHr: z.number().positive().nullable(),
     avgPowerW: z.number().min(0).nullable(),
+    /** Guồng chân trung bình (`averageRunCadence`), bước/phút. */
     avgCadence: z.number().min(0).nullable(),
     elevationGainM: z.number().min(0).nullable(),
+    elevationLossM: z.number().min(0).nullable(),
     kcal: z.number().min(0).nullable(),
   })
-  .meta({ id: "ActivityLap" });
-export type ActivityLap = z.infer<typeof ActivityLapSchema>;
+  .meta({ id: "ActivitySplitSummary" });
+export type ActivitySplitSummary = z.infer<typeof ActivitySplitSummarySchema>;
 
 /** Cự ly của thời gian tốt nhất (`fastestSplit_1000`, `_1609`, `_5000`, `_10000`, `_21098`), mét. */
 export const BEST_SPLIT_DISTANCES_M = [1000, 1609, 5000, 10000, 21098] as const;
@@ -75,16 +91,22 @@ export const ActivityDetailSchema = z
     type: z.string().min(1),
     name: z.string().min(1).nullable(),
     startAt: IsoDateTimeSchema,
-    /** Ngày sinh lý chứa giờ bắt đầu (Spec §2.1), `YYYY-MM-DD` giờ Việt Nam. */
+    /**
+     * Ngày sinh lý chứa giờ bắt đầu (Spec §2.1), `YYYY-MM-DD` giờ Việt Nam; có thể khác ngày lịch của
+     * `startAt` (buổi 01:30 thuộc ngày trước), nên schema không đối chiếu hai trường.
+     */
     date: LocalDateSchema,
     timezone: z.string().min(1),
     /** Buổi có kỷ lục cá nhân (`workout.is_pr`). */
     isPr: z.boolean(),
     /** Mọi mã giá trị đơn của màn chi tiết hoạt động (`workout.*` trong danh mục), theo thứ tự danh mục. */
     metrics: z.array(MetricValueSchema),
-    laps: z.array(ActivityLapSchema).refine((laps) => laps.every((l, i) => l.index === i + 1), {
-      message: "laps phải đánh số liên tiếp từ 1",
-    }),
+    /** Tổng theo loại đoạn (`workout.splits`), mỗi `splitType` một dòng. */
+    splitSummaries: z
+      .array(ActivitySplitSummarySchema)
+      .refine((rows) => new Set(rows.map((r) => r.splitType)).size === rows.length, {
+        message: "mỗi splitType chỉ một dòng",
+      }),
     /** Thời gian theo năm vùng nhịp tim; `null` khi buổi tập không có nhịp tim. */
     hrZones: FiveZonesSchema.nullable(),
     /** Thời gian theo năm vùng công suất; `null` khi thiết bị không đo công suất. */

@@ -12,6 +12,9 @@ describe("metric-catalog: danh mục chỉ số", () => {
     it.todo("trendMetricCodes chỉ gồm mã được hỗ trợ, định dạng số, có trend true");
     it.todo("metricCatalogItems trả đủ mọi mã, mỗi mã một lần, qua MetricCatalogResponseSchema");
     it.todo("isMetricCode nhận 'hr.resting', metricDefinition trả đúng mục danh mục");
+    it.todo("chỉ strain.target, hrv.vendor_baseline, sleep.vendor_bedtime_window, circadian.optimal_window có range true");
+    it.todo("thời lượng Căng thẳng stress.duration.* và stress.self_duration.* có đơn vị giây; mọi mã duration khác đơn vị phút");
+    it.todo("sleep.score không có đơn vị % (khớp vòng điểm Giấc ngủ); các mã intensity_min định dạng duration (45p)");
   });
   describe("ca biên", () => {
     it.todo("mọi trường mục 11 (Training Readiness, Training Status, Acute Load, tỷ lệ tải, thời gian hồi phục, Endurance Score, Hill Score, dự đoán thành tích, thích nghi nhiệt và độ cao, nhiệt độ da, hypnogram, chuỗi stress theo giờ, mẫu thiết bị, pin) là unsupported");
@@ -25,5 +28,7 @@ describe("metric-catalog: danh mục chỉ số", () => {
     it.todo("MetricCatalogResponseSchema từ chối danh sách có mã trùng");
     it.todo("MetricCodeSchema từ chối mã lạ, ví dụ 'workout.start_lat'");
     it.todo("IntradaySeriesSchema từ chối phút không tăng dần, phút trùng, phút ngoài −1440…2880 hoặc phút lẻ");
+    it.todo("intradaySeriesSchema({ min: 0, max: 100 }) từ chối giá trị 100,1 và −0,1, nhận null");
+    it.todo("MetricDefinitionSchema từ chối range true với định dạng label, series hoặc list");
   });
 });

@@ -3,6 +3,7 @@ import {
   SYNC_COOLDOWN_SEC,
   type ActivityDetail,
   type ConnectionCheckResult,
+  type MetricScreen,
   type MetricScreenResponseMap,
   type SourceConnection,
   type SourceErrorCode,
@@ -322,6 +323,15 @@ function mockTrend(scenario: MockScenario, metric: TrendResponse["metric"], rang
   return emptyTrend(metric, range, end ?? MOCK_METRICS_DATE);
 }
 
+/**
+ * Màn Chỉ số theo kịch bản và ngày được hỏi: fixture chỉ có ngày 01/12/2026 (`MOCK_METRICS_DATE`), ngày khác
+ * trả ca không có dữ liệu mang đúng ngày được hỏi, không đem số của ngày khác sang (không bịa số).
+ */
+function mockMetricsScreen<S extends MetricScreen>(scenario: MockScenario, screen: S, date?: string): MetricScreenResponseMap[S] {
+  if (date === undefined || date === MOCK_METRICS_DATE) return (METRIC_SCREEN_FIXTURES[scenario] ?? metricScreenFullFixtures)[screen];
+  return { ...metricScreenNoDataFixtures[screen], date, updatedAt: null };
+}
+
 function findActivity(activityId: string): ActivityDetail {
   const activity = activityDetailFixtures.find((candidate) => candidate.activityId === activityId);
   if (!activity) {
@@ -489,7 +499,7 @@ export function createMockDataSource({
     },
 
     getMetricsCatalog: () => respond(metricCatalogFixture),
-    getMetricsScreen: (screen) => respond((METRIC_SCREEN_FIXTURES[scenario] ?? metricScreenFullFixtures)[screen]),
+    getMetricsScreen: (screen, options) => respondLater(() => mockMetricsScreen(scenario, screen, options?.date)),
     getMetricTrend: ({ metric, range, end }) => respondLater(() => mockTrend(scenario, metric, range, end)),
     getActivityDetail: (activityId) => respondLater(() => findActivity(activityId)),
   };

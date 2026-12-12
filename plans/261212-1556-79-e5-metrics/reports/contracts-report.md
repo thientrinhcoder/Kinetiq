@@ -1,5 +1,10 @@
 # Báo cáo luồng `contracts` (đợt 0)
 
+> **Cập nhật 12/12/2026 sau review đợt 0:** hợp đồng dưới đây đã sửa theo
+> [contracts-fix-report.md](./contracts-fix-report.md) (cửa sổ Năng lượng, chuẩn hoá chuỗi và builder,
+> `splitSummaries`, hiệu chỉnh ngày 4, luật `MetricValue`, nền có `low`/`high`, chặn dải chuỗi, thời lượng
+> Căng thẳng tính giây). Các mục bên dưới đã ghi theo bản sau sửa.
+
 Nhánh `feat/e5-contracts`, cắt từ `feat/e5-metrics` (`ca6d77e`). Chỉ hợp đồng zod, fixture, đường dẫn web và
 nguồn dữ liệu web; không có API NestJS, migration, chuẩn hoá Garmin hay component UI.
 
@@ -37,18 +42,28 @@ Mọi schema có `.meta({ id })` cùng tên bỏ hậu tố `Schema`; kiểu Typ
 ### Quy ước chung
 
 - **Thiếu dữ liệu là `null`, không bao giờ 0.** Mã `unsupported` của danh mục bắt buộc `status: "unsupported"`
-  ở mọi phản hồi (schema từ chối khác đi). Mã `supported` được `ok` hoặc `no_data`.
-- **`unit`** của danh mục là đơn vị của `value` trong API. Thời lượng luôn **phút** (API đổi giây Garmin sang
-  phút), quãng đường **mét**, tốc độ **m/s**, giờ trong ngày là **phút từ 00:00 giờ Việt Nam** (âm là trước
-  nửa đêm: 23:30 hôm trước là `-30`).
+  ở mọi phản hồi (schema từ chối khác đi). Mã `supported` được `ok`, `no_data` **hoặc `unsupported`**: theo
+  quyết định plan, mã `supported` mà người dùng **chưa từng** có giá trị (VO2 max của tài khoản chỉ Cirqa) trả
+  `unsupported` (`Thiết bị không hỗ trợ`); đã có lịch sử mà ngày đó trống trả `no_data`. Dữ liệu nguồn hỏng
+  (NaN, Infinity, nhãn rỗng, chuỗi lỗi) là `no_data`.
+- **`unit`** của danh mục là đơn vị của `value` trong API. Thời lượng **phút** (API đổi giây Garmin sang
+  phút), **trừ thời lượng Căng thẳng** `stress.duration.*` và `stress.self_duration.*` tính **giây** để cùng
+  đơn vị với `StressDurations` trong cùng phản hồi màn Stress; quãng đường **mét**, tốc độ **m/s**.
+- **Mốc giờ (`clock`, `range` của mã khung giờ, `IntradaySeries`, `DerivedGap`)**: phút tính từ 00:00 giờ Việt
+  Nam **của ngày đang xem D**; âm là tối D−1 (23:30 hôm trước là `-30`), lớn hơn 1440 là sang D+1. Đêm trước
+  ngày D: `sleep.start`, `sleep.end`, `circadian.last_midpoint`, `circadian.optimal_window` (Garmin trả âm,
+  ví dụ `-10…430`). Đêm của ngày D: `sleep.bedtime_recommended`, `sleep.vendor_bedtime_window` (`1370…1410`).
+- **Chuỗi trong ngày** luôn đi qua `normalizeIntradaySeries` rồi `buildScreenSeries`; giá trị đơn dựng bằng
+  `buildScreenMetrics`. API không tự lắp mảng `metrics`, `series`, và hạ chuỗi lỗi thành `no_data` thay vì
+  ném lỗi (không 500 cả màn).
 - **`format`** quyết định hiển thị: `duration` → `formatDuration` (`7g12p`), `clock` → `22:45`, `integer`,
   `decimal1`, `decimal2`, `percent` (0–100 → `72%`), `steps` (`8.432 bước`), `bpm`, `brpm`, `ms`, `kcal`,
   `distance` (m → km), `pace` (m/s → phút/km), `label` (chữ ở `text`), `series` (ở `series` của màn), `list`
   (trường riêng của màn).
 - **Phủ mã:** `metrics` của mỗi phản hồi màn chứa đúng một lần **mọi** mã giá trị đơn của màn
   (`scalarMetricsForScreen(screen)`), `series` chứa đúng mọi mã chuỗi (`seriesMetricsForScreen(screen)`),
-  theo thứ tự danh mục; thiếu, trùng hay lẫn mã màn khác bị schema từ chối. API nên dựng bằng cách lặp
-  `scalarMetricsForScreen` (xem `screenMetrics` trong `fixtures/metrics.ts`).
+  theo **đúng thứ tự danh mục**; thiếu, trùng, lẫn mã màn khác hay sai thứ tự bị schema từ chối. API dựng bằng
+  `buildScreenMetrics`, `buildScreenSeries` (`metric-builders.ts`).
 - Dải xếp trên số đã làm tròn (Spec §2.5): `stressBandOf(25.4) = "rest"`, `stressBandOf(25.5) = "low"`.
 
 ### `metric-catalog.ts`
@@ -58,13 +73,16 @@ METRIC_SCREENS = ["sleep", "strain", "recovery", "stress", "fitness", "body"]   
 MetricCatalogScreenSchema = MetricScreen | "activity"
 MetricDefinition = {
   nameVi: string; unit: string | null; source: "G" | "T" | "N"; screen: MetricCatalogScreen;
-  support: "supported" | "unsupported"; format: MetricFormat; trend: boolean   // trend chỉ cho mã số học được hỗ trợ
+  support: "supported" | "unsupported"; format: MetricFormat; trend: boolean;  // trend chỉ cho mã số học được hỗ trợ
+  range: boolean   // giá trị là khoảng: strain.target, hrv.vendor_baseline, sleep.vendor_bedtime_window, circadian.optimal_window
 }
 MetricCode = keyof METRIC_CATALOG          // MetricCodeSchema = z.enum(METRIC_CODES)
 METRIC_CATALOG: Readonly<Record<MetricCode, MetricDefinition>>
 MetricCatalogItem = MetricDefinition & { code: MetricCode }
 MetricCatalogResponse = { metrics: MetricCatalogItem[] }          // GET /api/metrics/catalog, mã không trùng
-IntradaySeries = Array<[minute: int (-1440…2880), value: number | null]>   // phút tăng dần
+IntradaySeries = Array<[minute: int (-1440…2880), value: number | null]>   // phút tăng ngặt
+intradaySeriesSchema({ min, max }?)   // biến thể chặn dải: StressSeries 0–100, EnergySeries 5–100
+INTRADAY_MINUTE_MIN = -1440; INTRADAY_MINUTE_MAX = 2880; IntradayMinuteSchema
 // Hàm thuần: isMetricCode, metricDefinition, metricCatalogItems, metricsForScreen(screen, formatFilter?),
 // scalarMetricsForScreen, seriesMetricsForScreen, trendMetricCodes; hằng NON_SCALAR_FORMATS
 ```
@@ -73,15 +91,16 @@ IntradaySeries = Array<[minute: int (-1440…2880), value: number | null]>   // 
 
 ```ts
 MetricStatus = "ok" | "no_data" | "unsupported"
-MetricBaseline = { mean: number; sd: number >= 0 }
+MetricBaseline = { mean: number; sd: number >= 0; low: number; high: number }   // low <= mean <= high, dải có thể lệch (HRV thang log)
 MetricRange = { low: number; high: number }                       // low <= high
 MetricValue = {
   code: MetricCode; status: MetricStatus; value: number | null;
-  text?: string | null;          // format label
-  range?: MetricRange | null;    // khung giờ, khoảng nền HRV Garmin, Strain mục tiêu
+  text?: string | null;          // chỉ format label, không rỗng
+  range?: MetricRange | null;    // bắt buộc với mã range: true; mã số khác chỉ là phụ
   baseline?: MetricBaseline | null
-}   // status != ok → value, text, range, baseline null; ok → có value hoặc range, hoặc text nếu label
-MetricSeries = { code: MetricCode (format series); status: MetricStatus; points: IntradaySeries }  // ok ⇔ có điểm
+}   // status != ok → value, text, range, baseline null
+    // ok: label → text, value và range null; range: true → range; mã số khác → value hữu hạn, không text
+MetricSeries = { code: MetricCode (format series); status: MetricStatus; points: IntradaySeries }  // ok ⇔ có điểm có giá trị
 ZoneTime = { zone: 1..5; minutes: number >= 0 }; FiveZonesSchema = đúng 5 vùng theo thứ tự 1–5
 
 // Chung cho mọi màn:
@@ -103,10 +122,11 @@ TrendQuery = { metric: MetricCode (trend true); range: coerce → 7|30|90; end?:
 TrendResponse = {
   metric; range; end; status: MetricStatus;        // ok ⇔ có ít nhất một ngày có số
   points: { date; value: number | null }[];        // đúng `range` ngày liên tiếp, kết thúc ở `end`
-  baseline: MetricBaseline | null;                 // null khi đang học hoặc status != ok
+  baseline: MetricBaseline | null;                 // null khi đang học hoặc status != ok; end sai dạng trả issue, không ném
   cycle?: { start; end; phase: "menstrual" | "follicular" | "ovulation" | "luteal" }[]
 }
-checkMetricCoverage(screen, metrics, series | null, ctx)   // dùng lại trong superRefine
+checkMetricCoverage(screen, metrics, series | null, ctx)   // dùng lại trong superRefine; kiểm cả thứ tự
+NapSession: endAt > startAt
 ```
 
 ### `activity-detail.ts` (mọi object là `strictObject`: khoá thừa như `lat`, `lon` làm parse hỏng)
@@ -115,14 +135,17 @@ checkMetricCoverage(screen, metrics, series | null, ctx)   // dùng lại trong 
 ActivityDetail = {
   activityId; type (Garmin typeKey); name | null; startAt; date (ngày sinh lý); timezone; isPr: boolean;
   metrics: MetricValue[]                 // đủ mọi mã workout.* đơn của màn "activity"
-  laps: ActivityLap[]                    // từ splitSummaries, index 1..n liên tiếp
+  splitSummaries: ActivitySplitSummary[] // tổng theo loại đoạn, mỗi splitType một dòng, không mang thứ tự thời gian
   hrZones: ZoneTime[5] | null; powerZones: ZoneTime[5] | null;
   bestSplits: { distanceM: 1000|1609|5000|10000|21098; durationSec }[];
   strengthSets: { category; subCategory | null; sets; reps; maxWeightKg | null; volumeKg | null }[];
   planSteps: { order; type; durationMin | null; target | null }[];
   route: { status: "unsupported" }       // giao diện ghi "Chưa hỗ trợ bản đồ"
 }
-ActivityLap = { index; type | null; durationMin; distanceM; avgSpeedMps; avgHr; maxHr; avgPowerW; avgCadence; elevationGainM; kcal }  // các số nullable
+ActivitySplitSummary = { splitType (≠ INTERVAL_ACTIVE); noOfSplits: int >= 1; durationMin; movingMin; distanceM;
+  avgSpeedMps; maxSpeedMps; avgHr; maxHr; avgPowerW; avgCadence; elevationGainM; elevationLossM; kcal }   // số trừ durationMin nullable
+ACTIVITY_SPLIT_TOTAL_TYPES = ["INTERVAL_ACTIVE"]   // dòng tổng trùng toàn buổi: API bỏ, schema từ chối
+// workout.rpe thang 1–10 (API chia directWorkoutRpe thô 10–100 cho 10); workout.feel giữ 0–100
 ```
 
 ### `derived.ts`
@@ -130,29 +153,32 @@ ActivityLap = { index; type | null; durationMin; distanceM; avgSpeedMps; avgHr; 
 ```ts
 STRESS_BANDS = ["rest", "low", "medium", "high"]           // Nghỉ 0–25, Thấp 26–50, Vừa 51–75, Cao 76–100
 STRESS_LOW_WEAR_COVERAGE_PCT = 60
-StressDurations = { rest, low, medium, high, activity, unmeasured }   // giây, số nguyên
+StressDurations = { rest, low, medium, high, activity, unmeasured }   // giây, số nguyên; stress.self_duration.* cùng số, cùng đơn vị
 DerivedGap = { kind: "activity" | "unmeasured" | "sleep"; startMin; endMin }   // sắp tăng, không chồng
 StressDay = {
   date; algoVersion "x.y.z"; avg | null; max | null (trượt 30 phút lớn nhất); sleepAvg | null;
   band: StressBand | null (= stressBandOf(avg)); durations; coveragePct 0–100; lowWear (= coveragePct < 60);
-  calibration: ScoreCalibration; series: IntradaySeries (2 phút, null ở mẫu không tính); gaps: DerivedGap[]; updatedAt
-}
+  calibration: ScoreCalibration; series: StressSeries (2 phút, 0–100, null ở mẫu không tính); gaps: DerivedGap[]; updatedAt
+}   // max >= avg
 ENERGY_BANDS = ["full", "good", "low", "depleted"]        // Dồi dào 76–100, Ổn 51–75, Đang cạn 26–50, Cần nghỉ 5–25
 ENERGY_CALIBRATION_DAYS = 3
-EnergyCalibration = { stage: "calibrating" | "ready" (ready ⇔ đủ 3 ngày); daysCollected; daysRequired: 3 }
-EnergyDay = {
-  date; algoVersion; atWake | null; atBed | null; min | null; current | null;   // mức 5–100
-  charged | null; drained | null;                                               // >= 0
+EnergyCalibration = { stage: "calibrating" | "ready"; daysCollected; daysRequired: 3 }
+  // daysCollected = số ngày đã trọn trước ngày đang xem; ngày 1, 2, 3 calibrating (0, 1, 2), ngày 4 ready (3)
+energyCalibrationForDay(dayNumber: int >= 1): EnergyCalibration   // ngày đầu có dữ liệu hoặc ngày đặt lại là 1
+EnergyDay = {   // cửa sổ: sleep_start giấc chính ngày D (tối D−1) → sleep_start giấc chính D+1 (thiếu dòng ngủ: 04:00)
+  date; algoVersion; atWake (E tại sleep_end D) | null; atBed (E cuối cửa sổ) | null; min | null; current | null;   // 5–100
+  charged | null; drained | null;                         // >= 0, trong cửa sổ tới updatedAt (test vector: 65,1 và 66,0)
   band: EnergyBand | null (= energyBandOf(current)); calibration: EnergyCalibration;
-  series: IntradaySeries (10 phút); gaps: DerivedGap[] (unmeasured: ΔE ước tính); updatedAt
-}
+  series: EnergySeries (10 phút, 5–100); gaps: DerivedGap[] (chỉ unmeasured); updatedAt
+}   // min null khi current null
 ```
 
 ### `today.ts` (chỉ thêm; phản hồi cũ không có hai trường vẫn hợp lệ)
 
 ```ts
 TodayResponse.energy?: TodayEnergy | null
-TodayEnergy = { atWake: 5–100 | null; current: 5–100; band (= energyBandOf(current)); charged >= 0; drained >= 0;
+TodayEnergy = { atWake: 5–100 | null; current: 5–100; band (= energyBandOf(current));
+                charged >= 0; drained >= 0;   // cùng cửa sổ với EnergyDay (từ giờ đi ngủ đêm qua) tới updatedAt
                 calibration: EnergyCalibration; vendorBodyBattery: int 0–100 | null; updatedAt }
 TodayResponse.stressYesterday?: TodayStressYesterday | null
 TodayStressYesterday = { avg: 0–100; band (= stressBandOf(avg)); lowWear: boolean }
@@ -182,22 +208,23 @@ bịa số); mã không có xu hướng ném 400 `VALIDATION_FAILED`; hoạt đ�
 | Đang học 5/14 | `sleepScreenLearningFixture`, `strainScreenLearningFixture` (chưa có tải 28 ngày, ACWR `no_data`), `recoveryScreenLearningFixture`, `stressScreenLearningFixture`; gộp `metricScreenLearningFixtures` |
 | Chỉ Cirqa | `fitnessScreenCirqaFixture` (VO2 max `no_data`), `bodyScreenCirqaFixture` (cân nặng, chu kỳ `no_data`), `activityCirqaWalkFixture`; gộp `metricScreenCirqaFixtures` |
 | Cảnh báo | `recoveryScreenAlertFixture` (`hrv_low_streak` 58 → 52 → 49 ms) |
-| Xu hướng | `trendHrv30Fixture` (3 ngày trống, nền 54 ± 6), `trendRestingHr7Fixture`, `trendSteps90Fixture`, `trendRecoveryLearning90Fixture`, `trendWeightNoDataFixture`, `trendVo2maxCirqaFixture`, `trendHrvCycleFixture`; danh sách `trendFixtures`; hàm `emptyTrend`, `trendPoints` |
+| Xu hướng | `trendHrv30Fixture` (3 ngày trống, nền 54, dải 48,6–60,1), `trendRestingHr7Fixture`, `trendSteps90Fixture`, `trendRecoveryLearning90Fixture` (chỉ kịch bản `learning`), `trendWeightNoDataFixture`, `trendVo2maxCirqaFixture`, `trendHrvCycleFixture`; danh sách `trendFixtures` (ca có nền đầy đủ); hàm `emptyTrend`, `trendPoints` |
 | Hoạt động | `activityRunFixture`, `activityStrengthFixture`, `activityCirqaWalkFixture`; danh sách `activityDetailFixtures` |
-| Căng thẳng | `stressDayFullFixture`, `stressDayLowWearFixture` (phủ 48%), `stressDayLearningFixture`, `stressDayNoDataFixture` |
-| Năng lượng | `energyDayTestVectorFixture` (Spec §17.3), `energyDayCalibratingFixture` (2/3), `energyDayNoDataFixture` |
+| Căng thẳng | `stressDayFullFixture` (có dải Cao và một giờ không đo), `stressDayLowWearFixture` (phủ 48%), `stressDayLearningFixture`, `stressDayNoDataFixture`; tổng hợp sinh từ chính chuỗi |
+| Năng lượng | `energyDayTestVectorFixture` (Spec §17.3, cửa sổ −60…1380), `energyDayCalibratingFixture` (ngày thứ hai), `energyDayNoDataFixture` |
 | Hôm nay | `todayEnergyFixture`, `todayEnergyCalibratingFixture` |
-| Hàm dựng | `screenMetrics(screen, values)`, `screenSeries(screen, values)`, `intradaySeries(from, to, step, fn)` |
+| Hàm dựng | `intradaySeries(from, to, step, fn)`; fixture dựng `metrics`, `series` bằng `buildScreenMetrics`, `buildScreenSeries` của phần chính |
 
 ## Danh mục mã (196)
 
-Sinh từ bản build bằng `metricsForScreen(screen)`.
+Sinh từ bản build bằng `metricsForScreen(screen)`. Mã có `range: true`: `strain.target`, `hrv.vendor_baseline`,
+`sleep.vendor_bedtime_window`, `circadian.optimal_window`.
 
 ### `sleep`
 
 | Mã | Tên | Đơn vị | Nguồn | Hỗ trợ | Định dạng | Xu hướng |
 |---|---|---|---|---|---|---|
-| `sleep.score` | Giấc ngủ | % | T | có | `integer` | có |
+| `sleep.score` | Giấc ngủ | — | T | có | `integer` | có |
 | `sleep.need` | Nhu cầu ngủ | phút | T | có | `duration` | có |
 | `sleep.debt` | Nợ ngủ | phút | T | có | `duration` | có |
 | `sleep.efficiency` | Hiệu quả giấc ngủ | % | T | có | `percent` | có |
@@ -277,9 +304,9 @@ Sinh từ bản build bằng `metricsForScreen(screen)`.
 | `hr.min` | Nhịp tim thấp nhất ngày | nhịp/phút | G | có | `bpm` | — |
 | `hr.max` | Nhịp tim cao nhất ngày | nhịp/phút | G | có | `bpm` | có |
 | `hr.series` | Nhịp tim trong ngày | nhịp/phút | G | có | `series` | — |
-| `activity_day.intensity_min.moderate` | Phút vận động vừa | phút | G | có | `integer` | có |
-| `activity_day.intensity_min.vigorous` | Phút vận động mạnh | phút | G | có | `integer` | có |
-| `activity_day.intensity_min.goal` | Mục tiêu phút vận động trong tuần | phút | G | có | `integer` | — |
+| `activity_day.intensity_min.moderate` | Phút vận động vừa | phút | G | có | `duration` | có |
+| `activity_day.intensity_min.vigorous` | Phút vận động mạnh | phút | G | có | `duration` | có |
+| `activity_day.intensity_min.goal` | Mục tiêu phút vận động trong tuần | phút | G | có | `duration` | — |
 | `fitness.training_status` | Training Status | — | G | **unsupported** | `label` | — |
 | `load.vendor_acute` | Acute Load (Garmin) | — | G | **unsupported** | `integer` | — |
 | `load.vendor_ratio` | Tỷ lệ tải (Garmin) | — | G | **unsupported** | `decimal2` | — |
@@ -290,12 +317,12 @@ Sinh từ bản build bằng `metricsForScreen(screen)`.
 |---|---|---|---|---|---|---|
 | `stress.avg` | Stress trung bình (Garmin) | — | G | có | `integer` | có |
 | `stress.max` | Stress cao nhất (Garmin) | — | G | có | `integer` | — |
-| `stress.duration.rest` | Thời gian Nghỉ (Garmin) | phút | G | có | `duration` | — |
-| `stress.duration.low` | Thời gian Thấp (Garmin) | phút | G | có | `duration` | — |
-| `stress.duration.medium` | Thời gian Vừa (Garmin) | phút | G | có | `duration` | — |
-| `stress.duration.high` | Thời gian Cao (Garmin) | phút | G | có | `duration` | — |
-| `stress.duration.activity` | Thời gian Vận động (Garmin) | phút | G | có | `duration` | — |
-| `stress.duration.uncategorized` | Thời gian không phân loại (Garmin) | phút | G | có | `duration` | — |
+| `stress.duration.rest` | Thời gian Nghỉ (Garmin) | giây | G | có | `duration` | — |
+| `stress.duration.low` | Thời gian Thấp (Garmin) | giây | G | có | `duration` | — |
+| `stress.duration.medium` | Thời gian Vừa (Garmin) | giây | G | có | `duration` | — |
+| `stress.duration.high` | Thời gian Cao (Garmin) | giây | G | có | `duration` | — |
+| `stress.duration.activity` | Thời gian Vận động (Garmin) | giây | G | có | `duration` | — |
+| `stress.duration.uncategorized` | Thời gian không phân loại (Garmin) | giây | G | có | `duration` | — |
 | `stress.qualifier` | Mức stress ngày (Garmin) | — | G | có | `label` | — |
 | `stress.vendor_series` | Stress theo giờ (Garmin) | — | G | **unsupported** | `series` | — |
 | `energy.vendor_max` | Body Battery cao nhất (Garmin) | — | G | có | `integer` | có |
@@ -308,12 +335,12 @@ Sinh từ bản build bằng `metricsForScreen(screen)`.
 | `stress.self_avg` | Căng thẳng | — | T | có | `integer` | có |
 | `stress.self_max` | Căng thẳng cao nhất | — | T | có | `integer` | — |
 | `stress.self_sleep_avg` | Căng thẳng khi ngủ | — | T | có | `integer` | có |
-| `stress.self_duration.rest` | Thời gian Nghỉ | phút | T | có | `duration` | — |
-| `stress.self_duration.low` | Thời gian Thấp | phút | T | có | `duration` | — |
-| `stress.self_duration.medium` | Thời gian Vừa | phút | T | có | `duration` | — |
-| `stress.self_duration.high` | Thời gian Cao | phút | T | có | `duration` | — |
-| `stress.self_duration.activity` | Thời gian Vận động | phút | T | có | `duration` | — |
-| `stress.self_duration.unmeasured` | Thời gian Không đo | phút | T | có | `duration` | — |
+| `stress.self_duration.rest` | Thời gian Nghỉ | giây | T | có | `duration` | — |
+| `stress.self_duration.low` | Thời gian Thấp | giây | T | có | `duration` | — |
+| `stress.self_duration.medium` | Thời gian Vừa | giây | T | có | `duration` | — |
+| `stress.self_duration.high` | Thời gian Cao | giây | T | có | `duration` | — |
+| `stress.self_duration.activity` | Thời gian Vận động | giây | T | có | `duration` | — |
+| `stress.self_duration.unmeasured` | Thời gian Không đo | giây | T | có | `duration` | — |
 | `stress.self_coverage` | Độ phủ dữ liệu đeo | % | T | có | `percent` | — |
 | `energy.self_wake` | Năng lượng lúc dậy | — | T | có | `integer` | có |
 | `energy.self_bed` | Năng lượng lúc đi ngủ | — | T | có | `integer` | có |
@@ -403,8 +430,8 @@ Sinh từ bản build bằng `metricsForScreen(screen)`.
 | `workout.vendor_load` | Tải buổi tập (Garmin) | — | G | có | `integer` | — |
 | `workout.kcal` | Calo | kcal | G | có | `kcal` | — |
 | `workout.kcal_bmr` | Calo nền trong buổi | kcal | G | có | `kcal` | — |
-| `workout.intensity_min.moderate` | Phút vận động vừa | phút | G | có | `integer` | — |
-| `workout.intensity_min.vigorous` | Phút vận động mạnh | phút | G | có | `integer` | — |
+| `workout.intensity_min.moderate` | Phút vận động vừa | phút | G | có | `duration` | — |
+| `workout.intensity_min.vigorous` | Phút vận động mạnh | phút | G | có | `duration` | — |
 | `workout.body_battery_delta` | Body Battery thay đổi (Garmin) | — | G | có | `integer` | — |
 | `workout.water_loss_est` | Nước mất ước tính | ml | G | có | `integer` | — |
 | `workout.stamina_begin` | Sức bền tiềm năng lúc bắt đầu | % | G | có | `percent` | — |
@@ -478,7 +505,8 @@ Không chạy tiến trình nền nào (không API, web hay fake); không dùng 
   `stressDay`/`energyDay` (chi tiết, chuỗi, hiệu chỉnh). API dựng cả hai từ cùng một dòng `derived_days`.
 - **`calibration` của `EnergyDay` dùng `EnergyCalibrationSchema` mới** (3 ngày, `calibrating|ready`) vì
   `ScoreCalibrationSchema` cố định `daysRequired: 14`; `StressDay` dùng `ScoreCalibrationSchema` theo Spec §16.
-- **`laps` của `ActivityDetail` lấy từ `splitSummaries`**: gói Personal chỉ trả số lap, không trả từng lap.
+- **`splitSummaries` của `ActivityDetail`** (trước là `laps`) là tổng theo loại đoạn của Garmin: gói
+  Personal chỉ trả số lap, không trả từng lap.
 - **Tệp ngoài danh sách sở hữu:** `apps/api/openapi.json` do `pnpm build` sinh lại từ schema (151 dòng thêm,
   chỉ `TodayResponse` và các schema con mới); để lại sẽ làm cây làm việc bẩn sau mỗi lần build.
   `apps/web/src/lib/api/type-checks.ts` và `*.test.ts` cạnh endpoint, data-source được sửa để kiểm kiểu và
@@ -489,8 +517,7 @@ Không chạy tiến trình nền nào (không API, web hay fake); không dùng 
 ## Câu hỏi còn mở
 
 - Phiên điều phối duyệt việc dùng khoá chuẩn thay mã ví dụ phase-00 (bảng đối chiếu).
-- `fitness.vo2max` của tài khoản chỉ Cirqa trả `no_data` (tài khoản không ghi). Plan ghi màn hiện
-  `Thiết bị không hỗ trợ` cho trường thiết bị không đo; API không biết thiết bị, nên hợp đồng cho phép cả
-  `no_data` lẫn `unsupported` với mã `supported`. `be-metrics-api` chốt quy tắc nếu muốn phân biệt.
+- Đã chốt (plan 12/12): mã `supported` chưa từng có giá trị trả `unsupported`, đã có lịch sử mà ngày đó
+  trống trả `no_data`; schema cho phép cả hai với mã `supported`.
 - Nhãn chữ của Garmin (`hrv.vendor_status` `BALANCED`, `stress.qualifier`, `cycle.phase` `follicular`, …) để
   nguyên dạng thô trong `text`; bảng dịch sang tiếng Việt thuộc `ds-charts` (`metric-dictionary.md`) và web.

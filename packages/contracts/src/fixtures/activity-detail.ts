@@ -1,6 +1,6 @@
 import { ActivityDetailSchema, type ActivityDetail } from "../activity-detail.js";
 import { DEFAULT_TIMEZONE } from "../common.js";
-import { screenMetrics } from "./metrics.js";
+import { buildScreenMetrics } from "../metric-builders.js";
 
 // Chi tiết hoạt động ngày 01/12/2026, khớp hai hoạt động của `todayReadyFixture` và một buổi đi bộ ghi
 // bằng Cirqa. Không có toạ độ; `route` luôn `unsupported`.
@@ -16,7 +16,7 @@ export const activityRunFixture = ActivityDetailSchema.parse({
   date: "2026-12-01",
   timezone: DEFAULT_TIMEZONE,
   isPr: false,
-  metrics: screenMetrics("activity", {
+  metrics: buildScreenMetrics("activity", {
     "workout.strain": 8.9,
     "workout.duration": 42.3,
     "workout.moving": 41.5,
@@ -63,32 +63,55 @@ export const activityRunFixture = ActivityDetailSchema.parse({
     "workout.feel": 75,
     "workout.compliance": 92,
   }),
-  laps: [
+  // Tổng theo loại đoạn của Garmin (đã bỏ dòng tổng INTERVAL_ACTIVE); thứ tự không theo thời gian.
+  splitSummaries: [
     {
-      index: 1,
-      type: "RWD_RUN",
-      durationMin: 39.8,
+      splitType: "RWD_RUN",
+      noOfSplits: 8,
+      durationMin: 38.1,
+      movingMin: 37.9,
       distanceM: 7120,
-      avgSpeedMps: 2.98,
-      avgHr: 154,
+      avgSpeedMps: 3.11,
+      maxSpeedMps: 3.84,
+      avgHr: 155,
       maxHr: 171,
-      avgPowerW: 271,
-      avgCadence: 173,
+      avgPowerW: 272,
+      avgCadence: 174,
       elevationGainM: 36,
-      kcal: 462,
+      elevationLossM: 34,
+      kcal: 458,
     },
     {
-      index: 2,
-      type: "RWD_WALK",
-      durationMin: 2.5,
+      splitType: "RWD_WALK",
+      noOfSplits: 7,
+      durationMin: 3.4,
+      movingMin: 3.1,
       distanceM: 300,
-      avgSpeedMps: 2,
-      avgHr: 121,
-      maxHr: 138,
-      avgPowerW: 140,
-      avgCadence: 112,
+      avgSpeedMps: 1.47,
+      maxSpeedMps: 2.1,
+      avgHr: 124,
+      maxHr: 141,
+      avgPowerW: 138,
+      avgCadence: 108,
       elevationGainM: 2,
-      kcal: 24,
+      elevationLossM: 2,
+      kcal: 25,
+    },
+    {
+      splitType: "RWD_STAND",
+      noOfSplits: 3,
+      durationMin: 0.8,
+      movingMin: null,
+      distanceM: null,
+      avgSpeedMps: null,
+      maxSpeedMps: null,
+      avgHr: 118,
+      maxHr: 126,
+      avgPowerW: null,
+      avgCadence: null,
+      elevationGainM: null,
+      elevationLossM: null,
+      kcal: 3,
     },
   ],
   hrZones: zones([3, 9, 16, 11, 3]),
@@ -116,7 +139,7 @@ export const activityStrengthFixture = ActivityDetailSchema.parse({
   date: "2026-12-01",
   timezone: DEFAULT_TIMEZONE,
   isPr: false,
-  metrics: screenMetrics("activity", {
+  metrics: buildScreenMetrics("activity", {
     "workout.strain": 6.1,
     "workout.muscular_load": 3300,
     "workout.duration": 35,
@@ -137,7 +160,7 @@ export const activityStrengthFixture = ActivityDetailSchema.parse({
     "workout.water_loss_est": 260,
     "workout.recovery_hr": 22,
   }),
-  laps: [],
+  splitSummaries: [],
   hrZones: zones([12, 15, 6, 2, 0]),
   powerZones: null,
   bestSplits: [],
@@ -162,7 +185,7 @@ export const activityCirqaWalkFixture = ActivityDetailSchema.parse({
   date: "2026-12-01",
   timezone: DEFAULT_TIMEZONE,
   isPr: false,
-  metrics: screenMetrics("activity", {
+  metrics: buildScreenMetrics("activity", {
     "workout.strain": 3.2,
     "workout.duration": 28,
     "workout.moving": 26.4,
@@ -179,18 +202,21 @@ export const activityCirqaWalkFixture = ActivityDetailSchema.parse({
     "workout.intensity_min.vigorous": 0,
     "workout.body_battery_delta": -3,
   }),
-  laps: [
+  splitSummaries: [
     {
-      index: 1,
-      type: "RWD_WALK",
+      splitType: "RWD_WALK",
+      noOfSplits: 1,
       durationMin: 28,
+      movingMin: 26.4,
       distanceM: 2310,
       avgSpeedMps: 1.46,
+      maxSpeedMps: 1.82,
       avgHr: 104,
       maxHr: 121,
       avgPowerW: null,
       avgCadence: null,
       elevationGainM: null,
+      elevationLossM: null,
       kcal: 132,
     },
   ],

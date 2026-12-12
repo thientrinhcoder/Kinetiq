@@ -19,13 +19,23 @@ import { RecommendationAlertSchema, TodayActivitySchema } from "./today.js";
 // (`GET /api/metrics/trend?metric=&range=&end=`). Mọi chỉ số của màn có mặt kèm `status`, không bỏ vắng:
 // thiếu dữ liệu là `no_data` với `value: null`, không bao giờ 0; trường gói Personal không có là `unsupported`.
 
-/** `ok` có số; `no_data` tài khoản không ghi hoặc ngày đó không có (`Không có dữ liệu`); `unsupported` `Thiết bị không hỗ trợ`. */
+/**
+ * `ok` có số; `no_data` (`Không có dữ liệu`): người dùng đã từng có giá trị của mã này nhưng ngày đó trống,
+ * hoặc dữ liệu nguồn hỏng (không hữu hạn, chuỗi lỗi); `unsupported` (`Thiết bị không hỗ trợ`): mã
+ * `unsupported` của danh mục, **hoặc** mã `supported` mà người dùng chưa từng có giá trị nào (ví dụ VO2 max
+ * của tài khoản chỉ đeo Cirqa).
+ */
 export const MetricStatusSchema = z.enum(["ok", "no_data", "unsupported"]).meta({ id: "MetricStatus" });
 export type MetricStatus = z.infer<typeof MetricStatusSchema>;
 
-/** Nền cá nhân cùng đơn vị với giá trị (Spec §2.2): `mean` là tâm, `sd` là độ rộng một σ. */
+/**
+ * Nền cá nhân cùng đơn vị với giá trị (Spec §2.2): `mean` là tâm, `sd` là độ rộng một σ, `low`…`high` là
+ * dải nền để tô trên biểu đồ. Dải không nhất thiết đối xứng quanh `mean`: HRV tính trên thang log, ví dụ tâm
+ * 58 ms, thấp 53,54, cao 62,83 (lấy từ `baseline-deviation` của `@kinetiq/scoring`).
+ */
 export const MetricBaselineSchema = z
-  .object({ mean: z.number(), sd: z.number().min(0) })
+  .object({ mean: z.number(), sd: z.number().min(0), low: z.number(), high: z.number() })
+  .refine((b) => b.low <= b.mean && b.mean <= b.high, { message: "cần low ≤ mean ≤ high", path: ["mean"] })
   .meta({ id: "MetricBaseline" });
 export type MetricBaseline = z.infer<typeof MetricBaselineSchema>;
 
@@ -37,15 +47,18 @@ export const MetricRangeSchema = z
 export type MetricRange = z.infer<typeof MetricRangeSchema>;
 
 /**
- * Một giá trị đơn của chỉ số. Số ở `value` (đơn vị theo danh mục), nhãn chữ ở `text` (định dạng `label`),
- * khoảng ở `range`. `status` khác `ok` thì không có số, nhãn, khoảng hay nền.
+ * Một giá trị đơn của chỉ số. `status` khác `ok` thì không có số, nhãn, khoảng hay nền. Khi `ok`:
+ * - định dạng `label`: nhãn chữ ở `text` (không rỗng), `value` và `range` `null`;
+ * - mã danh mục có `range: true` (khung giờ, khoảng nền HRV Garmin, Strain mục tiêu): bắt buộc `range`;
+ * - mã số khác: bắt buộc `value` hữu hạn; `range` chỉ là thông tin phụ; không có `text`.
+ * API dựng mảng này bằng `buildScreenMetrics`, không tự lắp từng phần tử.
  */
 export const MetricValueSchema = z
   .object({
     code: MetricCodeSchema,
     status: MetricStatusSchema,
     value: z.number().nullable(),
-    text: z.string().min(1).nullable().optional(),
+    text: z.string().regex(/\S/, "text không được rỗng").nullable().optional(),
     range: MetricRangeSchema.nullable().optional(),
     /** Nền cá nhân; `null` khi đang học hoặc chỉ số không có nền. */
     baseline: MetricBaselineSchema.nullable().optional(),
@@ -64,14 +77,31 @@ export const MetricValueSchema = z
       if (m.value !== null || hasText || hasRange || (m.baseline !== undefined && m.baseline !== null)) {
         ctx.addIssue({ code: "custom", message: "status khác ok thì value, text, range, baseline phải null", path: ["value"] });
       }
-    } else if (def.format === "label" ? !hasText : m.value === null && !hasRange) {
-      ctx.addIssue({ code: "custom", message: "status ok cần số (value hoặc range) hoặc nhãn (text) theo format", path: ["value"] });
+      return;
+    }
+    if (def.format === "label") {
+      if (!hasText) ctx.addIssue({ code: "custom", message: `${m.code} định dạng label: ok cần text`, path: ["text"] });
+      if (m.value !== null || hasRange) {
+        ctx.addIssue({ code: "custom", message: `${m.code} định dạng label: value và range phải null`, path: ["value"] });
+      }
+      return;
+    }
+    if (hasText) ctx.addIssue({ code: "custom", message: `${m.code} không phải label: không có text`, path: ["text"] });
+    if (def.range && !hasRange) {
+      ctx.addIssue({ code: "custom", message: `${m.code} là dạng khoảng: ok cần range`, path: ["range"] });
+    }
+    if (!def.range && m.value === null) {
+      ctx.addIssue({ code: "custom", message: `${m.code}: ok cần value (range chỉ là phụ)`, path: ["value"] });
     }
   })
   .meta({ id: "MetricValue" });
 export type MetricValue = z.infer<typeof MetricValueSchema>;
 
-/** Một chuỗi trong ngày của màn; `status` khác `ok` thì `points` rỗng. */
+/**
+ * Một chuỗi trong ngày của màn; `ok` khi và chỉ khi có ít nhất một điểm có giá trị, `status` khác `ok`
+ * thì `points` rỗng. API dựng bằng `buildScreenSeries` sau `normalizeIntradaySeries`: chuỗi hỏng hạ
+ * thành `no_data`, không làm cả màn lỗi.
+ */
 export const MetricSeriesSchema = z
   .object({ code: MetricCodeSchema, status: MetricStatusSchema, points: IntradaySeriesSchema })
   .superRefine((s, ctx) => {
@@ -82,16 +112,16 @@ export const MetricSeriesSchema = z
     if (def.support === "unsupported" && s.status !== "unsupported") {
       ctx.addIssue({ code: "custom", message: `${s.code} không có trong gói Personal: status phải là unsupported`, path: ["status"] });
     }
-    if ((s.status === "ok") !== (s.points.length > 0)) {
-      ctx.addIssue({ code: "custom", message: "status ok khi và chỉ khi có điểm", path: ["points"] });
+    if (s.status === "ok" ? !s.points.some((p) => p[1] !== null) : s.points.length > 0) {
+      ctx.addIssue({ code: "custom", message: "ok khi và chỉ khi có điểm có giá trị; khác ok thì points rỗng", path: ["points"] });
     }
   })
   .meta({ id: "MetricSeries" });
 export type MetricSeries = z.infer<typeof MetricSeriesSchema>;
 
 /**
- * Kiểm `metrics` (và `series` nếu truyền) chứa đúng một lần mọi mã của màn theo danh mục, không thiếu,
- * không thừa mã màn khác. Dùng chung cho phản hồi màn và chi tiết hoạt động.
+ * Kiểm `metrics` (và `series` nếu truyền) chứa đúng một lần mọi mã của màn theo đúng thứ tự danh mục,
+ * không thiếu, không thừa mã màn khác. Dùng chung cho phản hồi màn và chi tiết hoạt động.
  */
 export function checkMetricCoverage(
   screen: MetricCatalogScreen,
@@ -108,6 +138,9 @@ export function checkMetricCoverage(
     const extra = codes.filter((c) => !want.has(c));
     if (missing.length > 0) ctx.addIssue({ code: "custom", message: `thiếu mã: ${missing.join(", ")}`, path: [field] });
     if (extra.length > 0) ctx.addIssue({ code: "custom", message: `mã không thuộc màn ${screen}: ${extra.join(", ")}`, path: [field] });
+    if (missing.length === 0 && extra.length === 0 && seen.size === codes.length && codes.some((c, i) => c !== expected[i])) {
+      ctx.addIssue({ code: "custom", message: "mã phải theo thứ tự danh mục", path: [field] });
+    }
   };
   check("metrics", metrics, scalarMetricsForScreen(screen));
   if (series) check("series", series, seriesMetricsForScreen(screen));
@@ -159,6 +192,7 @@ export const NapSessionSchema = z
     /** Nguồn ghi của Garmin (`napSource`), ví dụ `DEVICE`; `null` khi không có. */
     source: z.string().min(1).nullable(),
   })
+  .refine((n) => Date.parse(n.endAt) > Date.parse(n.startAt), { message: "endAt phải sau startAt", path: ["endAt"] })
   .meta({ id: "NapSession" });
 export type NapSession = z.infer<typeof NapSessionSchema>;
 
@@ -326,7 +360,11 @@ export const TrendPointSchema = z
 export type TrendPoint = z.infer<typeof TrendPointSchema>;
 
 const DAY_MS = 86_400_000;
-const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+/** Cộng ngày cho `YYYY-MM-DD`; `null` khi ngày không hợp lệ (không ném lỗi trong `safeParse`). */
+function addDays(date: string, days: number): string | null {
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(ms) ? new Date(ms + days * DAY_MS).toISOString().slice(0, 10) : null;
+}
 
 /** Phản hồi `GET /api/metrics/trend`: đúng `range` ngày liên tiếp, kết thúc ở `end`. */
 export const TrendResponseSchema = z
@@ -334,10 +372,13 @@ export const TrendResponseSchema = z
     metric: trendMetric,
     range: TrendRangeSchema,
     end: LocalDateSchema,
-    /** `ok` khi có ít nhất một ngày có số; `no_data` khi cả cửa sổ trống. */
+    /**
+     * `ok` khi có ít nhất một ngày có số; `no_data` khi cả cửa sổ trống; `unsupported` theo cùng quy tắc với
+     * `MetricStatus` (mọi ngày `null`).
+     */
     status: MetricStatusSchema,
     points: z.array(TrendPointSchema),
-    /** Dải nền cá nhân μ±σ tính tới `end`; `null` khi đang học hoặc chỉ số không có nền. */
+    /** Nền cá nhân tính tới `end` (dải `low`…`high`); `null` khi đang học hoặc chỉ số không có nền. */
     baseline: MetricBaselineSchema.nullable(),
     /** Lớp giai đoạn chu kỳ, chỉ có khi tài khoản có dữ liệu chu kỳ. */
     cycle: z.array(TrendCyclePhaseSchema).optional(),
@@ -347,8 +388,10 @@ export const TrendResponseSchema = z
       ctx.addIssue({ code: "custom", message: `points phải có đúng ${t.range} ngày`, path: ["points"] });
       return;
     }
+    // `end` sai dạng đã có issue của LocalDateSchema; không so ngày để không ném lỗi.
+    if (!LocalDateSchema.safeParse(t.end).success) return;
     const start = addDays(t.end, -(t.range - 1));
-    if (!t.points.every((p, i) => p.date === addDays(start, i))) {
+    if (start === null || !t.points.every((p, i) => p.date === addDays(start, i))) {
       ctx.addIssue({ code: "custom", message: "points phải là các ngày liên tiếp tăng dần, kết thúc ở end", path: ["points"] });
     }
     const hasValue = t.points.some((p) => p.value !== null);
