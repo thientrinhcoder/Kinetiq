@@ -228,16 +228,16 @@ function maxRollingMean(scored: readonly StressStep[]): number | null {
   const windowMs = STRESS.maxWindowMinutes * MIN_MS;
   let best: number | null = null;
   let j = 0;
-  let sum = 0;
   for (let i = 0; i < scored.length; i += 1) {
     const from = scored[i]!.at.getTime();
-    while (j < scored.length && scored[j]!.at.getTime() < from + windowMs) {
-      sum += scored[j]!.score!;
-      j += 1;
-    }
+    if (j < i) j = i;
+    while (j < scored.length && scored[j]!.at.getTime() < from + windowMs) j += 1;
+    // Cộng lại từng cửa sổ thay vì cộng/trừ dần một tổng trượt: tổng trượt tích sai số số thực
+    // (15 bước toàn 100 ra 100,00000000000001) và làm `max` vượt thang 0–100.
+    let sum = 0;
+    for (let k = i; k < j; k += 1) sum += scored[k]!.score!;
     const avg = sum / (j - i);
     if (best === null || avg > best) best = avg;
-    sum -= scored[i]!.score!;
   }
   return best;
 }
@@ -304,7 +304,9 @@ export function stressDay(args: {
     date,
     algoVersion: ALGO_VERSION,
     avg,
-    max: avg === null ? null : maxRollingMean(scored),
+    // Chia ngày thành các cửa sổ 30 phút liên tiếp thì trung bình ngày là trung bình có trọng số của chúng,
+    // nên cửa sổ cao nhất không thể thấp hơn trung bình ngày; kẹp lại để sai số số thực không phá điều này.
+    max: avg === null ? null : Math.max(maxRollingMean(scored) ?? avg, avg),
     sleepAvg: mean(sleepScores),
     band: avg === null ? null : stressBandOf(avg),
     durations,

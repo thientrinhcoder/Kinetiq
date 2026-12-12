@@ -186,21 +186,6 @@ function maxHr28d(date: string, dailyMax: ReadonlyMap<string, number>): number |
   return best;
 }
 
-/** Sai số cộng dồn số thực chấp nhận được (một phần tỷ điểm). */
-const FLOAT_EPS = 1e-9;
-
-/**
- * `maxRollingMean` của `stressDay` cộng rồi trừ dần tổng trượt nên trung bình 30 phút toàn 100 có thể ra
- * 100,00000000000001 hoặc nhỏ hơn `avg` một chút; schema từ chối. Chỉ nắn lệch dưới `FLOAT_EPS` về biên
- * (100, hoặc `avg`), không đổi số thật; lệch lớn hơn vẫn để schema báo lỗi.
- */
-export function settleStressFloat(day: StressDay): StressDay {
-  let max = day.max;
-  if (max !== null && max > 100 && max - 100 < FLOAT_EPS) max = 100;
-  if (max !== null && day.avg !== null && max < day.avg && day.avg - max < FLOAT_EPS) max = day.avg;
-  return max === day.max ? day : { ...day, max };
-}
-
 function firstIssue(error: { issues: { path: PropertyKey[]; message: string }[] }): string {
   const issue = error.issues[0];
   return issue ? `${issue.path.map(String).join(".")}: ${issue.message}` : "không rõ";
@@ -270,7 +255,7 @@ export function computeDerived(data: DerivedDataset, plan: DerivedPlan): Derived
       } else {
         const day = stressDay({ date, steps, calibration: derived.calibration, updatedAt });
         const parsed = StressDaySchema.safeParse({
-          ...settleStressFloat(day),
+          ...day,
           series: normalizeIntradaySeries(day.series, { date, unit: "minute" }),
         });
         if (parsed.success) out.stress.set(date, parsed.data);

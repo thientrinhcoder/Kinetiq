@@ -38,6 +38,8 @@ describe("resolveDerivedHr", () => {
 describe("stressDay", () => {
   it.todo("avg là trung bình S các bước được tính lúc thức, không gồm ngủ, ngủ trưa, vận động");
   it.todo("max là trung bình trượt 30 phút lớn nhất");
+  it.todo("15 bước liền toàn 100 cho max đúng 100, không vượt thang vì sai số cộng dồn");
+  it.todo("max không bao giờ nhỏ hơn avg của cùng ngày");
   it.todo("sleepAvg chỉ lấy giấc ngủ chính, báo riêng, không gộp vào avg");
   it.todo("thời gian theo dải Nghỉ, Thấp, Vừa, Cao, vận động, không đo tính bằng số bước × 120 giây");
   it.todo("biên: độ phủ đúng 60% giờ thức không gắn lowWear; 58% gắn lowWear");
