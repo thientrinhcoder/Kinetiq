@@ -15,3 +15,13 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | ds-screens-a | `recoveryScreenAlertFixture` mâu thuẫn (58 → 52 → 49 với nền 58); mock kịch bản `alert` chưa nối fixture cảnh báo màn Hồi phục | điều phối sửa fixture; `fe-recovery-body` nối mock | Mở |
 | ds-screens-a | Fixture hoạt động thiếu `Vùng 2 · 32p` (chỉ 24p, 9p) | điều phối sửa fixture | Mở |
 | ds-screens-a | `charts.md` §7 tổng vùng sai (`1g17p` → `1g25p`) | điều phối | Đã sửa |
+| be-derived | `maxRollingMean` cộng dồn sai số làm `max` vượt 100 | điều phối | Đã sửa (`a3e9c69`), bỏ `settleStressFloat` ở worker |
+| be-derived | Luật thở §10.6: thêm sàn σ (2 điểm cho trung bình, 1 điểm % cho thời gian Cao) vì spec không có sàn | chủ dự án xác nhận | Mở |
+| be-derived | `recommend()` cần nhận `stressDays`, `energyToday` từ `derived_days` | `be-today-spikes` (đợt 3) | Mở |
+| be-derived | MT-224-08, MT-231S-07 (giấc ngủ trưa) chỉ kiểm được sau khi `be-ingest-fix` merge | `be-ingest-fix` / đợt QA | Mở |
+| fe-charts | `nameVi` của `fitness.training_readiness` là tiếng Anh `Training Readiness` | điều phối sửa contracts | Mở |
+| fe-charts | Chú thích `EnergyCalibrationSchema` ghi `daysCollected/3`, thiết kế hiện `daysCollected + 1` | điều phối sửa chú thích | Mở |
+| fe-charts | Mock `ready` đổi mốc cập nhật Hôm nay sang 16:12: ảnh E4 cũ (14:02) lệch | đợt QA chụp lại, không so ảnh cũ | Đã chốt |
+| fe-charts | MT-106-10 ghi "90 ngày" cho fixture cân nặng 7 ngày | điều phối sửa manual test | Mở |
+| fe-charts | Kịch bản mock `stress-low-wear` chỉ đổi màn Căng thẳng; màn Hôm nay giữ nguyên ở E5 | — | Đã chốt |
+| fe-charts | `readoutDefault="latest"` khi cả khoảng không có số: hiện `—` kèm câu tóm tắt "Chưa có dữ liệu trong khoảng này" | `fe-stress-energy` (đợt 3) | Đã chốt |
