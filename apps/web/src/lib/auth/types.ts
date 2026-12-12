@@ -1,4 +1,4 @@
-import type { AuthApiError, CreateMemberRequest, MemberSummary, SessionUser } from "@kinetiq/contracts";
+import type { AuthApiError, CreateMemberRequest, MemberInvite, MemberSummary, SessionUser } from "@kinetiq/contracts";
 
 /** Lỗi đăng nhập đã chuẩn hoá. Màn hình chỉ xử lý ba loại này, không đọc phản hồi thô. */
 export type AuthFailure =
@@ -36,9 +36,6 @@ export interface AuthClient {
  */
 export type ChangePasswordResult = { kind: "changed" } | { kind: "same-password" } | AuthFailure;
 
-/** Kết quả Admin đặt mật khẩu tạm cho thành viên (`POST /api/admin/users/reset-password`). */
-export type AdminResetPasswordResult = { kind: "reset"; email: string } | AuthFailure;
-
 /** Danh sách tài khoản trong gia đình (`GET /api/admin/users`). */
 export type ListMembersResult = { kind: "listed"; users: MemberSummary[] } | AuthFailure;
 
@@ -50,6 +47,15 @@ export type CreateMemberFieldErrors = Partial<Record<keyof CreateMemberRequest, 
  * (mã chung, không thuộc hợp đồng auth), `fields` rỗng khi máy chủ không chỉ ra ô nào.
  */
 export type CreateMemberResult =
-  | { kind: "created"; user: MemberSummary }
+  | { kind: "created"; user: MemberSummary; invite: MemberInvite }
   | { kind: "validation-failed"; fields: CreateMemberFieldErrors }
   | AuthFailure;
+
+/** Kết quả Admin tạo link mời mới cho thành viên (`POST /api/admin/users/{id}/invite`). */
+export type IssueInviteResult = { kind: "issued"; user: MemberSummary; invite: MemberInvite } | AuthFailure;
+
+/**
+ * Kết quả mở link mời (`POST /api/auth/invite/accept`). Thành công thì máy chủ đã đặt cookie phiên;
+ * `INVITE_INVALID` (mã sai, hết hạn, đã dùng, đã bị thay) đến dưới dạng `rejected`.
+ */
+export type AcceptInviteResult = { kind: "accepted"; user: { id: string; name: string } } | AuthFailure;

@@ -2,16 +2,10 @@
 
 import { useState } from "react";
 import {
-  AdminResetPasswordCard,
-  type AdminResetPasswordState,
-  type AdminResetPasswordValues,
-} from "@/components/auth/admin-reset-password-card";
-import {
   ChangePasswordCard,
   type ChangePasswordState,
   type ChangePasswordValues,
 } from "@/components/auth/change-password-card";
-import { adminResetFailureKind, resetMemberPassword } from "@/lib/auth/admin";
 import { changePassword, changePasswordFailureKind } from "@/lib/auth/password";
 import { useSession } from "@/lib/auth/session-context";
 
@@ -26,17 +20,6 @@ const CHANGE_STATES = {
   offline: { kind: "offline" },
   unavailable: { kind: "unavailable" },
 } as const satisfies Record<string, ChangePasswordState>;
-
-const RESET_STATES = {
-  idle: { kind: "idle" },
-  submitting: { kind: "submitting" },
-  "member-not-found": { kind: "member-not-found" },
-  "cannot-reset-own-password": { kind: "cannot-reset-own-password" },
-  "weak-password": { kind: "weak-password" },
-  forbidden: { kind: "forbidden" },
-  offline: { kind: "offline" },
-  unavailable: { kind: "unavailable" },
-} as const satisfies Record<string, AdminResetPasswordState>;
 
 function isOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
@@ -69,42 +52,12 @@ export function PasswordChangeSection({ email }: { email: string }) {
   return <ChangePasswordCard state={state} email={email} onSubmit={(values) => void handleSubmit(values)} />;
 }
 
-/** Khối Admin đặt mật khẩu tạm cho thành viên (quy tắc 8). Chỉ dựng cho Admin. */
-export function PasswordResetSection() {
-  const { refresh } = useSession();
-  const [state, setState] = useState<AdminResetPasswordState>(RESET_STATES.idle);
-
-  const handleSubmit = async (values: AdminResetPasswordValues) => {
-    if (isOffline()) {
-      setState(RESET_STATES.offline);
-      return;
-    }
-    setState(RESET_STATES.submitting);
-    const result = await resetMemberPassword(values);
-    if (result.kind === "reset") {
-      setState({ kind: "success", email: result.email });
-      return;
-    }
-    const failure = adminResetFailureKind(result);
-    if (failure === "session-ended") {
-      await refresh();
-      return;
-    }
-    setState(RESET_STATES[failure]);
-  };
-
-  return <AdminResetPasswordCard state={state} onSubmit={(values) => void handleSubmit(values)} />;
-}
-
-/** Các khối mật khẩu của `/toi`: đổi mật khẩu cho mọi người, đặt lại cho thành viên chỉ với Admin. */
+/**
+ * Khối mật khẩu của `/toi`: chỉ Admin có mật khẩu (quy tắc 4, 10). Thành viên đăng nhập bằng passkey
+ * nên không thấy mục này.
+ */
 export function PasswordSections() {
   const { session } = useSession();
-  if (session.status !== "authenticated") return null;
-  const { user } = session;
-  return (
-    <>
-      <PasswordChangeSection email={user.email} />
-      {user.role === "admin" ? <PasswordResetSection /> : null}
-    </>
-  );
+  if (session.status !== "authenticated" || session.user.role !== "admin") return null;
+  return <PasswordChangeSection email={session.user.email} />;
 }

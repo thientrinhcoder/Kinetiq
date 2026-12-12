@@ -27,10 +27,19 @@ describe("signInHref", () => {
 
 describe("isPublicPath", () => {
   it.todo("'/dang-nhap' là công khai");
+  it.todo("'/moi' là công khai: thành viên mở link mời khi chưa đăng nhập");
+  it.todo("'/moi/abc' không phải trang công khai; chỉ đúng '/moi' mới được");
   it.todo("'/offline' là công khai");
   it.todo("'/thu-dang-nhap', '/thu-pwa', '/thu-thanh-phan' là công khai");
   it.todo("'/', '/chi-so', '/toi', '/doi-mat-khau' cần đăng nhập");
   it.todo("'/thuoc' không bắt đầu bằng '/thu-' nên cần đăng nhập");
+});
+
+describe("needsPasskey", () => {
+  it.todo("member chưa có passkey (hasPasskey false, mustChangePassword false) cần tạo passkey");
+  it.todo("member đã có passkey không cần");
+  it.todo("admin chưa có passkey không cần: Admin vẫn vào bằng mật khẩu (banner gợi ý ở /toi)");
+  it.todo("member còn mustChangePassword (tài khoản cũ) không cần: đổi mật khẩu tạm ở '/doi-mat-khau' trước");
 });
 
 describe("resolveRoute: quyết định chặn tuyến", () => {
@@ -39,6 +48,7 @@ describe("resolveRoute: quyết định chặn tuyến", () => {
     it.todo("vào '/' chuyển về '/dang-nhap'");
     it.todo("vào '/doi-mat-khau' chuyển về màn đăng nhập kèm tiep");
     it.todo("vào '/thu-dang-nhap' vẫn hiện trang");
+    it.todo("vào '/moi' vẫn hiện trang để mở link mời, không chuyển về '/dang-nhap'");
     it.todo("vào '/dang-nhap' hiện màn đăng nhập");
     it.todo("phiên vừa hết (expired) thì chuyển về màn đăng nhập kèm 'ly-do=het-phien'");
     it.todo("vừa bấm Đăng xuất (signed-out) thì chuyển về '/dang-nhap' không kèm tiep");
@@ -49,10 +59,22 @@ describe("resolveRoute: quyết định chặn tuyến", () => {
     it.todo("vào '/dang-nhap?tiep=%2F%2Fevil.example.com' chuyển về '/' thay vì trang ngoài");
     it.todo("vào '/toi' hiện trang");
   });
+  describe("needsPasskey (thành viên chưa có passkey)", () => {
+    it.todo("vào '/' chuyển về '/moi'");
+    it.todo("vào '/chi-so' chuyển về '/moi', không giữ đường cũ");
+    it.todo("vào '/toi' chuyển về '/moi' để tạo passkey trước");
+    it.todo("vào '/dang-nhap' chuyển về '/moi', bỏ qua tiep");
+    it.todo("vào '/moi' hiện trang, không quay vòng");
+    it.todo("vào '/thu-pwa' vẫn hiện trang công khai");
+    it.todo("member đã có passkey vào '/' hiện trang bình thường");
+    it.todo("admin chưa có passkey vào '/' hiện trang bình thường");
+  });
   describe("mustChangePassword", () => {
     it.todo("vào '/' chuyển về '/doi-mat-khau'");
     it.todo("vào '/dang-nhap?tiep=%2Fchi-so' chuyển về '/doi-mat-khau', bỏ qua tiep");
     it.todo("vào '/doi-mat-khau' hiện trang, không quay vòng");
+    it.todo("vào '/moi' vẫn hiện trang công khai");
+    it.todo("mustChangePassword đi trước needsPasskey: member vừa chưa có passkey vừa còn mật khẩu tạm đi '/doi-mat-khau', không phải '/moi'");
     it.todo("vào '/thu-pwa' vẫn hiện trang công khai");
   });
   describe("chưa biết phiên", () => {

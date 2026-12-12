@@ -4,9 +4,9 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 import { ShowcaseSection } from "../thu-thanh-phan/specimen";
 import {
-  AdminResetDemos,
   ChangePasswordDemos,
   ForcePasswordDemos,
+  InviteDemos,
   LiveLoginDemo,
   LoginDemos,
   PasskeyBannerDemos,
@@ -23,7 +23,7 @@ const NAV = [
   ["doi-mat-khau", "Buộc đổi mật khẩu"],
   ["doi-mat-khau-toi", "Đổi mật khẩu"],
   ["passkey", "Passkey"],
-  ["admin-dat-lai", "Admin đặt lại"],
+  ["link-moi", "Link mời"],
 ] as const;
 
 // Trang trưng bày nội bộ cho màn đăng nhập và tài khoản; không nằm trong thanh điều hướng đáy.
@@ -37,7 +37,7 @@ export default function LoginShowcasePage() {
         </Badge>
         <h1 className="text-title-1 text-text">Màn đăng nhập và tài khoản</h1>
         <p className="text-body text-text-muted">
-          Mọi trạng thái của đăng nhập, đổi mật khẩu, passkey và Admin đặt lại mật khẩu. Thành phần chỉ
+          Mọi trạng thái của đăng nhập, đổi mật khẩu, passkey và mở link mời. Thành phần chỉ
           trình bày, không gọi máy chủ; bấm nút trong mẫu không gửi gì đi.
         </p>
         <nav aria-label="Mục trong trang" className="-mx-1 flex min-w-0 flex-wrap gap-1">
@@ -63,7 +63,7 @@ export default function LoginShowcasePage() {
         id="doi-mat-khau"
         index="02"
         title="Buộc đổi mật khẩu"
-        description="ForcePasswordChangeForm cho /doi-mat-khau, sau khi Admin đặt mật khẩu tạm. Chỉ báo độ mạnh theo quy tắc ít nhất 10 ký tự, có chữ và số."
+        description="ForcePasswordChangeForm cho /doi-mat-khau, chỉ còn cho tài khoản cũ đang dùng mật khẩu tạm. Chỉ báo độ mạnh theo quy tắc ít nhất 10 ký tự, có chữ và số."
       >
         <ForcePasswordDemos />
       </ShowcaseSection>
@@ -88,12 +88,12 @@ export default function LoginShowcasePage() {
       </ShowcaseSection>
 
       <ShowcaseSection
-        id="admin-dat-lai"
+        id="link-moi"
         index="05"
-        title="Admin đặt lại mật khẩu"
-        description="AdminResetPasswordCard. Mật khẩu tạm không lưu vào Keychain của Admin; thành viên phải đổi ở lần đăng nhập kế."
+        title="Mở link mời"
+        description="Trang /moi: InvitePasskeyStep dẫn thành viên tạo passkey ngay sau khi mở link; InviteProblem khi link không dùng được hoặc chưa gửi được mã."
       >
-        <AdminResetDemos />
+        <InviteDemos />
       </ShowcaseSection>
     </div>
   );

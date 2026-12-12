@@ -12,6 +12,7 @@ export interface AuthenticatedRequest extends Request {
 
 export const IS_PUBLIC = "kinetiq:isPublic";
 export const ALLOW_PASSWORD_CHANGE_REQUIRED = "kinetiq:allowPasswordChangeRequired";
+export const ALLOW_PASSKEY_REQUIRED = "kinetiq:allowPasskeyRequired";
 export const ROLES = "kinetiq:roles";
 
 /** Route không cần đăng nhập. */
@@ -19,6 +20,9 @@ export const Public = () => SetMetadata(IS_PUBLIC, true);
 
 /** Route vẫn dùng được khi người dùng phải đổi mật khẩu (`mustChangePassword`). */
 export const AllowPasswordChangeRequired = () => SetMetadata(ALLOW_PASSWORD_CHANGE_REQUIRED, true);
+
+/** Route vẫn dùng được khi thành viên chưa tạo passkey (vừa vào bằng link mời). */
+export const AllowPasskeyRequired = () => SetMetadata(ALLOW_PASSKEY_REQUIRED, true);
 
 /** Chỉ các vai trò này được gọi; vai trò khác nhận `403 FORBIDDEN`. */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);

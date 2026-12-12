@@ -5,11 +5,11 @@ import {
   invalidCredentialsMessage,
   PasswordSchema,
   SessionUserSchema,
-  type AdminResetPasswordRequest,
   type AuthApiError,
   type AuthErrorCode,
   type ChangePasswordRequest,
   type CreateMemberRequest,
+  type MemberInvite,
   type MemberSummary,
   type SessionUser,
 } from "@kinetiq/contracts";
@@ -20,12 +20,13 @@ import {
 } from "@kinetiq/contracts/fixtures";
 import { readStorage, removeStorage, writeStorage } from "@/lib/pwa/safe-storage";
 import type {
-  AdminResetPasswordResult,
+  AcceptInviteResult,
   AuthClient,
   ChangePasswordResult,
   CreateMemberFieldErrors,
   CreateMemberResult,
   EmailCredentials,
+  IssueInviteResult,
   ListMembersResult,
   SessionResult,
   SignInResult,
@@ -42,7 +43,8 @@ export const MOCK_ADMIN_PASSWORD = "QuanTri2026kq";
 
 export interface MockAccount {
   user: SessionUser;
-  password: string;
+  /** `null`: thành viên không có mật khẩu, chỉ vào bằng link mời (quy tắc 1, 3). */
+  password: string | null;
   /** Thời điểm tạo (ISO 8601) cho danh sách ở /quan-tri; thiếu thì coi như `MOCK_SEED_CREATED_AT`. */
   createdAt?: string;
 }
@@ -52,11 +54,11 @@ export const MOCK_SEED_CREATED_AT = "2026-11-14T02:00:00.000Z";
 
 /**
  * Tài khoản giả dùng chung cho phiên, mật khẩu và quản trị. Không `readonly`: thành viên Admin tạo
- * ở chế độ mock được thêm vào đây để đăng nhập được ngay bằng mật khẩu tạm.
+ * ở chế độ mock được thêm vào đây để vào được bằng link mời giả.
  */
 export const MOCK_ACCOUNTS: MockAccount[] = [
   { user: meAdminFixture.user, password: MOCK_ADMIN_PASSWORD, createdAt: MOCK_SEED_CREATED_AT },
-  // Thành viên vừa được Admin đặt mật khẩu tạm: đăng nhập xong phải sang /doi-mat-khau.
+  // Tài khoản cũ còn mật khẩu tạm: đăng nhập xong phải sang /doi-mat-khau.
   {
     user: meMemberMustChangePasswordFixture.user,
     password: changePasswordRequestFixture.currentPassword,
@@ -190,7 +192,7 @@ export function createMockAuthClient({
       }
 
       const account = findAccount(key);
-      if (account && account.password === password) {
+      if (account && account.password !== null && account.password === password) {
         const { [key]: _cleared, ...rest } = state.attempts;
         save({ sessionEmail: key, attempts: rest });
         return { kind: "signed-in", user: structuredClone(account.user) };
@@ -268,14 +270,12 @@ function rejected(code: AuthErrorCode): { kind: "rejected"; error: AuthApiError 
 
 export interface MockPasswordService {
   changePassword(request: ChangePasswordRequest): Promise<ChangePasswordResult>;
-  resetMemberPassword(request: AdminResetPasswordRequest): Promise<AdminResetPasswordResult>;
 }
 
 /**
- * Đổi mật khẩu và Admin đặt lại mật khẩu ở chế độ mock, theo quy tắc 4, 8, 9 và thứ tự kiểm của
- * API: mật khẩu yếu trước, rồi tới từng mã riêng. Dùng chung phiên giả với `createMockAuthClient`.
- * Chỉ có một phiên giả nên "thu hồi phiên khác" không có gì để làm; đặt lại cho thành viên thì
- * xoá bộ đếm sai mật khẩu của người đó.
+ * Đổi mật khẩu ở chế độ mock, theo quy tắc 4, 10 và thứ tự kiểm của API: mật khẩu yếu trước, rồi tới
+ * từng mã riêng. Dùng chung phiên giả với `createMockAuthClient`. Chỉ có một phiên giả nên "thu hồi
+ * phiên khác" không có gì để làm.
  */
 export function createMockPasswordService({
   accounts = MOCK_ACCOUNTS,
@@ -307,37 +307,37 @@ export function createMockPasswordService({
       if (!account) return rejected("UNAUTHENTICATED");
       if (!PasswordSchema.safeParse(newPassword).success) return rejected("WEAK_PASSWORD");
       if (newPassword === currentPassword) return { kind: "same-password" };
-      if (account.password !== currentPassword) return rejected("WRONG_CURRENT_PASSWORD");
+      if (account.password === null || account.password !== currentPassword) return rejected("WRONG_CURRENT_PASSWORD");
       save(account, newPassword, false);
       return { kind: "changed" };
-    },
-
-    async resetMemberPassword({ email, temporaryPassword }) {
-      await wait();
-      const admin = sessionAccount();
-      if (!admin) return rejected("UNAUTHENTICATED");
-      if (admin.user.role !== "admin") return rejected("FORBIDDEN");
-      if (!PasswordSchema.safeParse(temporaryPassword).success) return rejected("WEAK_PASSWORD");
-      const key = normalizeEmail(email);
-      const target = findAccount(key);
-      if (!target) return rejected("MEMBER_NOT_FOUND");
-      if (target === admin) return rejected("CANNOT_RESET_OWN_PASSWORD");
-      save(target, temporaryPassword, true);
-      const state = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
-      const { [key]: _cleared, ...attempts } = state.attempts;
-      storage.write(MOCK_AUTH_STORAGE_KEY, JSON.stringify({ ...state, attempts }));
-      return { kind: "reset", email: key };
     },
   };
 }
 
-/** Thành viên Admin đã tạo ở chế độ mock (mật khẩu tạm lúc tạo); sống qua lần tải lại trang. */
+/** Thành viên Admin đã tạo ở chế độ mock (không mật khẩu); sống qua lần tải lại trang. */
 export const MOCK_MEMBERS_STORAGE_KEY = "kinetiq.mockMembers";
+
+/** Link mời giả đã phát ở chế độ mock; sống qua lần tải lại trang. */
+export const MOCK_INVITES_STORAGE_KEY = "kinetiq.mockInvites";
+
+/** Link mời hết hạn sau 24 giờ (quy tắc 8). */
+export const MOCK_INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 
 interface StoredMember {
   user: SessionUser;
-  password: string;
   createdAt: string;
+}
+
+/**
+ * Link mời giả. Chế độ mock không có máy chủ nên giữ nguyên mã trong localStorage của trình duyệt này;
+ * máy chủ thật chỉ lưu SHA-256 của mã.
+ */
+interface StoredInvite {
+  token: string;
+  email: string;
+  expiresAt: string;
+  used: boolean;
+  revoked: boolean;
 }
 
 function parseStoredMembers(raw: string | null): StoredMember[] {
@@ -347,10 +347,10 @@ function parseStoredMembers(raw: string | null): StoredMember[] {
     if (!Array.isArray(value)) return [];
     const clean: StoredMember[] = [];
     for (const entry of value) {
-      const { user, password, createdAt } = (entry ?? {}) as Record<string, unknown>;
+      const { user, createdAt } = (entry ?? {}) as Record<string, unknown>;
       const parsedUser = SessionUserSchema.safeParse(user);
-      if (!parsedUser.success || typeof password !== "string" || typeof createdAt !== "string") continue;
-      clean.push({ user: parsedUser.data, password, createdAt });
+      if (!parsedUser.success || typeof createdAt !== "string") continue;
+      clean.push({ user: parsedUser.data, createdAt });
     }
     return clean;
   } catch {
@@ -358,25 +358,50 @@ function parseStoredMembers(raw: string | null): StoredMember[] {
   }
 }
 
-/**
- * Thêm thành viên đã tạo (lưu ở localStorage) vào danh sách tài khoản giả, bỏ qua email đã có.
- * Gọi trước `applyMockPasswordOverrides` để mật khẩu họ đã đổi được áp lên.
- */
+function parseStoredInvites(raw: string | null): StoredInvite[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return value.filter((entry): entry is StoredInvite => {
+      const { token, email, expiresAt, used, revoked } = (entry ?? {}) as Record<string, unknown>;
+      return (
+        typeof token === "string" &&
+        typeof email === "string" &&
+        typeof expiresAt === "string" &&
+        typeof used === "boolean" &&
+        typeof revoked === "boolean"
+      );
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** Thêm thành viên đã tạo (lưu ở localStorage) vào danh sách tài khoản giả, bỏ qua email đã có. */
 export function applyMockMembers(accounts: MockAccount[] = MOCK_ACCOUNTS, storage: MockStorage = browserStorage): void {
   for (const member of parseStoredMembers(storage.read(MOCK_MEMBERS_STORAGE_KEY))) {
     const key = normalizeEmail(member.user.email);
     if (accounts.some((account) => normalizeEmail(account.user.email) === key)) continue;
-    accounts.push({ user: member.user, password: member.password, createdAt: member.createdAt });
+    accounts.push({ user: member.user, password: null, createdAt: member.createdAt });
   }
 }
 
-function toMemberSummary({ user, createdAt }: MockAccount): MemberSummary {
+/** Hạn của link mời đang chờ (chưa dùng, chưa bị thay) của một email; `null` khi không có. */
+function pendingInviteExpiry(invites: readonly StoredInvite[], email: string): string | null {
+  const pending = invites.find((invite) => invite.email === email && !invite.used && !invite.revoked);
+  return pending?.expiresAt ?? null;
+}
+
+function toMemberSummary({ user, createdAt }: MockAccount, invites: readonly StoredInvite[]): MemberSummary {
   return {
     id: user.id,
     email: user.email,
     name: user.name,
     role: user.role,
     mustChangePassword: user.mustChangePassword,
+    hasPasskey: user.hasPasskey,
+    inviteExpiresAt: user.role === "admin" ? null : pendingInviteExpiry(invites, normalizeEmail(user.email)),
     createdAt: createdAt ?? MOCK_SEED_CREATED_AT,
   };
 }
@@ -386,30 +411,46 @@ function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: s
   const fields: CreateMemberFieldErrors = {};
   for (const issue of issues) {
     const field = issue.path[0];
-    if ((field === "name" || field === "email" || field === "temporaryPassword") && !fields[field]) {
-      fields[field] = issue.message;
-    }
+    if ((field === "name" || field === "email") && !fields[field]) fields[field] = issue.message;
   }
   return fields;
 }
 
+function randomHex(bytes: number): string {
+  const values = globalThis.crypto.getRandomValues(new Uint8Array(bytes));
+  return Array.from(values, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** Mã tài khoản giả. `getRandomValues` có cả ở trang http qua mạng LAN, khác `randomUUID`. */
 function mockUserId(): string {
-  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(8));
-  return `usr_mock_${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+  return `usr_mock_${randomHex(8)}`;
+}
+
+/** Mã mời giả cùng dạng mã thật: 32 byte ngẫu nhiên, base64url không đệm (43 ký tự). */
+function mockInviteToken(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function currentOrigin(): string {
+  return typeof window === "undefined" ? "http://localhost:3000" : window.location.origin;
 }
 
 export interface MockMemberService {
   listMembers(): Promise<ListMembersResult>;
   createMember(request: CreateMemberRequest): Promise<CreateMemberResult>;
+  issueInvite(userId: string): Promise<IssueInviteResult>;
+  acceptInvite(token: string): Promise<AcceptInviteResult>;
 }
 
 /**
- * `GET`/`POST /api/admin/users` ở chế độ mock, theo đúng thứ tự kiểm của API: chưa đăng nhập
- * `UNAUTHENTICATED`; đang dùng mật khẩu tạm `PASSWORD_CHANGE_REQUIRED`; không phải Admin `FORBIDDEN`;
- * mật khẩu tạm yếu `WEAK_PASSWORD`; thân sai `VALIDATION_FAILED`; email đã có (không phân biệt hoa
- * thường) `EMAIL_TAKEN`. Người mới là `member`, `mustChangePassword = true`, đăng nhập được ngay
- * bằng mật khẩu tạm. Danh sách: Admin trước, rồi theo thời điểm tạo tăng dần.
+ * `GET`/`POST /api/admin/users`, `POST /api/admin/users/{id}/invite` và `POST /api/auth/invite/accept`
+ * ở chế độ mock, theo đúng thứ tự kiểm của API: chưa đăng nhập `UNAUTHENTICATED`; đang dùng mật khẩu tạm
+ * `PASSWORD_CHANGE_REQUIRED`; không phải Admin `FORBIDDEN`; thân sai `VALIDATION_FAILED`; email đã có
+ * (không phân biệt hoa thường) `EMAIL_TAKEN`. Người mới là `member` không mật khẩu, kèm link mời 24 giờ.
+ * Danh sách: Admin trước, rồi theo thời điểm tạo tăng dần.
  */
 export function createMockMemberService({
   accounts = MOCK_ACCOUNTS,
@@ -417,9 +458,13 @@ export function createMockMemberService({
   delayMs = 0,
   storage = browserStorage,
   newId = mockUserId,
+  newToken = mockInviteToken,
+  origin = currentOrigin,
 }: Pick<MockAuthClientOptions, "now" | "delayMs" | "storage"> & {
   accounts?: MockAccount[];
   newId?: () => string;
+  newToken?: () => string;
+  origin?: () => string;
 } = {}): MockMemberService {
   applyMockMembers(accounts, storage);
   applyMockPasswordOverrides(accounts, storage);
@@ -428,6 +473,7 @@ export function createMockMemberService({
     if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
   };
   const findAccount = (email: string) => accounts.find((account) => normalizeEmail(account.user.email) === email);
+  const readInvites = () => parseStoredInvites(storage.read(MOCK_INVITES_STORAGE_KEY));
   /** Quyền gọi API quản trị; trả mã lỗi nếu bị chặn. */
   const guard = (): AuthErrorCode | undefined => {
     const { sessionEmail } = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
@@ -437,14 +483,25 @@ export function createMockMemberService({
     if (account.user.role !== "admin") return "FORBIDDEN";
     return undefined;
   };
+  /** Phát link mới cho một email; link cũ chưa dùng bị thay (quy tắc 9). */
+  const issue = (email: string): MemberInvite => {
+    const token = newToken();
+    const expiresAt = new Date(now() + MOCK_INVITE_TTL_MS).toISOString();
+    const invites = readInvites().map((invite) =>
+      invite.email === email && !invite.used ? { ...invite, revoked: true } : invite,
+    );
+    storage.write(MOCK_INVITES_STORAGE_KEY, JSON.stringify([...invites, { token, email, expiresAt, used: false, revoked: false }]));
+    return { url: `${origin()}/moi#${token}`, expiresAt };
+  };
 
   return {
     async listMembers() {
       await wait();
       const blocked = guard();
       if (blocked) return rejected(blocked);
+      const invites = readInvites();
       const users = accounts
-        .map(toMemberSummary)
+        .map((account) => toMemberSummary(account, invites))
         .sort(
           (a, b) =>
             Number(a.role !== "admin") - Number(b.role !== "admin") ||
@@ -458,19 +515,55 @@ export function createMockMemberService({
       await wait();
       const blocked = guard();
       if (blocked) return rejected(blocked);
-      if (!PasswordSchema.safeParse(request.temporaryPassword).success) return rejected("WEAK_PASSWORD");
       const parsed = CreateMemberRequestSchema.safeParse(request);
       if (!parsed.success) return { kind: "validation-failed", fields: fieldErrors(parsed.error.issues) };
-      const { name, email, temporaryPassword } = parsed.data;
+      const { name, email } = parsed.data;
       if (findAccount(email)) return rejected("EMAIL_TAKEN");
 
       const createdAt = new Date(now()).toISOString();
-      const user: SessionUser = { id: newId(), email, name, role: "member", mustChangePassword: true, hasPasskey: false };
-      const account: MockAccount = { user, password: temporaryPassword, createdAt };
+      const user: SessionUser = { id: newId(), email, name, role: "member", mustChangePassword: false, hasPasskey: false };
+      const account: MockAccount = { user, password: null, createdAt };
       accounts.push(account);
       const stored = parseStoredMembers(storage.read(MOCK_MEMBERS_STORAGE_KEY));
-      storage.write(MOCK_MEMBERS_STORAGE_KEY, JSON.stringify([...stored, { user, password: temporaryPassword, createdAt }]));
-      return { kind: "created", user: toMemberSummary(account) };
+      storage.write(MOCK_MEMBERS_STORAGE_KEY, JSON.stringify([...stored, { user, createdAt }]));
+      const invite = issue(email);
+      return { kind: "created", user: toMemberSummary(account, readInvites()), invite };
+    },
+
+    async issueInvite(userId) {
+      await wait();
+      const blocked = guard();
+      if (blocked) return rejected(blocked);
+      const account = accounts.find((item) => item.user.id === userId);
+      if (!account) return rejected("MEMBER_NOT_FOUND");
+      if (account.user.role === "admin") return rejected("CANNOT_INVITE_ADMIN");
+      const email = normalizeEmail(account.user.email);
+      const invite = issue(email);
+      // Mọi phiên của người đó bị thu hồi: phiên giả duy nhất đang là của Admin nên chỉ cần bỏ mật khẩu cũ.
+      account.password = null;
+      account.user = { ...account.user, mustChangePassword: false };
+      const overrides = parseOverrides(storage.read(MOCK_PASSWORD_STORAGE_KEY));
+      delete overrides[email];
+      storage.write(MOCK_PASSWORD_STORAGE_KEY, JSON.stringify(overrides));
+      return { kind: "issued", user: toMemberSummary(account, readInvites()), invite };
+    },
+
+    async acceptInvite(token) {
+      await wait();
+      const invites = readInvites();
+      const at = now();
+      const match = invites.find(
+        (invite) => invite.token === token && !invite.used && !invite.revoked && Date.parse(invite.expiresAt) > at,
+      );
+      const account = match ? findAccount(match.email) : undefined;
+      if (!match || !account) return rejected("INVITE_INVALID");
+      storage.write(
+        MOCK_INVITES_STORAGE_KEY,
+        JSON.stringify(invites.map((invite) => (invite === match ? { ...invite, used: true } : invite))),
+      );
+      const state = parseState(storage.read(MOCK_AUTH_STORAGE_KEY));
+      storage.write(MOCK_AUTH_STORAGE_KEY, JSON.stringify({ ...state, sessionEmail: match.email }));
+      return { kind: "accepted", user: { id: account.user.id, name: account.user.name } };
     },
   };
 }

@@ -1,5 +1,5 @@
 import {
-  AdminResetPasswordRequestSchema,
+  AcceptInviteRequestSchema,
   AuthApiErrorSchema,
   ChangePasswordRequestSchema,
   MeResponseSchema,
@@ -19,7 +19,7 @@ export const meAdminFixture = MeResponseSchema.parse({
   },
 });
 
-/** Thành viên vừa được Admin đặt mật khẩu tạm, chưa có passkey. */
+/** Tài khoản cũ vừa được Admin đặt mật khẩu tạm, chưa có passkey. */
 export const meMemberMustChangePasswordFixture = MeResponseSchema.parse({
   user: {
     id: "usr_3Fd8Wn5tQy6VbE2k",
@@ -36,9 +36,20 @@ export const changePasswordRequestFixture = ChangePasswordRequestSchema.parse({
   newPassword: "BuoiSang07giay",
 });
 
-export const adminResetPasswordRequestFixture = AdminResetPasswordRequestSchema.parse({
-  email: "lan.tran@kinetiq.local",
-  temporaryPassword: "MatKhauTam2026",
+/** Thành viên vừa vào bằng link mời, chưa tạo passkey: mọi API khác trả `PASSKEY_REQUIRED`. */
+export const meMemberNeedsPasskeyFixture = MeResponseSchema.parse({
+  user: {
+    id: "usr_9Kp4Rt2nWx7HcM5a",
+    email: "khoi.nguyen@kinetiq.local",
+    name: "Nguyễn Minh Khôi",
+    role: "member",
+    mustChangePassword: false,
+    hasPasskey: false,
+  },
+});
+
+export const acceptInviteRequestFixture = AcceptInviteRequestSchema.parse({
+  token: "q8Zt3VbN1xR7mK2pL9sW4yHc6Fj0Ud5Ga_EiOn-Te3A",
 });
 
 export const invalidCredentialsErrorFixture = AuthApiErrorSchema.parse({

@@ -9,6 +9,10 @@ describe("PasskeyCard", () => {
     it.todo("bấm 'Thêm passkey' gọi onAdd");
     it.todo("addButtonRef trỏ tới nút 'Thêm passkey' để nơi dùng đưa con trỏ về sau khi xoá");
   });
+  describe("mô tả theo tài khoản", () => {
+    it.todo("hasPassword mặc định: mô tả 'Đăng nhập bằng Face ID hoặc Touch ID thay cho mật khẩu.'");
+    it.todo("hasPassword=false: mô tả 'Bạn đăng nhập Kinetiq bằng Face ID hoặc vân tay. Thêm passkey trên máy mới để dùng được ở đó.'");
+  });
   describe("trạng thái trống", () => {
     it.todo("không có passkey: khối 'Chưa có passkey nào' và nút 'Thêm passkey', không có huy hiệu số lượng");
   });
@@ -16,6 +20,8 @@ describe("PasskeyCard", () => {
     it.todo("bấm thùng rác 'Xoá passkey iPhone 16 Pro' mở nhóm xác nhận, aria-expanded=true, chưa gọi onDelete");
     it.todo("mở xác nhận: con trỏ tới nút 'Giữ lại'");
     it.todo("bấm 'Xoá passkey' trong nhóm xác nhận gọi onDelete(id)");
+    it.todo("hasPassword mặc định (Admin): nhóm xác nhận ghi 'Mật khẩu vẫn dùng bình thường.'");
+    it.todo("hasPassword=false (thành viên): nhóm xác nhận ghi 'Hãy chắc là bạn còn passkey khác.' thay cho câu về mật khẩu");
     it.todo("bấm 'Giữ lại' đóng nhóm và trả con trỏ về nút thùng rác của dòng");
     it.todo("deletingId trùng dòng: nút xác nhận 'Đang xoá…', nút Giữ lại và thùng rác vô hiệu");
   });
@@ -25,6 +31,7 @@ describe("PasskeyCard", () => {
     it.todo("add-failed: 'Chưa thêm được passkey. Hãy thử lại sau ít phút.' role='alert'");
     it.todo("unsupported: 'Thiết bị này chưa hỗ trợ passkey.' và nút thêm vô hiệu");
     it.todo("delete-failed: 'Chưa xoá được passkey. Hãy thử lại sau ít phút.' role='alert'");
+    it.todo("last-passkey: 'Bạn cần giữ ít nhất một passkey để đăng nhập.' kèm 'Muốn đổi sang máy khác? Thêm passkey trên máy mới trước, rồi xoá passkey này.' với biểu tượng chìa khoá");
     it.todo("offline: thông báo ngoại tuyến");
   });
   describe("trợ năng", () => {

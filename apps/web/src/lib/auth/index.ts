@@ -26,7 +26,9 @@ export function getAuthClient(): AuthClient {
 export { DEFAULT_LOCK_SECONDS, toAuthFailure, type AuthErrorSource } from "./errors";
 export {
   CHANGE_PASSWORD_PATH,
+  INVITE_PATH,
   isPublicPath,
+  needsPasskey,
   resolveRoute,
   sanitizeNextPath,
   SIGN_IN_PATH,

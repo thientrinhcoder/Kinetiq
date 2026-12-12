@@ -127,8 +127,9 @@ function StatusNotice({ state, lockSeconds }: { state: LoginFormState; lockSecon
 }
 
 /**
- * Màn đăng nhập: email, mật khẩu, passkey. Chỉ trình bày; mọi lần gọi API nằm ở nơi dùng.
- * Lỗi sai email hoặc mật khẩu không chỉ ra ô nào sai (quy tắc không tiết lộ email có tồn tại).
+ * Màn đăng nhập: **Đăng nhập bằng passkey** là nút chính (thành viên chỉ có passkey, quy tắc 7); bên
+ * dưới là email và mật khẩu cho Admin. Chỉ trình bày; mọi lần gọi API nằm ở nơi dùng. Lỗi sai email
+ * hoặc mật khẩu không chỉ ra ô nào sai (quy tắc không tiết lộ email có tồn tại).
  */
 export function LoginForm({
   state = IDLE,
@@ -205,6 +206,26 @@ export function LoginForm({
 
       <StatusNotice state={state} lockSeconds={lockSeconds} />
 
+      <div className="flex min-w-0 flex-col gap-2">
+        <Button
+          className="w-full"
+          icon={<KeyRound />}
+          loading={passkeyPending}
+          loadingText="Đang chờ passkey…"
+          disabled={submitting || passkeyUnsupported}
+          onClick={onPasskey}
+        >
+          Đăng nhập bằng passkey
+        </Button>
+        <p className="text-footnote text-text-muted">Dùng Face ID, Touch ID hoặc vân tay trên máy đã tạo passkey.</p>
+      </div>
+
+      <div className="flex items-center gap-3 text-caption text-text-subtle">
+        <span aria-hidden="true" className="h-px flex-1 bg-border" />
+        <span>Admin đăng nhập bằng mật khẩu</span>
+        <span aria-hidden="true" className="h-px flex-1 bg-border" />
+      </div>
+
       <div className="flex min-w-0 flex-col gap-4">
         <TextField
           ref={emailRef}
@@ -241,35 +262,18 @@ export function LoginForm({
         />
       </div>
 
-      <div className="flex min-w-0 flex-col gap-3">
-        <Button
-          type="submit"
-          className="w-full"
-          loading={submitting}
-          loadingText="Đang đăng nhập…"
-          disabled={locked || passkeyPending}
-        >
-          Đăng nhập
-        </Button>
-        <div aria-hidden="true" className="flex items-center gap-3 text-caption text-text-subtle">
-          <span className="h-px flex-1 bg-border" />
-          hoặc
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <Button
-          variant="secondary"
-          className="w-full"
-          icon={<KeyRound />}
-          loading={passkeyPending}
-          loadingText="Đang chờ passkey…"
-          disabled={submitting || passkeyUnsupported}
-          onClick={onPasskey}
-        >
-          Đăng nhập bằng passkey
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="w-full"
+        loading={submitting}
+        loadingText="Đang đăng nhập…"
+        disabled={locked || passkeyPending}
+      >
+        Đăng nhập bằng mật khẩu
+      </Button>
 
-      <p className="text-footnote text-text-muted">{AUTH_MESSAGES.forgotPassword}</p>
+      <p className="text-footnote text-text-muted">{AUTH_MESSAGES.lostPasskey}</p>
     </form>
   );
 }

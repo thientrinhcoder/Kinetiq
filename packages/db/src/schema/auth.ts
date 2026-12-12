@@ -145,5 +145,37 @@ export const loginThrottle = pgTable(
   (t) => [check("login_throttle_failed_login_count_check", sql`${t.failedLoginCount} >= 0`)],
 );
 
+/**
+ * Link mời thành viên (docs/auth-account-rules.md, quy tắc 8 và 9): chỉ lưu SHA-256 của mã, dùng một
+ * lần, hết hạn sau 24 giờ. Mỗi thành viên có tối đa một link còn hiệu lực (index unique một phần).
+ * Không thuộc Better Auth; được đọc khi nhận link, trước khi có phiên, nên không bật RLS.
+ */
+export const memberInvite = pgTable(
+  "member_invite",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** SHA-256 (hex) của mã trong link; mã gốc không bao giờ lưu. */
+    tokenHash: text("token_hash").notNull().unique(),
+    /** Admin tạo link; null khi Admin đó đã bị xoá. */
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    expiresAt: timestamptz("expires_at").notNull(),
+    /** Thời điểm người nhận mở link thành công. */
+    usedAt: timestamptz("used_at"),
+    /** Thời điểm link bị thay bằng link mới. */
+    revokedAt: timestamptz("revoked_at"),
+  },
+  (t) => [
+    index("member_invite_user_id_idx").on(t.userId),
+    uniqueIndex("member_invite_one_active_per_user_uidx")
+      .on(t.userId)
+      .where(sql`${t.usedAt} is null and ${t.revokedAt} is null`),
+    check("member_invite_expiry_check", sql`${t.expiresAt} > ${t.createdAt}`),
+  ],
+);
+
 /** Toàn bộ bảng auth, truyền thẳng cho `drizzleAdapter(db, { schema: authSchema })`. */
 export const authSchema = { user, session, account, verification, passkey };

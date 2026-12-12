@@ -1,15 +1,17 @@
 "use client";
 
-import type { MemberSummary } from "@kinetiq/contracts";
+import type { MemberInvite, MemberSummary } from "@kinetiq/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminForbidden } from "@/components/admin/admin-forbidden";
 import { AdminPageLayout } from "@/components/admin/admin-page-layout";
 import type { CreateMemberValues } from "@/components/admin/admin-types";
 import { CreateMemberForm, type CreateMemberFormState } from "@/components/admin/create-member-form";
-import { MemberList, type MemberListState } from "@/components/admin/member-list";
+import { MemberList, type MemberListState, type MemberReissueState } from "@/components/admin/member-list";
 import {
   createMember,
   createMemberFailureKind,
+  issueInviteFailureKind,
+  issueMemberInvite,
   listMembers,
   memberListFailureKind,
 } from "@/lib/auth/members";
@@ -20,7 +22,6 @@ import type { ListMembersResult } from "@/lib/auth/types";
 const FORM_STATES = {
   idle: { kind: "idle" },
   submitting: { kind: "submitting" },
-  "weak-password": { kind: "weak-password" },
   "email-taken": { kind: "email-taken" },
   forbidden: { kind: "forbidden" },
   offline: { kind: "offline" },
@@ -52,6 +53,9 @@ function AdminMembers() {
   const [listState, setListState] = useState<MemberListState>(LIST_LOADING);
   const [formState, setFormState] = useState<CreateMemberFormState>(FORM_STATES.idle);
   const [highlightId, setHighlightId] = useState<string>();
+  const [reissue, setReissue] = useState<MemberReissueState>();
+  // Mốc so hạn link mời; cập nhật mỗi lần danh sách đổi để "Link hết hạn" đúng sau khi để trang lâu.
+  const [now, setNow] = useState(() => Date.now());
   // Máy chủ báo không còn quyền Admin (vai trò đổi khi phiên cũ còn giữ): thay cả trang.
   const [forbidden, setForbidden] = useState(false);
   const listRef = useRef(listState);
@@ -62,6 +66,7 @@ function AdminMembers() {
   const applyList = useCallback(
     (result: ListMembersResult) => {
       if (result.kind === "listed") {
+        setNow(Date.now());
         setListState({ kind: "ready", members: result.users });
         return;
       }
@@ -96,7 +101,7 @@ function AdminMembers() {
     setFormState(FORM_STATES.submitting);
     const result = await createMember(values);
     if (result.kind === "created") {
-      showCreated(result.user);
+      showCreated(result.user, result.invite);
       return;
     }
     const failure = createMemberFailureKind(result);
@@ -112,9 +117,46 @@ function AdminMembers() {
     setFormState(FORM_STATES[failure]);
   };
 
-  const showCreated = (user: MemberSummary) => {
-    setFormState({ kind: "success", member: { name: user.name, email: user.email } });
+  /** Thay dòng của một tài khoản bằng bản máy chủ vừa trả (passkey, link mời mới). */
+  const replaceMember = (user: MemberSummary) => {
+    setNow(Date.now());
+    setListState((current) =>
+      current.kind === "ready"
+        ? { kind: "ready", members: current.members.map((member) => (member.id === user.id ? user : member)) }
+        : current,
+    );
+  };
+
+  const handleReissue = async (memberId: string) => {
+    if (reissue?.kind === "submitting") return;
+    if (isOffline()) {
+      setReissue({ memberId, kind: "offline" });
+      return;
+    }
+    setReissue({ memberId, kind: "submitting" });
+    const result = await issueMemberInvite(memberId);
+    if (result.kind === "issued") {
+      setReissue({ memberId, kind: "issued", invite: result.invite });
+      replaceMember(result.user);
+      return;
+    }
+    const failure = issueInviteFailureKind(result);
+    if (failure === "session-ended") {
+      setReissue(undefined);
+      await refresh();
+      return;
+    }
+    if (failure === "forbidden") {
+      setForbidden(true);
+      return;
+    }
+    setReissue({ memberId, kind: failure });
+  };
+
+  const showCreated = (user: MemberSummary, invite: MemberInvite) => {
+    setFormState({ kind: "success", member: { name: user.name, email: user.email }, invite });
     setHighlightId(user.id);
+    setNow(Date.now());
     if (listRef.current.kind === "ready") {
       // Máy chủ xếp Admin trước rồi theo ngày tạo tăng dần, nên người mới luôn ở cuối.
       setListState((current) =>
@@ -133,7 +175,16 @@ function AdminMembers() {
   return (
     <AdminPageLayout
       createMember={<CreateMemberForm state={formState} onSubmit={(values) => void handleCreate(values)} />}
-      memberList={<MemberList state={listState} highlightId={highlightId} onRetry={() => void reload()} />}
+      memberList={
+        <MemberList
+          state={listState}
+          now={now}
+          reissue={reissue}
+          onReissue={(memberId) => void handleReissue(memberId)}
+          highlightId={highlightId}
+          onRetry={() => void reload()}
+        />
+      }
     />
   );
 }

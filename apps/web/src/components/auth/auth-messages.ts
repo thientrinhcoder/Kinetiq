@@ -22,7 +22,14 @@ export const AUTH_MESSAGES = {
   unauthenticated: "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
   forbidden: "Bạn không có quyền thực hiện thao tác này.",
   passkeyCancelled: "Đã huỷ đăng nhập bằng passkey.",
-  passkeyUnsupported: "Thiết bị này chưa hỗ trợ passkey. Hãy đăng nhập bằng mật khẩu.",
+  /** Màn đăng nhập: Admin còn mật khẩu, thành viên cần trình duyệt khác. */
+  passkeyUnsupported: "Thiết bị này chưa hỗ trợ passkey. Hãy mở bằng Safari hoặc Chrome bản mới.",
+  /** Bảng mã lỗi của docs/auth-account-rules.md, dòng "không hỗ trợ passkey". */
+  passkeyUnsupportedInvite: "Thiết bị này chưa hỗ trợ passkey. Hãy mở link bằng Safari hoặc Chrome bản mới.",
+  passkeyRequired: "Bạn cần tạo passkey trước khi tiếp tục.",
+  inviteInvalid: "Link mời không còn dùng được. Hãy nhờ Admin gửi link mới.",
+  lastPasskey: "Bạn cần giữ ít nhất một passkey để đăng nhập.",
+  lastPasskeyHint: "Muốn đổi sang máy khác? Thêm passkey trên máy mới trước, rồi xoá passkey này.",
 
   offlineTitle: "Bạn đang ngoại tuyến",
   offlineDescription: "Cần kết nối mạng để tiếp tục. Kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
@@ -37,12 +44,12 @@ export const AUTH_MESSAGES = {
   confirmPasswordRequired: "Nhập lại mật khẩu mới.",
   passwordMismatch: "Mật khẩu nhập lại chưa khớp.",
   passwordChanged: "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.",
-  forgotPassword: "Quên mật khẩu? Nhờ Admin đặt lại cho bạn.",
+  /** Lối thoát khi không đăng nhập được: thành viên nhờ Admin tạo link mới (quy tắc 9). */
+  lostPasskey: "Đổi máy hoặc mất passkey? Nhờ Admin tạo link mời mới cho bạn.",
   memberEmailRequired: "Nhập email của thành viên.",
-  memberNotFound: "Không tìm thấy thành viên có email này trong gia đình.",
+  /** Tài khoản cũ còn mật khẩu tạm, ở màn buộc đổi mật khẩu. */
   temporaryPasswordRequired: "Nhập mật khẩu tạm.",
   newPasswordSameAsCurrent: "Mật khẩu mới phải khác mật khẩu hiện tại.",
-  cannotResetOwnPassword: "Bạn không thể tự đặt lại mật khẩu của mình ở đây. Hãy dùng mục Đổi mật khẩu.",
   passkeyAddCancelled: "Đã huỷ thêm passkey.",
   passkeyAddUnsupported: "Thiết bị này chưa hỗ trợ passkey.",
   passkeyAddFailed: "Chưa thêm được passkey. Hãy thử lại sau ít phút.",
