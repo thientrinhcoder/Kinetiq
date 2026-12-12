@@ -10,7 +10,7 @@ import { ZONE_ROW_HEIGHT, zoneBarFraction } from "./chart-geometry";
 /*
  * Năm hàng nút vùng (docs/design/charts.md §7): nhãn rộng 52, rãnh cao 8 `ring-track`, thanh `strain`
  * dài theo phút / phút lớn nhất, số rộng 44 canh phải. Chạm chọn hàng: nền `surface-raised`,
- * `aria-pressed`, dòng đọc số `Vùng 2 · 24p`; chạm lại bỏ chọn.
+ * `aria-pressed`, dòng đọc số `Vùng 2 · 32p`; chạm lại bỏ chọn.
  */
 
 export interface ZoneRowView {
@@ -23,7 +23,7 @@ export interface ZoneRowView {
 export interface ZoneRowsProps {
   kind: ZoneKind;
   rows: ZoneRowView[];
-  /** Dòng đọc số khi chưa chọn: `Tổng 1g17p trong năm vùng`. */
+  /** Dòng đọc số khi chưa chọn: `Tổng 1g25p trong năm vùng`. */
   defaultTitle: string;
   demoSelected?: number;
 }

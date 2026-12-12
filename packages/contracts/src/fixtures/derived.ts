@@ -21,7 +21,11 @@ const WAKE_MIN = 370; // 06:10
 const BED_MIN = 1350; // 22:30
 const SAMPLE_SEC = 120; // bước 2 phút
 
+/** Giấc ngủ chính đêm trước: 23:00 ngày 30/11 tới lúc thức dậy 06:10. */
+const SLEEP_GAP: DerivedGap = { kind: "sleep", startMin: -60, endMin: WAKE_MIN };
+
 const ACTIVITY_GAPS: DerivedGap[] = [
+  SLEEP_GAP,
   { kind: "activity", startMin: 372, endMin: 444 }, // chạy 06:12–06:54 và 30 phút sau
   { kind: "unmeasured", startMin: 780, endMin: 840 }, // tháo đồng hồ 13:00–14:00
   { kind: "activity", startMin: 1065, endMin: 1130 }, // sức mạnh 17:45–18:20 và 30 phút sau
@@ -79,10 +83,11 @@ function stressDayFromSeries(gaps: DerivedGap[], sleepAvg: number) {
   } as const;
 }
 
-/** Ngày đeo đủ (tháo đồng hồ một giờ trưa), có cơn căng thẳng dải Cao chiều, hai khoảng vận động. */
+/** Ngày đeo đủ (tháo đồng hồ một giờ trưa), có cơn căng thẳng dải Cao chiều, khoảng ngủ đêm trước và hai khoảng vận động. */
 export const stressDayFullFixture = StressDaySchema.parse(stressDayFromSeries(ACTIVITY_GAPS, 12.3));
 
 const LOW_WEAR_GAPS: DerivedGap[] = [
+  SLEEP_GAP,
   { kind: "activity", startMin: 372, endMin: 444 },
   { kind: "unmeasured", startMin: 600, endMin: 1110 }, // tháo đồng hồ 10:00–18:30
 ];

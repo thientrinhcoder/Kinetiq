@@ -201,7 +201,7 @@ export default async function ChartShowcasePage({ searchParams }: { searchParams
         description="Trục 24 giờ có dải Ngủ, Vận động, Không đo; đường dừng ở mép khoảng trống, không nối qua."
       >
         <Specimen caption="stressDayFullFixture">
-          <DayCurve kind="stress" day={stressDayFullFixture} date={DATE} today={DATE} nowMinute={DEMO_NOW} sleep={SLEEP} />
+          <DayCurve kind="stress" day={stressDayFullFixture} date={DATE} today={DATE} nowMinute={DEMO_NOW} />
         </Specimen>
         <Specimen caption="stressDayLowWearFixture: thiếu dữ liệu đeo">
           <DayCurve
@@ -210,7 +210,6 @@ export default async function ChartShowcasePage({ searchParams }: { searchParams
             date={DATE}
             today={DATE}
             nowMinute={DEMO_NOW}
-            sleep={SLEEP}
             id="cang-thang-thieu-deo"
           />
         </Specimen>
@@ -221,7 +220,6 @@ export default async function ChartShowcasePage({ searchParams }: { searchParams
             date={DATE}
             today={DATE}
             nowMinute={DEMO_NOW}
-            sleep={SLEEP}
             id="cang-thang-dang-hoc"
           />
         </Specimen>

@@ -18,7 +18,7 @@ import { ZoneRows, type ZoneRowView } from "./zone-rows";
 /*
  * Thanh vùng nhịp tim và vùng công suất (docs/design/charts.md §7): năm hàng `ZoneTime`, mọi thanh màu
  * `strain`, nhãn `Vùng n` phân biệt vùng. Thành phần server dựng trạng thái và chữ của từng hàng; `ZoneRows`
- * (client) xử lý chạm chọn hàng (`Vùng 2 · 24p`).
+ * (client) xử lý chạm chọn hàng (`Vùng 2 · 32p`).
  */
 
 /** Thân dưới tiêu đề: dòng đọc số 48 + 12 + năm hàng 44. */

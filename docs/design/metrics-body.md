@@ -193,7 +193,7 @@ Mười mã có xu hướng của màn `body` đều có thẻ; thêm hai thẻ 
 | Ca (kịch bản mock) | Sinh hoạt | Cơ thể | Nước |
 |---|---|---|---|
 | Đầy đủ (`ready`, `bodyScreenFullFixture`) | Bảy thẻ, `8.432 bước` | C0 `Nang noãn`, C1–C5 | `1.750 ml` |
-| Chỉ Cirqa, chưa cân, không theo dõi chu kỳ (`cirqa-only`, `bodyScreenCirqaFixture`) | Như đầy đủ | Không C0; khối gộp mục 3.4 khi API trả `unsupported` (fixture hiện trả `no_data`, nên mock hiện bốn khối trống; xem báo cáo luồng) | Như đầy đủ |
+| Chỉ Cirqa, chưa cân, không theo dõi chu kỳ (`cirqa-only`, `bodyScreenCirqaFixture`) | Như đầy đủ | Không C0; khối gộp mục 3.4 (API và fixture đều trả `unsupported`) | Như đầy đủ |
 | Không có dữ liệu (`no-data`) | Mỗi thẻ khối trống `Chưa có dữ liệu trong 30 ngày` | Không C0; C1–C4 khối trống; C5 ẩn | Khối trống |
 | Đang học (`learning`) | Màn `body` không có biến thể đang học (số Garmin); thẻ nào có `TrendResponse.baseline = null` thì không vẽ dải nền, không ghi `so với nền` (`charts.md` §1.3) | Như đầy đủ | Như đầy đủ |
 | Đang tải, lỗi | `metrics-stress-energy.md` §1 | | |

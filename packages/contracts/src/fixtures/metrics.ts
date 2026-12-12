@@ -157,16 +157,19 @@ export const recoveryScreenFullFixture = RecoveryScreenResponseSchema.parse({
   abnormalHr: { thresholdBpm: 120, events: [] },
 });
 
-/** Cảnh báo `hrv_low_streak` 58 → 52 → 49 ms đang bật, HRV dưới nền. */
+/**
+ * Cảnh báo `hrv_low_streak` 53 → 51 → 49 ms đang bật. Nền HRV trên thang ln: tâm 58 ms, σ 0,08 (sàn σ), dải
+ * 53,5–62,8 ms; cả ba đêm có z ≤ −1,0 (ngưỡng 53,54 ms) nên cảnh báo bật đúng luật chuỗi 3 đêm.
+ */
 export const recoveryScreenAlertFixture = RecoveryScreenResponseSchema.parse({
   ...recoveryScreenFullFixture,
   metrics: buildScreenMetrics("recovery", {
     ...recoveryFullValues,
     "recovery.score": 49,
-    "hrv.night_avg": { value: 49, baseline: { mean: 58, sd: 5, low: 53.54, high: 62.83 } },
+    "hrv.night_avg": { value: 49, baseline: { mean: 58, sd: 4.645, low: 53.54, high: 62.83 } },
     "hrv.vendor_status": { text: "UNBALANCED" },
   }),
-  alerts: [{ code: "hrv_low_streak", series: [58, 52, 49], unit: "ms", baseline: 58 }],
+  alerts: [{ code: "hrv_low_streak", series: [53, 51, 49], unit: "ms", baseline: 58 }],
 });
 
 export const recoveryScreenNoDataFixture = RecoveryScreenResponseSchema.parse({
@@ -219,10 +222,14 @@ const strainFullValues: Partial<Record<MetricCode, MetricInput>> = {
 };
 
 const strainActivities = todayReadyFixture.activities;
-/** Tổng vùng nhịp tim của buổi chạy và buổi sức mạnh (xem `activityRunFixture`, `activityStrengthFixture`). */
+/**
+ * Thời gian ở từng vùng nhịp tim trong ngày: Vùng 2 `32p`, tổng `1g25p` như thiết kế màn Strain. Lớn hơn
+ * tổng hai buổi (`activityRunFixture` 42p, `activityStrengthFixture` 35p) vì tính cả phút ở vùng nhịp tim
+ * ngoài hai buổi đã ghi.
+ */
 const strainZones = [
   { zone: 1, minutes: 15 },
-  { zone: 2, minutes: 24 },
+  { zone: 2, minutes: 32 },
   { zone: 3, minutes: 22 },
   { zone: 4, minutes: 13 },
   { zone: 5, minutes: 3 },
@@ -389,13 +396,16 @@ export const fitnessScreenFullFixture = FitnessScreenResponseSchema.parse({
   fitnessAgeComponents: { bmi: 22.4, restingHr: 54, vigorousDaysAvg: 3.1, vigorousMinutesAvg: 142 },
 });
 
-/** Tài khoản chỉ đeo Cirqa: không có buổi chạy ngoài trời nên không có VO2 max; Endurance, Hill vẫn `unsupported`. */
+/**
+ * Tài khoản chỉ đeo Cirqa: không có buổi chạy ngoài trời nên chưa từng có VO2 max, trả `unsupported`
+ * (mã Garmin chưa từng có giá trị); Endurance, Hill vẫn `unsupported` theo danh mục.
+ */
 export const fitnessScreenCirqaFixture = FitnessScreenResponseSchema.parse({
   screen: "fitness",
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: buildScreenMetrics("fitness", { ...fitnessFullValues, "fitness.vo2max": { status: "no_data" }, "fitness.vendor_age": 38 }),
+  metrics: buildScreenMetrics("fitness", { ...fitnessFullValues, "fitness.vo2max": { status: "unsupported" }, "fitness.vendor_age": 38 }),
   series: buildScreenSeries("fitness", {}),
   hrZoneFloors: [110, 129, 147, 160, 170],
   fitnessAgeComponents: { bmi: 23.1, restingHr: 58, vigorousDaysAvg: 1.4, vigorousMinutesAvg: 46 },
@@ -449,13 +459,22 @@ export const bodyScreenFullFixture = BodyScreenResponseSchema.parse({
   series: buildScreenSeries("body", {}),
 });
 
-/** Tài khoản chỉ đeo Cirqa, chưa ghi cân nặng, không theo dõi chu kỳ (Garmin trả 204). */
+/**
+ * Tài khoản chỉ đeo Cirqa, chưa ghi cân nặng, không theo dõi chu kỳ (Garmin trả 204): mọi mã `body.*`
+ * nguồn Garmin và `cycle.phase` chưa từng có giá trị nên trả `unsupported`.
+ */
+const neverSeenBodyValues: Partial<Record<MetricCode, MetricInput>> = Object.fromEntries(
+  (["body.weight", "body.bmi", "body.fat_pct", "body.muscle", "body.bone", "body.water_pct", "body.visceral_fat", "body.metabolic_age", "body.weight_goal", "cycle.phase"] as const).map(
+    (code) => [code, { status: "unsupported" }],
+  ),
+);
+
 export const bodyScreenCirqaFixture = BodyScreenResponseSchema.parse({
   screen: "body",
   ...base,
   calibration: FULL,
   updatedAt: UPDATED_AT,
-  metrics: buildScreenMetrics("body", activityDayValues),
+  metrics: buildScreenMetrics("body", { ...activityDayValues, ...neverSeenBodyValues }),
   series: buildScreenSeries("body", {}),
 });
 
@@ -578,8 +597,8 @@ export const trendRecoveryLearning90Fixture = TrendResponseSchema.parse({
 /** Cân nặng 7 ngày của tài khoản chưa ghi cân nặng: `no_data`. */
 export const trendWeightNoDataFixture = emptyTrend("body.weight", 7, DATE);
 
-/** VO2 max 30 ngày của tài khoản chỉ có Cirqa: `no_data`. */
-export const trendVo2maxCirqaFixture = emptyTrend("fitness.vo2max", 30, DATE);
+/** VO2 max 30 ngày của tài khoản chỉ có Cirqa: chưa từng có giá trị nên `unsupported`. */
+export const trendVo2maxCirqaFixture = TrendResponseSchema.parse({ ...emptyTrend("fitness.vo2max", 30, DATE), status: "unsupported" });
 
 /** HRV 30 ngày của tài khoản có dữ liệu chu kỳ, kèm lớp giai đoạn. */
 export const trendHrvCycleFixture = TrendResponseSchema.parse({

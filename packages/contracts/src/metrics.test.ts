@@ -36,7 +36,7 @@ describe("metrics: phản hồi theo màn", () => {
   it.todo("màn Strain có hoạt động sắp theo startAt và năm vùng nhịp tim theo thứ tự 1–5 hoặc null");
   it.todo("màn Hồi phục có cảnh báo lệch nền dùng RecommendationAlert và mốc nhịp tim cao bất thường");
   it.todo("màn Stress có stressDay, energyDay (hoặc null) và sự kiện Body Battery sắp theo startAt");
-  it.todo("màn Thể lực có năm mốc vùng tăng dần hoặc null; tài khoản chỉ Cirqa có fitness.vo2max no_data");
+  it.todo("màn Thể lực có năm mốc vùng tăng dần hoặc null; tài khoản chỉ Cirqa có fitness.vo2max unsupported");
   it.todo("biên: màn không có dữ liệu vẫn đủ mọi mã, tất cả no_data hoặc unsupported, updatedAt có thể null");
   it.todo("biên: đang học 5/14 ngày, calibration learning, điểm no_data, không có nền");
   it.todo("lỗi: thiếu một mã, trùng mã hoặc lẫn mã màn khác bị từ chối kèm danh sách mã");

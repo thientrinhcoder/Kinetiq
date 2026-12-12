@@ -160,7 +160,7 @@ Nền `strain.day` của fixture là 10,8 ± 2,6: dải `8,2–13,4`. Các mã c
 
 | Trạng thái | 3 Tóm tắt | 4 Hoạt động | 5 Vùng | 6 Nhịp tim | 7 Tải | 8 Xu hướng |
 |---|---|---|---|---|---|---|
-| Đầy đủ (`strainScreenFullFixture`) | `12,4` `Vừa`, `+1,6 so với nền`, `11,1–14,1` | Hai buổi | Năm hàng (fixture: Vùng 2 `24p`) | Đường 24 giờ | Sáu dòng, ACWR `1,09 Tối ưu` | Bốn thẻ |
+| Đầy đủ (`strainScreenFullFixture`) | `12,4` `Vừa`, `+1,6 so với nền`, `11,1–14,1` | Hai buổi | Năm hàng (fixture: Vùng 2 `32p`) | Đường 24 giờ | Sáu dòng, ACWR `1,09 Tối ưu` | Bốn thẻ |
 | Đang học (`strainScreenLearningFixture`, 5/14) | `8,7` `Nhẹ`, không dòng so với nền; chip `Đang học cơ thể bạn (5/14 ngày)`; `Strain mục tiêu —` | `Chưa có hoạt động` | `Không có dữ liệu vùng nhịp tim` | Đường 24 giờ | `Tải 7 ngày 41 TRIMP`, dòng `Hiện khi có đủ 28 ngày dữ liệu.`, ba dòng không hỗ trợ | Ba thẻ (không ACWR), không dải nền |
 | Không có dữ liệu (`strainScreenNoDataFixture`) | Vòng `—`, bốn ô `—` | `Chưa có hoạt động` | `Không có dữ liệu vùng nhịp tim` | Trống | `Tải 7 ngày` `Không có dữ liệu`, dòng 28 ngày, ba dòng không hỗ trợ | Ba thẻ trống |
 | Thiết bị không hỗ trợ | — | — | — | — | Ba dòng Garmin | — |
@@ -423,7 +423,7 @@ Ngày Thứ Ba 01/12/2026 (fixture, mock trả đúng ngày này), hôm nay Th�
 | Phút vận động | mạnh `28p`, vừa `34p`, mục tiêu tuần `2g30p` |
 | Hoạt động | `Chạy bộ buổi sáng · Chạy bộ · 06:12 · 42p · 8,9 Strain`; `Tập sức mạnh · 17:45 · 35p · 6,1 Strain` |
 | Vùng nhịp tim (ví dụ của AC) | `Vùng 1 15p`, **`Vùng 2 · 32p`** (`129–146 nhịp/phút · Nền hiếu khí`), `Vùng 3 22p`, `Vùng 4 13p`, `Vùng 5 3p`; `Tổng 1g25p trong năm vùng` |
-| Vùng nhịp tim (fixture) | `strainScreenFullFixture`: Vùng 2 `24p`, tổng `1g17p`; `activityRunFixture`: Vùng 2 `9p`, tổng `42p` |
+| Vùng nhịp tim (fixture) | `strainScreenFullFixture`: Vùng 2 `32p`, tổng `1g25p`; `activityRunFixture`: Vùng 2 `9p`, tổng `42p` |
 | Nhịp tim trong ngày | `48–171 nhịp/phút` |
 | Tải | `86 TRIMP`, `79 TRIMP`, `1,09` `Tối ưu`, `Tải 7 ngày cao hơn 28 ngày 9%` |
 | Buổi chạy | `7,4 km`, `5:42/km`, `152 nhịp/phút`, `486 kcal`, `3,4` `Tempo`; `Chạy · 8 đoạn · 38p`; `1 km 5:12`, `5 km 28:08` |
