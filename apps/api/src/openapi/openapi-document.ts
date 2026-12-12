@@ -131,6 +131,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,
+            "503": errorResponse("SERVICE_UNAVAILABLE: chưa xếp được job tính lại điểm; hồ sơ không đổi, thử lại sau"),
           },
         },
       },

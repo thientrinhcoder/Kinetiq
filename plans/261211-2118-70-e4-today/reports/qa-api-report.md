@@ -11,7 +11,8 @@ Ngày chạy: 11/12/2026. Kết quả từng ca: [evidence/results-api.md](../ev
 
 ## DEF-01: hồ sơ lưu được nhưng điểm không được tính lại khi xếp job lỗi
 
-- **Mức:** trung bình. Cần quyết định hành vi, không phải sửa ngay.
+- **Trạng thái:** đã sửa theo quyết định của chủ dự án (12/12/2026): xếp job lỗi thì huỷ lần ghi hồ sơ và trả 503 `SERVICE_UNAVAILABLE` kèm thông báo tiếng Việt. Kiểm lại ở ca MT-W-15, evidence `evidence/weight/MT-W-15.txt`.
+- **Mức:** trung bình.
 - **Ca liên quan:** MT-W-09.
 - **Bước tái hiện:**
   1. Database chưa có schema `pgboss` (chưa chạy `queue:migrate`), như `kinetiq_e4_qa`.

@@ -26,5 +26,5 @@ Nhánh tích hợp `feat/e4-today`, ngày 11/12/2026 (Asia/Ho_Chi_Minh). Chi ti�
 | D-01, D-03, D-05 | Không phải lỗi: hành vi E1 và formula spec §2.2; đã sửa kịch bản |
 | D-07 | Biểu tượng dải Strain theo thiết kế E3, không đổi |
 | D-06 401 trong console ở `/thu-hom-nay` | Còn mở, mức thấp |
-| DEF-01 `PUT /api/me/profile` trả 200 khi xếp job tính lại lỗi | Chờ chủ dự án quyết định |
+| DEF-01 `PUT /api/me/profile` trả 200 khi xếp job tính lại lỗi | Đã sửa theo quyết định của chủ dự án: huỷ lần ghi và trả 503 kèm thông báo tiếng Việt; kiểm lại đạt (MT-W-15) |
 | DEF-02 Runbook thiếu `queue:migrate` | Đã sửa kịch bản |

@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { DEFAULT_TIMEZONE, ProfileSchema, type Profile, type UpdateProfileRequest } from "@kinetiq/contracts";
 import { profiles } from "@kinetiq/db";
 import { eq } from "drizzle-orm";
+import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
 import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 
@@ -10,6 +11,10 @@ import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js
 export const PROFILE_RECOMPUTE_DAYS = 28;
 
 const DAY_MS = 86_400_000;
+
+/** Thông báo khi không xếp được job tính lại: hồ sơ chưa đổi, người dùng chỉ cần lưu lại. */
+export const PROFILE_RECOMPUTE_UNAVAILABLE_MESSAGE =
+  "Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút.";
 
 /** `count` ngày liền nhau kết thúc ở ngày hiện tại theo giờ Việt Nam (gồm cả hai đầu), tăng dần. */
 export function recentVietnamDays(count: number = PROFILE_RECOMPUTE_DAYS, now: Date = new Date()): string[] {
@@ -52,21 +57,23 @@ export class ProfileService {
 
   /**
    * Upsert: chưa có dòng thì tạo với mặc định cho trường không gửi; đã có thì chỉ đổi trường có trong
-   * thân (gửi `null` là xoá giá trị). Sau khi lưu xếp job `recompute-scores` cho 28 ngày gần nhất để điểm
-   * khớp hồ sơ mới; xếp job lỗi chỉ ghi log vì hồ sơ đã lưu. Trả hồ sơ sau khi lưu.
+   * thân (gửi `null` là xoá giá trị). Trong cùng giao dịch xếp job `recompute-scores` cho 28 ngày gần nhất
+   * để điểm khớp hồ sơ mới. Xếp job lỗi thì huỷ giao dịch và trả 503 `SERVICE_UNAVAILABLE`: hồ sơ không bao
+   * giờ đổi mà điểm không được tính lại. Trả hồ sơ sau khi lưu.
    */
   async update(session: UserContextSession, changes: UpdateProfileRequest): Promise<Profile> {
-    const [row] = await this.userContext.run(session, (tx) =>
-      tx
+    const [row] = await this.userContext.run(session, async (tx) => {
+      const rows = await tx
         .insert(profiles)
         .values({ userId: session.user.id, ...DEFAULT_PROFILE, ...changes })
         .onConflictDoUpdate({ target: profiles.userId, set: { ...changes, updatedAt: new Date() } })
-        .returning(columns),
-    );
+        .returning(columns);
+      // Xếp job trước khi giao dịch commit: lỗi ở đây làm rollback lần ghi hồ sơ.
+      if (rows.length > 0) await this.enqueueRecompute(session.user.id);
+      return rows;
+    });
     if (!row) throw new Error("ProfileService: upsert không trả về dòng nào");
-    const profile = toProfile(row);
-    await this.enqueueRecompute(session.user.id);
-    return profile;
+    return toProfile(row);
   }
 
   private async enqueueRecompute(userId: string): Promise<void> {
@@ -74,6 +81,7 @@ export class ProfileService {
       await this.recomputeQueue.send({ userId, dates: recentVietnamDays() }, `profile-${randomUUID()}`);
     } catch (error) {
       this.logger.error(`Không xếp được job tính lại điểm sau khi đổi hồ sơ: ${error instanceof Error ? error.message : String(error)}`);
+      throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "SERVICE_UNAVAILABLE", PROFILE_RECOMPUTE_UNAVAILABLE_MESSAGE);
     }
   }
 }

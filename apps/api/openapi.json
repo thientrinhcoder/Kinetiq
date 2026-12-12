@@ -322,6 +322,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE: chưa xếp được job tính lại điểm; hồ sơ không đổi, thử lại sau",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
           }
         }
       }
@@ -1450,6 +1460,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SOURCE_NOT_CONNECTED",
+          "SERVICE_UNAVAILABLE",
           "INTERNAL"
         ]
       },

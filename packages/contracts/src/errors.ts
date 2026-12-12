@@ -9,6 +9,8 @@ export const ERROR_CODES = [
   "RATE_LIMITED",
   /** Nguồn dữ liệu chưa kết nối hoặc kết nối không dùng được (key sai, cần nhập lại); HTTP 409. */
   "SOURCE_NOT_CONNECTED",
+  /** Phụ thuộc nội bộ (hàng đợi job) tạm không dùng được, thao tác chưa có hiệu lực; HTTP 503. */
+  "SERVICE_UNAVAILABLE",
   "INTERNAL",
 ] as const;
 
