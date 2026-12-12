@@ -2,7 +2,7 @@ import type { FitnessScreenResponse, MetricCode } from "@kinetiq/contracts";
 import { useId } from "react";
 import { Card } from "@/components/ui/card";
 import { ListGroup, ListRow } from "@/components/ui/list-row";
-import { displayMetric, findMetric } from "@/lib/metrics/metric-values";
+import { viewMetric } from "@/lib/metrics/metric-display";
 import { zoneRows } from "./fitness-model";
 
 const SETTINGS: ReadonlyArray<{ code: MetricCode; label: string }> = [
@@ -21,10 +21,10 @@ export interface FitnessZonesProps {
  */
 export function FitnessZones({ screen }: FitnessZonesProps) {
   const titleId = useId();
-  const method = displayMetric(findMetric(screen.metrics, "zones.method"), "zones.method");
+  const method = viewMetric(screen.metrics, "zones.method");
   const settings = SETTINGS.flatMap(({ code, label }) => {
-    const shown = displayMetric(findMetric(screen.metrics, code), code);
-    return shown.status === "ok" ? [{ code, label, text: shown.text }] : [];
+    const shown = viewMetric(screen.metrics, code);
+    return shown.status === "ok" ? [{ code, label, text: shown.full }] : [];
   });
   const rows = zoneRows(screen.hrZoneFloors);
 
@@ -34,7 +34,7 @@ export function FitnessZones({ screen }: FitnessZonesProps) {
         <h2 id={titleId} className="text-headline text-text">
           Vùng nhịp tim
         </h2>
-        {method.status === "ok" ? <p className="text-caption text-text-muted">{method.text}</p> : null}
+        {method.status === "ok" ? <p className="text-caption text-text-muted">{method.full}</p> : null}
       </div>
       {settings.length > 0 ? (
         <dl className="m-0 flex min-w-0 flex-col">

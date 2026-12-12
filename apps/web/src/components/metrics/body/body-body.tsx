@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { isApiClientError } from "@/lib/api";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricsScreen } from "@/lib/metrics/load-metrics";
-import { findMetric, metricStatus } from "@/lib/metrics/metric-values";
+import { viewMetric } from "@/lib/metrics/metric-display";
 import { BodyComposition } from "./body-composition";
 import {
   ACTIVITY_CARDS,
@@ -66,7 +66,7 @@ export async function BodyBody({ date, today, range, scenario }: BodyBodyProps) 
 
   const common: Common = { date, today, range, scenario };
   // Chưa từng có số cân: bốn thẻ cân nặng và thẻ thành phần gộp một khối, không gọi xu hướng `body.*`.
-  const neverWeighed = metricStatus(findMetric(screen.metrics, "body.weight"), "body.weight") === "unsupported";
+  const neverWeighed = viewMetric(screen.metrics, "body.weight").status === "unsupported";
 
   return (
     <RangeScopeSection range={range}>

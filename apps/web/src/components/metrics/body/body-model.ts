@@ -1,5 +1,6 @@
 import { METRIC_CATALOG, type MetricCode, type MetricValue } from "@kinetiq/contracts";
-import { displayMetric, findMetric } from "@/lib/metrics/metric-values";
+import { EMPTY_VALUE } from "@/lib/format";
+import { viewMetric } from "@/lib/metrics/metric-display";
 
 /*
  * Mô hình thuần của màn Sinh hoạt và cơ thể (docs/design/metrics-body.md): các thẻ xu hướng theo mục và
@@ -44,8 +45,8 @@ export const COMPOSITION_CODES = ["body.bone", "body.water_pct", "body.visceral_
 /** `Mục tiêu 8.000 bước`; `null` khi mã không có số (không bịa số, không ghi 0). */
 export function noteText(metrics: ReadonlyArray<MetricValue>, note: BodyTrendCardSpec["note"]): string | null {
   if (!note) return null;
-  const shown = displayMetric(findMetric(metrics, note.code), note.code);
-  return shown.status === "ok" ? `${note.prefix} ${shown.text}` : null;
+  const shown = viewMetric(metrics, note.code);
+  return shown.status === "ok" ? `${note.prefix} ${shown.full}` : null;
 }
 
 export interface CompositionCell {
@@ -58,8 +59,8 @@ export interface CompositionCell {
 /** Bốn ô thành phần cơ thể khác; `null` khi cả bốn không có số (thẻ ẩn). */
 export function compositionCells(metrics: ReadonlyArray<MetricValue>): CompositionCell[] | null {
   const cells = COMPOSITION_CODES.map((code) => {
-    const shown = displayMetric(findMetric(metrics, code), code);
-    return { code, label: METRIC_CATALOG[code].nameVi, text: shown.text, ok: shown.status === "ok" };
+    const shown = viewMetric(metrics, code);
+    return { code, label: METRIC_CATALOG[code].nameVi, text: shown.status === "ok" ? shown.full : EMPTY_VALUE, ok: shown.status === "ok" };
   });
   if (!cells.some((cell) => cell.ok)) return null;
   return cells.map(({ code, label, text }) => ({ code, label, text }));

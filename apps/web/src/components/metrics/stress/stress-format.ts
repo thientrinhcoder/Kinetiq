@@ -1,5 +1,4 @@
 import {
-  METRIC_CATALOG,
   type BodyBatteryEvent,
   type EnergyDay,
   type MetricCode,
@@ -8,8 +7,9 @@ import {
   type ScoreCalibration,
   type StressDay,
 } from "@kinetiq/contracts";
-import { EMPTY_VALUE, formatDuration, formatMetricValue, formatNumber, formatTime, getVnDateParts, toVnDateKey } from "@/lib/format";
+import { formatDuration, formatNumber, formatTime, getVnDateParts, toVnDateKey } from "@/lib/format";
 import { translateLabel } from "@/lib/metrics/labels";
+import { viewMetric } from "@/lib/metrics/metric-display";
 
 /*
  * Hàm thuần của màn Stress và năng lượng (docs/design/metrics-stress-energy.md): chữ của số Garmin để đối
@@ -41,27 +41,13 @@ export const GARMIN_DURATION_ROWS = [
 /** Ba dòng `dl` đầu của khối số Garmin. */
 export const GARMIN_SUMMARY_CODES = ["stress.avg", "stress.max", "stress.qualifier"] as const satisfies ReadonlyArray<MetricCode>;
 
-export function findMetric(metrics: ReadonlyArray<MetricValue>, code: MetricCode): MetricValue | undefined {
-  return metrics.find((metric) => metric.code === code);
-}
-
-/** Số đã có giá trị (`status` ok, hữu hạn); `no_data`, `unsupported`, thiếu → `null`, không bao giờ 0. */
-export function metricNumber(metrics: ReadonlyArray<MetricValue>, code: MetricCode): number | null {
-  const metric = findMetric(metrics, code);
-  return metric?.status === "ok" && typeof metric.value === "number" && Number.isFinite(metric.value) ? metric.value : null;
-}
-
 /**
  * Chữ hiển thị của một mã Garmin: nhãn dịch cho mã `label` (`BALANCED` → `Cân bằng`), số theo danh mục cho
  * các mã còn lại; thiếu số trả `null` để nơi gọi ghi `Không có dữ liệu`.
  */
 export function garminText(metrics: ReadonlyArray<MetricValue>, code: MetricCode): string | null {
-  const metric = findMetric(metrics, code);
-  if (!metric || metric.status !== "ok") return null;
-  const spec = METRIC_CATALOG[code];
-  if (spec.format === "label") return metric.text ? translateLabel(code, metric.text) : null;
-  const text = formatMetricValue(spec, metric.value);
-  return text === EMPTY_VALUE ? null : text;
+  const view = viewMetric(metrics, code);
+  return view.status === "ok" ? view.full : null;
 }
 
 /** Cả bảy mã khối số Garmin đều không có số. */

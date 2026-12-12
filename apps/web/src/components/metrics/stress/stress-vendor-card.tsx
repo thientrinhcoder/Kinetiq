@@ -2,12 +2,12 @@ import { METRIC_CATALOG, type MetricValue } from "@kinetiq/contracts";
 import { spokenDuration } from "@/components/charts/chart-a11y";
 import { Card } from "@/components/ui/card";
 import { metricMinutes } from "@/lib/format";
+import { numberOf } from "@/lib/metrics/metric-display";
 import {
   GARMIN_DURATION_ROWS,
   GARMIN_SUMMARY_CODES,
   garminHasNoData,
   garminText,
-  metricNumber,
   STRESS_VENDOR_NOTE,
 } from "./stress-format";
 
@@ -47,7 +47,7 @@ export function StressVendorCard({ metrics }: StressVendorCardProps) {
           <dl aria-labelledby={DURATIONS_ID} className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-1">
             {GARMIN_DURATION_ROWS.map(([code, label]) => {
               const text = garminText(metrics, code);
-              const seconds = metricNumber(metrics, code);
+              const seconds = numberOf(metrics, code);
               return (
                 <div key={code} className="flex min-h-5 min-w-0 items-baseline gap-1.5 text-caption">
                   <dt className="min-w-0 text-text-muted">{label}</dt>
