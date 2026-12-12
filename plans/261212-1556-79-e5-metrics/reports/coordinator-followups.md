@@ -50,3 +50,9 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | be-today-spikes | Một lần kéo `daily-stress`, `body-battery` thật để so E(t) với Body Battery giờ đi ngủ | chủ dự án cho phép (gọi Garmin thật) | Mở |
 | be-today-spikes | `vigorousDaysAvg`/`vigorousMinutesAvg` là trung bình mỗi tuần trên 6 tuần; ngưỡng ngày mạnh của Garmin chưa xác định | — | Đã chốt |
 | be-today-spikes | Tin sáng chưa có chỗ dựng; E8 gọi `TodayService.getStressEnergy` hay route HTTP | E8 quyết | Mở |
+| fe-stress-energy | Bộ chọn ngày xuống ba dòng cạnh tiêu đề dài `Stress và năng lượng` ở 402px | luồng đánh bóng dùng chung (sau đợt 3) | Mở |
+| fe-stress-energy | `DayCurve` thiếu chỗ chân thẻ và câu đọc số mặc định thiếu `khi ngủ`, ngày cũ ghi `Trung bình cả ngày` | luồng đánh bóng dùng chung | Mở |
+| fe-stress-energy | `TrendChart` không có prop `aside`; nhãn `Ước tính từ nhịp tim` đang đặt tuyệt đối | luồng đánh bóng dùng chung | Mở |
+| fe-stress-energy | Khung xương Hôm nay chưa có chỗ cho thẻ Năng lượng (lệch bố cục khi tải) | luồng đánh bóng dùng chung | Mở |
+| fe-stress-energy | Mở thẳng `/chi-so/stress#nang-luong` không tự cuộn (mục nằm trong `Suspense`) | luồng đánh bóng dùng chung | Mở |
+| fe-stress-energy | Không có fixture xu hướng Căng thẳng/Năng lượng nên sáu thẻ xu hướng mock trống | luồng đánh bóng dùng chung (thêm fixture) | Mở |
