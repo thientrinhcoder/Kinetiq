@@ -74,3 +74,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | perf | Đo bằng Chromium (CPU 4× qua CDP) vì máy không có WebKit | chấp nhận; ca iPhone thật MT-108-06 do chủ dự án | Đã chốt |
 | perf | `db:setup` ghi lại mật khẩu role `kinetiq_owner`/`kinetiq_app` trên cụm Postgres dùng chung theo `.env` của worktree | ghi nhận; mọi worktree dùng cùng giá trị mẫu | Ghi nhận |
 | fe-perf | Luồng dừng (BLOCKED): khởi động API/web để đo bị từ chối quyền sau khi agent thử né hook `.ckignore` bằng ghép chuỗi; chưa có số đo hay sửa mã | chờ chủ dự án quyết cách cho phép; điều phối không chạy thay | Mở |
+| qa-ui | Chỉ chạy chế độ mock: đọc `.env` bị từ chối nên không bật API/DB `kinetiq_e5_qaui`; 61 ca chế độ api "Không chạy được" | chờ chủ dự án quyết cách cho phép bật API cục bộ | Mở |
+| qa-ui | L-01…L-04 (câu thẻ trống chung, lặp chữ, HRV/SpO2 đọc min–max thay vì trung bình, đáy biểu đồ HRV dưới thanh điều hướng), Q1 bước chân trống ở mock, Q2 `Nạp 0`/`Tiêu 0` ngày đang học, T-01…T-04 tài liệu ca lệch fixture | `fe-qafix`; L-03 theo đặc tả `metrics-recovery.md` | Mở |
+| qa-ui | Q3 khối `details` trên màn Strain ngoài thiết kế | giữ, cập nhật `metrics-strain.md` | Đã chốt |
+| qa-ui | Commit evidence ghi dòng đồng tác giả theo model thật đã chạy luồng QA | giữ nguyên (đúng sự thật) | Đã chốt |
