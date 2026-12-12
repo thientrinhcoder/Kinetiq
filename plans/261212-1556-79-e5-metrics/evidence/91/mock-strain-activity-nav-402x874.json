@@ -1,0 +1,59 @@
+{
+ "key": "strain-activity-nav",
+ "story": "91",
+ "cases": [
+  "MT-91-02",
+  "MT-90-07"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/strain?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Strain"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "activities",
+   "zones",
+   "heart-rate",
+   "load",
+   "details",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 2,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "urlAfterOpen": "/chi-so/hoat-dong/act-20261201-0612",
+  "urlAfterBack": "/chi-so/strain"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 39
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/strain",
+ "verdict": "Đạt"
+}

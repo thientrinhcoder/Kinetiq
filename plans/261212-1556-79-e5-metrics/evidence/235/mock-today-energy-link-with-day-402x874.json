@@ -1,0 +1,55 @@
+{
+ "key": "today-energy-link-with-day",
+ "story": "235",
+ "cases": [
+  "MT-235-09",
+  "MT-235-06"
+ ],
+ "size": "402x874",
+ "url": "/?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thứ Ba, 01/12"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 132,
+  "slots": [
+   "date-stepper",
+   "sync",
+   "score-row",
+   "recommendation",
+   "energy-card",
+   "metrics",
+   "activities",
+   "journal"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 4,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "href": "/chi-so/stress?ngay=2026-12-01#nang-luong"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 34
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/?ngay=2026-12-01",
+ "verdict": "Đạt"
+}

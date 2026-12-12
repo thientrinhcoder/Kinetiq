@@ -1,0 +1,60 @@
+{
+ "key": "today-energy-card",
+ "story": "235",
+ "cases": [
+  "MT-235-01",
+  "MT-235-02",
+  "MT-235-07",
+  "MT-235-08",
+  "MT-235-10"
+ ],
+ "size": "402x874",
+ "url": "/",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hôm nay, 12/12"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 132,
+  "slots": [
+   "date-stepper",
+   "sync",
+   "score-row",
+   "recommendation",
+   "energy-card",
+   "metrics",
+   "activities",
+   "journal"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 4,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "label": "Năng lượng 58 trên 100, mức Ổn. Lúc dậy 94, nạp 64, tiêu 36. Body Battery của Garmin 61, để đối chiếu. Cập nhật lúc 16 giờ 12. Xem chi tiết Năng lượng.",
+  "href": "/chi-so/stress#nang-luong"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 31
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/",
+ "verdict": "Đạt",
+ "evidence": "evidence/235/MT-235-02-402x874.png"
+}

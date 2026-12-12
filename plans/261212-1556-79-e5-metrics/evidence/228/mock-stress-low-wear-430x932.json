@@ -1,0 +1,57 @@
+{
+ "key": "stress-low-wear",
+ "story": "228",
+ "cases": [
+  "MT-100-03",
+  "MT-228-05"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/stress?ngay=2026-12-01&kich-ban=stress-low-wear",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Stress và năng lượng"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "stress-day",
+   "stress-vendor",
+   "energy-day",
+   "energy-vendor",
+   "energy-events",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 8,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "10:00–18:30"
+ ],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/stress?ngay=2026-12-01&kich-ban=stress-low-wear",
+ "verdict": "Lỗi",
+ "evidence": "evidence/228/MT-228-05-430x932.png"
+}
