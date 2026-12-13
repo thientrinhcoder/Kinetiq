@@ -134,6 +134,13 @@
       "when": 1797145139706,
       "tag": "0018_scores_training_status_kind_hrv_status",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797146769102,
+      "tag": "0019_scores_readiness_kind",
+      "breakpoints": true
     }
   ]
 }

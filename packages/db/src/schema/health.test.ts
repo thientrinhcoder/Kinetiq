@@ -72,11 +72,12 @@ describe("schema health: activities", () => {
 describe("schema health: scores", () => {
   it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
   it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
-  it("kind nhận năm giá trị và migration nới ràng buộc đúng năm giá trị đó", () => {
-    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress", "training_status"]);
-    const sql = readFileSync(new URL("../../drizzle/0018_scores_training_status_kind_hrv_status.sql", import.meta.url), "utf8");
-    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress', 'training_status'))`);
-    expect(sql).toContain('ADD COLUMN "hrv_status" text');
+  it("kind nhận sáu giá trị và migration nới ràng buộc đúng sáu giá trị đó", () => {
+    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress", "training_status", "readiness"]);
+    const sql = readFileSync(new URL("../../drizzle/0019_scores_readiness_kind.sql", import.meta.url), "utf8");
+    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress', 'training_status', 'readiness'))`);
+    const previous = readFileSync(new URL("../../drizzle/0018_scores_training_status_kind_hrv_status.sql", import.meta.url), "utf8");
+    expect(previous).toContain('ADD COLUMN "hrv_status" text');
   });
   it.todo("confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");

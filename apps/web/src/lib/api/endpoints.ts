@@ -2,6 +2,7 @@ import {
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  ReadinessDaySchema,
   ScoreDaySchema,
   SourceConnectionSchema,
   StressDaySchema,
@@ -86,6 +87,13 @@ export const endpoints = {
       method: "GET",
       path: `/api/training-status/${encodeURIComponent(date)}`,
       response: TrainingStatusDaySchema,
+    }),
+  /** Sẵn sàng tập một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
+  readinessDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/readiness/${encodeURIComponent(date)}`,
+      response: ReadinessDaySchema,
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),

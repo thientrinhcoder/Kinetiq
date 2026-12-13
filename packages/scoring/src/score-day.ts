@@ -9,11 +9,13 @@
 //   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
 //   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) → 9. Căng thẳng D →
 //   10. Trạng thái tập luyện D (chuỗi tải riêng tới 112 ngày trước D, xem `training-status-day.ts`).
+//   11. Sẵn sàng tập D (Hồi phục, Sleep Score, nợ ngủ, ACWR hôm trước, giờ hồi phục, căng thẳng hôm qua đã lưu).
 //
 // Hồi phục, Giấc ngủ, Strain, Căng thẳng chỉ dùng dữ liệu trong `[D − 31, D + 1]` (Trạng thái tập luyện đọc tới 112 ngày
 // trước D), nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
-// đêm trước tính lại từ dữ liệu.
+// đêm trước tính lại từ dữ liệu. Ngoại lệ duy nhất là `stress.avg` của các ngày trước (`stressHistory`) cho căng thẳng
+// hôm qua của Sẵn sàng tập, vì dựng lại 29 chuỗi căng thẳng trong mỗi lần tính một ngày là quá nặng.
 //
 // Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
 // chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
@@ -29,6 +31,7 @@ import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./r
 import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
 import { computeDayStrain, resolveHrMax } from "./strain.js";
 import { computeDayStress, type StressPoint, type StressDurationKey } from "./stress.js";
+import { scoreReadinessDay, type ScoreDayStressAvg, type StoredReadinessComponents } from "./readiness-day.js";
 import { scoreTrainingStatusDay, type StoredTrainingStatusComponents } from "./training-status-day.js";
 import type { Vo2MaxMeasure } from "./training-status.js";
 import { targetStrain } from "./target-strain.js";
@@ -127,6 +130,11 @@ export interface ScoreDataset {
   stressDays?: readonly ScoreDayStressRow[];
   /** Các lần đo VO2 max (ml/kg/phút) quanh ngày tính; thiếu thì xu hướng "không rõ". */
   vo2Max?: readonly Vo2MaxMeasure[];
+  /**
+   * `stress.avg` đã lưu của các ngày trước D (khoảng 29 ngày), cho căng thẳng hôm qua của Sẵn sàng tập. Thiếu hoặc
+   * không có ngày D − 1 thì bỏ thành phần đó. `recomputeScores` bổ sung điểm vừa tính của các ngày nhỏ hơn.
+   */
+  stressHistory?: readonly ScoreDayStressAvg[];
 }
 
 export interface ScoreDayInput extends ScoreDataset {
@@ -205,15 +213,16 @@ export type ScoreDayRecord =
   | (RecordBase & { kind: "sleep"; components: StoredSleepComponents })
   | (RecordBase & { kind: "strain"; components: StoredStrainComponents })
   | (RecordBase & { kind: "stress"; components: StoredStressComponents })
-  | (RecordBase & { kind: "training_status"; components: StoredTrainingStatusComponents });
+  | (RecordBase & { kind: "training_status"; components: StoredTrainingStatusComponents })
+  | (RecordBase & { kind: "readiness"; components: StoredReadinessComponents });
 
-export type { StoredTrainingStatusComponents };
+export type { StoredReadinessComponents, StoredTrainingStatusComponents };
 
 export type ScoreKind = ScoreDayRecord["kind"];
 
 export interface ScoreDayResult {
   date: LocalDate;
-  /** Tối đa năm bản ghi, thứ tự `recovery`, `sleep`, `strain`, `stress`, `training_status`. */
+  /** Tối đa sáu bản ghi, thứ tự `recovery`, `sleep`, `strain`, `stress`, `training_status`, `readiness`. */
   records: ScoreDayRecord[];
 }
 
@@ -509,6 +518,17 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const training = scoreTrainingStatusDay(input, today);
   if (training) {
     records.push({ kind: "training_status", value: training.value, confidence: training.confidence, components: training.components });
+  }
+  // 11. Sẵn sàng tập (Spec §20): cần Hồi phục đã ghi, Sleep Score Garmin, nợ ngủ, chuỗi tải và căng thẳng hôm qua đã lưu.
+  const readiness = scoreReadinessDay(input, today, {
+    recovery: recoveryWritten ? recovery.value : null,
+    recoveryProvisional: recovery.flags.includes("provisional"),
+    vendorSleepScore: mainSleep?.vendorSleepScore ?? null,
+    sleepDebtMin: sleep.value !== null ? sleep.needParts.debtMin : null,
+    wakeAt: mainSleep?.sleepEnd ?? null,
+  });
+  if (readiness) {
+    records.push({ kind: "readiness", value: readiness.value, confidence: readiness.confidence, components: readiness.components });
   }
   return { date: input.date, records };
 }

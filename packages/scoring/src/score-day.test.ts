@@ -3,6 +3,7 @@ import {
   StoredSleepComponentsSchema,
   StoredStrainComponentsSchema,
   StoredStressComponentsSchema,
+  StoredReadinessComponentsSchema,
   StoredTrainingStatusComponentsSchema,
 } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
@@ -128,7 +129,7 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
   const result = scoreDay({ ...dataset(vectorPlan), date: D });
 
   it("ghi đủ ba bản ghi Hồi phục, Giấc ngủ, Strain, nền 28 ngày nên confidence full", () => {
-    expect(result.records.map((r) => r.kind).sort()).toEqual(["recovery", "sleep", "strain", "training_status"]);
+    expect(result.records.map((r) => r.kind).sort()).toEqual(["readiness", "recovery", "sleep", "strain", "training_status"]);
     for (const r of result.records) expect(r.confidence).toBe("full");
   });
 
@@ -175,6 +176,7 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
       strain: StoredStrainComponentsSchema.strict(),
       stress: StoredStressComponentsSchema.strict(),
       training_status: StoredTrainingStatusComponentsSchema.strict(),
+      readiness: StoredReadinessComponentsSchema.strict(),
     };
     for (const r of result.records) expect(() => shapes[r.kind].parse(r.components)).not.toThrow();
   });
@@ -285,7 +287,7 @@ describe("scoreDay: Căng thẳng (Spec §16)", () => {
 
   it("ghi thêm bản ghi stress sau strain; value là stress.avg, nền nhịp nghỉ và HRmax trùng Strain", () => {
     const result = withStress(stressRow(resting));
-    expect(result.records.map((r) => r.kind)).toEqual(["recovery", "sleep", "strain", "stress", "training_status"]);
+    expect(result.records.map((r) => r.kind)).toEqual(["recovery", "sleep", "strain", "stress", "training_status", "readiness"]);
     const stress = record(result.records, "stress")!;
     const strain = record(result.records, "strain")!;
     const strainRest = strain.components.components.find((c) => c.key === "hr_rest")!.value;

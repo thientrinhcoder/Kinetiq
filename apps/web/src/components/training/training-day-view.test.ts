@@ -2,7 +2,7 @@ import type { KinetiqTrainingStatus, TrainingStatusDay } from "@kinetiq/contract
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { explainRule, holdNote, hrvStatusLabel, sessionTitle, vo2Detail } from "./training-copy";
+import { acwrText, explainRule, holdNote, hrvStatusLabel, sessionTitle, vo2Detail } from "./training-copy";
 import { TrainingDayView } from "./training-day-view";
 
 const kinetiq: KinetiqTrainingStatus = {
@@ -133,6 +133,34 @@ describe("explainRule: câu giải thích theo luật (Spec §19.2)", () => {
     expect(explainRule({ ...base, rule: 6, acwr: 0.83 })).toContain("từ 0,8 đến dưới 1,0");
     expect(explainRule({ ...base, rule: 7, acwr: 1.08 })).toContain("từ 1,0 đến 1,3");
     expect(explainRule({ ...base, rule: 7, acwr: 1.4 })).toContain("từ 1,0 đến 1,5");
+  });
+});
+
+describe("ACWR trong câu giải thích không tự mâu thuẫn với ngưỡng so sánh", () => {
+  const base = { chainDays: 40, validSessions14d: 6, hrvStatus: "BALANCED", hrvBad: false, vo2: kinetiq.vo2 };
+
+  it("giá trị làm tròn hai chữ số bằng đúng ngưỡng thì hiện ba chữ số", () => {
+    expect(explainRule({ ...base, rule: 5, acwr: 0.7963 })).toBe("ACWR 0,796 nhỏ hơn 0,8: tải 7 ngày nhẹ hơn nền 28 ngày.");
+    expect(explainRule({ ...base, rule: 3, acwr: 0.8037, vo2: { trend: "down", delta: -0.7, first: null, last: null } })).toContain("ACWR 0,804 ở mức đủ tải (từ 0,8 trở lên)");
+    expect(explainRule({ ...base, rule: 2, acwr: 1.5042 })).toContain("ACWR 1,504 lớn hơn 1,5");
+    expect(explainRule({ ...base, rule: 4, acwr: 0.4961 })).toContain("ACWR 0,496 nhỏ hơn 0,5");
+  });
+
+  it("ba chữ số vẫn trùng ngưỡng thì thêm chữ số nữa", () => {
+    expect(acwrText(0.7998, [0.8])).toBe("0,7998");
+    expect(acwrText(1.2996, [1.0, 1.3])).toBe("1,2996");
+  });
+
+  it("giá trị không sát ngưỡng giữ hai chữ số", () => {
+    expect(explainRule({ ...base, rule: 5, acwr: 0.7 })).toContain("ACWR 0,70 nhỏ hơn 0,8");
+    expect(explainRule({ ...base, rule: 6, acwr: 0.83 })).toContain("ACWR 0,83 từ 0,8");
+    expect(explainRule({ ...base, rule: 7, acwr: 1.08 })).toContain("ACWR 1,08 từ 1,0");
+    expect(acwrText(1.1, [1.0, 1.3])).toBe("1,10");
+  });
+
+  it("đúng bằng ngưỡng: ba chữ số, không kéo dài thêm", () => {
+    expect(acwrText(0.8, [0.8])).toBe("0,800");
+    expect(acwrText(1.0, [1.0, 1.3])).toBe("1,000");
   });
 });
 

@@ -7,6 +7,8 @@
 // Trạng thái tập luyện đọc ngược xa hơn: tải một buổi, một lần đo VO2 max hay HRV Status của ngày d còn nằm trong
 // nhãn các ngày d … d + 27 (ACWR 28 ngày, cửa sổ VO2 max 28 ngày, phát lại nhãn 14 ngày), nên các thay đổi đó đánh
 // dấu thêm 27 ngày sau d, tới ngày `through` (thường là hôm nay) và không xa hơn.
+// Sẵn sàng tập của ngày d + 1 đọc căng thẳng, Hồi phục và buổi tập của ngày d, nên mọi ngày đổi còn đánh dấu thêm ngày sau nó
+// (tới `through`).
 import {
   physiologicalDayWindow,
   vietnamDateOf,
@@ -139,6 +141,10 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
   if (removed) addDaysOf(out, removed, wakeAfter, () => true);
 
   if (through !== undefined) {
+    for (const d of [...out]) {
+      const next = shiftDate(d, 1);
+      if (next <= through) out.add(next);
+    }
     const seeds = new Set<string>();
     for (const a of [...act.before, ...act.after, ...(removed?.activities ?? [])]) {
       for (const d of physiologicalDatesOfSpan(a.startAt, a.durationSeconds, wakeAfter)) seeds.add(d);

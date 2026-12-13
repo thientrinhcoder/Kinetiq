@@ -1258,6 +1258,85 @@
         }
       }
     },
+    "/api/readiness/{date}": {
+      "get": {
+        "operationId": "getReadinessDay",
+        "summary": "Sẵn sàng tập của chính mình trong một ngày: điểm 0–100, dải, các thành phần đóng góp kèm trọng số đã chia lại, giờ hồi phục còn lại lúc thức dậy và các buổi tập còn hồi phục (Kinetiq ước tính, luôn kèm nhãn Tạm tính cho tới khi đủ dữ liệu cảm nhận năng lượng)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-08"
+            },
+            "required": true,
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sẵn sàng tập của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm (thiếu Hồi phục hoặc dưới 4 thành phần): kinetiq = null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/today": {
       "get": {
         "operationId": "getToday",
@@ -3567,6 +3646,234 @@
       "TrainingStatusFlag": {
         "type": "string",
         "enum": [
+          "session_load_missing",
+          "trimp_fallback_used"
+        ]
+      },
+      "ReadinessDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "kinetiq": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KinetiqReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "kinetiq"
+        ],
+        "additionalProperties": false
+      },
+      "KinetiqReadiness": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "provisional",
+                  "full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "band": {
+            "$ref": "#/components/schemas/ReadinessBand"
+          },
+          "parts": {
+            "minItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessPart"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessKey"
+            }
+          },
+          "recoveryHours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 96
+          },
+          "recoverySessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessRecoverySession"
+            }
+          },
+          "wakeAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "confidence",
+          "provisional",
+          "band",
+          "parts",
+          "missing",
+          "recoveryHours",
+          "recoverySessions",
+          "wakeAt",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessBand": {
+        "type": "string",
+        "enum": [
+          "very_ready",
+          "ready",
+          "moderate",
+          "low"
+        ]
+      },
+      "ReadinessPart": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ReadinessKey"
+          },
+          "value": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "share": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "contribution": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "score",
+          "weight",
+          "share",
+          "contribution"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessKey": {
+        "type": "string",
+        "enum": [
+          "recovery",
+          "sleep_score",
+          "sleep_debt",
+          "load",
+          "recovery_time",
+          "stress"
+        ]
+      },
+      "ReadinessRecoverySession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "load": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source": {
+            "$ref": "#/components/schemas/TrainingLoadSource"
+          },
+          "needHours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hoursSinceEnd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "remainingHours": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "endAt",
+          "load",
+          "source",
+          "needHours",
+          "hoursSinceEnd",
+          "remainingHours"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessFlag": {
+        "type": "string",
+        "enum": [
+          "readiness_uncalibrated",
           "session_load_missing",
           "trimp_fallback_used"
         ]

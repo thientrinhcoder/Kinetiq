@@ -60,8 +60,11 @@ export interface RecomputeScoresLogEntry {
 }
 
 export interface RecomputeScoresDeps {
-  /** Đọc dữ liệu của người đó phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]`. `dates` tăng dần, không trùng. */
-  load(userId: string, dates: readonly string[]): Promise<ScoreDataset>;
+  /**
+   * Đọc dữ liệu của người đó phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]`. `dates` tăng dần, không trùng.
+   * `stressHistory` là điểm `stress` đã lưu ở đúng `algoVersion` này (29 ngày trước ngày nhỏ nhất tới ngày lớn nhất).
+   */
+  load(userId: string, dates: readonly string[], algoVersion: string): Promise<ScoreDataset>;
   /** Ghi các dòng của mọi ngày trong `scope.dates` trong một transaction. */
   save(rows: readonly ScoreRow[], scope: SaveScoresScope): Promise<void>;
   /** Mặc định: một dòng JSON ra stdout. */
@@ -102,11 +105,18 @@ export async function recomputeScores(
   const algoVersion = input.algoVersion ?? ALGO_VERSION;
   if (!algoVersion.trim()) throw new RangeError("Tính lại điểm cần algoVersion không rỗng.");
   const dates = [...new Set(input.dates)].sort();
-  const dataset = await deps.load(input.userId, dates);
+  const dataset = await deps.load(input.userId, dates, algoVersion);
 
+  // Các ngày tính theo thứ tự tăng dần; căng thẳng vừa tính của ngày trước vào nền căng thẳng của ngày sau trong
+  // cùng lần chạy, kể cả khi dòng đã lưu còn là bản cũ.
+  const stressHistory = new Map((dataset.stressHistory ?? []).map((h) => [h.date, h]));
   const rows: ScoreRow[] = [];
   for (const date of dates) {
-    for (const record of scoreDay({ ...dataset, date }).records) {
+    const { records } = scoreDay({ ...dataset, stressHistory: [...stressHistory.values()], date });
+    const stress = records.find((r) => r.kind === "stress");
+    if (stress) stressHistory.set(date, { date, avg: stress.value, coverage: stress.components.coverage });
+    else stressHistory.delete(date);
+    for (const record of records) {
       rows.push({
         userId: input.userId,
         scoreDate: date,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreDataRange, trainingDataRange } from "./score-store.js";
+import { scoreDataRange, stressHistoryRange, trainingDataRange } from "./score-store.js";
 
 describe("loadScoreDataset", () => {
   it.todo("đọc sleeps, daily_metrics, profiles trong [ngày nhỏ nhất − 31, ngày lớn nhất + 1] dưới withUserContext của chính người đó");
@@ -44,5 +44,14 @@ describe("trainingDataRange", () => {
     const { from } = scoreDataRange(["2026-12-08"]);
     expect(trainingDataRange(["2026-12-08"]).hrFrom < from).toBe(true);
     expect(() => trainingDataRange([])).toThrow(RangeError);
+  });
+});
+
+describe("stressHistoryRange", () => {
+  it("ngày nhỏ nhất 2026-12-08, lớn nhất 2026-12-10: từ 29 ngày trước ngày nhỏ nhất tới ngày lớn nhất", () => {
+    expect(stressHistoryRange(["2026-12-10", "2026-12-08"])).toEqual({ from: "2026-11-09", to: "2026-12-10" });
+  });
+  it("danh sách rỗng ném RangeError", () => {
+    expect(() => stressHistoryRange([])).toThrow(RangeError);
   });
 });

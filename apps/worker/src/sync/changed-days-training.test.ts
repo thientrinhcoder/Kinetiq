@@ -94,3 +94,27 @@ describe("changedPhysiologicalDays: ngày Trạng thái tập luyện phải tí
     expect(out).toEqual(["2026-12-02"]);
   });
 });
+
+const hrSample = (at: string) => ({ ts: new Date(at), bpm: 62, rawPayloadId: "raw" }) as NormalizedGarminData["hrSamples"][number];
+
+describe("changedPhysiologicalDays: ngày sau ngày đổi cho Sẵn sàng tập", () => {
+  it("ngày có số đo đổi kéo theo ngày kế tiếp (đọc căng thẳng và Hồi phục hôm qua), không quá ngày through", () => {
+    const out = changedPhysiologicalDays({
+      before: empty,
+      after: { ...empty, hrSamples: [hrSample("2026-12-12T05:00:00Z")] },
+      through: "2026-12-13",
+    });
+    expect(out).toEqual(["2026-12-12", "2026-12-13"]);
+    const capped = changedPhysiologicalDays({
+      before: empty,
+      after: { ...empty, hrSamples: [hrSample("2026-12-13T05:00:00Z")] },
+      through: "2026-12-13",
+    });
+    expect(capped).toEqual(["2026-12-13"]);
+  });
+
+  it("không có through thì không mở rộng", () => {
+    const out = changedPhysiologicalDays({ before: empty, after: { ...empty, hrSamples: [hrSample("2026-12-05T05:00:00Z")] } });
+    expect(out).toEqual(["2026-12-05"]);
+  });
+});

@@ -1,15 +1,18 @@
-import type { TrainingStatusDay } from "@kinetiq/contracts";
+import type { ReadinessDay, TrainingStatusDay } from "@kinetiq/contracts";
 import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ReadinessCard } from "@/components/readiness/readiness-card";
+import { ReadinessSkeleton } from "@/components/readiness/readiness-skeleton";
 import { TrainingDayView } from "@/components/training/training-day-view";
 import { TrainingSkeleton } from "@/components/training/training-skeleton";
 import { DateStepper } from "@/components/today/date-stepper";
 import { TodayError } from "@/components/today/today-error";
 import { TodaySessionExpired } from "@/components/today/today-session-expired";
 import { isApiClientError } from "@/lib/api";
+import { loadReadinessDay } from "@/lib/readiness/load-readiness-day";
 import { loadTrainingStatusDay } from "@/lib/training/load-training-status-day";
 import { TRAINING_PATH, trainingDateHref } from "@/lib/training/training-route";
 import { currentVnDate, parseViewedDate } from "@/lib/today/today-date";
@@ -18,7 +21,8 @@ export const metadata: Metadata = { title: "Tập luyện" };
 
 const DATE_HEADING_ID = "tieu-de-ngay-tap-luyen";
 
-// Màn Tập luyện `/chi-so/tap-luyen?ngay=2026-12-08`, lấy nhãn từ `GET /api/training-status/:date`. Chọn ngày bằng
+// Màn Tập luyện `/chi-so/tap-luyen?ngay=2026-12-08`: thẻ Sẵn sàng tập ở đầu (`GET /api/readiness/:date`), rồi nhãn từ
+// `GET /api/training-status/:date`. Chọn ngày bằng
 // `?ngay=` như màn Hôm nay; ngày tương lai hoặc sai dạng về hôm nay.
 export default async function TrainingPage({ searchParams }: PageProps<"/chi-so/tap-luyen">) {
   const params = await searchParams;
@@ -44,11 +48,27 @@ export default async function TrainingPage({ searchParams }: PageProps<"/chi-so/
         hrefFor={(target) => trainingDateHref(target, today)}
       />
       {/* Khoá theo ngày: đổi ngày hiện khung xương ngay, không giữ nội dung ngày cũ tới khi dữ liệu về. */}
+      <Suspense key={`san-sang-${date}`} fallback={<ReadinessSkeleton />}>
+        <ReadinessContent date={date} />
+      </Suspense>
       <Suspense key={date} fallback={<TrainingSkeleton />}>
         <TrainingDayContent date={date} />
       </Suspense>
     </section>
   );
+}
+
+async function ReadinessContent({ date }: { date: string }) {
+  let day: ReadinessDay;
+  try {
+    day = await loadReadinessDay(date);
+  } catch (error) {
+    if (!isApiClientError(error)) throw error;
+    // Phiên hết hạn: khối Trạng thái bên dưới đã hiện thông báo đăng nhập lại, không lặp ở đây.
+    if (error.kind === "unauthorized") return null;
+    return <TodayError message={error.userMessage} />;
+  }
+  return <ReadinessCard day={day} />;
 }
 
 async function TrainingDayContent({ date }: { date: string }) {

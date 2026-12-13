@@ -6,6 +6,8 @@
 // - Nhịp cao nhất theo ngày lịch từ `hr_samples` (dự phòng HRmax 28 ngày).
 // - Căng thẳng: `readStressDays` (cùng cửa sổ với Strain, mẫu rộng thêm ±5 phút, giấc ngủ chính, mọi buổi tập).
 // - Cân nặng chưa có nguồn: `null`.
+// - Sẵn sàng tập (Spec §20) đọc `stress.avg` đã lưu (đúng `algo_version` đang ghi) của 29 ngày trước ngày nhỏ nhất, cho
+//   căng thẳng hôm qua và nền 28 ngày của nó; chuỗi tải và buổi tập lấy từ cửa sổ của Trạng thái tập luyện.
 // - Trạng thái tập luyện (Spec §19) đọc xa hơn: cửa sổ Strain từng ngày tới 112 ngày trước, nền nhịp nghỉ và nhịp cao nhất
 //   tới 28 ngày trước đó (cho TRIMP dự phòng), HRV Status ở `daily_metrics`, VO2 max ở `daily_vo2max`.
 import {
@@ -20,6 +22,7 @@ import {
   type DataSource,
 } from "@kinetiq/db";
 import {
+  ALGO_VERSION,
   SCORE_DAY_LOOKBACK_DAYS,
   TRAINING_STATUS,
   BASELINE,
@@ -53,6 +56,16 @@ export function scoreDataRange(dates: readonly string[]): { from: string; to: st
   if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
   const sorted = [...dates].sort();
   return { from: shiftDate(sorted[0]!, -SCORE_DAY_LOOKBACK_DAYS), to: shiftDate(sorted.at(-1)!, 1) };
+}
+
+/**
+ * Khoảng ngày đọc điểm `stress` đã lưu cho Sẵn sàng tập của `dates`: nền 28 ngày của hôm qua (ngày nhỏ nhất − 1) đi
+ * ngược 28 ngày, tới ngày lớn nhất (các ngày trong `dates` được tính lại nên điểm mới đè điểm cũ khi chạy).
+ */
+export function stressHistoryRange(dates: readonly string[]): { from: string; to: string } {
+  if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
+  const sorted = [...dates].sort();
+  return { from: shiftDate(sorted[0]!, -(BASELINE.windowDays + 1)), to: sorted.at(-1)! };
 }
 
 /**
@@ -111,8 +124,10 @@ export async function loadScoreDataset(
   userId: string,
   dates: readonly string[],
   source: DataSource = "garmin",
+  algoVersion: string = ALGO_VERSION,
 ): Promise<ScoreDataset> {
   const { to } = scoreDataRange(dates);
+  const stressRange = stressHistoryRange(dates);
   const { hrFrom, baselineFrom, vo2From } = trainingDataRange(dates);
   const from = baselineFrom;
   const bounds = vietnamDayBounds({ from, to });
@@ -158,7 +173,23 @@ export async function loadScoreDataset(
       .from(dailyVo2max)
       .where(and(owner(dailyVo2max), between(dailyVo2max.metricDate, vo2From, to)))
       .orderBy(dailyVo2max.metricDate);
-    return { profile, sleepRows, metricRows, maxRows, vo2Rows };
+    const stressRows = await tx
+      .select({
+        date: scores.scoreDate,
+        avg: scores.value,
+        coverage: sql<number>`(${scores.components} ->> 'coverage')::float8`.mapWith(Number),
+      })
+      .from(scores)
+      .where(
+        and(
+          eq(scores.userId, userId),
+          eq(scores.kind, "stress"),
+          eq(scores.algoVersion, algoVersion),
+          between(scores.scoreDate, stressRange.from, stressRange.to),
+        ),
+      )
+      .orderBy(scores.scoreDate);
+    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows };
   });
   const hrProfile = await readHrProfile(db, userId, source);
 
@@ -212,6 +243,7 @@ export async function loadScoreDataset(
     hrDays,
     dailyMaxHr: base.maxRows,
     stressDays,
+    stressHistory: base.stressRows,
     vo2Max: base.vo2Rows.flatMap((r) => {
       const value = r.precise ?? r.whole;
       return value === null ? [] : [{ date: r.date, value }];

@@ -54,8 +54,19 @@ export interface TrainingStatusRecord {
   components: StoredTrainingStatusComponents;
 }
 
-/** Cho `scoreDay`: `today` là số ngày của `input.date`. Không có ngày nào có dữ liệu thì `null`. */
-export function scoreTrainingStatusDay(input: ScoreDayInput, today: number): TrainingStatusRecord | null {
+/** Chuỗi tải của Trạng thái tập luyện cho ngày `today`, kèm giờ kết thúc của từng buổi (Sẵn sàng tập cần giờ này). */
+export interface TrainingChain {
+  /** Liền nhau tăng dần, phần tử cuối là ngày tính; buổi nào cũng có `load` hoặc `source = "missing"`. */
+  days: TrainingDay[];
+  /** Giờ kết thúc của buổi theo mã buổi. */
+  endOf: ReadonlyMap<string, Date>;
+}
+
+/**
+ * Dựng chuỗi tải tới `today` (số ngày của `input.date`): từ ngày có dữ liệu đầu tiên nhưng không xa hơn
+ * `TRAINING_STATUS.lookbackDays` ngày trước. Không có ngày nào có dữ liệu thì `null`.
+ */
+export function buildTrainingChain(input: ScoreDayInput, today: number): TrainingChain | null {
   const lo = today - TRAINING_STATUS.lookbackDays;
   const hr = byDay(input.hrDays, lo, today);
   const hasData = (d: number) => {
@@ -115,10 +126,12 @@ export function scoreTrainingStatusDay(input: ScoreDayInput, today: number): Tra
   };
 
   const days: TrainingDay[] = [];
+  const endOf = new Map<string, Date>();
   for (let d = start; d <= today; d += 1) {
     const date = dateOf(d);
     const day = hr.get(d);
     const sessions: TrainingSession[] = [...(day?.activities ?? []), ...(day?.otherActivities ?? [])].map((a) => {
+      endOf.set(a.id, new Date(a.start.getTime() + Math.max(0, a.durationSec) * 1000));
       const sourceLoad = a.trainingLoad ?? null;
       const resolved = resolveSessionLoad(sourceLoad, sourceLoad === null ? trimpOfSession(d, a.id) : null);
       return { id: a.id, type: a.type, name: a.name, date, ...resolved };
@@ -126,7 +139,14 @@ export function scoreTrainingStatusDay(input: ScoreDayInput, today: number): Tra
     days.push({ date, sessions, hrvStatus: hrvOf.get(d)?.hrvStatus?.trim().toUpperCase() || null });
   }
 
-  const result = computeTrainingStatus({ days, vo2Max: input.vo2Max ?? [] });
+  return { days, endOf };
+}
+
+/** Cho `scoreDay`: `today` là số ngày của `input.date`. Không có ngày nào có dữ liệu thì `null`. */
+export function scoreTrainingStatusDay(input: ScoreDayInput, today: number): TrainingStatusRecord | null {
+  const chain = buildTrainingChain(input, today);
+  if (!chain) return null;
+  const result = computeTrainingStatus({ days: chain.days, vo2Max: input.vo2Max ?? [] });
   return {
     value: result.acwr,
     confidence: "full",

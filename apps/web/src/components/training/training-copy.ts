@@ -111,13 +111,26 @@ export function sessionTitle(type: string, name: string | null): string {
 
 const num = (value: number, digits = 2) => formatNumber(value, { fractionDigits: digits });
 
+/** Làm tròn tới `digits` chữ số thập phân (cùng cách làm tròn với `formatNumber`). */
+const roundTo = (value: number, digits: number) => Math.round(value * 10 ** digits) / 10 ** digits;
+
+/**
+ * ACWR để đưa vào câu giải thích. Hai chữ số, trừ khi giá trị làm tròn hai chữ số bằng đúng một ngưỡng mà câu so sánh
+ * (ví dụ 0,7963 là "0,80" nhưng nhỏ hơn 0,8): khi đó thêm chữ số cho tới lúc số hiển thị khác ngưỡng (tối đa 4 chữ số).
+ */
+export function acwrText(acwr: number, thresholds: readonly number[]): string {
+  if (!thresholds.some((t) => roundTo(acwr, 2) === t)) return num(acwr, 2);
+  let digits = 3;
+  while (digits < 4 && thresholds.some((t) => acwr !== t && roundTo(acwr, digits) === t)) digits += 1;
+  return num(acwr, digits);
+}
+
 /**
  * Câu giải thích vì sao ra nhãn thô của ngày, theo luật `rule` (Spec §19.2). Số lấy từ phần đã lưu.
  */
 export function explainRule(
   k: Pick<KinetiqTrainingStatus, "rule" | "acwr" | "chainDays" | "validSessions14d" | "hrvStatus" | "hrvBad" | "vo2">,
 ): string {
-  const acwr = num(k.acwr);
   const hrv = hrvStatusLabel(k.hrvStatus);
   const vo2Down = k.vo2.trend === "down" && k.vo2.delta !== null;
   const vo2Text = vo2Down ? `VO2 max giảm ${num(Math.abs(k.vo2.delta!), 1)} trong 28 ngày` : null;
@@ -129,24 +142,24 @@ export function explainRule(
         : `Chỉ có ${k.validSessions14d} buổi tập hợp lệ (tải từ 10 trở lên) trong 14 ngày, cần ít nhất 3 buổi.`;
     case 2:
       return k.acwr > 1.5
-        ? `ACWR ${acwr} lớn hơn 1,5: tải 7 ngày gấp ${acwr} lần nền 28 ngày.`
-        : `ACWR ${acwr} lớn hơn 1,3 và ${hrvText ?? "HRV Status ở mức xấu"}.`;
+        ? `ACWR ${acwrText(k.acwr, [1.5])} lớn hơn 1,5: tải 7 ngày gấp ${num(k.acwr)} lần nền 28 ngày.`
+        : `ACWR ${acwrText(k.acwr, [1.3])} lớn hơn 1,3 và ${hrvText ?? "HRV Status ở mức xấu"}.`;
     case 3: {
       const why = [vo2Text, k.hrvBad ? hrvText : null].filter((x): x is string => x !== null).join(" và ");
-      return `ACWR ${acwr} ở mức đủ tải (từ 0,8 trở lên) nhưng ${why || "thể lực hoặc HRV đang đi xuống"}.`;
+      return `ACWR ${acwrText(k.acwr, [0.8])} ở mức đủ tải (từ 0,8 trở lên) nhưng ${why || "thể lực hoặc HRV đang đi xuống"}.`;
     }
     case 4:
       return k.acwr < 0.5
-        ? `ACWR ${acwr} nhỏ hơn 0,5: tải 7 ngày chưa bằng nửa nền 28 ngày.`
-        : `ACWR ${acwr} nhỏ hơn 0,8 và ${vo2Text ?? "VO2 max đang giảm"}.`;
+        ? `ACWR ${acwrText(k.acwr, [0.5])} nhỏ hơn 0,5: tải 7 ngày chưa bằng nửa nền 28 ngày.`
+        : `ACWR ${acwrText(k.acwr, [0.8])} nhỏ hơn 0,8 và ${vo2Text ?? "VO2 max đang giảm"}.`;
     case 5:
-      return `ACWR ${acwr} nhỏ hơn 0,8: tải 7 ngày nhẹ hơn nền 28 ngày.`;
+      return `ACWR ${acwrText(k.acwr, [0.8])} nhỏ hơn 0,8: tải 7 ngày nhẹ hơn nền 28 ngày.`;
     case 6:
-      return `ACWR ${acwr} từ 0,8 đến dưới 1,0: tải 7 ngày thấp hơn nền 28 ngày một chút.`;
+      return `ACWR ${acwrText(k.acwr, [0.8, 1.0])} từ 0,8 đến dưới 1,0: tải 7 ngày thấp hơn nền 28 ngày một chút.`;
     default:
       return k.acwr > 1.3
-        ? `ACWR ${acwr} từ 1,0 đến 1,5 và không có dấu hiệu HRV hay VO2 max đi xuống; tải đang cao hơn nền nhưng chưa quá mức.`
-        : `ACWR ${acwr} từ 1,0 đến 1,3 và không có dấu hiệu HRV hay VO2 max đi xuống.`;
+        ? `ACWR ${acwrText(k.acwr, [1.0, 1.5])} từ 1,0 đến 1,5 và không có dấu hiệu HRV hay VO2 max đi xuống; tải đang cao hơn nền nhưng chưa quá mức.`
+        : `ACWR ${acwrText(k.acwr, [1.0, 1.3])} từ 1,0 đến 1,3 và không có dấu hiệu HRV hay VO2 max đi xuống.`;
   }
 }
 

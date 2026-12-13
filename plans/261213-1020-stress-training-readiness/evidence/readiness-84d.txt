@@ -1,0 +1,229 @@
+Sẵn sàng tập từng ngày, database kinetiq_e3_real (container kinetiq-postgres, cổng 5433). Chạy ngày 13/12/2026 (giờ Asia/Saigon).
+
+Sao lưu trước migration 0019
+  pg_dump -Fc kinetiq_e3_real (role quản trị, vì role chủ schema bị RLS FORCE chặn đọc dữ liệu cá nhân)
+  -> /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/data/db-backups/kinetiq_e3_real-261213-before-0019.dump
+  Kích thước: 1.159.020 byte (> 0).
+  Trước lệnh dump, pathname của KINETIQ_DATABASE_OWNER_URL và KINETIQ_DATABASE_URL đã được kiểm bằng
+  /kinetiq_e3_real (không in URL). Database kinetiq (dev) không bị chạm.
+
+Migration và tính lại
+  pnpm migrate (packages/db, KINETIQ_DATABASE_OWNER_URL trỏ kinetiq_e3_real): 0019_scores_readiness_kind.sql, "migrations applied
+  successfully". drizzle.__drizzle_migrations: 19 -> 20 dòng.
+  pnpm --filter @kinetiq/worker scores:recompute -- --user spike-owner --from 2026-09-19 --to 2026-12-13
+  (KINETIQ_DATABASE_URL trỏ kinetiq_e3_real; pathname của cả hai URL kiểm bằng /kinetiq_e3_real trước mỗi lệnh ghi):
+  86 ngày tính lại, 486 dòng ghi, 0 dòng xoá, algo_version 1.5.0 (79 recovery, 78 sleep, 86 strain, 86 stress,
+  86 training_status, 71 readiness).
+
+Dữ liệu cảm nhận năng lượng 1-5
+  Chưa có. Không có bảng hay cột nào lưu cảm nhận năng lượng trong lược đồ (packages/db/src/schema), API không có
+  endpoint nhật ký, và trang /nhat-ky chỉ là khối giới thiệu. Số ngày cảm nhận = 0 nên mọi điểm luôn mang cờ
+  readiness_uncalibrated và nhãn "Tạm tính" (không tạo dữ liệu giả). Hồi phục nền 7-13 ngày cũng gắn Tạm tính (7 ngày đầu).
+
+Cách đọc: "Sẵn sàng" là điểm 0-100 chưa làm tròn của scores.value; "Điểm từng thành phần" là điểm 0-100 của thành phần
+(Hồi phục, Sleep Score Garmin, nợ ngủ, tải ACWR hôm trước, giờ hồi phục, căng thẳng hôm qua); "-" là thiếu thành phần.
+Body Battery là số cao nhất ngày của Garmin (daily_metrics.body_battery_max).
+
+=== Phân bố và tương quan (readiness-report.py, đọc bảng scores) ===
+Sẵn sàng tập từng ngày, kinetiq_e3_real, algo_version 1.5.0.
+Ngày có điểm Hồi phục: 71; ngày có điểm Sẵn sàng tập: 71.
+
+## Toàn bộ ngày có điểm
+
+Số ngày có điểm: 71. Trung vị 67.2, P25 52.0, P75 77.6, nhỏ nhất 14.0, lớn nhất 88.8
+Phân bố dải: Rất sẵn sàng (>= 80) 10 (14%), Sẵn sàng (60-79) 34 (48%), Vừa phải (40-59) 24 (34%), Nên nhẹ tay (< 40) 3 (4%)
+Spearman Sẵn sàng ↔ Hồi phục: 0.805 (n=71)
+Spearman Sẵn sàng ↔ Body Battery cao nhất: 0.776 (n=71)
+Spearman Hồi phục ↔ Body Battery cao nhất (cùng các ngày): 0.831 (n=71)
+Đủ cả 6 thành phần: 49/71. Ngày còn giờ hồi phục > 0: 26/71
+Thành phần thiếu (số ngày): Tải ACWR 20, Căng thẳng hôm qua 5
+Độ tin cậy: full 64, provisional 7
+
+## Các ngày trong khoảng của backtest (19/09 - 11/12/2026)
+
+Số ngày có điểm: 69. Trung vị 67.2, P25 52.0, P75 77.6, nhỏ nhất 14.0, lớn nhất 88.8
+Phân bố dải: Rất sẵn sàng (>= 80) 9 (13%), Sẵn sàng (60-79) 33 (48%), Vừa phải (40-59) 24 (35%), Nên nhẹ tay (< 40) 3 (4%)
+Spearman Sẵn sàng ↔ Hồi phục: 0.795 (n=69)
+Spearman Sẵn sàng ↔ Body Battery cao nhất: 0.765 (n=69)
+Spearman Hồi phục ↔ Body Battery cao nhất (cùng các ngày): 0.821 (n=69)
+Đủ cả 6 thành phần: 47/69. Ngày còn giờ hồi phục > 0: 26/69
+Thành phần thiếu (số ngày): Tải ACWR 20, Căng thẳng hôm qua 5
+Độ tin cậy: full 62, provisional 7
+
+## Các ngày trong khoảng của backtest có thành phần tải (từ 17/10/2026, chuỗi tải trước D >= 28 ngày)
+
+Số ngày có điểm: 49. Trung vị 67.2, P25 52.0, P75 78.6, nhỏ nhất 32.0, lớn nhất 88.8
+Phân bố dải: Rất sẵn sàng (>= 80) 9 (18%), Sẵn sàng (60-79) 22 (45%), Vừa phải (40-59) 16 (33%), Nên nhẹ tay (< 40) 2 (4%)
+Spearman Sẵn sàng ↔ Hồi phục: 0.789 (n=49)
+Spearman Sẵn sàng ↔ Body Battery cao nhất: 0.773 (n=49)
+Spearman Hồi phục ↔ Body Battery cao nhất (cùng các ngày): 0.869 (n=49)
+Đủ cả 6 thành phần: 47/49. Ngày còn giờ hồi phục > 0: 21/49
+Thành phần thiếu (số ngày): Căng thẳng hôm qua 2
+Độ tin cậy: full 49
+
+## Mười ngày lệch nhiều nhất giữa Sẵn sàng tập và Hồi phục (Sẵn sàng − Hồi phục)
+
+2026-11-10: Hồi phục 2.9, Sẵn sàng 51.9 (lệch +49.0). Hồi phục 3 (góp 0.9); Sleep Score 29 (góp 2.9); Nợ ngủ 54 (góp 5.4); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 28 (góp 2.8). Giờ hồi phục 0.0
+2026-11-21: Hồi phục 3.7, Sẵn sàng 49.9 (lệch +46.2). Hồi phục 4 (góp 1.1); Sleep Score 46 (góp 4.6); Nợ ngủ 0 (góp 0.0); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 42 (góp 4.2). Giờ hồi phục 0.0
+2026-10-03: Hồi phục 13.9, Sẵn sàng 58.3 (lệch +44.3). Hồi phục 14 (góp 4.9); Sleep Score 73 (góp 8.6); Nợ ngủ 55 (góp 6.5); Hồi phục (giờ) 100 (góp 29.4); Căng thẳng hôm qua 75 (góp 8.9). Giờ hồi phục 0.0; thiếu: Tải ACWR
+2026-10-25: Hồi phục 12.7, Sẵn sàng 52.0 (lệch +39.3). Hồi phục 13 (góp 3.8); Sleep Score 59 (góp 5.9); Nợ ngủ 0 (góp 0.0); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 23 (góp 2.3). Giờ hồi phục 0.0
+2026-10-23: Hồi phục 20.4, Sẵn sàng 59.6 (lệch +39.2). Hồi phục 20 (góp 6.1); Sleep Score 70 (góp 7.0); Nợ ngủ 0 (góp 0.0); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 65 (góp 6.5). Giờ hồi phục 0.0
+2026-10-04: Hồi phục 20.7, Sẵn sàng 57.5 (lệch +36.8). Hồi phục 21 (góp 7.3); Sleep Score 78 (góp 9.2); Nợ ngủ 92 (góp 10.8); Hồi phục (giờ) 100 (góp 29.4); Căng thẳng hôm qua 7 (góp 0.8). Giờ hồi phục 0.0; thiếu: Tải ACWR
+2026-11-28: Hồi phục 24.9, Sẵn sàng 60.7 (lệch +35.8). Hồi phục 25 (góp 7.5); Sleep Score 79 (góp 7.9); Nợ ngủ 0 (góp 0.0); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 53 (góp 5.3). Giờ hồi phục 0.0
+2026-11-12: Hồi phục 21.5, Sẵn sàng 57.2 (lệch +35.6). Hồi phục 22 (góp 6.5); Sleep Score 78 (góp 7.8); Nợ ngủ 0 (góp 0.0); Tải ACWR 100 (góp 15.0); Hồi phục (giờ) 100 (góp 25.0); Căng thẳng hôm qua 29 (góp 2.9). Giờ hồi phục 0.0
+2026-10-08: Hồi phục 16.7, Sẵn sàng 51.8 (lệch +35.1). Hồi phục 17 (góp 5.9); Sleep Score 78 (góp 9.2); Nợ ngủ 0 (góp 0.0); Hồi phục (giờ) 100 (góp 29.4); Căng thẳng hôm qua 62 (góp 7.3). Giờ hồi phục 0.0; thiếu: Tải ACWR
+2026-10-29: Hồi phục 44.4, Sẵn sàng 78.6 (lệch +34.1). Hồi phục 44 (góp 14.8); Sleep Score 74 (góp 8.2); Nợ ngủ 100 (góp 11.1); Tải ACWR 100 (góp 16.7); Hồi phục (giờ) 100 (góp 27.8). Giờ hồi phục 0.0; thiếu: Căng thẳng hôm qua
+
+## Từng ngày
+
+| Ngày | Hồi phục | Sẵn sàng | Dải | Body Battery | ACWR hôm trước | Giờ hồi phục | Thành phần thiếu | Điểm từng thành phần (R / Sleep / Nợ / Tải / Giờ HP / Stress) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-09-26 | 53 | 67.9 | Sẵn sàng (60-79) | 80 | - | 0.0 | Tải ACWR, Căng thẳng hôm qua | 53 / 86 / 14 / - / 100 / - |
+| 2026-09-27 | 21 | 42.1 | Vừa phải (40-59) | 65 | - | 23.3 | Tải ACWR, Căng thẳng hôm qua | 21 / 76 / 47 / - / 51 / - |
+| 2026-09-28 | 48 | 69.5 | Sẵn sàng (60-79) | 81 | - | 0.0 | Tải ACWR, Căng thẳng hôm qua | 48 / 88 / 40 / - / 100 / - |
+| 2026-09-29 | 58 | 65.3 | Sẵn sàng (60-79) | 86 | - | 0.0 | Tải ACWR | 58 / 88 / 34 / - / 100 / 10 |
+| 2026-09-30 | 69 | 69.5 | Sẵn sàng (60-79) | 80 | - | 0.0 | Tải ACWR | 69 / 81 / 30 / - / 100 / 24 |
+| 2026-10-01 | 67 | 73.7 | Sẵn sàng (60-79) | 100 | - | 0.0 | Tải ACWR | 67 / 78 / 0 / - / 100 / 98 |
+| 2026-10-02 | 41 | 55.5 | Vừa phải (40-59) | 65 | - | 0.0 | Tải ACWR | 41 / 78 / 19 / - / 100 / 1 |
+| 2026-10-03 | 14 | 58.3 | Vừa phải (40-59) | 77 | - | 0.0 | Tải ACWR | 14 / 73 / 55 / - / 100 / 75 |
+| 2026-10-04 | 21 | 57.5 | Vừa phải (40-59) | 60 | - | 0.0 | Tải ACWR | 21 / 78 / 92 / - / 100 / 7 |
+| 2026-10-05 | 54 | 79.4 | Sẵn sàng (60-79) | 82 | - | 0.0 | Tải ACWR | 54 / 72 / 100 / - / 100 / 91 |
+| 2026-10-06 | 75 | 77.5 | Sẵn sàng (60-79) | 82 | - | 0.0 | Tải ACWR | 75 / 72 / 100 / - / 100 / 13 |
+| 2026-10-07 | 59 | 67.4 | Sẵn sàng (60-79) | 61 | - | 1.7 | Tải ACWR | 59 / 79 / 72 / - / 96 / 4 |
+| 2026-10-08 | 17 | 51.8 | Vừa phải (40-59) | 68 | - | 0.0 | Tải ACWR | 17 / 78 / 0 / - / 100 / 62 |
+| 2026-10-09 | 15 | 14.0 | Nên nhẹ tay (< 40) | 59 | - | 61.3 | Tải ACWR | 15 / 70 / 0 / - / 0 / 4 |
+| 2026-10-11 | 31 | 41.1 | Vừa phải (40-59) | 54 | - | 14.3 | Tải ACWR | 31 / 68 / 1 / - / 70 / 11 |
+| 2026-10-12 | 16 | 49.3 | Vừa phải (40-59) | 65 | - | 0.0 | Tải ACWR | 16 / 85 / 0 / - / 100 / 35 |
+| 2026-10-13 | 46 | 58.5 | Vừa phải (40-59) | 74 | - | 0.0 | Tải ACWR | 46 / 75 / 0 / - / 100 / 35 |
+| 2026-10-14 | 74 | 73.6 | Sẵn sàng (60-79) | 89 | - | 0.0 | Tải ACWR | 74 / 83 / 0 / - / 100 / 71 |
+| 2026-10-15 | 74 | 67.2 | Sẵn sàng (60-79) | 85 | - | 3.9 | Tải ACWR | 74 / 70 / 0 / - / 92 / 49 |
+| 2026-10-16 | 55 | 70.3 | Sẵn sàng (60-79) | 92 | - | 0.0 | Tải ACWR | 55 / 82 / 0 / - / 100 / 99 |
+| 2026-10-17 | 70 | 77.6 | Sẵn sàng (60-79) | 91 | 0.60 | 0.0 | - | 70 / 80 / 0 / 100 / 100 / 87 |
+| 2026-10-19 | 75 | 75.2 | Sẵn sàng (60-79) | 99 | 1.29 | 10.5 | - | 75 / 85 / 0 / 100 / 78 / 98 |
+| 2026-10-20 | 91 | 86.7 | Rất sẵn sàng (>= 80) | 100 | 1.04 | 0.0 | - | 91 / 85 / 12 / 100 / 100 / 98 |
+| 2026-10-21 | 38 | 63.1 | Sẵn sàng (60-79) | 78 | 1.12 | 6.5 | - | 38 / 75 / 3 / 100 / 86 / 74 |
+| 2026-10-22 | 70 | 76.8 | Sẵn sàng (60-79) | 87 | 0.90 | 0.0 | - | 70 / 79 / 0 / 100 / 100 / 80 |
+| 2026-10-23 | 20 | 59.6 | Sẵn sàng (60-79) | 68 | 0.73 | 0.0 | - | 20 / 70 / 0 / 100 / 100 / 65 |
+| 2026-10-24 | 59 | 70.8 | Sẵn sàng (60-79) | 92 | 0.74 | 0.0 | - | 59 / 90 / 0 / 100 / 100 / 41 |
+| 2026-10-25 | 13 | 52.0 | Vừa phải (40-59) | 54 | 0.60 | 0.0 | - | 13 / 59 / 0 / 100 / 100 / 23 |
+| 2026-10-26 | 79 | 85.6 | Rất sẵn sàng (>= 80) | 100 | 0.48 | 0.0 | - | 79 / 84 / 38 / 100 / 100 / 97 |
+| 2026-10-29 | 44 | 78.6 | Sẵn sàng (60-79) | 64 | 0.25 | 0.0 | Căng thẳng hôm qua | 44 / 74 / 100 / 100 / 100 / - |
+| 2026-10-30 | 48 | 77.9 | Sẵn sàng (60-79) | 66 | 0.20 | 0.0 | - | 48 / 66 / 86 / 100 / 100 / 85 |
+| 2026-10-31 | 13 | 46.2 | Vừa phải (40-59) | 46 | 0.95 | 12.6 | - | 13 / 59 / 12 / 100 / 74 / 17 |
+| 2026-11-02 | 77 | 67.3 | Sẵn sàng (60-79) | 72 | 1.63 | 0.2 | - | 77 / 66 / 40 / 37 / 100 / 31 |
+| 2026-11-03 | 91 | 84.9 | Rất sẵn sàng (>= 80) | 98 | 1.31 | 0.0 | - | 91 / 80 / 0 / 98 / 100 / 100 |
+| 2026-11-04 | 76 | 78.8 | Sẵn sàng (60-79) | 96 | 1.29 | 3.1 | - | 76 / 79 / 0 / 100 / 94 / 96 |
+| 2026-11-05 | 91 | 84.0 | Rất sẵn sàng (>= 80) | 96 | 1.04 | 0.0 | - | 91 / 71 / 0 / 100 / 100 / 95 |
+| 2026-11-07 | 75 | 78.6 | Sẵn sàng (60-79) | 85 | 0.70 | 0.0 | - | 75 / 87 / 0 / 100 / 100 / 75 |
+| 2026-11-08 | 27 | 49.9 | Vừa phải (40-59) | 62 | 1.24 | 15.6 | - | 27 / 76 / 0 / 100 / 68 / 24 |
+| 2026-11-10 | 3 | 51.9 | Vừa phải (40-59) | 26 | 0.91 | 0.0 | - | 3 / 29 / 54 / 100 / 100 / 28 |
+| 2026-11-11 | 52 | 63.3 | Sẵn sàng (60-79) | 52 | 0.86 | 0.0 | - | 52 / 67 / 0 / 100 / 100 / 9 |
+| 2026-11-12 | 22 | 57.2 | Vừa phải (40-59) | 66 | 0.69 | 0.0 | - | 22 / 78 / 0 / 100 / 100 / 29 |
+| 2026-11-13 | 40 | 50.2 | Vừa phải (40-59) | 57 | 1.24 | 20.9 | - | 40 / 69 / 0 / 100 / 57 / 22 |
+| 2026-11-14 | 39 | 61.7 | Sẵn sàng (60-79) | 65 | 1.00 | 0.0 | - | 39 / 81 / 0 / 100 / 100 / 20 |
+| 2026-11-15 | 18 | 32.0 | Nên nhẹ tay (< 40) | 57 | 1.78 | 19.6 | - | 18 / 73 / 0 / 22 / 59 / 12 |
+| 2026-11-16 | 21 | 52.1 | Vừa phải (40-59) | 56 | 1.44 | 0.0 | - | 21 / 69 / 0 / 66 / 100 / 40 |
+| 2026-11-17 | 32 | 47.6 | Vừa phải (40-59) | 65 | 1.50 | 15.9 | - | 32 / 79 / 0 / 51 / 67 / 59 |
+| 2026-11-18 | 51 | 44.0 | Vừa phải (40-59) | 66 | 1.61 | 26.5 | - | 51 / 74 / 0 / 39 / 45 / 44 |
+| 2026-11-19 | 61 | 71.8 | Sẵn sàng (60-79) | 73 | 1.30 | 2.6 | Căng thẳng hôm qua | 61 / 76 / 0 / 100 / 95 / - |
+| 2026-11-20 | 34 | 65.7 | Sẵn sàng (60-79) | 57 | 1.19 | 0.5 | - | 34 / 75 / 0 / 100 / 99 / 81 |
+| 2026-11-21 | 4 | 49.9 | Vừa phải (40-59) | 26 | 0.96 | 0.0 | - | 4 / 46 / 0 / 100 / 100 / 42 |
+| 2026-11-22 | 32 | 51.1 | Vừa phải (40-59) | 47 | 1.12 | 12.4 | - | 32 / 74 / 6 / 100 / 74 / 0 |
+| 2026-11-23 | 67 | 56.4 | Vừa phải (40-59) | 65 | 1.45 | 26.1 | - | 67 / 70 / 26 / 62 / 46 / 59 |
+| 2026-11-24 | 88 | 85.8 | Rất sẵn sàng (>= 80) | 100 | 1.17 | 0.0 | - | 88 / 89 / 4 / 100 / 100 / 99 |
+| 2026-11-25 | 89 | 88.8 | Rất sẵn sàng (>= 80) | 100 | 1.07 | 0.0 | - | 89 / 81 / 47 / 100 / 100 / 92 |
+| 2026-11-26 | 44 | 73.7 | Sẵn sàng (60-79) | 64 | 1.03 | 2.1 | - | 44 / 55 / 75 / 100 / 96 / 86 |
+| 2026-11-27 | 79 | 79.0 | Sẵn sàng (60-79) | 77 | 0.83 | 0.0 | - | 79 / 76 / 0 / 100 / 100 / 76 |
+| 2026-11-28 | 25 | 60.7 | Sẵn sàng (60-79) | 59 | 0.67 | 0.0 | - | 25 / 79 / 0 / 100 / 100 / 53 |
+| 2026-11-29 | 90 | 84.5 | Rất sẵn sàng (>= 80) | 98 | 0.54 | 0.0 | - | 90 / 82 / 0 / 100 / 100 / 93 |
+| 2026-11-30 | 77 | 78.1 | Sẵn sàng (60-79) | 93 | 0.97 | 11.0 | - | 77 / 88 / 41 / 100 / 77 / 77 |
+| 2026-12-01 | 74 | 84.8 | Rất sẵn sàng (>= 80) | 89 | 0.78 | 0.0 | - | 74 / 84 / 87 / 100 / 100 / 54 |
+| 2026-12-02 | 74 | 85.4 | Rất sẵn sàng (>= 80) | 92 | 0.63 | 0.0 | - | 74 / 87 / 68 / 100 / 100 / 77 |
+| 2026-12-03 | 52 | 70.9 | Sẵn sàng (60-79) | 81 | 0.51 | 0.0 | - | 52 / 75 / 28 / 100 / 100 / 50 |
+| 2026-12-04 | 32 | 36.6 | Nên nhẹ tay (< 40) | 57 | 1.34 | 45.2 | - | 32 / 70 / 0 / 91 / 6 / 50 |
+| 2026-12-05 | 44 | 58.2 | Vừa phải (40-59) | 68 | 1.08 | 19.1 | - | 44 / 82 / 0 / 100 / 60 / 67 |
+| 2026-12-06 | 28 | 56.3 | Vừa phải (40-59) | 65 | 0.87 | 0.0 | - | 28 / 78 / 0 / 100 / 100 / 1 |
+| 2026-12-08 | 46 | 42.9 | Vừa phải (40-59) | 72 | 1.59 | 61.2 | - | 46 / 74 / 64 / 41 / 0 / 93 |
+| 2026-12-09 | 75 | 49.2 | Vừa phải (40-59) | 87 | 1.53 | 43.7 | - | 75 / 81 / 6 / 47 / 9 / 87 |
+| 2026-12-10 | 60 | 67.2 | Sẵn sàng (60-79) | 71 | 1.23 | 13.2 | - | 60 / 72 / 0 / 100 / 73 / 88 |
+| 2026-12-11 | 69 | 74.6 | Sẵn sàng (60-79) | 87 | 0.99 | 0.0 | - | 69 / 84 / 0 / 100 / 100 / 56 |
+| 2026-12-12 | 93 | 86.8 | Rất sẵn sàng (>= 80) | 100 | 0.80 | 0.0 | - | 93 / 90 / 0 / 100 / 100 / 98 |
+| 2026-12-13 | 68 | 73.6 | Sẵn sàng (60-79) | 81 | 0.95 | 0.0 | - | 68 / 82 / 19 / 100 / 100 / 31 |
+
+=== Đối chiếu với backtest (readiness-compare.py chạy lại nguyên khối mã backtest §20) ===
+
+Ngày backtest có điểm: 69; ngày bản lưu có điểm trong cùng khoảng: 69; chung: 69
+Chỉ backtest có: []; chỉ bản lưu có: []
+
+## Mọi ngày chung (69 ngày)
+
+Lệch Sẵn sàng (bản lưu − backtest): trung vị -0.00, trung bình -1.15, |lệch| lớn nhất 8.83, số ngày lệch quá 1 điểm: 21
+Spearman bản lưu ↔ backtest: 0.9845
+  backtest: trung vị 67.2, P25 52.9, P75 77.8, nhỏ nhất 11.9, lớn nhất 88.8
+  bản lưu: trung vị 67.2, P25 52.0, P75 77.6, nhỏ nhất 14.0, lớn nhất 88.8
+
+## Chỉ ngày từ 17/10/2026 (cả hai đều có thành phần tải) (49 ngày)
+
+Lệch Sẵn sàng (bản lưu − backtest): trung vị +0.00, trung bình +0.04, |lệch| lớn nhất 1.86, số ngày lệch quá 1 điểm: 1
+Spearman bản lưu ↔ backtest: 0.9999
+  backtest: trung vị 67.2, P25 52.0, P75 78.6, nhỏ nhất 32.0, lớn nhất 88.8
+  bản lưu: trung vị 67.2, P25 52.0, P75 78.6, nhỏ nhất 32.0, lớn nhất 88.8
+
+## Chỉ ngày trước 17/10/2026 (bản lưu bỏ thành phần tải) (20 ngày)
+
+Lệch Sẵn sàng (bản lưu − backtest): trung vị -4.74, trung bình -4.05, |lệch| lớn nhất 8.83, số ngày lệch quá 1 điểm: 20
+Spearman bản lưu ↔ backtest: 0.9759
+  backtest: trung vị 67.9, P25 59.8, P75 74.6, nhỏ nhất 11.9, lớn nhất 82.5
+  bản lưu: trung vị 66.2, P25 52.8, P75 70.1, nhỏ nhất 14.0, lớn nhất 79.4
+
+## Điểm từng thành phần: bản lưu − backtest, các ngày cả hai đều có thành phần đó
+
+| Thành phần | Số ngày | Trung vị lệch | |Lệch| lớn nhất | Ngày chỉ backtest có | Ngày chỉ bản lưu có |
+|---|---|---|---|---|---|
+| recovery | 69 | +0.00 | 6.20 | 0 | 0 |
+| sleep | 69 | +0.00 | 0.00 | 0 | 0 |
+| debt | 69 | +0.00 | 0.00 | 0 | 0 |
+| load | 49 | +0.00 | 0.00 | 20 | 0 |
+| recovery_time | 69 | +0.00 | 0.00 | 0 | 0 |
+| stress | 64 | -0.00 | 0.18 | 0 | 0 |
+
+=== Đối chiếu số backtest và giải thích chênh ===
+
+| Chỉ số (69 ngày 26/09-11/12) | Backtest | Bản lưu |
+|---|---|---|
+| Trung vị | 67,2 | 67,2 |
+| P25 - P75 | 52,9 - 77,8 | 52,0 - 77,6 |
+| Nhỏ nhất - lớn nhất | 11,9 - 88,8 | 14,0 - 88,8 |
+| Spearman với Hồi phục | 0,793 | 0,795 |
+| Spearman với Body Battery cao nhất | 0,772 | 0,765 |
+| Spearman Hồi phục với Body Battery | 0,821 | 0,821 |
+| Dải 80/60/40 (Rất sẵn sàng / Sẵn sàng / Vừa phải / Nên nhẹ tay) | 11 / 35 / 20 / 3 | 9 / 33 / 24 / 3 |
+| Ngày đủ 6 thành phần | 64/69 | 47/69 |
+
+Hai ngày 12/12 và 13/12 có thêm ở bản lưu (71 ngày), nên bảng "toàn bộ ngày" ở trên khác bảng 69 ngày một chút.
+
+Nguyên nhân chênh, đã kiểm bằng readiness-compare.py:
+1. Chênh đến từ đúng một điểm khác có chủ ý: Spec 20.8 bỏ thành phần tải khi chuỗi tải trước ngày D chưa đủ 28 ngày
+   (chuỗi bắt đầu 19/09 nên thành phần tải chỉ có từ 17/10). Backtest tính ACWR từ ngày đầu, nên 20 ngày trước 17/10
+   dùng ACWR chưa ổn định (EWMA còn mồi) và có thêm một thành phần 100 điểm. Với 20 ngày đó bản lưu thấp hơn trung vị 4,7 điểm.
+2. Với 49 ngày từ 17/10 (cả hai đều có thành phần tải) hai bên gần như trùng: trung vị 67,2 và P25 52,0 giống hệt, P75 78,6,
+   Spearman bản lưu với backtest 0,9999, lệch trung bình +0,04, chỉ 1 ngày lệch quá 1 điểm (1,86; do Hồi phục 1.2.0 của
+   backtest khác Hồi phục 1.5.0 ở một ngày, đã ghi ở changelog 1.3.0). Điểm sleep, nợ ngủ, giờ hồi phục trùng 0,00; căng
+   thẳng lệch tối đa 0,18 điểm (hệ số 1,5 cho sàn σ khi nền 7-13 ngày, và nền dựng từ điểm stress đã lưu).
+3. Ngày đủ 6 thành phần giảm từ 64 xuống 47 cũng chỉ vì ý 1 (20 ngày thiếu tải); không có ngày nào mất điểm hoàn toàn.
+
+=== Ba ngày Sẵn sàng tập và Hồi phục khác nhau nhiều nhất ===
+
+Cả ba đều là ngày Hồi phục gần như bằng 0 mà Sẵn sàng tập vẫn ở dải Vừa phải:
+1. 10/11/2026: Hồi phục 2,9; Sẵn sàng 51,9 (+49,0). Hồi phục chỉ góp 0,9 điểm. Kéo lên: thời gian hồi phục 100 (góp 25,0, không
+   có buổi nào trong 5 ngày), tải ACWR 100 (góp 15,0), nợ ngủ 54 (góp 5,4). Kéo xuống nhẹ: Sleep Score 29 (góp 2,9), căng thẳng
+   hôm qua 28 (góp 2,8).
+2. 21/11/2026: Hồi phục 3,7; Sẵn sàng 49,9 (+46,2). Cùng cơ chế: thời gian hồi phục 100 (góp 25,0) và tải ACWR 100 (góp 15,0)
+   cộng 40 điểm. Kéo xuống: nợ ngủ 0 điểm (nợ đã chạm trần 60 phút, góp 0), Sleep Score 46, căng thẳng hôm qua 42.
+3. 03/10/2026: Hồi phục 13,9; Sẵn sàng 58,3 (+44,3). Chưa có thành phần tải (chuỗi ngắn); thời gian hồi phục 100 (góp 29,4 vì
+   trọng số chia lại), Sleep Score 73, căng thẳng hôm qua 75, nợ ngủ 55.
+
+Đặc điểm cấu trúc rút ra: thời gian hồi phục và tải ACWR đều bão hoà ở 100 khi mấy ngày gần đây không tập, nên hai thành phần
+này cho nền khoảng 40 điểm (0,25 + 0,15) vào những ngày nghỉ. Hồi phục thấp một mình (trọng số 0,30) không kéo điểm xuống dưới
+khoảng 40-50 nếu ngủ không quá tệ. Trong 71 ngày có 21 ngày Hồi phục dải đỏ (dưới 34); 18 trong số đó Sẵn sàng tập vẫn từ 40
+trở lên (không phải "Nên nhẹ tay") và 1 ngày từ 60. Đây là hệ quả của trọng số đã duyệt (Spec 20.2), không phải lỗi cài đặt.

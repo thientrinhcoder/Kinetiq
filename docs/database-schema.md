@@ -144,8 +144,8 @@ lớn hơn 0 và không quá 120), `chronological_age integer` (`chronologicalAg
 `previous_fitness_age real` (`previousFitnessAge`, null được, cùng khoảng), `source_updated_date date`
 (ngày Garmin tính số này, từ `lastUpdated`; null được). RLS như `daily_vo2max`.
 
-**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`, `stress`, `training_status`); `value numeric` (Hồi phục, Giấc
-ngủ trong 0–100, Strain trong 0–21, Trạng thái tập luyện là ACWR); `algo_version` (semver); `confidence` (`provisional` khi nền có
+**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`, `stress`, `training_status`, `readiness`); `value numeric` (Hồi phục, Giấc
+ngủ, Sẵn sàng tập trong 0–100, Strain trong 0–21, Trạng thái tập luyện là ACWR); `algo_version` (semver); `confidence` (`provisional` khi nền có
 7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm); `components jsonb not null`
 (mặc định `{}`): thành phần, trọng số và cờ chất lượng (`flags`) ghi cùng lúc với điểm để lời giải thích
 luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết định. Khác `algo_version` thì lưu song
@@ -488,6 +488,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0014_stress_durations_training_load_vo2max.sql` | Tám cột `daily_metrics.stress_*` (stress cao nhất, sáu thời gian theo mức, nhãn; null được, CHECK 0–100 và không âm), cột `activities.training_load`, bảng `daily_vo2max` kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0010; RLS của hai bảng cũ giữ nguyên |
 | `0016_daily_fitness_age.sql` | Bảng `daily_fitness_age` (tuổi thể lực, tuổi thật, tuổi thể lực trước, ngày Garmin tính; khoá `(user_id, source, metric_date)`, CHECK nguồn và khoảng tuổi) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0010 |
 | `0018_scores_training_status_kind_hrv_status.sql` | `scores_kind_check` thêm `training_status` (năm loại điểm); cột `daily_metrics.hrv_status text` (null được) |
+| `0019_scores_readiness_kind.sql` | `scores_kind_check` thêm `readiness` (sáu loại điểm); chỉ nới ràng buộc, không đụng dòng đã có |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

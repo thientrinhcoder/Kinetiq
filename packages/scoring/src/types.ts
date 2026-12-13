@@ -114,7 +114,9 @@ export type ScoreFlag =
   /** Có buổi không có Training Load lẫn TRIMP nên bị bỏ khỏi tải (Spec §19.1). */
   | "session_load_missing"
   /** Có buổi trong 7 ngày gần nhất phải dùng TRIMP thay Training Load của nguồn (Spec §19.1). */
-  | "trimp_fallback_used";
+  | "trimp_fallback_used"
+  /** Chưa có đủ ngày cảm nhận năng lượng 1–5 để hiệu chỉnh trọng số Sẵn sàng tập (Spec §20.5). */
+  | "readiness_uncalibrated";
 
 /** Một thành phần của điểm cho phần "Vì sao". */
 export interface ScoreComponent {

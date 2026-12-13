@@ -34,7 +34,7 @@ export async function recomputeUserScores(
   let deletedRows = 0;
   try {
     const result = await recomputeScores(input, {
-      load: (userId, dates) => loadScoreDataset(db, userId, dates, options.source ?? "garmin"),
+      load: (userId, dates, algoVersion) => loadScoreDataset(db, userId, dates, options.source ?? "garmin", algoVersion),
       save: async (rows, scope) => {
         deletedRows = (await saveScores(db, rows, scope)).deleted;
       },
