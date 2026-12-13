@@ -256,3 +256,16 @@ export const ExtractLabResultsResponseSchema = z
   })
   .meta({ id: "ExtractLabResultsResponse" });
 export type ExtractLabResultsResponse = z.infer<typeof ExtractLabResultsResponseSchema>;
+
+/**
+ * `GET /api/me/lab-results/extract/status`: màn chụp phiếu dùng để ẩn nút khi tính năng tắt (thiếu khoá Claude
+ * API) và hiện số lượt còn lại trước khi chọn tệp. `remainingToday` tính theo ngày giờ Việt Nam.
+ */
+export const LabExtractStatusResponseSchema = z
+  .object({
+    enabled: z.boolean(),
+    dailyLimit: z.number().int().min(1).max(LAB_EXTRACT_LIMITS.dailyQuota),
+    remainingToday: z.number().int().min(0).max(LAB_EXTRACT_LIMITS.dailyQuota),
+  })
+  .meta({ id: "LabExtractStatusResponse" });
+export type LabExtractStatusResponse = z.infer<typeof LabExtractStatusResponseSchema>;

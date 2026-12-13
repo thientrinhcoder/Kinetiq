@@ -1,4 +1,4 @@
-// Mười ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười bốn bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -576,7 +576,26 @@ export const labResults = pgTable(
   ],
 );
 
-/** Mười ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Số lượt đọc phiếu khám bằng Claude mà một người đã dùng trong một ngày giờ Việt Nam (`day`). Chỉ là bộ đếm:
+ * không lưu tệp, tên tệp hay kết quả đọc. API tăng `count` bằng một câu lệnh nguyên tử nên đúng khi nhiều
+ * instance cùng chạy.
+ */
+export const labExtractUsage = pgTable(
+  "lab_extract_usage",
+  {
+    userId: userId(),
+    day: date("day", { mode: "string" }).notNull(),
+    count: integer("count").notNull().default(0),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "lab_extract_usage_pkey", columns: [t.userId, t.day] }),
+    check("lab_extract_usage_count_check", sql`${t.count} >= 0`),
+  ],
+);
+
+/** Mười bốn bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -591,4 +610,5 @@ export const healthSchema = {
   profiles,
   sourceHrProfiles,
   labResults,
+  labExtractUsage,
 };
