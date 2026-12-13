@@ -69,6 +69,11 @@ export interface RecomputeHistoryJob {
   cursorDate: string;
   /** Ngày cuối của cả lượt tính lại `YYYY-MM-DD`, không đổi giữa các lô. */
   toDate: string;
+  /**
+   * Mã của một lượt tính lại cưỡng bức (`--force`, hoặc sau khi chuẩn hoá lại): đi vào khoá chống trùng
+   * để lượt này không bị coi là trùng với lượt cùng khoảng ngày đã chạy xong trước đó. Không đổi giữa các lô.
+   */
+  requestId?: string;
 }
 
 export interface QueuePayloads {
@@ -295,10 +300,14 @@ export async function enqueueHistoryBackfill(
   return { action: "exists", jobId: id, state: existing?.state ?? null };
 }
 
-/** Khoá chống trùng của một lô tính lại lịch sử: `<user>:<phiên bản>:<ngày đầu lô>:<ngày cuối>`. */
+/**
+ * Khoá chống trùng của một lô tính lại lịch sử: `<user>:<phiên bản>:<ngày đầu lô>:<ngày cuối>`, thêm
+ * `:<requestId>` khi lượt có mã.
+ */
 export function recomputeHistoryKey(job: RecomputeHistoryJob): string {
   assertRecomputeHistoryJob(job);
-  return `${job.userId}:${job.algoVersion}:${job.cursorDate}:${job.toDate}`;
+  const base = `${job.userId}:${job.algoVersion}:${job.cursorDate}:${job.toDate}`;
+  return job.requestId ? `${base}:${job.requestId}` : base;
 }
 
 const isCalendarDate = (value: unknown): value is string =>
@@ -323,6 +332,9 @@ export function assertRecomputeHistoryJob(data: unknown): asserts data is Recomp
   }
   if (job.cursorDate! > job.toDate!) {
     throw new RangeError(`cursorDate ${job.cursorDate} sau toDate ${job.toDate} của job tính lại lịch sử`);
+  }
+  if (job.requestId !== undefined && (typeof job.requestId !== "string" || !job.requestId.trim())) {
+    throw new TypeError("requestId của job tính lại lịch sử, nếu có, phải là chuỗi không rỗng");
   }
 }
 

@@ -1,16 +1,24 @@
 // Lệnh `pnpm --filter @kinetiq/worker renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--compare]`:
 // xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn. `--compare` in
 // băm nội dung sáu bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau thì mã thoát 1.
+// Chuẩn hoá lại đổi dữ liệu nền của điểm (tải buổi, HRV Status, VO2 max, calo, stress…), nên xong thì xếp
+// tính lại điểm lịch sử từ `--from` tới ngày dữ liệu muộn nhất (cần worker đang chạy để tính); `--no-recompute`
+// bỏ bước này khi muốn chuẩn hoá nhiều khoảng rồi tự chạy `scores:recompute-all -- --force` một lần.
 import { createDatabase } from "@kinetiq/db";
+import { resolveHistoryAlgoVersion } from "../scores/history-algo-version.js";
+import { startHistoryRecompute } from "../scores/history-recompute.js";
 import { renormalize } from "../sync/renormalize.js";
 import { NORMALIZED_TABLES } from "../sync/normalized-store.js";
 import { parseCommonArgs, requireDatabaseUrl } from "./cli-args.js";
+import { withSenderBoss } from "./sender-boss.js";
 
-const USAGE = "renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--source garmin] [--compare]";
+const USAGE =
+  "renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--source garmin] [--compare] [--no-recompute]";
 
 async function main(): Promise<number> {
   const args = parseCommonArgs(process.argv.slice(2), USAGE);
-  const { db, pool } = createDatabase(requireDatabaseUrl());
+  const url = requireDatabaseUrl();
+  const { db, pool } = createDatabase(url);
   try {
     console.log(`Chuẩn hoá lại ${args.userId} (${args.source}) từ ${args.from} tới ${args.to}…`);
     const result = await renormalize(db, { ...args });
@@ -52,6 +60,21 @@ async function main(): Promise<number> {
         return 1;
       }
       console.log("Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả sáu bảng.");
+    }
+    if (!args.recompute) {
+      console.log("Bỏ qua tính lại điểm (--no-recompute): chạy scores:recompute-all -- --force sau khi chuẩn hoá xong.");
+      return 0;
+    }
+    const algoVersion = resolveHistoryAlgoVersion();
+    const outcome = await withSenderBoss(url, "renormalize", (boss) =>
+      startHistoryRecompute(db, boss, { userId: args.userId, algoVersion, force: true, from: args.from }),
+    );
+    if (outcome.action === "started") {
+      console.log(`Xếp tính lại điểm ${algoVersion} từ ${outcome.from} tới ${outcome.to}: ${outcome.batches} lô, job đầu ${outcome.jobId}`);
+    } else if (outcome.action === "exists") {
+      console.log(`Lượt tính lại ${outcome.from}…${outcome.to} đã được xếp trước đó, không xếp lại.`);
+    } else if (outcome.action === "skipped") {
+      console.log("Không có ngày dữ liệu từ khoảng này trở đi: không xếp tính lại điểm.");
     }
     return 0;
   } finally {

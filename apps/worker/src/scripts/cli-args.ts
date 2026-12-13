@@ -8,9 +8,11 @@ export interface CommonCliArgs {
   from: string;
   to: string;
   compare: boolean;
+  /** `renormalize`: có xếp tính lại điểm lịch sử sau khi chuẩn hoá lại không (mặc định có). */
+  recompute: boolean;
 }
 
-/** `pnpm … -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--source garmin] [--compare]`. */
+/** `pnpm … -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--source garmin] [--compare] [--no-recompute]`. */
 export function parseCommonArgs(argv: readonly string[], usage: string): CommonCliArgs {
   // pnpm chuyển nguyên dấu `--` vào argv; bỏ đi trước khi phân tích.
   const args = argv.filter((a, i) => !(a === "--" && i === argv.indexOf("--")));
@@ -22,6 +24,7 @@ export function parseCommonArgs(argv: readonly string[], usage: string): CommonC
       from: { type: "string" },
       to: { type: "string" },
       compare: { type: "boolean", default: false },
+      "no-recompute": { type: "boolean", default: false },
     },
     strict: true,
   });
@@ -35,6 +38,7 @@ export function parseCommonArgs(argv: readonly string[], usage: string): CommonC
     from: values.from,
     to: values.to,
     compare: values.compare,
+    recompute: !values["no-recompute"],
   };
 }
 
