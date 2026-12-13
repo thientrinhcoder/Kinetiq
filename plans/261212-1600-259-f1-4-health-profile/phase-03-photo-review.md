@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Chụp phiếu, soát, lưu"
-status: pending
+status: completed
 priority: P1
 effort: "1 luồng"
 dependencies: [2]

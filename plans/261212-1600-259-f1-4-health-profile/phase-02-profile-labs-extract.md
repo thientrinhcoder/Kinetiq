@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu"
-status: pending
+status: completed
 priority: P1
 effort: "3 luồng song song"
 dependencies: [1]
@@ -32,8 +32,8 @@ tới `/toi/xet-nghiem`. Ô số dùng `inputMode="numeric"` hoặc `decimal`, c
 7g30p; ≥ 65: 7g) và có nút **Dùng mặc định** gửi `null`. Năm bỏ thuốc chỉ hiện khi chọn **Đã bỏ**. Lỗi
 400 lấy `details[].message` cạnh ô; 503 hiện câu của API. Chế độ mock dùng fixture.
 
-- [ ] Thẻ, biểu mẫu, liên kết; `it.todo` cho định dạng, gửi trường đã đổi, lỗi
-- [ ] `manual-tests/263-health-profile-card.md` gồm ca: lưu năm sinh rồi kiểm cờ `default_profile_used`
+- [x] Thẻ, biểu mẫu, liên kết; `it.todo` cho định dạng, gửi trường đã đổi, lỗi
+- [x] `manual-tests/263-health-profile-card.md` gồm ca: lưu năm sinh rồi kiểm cờ `default_profile_used`
   biến mất sau khi worker tính lại; nhập cân nặng rồi kiểm màn Hôm nay có dòng nước
 
 ## `fe-labs` (#265)
@@ -44,8 +44,8 @@ tới `/toi/xet-nghiem`. Ô số dùng `inputMode="numeric"` hoặc `decimal`, c
 `PATCH`, xoá có xác nhận. Cờ ngoài khoảng tham chiếu và thẻ "Nên liên hệ cơ sở y tế" theo thiết kế.
 Số hiển thị dấu phẩy thập phân (`5,8 mmol/L`).
 
-- [ ] Trang, biểu mẫu, sửa, xoá; `it.todo` cho quy đổi đơn vị, cờ ngoài khoảng, dòng `other`
-- [ ] `manual-tests/265-lab-results-page.md`
+- [x] Trang, biểu mẫu, sửa, xoá; `it.todo` cho quy đổi đơn vị, cờ ngoài khoảng, dòng `other`
+- [x] `manual-tests/265-lab-results-pages.md`
 
 ## `be-extract` (#266)
 
@@ -78,6 +78,6 @@ Nạp skill `claude-api` trước khi viết. Thêm `@anthropic-ai/sdk` vào `ap
 
 Thêm route vào `isolation-rules.ts`.
 
-- [ ] Route, giới hạn, ẩn tính năng khi thiếu khoá; `it.todo` cho kiểm tệp, đồng ý, lượt, parse
-- [ ] Thử trên 3 phiếu thật đã che thông tin, ghi tỉ lệ đúng vào `reports/`
-- [ ] `manual-tests/266-lab-extract-api.md`
+- [x] Route, giới hạn, ẩn tính năng khi thiếu khoá; `it.todo` cho kiểm tệp, đồng ý, lượt, parse
+- [ ] Thử trên 3 phiếu thật đã che thông tin, ghi tỉ lệ đúng vào `reports/` (hoãn tới khi có khoá Claude và phiếu mẫu; không chặn Feature)
+- [x] `manual-tests/266-lab-extract-api.md`

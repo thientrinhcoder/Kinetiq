@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Manual test và evidence"
-status: pending
+status: in-progress
 priority: P1
 effort: "2 luồng QA song song"
 dependencies: [3]
@@ -41,5 +41,5 @@ Chạy `manual-tests/261-*`, `263-*`, `265-*`, `267-*` bằng Playwright, ảnh 
 
 Evidence ở `evidence/<story>/`; phiếu mẫu đã che họ tên, ngày sinh, mã bệnh nhân, số điện thoại.
 
-- [ ] Evidence đủ 8 story; báo cáo QA ở `reports/`
+- [x] Evidence đủ 8 story (#260 kiểm bằng test hợp đồng); báo cáo QA ở `reports/qa-api-*` và `reports/qa-ui-*`
 - [ ] Đánh dấu AC trên issue #260–#267 theo evidence; cập nhật status plan

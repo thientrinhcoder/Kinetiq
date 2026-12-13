@@ -1,7 +1,7 @@
 ---
 title: "F1.4: Hồ sơ sức khoẻ và kết quả xét nghiệm"
 description: "Thẻ Hồ sơ sức khoẻ trên /toi (6 trường), chiều cao và hút thuốc trong profiles, bảng lab_results có RLS, nhập xét nghiệm bằng tay hoặc bằng ảnh phiếu khám do Claude đọc, người dùng soát rồi mới lưu, không giữ ảnh."
-status: pending
+status: in-progress
 priority: P1
 effort: "5 đợt agent"
 issue: 259
@@ -119,9 +119,9 @@ rồi mới mở đợt sau.
 |---|---|---|
 | 0 | [Chốt PO và hợp đồng](./phase-00-po-and-contracts.md) | Completed |
 | 1 | [Thiết kế, migration hồ sơ và xét nghiệm](./phase-01-design-and-schema.md) | Completed |
-| 2 | [Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu](./phase-02-profile-labs-extract.md) | Pending |
-| 3 | [Chụp phiếu, soát, lưu](./phase-03-photo-review.md) | Pending |
-| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Pending |
+| 2 | [Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu](./phase-02-profile-labs-extract.md) | Completed |
+| 3 | [Chụp phiếu, soát, lưu](./phase-03-photo-review.md) | Completed |
+| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | In progress: còn đánh dấu AC trên GitHub |
 
 ## Sở hữu tệp dùng chung
 
