@@ -1,0 +1,30 @@
+{
+  "puts": 0,
+  "alertText": "Có 3 ô cần sửa. Hồ sơ của bạn chưa thay đổi.\n\nNăm sinh\nCân nặng\nChiều cao",
+  "alertFocused": true,
+  "links": [
+    "#nam-sinh",
+    "#can-nang",
+    "#chieu-cao"
+  ],
+  "errs": [
+    {
+      "label": "Năm sinh",
+      "msg": "Năm sinh phải từ 1900 đến 2026.",
+      "border": "rgb(255, 107, 102)"
+    },
+    {
+      "label": "Cân nặng",
+      "msg": "Cân nặng phải từ 30 đến 250 kg.",
+      "border": "rgb(255, 107, 102)"
+    },
+    {
+      "label": "Chiều cao",
+      "msg": "Chiều cao phải là số, ví dụ 172.",
+      "border": "rgb(255, 107, 102)"
+    }
+  ],
+  "missing": [
+    "Năm bỏ thuốc không được trước năm sinh."
+  ]
+}

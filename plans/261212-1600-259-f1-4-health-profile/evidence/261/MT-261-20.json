@@ -1,0 +1,23 @@
+{
+  "cachLam": "CDP Emulation.setEmulatedVisionDeficiency achromatopsia",
+  "flagged": [
+    {
+      "name": "Cholesterol toàn phần",
+      "badgeBelowRef": false,
+      "icon": true,
+      "nameClipped": false
+    },
+    {
+      "name": "Triglycerid",
+      "badgeBelowRef": false,
+      "icon": true,
+      "nameClipped": false
+    },
+    {
+      "name": "Vitamin D (25-OH)",
+      "badgeBelowRef": false,
+      "icon": true,
+      "nameClipped": false
+    }
+  ]
+}

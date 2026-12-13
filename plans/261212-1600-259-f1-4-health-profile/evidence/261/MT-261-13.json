@@ -1,0 +1,15 @@
+{
+  "puts": [
+    {
+      "birthYear": 1987
+    }
+  ],
+  "strip": {
+    "text": "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút.",
+    "cls": "mx-4 mb-3 flex items-start gap-2 rounded-md bg-surface-raised py-1 pr-1 pl-3",
+    "icon": true,
+    "url": "http://localhost:4952/toi",
+    "birth": "1987"
+  },
+  "stripAfterReload": false
+}

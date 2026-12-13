@@ -1,0 +1,23 @@
+{
+  "requests": 0,
+  "summary": {
+    "text": "Có 3 ô cần sửa. Kinetiq chưa lưu kết quả nào.\n\nNgày đo\nChỉ số 1: Chỉ số\nChỉ số 1: Giá trị",
+    "focused": true,
+    "links": [
+      [
+        "Ngày đo",
+        "#lab-ngay-do"
+      ],
+      [
+        "Chỉ số 1: Chỉ số",
+        "#lab-dong-1-analyte"
+      ],
+      [
+        "Chỉ số 1: Giá trị",
+        "#lab-dong-1-value"
+      ]
+    ]
+  },
+  "missing": [],
+  "focusAfterThirdLink": "Giá trị (bắt buộc)"
+}

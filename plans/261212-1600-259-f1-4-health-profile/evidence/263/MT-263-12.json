@@ -1,0 +1,11 @@
+{
+  "put": {
+    "smokingStatus": "never",
+    "smokingQuitYear": null
+  },
+  "status": 200,
+  "card": [
+    "Chưa từng hút",
+    "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+  ]
+}

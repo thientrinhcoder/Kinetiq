@@ -1,0 +1,34 @@
+{
+  "options": [
+    "Chọn chỉ số",
+    "Glucose lúc đói",
+    "HbA1c",
+    "Cholesterol toàn phần",
+    "LDL-C",
+    "HDL-C",
+    "Triglycerid",
+    "Huyết áp tâm thu",
+    "Huyết áp tâm trương",
+    "Acid uric",
+    "Creatinin",
+    "ALT (GPT)",
+    "AST (GOT)",
+    "Chỉ số khác"
+  ],
+  "glucose": {
+    "unitTag": "SELECT",
+    "units": [
+      "mmol/L",
+      "mg/dL"
+    ]
+  },
+  "bloodPressure": {
+    "hasUnit": false,
+    "suffix": "mmHg",
+    "fullRow": true
+  },
+  "other": {
+    "name": true,
+    "unitTag": "INPUT"
+  }
+}

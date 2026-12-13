@@ -1,0 +1,29 @@
+{
+  "cachLam": "extract trả bằng route; POST /api/me/lab-results tới API thật",
+  "post": {
+    "measuredOn": "2026-12-05",
+    "labName": "Medlatec",
+    "source": "photo",
+    "items": [
+      {
+        "analyte": "glucose_fasting",
+        "name": null,
+        "value": 5.7,
+        "unit": "mmol/L",
+        "refLow": 3.9,
+        "refHigh": 6.4,
+        "refText": "3,9 – 6,4"
+      },
+      {
+        "analyte": "triglycerides",
+        "name": null,
+        "value": 2.1,
+        "unit": "mmol/L",
+        "refLow": null,
+        "refHigh": 1.7,
+        "refText": "< 1,7"
+      }
+    ]
+  },
+  "notice": "Đã lưu 2 kết quả của lần khám 05/12/2026."
+}

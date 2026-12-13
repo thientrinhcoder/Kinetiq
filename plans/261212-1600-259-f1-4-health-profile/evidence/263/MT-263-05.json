@@ -1,0 +1,40 @@
+{
+  "put": {
+    "birthYear": 1988,
+    "sex": "male",
+    "weightKg": 68.5,
+    "heightCm": 172,
+    "sleepNeedBaseMin": 480,
+    "smokingStatus": "former",
+    "smokingQuitYear": 2019
+  },
+  "strip": "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút.",
+  "card": {
+    "Năm sinh": [
+      "1988",
+      "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi."
+    ],
+    "Giới tính": [
+      "Nam",
+      "Dùng để tính Strain."
+    ],
+    "Cân nặng": [
+      "68,5 kg",
+      "Dùng để tính lượng nước gợi ý mỗi ngày."
+    ],
+    "Chiều cao": [
+      "172 cm",
+      "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+    ],
+    "Nhu cầu ngủ": [
+      "8g00p",
+      "Bạn tự chỉnh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ."
+    ],
+    "Hút thuốc": [
+      "Đã bỏ từ 2019",
+      "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+    ]
+  },
+  "reminder": false,
+  "url": "/toi"
+}
