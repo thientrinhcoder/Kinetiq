@@ -46,6 +46,6 @@ x 0,60); thức 17:00–22:00 S 30; nghỉ 22:00–22:48 S 20.
 | MT-231-15 | Khoảng trống nối qua ngày | Số dư mang 600 phút thiếu + 842 phút đầu ngày | đặt lại lúc 18:02 |
 | MT-231-16 | Ba ngày `Đang hiệu chỉnh` | Bốn ngày 09/12–12/12, ngày đầu không có số dư | Ngày đầu bắt đầu 50, còn 46,4; giai đoạn `calibrating:0`, `calibrating:1`, `calibrating:2`, `ready:3`; mỗi ngày parse được |
 | MT-231-17 | Lỗi đầu vào | Nhu cầu ngủ 0; Hồi phục 120; số dư 3 | Mỗi ca `ném RangeError` |
-| MT-231-18 | Lệnh demo | Cuối đầu ra | `93/93 ca ĐẠT.`, `exit=0` |
+| MT-231-18 | Lệnh demo | Cuối đầu ra | `94/94 ca ĐẠT.`, `exit=0` (từ 13/12 có thêm ca trần trung bình trượt) |
 
 Kết quả lần chạy 12/12/2026: 93/93 ca ĐẠT, `exit=0`.

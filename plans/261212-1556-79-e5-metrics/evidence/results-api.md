@@ -22,7 +22,7 @@ Tổng hợp theo bảng dưới: 4 ca Tài liệu ca sai (83-04, 83-05, 83-14, 
 | MT-83-14 | 83 | Tài liệu ca sai | Giá trị stress hôm nay phụ thuộc giờ chạy | evidence/83/ |
 | MT-83-26 | 83 | Tài liệu ca sai | Baseline 40,4 so với 40,96: dữ liệu kỳ vọng từ bộ không có ngày giấc trưa | evidence/83/ |
 | MT-95-01 đến 08 (gồm 95-calc) | 95 | Đạt | 8/8; 95-calc phủ bởi demo ĐẠT | evidence/95/ |
-| MT-95-04 (lưu ý) | 95 | Đạt có ghi chú | Doc kỳ vọng trường `series` trong sự kiện cảnh báo; API không có trường này (D4) | evidence/95/ |
+| MT-95-04 | 95 | Đạt | Điều phối kiểm lại bằng chứng: `alerts` và `alertHistory.events` đều có `series`, `hrv_low_streak` là `[35, 35, 35]`, nền 54,3 ms; D4 đóng | evidence/95/MT-95-04.json |
 | MT-223 (demo) | 223 | Đạt | Demo 94/94; doc ghi 93/93 (lệch số đếm, D5) | evidence/223/ (demo) |
 | MT-224-05 | 224 | Đạt | Late-hr 05/11: 11 dòng đổi (10 energy, 1 stress), 0 dòng trước 05/11; cần scores trước derived | evidence/224/MT-224-05-ket-luan.txt |
 | MT-224-03, 07, 08 | 224 | Chưa chạy | Chưa chạy trong đợt này | — |

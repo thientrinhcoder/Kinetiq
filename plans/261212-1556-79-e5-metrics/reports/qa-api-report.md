@@ -75,3 +75,11 @@ Không tìm thấy lỗi chặn phát hành trong các ca đã chạy. Bảo m�
 - Contracts test: 18 pass, 268 todo.
 - `openapi.json` không đổi.
 - Không có cảnh báo build mới được ghi nhận trong đợt này.
+
+## Điều phối xử lý
+
+- D1: không phải lỗi. `activity` là nhóm chỉ số của từng buổi tập trong danh mục (`MetricCatalogScreenSchema`), phục vụ qua `/api/activities/:id`; route màn ngày chỉ nhận sáu màn trong `METRIC_SCREENS`.
+- D2: đúng thiết kế. Đường dẫn chi tiết hoạt động dùng mã hoạt động của nguồn (ví dụ `seed-7-2026-12-12`), không dùng khoá nội bộ.
+- D3: ghi nhận vận hành. `rls:check` đọc `KINETIQ_DATABASE_URL` từ `.env` gốc; khi chạy ở worktree cần trỏ biến này tới DB kiểm.
+- D4: không phải lỗi. Bằng chứng `evidence/95/MT-95-04.json` có `series [35, 35, 35]` trong `alerts` và `alertHistory.events`; ca MT-95-04 đổi thành Đạt.
+- D5: đã sửa tài liệu ca 223 và 231 thành `94/94`.

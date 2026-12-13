@@ -38,7 +38,7 @@ Mỗi dòng in `ĐẠT` hoặc `LỆCH`, tên ca, kỳ vọng và thực tế. L
 | MT-223-11 | Hợp đồng | Kết quả MT-223-10 và ngày không có mẫu | `parse được bằng StressDaySchema`; ngày rỗng: avg, max, band `null`, độ phủ 0, `lowWear` true |
 | MT-223-12 | μ_rhr chưa có | Nền n = 5, hồ sơ 52; n = 10; n = 20; thiếu HRmax | n 5: nhịp nghỉ 52, `learning`, tạm tính; n 10: 55, `provisional`, tạm tính; n 20: 55, `full`; thiếu HRmax: `hr` null |
 | MT-223-13 | Lỗi đầu vào | HRmax bằng nhịp nghỉ; khoảng tính đảo ngược; ngày `12/12/2026` | Mỗi ca `ném RangeError` |
-| MT-223-14 | Lệnh demo | Cuối đầu ra | `93/93 ca ĐẠT.`, `exit=0` |
+| MT-223-14 | Lệnh demo | Cuối đầu ra | `94/94 ca ĐẠT.`, `exit=0` (từ 13/12 có thêm ca trần trung bình trượt) |
 
 ## Ghi chú cho người kiểm
 
