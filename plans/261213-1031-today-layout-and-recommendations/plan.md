@@ -30,4 +30,5 @@ created: 2026-12-13
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | 01 | Vòng, ô chỉ số mới, khuyến nghị (calo và mục tiêu cường độ cần thêm cột từ `daily-summaries`) | đang làm |
-| 02 | Thử endpoint lịch bài tập/Garmin Coach | chờ chủ dự án nhập lại key Garmin (khoá mã hoá hiện không giải mã được key trong `kinetiq_e3_real`) |
+| 02 | Thử endpoint lịch bài tập/Garmin Coach | chờ phase 01 xong (key Garmin trong `kinetiq_e3_real` đã mã hoá lại 13/12, kiểm Garmin `ok=true`) |
+| 03 | Thêm ô VO2 max (`daily_vo2max`, nạp bằng đồng bộ 30 ngày) và Tuổi thể lực (endpoint `fitness-age`: `fitnessAge`, `chronologicalAge`, nạp mới) vào Chỉ số chính | chờ phase 01 (cùng sửa lưới chỉ số, hợp đồng, migration) |
