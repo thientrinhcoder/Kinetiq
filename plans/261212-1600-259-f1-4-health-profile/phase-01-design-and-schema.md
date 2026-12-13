@@ -33,8 +33,8 @@ thêm token chỉ khi thiếu):
   màn soát dùng lại biểu mẫu nhập tay với dòng `confidence: low` để trống và tô vàng, lỗi (ảnh mờ, quá
   lượt "Bạn đã dùng hết 10 lượt đọc hôm nay", dịch vụ tạm lỗi) đều có nút **Nhập tay**.
 
-- [ ] `health-profile.md` đủ trạng thái, chữ tiếng Việt thật
-- [ ] `manual-tests/261-health-profile-design.md`
+- [x] `health-profile.md` đủ trạng thái, chữ tiếng Việt thật
+- [x] `manual-tests/261-health-profile-design.md`
 
 ## `be-schema` (#262 rồi #264)
 
