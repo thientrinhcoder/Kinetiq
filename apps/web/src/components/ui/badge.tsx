@@ -22,6 +22,8 @@ export const badgeVariants = cva(
         "good-solid": "bg-recovery-good text-on-status", // 11,43:1
         "fair-solid": "bg-recovery-fair text-on-status", // 11,81:1
         "low-solid": "bg-recovery-low text-on-status", // 7,03:1
+        // Cần chú ý hoặc cần soát (không phải hồi phục): luôn kèm biểu tượng và chữ
+        attention: "bg-attention-soft text-attention", // 9,28:1
       },
       size: {
         sm: "h-6 rounded-xs px-2 text-caption [&_svg]:size-3.5",

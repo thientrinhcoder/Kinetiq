@@ -56,6 +56,7 @@ Lớp Tailwind có dạng `bg-*`, `text-*`, `border-*`, `stroke-*`, `fill-*`, `o
 | `recovery-good` / `-soft` | `#3ee08f` / `#10281c` | Hồi phục 67–100 |
 | `recovery-fair` / `-soft` | `#f4c24d` / `#2b2413` | Hồi phục 34–66 |
 | `recovery-low` / `-soft` | `#ff6b66` / `#2f1716` | Hồi phục 0–33 |
+| `attention` / `-soft` | `#f4c24d` / `#2b2413` | Cần chú ý hoặc cần soát (cờ ngoài khoảng tham chiếu, dòng xét nghiệm cần soát); không dùng cho hồi phục |
 | `on-status` | `#0a0c0f` | Chữ trên khối màu trạng thái đặc |
 | `strain` | `#4fa8ff` | Strain |
 | `sleep` | `#a68cff` | Giấc ngủ |
@@ -71,6 +72,7 @@ Lớp Tailwind có dạng `bg-*`, `text-*`, `border-*`, `stroke-*`, `fill-*`, `o
 - Màu trạng thái và màu chỉ số (`recovery-*`, `strain`, `sleep`, `stress`, `danger`, `success`)
   làm chữ trên bốn nền trên.
 - `recovery-*` trên `recovery-*-soft` cùng tông; `text` trên mọi `recovery-*-soft`.
+- `attention` trên bốn nền trung tính và trên `attention-soft`; `text`, `text-muted` trên `attention-soft`.
 - `on-status` trên `recovery-*` đặc; `on-action` trên `action`.
 - Nét phi văn bản: `recovery-*`, `strain`, `sleep`, `stress` trên `ring-track`; `border-strong` và
   `focus` trên bốn nền.

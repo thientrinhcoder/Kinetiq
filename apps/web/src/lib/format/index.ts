@@ -11,6 +11,7 @@ export {
   type VnDateParts,
 } from "./date-time";
 export { formatDuration } from "./duration";
+export { formatLabValue, parseDecimalInput } from "./lab-number";
 export {
   formatDelta,
   formatNumber,

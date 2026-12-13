@@ -75,6 +75,14 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `on-status` #0a0c0f | `recovery-good` #3ee08f | Chữ thường | 11,43:1 | 4,50:1 | Đạt | Chữ tối trên khối màu trạng thái đặc |
 | `on-status` #0a0c0f | `recovery-fair` #f4c24d | Chữ thường | 11,81:1 | 4,50:1 | Đạt | Chữ tối trên khối màu trạng thái đặc |
 | `on-status` #0a0c0f | `recovery-low` #ff6b66 | Chữ thường | 7,03:1 | 4,50:1 | Đạt | Chữ tối trên khối màu trạng thái đặc |
+| `attention` #f4c24d | `bg` #0a0c0f | Chữ thường | 11,81:1 | 4,50:1 | Đạt | Cờ cần chú ý hoặc cần soát, luôn kèm chữ và biểu tượng |
+| `attention` #f4c24d | `surface` #13161b | Chữ thường | 10,93:1 | 4,50:1 | Đạt | Cờ cần chú ý hoặc cần soát, luôn kèm chữ và biểu tượng |
+| `attention` #f4c24d | `surface-raised` #1b1f26 | Chữ thường | 9,97:1 | 4,50:1 | Đạt | Cờ cần chú ý hoặc cần soát, luôn kèm chữ và biểu tượng |
+| `attention` #f4c24d | `surface-pressed` #232831 | Chữ thường | 8,92:1 | 4,50:1 | Đạt | Cờ cần chú ý hoặc cần soát, luôn kèm chữ và biểu tượng |
+| `attention` #f4c24d | `attention-soft` #2b2413 | Chữ thường | 9,28:1 | 4,50:1 | Đạt | Huy hiệu cần chú ý: chữ màu trên nền nhạt cùng tông |
+| `text` #f3f5f8 | `attention-soft` #2b2413 | Chữ thường | 14,09:1 | 4,50:1 | Đạt | Chữ chính trong thẻ cần soát |
+| `text-muted` #a7b0be | `attention-soft` #2b2413 | Chữ thường | 7,03:1 | 4,50:1 | Đạt | Chữ phụ trong thẻ cần soát |
+| `attention` #f4c24d | `attention-soft` #2b2413 | Phi văn bản | 9,28:1 | 3,00:1 | Đạt | Viền 1px của thẻ dòng cần soát |
 | `strain` #4fa8ff | `bg` #0a0c0f | Chữ thường | 7,81:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
 | `strain` #4fa8ff | `surface` #13161b | Chữ thường | 7,23:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
 | `strain` #4fa8ff | `surface-raised` #1b1f26 | Chữ thường | 6,59:1 | 4,50:1 | Đạt | Nhãn và số của chỉ số |
@@ -112,4 +120,4 @@ chữ và biểu tượng. Quy tắc đầy đủ: [`score-bands.md`](score-band
 | `focus` #8ec5ff | `surface-raised` #1b1f26 | Phi văn bản | 9,11:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-pressed` #232831 | Phi văn bản | 8,15:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 
-Tổng: 69 cặp, 69 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
+Tổng: 77 cặp, 77 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
