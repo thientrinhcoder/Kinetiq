@@ -248,7 +248,7 @@ Một ngày một giá trị, `TrendResponse` (`points` đúng `range` ngày li�
 │ │ ▁        ▁                  ▁                     │ y 152: đáy;  │
 │ │ 02/11   09/11   16/11   23/11   30/11             │ vạch ▁ = ngày thiếu
 │ └───────────────────────────────────────────────────┘              │ x nhãn y 160–176
-│ [┄] Nền của bạn 48–60 ms · 3 ngày không có dữ liệu                │ chú giải 16
+│ [┄] Nền của bạn 49–60 ms · 3 ngày không có dữ liệu                │ chú giải 16
 └────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -300,7 +300,7 @@ Vẽ khi `baseline` khác `null` (đủ 7 ngày nền theo Spec §2.2; giai đo�
 | Nền | `rect` x 0…P, y từ `μ + σ` tới `μ − σ`, `fill: var(--color-chart-baseline)` (đặc, không độ đục) |
 | Mép | Hai đường ngang 1px `text-subtle`, `stroke-dasharray="4 3"` (5,18:1 trên nền dải) |
 | Thứ tự lớp | Lưới → dải nền → cột hoặc đường → vạch ngày thiếu → điểm hôm nay → đường chọn |
-| Chú giải | Mẫu 16×10 (nền `chart-baseline`, viền nét đứt `text-subtle`) + `Nền của bạn 48–60 ms` (`formatRange(μ − σ, μ + σ, đơn vị)`) |
+| Chú giải | Mẫu 16×10 (nền `chart-baseline`, viền nét đứt `text-subtle`) + `Nền của bạn 49–60 ms` (`formatRange(μ − σ, μ + σ, đơn vị)`) |
 | Dòng đọc số | `+4 ms so với nền` = `formatDelta(giá trị − μ, đơn vị)`, chỉ khi có `baseline` |
 
 Nét dữ liệu trên nền dải: 5,29:1 trở lên, vạch Không đo 3,53:1 (bảng tương phản), nên đường và cột luôn nổi trên dải.
@@ -340,7 +340,7 @@ Chỉ vẽ khi `TrendResponse.cycle` có phần tử (tài khoản có dữ li�
 
 | Trạng thái | Hình | Câu đọc (`sr-only`) |
 |---|---|---|
-| Đầy đủ (`trendHrv30Fixture`) | Đường, dải nền 48–60, ba vạch thiếu | `Xu hướng HRV 30 ngày, từ 02/11 tới 01/12. Trung bình 55 mili giây, hôm nay 58 mili giây, tăng 4 so với nền. Nền của bạn từ 48 tới 60 mili giây. 3 ngày không có dữ liệu.` |
+| Đầy đủ (`trendHrv30Fixture`) | Đường, dải nền 49–60, ba vạch thiếu | `Xu hướng HRV 30 ngày, từ 02/11 tới 01/12. Trung bình 55 mili giây, hôm nay 58 mili giây, tăng 4 so với nền. Nền của bạn từ 49 tới 60 mili giây. 3 ngày không có dữ liệu.` |
 | Đầy đủ, cột điểm | Cột theo dải Hồi phục | `Xu hướng Hồi phục 7 ngày, trung bình 64 phần trăm, hôm nay 72 phần trăm, hồi phục tốt.` |
 | Trống (`trendWeightNoDataFixture`) | Khối trống `Chưa có dữ liệu trong 90 ngày` | `Xu hướng Cân nặng 90 ngày: chưa có dữ liệu.` |
 | Đang học (`trendRecoveryLearning90Fixture`) | Năm cột cuối, không dải nền, chip `Đang học cơ thể bạn (5/14 ngày)` | `Xu hướng Hồi phục 90 ngày, có 5 ngày dữ liệu, hôm nay 64 phần trăm. Đang học cơ thể bạn, đã có 5 trên 14 ngày, chưa có dải nền.` |

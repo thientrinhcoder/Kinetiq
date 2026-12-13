@@ -296,3 +296,16 @@ Ghi chú: "Đạt (một phần)" nghĩa là các điểm kiểm được đạt
 - Mã lỗi trong báo cáo: L-01…L-04 (sản phẩm), T-01…T-05 (tài liệu ca), Q1…Q3 (câu hỏi) ở `reports/qa-ui-report.md`.
 - Chế độ `api` không chạy được trong lượt: `.env` của worktree chưa được đọc (quyền bị từ chối), nên API, DB `kinetiq_e5_qaui` và garmin-fake chưa dựng. Các ca `api` và ca cần số liệu tài khoản A/C đều ở trạng thái `Không chạy được`.
 - Dừng tiến trình: web mock (PID 54094, tiến trình lắng nghe; PID 54092 là lớp pnpm) đã dừng; không còn tiến trình nền do lượt này khởi động.
+
+## Lượt sửa `fe-qafix` (mock, 402×874 và 430×932)
+
+Kiểm bằng Chromium headless trên bản build mock của nhánh sửa. Không có lỗi console, không cuộn ngang ở mọi ca dưới đây.
+
+| Ca | Kết quả | Ghi chú | Evidence |
+|---|---|---|---|
+| MT-90-17 (L-01, L-02) | Đạt sau sửa (fe-qafix) | Thẻ trống hiện `Chưa có dữ liệu nhịp tim ngày này`; không còn chữ lặp `trong ngày trong ngày` | `90/MT-90-17b-402x874-fixed.png`, `90/MT-90-17b-430x932-fixed.png` |
+| MT-96-16 (L-01) | Đạt sau sửa (fe-qafix) | Hiện `Chưa có HRV trong đêm` và `Chưa có SpO2 theo giờ ngày này` | `96/MT-96-16-402x874-fixed.png`, `96/MT-96-16-430x932-fixed.png` |
+| MT-96-13 (L-03) | Đạt sau sửa (fe-qafix) | HRV `Trung bình đêm 30/11 → 01/12`; SpO2 `Trung bình ngày · thấp nhất 90%`; câu trình đọc màn hình dùng cùng số của màn | `96/MT-96-13-402x874-fixed.png`, `96/MT-96-13-430x932-fixed.png` |
+| MT-96-02 (L-04) | Không tái hiện | Cuộn tới đáy: khối cuối kết thúc ở 760 px, mép thanh điều hướng 775 px (430×932: 818 so với 833). Số 798/775 của lượt trước đo khi chưa cuộn hết trang | `96/MT-96-02-402x874-fixed.png`, `96/MT-96-02-430x932-fixed.png` |
+| MT-101-02 (Q1) | Đạt sau sửa (fe-qafix) | Thẻ Bước chân hiện `8.432`; nguyên nhân là mock thiếu fixture xu hướng bước chân 7 và 30 ngày | `101/MT-101-02-402x874-fixed.png`, `101/MT-101-02-430x932-fixed.png` |
+| MT-235-03 (Q2) | Đạt, giữ nguyên | `Nạp 0`, `Tiêu 0` nằm ở thẻ Năng lượng màn Hôm nay ngày đầu có mẫu: Năng lượng khởi tạo 50, chưa nạp chưa tiêu, nên 0 là giá trị thật; hợp đồng không cho null ở hai trường này | — |

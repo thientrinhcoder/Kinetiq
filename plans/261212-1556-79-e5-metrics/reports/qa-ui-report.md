@@ -71,3 +71,11 @@ Chế độ api không chạy được. Lý do: `.env` của worktree chưa đư
 - Web mock trên cổng 4964 đã dừng (PID 54094, tiến trình cha 54092). Cổng 4964 trống sau khi dừng.
 - Không có API, DB hay garmin-fake nào được khởi động trong lượt.
 - Không tệp nào của sản phẩm bị sửa. Lần sửa tay duy nhất (MT-84-02) đã được khôi phục bằng `git checkout`.
+
+## Trạng thái sau lượt sửa
+
+- L-01, L-02, L-03: đã sửa và kiểm lại ở chế độ mock, đạt.
+- L-04: không tái hiện khi cuộn tới đáy trang; không sửa mã.
+- Q1: đã sửa (thêm fixture xu hướng bước chân 7 và 30 ngày). Q2: 0 là giá trị thật, giữ nguyên. Q3: giữ khối `details` (nằm trong khối `load`), đã cập nhật `docs/design/metrics-strain.md`.
+- T-01 đến T-04: đã sửa tài liệu ca, đặc tả hoặc fixture cho khớp.
+- Chi tiết: `reports/fe-qafix-report.md`, bảng cuối `evidence/results-ui.md`.

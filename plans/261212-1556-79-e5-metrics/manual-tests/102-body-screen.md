@@ -5,7 +5,7 @@
 | Mã | Mục đích | Bước | Kết quả mong đợi |
 |---|---|---|---|
 | MT-102-01 | **AC: số bước `8.432 bước`** | Api: đặt `steps = 8432` cho một ngày (hoặc seed), `?ngay=<ngày>&khoang=7` | Thẻ `Bước chân` đọc `8.432 bước` (dấu chấm hàng nghìn), `+… bước so với nền` khi có nền; câu đọc `… 8.432 bước` |
-| MT-102-02 | Bảy thẻ Sinh hoạt | Api ngày 12/12 | Bước chân, Quãng đường đi bộ (`8,9 km`), Tầng leo (+ `Tầng xuống n tầng`), Phút vận động vừa (`0p`), Phút vận động mạnh, Calo vận động (+ `Calo nghỉ 1.620 kcal`), Tổng calo; chú giải `Mục tiêu 8.000 bước` |
+| MT-102-02 | Bảy thẻ Sinh hoạt | Api ngày 12/12 | Bước chân, Quãng đường đi bộ (`8,9 km`), Tầng leo (+ `Tầng xuống n tầng`), Phút vận động vừa (`0p`), Phút vận động mạnh, Calo vận động (+ `Calo nghỉ 1.655 kcal`), Tổng calo; chú giải `Mục tiêu 8.000 bước` |
 | MT-102-03 | Cơ thể có số cân | Api ngày 12/12 | Bốn thẻ đọc lần cân gần nhất (`Thứ Năm, 10/12 · …`), `Mục tiêu 57,0 kg`, thẻ `Thành phần cơ thể khác` kèm `Lần cân …` |
 | MT-102-04 | **Chưa từng có số cân** | Mock `kich-ban=cirqa-only` | Một khối `Thiết bị không hỗ trợ` + `Tài khoản Garmin của bạn chưa từng có số cân…`; không gọi xu hướng `body.*`; Sinh hoạt và Nước vẫn đủ; không giai đoạn chu kỳ |
 | MT-102-05 | Nước | Mock/api | `Nước đã uống` kèm `Mục tiêu 2.450 ml`; ngày không ghi là `—`/không có dữ liệu, không `0 ml` |

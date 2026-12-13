@@ -39,6 +39,7 @@ import {
   type ChartState,
 } from "./chart-frame";
 import {
+  addDaysToKey,
   AXIS_LABEL_OFFSET,
   blockAverages,
   BLOCK_MINUTES,
@@ -115,6 +116,20 @@ export interface DayCurveFigureProps {
   activities: MinuteRange[];
   demoSelected?: number;
   footer?: ReactNode;
+  /** Câu của thẻ trống: dòng đậm và dòng hướng dẫn, riêng từng chỉ số. */
+  emptyMessage: DayCurveEmptyMessage;
+  /** Trung bình và thấp nhất của ngày từ chỉ số tổng hợp; thiếu thì tính từ chuỗi. */
+  readoutStats?: DayCurveReadoutStats;
+}
+
+export interface DayCurveEmptyMessage {
+  title: string;
+  hint: string;
+}
+
+export interface DayCurveReadoutStats {
+  avg: number | null;
+  min: number | null;
 }
 
 function seriesOf(data: DayCurveData): IntradaySeries {
@@ -137,7 +152,7 @@ function clipToNow(data: DayCurveData, now: number | null): DayCurveData {
 
 export function DayCurveFigure(props: DayCurveFigureProps) {
   const data = clipToNow(props.data, props.nowMinute);
-  const { title, name, aside, headingLevel, idBase, summary, state, date, nowMinute, sleep, activities, demoSelected, footer } = props;
+  const { title, name, aside, headingLevel, idBase, summary, state, date, nowMinute, sleep, activities, demoSelected, footer, emptyMessage, readoutStats } = props;
   const ids = chartIds(idBase);
   const window = data.kind === "series" && data.window ? data.window : FULL_DAY;
   const [plotRef, width] = useChartWidth();
@@ -173,8 +188,8 @@ export function DayCurveFigure(props: DayCurveFigureProps) {
   });
 
   const stressBlocks = data.kind === "stress" ? blockAverages(data.day.series) : null;
-  const readout = readoutFor(data, { selected, blockStart, track, stressBlocks, isToday: nowMinute !== null, date });
-  const currentReadout = selected === null ? readoutFor(data, { selected: current, blockStart, track, stressBlocks, isToday: nowMinute !== null, date }) : readout;
+  const readout = readoutFor(data, { selected, blockStart, track, stressBlocks, isToday: nowMinute !== null, date, stats: readoutStats });
+  const currentReadout = selected === null ? readoutFor(data, { selected: current, blockStart, track, stressBlocks, isToday: nowMinute !== null, date, stats: readoutStats }) : readout;
   const chips = chipsFor(data);
 
   return (
@@ -249,10 +264,8 @@ export function DayCurveFigure(props: DayCurveFigureProps) {
             className="absolute left-0 flex flex-col items-center justify-center gap-1 px-4 text-center"
             style={{ top: DAY_SVG.plotTop, width: plot, height: DAY_SVG.plotBottom - DAY_SVG.plotTop }}
           >
-            <p className="text-footnote font-semibold text-text">
-              {nowMinute !== null ? "Chưa có dữ liệu hôm nay" : `Chưa có dữ liệu ngày ${formatDayMonth(date)}`}
-            </p>
-            <p className="text-caption text-text-subtle">{`Đeo đồng hồ và đồng bộ Garmin để xem ${title} trong ngày.`}</p>
+            <p className="text-footnote font-semibold text-text">{emptyMessage.title}</p>
+            <p className="text-caption text-text-subtle">{emptyMessage.hint}</p>
           </div>
         ) : (
           <div
@@ -289,13 +302,14 @@ interface ReadoutContext {
   isToday: boolean;
   /** Ngày đang xem `YYYY-MM-DD`, cho `Trung bình ngày 01/12`. */
   date: string;
+  stats?: DayCurveReadoutStats;
 }
 
 function noValue(sub: string): Readout {
   return { text: EMPTY_VALUE, unit: null, band: null, sub, spoken: `${sub.replace(" · ", ": ").toLowerCase()}` };
 }
 
-function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlocks, isToday, date }: ReadoutContext): Readout {
+function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlocks, isToday, date, stats }: ReadoutContext): Readout {
   if (data.kind === "stress") {
     const { day } = data;
     if (selected === null) {
@@ -363,13 +377,27 @@ function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlo
   const values = data.series.points.flatMap(([, v]) => (v === null ? [] : [v]));
   if (selected === null) {
     if (values.length === 0) return noValue("Không có dữ liệu");
-    const sub = "Thấp nhất và cao nhất trong ngày";
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const averaged = AVERAGE_SUBTITLES[data.code];
+    if (averaged) {
+      const avg = stats?.avg ?? values.reduce((a, b) => a + b, 0) / values.length;
+      const min = stats?.min ?? low;
+      const sub = averaged({ date, min: seriesNumber(min) });
+      return {
+        text: seriesNumber(avg),
+        unit: def.unit,
+        band: null,
+        sub,
+        spoken: `Trung bình ${spokenMetricValue(def, Math.round(avg))}, thấp nhất ${spokenMetricValue(def, min)}, cao nhất ${spokenMetricValue(def, high)}`,
+      };
+    }
     return {
-      text: `${seriesNumber(Math.min(...values))}–${seriesNumber(Math.max(...values))}`,
+      text: `${seriesNumber(low)}–${seriesNumber(high)}`,
       unit: def.unit,
       band: null,
-      sub,
-      spoken: `Thấp nhất ${spokenMetricValue(def, Math.min(...values))}, cao nhất ${spokenMetricValue(def, Math.max(...values))}`,
+      sub: "Thấp nhất và cao nhất trong ngày",
+      spoken: `Thấp nhất ${spokenMetricValue(def, low)}, cao nhất ${spokenMetricValue(def, high)}`,
     };
   }
   const minute = blockStart(selected);
@@ -379,6 +407,12 @@ function readoutFor(data: DayCurveData, { selected, blockStart, track, stressBlo
   const sub = `${formatClock(point.minute)}${activity ? " · Vận động" : ""}`;
   return { text: seriesNumber(point.value), unit: def.unit, band: null, sub, spoken: `${formatClock(point.minute)}: ${spokenMetricValue(def, point.value)}` };
 }
+
+/** Dòng phụ mặc định của chuỗi đọc theo trung bình: HRV theo đêm (`30/11 → 01/12`), SpO2 theo ngày. */
+const AVERAGE_SUBTITLES: Partial<Record<MetricCode, (input: { date: string; min: string }) => string>> = {
+  "hrv.night_series": ({ date }) => `Trung bình đêm ${formatDayMonth(addDaysToKey(date, -1))} → ${formatDayMonth(date)}`,
+  "spo2.hourly": ({ min }) => `Trung bình ngày · thấp nhất ${min}%`,
+};
 
 /** Số của một mẫu chuỗi Garmin (nhịp tim, SpO2, Body Battery đều là số nguyên); đơn vị lấy từ danh mục. */
 function seriesNumber(value: number): string {

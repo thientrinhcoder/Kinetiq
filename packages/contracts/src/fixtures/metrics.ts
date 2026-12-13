@@ -205,6 +205,9 @@ export const recoveryScreenLearningFixture = RecoveryScreenResponseSchema.parse(
 const hrDay: IntradaySeries = intradaySeries(0, 1440, 30, (m) => {
   if (m >= 360 && m < 420) return 152;
   if (m >= 1050 && m < 1110) return 128;
+  // Thấp nhất 48 lúc ngủ sâu, cao nhất 171 ở buổi chạy (khớp `hr.min`, `hr.max` bên dưới).
+  if (m === 240) return 48;
+  if (m === 1080) return 171;
   return m < 370 ? 50 : 72;
 });
 
@@ -571,19 +574,28 @@ export const trendRestingHr7Fixture = TrendResponseSchema.parse({
   baseline: sym(56, 2.5),
 });
 
+const STEPS_90_VALUES = Array.from({ length: 90 }, (_, i) => (i === 89 ? 8432 : 6200 + ((i * 1373) % 4100)));
+
+/** Bước chân theo cửa sổ `range`: phần cuối của cùng một chuỗi 90 ngày. Ngày cuối là 8.432 bước, khớp màn Sinh hoạt. */
+function stepsTrend(range: 7 | 30 | 90): TrendResponse {
+  return TrendResponseSchema.parse({
+    metric: "activity_day.steps",
+    range,
+    end: DATE,
+    status: "ok",
+    points: trendPoints(DATE, STEPS_90_VALUES.slice(-range)),
+    baseline: sym(8250, 1180),
+  });
+}
+
+/** Bước chân 7 ngày, đủ dữ liệu. */
+export const trendSteps7Fixture = stepsTrend(7);
+
+/** Bước chân 30 ngày, đủ dữ liệu (cửa sổ mặc định của màn Sinh hoạt). */
+export const trendSteps30Fixture = stepsTrend(30);
+
 /** Bước chân 90 ngày, đủ dữ liệu. */
-export const trendSteps90Fixture = TrendResponseSchema.parse({
-  metric: "activity_day.steps",
-  range: 90,
-  end: DATE,
-  status: "ok",
-  // Ngày cuối là 8.432 bước, khớp số của màn Sinh hoạt (`activity_day.steps`).
-  points: trendPoints(
-    DATE,
-    Array.from({ length: 90 }, (_, i) => (i === 89 ? 8432 : 6200 + ((i * 1373) % 4100))),
-  ),
-  baseline: sym(8250, 1180),
-});
+export const trendSteps90Fixture = stepsTrend(90);
 
 /** Hồi phục 90 ngày của người mới: chỉ 5 ngày cuối có số, chưa có nền. */
 export const trendRecoveryLearning90Fixture = TrendResponseSchema.parse({
@@ -650,6 +662,8 @@ export const stressEnergyTrendFixtures: ReadonlyArray<TrendResponse> = [
 export const trendFixtures: ReadonlyArray<TrendResponse> = [
   trendHrv30Fixture,
   trendRestingHr7Fixture,
+  trendSteps7Fixture,
+  trendSteps30Fixture,
   trendSteps90Fixture,
   ...stressEnergyTrendFixtures,
 ];
