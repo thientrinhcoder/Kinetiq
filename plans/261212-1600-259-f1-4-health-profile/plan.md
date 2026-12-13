@@ -80,6 +80,7 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
 | Danh mục bản đầu 13 mã: 8 mã bắt buộc của #260, thêm `uric_acid`, `creatinine`, `alt`, `ast`, và `other` | Chủ dự án chốt ở #260 (12/12); acid uric, creatinin, ALT, AST có trên hầu hết phiếu khám tổng quát. Chi tiết ở [lab-results-catalog](../../docs/lab-results-catalog.md) |
 | Ảnh ≤ 5 MB; PDF ≤ 10 trang và ≤ 10 MB; 10 lượt/người/ngày giờ Việt Nam | Chủ dự án chốt ở #260 (12/12) |
 | Model `claude-sonnet-5-5`, đặt trong biến môi trường | Chủ dự án chốt ở #260 (12/12); đọc tốt bảng in tiếng Việt với chi phí vừa phải |
+| Khoá Claude API của beta do Admin (chủ dự án) cấp và tự ghi tay vào `/opt/kinetiq/.env` trên VPS; compose chỉ chuyển `ANTHROPIC_API_KEY` cho `kinetiq-api`; `deploy-remote.sh` không sinh và không ghi đè khoá này | Chủ dự án chốt 13/12/2026; khoá không đi qua git hay GitHub, giống các bí mật beta khác |
 | Câu đồng ý bản ngắn: *"Ảnh phiếu được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* | Chủ dự án chốt ở #260 (12/12); đủ bốn ý mà AC #260 yêu cầu |
 
 ## Quy ước kiểm thử và evidence
@@ -124,7 +125,7 @@ rồi mới mở đợt sau.
 | `packages/db/drizzle/*`, `schema/health.ts`, `docs/database-schema.md` | `be-schema` |
 | `apps/api/src/me/*` | `be-schema` (hồ sơ, `lab-results.*`); `be-extract` chỉ thêm `lab-extract.*` |
 | `apps/api/src/scripts/isolation-rules.ts` | `be-schema`, `be-extract` mỗi luồng thêm đúng dòng route của mình |
-| `apps/api/package.json`, `.env.example`, `docs/deployment-beta.md` | `be-extract` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`) |
+| `apps/api/package.json`, `.env.example`, `docs/deployment-beta.md`, `infra/beta/compose.yaml` | `be-extract` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`) |
 | `apps/web/src/app/toi/page.tsx` | `fe-profile` thêm thẻ hồ sơ và một dòng liên kết tới `/toi/xet-nghiem` |
 | `apps/web/src/app/toi/xet-nghiem/*` | `fe-labs`; `fe-photo` chỉ thêm `photo-*.tsx` và nút |
 | `apps/web/src/lib/api/endpoints.ts` | mỗi luồng FE thêm endpoint của mình |
@@ -144,6 +145,6 @@ rồi mới mở đợt sau.
 
 ## Câu hỏi còn mở
 
-- Khoá Claude API cho môi trường beta: ai cấp, đặt ở đâu trên Lightsail.
+Không còn.
 
 <!-- slug: f1-4-health-profile -->

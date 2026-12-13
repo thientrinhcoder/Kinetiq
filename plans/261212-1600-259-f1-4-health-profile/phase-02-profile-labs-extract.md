@@ -36,6 +36,14 @@ Số hiển thị dấu phẩy thập phân (`5,8 mmol/L`).
 
 ## `be-extract` (#266)
 
+**Khoá ở beta** (chủ dự án chốt 13/12/2026): Admin tự cấp khoá và ghi tay dòng
+`ANTHROPIC_API_KEY=...` vào `/opt/kinetiq/.env` trên VPS. Luồng này chỉ thêm
+`ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}` vào `environment` của `kinetiq-api` trong
+`infra/beta/compose.yaml` (không thêm cho web, worker), không sửa `deploy-remote.sh` để sinh khoá, và ghi
+bước "Admin thêm khoá Claude API vào `/opt/kinetiq/.env` rồi `dc up --detach kinetiq-api`" vào
+`docs/deployment-beta.md`. Khoá rỗng thì tính năng tắt (`503 FEATURE_DISABLED`, nút chụp ẩn) chứ
+không làm API dừng.
+
 Nạp skill `claude-api` trước khi viết. Thêm `@anthropic-ai/sdk` vào `apps/api`, biến
 `ANTHROPIC_API_KEY` (và `LAB_EXTRACT_MODEL`, `LAB_EXTRACT_DAILY_LIMIT`) vào `.env.example` và
 `docs/deployment-beta.md`. Không có khoá thì route trả `503` mã `FEATURE_DISABLED`, và
