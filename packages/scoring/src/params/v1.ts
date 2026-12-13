@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.5.0";
+export const ALGO_VERSION = "1.6.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {

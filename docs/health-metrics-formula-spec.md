@@ -1,12 +1,14 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.5.0** · Soạn 14/11/2026, cập nhật 13/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.6.0** · Soạn 14/11/2026, cập nhật 13/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 > **Đã áp dụng (13/12/2026):** mục 16 (Căng thẳng, `algo_version` 1.3.0), mục 19 (Trạng thái tập luyện,
-> `algo_version` 1.4.0) và mục 20 (Sẵn sàng tập, `algo_version` 1.5.0). Bằng chứng:
+> `algo_version` 1.4.0) và mục 20 (Sẵn sàng tập, `algo_version` 1.5.0); từ `algo_version` 1.6.0 ACWR của Strain (mục 7)
+> dựng từ chuỗi liền tới 112 ngày. Bằng chứng:
 > [`plans/reports/backtest-261213-stress-thresholds.md`](../plans/reports/backtest-261213-stress-thresholds.md),
-> [`plans/reports/acwr-drift-261213.md`](../plans/reports/acwr-drift-261213.md).
+> [`plans/reports/acwr-drift-261213.md`](../plans/reports/acwr-drift-261213.md),
+> [`plans/reports/acwr-fix-261213.md`](../plans/reports/acwr-fix-261213.md).
 
 Tài liệu này là nguồn chuẩn duy nhất để đội phát triển cài đặt `packages/scoring` và lớp luật khuyến
 nghị. Mọi con số trên màn hình Hôm nay, Telegram và trong câu trả lời của trợ lý AI phải đến từ các
@@ -498,6 +500,12 @@ Chênh 7/28 (%) = (ACWR − 1) × 100        hiển thị "Tải 7 ngày thấp 
 
 Biên duyệt 11/12/2026: ACWR đúng 1,3 là Tối ưu (khớp "ACWR > 1,3 → −2" ở mục 6.5), đúng 1,5 là Cao.
 
+**Chuỗi `L`** bắt đầu ở ngày có dữ liệu đầu tiên của người dùng (2.3) nhưng không dài quá 112 ngày trước D, giống chuỗi tải của
+Trạng thái tập luyện (19.1). `L_D` của mỗi ngày trong chuỗi là TRIMP cả ngày (6.2) mà chính ngày đó có khi được tính ở ngày của
+nó, với nền nhịp nghỉ và nhịp cao nhất 28 ngày đầy đủ của ngày đó, không tính lại với nền ngắn hơn. Vì vậy tính một ngày hay
+cả lịch sử cho cùng ACWR, và ACWR khớp chuỗi liền tính độc lập từ TRIMP đã lưu từng ngày (lệch ≤ 0,005; phần dư khởi tạo EWMA
+28 ngày sau 112 ngày còn dưới 0,3%). Dữ liệu đọc phải phủ `[D − 112 − 28, D]`.
+
 ACWR dùng EWMA theo Williams 2017. Bằng chứng ACWR dự báo chấn thương còn tranh cãi (Impellizzeri
 2020), nên chỉ dùng để gợi ý điều chỉnh, không cảnh báo chấn thương. Độ đơn điệu > 2,0 kèm tải cao
 thì gợi ý xen ngày nhẹ.
@@ -825,9 +833,10 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.2.0 (làm rõ) | 13/12/2026 | PATCH tài liệu, không tăng `algo_version`: §10.5 bỏ hạn cà phê và hạn ăn tối, thêm luật mục tiêu phút cường độ tuần của Garmin (tuần Thứ Hai–Chủ nhật, vừa + 2 × mạnh, buổi bù vùng 2, dải đỏ/ốm/cảnh báo chỉ báo phần thiếu, đã đạt thì không hiện dòng) kèm test vector ở mục 13. Theo mục 12.1, lý do không tăng: khuyến nghị được tính khi đọc, không lưu trong `scores`, và công thức Hồi phục, Giấc ngủ, Strain không đổi nên không có điểm lịch sử nào cần tính lại. |
 | 1.2.0 (làm rõ) | 13/12/2026 | Chủ dự án duyệt phần Căng thẳng của đề xuất 1.3.0: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30, và ngưỡng vận động là tham số riêng `STRESS.motionReserve`, tách hẳn ngưỡng TRIMP 0,20 của Strain (mục 11, 16.1, 17.1). Mục 16.2 ghi rõ cách cài đặt (dải theo S chưa làm tròn, `stress.max`, `stress.series`, thời gian không đo). Công thức và số đã tính không đổi, nên chưa đổi `algo_version`; số này đổi khi gộp 1.3.0. Hai phần còn lại của đề xuất 1.3.0 (mục 19, 20) vẫn theo dòng dưới. |
 | 1.3.0 (đề xuất, chờ duyệt, chưa áp) | 13/12/2026 | MINOR, ba thay đổi, mỗi thay đổi duyệt riêng được. (1) Căng thẳng 16.1: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30 và chính thức tách khỏi ngưỡng TRIMP 0,20; không đổi công thức nên chỉ lời giải thích và cách đo chỉ tiêu 12.3 thay đổi. Backtest 71 ngày dùng được trong 84 ngày thật: Spearman với `stress.avg` của Garmin 0,756 (chỉ lúc thức) và 0,887 (cả ngày lịch); dải "cao" chênh +3,6 điểm phần trăm; hạ ngưỡng vận động xuống 0,20 cho 0,596–0,602 và hoặc làm dải "cao" biến mất (x1 0,26) hoặc lệch +9,7 (x1 0,18); riêng x1 0,22 đạt cả hai chỉ tiêu nhưng chỉ hơn 0,002 ở Spearman. (2) Thêm mục 19 Trạng thái tập luyện từ ACWR của Training Load Garmin từng buổi, xu hướng VO2 max và HRV Status. (3) Thêm mục 20 Sẵn sàng tập từ sáu thành phần, có nhãn "Tạm tính" tới khi đủ 30 ngày cảm nhận năng lượng. Mục 19 và 20 là chỉ số mới nên không đổi điểm đã tính của Hồi phục, Giấc ngủ, Strain. Theo 12.1 (MINOR) vẫn phải tính lại toàn bộ lịch sử dưới `algo_version` 1.3.0 để không trộn hai phiên bản trên cùng biểu đồ; số của ba điểm cũ không đổi vì công thức của chúng không đổi. Hằng số mục 19 và 20 chưa hiệu chỉnh bằng đối chiếu bên ngoài vì gói Personal không trả Training Status và Training Readiness của Garmin. |
-| 1.3.0 (Căng thẳng đã áp) | 13/12/2026 | MINOR, chỉ phần Căng thẳng của đề xuất 1.3.0 (mục 19, 20 chưa áp). `ALGO_VERSION` lên `1.3.0`. Lý do theo 12.1: lưu thêm loại điểm `stress` là "thêm thành phần tuỳ chọn" (MINOR), và hệ quả của MINOR là tính lại toàn bộ lịch sử để không trộn hai phiên bản trên cùng biểu đồ. Công thức Hồi phục, Giấc ngủ, Strain không đổi: bản tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026) cho số trùng 1.2.0 ở 84 ngày; hai dòng lệch (Strain và Hồi phục 11/12) do 1.2.0 tính lúc ngày 11/12 chưa đủ dữ liệu. Dòng 1.1.0 và 1.2.0 giữ nguyên (API đọc 1.3.0 nếu có, không thì bản mới nhất). Thêm `stress.sleep_avg` (16.1, 16.2), lưu `scores.kind = 'stress'` (migration `0017`), endpoint `GET /api/stress/:date`. Một lệch so với 16.2 cũ cần duyệt: nền nhịp nghỉ lấy μ của nền 28 ngày ngay khi có ≥ 1 giá trị (cùng HRrest với Strain, khớp phương án A0 của backtest), gắn `provisional` khi nền chưa đủ 14 ngày; không đọc `hr_rest_used` của hồ sơ nguồn. Đối chiếu số đã lưu với backtest A0 trên cùng 71 ngày: Spearman 0,756 (trùng), dải "cao" chênh +3,6 điểm phần trăm, 3,9 tuyệt đối (trùng); số liệu ở `plans/261213-1020-stress-training-readiness/evidence/stress-stored-vs-backtest-output.txt`. |
+| 1.3.0 (Căng thẳng đã áp) | 13/12/2026 | MINOR, chỉ phần Căng thẳng của đề xuất 1.3.0 (mục 19, 20 chưa áp). `ALGO_VERSION` lên `1.3.0`. Lý do theo 12.1: lưu thêm loại điểm `stress` là "thêm thành phần tuỳ chọn" (MINOR), và hệ quả của MINOR là tính lại toàn bộ lịch sử để không trộn hai phiên bản trên cùng biểu đồ. Công thức Hồi phục, Giấc ngủ, Strain không đổi: bản tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026) cho số trùng 1.2.0 ở 84 ngày; hai dòng lệch (Strain và Hồi phục 11/12) do 1.2.0 tính lúc ngày 11/12 chưa đủ dữ liệu. Dòng 1.1.0 và 1.2.0 giữ nguyên (API đọc 1.3.0 nếu có, không thì bản mới nhất). Thêm `stress.sleep_avg` (16.1, 16.2), lưu `scores.kind = 'stress'` (migration `0017`), endpoint `GET /api/stress/:date`. Một lệch so với 16.2 cũ (đã duyệt 13/12/2026): nền nhịp nghỉ lấy μ của nền 28 ngày ngay khi có ≥ 1 giá trị (cùng HRrest với Strain, khớp phương án A0 của backtest), gắn `provisional` khi nền chưa đủ 14 ngày; không đọc `hr_rest_used` của hồ sơ nguồn. Đối chiếu số đã lưu với backtest A0 trên cùng 71 ngày: Spearman 0,756 (trùng), dải "cao" chênh +3,6 điểm phần trăm, 3,9 tuyệt đối (trùng); số liệu ở `plans/261213-1020-stress-training-readiness/evidence/stress-stored-vs-backtest-output.txt`. |
 | 1.4.0 (Trạng thái tập luyện đã áp) | 13/12/2026 | MINOR. Chủ dự án duyệt mục 19 với ba lựa chọn: tải là Training Load Garmin từng buổi (thiếu thì TRIMP buổi), nhãn hiển thị đổi sau 2 ngày giữ nhãn mới, bỏ Peaking và Strained. `ALGO_VERSION` lên `1.4.0`. Lý do theo 12.1: lưu thêm loại điểm `training_status` là "thêm thành phần tuỳ chọn" (MINOR, cùng cách đánh số với `stress` ở 1.3.0), nên phải tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng không đổi. Thêm cột `daily_metrics.hrv_status` (HRV Status Garmin) và loại điểm `training_status` (migration `0018`), endpoint `GET /api/training-status/:date`. Làm rõ 19.1 và 19.3: chuỗi tải tối đa 112 ngày trước D, tải ngày cộng mọi buổi, quy tắc ổn định "Chưa đủ dữ liệu" đi qua ngay, phát lại 14 ngày. Điều tra ACWR đã lưu của Strain lệch ACWR tính từ cả lịch sử tới 0,144: do `scoreDay` dựng chuỗi chỉ từ 32 ngày gần nhất, ghi ở `plans/reports/acwr-drift-261213.md`, chưa sửa vì sửa sẽ đổi khoảng Strain mục tiêu (chờ chủ dự án). |
 | 1.5.0 (Sẵn sàng tập đã áp) | 13/12/2026 | MINOR. Chủ dự án duyệt mục 20: thời gian hồi phục theo tải buổi (0,4 giờ/điểm, tối đa 72 giờ/buổi), bốn dải 80/60/40, trọng số Hồi phục 0,30 · thời gian hồi phục 0,25 · tải ACWR 0,15 · Sleep Score 0,10 · nợ ngủ 0,10 · căng thẳng hôm qua 0,10, cần Hồi phục và ít nhất 4 thành phần, ngủ trưa không loại ở v1. `ALGO_VERSION` lên `1.5.0`. Lý do theo 12.1: lưu thêm loại điểm `readiness` là "thêm thành phần tuỳ chọn" (MINOR, cùng cách đánh số với `stress` ở 1.3.0 và `training_status` ở 1.4.0), nên phải tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Trạng thái tập luyện không đổi. Thêm loại điểm `readiness` (migration `0019`), endpoint `GET /api/readiness/:date`, thẻ ở đầu trang `/chi-so/tap-luyen`. Làm rõ 20.2, 20.3, 20.8: ACWR là kết quả cuối ngày D − 1 của chuỗi tải 112 ngày của Trạng thái tập luyện (19.1), không phải ACWR của Strain (mục 7, chỉ dựng từ 32 ngày nên lệch tới 0,144, xem `plans/reports/acwr-drift-261213.md`); thành phần tải bỏ khi chuỗi tải trước D dưới 28 ngày; căng thẳng hôm qua lấy từ điểm `stress` đã lưu cùng `algo_version` (độ phủ nhịp tim ≥ 60%, nền cần ≥ 7 ngày), `recomputeScores` đưa điểm vừa tính của ngày trước vào nền ngày sau trong cùng lần chạy; mốc thức dậy là giờ dậy của giấc ngủ chính, không có thì 04:00 giờ Việt Nam. Chưa có dữ liệu cảm nhận năng lượng 1–5 trong app (nhật ký mới là trang giới thiệu) nên mọi điểm mang cờ `readiness_uncalibrated` và nhãn "Tạm tính". Tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026): 71 ngày có điểm; số liệu và đối chiếu backtest ở `plans/261213-1020-stress-training-readiness/evidence/readiness-84d.txt`. Cùng đợt sửa lời giải thích Trạng thái tập luyện: ACWR làm tròn hai chữ số bằng đúng ngưỡng so sánh thì hiện ba chữ số. |
+| 1.6.0 (ACWR của Strain theo chuỗi liền) | 13/12/2026 | MINOR. Chủ dự án duyệt sửa ACWR của Strain theo mục 2.3 và 7: chuỗi TRIMP dựng liền từ ngày có dữ liệu đầu tiên nhưng không quá 112 ngày trước D, mỗi ngày dùng TRIMP cả ngày với nền đầy đủ của chính ngày đó (như chuỗi tải của Trạng thái tập luyện, 19.1), thay cho chuỗi dựng lại từ cửa sổ 32 ngày của `scoreDay` (nguyên nhân lệch tới 0,144 từ 21/10, xem `plans/reports/acwr-drift-261213.md`). `ALGO_VERSION` lên `1.6.0`. Lý do theo 12.1: đổi số ACWR (`strain.components.load`) và kéo theo Strain mục tiêu, luật khuyến nghị là đổi tham số tính toán (MINOR), nên tính lại toàn bộ lịch sử. Điểm Strain, Hồi phục, Giấc ngủ, Căng thẳng, Trạng thái tập luyện và Sẵn sàng tập của 86 ngày thật không đổi (so 1.5.0 với 1.6.0). Bằng chứng và số liệu: `plans/reports/acwr-fix-261213.md`. Cùng ngày chủ dự án duyệt phương án nhịp nghỉ nền của Căng thẳng (16.2): giữ như đã cài từ 1.3.0. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -984,8 +993,9 @@ stress.series     = S(t) lưu theo ngày để vẽ đường trong ngày
 - Nền cá nhân của `stress.avg` theo 2.2; giai đoạn hiệu chỉnh cũng theo 2.2.
 - `μ_rhr`: cài đặt dùng μ của nền 28 ngày (cùng HRrest với Strain) ngay khi có ít nhất một giá trị, gắn nhãn
   "Tạm tính" (`provisional`) khi nền chưa đủ 14 ngày; chưa có giá trị nào thì không tính (`stress_not_computable`).
-  *Lệch so với bản trước (n < 7: dùng `profile.hr_rest_used`), chờ chủ dự án duyệt*: giữ cùng HRrest với Strain và với
-  phương án A0 của backtest, và không cần thêm trường hồ sơ.
+  *Lệch so với bản trước (n < 7: dùng `profile.hr_rest_used`), đã duyệt 13/12/2026*: giữ cùng HRrest với Strain và với
+  phương án A0 của backtest, và không cần thêm trường hồ sơ. Chưa đủ nền 28 ngày thì dùng các ngày đã đo (từ 1 ngày;
+  μ là trung vị theo 2.2), mang cờ "Tạm tính" khi dưới 14 ngày; chưa có ngày nào thì không tính; không bao giờ dùng nhịp nghỉ trong hồ sơ.
 - Lưu trữ: dòng `scores` `kind = 'stress'`, `value = stress.avg`, `components = { max, sleepAvg, durationSec, coverage,
   scoredSamples, hrRestBpm, hrMaxBpm, series, flags }`; chỉ có dòng khi cửa sổ có ít nhất một mẫu nhịp tim. Mẫu làm
   mượt đọc rộng thêm ±5 phút ở hai mép cửa sổ; hoạt động gồm mọi buổi bắt đầu trong 6 giờ trước cửa sổ (đệm sau tập
@@ -1136,8 +1146,9 @@ thiết bị sẽ bị cộng đôi; Garmin gộp sẵn nên chưa gặp trong d
 
 **Chuỗi tải bắt đầu ở ngày có dữ liệu đầu tiên của người dùng, nhưng không dài quá 112 ngày trước D** (kể cả khi
 dữ liệu cũ hơn). Phần dư của khởi tạo EWMA 28 ngày sau 84 ngày truy hồi còn dưới 0,3%, nên cắt ở 112 ngày không đổi
-nhãn nào trong 84 ngày thật mà vẫn cho cùng kết quả khi tính lại một ngày hay cả lịch sử. Đây khác với ACWR của Strain
-(mục 7), vốn chỉ dựng chuỗi từ 32 ngày gần nhất và vì vậy lệch tới 0,15 so với chuỗi liền (`plans/reports/acwr-drift-261213.md`).
+nhãn nào trong 84 ngày thật mà vẫn cho cùng kết quả khi tính lại một ngày hay cả lịch sử. ACWR của Strain (mục 7) dựng
+chuỗi liền theo đúng quy tắc này từ 1.6.0 (chuỗi của nó là TRIMP cả ngày, còn đây là tải buổi của nguồn nên hai ACWR vẫn
+khác nhau về số). Trước 1.6.0 chuỗi của Strain chỉ dựng từ 32 ngày gần nhất và lệch tới 0,144 so với chuỗi liền (`plans/reports/acwr-drift-261213.md`).
 
 | Đầu vào | Nguồn | Quy tắc |
 |---|---|---|
@@ -1432,7 +1443,7 @@ Cách cài đặt (`packages/scoring/src/readiness.ts`, `readiness-day.ts`):
 - **Mốc thức dậy** là `sleep_end` của giấc ngủ chính ngày D; không có thì 04:00 giờ Việt Nam của ngày D (2.1).
 - **ACWR** là EWMA 7 / max(EWMA 28, 10) của chuỗi tải Trạng thái tập luyện (19.1) bỏ ngày D, nên một buổi tập sau lúc dậy không
   đổi điểm hôm đó. Chuỗi trước D dưới 28 ngày thì bỏ thành phần tải. Không dùng `scores.components.load.acwr` của Strain
-  (mục 7): chuỗi của nó chỉ dựng từ 32 ngày gần nhất và lệch tới 0,144 (`plans/reports/acwr-drift-261213.md`).
+  (mục 7): chuỗi của nó là TRIMP cả ngày chứ không phải tải buổi của nguồn, và là ACWR cuối ngày D chứ không phải cuối ngày D − 1.
 - **Buổi cho thời gian hồi phục** là mọi buổi trong chuỗi tải (cả buổi phụ chồng giờ) kết thúc không quá 5 ngày trước và
   không sau lúc thức dậy; tải buổi như 19.1 (Training Load Garmin, thiếu thì TRIMP buổi, buổi không có cả hai gắn cờ
   `session_load_missing` và bị bỏ).

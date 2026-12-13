@@ -7,12 +7,12 @@
 //   3. Chuỗi nhu cầu ngủ từ đêm D − 31 tới đêm D: nợ ngủ của mỗi đêm dùng nhu cầu và ngủ thực của 3 đêm
 //      trước nó, đêm đầu chuỗi không có nợ.
 //   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
-//   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) → 9. Căng thẳng D →
+//   7. Tải 7/28 từ chuỗi TRIMP liền tới 112 ngày (`strain-load-series.ts`) → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) → 9. Căng thẳng D →
 //   10. Trạng thái tập luyện D (chuỗi tải riêng tới 112 ngày trước D, xem `training-status-day.ts`).
 //   11. Sẵn sàng tập D (Hồi phục, Sleep Score, nợ ngủ, ACWR hôm trước, giờ hồi phục, căng thẳng hôm qua đã lưu).
 //
-// Hồi phục, Giấc ngủ, Strain, Căng thẳng chỉ dùng dữ liệu trong `[D − 31, D + 1]` (Trạng thái tập luyện đọc tới 112 ngày
-// trước D), nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
+// Hồi phục, Giấc ngủ, điểm Strain, Căng thẳng chỉ dùng dữ liệu trong `[D − 31, D + 1]`; chuỗi tải của Strain mục tiêu và
+// Trạng thái tập luyện đọc tới 112 ngày trước D (cộng 28 ngày cho nền nhịp nghỉ), nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
 // đêm trước tính lại từ dữ liệu. Ngoại lệ duy nhất là `stress.avg` của các ngày trước (`stressHistory`) cho căng thẳng
 // hôm qua của Sẵn sàng tập, vì dựng lại 29 chuỗi căng thẳng trong mỗi lần tính một ngày là quá nặng.
@@ -26,6 +26,7 @@
 import { computeBaseline } from "./baseline.js";
 import { byDay, dateOf, dayNumber } from "./day-index.js";
 import { computeLoad } from "./load.js";
+import { buildStrainTrimpSeries } from "./strain-load-series.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
 import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./recovery.js";
 import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
@@ -398,15 +399,9 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const confidenceWhenScored = (flags: readonly ScoreFlag[]): ScoreConfidence | null =>
     hrvLearning ? null : confidenceOf(flags);
 
-  // 6. Strain D. 7. Tải từ chuỗi TRIMP, bắt đầu ở ngày đầu tiên có dữ liệu.
+  // 6. Strain D. 7. Tải từ chuỗi TRIMP liền tới 112 ngày (Spec §7), không dựng từ cửa sổ 32 ngày của các bước trên.
   const strainToday = strains.get(today);
-  const trimpSeries: number[] = [];
-  for (let d = lo; d <= today; d += 1) {
-    const s = strains.get(d);
-    if (trimpSeries.length === 0 && !s?.hasData) continue;
-    trimpSeries.push(s?.hasData ? s.result.trimp : 0);
-  }
-  const load = computeLoad(trimpSeries);
+  const load = computeLoad(buildStrainTrimpSeries(input, today));
 
   // 8. Strain mục tiêu.
   const target = targetStrain({

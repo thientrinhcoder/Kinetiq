@@ -3,7 +3,7 @@
 // Lấy từ ba nơi:
 //   - Hồi phục, Sleep Score Garmin, nợ ngủ của ngày D: kết quả `scoreDay` vừa tính (lớp gọi truyền vào).
 //   - ACWR cuối ngày D − 1 và các buổi tập gần đây: chuỗi tải 112 ngày của Trạng thái tập luyện (Spec §19.1), không
-//     phải ACWR của Strain (mục 7), vì ACWR đó chỉ dựng từ 32 ngày gần nhất nên lệch.
+//     phải ACWR của Strain (mục 7), vì chuỗi đó là TRIMP cả ngày còn đây là tải buổi của nguồn.
 //   - Căng thẳng hôm qua: điểm `stress` đã lưu của các ngày trước (`ScoreDataset.stressHistory`), không tính lại.
 // Điểm cố định lúc thức dậy: buổi tập mới trong ngày D chỉ ảnh hưởng điểm của ngày sau (Spec §20.8).
 import { computeBaseline, zScore } from "./baseline.js";

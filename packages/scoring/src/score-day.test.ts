@@ -154,9 +154,9 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
     expect(run.startAt).toBe("2026-12-11T00:00:00.000Z");
   });
 
-  it("tải 7/28 từ chuỗi TRIMP 32 ngày (D − 31 … D) và Strain mục tiêu từ Hồi phục và ACWR", () => {
+  it("tải 7/28 từ chuỗi TRIMP liền từ ngày có dữ liệu đầu tiên (D − 34 … D) và Strain mục tiêu từ Hồi phục và ACWR", () => {
     const strain = record(result.records, "strain")!;
-    const load = computeLoad([...Array<number>(31).fill(0), strain.components.trimp!])!;
+    const load = computeLoad([...Array<number>(34).fill(0), strain.components.trimp!])!;
     expect(strain.components.load).toEqual({
       acute: load.acute,
       chronic: load.chronic,
@@ -183,7 +183,8 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
 
   it("dữ liệu ngoài cửa sổ [D − 31, D + 1] không đổi kết quả", () => {
     const longer = scoreDay({ ...dataset(vectorPlan, -60), date: D });
-    // Trạng thái tập luyện đọc tới 112 ngày trước D nên không nằm trong phép so này.
+    // Trạng thái tập luyện đọc tới 112 ngày trước D nên không nằm trong phép so này; bộ dữ liệu này không có buổi tập
+    // nào trước D nên chuỗi tải của Strain cũng không đổi.
     const withoutTraining = (r: typeof result) => JSON.stringify(r.records.filter((x) => x.kind !== "training_status"));
     expect(withoutTraining(longer)).toBe(withoutTraining(result));
   });
@@ -320,6 +321,21 @@ describe("scoreDay: Căng thẳng (Spec §16)", () => {
     expect(stress.confidence).toBe("provisional");
   });
 
+  it("nền nhịp nghỉ mới 1–6 ngày đo: vẫn tính từ các ngày đã đo (trung vị), cùng nhịp nghỉ với Strain, gắn provisional", () => {
+    for (const first of [-1, -3, -6]) {
+      const data = dataset({}, first);
+      const result = scoreDay({ ...data, stressDays: [stressRow(resting)], date: D });
+      const stress = record(result.records, "stress")!;
+      const measured = data.metrics.filter((m) => m.date < D).map((m) => m.restingHrBpm!).sort((x, y) => x - y);
+      const median = measured.length % 2 === 1 ? measured[measured.length >> 1]! : (measured[measured.length / 2 - 1]! + measured[measured.length / 2]!) / 2;
+      expect(stress.value).not.toBeNull();
+      expect(stress.components.hrRestBpm).toBeCloseTo(median, 9);
+      expect(stress.components.flags).toContain("provisional");
+      expect(stress.components.flags).not.toContain("stress_not_computable");
+      expect(stress.confidence).toBe("provisional");
+    }
+  });
+
   it("chưa có nhịp nghỉ nào để làm nền: value null kèm cờ stress_not_computable, confidence null", () => {
     const noRest = dataset({ [D]: { restingHrBpm: null } }, 0);
     const result = scoreDay({ ...noRest, stressDays: [stressRow(resting)], date: D });
@@ -327,5 +343,61 @@ describe("scoreDay: Căng thẳng (Spec §16)", () => {
     expect(stress.value).toBeNull();
     expect(stress.confidence).toBeNull();
     expect(stress.components.flags).toContain("stress_not_computable");
+  });
+});
+
+describe("scoreDay: ACWR của Strain từ chuỗi TRIMP liền (Spec §7)", () => {
+  // 200 ngày, buổi chạy có độ dài và nhịp khác nhau rải đều để TRIMP mỗi ngày khác nhau.
+  const plan: Record<string, DayPlan> = {};
+  for (let k = -199; k <= 0; k += 1) {
+    if (k % 3 === 0) plan[shift(D, k)] = { efforts: [[60, 20 + (k % 7 === 0 ? 40 : 10) + Math.abs(k % 5), 120 + Math.abs(k % 4) * 10]] };
+  }
+  const long = dataset(plan, -199);
+  const strainOf = (date: string, data: ScoreDataset = long) =>
+    record(scoreDay({ ...data, date }).records, "strain")!.components;
+
+  it("ACWR bằng chuỗi TRIMP cả ngày mà từng ngày đã lưu khi được tính ở ngày của nó, không lệch theo cửa sổ", () => {
+    const dates = Array.from({ length: 60 }, (_, i) => shift(D, i - 59));
+    const trimps = new Map<string, number>();
+    for (let k = -199; k <= -60; k += 1) trimps.set(shift(D, k), strainOf(shift(D, k)).trimp!);
+    for (const date of dates) trimps.set(date, strainOf(date).trimp!);
+    for (const date of dates) {
+      const chain: number[] = [];
+      for (let k = -112; k <= 0; k += 1) chain.push(trimps.get(shift(date, k)) ?? Number.NaN);
+      expect(chain.some(Number.isNaN)).toBe(false);
+      const independent = computeLoad(chain)!;
+      expect(strainOf(date).load!.acwr).toBeCloseTo(independent.acwr, 9);
+    }
+  });
+
+  it("tính một ngày trên dữ liệu đọc vừa đủ cho cùng ACWR như trên dữ liệu dài hơn", () => {
+    for (const k of [0, -1, -9, -20]) {
+      const date = shift(D, k);
+      const from = shift(date, -(112 + 28));
+      const within = <T extends { date: string }>(rows: readonly T[]) => rows.filter((r) => r.date >= from && r.date <= shift(date, 1));
+      const needed: ScoreDataset = {
+        ...long,
+        sleeps: within(long.sleeps),
+        metrics: within(long.metrics),
+        hrDays: within(long.hrDays),
+        dailyMaxHr: within(long.dailyMaxHr),
+      };
+      const exact = scoreDay({ ...needed, date });
+      const wide = scoreDay({ ...long, date });
+      expect(JSON.stringify(record(exact.records, "strain")!.components.load)).toBe(
+        JSON.stringify(record(wide.records, "strain")!.components.load),
+      );
+    }
+  });
+
+  it("không đổi điểm Strain, Hồi phục, Giấc ngủ so với khi chỉ có dữ liệu 32 ngày", () => {
+    const short = dataset(plan, -34);
+    const a = scoreDay({ ...short, date: D }).records.filter((r) => ["recovery", "sleep"].includes(r.kind));
+    const b = scoreDay({ ...long, date: D }).records.filter((r) => ["recovery", "sleep"].includes(r.kind));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    const sa = strainOf(D, short);
+    const sb = strainOf(D);
+    expect(sb.trimp).toBe(sa.trimp);
+    expect(sb.components).toEqual(sa.components);
   });
 });
