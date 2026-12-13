@@ -1,7 +1,10 @@
 import {
   ConnectionCheckResultSchema,
+  CreateLabResultsRequestSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  LabResultListResponseSchema,
+  LabResultSchema,
   ProfileSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
@@ -9,6 +12,7 @@ import {
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
@@ -84,6 +88,30 @@ export const endpoints = {
     request: UpdateProfileRequestSchema,
     response: ProfileSchema,
   }),
+  /** Kết quả xét nghiệm của người đang đăng nhập, ngày khám mới nhất trước; chưa có thì `results: []`. */
+  labResults: defineEndpoint({ method: "GET", path: "/api/me/lab-results", response: LabResultListResponseSchema }),
+  /** Thêm nhiều dòng của một lần khám trong một giao dịch (201); trả các dòng vừa lưu. */
+  createLabResults: defineEndpoint({
+    method: "POST",
+    path: "/api/me/lab-results",
+    request: CreateLabResultsRequestSchema,
+    response: LabResultListResponseSchema,
+  }),
+  /** Chỉ gửi trường đã đổi; `source` không đổi được. 404 khi dòng không phải của người đang đăng nhập. */
+  updateLabResult: (id: string) =>
+    defineEndpoint({
+      method: "PATCH",
+      path: `/api/me/lab-results/${encodeURIComponent(id)}`,
+      request: UpdateLabResultRequestSchema,
+      response: LabResultSchema,
+    }),
+  /** Xoá một dòng (204, không có thân). */
+  deleteLabResult: (id: string) =>
+    defineEndpoint({
+      method: "DELETE",
+      path: `/api/me/lab-results/${encodeURIComponent(id)}`,
+      response: NoContentSchema,
+    }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
     method: "GET",

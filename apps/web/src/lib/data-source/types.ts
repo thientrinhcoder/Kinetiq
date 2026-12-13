@@ -1,13 +1,16 @@
 import type {
   ConnectionCheckResult,
+  CreateLabResultsRequest,
   GarminConnectRequest,
   HealthResponse,
+  LabResult,
   Profile,
   SourceConnection,
   SyncRequest,
   SyncRun,
   SyncStatus,
   TodayResponse,
+  UpdateLabResultRequest,
   UpdateProfileRequest,
 } from "@kinetiq/contracts";
 
@@ -43,4 +46,15 @@ export interface DataSource {
    * `path` với câu tiếng Việt hiển thị được; 503 nghĩa là hồ sơ chưa đổi.
    */
   updateProfile(request: UpdateProfileRequest): Promise<Profile>;
+  /** Kết quả xét nghiệm của người đang đăng nhập (`GET /api/me/lab-results`), ngày khám mới nhất trước. */
+  getLabResults(): Promise<LabResult[]>;
+  /**
+   * Thêm một lần khám nhiều dòng (`POST /api/me/lab-results`) và trả các dòng đã lưu. Lỗi 400 mang
+   * `details[]` có `path` dạng `items.2.value` và câu tiếng Việt hiển thị được; lỗi khác thì chưa lưu dòng nào.
+   */
+  createLabResults(request: CreateLabResultsRequest): Promise<LabResult[]>;
+  /** Sửa một dòng (`PATCH /api/me/lab-results/:id`), chỉ gửi trường đã đổi. 404 khi dòng không còn hoặc không phải của mình. */
+  updateLabResult(id: string, request: UpdateLabResultRequest): Promise<LabResult>;
+  /** Xoá một dòng (`DELETE /api/me/lab-results/:id`). 404 khi dòng không còn hoặc không phải của mình. */
+  deleteLabResult(id: string): Promise<void>;
 }

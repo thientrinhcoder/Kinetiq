@@ -1,6 +1,8 @@
 import {
+  isOutOfReferenceRange,
   SYNC_COOLDOWN_SEC,
   type ConnectionCheckResult,
+  type LabResult,
   type Profile,
   type SourceConnection,
   type SourceErrorCode,
@@ -16,6 +18,7 @@ import {
   garminNeedsReauthFixture,
   garminNotConnectedFixture,
   healthOkFixture,
+  labResultListFixture,
   profileFixture,
   rateLimitedErrorFixture,
   syncFailedFixture,
@@ -270,6 +273,33 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
  */
 const profileStores = new Map<MockScenario, Profile>();
 
+/**
+ * Kết quả xét nghiệm giả lập theo kịch bản, giữ ở mức module để danh sách, biểu mẫu thêm và trang sửa thấy
+ * cùng dữ liệu khi chuyển trang phía client. Tải lại trang thì về `labResultListFixture`.
+ */
+const labResultStores = new Map<MockScenario, LabResult[]>();
+let mockLabCounter = 0;
+
+/** UUID v4 hợp lệ, tăng dần, cho dòng xét nghiệm mới. */
+function nextMockLabId(): string {
+  mockLabCounter += 1;
+  return `00000000-0000-4000-9000-${mockLabCounter.toString(16).padStart(12, "0")}`;
+}
+
+function labNotFound(): ApiClientError {
+  return new ApiClientError({
+    kind: "http",
+    status: 404,
+    code: "NOT_FOUND",
+    serverMessage: "Không tìm thấy kết quả xét nghiệm này.",
+  });
+}
+
+/** Ngày khám mới nhất trước; cùng ngày thì giữ thứ tự lưu (sort ổn định). */
+function sortLabResults(results: readonly LabResult[]): LabResult[] {
+  return [...results].sort((a, b) => b.measuredOn.localeCompare(a.measuredOn));
+}
+
 /** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
 const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
   learning: todayLearningFixture,
@@ -308,6 +338,15 @@ export function createMockDataSource({
   const writeGarmin = (connection: SourceConnection) => {
     garminStores.set(scenario, { connection, since: Date.now() });
     return connection;
+  };
+
+  const readLabResults = (): LabResult[] => {
+    let results = labResultStores.get(scenario);
+    if (!results) {
+      results = structuredClone(labResultListFixture.results);
+      labResultStores.set(scenario, results);
+    }
+    return results;
   };
 
   const readSync = (): SyncMockEntry => {
@@ -437,5 +476,55 @@ export function createMockDataSource({
         profileStores.set(scenario, next);
         return next;
       }),
+
+    getLabResults: () => respondLater(() => sortLabResults(readLabResults())),
+    createLabResults: (request) =>
+      respondLater(() => {
+        const stamp = nowIso();
+        const created = request.items.map((item): LabResult => {
+          const refLow = item.refLow ?? null;
+          const refHigh = item.refHigh ?? null;
+          return {
+            id: nextMockLabId(),
+            measuredOn: request.measuredOn,
+            labName: request.labName ?? null,
+            source: request.source,
+            analyte: item.analyte,
+            name: item.name ?? null,
+            value: item.value,
+            unit: item.unit,
+            refLow,
+            refHigh,
+            refText: item.refText ?? null,
+            outOfRange: isOutOfReferenceRange(item.value, refLow, refHigh),
+            createdAt: stamp,
+            updatedAt: stamp,
+          };
+        });
+        labResultStores.set(scenario, [...readLabResults(), ...created]);
+        return created;
+      }),
+    updateLabResult: (id, request) =>
+      respondLater(() => {
+        const results = readLabResults();
+        const index = results.findIndex((result) => result.id === id);
+        const current = results[index];
+        if (!current) throw labNotFound();
+        const merged = { ...current, ...request };
+        const next: LabResult = {
+          ...merged,
+          outOfRange: isOutOfReferenceRange(merged.value, merged.refLow, merged.refHigh),
+          updatedAt: nowIso(),
+        };
+        labResultStores.set(scenario, results.map((result, position) => (position === index ? next : result)));
+        return next;
+      }),
+    deleteLabResult: async (id) => {
+      await respondLater(() => {
+        const results = readLabResults();
+        if (!results.some((result) => result.id === id)) throw labNotFound();
+        labResultStores.set(scenario, results.filter((result) => result.id !== id));
+      });
+    },
   };
 }
