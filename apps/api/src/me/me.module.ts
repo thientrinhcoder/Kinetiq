@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 import Anthropic from "@anthropic-ai/sdk";
 import { PasswordService } from "../auth/password.service.js";
 import { LAB_EXTRACT_CONFIG, readLabExtractConfig, type LabExtractConfig } from "./lab-extract.config.js";
+import { BodyMeasurementsController } from "./body-measurements.controller.js";
+import { BodyMeasurementsService } from "./body-measurements.service.js";
 import { LabExtractController } from "./lab-extract.controller.js";
 import {
   LAB_EXTRACT_CLAUDE_CLIENT,
@@ -19,11 +21,12 @@ import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js
 import { ProfileService } from "./profile.service.js";
 
 @Module({
-  controllers: [MeController, ProfileController, LabResultsController, LabExtractController],
+  controllers: [MeController, ProfileController, LabResultsController, LabExtractController, BodyMeasurementsController],
   providers: [
     PasswordService,
     ProfileService,
     LabResultsService,
+    BodyMeasurementsService,
     RecomputeScoresQueueService,
     { provide: LAB_EXTRACT_CONFIG, useFactory: () => readLabExtractConfig() },
     {

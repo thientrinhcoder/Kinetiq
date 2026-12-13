@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiException } from "../common/api-exception.js";
-import { PROFILE_EMPTY_BODY_MESSAGE, profileFieldMessages, ProfileBodyPipe } from "./profile-body.pipe.js";
+import { PROFILE_EMPTY_BODY_MESSAGE, PROFILE_WEIGHT_MOVED_MESSAGE, profileFieldMessages, ProfileBodyPipe } from "./profile-body.pipe.js";
 
 function detailsOf(body: unknown): Array<{ path: string; message: string }> {
   try {
@@ -23,13 +23,6 @@ describe("ProfileBodyPipe", () => {
   it.todo("lỗi: mỗi trường sai nhận câu tiếng Việt trong profileFieldMessages, không lộ câu tiếng Anh của Zod");
   it.todo("lỗi: thân rỗng nhận PROFILE_EMPTY_BODY_MESSAGE với path chuỗi rỗng");
   it.todo("lỗi: thân không phải đối tượng nhận PROFILE_NOT_OBJECT_MESSAGE với path chuỗi rỗng");
-});
-
-describe("ProfileBodyPipe: cân nặng", () => {
-  it.todo("thân { weightKg: 72.4 } trả đúng { weightKg: 72.4 }");
-  it.todo("giữ null tường minh: { weightKg: null } trả { weightKg: null }");
-  it.todo("biên: 30 và 250 được nhận; 29.9 và 250.1 nhận profileFieldMessages().weightKg với path weightKg");
-  it.todo("lỗi: weightKg là chuỗi \"72\" nhận profileFieldMessages().weightKg");
 });
 
 describe("ProfileBodyPipe: chiều cao và hút thuốc", () => {
@@ -70,10 +63,14 @@ describe("ProfileBodyPipe: chiều cao và hút thuốc", () => {
   it("thân chỉ có smokingQuitYear qua pipe; API kiểm tiếp trên hồ sơ sau khi gộp", () => {
     expect(pipe.transform({ smokingQuitYear: 2019 })).toEqual({ smokingQuitYear: 2019 });
   });
-  it("thân rỗng nhận câu liệt kê đủ bảy trường", () => {
+  it("thân rỗng nhận câu liệt kê đủ sáu trường", () => {
     expect(detailsOf({})).toEqual([{ path: "", message: PROFILE_EMPTY_BODY_MESSAGE }]);
-    for (const field of ["birthYear", "sex", "sleepNeedBaseMin", "weightKg", "heightCm", "smokingStatus", "smokingQuitYear"]) {
+    for (const field of ["birthYear", "sex", "sleepNeedBaseMin", "heightCm", "smokingStatus", "smokingQuitYear"]) {
       expect(PROFILE_EMPTY_BODY_MESSAGE).toContain(field);
     }
+    expect(PROFILE_EMPTY_BODY_MESSAGE).not.toContain("weightKg");
+  });
+  it("thân còn weightKg (bản cũ) trả 400 chỉ chỗ nhập lần khám, kể cả khi có trường hợp lệ khác", () => {
+    expect(detailsOf({ weightKg: 68.5, heightCm: 172 })).toEqual([{ path: "weightKg", message: PROFILE_WEIGHT_MOVED_MESSAGE }]);
   });
 });

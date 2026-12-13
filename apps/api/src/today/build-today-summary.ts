@@ -69,7 +69,7 @@ export async function buildTodaySummary(
   const scoreRows = await readScoreRows(tx, userId, date);
   const metrics = await readDailyMetrics(tx, userId, rangeFrom, date);
   const sleeps = await readSleeps(tx, userId, rangeFrom, date);
-  const weightKg = await readWeightKg(tx, userId);
+  const weightKg = await readWeightKg(tx, userId, date);
   const updated = await readUpdatedAt(tx, userId);
   const bodyBattery = await readBodyBattery(tx, userId, date);
   const garminSleepScore = await readGarminSleepScore(tx, userId, date);

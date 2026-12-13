@@ -19,8 +19,6 @@ describe("ProfileService", () => {
 describe("ProfileService: chiều cao và hút thuốc", () => {
   it.todo("DEFAULT_PROFILE có heightCm null, smokingStatus \"unspecified\", smokingQuitYear null");
   it.todo("update chỉ có heightCm hoặc smokingStatus thì không gọi RecomputeScoresQueueService.send");
-  it.todo("update có một trong birthYear, sex, sleepNeedBaseMin, weightKg thì gọi send đúng một lần");
-  it.todo("biên: thân { weightKg: null } vẫn tính là đổi đầu vào điểm và xếp job");
   it.todo("update gộp thân với dòng hiện có rồi kiểm lại: { smokingQuitYear: 2019 } khi dòng đang \"never\" ném 400 VALIDATION_FAILED trước khi ghi");
   it.todo("update chưa có dòng thì gộp với DEFAULT_PROFILE: { smokingStatus: \"former\", smokingQuitYear: 2019 } được nhận");
   it.todo("lỗi: kiểm sau khi gộp thất bại thì không insert và không xếp job");

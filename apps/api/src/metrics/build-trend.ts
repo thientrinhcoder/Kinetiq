@@ -9,7 +9,7 @@ import {
   TREND_BASELINE_KEYS,
   trendHasBaseline,
 } from "@kinetiq/contracts";
-import { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, sleeps, type UserTransaction } from "@kinetiq/db";
+import { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, mergeBodyByDate, readBodyRows, sleeps, type BodyMeasurementColumn, type UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
 import { and, asc, between, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
@@ -47,7 +47,12 @@ type ClockSource = { kind: "sleepClock"; column: "sleep_start" | "sleep_end" };
 type DerivedSource = { kind: "derived"; derivedKind: "stress" | "energy"; field: string };
 /** Tổng ngủ trưa: `sleeps.nap_seconds` của ngày có giấc ngủ chính, không thì `daily_metrics.nap_seconds`. */
 type NapSource = { kind: "nap"; spec: ColumnMetric<Record<string, unknown>> };
-export type TrendSource = ColumnSource | ScoreSource | ClockSource | DerivedSource | NapSource;
+/**
+ * Số đo cơ thể: Garmin và lần khám tự nhập có thể cùng một ngày, nên mỗi ngày gộp hai nguồn theo từng chỉ số
+ * (lần khám thắng, `mergeBodyByDate`) thay vì lấy trung bình.
+ */
+type BodySource = { kind: "body"; spec: ColumnMetric<Record<string, unknown>> };
+export type TrendSource = ColumnSource | ScoreSource | ClockSource | DerivedSource | NapSource | BodySource;
 
 function columnSources(table: PgTable, dateColumn: string, specs: ReadonlyArray<ColumnMetric<never>>): Array<[MetricCode, TrendSource]> {
   return specs
@@ -64,7 +69,9 @@ const SOURCES = new Map<MetricCode, TrendSource>([
   ...columnSources(dailyMetrics, "metricDate", DAILY_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
   ...columnSources(sleeps, "sleepDate", SLEEP_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
   ...columnSources(fitnessMetrics, "metricDate", FITNESS_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
-  ...columnSources(bodyMeasurements, "measureDate", BODY_COLUMNS as ReadonlyArray<ColumnMetric<never>>),
+  ...BODY_COLUMNS.filter((spec) => METRIC_CATALOG[spec.code].trend).map(
+    (spec): [MetricCode, TrendSource] => [spec.code, { kind: "body", spec: spec as ColumnMetric<Record<string, unknown>> }],
+  ),
   ["nap.total", { kind: "nap", spec: DAILY_COLUMNS.find((c) => c.code === "nap.total") as ColumnMetric<Record<string, unknown>> }],
   ["sleep.start", { kind: "sleepClock", column: "sleep_start" }],
   ["sleep.end", { kind: "sleepClock", column: "sleep_end" }],
@@ -100,8 +107,18 @@ interface DayRow {
   value: number | null;
 }
 
+/** Mỗi ngày của khoảng một giá trị của chỉ số cơ thể sau khi gộp hai nguồn; ngày không đo là `null`. */
+async function bodyTrendRows(tx: UserTransaction, userId: string, column: string, from: string, end: string): Promise<DayRow[]> {
+  const merged = new Map(mergeBodyByDate(await readBodyRows(tx, userId, from, end)).map((d) => [d.date, d.merged]));
+  const rows: DayRow[] = [];
+  for (let date = from; date <= end; date = shiftDate(date, 1)) {
+    rows.push({ date, value: merged.get(date)?.[column as BodyMeasurementColumn]?.value ?? null });
+  }
+  return rows;
+}
+
 /** Một truy vấn tổng hợp theo ngày cho nguồn từ database; `chronicFrom` là ngày đầu hiện tải 28 ngày. */
-function trendQuery(source: TrendSource, userId: string, from: string, end: string, chronicFrom: string | null): SQL {
+function trendQuery(source: Exclude<TrendSource, BodySource>, userId: string, from: string, end: string, chronicFrom: string | null): SQL {
   const days = sql`generate_series(${from}::date::timestamp, ${end}::date::timestamp, interval '1 day') as g(d)`;
   if (source.kind === "column") {
     const value = columnOf(source.table, source.spec.column);
@@ -174,6 +191,7 @@ async function readCycle(tx: UserTransaction, userId: string, from: string, end:
 async function neverSeen(tx: UserTransaction, userId: string, code: MetricCode, source: TrendSource): Promise<boolean> {
   if (METRIC_CATALOG[code].source !== "G") return false;
   if (source.kind === "column") return !(await readEverSeen(tx, source.table, userId, [source.spec])).has(code);
+  if (source.kind === "body") return !(await readEverSeen(tx, bodyMeasurements, userId, [source.spec])).has(code);
   if (source.kind === "nap") {
     const [inSleeps, inDaily] = await Promise.all([
       readEverSeen(tx, sleeps, userId, SLEEP_COLUMNS.filter((c) => c.code === code)),
@@ -203,15 +221,19 @@ export async function buildTrend(tx: UserTransaction, input: TrendInput): Promis
   const from = shiftDate(end, -(range - 1));
 
   const chronicFrom = input.firstDataDate === null ? null : shiftDate(input.firstDataDate, CHRONIC_LOAD_DAYS - 1);
-  const result = await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom));
-  const rows: DayRow[] = result.rows.map((r) => ({ date: r.date, value: r.value === null ? null : Number(r.value) }));
+  const rows: DayRow[] =
+    source.kind === "body"
+      ? await bodyTrendRows(tx, userId, source.spec.column, from, end)
+      : (await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom))).rows.map(
+          (r) => ({ date: r.date, value: r.value === null ? null : Number(r.value) }),
+        );
 
   const points = rows.map(({ date, value }) => ({
     date,
     value:
       value === null || !Number.isFinite(value)
         ? null
-        : source.kind === "column" || source.kind === "nap"
+        : source.kind === "column" || source.kind === "nap" || source.kind === "body"
           ? convertColumnValue(source.spec, value)
           : roundForCode(metric, value),
   }));

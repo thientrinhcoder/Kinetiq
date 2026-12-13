@@ -16,7 +16,8 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
  * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
  * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `metricScreen` gọi lần lượt từng màn
  * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
- * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`).
+ * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`); `bodyMeasurementDate` dùng ngày B có lần khám tự nhập
+ * (tham số `:date`).
  */
 export type RouteTarget =
   | "user"
@@ -26,7 +27,8 @@ export type RouteTarget =
   | "metricScreen"
   | "trend"
   | "activity"
-  | "labResult";
+  | "labResult"
+  | "bodyMeasurementDate";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -44,6 +46,9 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "GET /api/me/profile": { access: "session", note: "hồ sơ của chính mình; A nhận mặc định của A, không thấy hồ sơ B" },
   "PUT /api/me/profile": { access: "session", note: "thân mang userId của B và không có trường hồ sơ nên 400; dòng hồ sơ B phải còn nguyên" },
+  "GET /api/me/body-measurements": { access: "session", note: "lần khám tự nhập của chính mình; A nhận danh sách của A, không thấy số đo của B" },
+  "PUT /api/me/body-measurements/:date": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B có lần khám, thân mang userId của B và trường lạ nên 400; lần khám của B còn nguyên" },
+  "DELETE /api/me/body-measurements/:date": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B có lần khám, A không có lần khám ngày đó: phải 404, dòng B còn nguyên" },
   "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
   "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
   "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },

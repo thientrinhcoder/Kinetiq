@@ -45,6 +45,7 @@ import { asc, eq, getTableName, inArray, like, sql } from "drizzle-orm";
 
 /** Ngày B có điểm trong dữ liệu thử. */
 const SCORE_DATE = "2026-12-07";
+const MANUAL_BODY_DATE = "2026-12-06";
 
 /** Mọi tài khoản thử dùng miền này; lượt chạy sau dọn mọi tài khoản còn sót của lượt trước. */
 export const TEST_EMAIL_DOMAIN = "isolation-check.kinetiq.local";
@@ -68,6 +69,8 @@ export interface SeededData {
   scoreDate: string;
   /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
   marker: string;
+  /** Ngày B có lần khám tự nhập (tham số `:date` của `/api/me/body-measurements/:date`). */
+  manualBodyDate: string;
   /** Mã hoạt động (Garmin) của B, tham số `:id` của `GET /api/activities/:id`. */
   activityId: string;
   rowIds: Record<string, string>;
@@ -266,6 +269,11 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       .insert(bodyMeasurements)
       .values({ userId: owner.id, measureDate: "2026-12-07", measuredAt: new Date("2026-12-07T06:30:00+07:00"), weightKg: 54.6, bodyFatPct: 24.1 })
       .returning({ id: bodyMeasurements.id })).id;
+    // Lần khám tự nhập của B, cùng bảng nhưng nguồn `manual` (tham số `:date` của `/api/me/body-measurements`).
+    ids.body_measurements_manual = one(await tx
+      .insert(bodyMeasurements)
+      .values({ userId: owner.id, source: "manual", measureDate: MANUAL_BODY_DATE, weightKg: 54.2, bodyFatPct: 23.7, muscleMassKg: 39.4 })
+      .returning({ id: bodyMeasurements.id })).id;
     ids.cycle_days = one(await tx
       .insert(cycleDays)
       .values({ userId: owner.id, cycleDate: "2026-12-07", phase: "luteal", dayInCycle: 21, cycleStart: "2026-11-17", predicted: false })
@@ -413,6 +421,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   return {
     passkeyId,
     scoreDate: SCORE_DATE,
+    manualBodyDate: MANUAL_BODY_DATE,
     marker,
     activityId: `act-${marker}`,
     rowIds,
