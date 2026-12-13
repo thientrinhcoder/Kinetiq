@@ -7,3 +7,9 @@ describe("worker: handler recompute-scores", () => {
   it.todo("lỗi: đọc hoặc ghi DB ném thì handler ghi log lỗi kèm id job rồi ném lại, không nuốt lỗi");
   it.todo("nhiều job trong một lô được xử lý lần lượt; job lỗi dừng lô và ném lỗi");
 });
+
+describe("recompute-scores xếp recompute-derived", () => {
+  it.todo("tính điểm xong thì xếp recompute-derived cùng userId và cùng ngày");
+  it.todo("người dùng đã bị xoá: không xếp recompute-derived");
+  it.todo("job điểm chạy lại sau lỗi: id cố định nên không sinh job recompute-derived thứ hai");
+});

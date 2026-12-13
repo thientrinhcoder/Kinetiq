@@ -156,3 +156,12 @@ export async function readUpdatedAt(tx: UserTransaction, userId: string): Promis
   const picked = row?.last_sync ?? row?.last_row ?? null;
   return picked === null ? null : new Date(picked);
 }
+
+/** Body Battery gần nhất của Garmin trong `daily_metrics` của ngày `date`; `null` khi ngày không có số. */
+export async function readBodyBatteryLatest(tx: UserTransaction, userId: string, date: string): Promise<number | null> {
+  const [row] = await tx
+    .select({ latest: dailyMetrics.bodyBatteryLatest })
+    .from(dailyMetrics)
+    .where(and(eq(dailyMetrics.userId, userId), eq(dailyMetrics.metricDate, date)));
+  return row?.latest ?? null;
+}

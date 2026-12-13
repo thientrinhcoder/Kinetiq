@@ -5,7 +5,8 @@ import {
   todayProvisionalFixture,
   todayReadyFixture,
 } from "./fixtures/today.js";
-import { EnergySchema, GarminSleepScoreSchema, TodayResponseSchema, energyBandOf, garminSleepBandOf } from "./today.js";
+import { energyBandOf } from "./derived.js";
+import { EnergySchema, GarminSleepScoreSchema, TodayResponseSchema, garminSleepBandOf } from "./today.js";
 
 describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận ba điểm Hồi phục 0–100, Giấc ngủ 0–100, Strain 0–21 kèm algoVersion");
@@ -15,6 +16,8 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận khuyến nghị ready kèm driver, câu mở đầu, các mục theo thứ tự và facts có cấu trúc");
   it.todo("chấp nhận khuyến nghị insufficient_data khi chưa có điểm Hồi phục, không có Strain mục tiêu");
   it.todo("chấp nhận cảnh báo hrv_low_streak với chuỗi HRV [58, 52, 49] ms");
+  it.todo("cảnh báo illness có signCount 3 được nhận; không có signCount (phản hồi E4 cũ) vẫn hợp lệ");
+  it.todo("lỗi: signCount 1, 5 hoặc 2,5 bị từ chối");
   it.todo("chấp nhận hoạt động có strain null khi ngày chưa có điểm Strain");
   it.todo("chấp nhận trạng thái hiệu chỉnh Tạm tính 9/14 ngày");
   it.todo("recoveryZoneOf trả green khi ≥ 67, yellow khi 34–66, red khi ≤ 33");
@@ -31,7 +34,26 @@ describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("từ chối date không đúng dạng YYYY-MM-DD hoặc updatedAt thiếu độ lệch múi giờ");
 });
 
-describe("energy: vòng Năng lượng", () => {
+describe("today: Năng lượng Kinetiq và Căng thẳng hôm qua", () => {
+  it.todo("phản hồi cũ không có kinetiqEnergy và stressYesterday vẫn hợp lệ");
+  it.todo("chấp nhận kinetiqEnergy { atWake, current, band, charged, drained, calibration, vendorBodyBattery, updatedAt } và stressYesterday { avg, band, lowWear }");
+  it.todo("chấp nhận kinetiqEnergy null khi chưa tính được và stressYesterday null khi hôm qua không có mẫu nào được tính");
+  it.todo("biên: atWake null khi đêm qua không có giấc ngủ chính; Body Battery của Garmin null khi không có");
+  it.todo("từ chối band của kinetiqEnergy lệch dải của current, band của stressYesterday lệch dải của avg");
+  it.todo("từ chối kinetiqEnergy current dưới 5 hoặc trên 100, vendorBodyBattery 101");
+  it.todo("kinetiqEnergy charged, drained tính trong cửa sổ Năng lượng từ giờ đi ngủ đêm qua: 16:12 nạp 63,9, tiêu 36,0 như test vector");
+  it.todo("từ chối kinetiqEnergy calibration ready ở ngày thứ 3 (daysCollected 2)");
+});
+
+describe("RecommendationFacts: Căng thẳng và Năng lượng (Spec §10.6)", () => {
+  it.todo("facts không có stress, energy (dữ liệu trước E5) vẫn hợp lệ");
+  it.todo("stress null và energy null hợp lệ khi luật bị bỏ");
+  it.todo("chấp nhận stress bật với breathingAt 16:00, breathingWindow peak_hour, ngưỡng μ + 1σ dạng số");
+  it.todo("từ chối triggered true mà breathingAt null, hoặc triggered false mà có breathingAt");
+  it.todo("từ chối breathingAt 25:00, yesterdayAvg 101, energy at1400 4");
+});
+
+describe("energy: vòng Năng lượng (Body Battery)", () => {
   const BOUNDARIES: ReadonlyArray<readonly [number, "full" | "ok" | "low" | "drained"]> = [
     [0, "drained"],
     [25, "drained"],

@@ -1,0 +1,822 @@
+{
+  "ma_ca": "MT-83-11",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/sleep?date=2026-12-10",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 7,
+      "body_nhan": {
+        "screen": "sleep",
+        "date": "2026-12-10",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "calibration": {
+          "stage": "full",
+          "daysCollected": 14,
+          "daysRequired": 14
+        },
+        "updatedAt": "2026-12-12T12:14:56.687Z",
+        "metrics": [
+          {
+            "code": "sleep.score",
+            "status": "ok",
+            "value": 83
+          },
+          {
+            "code": "sleep.need",
+            "status": "ok",
+            "value": 510
+          },
+          {
+            "code": "sleep.debt",
+            "status": "ok",
+            "value": 91
+          },
+          {
+            "code": "sleep.efficiency",
+            "status": "ok",
+            "value": 91.5
+          },
+          {
+            "code": "sleep.consistency",
+            "status": "ok",
+            "value": 79.7
+          },
+          {
+            "code": "sleep.restorative_pct",
+            "status": "ok",
+            "value": 39.5
+          },
+          {
+            "code": "sleep.bedtime_recommended",
+            "status": "ok",
+            "value": 1320
+          },
+          {
+            "code": "sleep.start",
+            "status": "ok",
+            "value": -46
+          },
+          {
+            "code": "sleep.end",
+            "status": "ok",
+            "value": 417
+          },
+          {
+            "code": "sleep.asleep",
+            "status": "ok",
+            "value": 424
+          },
+          {
+            "code": "sleep.stage.deep",
+            "status": "ok",
+            "value": 79
+          },
+          {
+            "code": "sleep.stage.light",
+            "status": "ok",
+            "value": 256
+          },
+          {
+            "code": "sleep.stage.rem",
+            "status": "ok",
+            "value": 88
+          },
+          {
+            "code": "sleep.stage.awake",
+            "status": "ok",
+            "value": 39
+          },
+          {
+            "code": "sleep.unmeasurable",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "sleep.awake_count",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "code": "sleep.hr_avg",
+            "status": "ok",
+            "value": 54
+          },
+          {
+            "code": "sleep.resp_avg",
+            "status": "ok",
+            "value": 13.7
+          },
+          {
+            "code": "sleep.resp_min",
+            "status": "ok",
+            "value": 9.7
+          },
+          {
+            "code": "sleep.resp_max",
+            "status": "ok",
+            "value": 18.2
+          },
+          {
+            "code": "sleep.spo2_avg",
+            "status": "ok",
+            "value": 95.2
+          },
+          {
+            "code": "sleep.spo2_min",
+            "status": "ok",
+            "value": 89
+          },
+          {
+            "code": "sleep.spo2_max",
+            "status": "ok",
+            "value": 98
+          },
+          {
+            "code": "sleep.spo2_hr_avg",
+            "status": "ok",
+            "value": 53
+          },
+          {
+            "code": "sleep.stress_avg",
+            "status": "ok",
+            "value": 16
+          },
+          {
+            "code": "sleep.breathing_disruption",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "sleep.vendor_score",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "sleep.stage_pct.deep",
+            "status": "ok",
+            "value": 19
+          },
+          {
+            "code": "sleep.stage_pct.light",
+            "status": "ok",
+            "value": 60
+          },
+          {
+            "code": "sleep.stage_pct.rem",
+            "status": "ok",
+            "value": 21
+          },
+          {
+            "code": "sleep_need.vendor_baseline",
+            "status": "ok",
+            "value": 480
+          },
+          {
+            "code": "sleep_need.vendor_actual",
+            "status": "ok",
+            "value": 474
+          },
+          {
+            "code": "sleep_need.vendor_next",
+            "status": "ok",
+            "value": 491
+          },
+          {
+            "code": "sleep.vendor_bedtime_window",
+            "status": "ok",
+            "value": null,
+            "range": {
+              "low": 1335,
+              "high": 1395
+            }
+          },
+          {
+            "code": "circadian.optimal_window",
+            "status": "ok",
+            "value": null,
+            "range": {
+              "low": -80,
+              "high": 400
+            }
+          },
+          {
+            "code": "circadian.last_midpoint",
+            "status": "ok",
+            "value": 185
+          },
+          {
+            "code": "circadian.alignment_status",
+            "status": "ok",
+            "value": null,
+            "text": "ALIGNED"
+          },
+          {
+            "code": "nap.total",
+            "status": "unsupported",
+            "value": null
+          }
+        ],
+        "series": [
+          {
+            "code": "sleep.hypnogram",
+            "status": "unsupported",
+            "points": []
+          }
+        ],
+        "naps": []
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/stress?date=2026-09-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 5,
+      "body_nhan": {
+        "screen": "stress",
+        "date": "2026-09-14",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "calibration": {
+          "stage": "learning",
+          "daysCollected": 0,
+          "daysRequired": 14
+        },
+        "updatedAt": "2026-12-12T12:14:56.687Z",
+        "metrics": [
+          {
+            "code": "stress.avg",
+            "status": "ok",
+            "value": 36
+          },
+          {
+            "code": "stress.max",
+            "status": "ok",
+            "value": 77
+          },
+          {
+            "code": "stress.duration.rest",
+            "status": "ok",
+            "value": 20800
+          },
+          {
+            "code": "stress.duration.low",
+            "status": "ok",
+            "value": 21414
+          },
+          {
+            "code": "stress.duration.medium",
+            "status": "ok",
+            "value": 8371
+          },
+          {
+            "code": "stress.duration.high",
+            "status": "ok",
+            "value": 3807
+          },
+          {
+            "code": "stress.duration.activity",
+            "status": "ok",
+            "value": 2820
+          },
+          {
+            "code": "stress.duration.uncategorized",
+            "status": "ok",
+            "value": 1769
+          },
+          {
+            "code": "stress.qualifier",
+            "status": "ok",
+            "value": null,
+            "text": "BALANCED"
+          },
+          {
+            "code": "energy.vendor_max",
+            "status": "ok",
+            "value": 92
+          },
+          {
+            "code": "energy.vendor_min",
+            "status": "ok",
+            "value": 44
+          },
+          {
+            "code": "energy.vendor_latest",
+            "status": "ok",
+            "value": 51
+          },
+          {
+            "code": "energy.vendor_charged",
+            "status": "ok",
+            "value": 54
+          },
+          {
+            "code": "energy.vendor_drained",
+            "status": "ok",
+            "value": 49
+          },
+          {
+            "code": "stress.self_avg",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_max",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_sleep_avg",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.rest",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.low",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.medium",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.high",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.activity",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_duration.unmeasured",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "stress.self_coverage",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "energy.self_wake",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "energy.self_bed",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "energy.self_min",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "energy.self_charged",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "energy.self_drained",
+            "status": "no_data",
+            "value": null
+          }
+        ],
+        "series": [
+          {
+            "code": "stress.vendor_series",
+            "status": "unsupported",
+            "points": []
+          },
+          {
+            "code": "energy.vendor_series",
+            "status": "ok",
+            "points": [
+              [
+                0,
+                44
+              ],
+              [
+                15,
+                44
+              ],
+              [
+                30,
+                45
+              ],
+              [
+                45,
+                47
+              ],
+              [
+                60,
+                48
+              ],
+              [
+                75,
+                50
+              ],
+              [
+                90,
+                52
+              ],
+              [
+                105,
+                53
+              ],
+              [
+                120,
+                55
+              ],
+              [
+                135,
+                56
+              ],
+              [
+                150,
+                58
+              ],
+              [
+                165,
+                60
+              ],
+              [
+                180,
+                61
+              ],
+              [
+                195,
+                63
+              ],
+              [
+                210,
+                64
+              ],
+              [
+                225,
+                66
+              ],
+              [
+                240,
+                68
+              ],
+              [
+                255,
+                69
+              ],
+              [
+                270,
+                71
+              ],
+              [
+                285,
+                72
+              ],
+              [
+                300,
+                74
+              ],
+              [
+                315,
+                76
+              ],
+              [
+                330,
+                77
+              ],
+              [
+                345,
+                79
+              ],
+              [
+                360,
+                80
+              ],
+              [
+                375,
+                82
+              ],
+              [
+                390,
+                84
+              ],
+              [
+                405,
+                85
+              ],
+              [
+                420,
+                87
+              ],
+              [
+                435,
+                88
+              ],
+              [
+                450,
+                90
+              ],
+              [
+                465,
+                92
+              ],
+              [
+                480,
+                91
+              ],
+              [
+                495,
+                90
+              ],
+              [
+                510,
+                89
+              ],
+              [
+                525,
+                89
+              ],
+              [
+                540,
+                88
+              ],
+              [
+                555,
+                87
+              ],
+              [
+                570,
+                87
+              ],
+              [
+                585,
+                86
+              ],
+              [
+                600,
+                85
+              ],
+              [
+                615,
+                85
+              ],
+              [
+                630,
+                84
+              ],
+              [
+                645,
+                83
+              ],
+              [
+                660,
+                82
+              ],
+              [
+                675,
+                82
+              ],
+              [
+                690,
+                81
+              ],
+              [
+                705,
+                80
+              ],
+              [
+                720,
+                80
+              ],
+              [
+                735,
+                79
+              ],
+              [
+                750,
+                78
+              ],
+              [
+                765,
+                78
+              ],
+              [
+                780,
+                77
+              ],
+              [
+                795,
+                76
+              ],
+              [
+                810,
+                75
+              ],
+              [
+                825,
+                75
+              ],
+              [
+                840,
+                74
+              ],
+              [
+                855,
+                73
+              ],
+              [
+                870,
+                73
+              ],
+              [
+                885,
+                72
+              ],
+              [
+                900,
+                71
+              ],
+              [
+                915,
+                71
+              ],
+              [
+                930,
+                70
+              ],
+              [
+                945,
+                69
+              ],
+              [
+                960,
+                68
+              ],
+              [
+                975,
+                68
+              ],
+              [
+                990,
+                67
+              ],
+              [
+                1005,
+                66
+              ],
+              [
+                1020,
+                66
+              ],
+              [
+                1035,
+                65
+              ],
+              [
+                1050,
+                64
+              ],
+              [
+                1065,
+                64
+              ],
+              [
+                1080,
+                63
+              ],
+              [
+                1095,
+                60
+              ],
+              [
+                1110,
+                58
+              ],
+              [
+                1125,
+                55
+              ],
+              [
+                1140,
+                55
+              ],
+              [
+                1155,
+                54
+              ],
+              [
+                1170,
+                53
+              ],
+              [
+                1185,
+                53
+              ],
+              [
+                1200,
+                52
+              ],
+              [
+                1215,
+                51
+              ],
+              [
+                1230,
+                50
+              ],
+              [
+                1245,
+                50
+              ],
+              [
+                1260,
+                49
+              ],
+              [
+                1275,
+                48
+              ],
+              [
+                1290,
+                48
+              ],
+              [
+                1305,
+                47
+              ],
+              [
+                1320,
+                46
+              ],
+              [
+                1335,
+                46
+              ],
+              [
+                1350,
+                45
+              ],
+              [
+                1365,
+                44
+              ],
+              [
+                1380,
+                46
+              ],
+              [
+                1395,
+                47
+              ],
+              [
+                1410,
+                49
+              ],
+              [
+                1425,
+                51
+              ]
+            ]
+          }
+        ],
+        "stressDay": null,
+        "energyDay": null,
+        "bodyBatteryEvents": [
+          {
+            "type": "SLEEP",
+            "startAt": "2026-09-13T17:17:00.000Z",
+            "durationMin": 457,
+            "impact": 63
+          },
+          {
+            "type": "ACTIVITY",
+            "startAt": "2026-09-14T11:11:00.000Z",
+            "durationMin": 47,
+            "impact": -8
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3 kiểm tra)."
+}

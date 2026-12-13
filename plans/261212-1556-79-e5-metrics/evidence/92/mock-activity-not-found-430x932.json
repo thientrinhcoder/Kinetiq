@@ -1,0 +1,46 @@
+{
+ "key": "activity-not-found",
+ "story": "92",
+ "cases": [
+  "MT-92-09",
+  "MT-90-16"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/hoat-dong/khong-co-buoi-nay",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Không tìm thấy buổi tập"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 291,
+  "slots": [
+   "back"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 28
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoat-dong/khong-co-buoi-nay",
+ "verdict": "Đạt",
+ "evidence": "evidence/92/MT-90-16-430x932.png"
+}

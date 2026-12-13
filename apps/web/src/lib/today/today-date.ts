@@ -49,6 +49,28 @@ export function dateLabel(date: string, today: string): string {
   return `${formatWeekday(noonOf(date))}, ${shown}`;
 }
 
+const SHORT_WEEKDAYS: Readonly<Record<string, string>> = {
+  "Thứ Hai": "T2",
+  "Thứ Ba": "T3",
+  "Thứ Tư": "T4",
+  "Thứ Năm": "T5",
+  "Thứ Sáu": "T6",
+  "Thứ Bảy": "T7",
+  "Chủ Nhật": "CN",
+};
+
+/**
+ * Nhãn gọn cho chỗ hẹp: `Hôm nay` · `Hôm qua` · `T3, 01/12` · `CN, 06/12` · năm khác `T4, 31/12/2025`.
+ * Mọi chữ đều nhận ra được từ nhãn đầy đủ của `dateLabel`.
+ */
+export function dateLabelShort(date: string, today: string): string {
+  if (date === today) return "Hôm nay";
+  if (date === shiftDate(today, -1)) return "Hôm qua";
+  const sameYear = date.slice(0, 4) === today.slice(0, 4);
+  const shown = sameYear ? dayMonth(date) : `${dayMonth(date)}/${date.slice(0, 4)}`;
+  return `${SHORT_WEEKDAYS[formatWeekday(noonOf(date))] ?? formatWeekday(noonOf(date))}, ${shown}`;
+}
+
 /** Tên đọc của ngày kề: `Thứ Năm 10/12`. */
 export function spokenDate(date: string): string {
   return `${formatWeekday(noonOf(date))} ${dayMonth(date)}`;

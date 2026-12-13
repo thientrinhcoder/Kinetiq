@@ -1,0 +1,106 @@
+{
+  "description": "VO2 max chạy và đạp xe theo ngày, tuổi thể lực gắn ngày cuối của lần kéo; VO2 max 0 là không có",
+  "options": {},
+  "rawPayloads": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "endpoint": "vo2max",
+      "windowStart": "2026-11-08",
+      "windowEnd": "2026-11-10",
+      "payload": [
+        {
+          "generic": {
+            "calendarDate": "2026-11-08",
+            "vo2MaxPreciseValue": 51.7,
+            "vo2MaxValue": 52
+          },
+          "cycling": null
+        },
+        {
+          "generic": {
+            "calendarDate": "2026-11-10",
+            "vo2MaxPreciseValue": null,
+            "vo2MaxValue": 52
+          },
+          "cycling": {
+            "calendarDate": "2026-11-10",
+            "vo2MaxPreciseValue": 48.3
+          }
+        },
+        {
+          "generic": {
+            "calendarDate": "2026-11-09",
+            "vo2MaxPreciseValue": 0,
+            "vo2MaxValue": 0
+          },
+          "cycling": null
+        }
+      ],
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "endpoint": "fitness-age",
+      "windowStart": "2026-11-08",
+      "windowEnd": "2026-11-10",
+      "payload": {
+        "chronologicalAge": 34,
+        "fitnessAge": 29.6,
+        "previousFitnessAge": 30.1,
+        "components": {
+          "vigorousDaysAvg": {
+            "value": 3.4
+          },
+          "rhr": {
+            "value": 52
+          },
+          "vigorousMinutesAvg": {
+            "value": 118.0
+          },
+          "bmi": {
+            "value": 23.1
+          }
+        }
+      },
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    }
+  ],
+  "expected": {
+    "dailyMetrics": [],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [],
+    "activityDetails": [],
+    "fitnessMetrics": [
+      {
+        "metricDate": "2026-11-08",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "vo2max": 51.7,
+        "vo2maxCycling": null,
+        "fitnessAge": null,
+        "fitnessAgePrevious": null,
+        "chronologicalAge": null,
+        "fitnessAgeBmi": null,
+        "fitnessAgeRhrBpm": null,
+        "vigorousDaysAvg": null,
+        "vigorousMinutesAvg": null
+      },
+      {
+        "metricDate": "2026-11-10",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "vo2max": 52,
+        "vo2maxCycling": 48.3,
+        "fitnessAge": 29.6,
+        "fitnessAgePrevious": 30.1,
+        "chronologicalAge": 34,
+        "fitnessAgeBmi": 23.1,
+        "fitnessAgeRhrBpm": 52,
+        "vigorousDaysAvg": 3.4,
+        "vigorousMinutesAvg": 118
+      }
+    ],
+    "bodyMeasurements": [],
+    "cycleDays": []
+  }
+}

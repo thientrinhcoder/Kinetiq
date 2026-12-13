@@ -1,26 +1,48 @@
 import {
+  METRIC_CATALOG,
+  StressScreenResponseSchema,
   SYNC_COOLDOWN_SEC,
+  type ActivityDetail,
   type ConnectionCheckResult,
+  type MetricCode,
+  type MetricScreen,
+  type MetricScreenResponseMap,
+  type MetricValue,
   type SourceConnection,
   type SourceErrorCode,
   type SyncRun,
   type SyncRunStatus,
   type SyncStatus,
   type TodayResponse,
+  type TrendResponse,
 } from "@kinetiq/contracts";
 import {
+  activityDetailFixtures,
+  emptyTrend,
   garminActiveFixture,
   garminBackfillingFixture,
   garminCheckInvalidKeyFixture,
   garminNeedsReauthFixture,
   garminNotConnectedFixture,
   healthOkFixture,
+  metricCatalogFixture,
+  metricScreenCirqaFixtures,
+  metricScreenFullFixtures,
+  metricScreenLearningFixtures,
+  metricScreenNoDataFixtures,
   rateLimitedErrorFixture,
+  recoveryScreenAlertFixture,
+  stressDayLowWearFixture,
   syncFailedFixture,
   todayAlertFixture,
-  todayLearningFixture,
+  todayEnergyCalibratingFixture,
+  todayEnergyFixture,
   todayProvisionalFixture,
   todayReadyFixture,
+  trendFixtures,
+  trendRecoveryLearning90Fixture,
+  trendVo2maxCirqaFixture,
+  trendWeightNoDataFixture,
 } from "@kinetiq/contracts/fixtures";
 import { ApiClientError } from "@/lib/api";
 import type { MockScenario } from "./config";
@@ -164,10 +186,9 @@ function nextMockRunId(): string {
 }
 
 function initialSync(scenario: MockScenario, now: number): SyncMockEntry {
-  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayReadyFixture.updatedAt };
+  // Mốc đồng bộ gần nhất khớp `updatedAt` của màn Hôm nay cùng kịch bản.
+  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayFixtureFor(scenario).updatedAt };
   switch (scenario) {
-    case "learning":
-      return { ...base, initialLastSucceededAt: todayLearningFixture.updatedAt };
     case "sync-running":
       // Lần chạy theo lịch vừa bắt đầu: màn mở ra phải thấy "Đang đồng bộ…" rồi tự xong.
       return { ...base, runs: [{ runId: nextMockRunId(), requestedAt: now - 500, outcome: "succeeded" }] };
@@ -262,12 +283,115 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
   return { ...previous, status, errorCode, lastCheckedAt: nowIso() };
 }
 
-/** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
+/**
+ * Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. `ready` và `learning`
+ * mang thẻ Năng lượng (đầy đủ 16:12, đang hiệu chỉnh ngày đầu) để thẻ Năng lượng chụp được trên bản mock.
+ */
 const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
-  learning: todayLearningFixture,
+  ready: todayEnergyFixture,
+  learning: todayEnergyCalibratingFixture,
   provisional: todayProvisionalFixture,
   alert: todayAlertFixture,
 };
+
+function todayFixtureFor(scenario: MockScenario): TodayResponse {
+  return TODAY_FIXTURES[scenario] ?? todayReadyFixture;
+}
+
+/** Đổi số của một mã theo ngày Căng thẳng khác; `null` thành `no_data` (không mang nền sang). */
+function withValue(metric: MetricValue, value: number | null): MetricValue {
+  if (value === null) return { code: metric.code, status: "no_data", value: null };
+  return { ...metric, status: "ok", value };
+}
+
+/**
+ * Màn Stress của ngày thiếu dữ liệu đeo: như ca đầy đủ, nhưng ngày Căng thẳng là `stressDayLowWearFixture`
+ * (phủ 48% giờ thức) và các số `stress.self_*` lấy từ chính ngày đó; nền cá nhân giữ nguyên.
+ */
+function stressScreenLowWear(): MetricScreenResponseMap["stress"] {
+  const day = stressDayLowWearFixture;
+  const values: Partial<Record<MetricCode, number | null>> = {
+    "stress.self_avg": day.avg,
+    "stress.self_max": day.max,
+    "stress.self_sleep_avg": day.sleepAvg,
+    "stress.self_duration.rest": day.durations.rest,
+    "stress.self_duration.low": day.durations.low,
+    "stress.self_duration.medium": day.durations.medium,
+    "stress.self_duration.high": day.durations.high,
+    "stress.self_duration.activity": day.durations.activity,
+    "stress.self_duration.unmeasured": day.durations.unmeasured,
+    "stress.self_coverage": day.coveragePct,
+  };
+  const full = metricScreenFullFixtures.stress;
+  return StressScreenResponseSchema.parse({
+    ...full,
+    metrics: full.metrics.map((m) => (Object.hasOwn(values, m.code) ? withValue(m, values[m.code] ?? null) : m)),
+    stressDay: day,
+  });
+}
+
+/** Phản hồi màn Chỉ số theo kịch bản; kịch bản không có ở đây dùng ca đầy đủ. */
+const METRIC_SCREEN_FIXTURES: Partial<Record<MockScenario, MetricScreenResponseMap>> = {
+  "stress-low-wear": { ...metricScreenFullFixtures, stress: stressScreenLowWear() },
+  // Cảnh báo lệch nền: màn Hồi phục mang thẻ cảnh báo HRV thấp 3 ngày liên tiếp, các màn khác như ca đầy đủ.
+  alert: { ...metricScreenFullFixtures, recovery: recoveryScreenAlertFixture },
+  learning: metricScreenLearningFixtures,
+  "no-data": metricScreenNoDataFixtures,
+  "cirqa-only": metricScreenCirqaFixtures,
+};
+
+/** Xu hướng riêng của kịch bản, ưu tiên trước `trendFixtures` chung. */
+const SCENARIO_TREND_FIXTURES: Partial<Record<MockScenario, ReadonlyArray<TrendResponse>>> = {
+  learning: [trendRecoveryLearning90Fixture],
+  "cirqa-only": [trendVo2maxCirqaFixture, trendWeightNoDataFixture],
+};
+
+/** Ngày của fixture Chỉ số; xu hướng không có fixture kết thúc ở ngày này khi không truyền `end`. */
+const MOCK_METRICS_DATE = metricScreenFullFixtures.sleep.date;
+
+/**
+ * Xu hướng mẫu: fixture khớp mã, cửa sổ và `end` (bỏ trống thì khớp mọi ngày cuối); không có fixture
+ * hoặc kịch bản `no-data` thì trả xu hướng `no_data` đúng mã và cửa sổ được hỏi, không bịa số.
+ */
+function mockTrend(scenario: MockScenario, metric: TrendResponse["metric"], range: TrendResponse["range"], end?: string): TrendResponse {
+  if (!METRIC_CATALOG[metric].trend) {
+    // API trả 400 cho chỉ số không có xu hướng; mock làm giống để màn hình xử lý cùng một lỗi.
+    throw new ApiClientError({
+      kind: "http",
+      status: 400,
+      code: "VALIDATION_FAILED",
+      serverMessage: "Chỉ số này không có xu hướng.",
+    });
+  }
+  if (scenario !== "no-data") {
+    const candidates = [...(SCENARIO_TREND_FIXTURES[scenario] ?? []), ...trendFixtures];
+    const match = candidates.find((t) => t.metric === metric && t.range === range && (end === undefined || t.end === end));
+    if (match) return match;
+  }
+  return emptyTrend(metric, range, end ?? MOCK_METRICS_DATE);
+}
+
+/**
+ * Màn Chỉ số theo kịch bản và ngày được hỏi: fixture chỉ có ngày 01/12/2026 (`MOCK_METRICS_DATE`), ngày khác
+ * trả ca không có dữ liệu mang đúng ngày được hỏi, không đem số của ngày khác sang (không bịa số).
+ */
+function mockMetricsScreen<S extends MetricScreen>(scenario: MockScenario, screen: S, date?: string): MetricScreenResponseMap[S] {
+  if (date === undefined || date === MOCK_METRICS_DATE) return (METRIC_SCREEN_FIXTURES[scenario] ?? metricScreenFullFixtures)[screen];
+  return { ...metricScreenNoDataFixtures[screen], date, updatedAt: null };
+}
+
+function findActivity(activityId: string): ActivityDetail {
+  const activity = activityDetailFixtures.find((candidate) => candidate.activityId === activityId);
+  if (!activity) {
+    throw new ApiClientError({
+      kind: "http",
+      status: 404,
+      code: "NOT_FOUND",
+      serverMessage: "Không tìm thấy hoạt động này.",
+    });
+  }
+  return activity;
+}
 
 /** Nguồn dữ liệu mẫu: trả fixture của `@kinetiq/contracts`, không gọi mạng. */
 export function createMockDataSource({
@@ -329,7 +453,7 @@ export function createMockDataSource({
 
   return {
     getHealth: () => respond(healthOkFixture),
-    getToday: () => respond(TODAY_FIXTURES[scenario] ?? todayReadyFixture),
+    getToday: () => respond(todayFixtureFor(scenario)),
     requestSync: () =>
       respondLater(() => {
         const entry = readSync();
@@ -421,5 +545,10 @@ export function createMockDataSource({
       await respond(undefined);
       writeGarmin(garminNotConnectedFixture);
     },
+
+    getMetricsCatalog: () => respond(metricCatalogFixture),
+    getMetricsScreen: (screen, options) => respondLater(() => mockMetricsScreen(scenario, screen, options?.date)),
+    getMetricTrend: ({ metric, range, end }) => respondLater(() => mockTrend(scenario, metric, range, end)),
+    getActivityDetail: (activityId) => respondLater(() => findActivity(activityId)),
   };
 }

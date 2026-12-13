@@ -1,0 +1,251 @@
+{
+  "ma_ca": "MT-233-04",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today?date=2026-09-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 9,
+      "body_nhan": {
+        "date": "2026-09-14",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "algoVersion": "1.1.0",
+        "scores": {
+          "recovery": {
+            "value": null,
+            "zone": null,
+            "flags": []
+          },
+          "sleep": {
+            "value": 95,
+            "flags": [
+              "default_profile_used"
+            ]
+          },
+          "strain": {
+            "value": 0,
+            "flags": [
+              "strain_not_computable"
+            ]
+          }
+        },
+        "metrics": [
+          {
+            "key": "hrv_night",
+            "value": 56,
+            "unit": "ms",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "resting_hr",
+            "value": 52,
+            "unit": "bpm",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "sleep_duration",
+            "value": 430,
+            "unit": "min",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "steps",
+            "value": 11683,
+            "unit": "steps",
+            "deltaFromBaseline": null
+          }
+        ],
+        "calibration": {
+          "stage": "learning",
+          "daysCollected": 0,
+          "daysRequired": 14
+        },
+        "recommendation": {
+          "status": "insufficient_data",
+          "driver": "none",
+          "headline": "Chưa đủ dữ liệu để gợi ý",
+          "items": [
+            {
+              "kind": "sleep",
+              "text": "Đeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn"
+            }
+          ],
+          "targetStrain": null,
+          "facts": {
+            "recoveryZone": null,
+            "recoveryScore": null,
+            "alerts": [],
+            "acwr": null,
+            "loadBand": null,
+            "highStrainStreakDays": 0,
+            "sleepDebtMin": null,
+            "sleepConsistency": null,
+            "bedtime": null,
+            "caffeineCutoff": null,
+            "dinnerCutoff": null,
+            "waterMl": null,
+            "topSport28d": null,
+            "skipped": [
+              {
+                "rule": "hrv_low_streak",
+                "reason": "Nền HRV chưa đủ để so sánh"
+              },
+              {
+                "rule": "rhr_high_streak",
+                "reason": "Nền nhịp tim nghỉ chưa đủ để so sánh"
+              },
+              {
+                "rule": "resp_high",
+                "reason": "Nền nhịp thở chưa đủ để so sánh"
+              },
+              {
+                "rule": "recovery_zone",
+                "reason": "Chưa có điểm Hồi phục"
+              }
+            ]
+          }
+        },
+        "activities": [
+          {
+            "activityId": "seed-7-2026-09-14",
+            "type": "walking",
+            "name": "Đi bộ buổi chiều",
+            "startAt": "2026-09-14T11:11:00.000Z",
+            "durationMin": 47,
+            "strain": 0
+          },
+          {
+            "activityId": "seed-7-2026-09-15",
+            "type": "strength_training",
+            "name": "Tập tạ buổi sáng",
+            "startAt": "2026-09-14T23:48:00.000Z",
+            "durationMin": 58,
+            "strain": 0
+          }
+        ],
+        "updatedAt": "2026-12-12T12:14:56.687Z",
+        "energy": null,
+        "stressYesterday": null
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 11,
+      "body_nhan": {
+        "date": "2026-12-12",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "algoVersion": "1.1.0",
+        "scores": {
+          "recovery": {
+            "value": null,
+            "zone": null,
+            "flags": []
+          },
+          "sleep": {
+            "value": null,
+            "flags": []
+          },
+          "strain": {
+            "value": null,
+            "flags": []
+          }
+        },
+        "metrics": [
+          {
+            "key": "hrv_night",
+            "value": null,
+            "unit": "ms",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "resting_hr",
+            "value": null,
+            "unit": "bpm",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "sleep_duration",
+            "value": null,
+            "unit": "min",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "steps",
+            "value": null,
+            "unit": "steps",
+            "deltaFromBaseline": null
+          }
+        ],
+        "calibration": {
+          "stage": "learning",
+          "daysCollected": 1,
+          "daysRequired": 14
+        },
+        "recommendation": {
+          "status": "insufficient_data",
+          "driver": "none",
+          "headline": "Chưa đủ dữ liệu để gợi ý",
+          "items": [
+            {
+              "kind": "sleep",
+              "text": "Đeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn"
+            }
+          ],
+          "targetStrain": null,
+          "facts": {
+            "recoveryZone": null,
+            "recoveryScore": null,
+            "alerts": [],
+            "acwr": null,
+            "loadBand": null,
+            "highStrainStreakDays": 0,
+            "sleepDebtMin": null,
+            "sleepConsistency": null,
+            "bedtime": null,
+            "caffeineCutoff": null,
+            "dinnerCutoff": null,
+            "waterMl": null,
+            "topSport28d": null,
+            "skipped": [
+              {
+                "rule": "hrv_low_streak",
+                "reason": "Nền HRV chưa đủ để so sánh"
+              },
+              {
+                "rule": "rhr_high_streak",
+                "reason": "Nền nhịp tim nghỉ chưa đủ để so sánh"
+              },
+              {
+                "rule": "resp_high",
+                "reason": "Nền nhịp thở chưa đủ để so sánh"
+              },
+              {
+                "rule": "recovery_zone",
+                "reason": "Chưa có điểm Hồi phục"
+              }
+            ]
+          }
+        },
+        "activities": [],
+        "updatedAt": "2026-12-12T12:26:38.039Z",
+        "energy": null,
+        "stressYesterday": null
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3 kiểm tra)."
+}

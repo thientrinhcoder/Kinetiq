@@ -37,6 +37,12 @@ export const MOCK_SCENARIOS = [
   "garmin-backfilling",
   "garmin-needs-reauth",
   "garmin-invalid",
+  // Tab Chỉ số: mọi màn không có dữ liệu; tài khoản chỉ đeo Cirqa (không có VO2 max, cân nặng, chu kỳ).
+  // "learning" ở trên cũng đổi các màn Chỉ số sang trạng thái đang học 5/14 ngày.
+  "no-data",
+  "cirqa-only",
+  // Màn Stress: ngày Căng thẳng thiếu dữ liệu đeo (phủ 48% giờ thức, tháo đồng hồ 10:00–18:30).
+  "stress-low-wear",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

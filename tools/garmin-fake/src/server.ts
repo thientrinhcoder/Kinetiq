@@ -5,10 +5,14 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { SpikeDataStore, type StoredResponse } from "./data-store.ts";
 import { withLateHeartRate, withoutActivitiesOn } from "./late-data.ts";
 import { withOverlappingActivities } from "./overlap-activity.ts";
+import { emptyWeightRange, isDate, menstrualSummary, weightRange } from "./synthetic.ts";
 import { ModeParseError, ModeState, NORMAL_MODE, parseMode, type ModeSpec } from "./modes.ts";
 
 export const TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
 const MAX_LOG_ENTRIES = 500;
+/** Garmin từ chối `stats/stress/daily` dài hơn 7 ngày (gồm hai đầu). */
+export const DAILY_STRESS_MAX_DAYS = 7;
+const DAY_MS = 86_400_000;
 
 export interface FakeServerOptions {
   dataDir: string;
@@ -16,7 +20,18 @@ export interface FakeServerOptions {
   /** Chế độ áp cho cả máy chủ lúc khởi động (cú pháp xem modes.ts). */
   initialMode?: string;
   tokenTtlSec?: number;
+  /**
+   * Key của tài khoản chỉ có thiết bị Cirqa (phải nằm trong `validKeys`): không có VO2 max, không có buổi
+   * tập đo công suất (và chi tiết của chúng), không có cân nặng, chu kỳ trả 204.
+   */
+  cirqaKeys?: readonly string[];
 }
+
+/** Hồ sơ dữ liệu của một key: tài khoản mặc định (spike + dữ liệu tổng hợp) hay tài khoản chỉ có Cirqa. */
+type Profile = "default" | "cirqa";
+
+const hasPower = (item: unknown): boolean =>
+  typeof item === "object" && item !== null && typeof (item as { avgPower?: unknown }).avgPower === "number";
 
 interface IssuedToken {
   keyId: string;
@@ -55,6 +70,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 export class GarminFakeServer {
   private readonly store: SpikeDataStore;
   private readonly validKeyIds: Set<string>;
+  private readonly cirqaKeyIds: Set<string>;
   private readonly tokenTtlMs: number;
   private readonly tokens = new Map<string, IssuedToken>();
   private globalMode: ModeState;
@@ -68,6 +84,10 @@ export class GarminFakeServer {
     }
     this.store = new SpikeDataStore(options.dataDir);
     this.validKeyIds = new Set(options.validKeys.map(keyIdOf));
+    this.cirqaKeyIds = new Set((options.cirqaKeys ?? []).map(keyIdOf));
+    for (const id of this.cirqaKeyIds) {
+      if (!this.validKeyIds.has(id)) throw new Error("Key Cirqa phải nằm trong GARMIN_FAKE_VALID_KEYS.");
+    }
     this.tokenTtlMs = (options.tokenTtlSec ?? 24 * 60 * 60) * 1000;
     this.globalMode = new ModeState(options.initialMode ? parseMode(options.initialMode) : NORMAL_MODE);
     this.server = createServer((req, res) => {
@@ -162,15 +182,17 @@ export class GarminFakeServer {
       this.reply(req, res, url, keyId, { status: 401, body: { message: "Unauthorized" } });
       return;
     }
-    this.reply(req, res, url, keyId, this.route(url, this.modeFor(keyId).spec));
+    const profile: Profile = this.cirqaKeyIds.has(issued.keyId) ? "cirqa" : "default";
+    this.reply(req, res, url, keyId, this.route(url, this.modeFor(keyId).spec, profile));
   }
 
   /**
    * Ánh xạ đường dẫn Garmin sang dữ liệu spike, áp chế độ dữ liệu của `spec`: `overlapActivity` chèn
    * buổi trùng giờ của thiết bị thứ hai, `lateHeartRateDate` đổi nhịp tim của một ngày,
-   * `dropActivityDate` bỏ buổi tập của một ngày.
+   * `dropActivityDate` bỏ buổi tập của một ngày, `detailErrorActivityId` cho chi tiết một buổi trả 500. Hồ sơ `cirqa` bỏ dữ liệu thiết bị Cirqa không đo được.
    */
-  private route(url: URL, spec: ModeSpec = NORMAL_MODE): StoredResponse {
+  private route(url: URL, spec: ModeSpec = NORMAL_MODE, profile: Profile = "default"): StoredResponse {
+    const cirqa = profile === "cirqa";
     const p = url.pathname;
     const q = (name: string): string => url.searchParams.get(name) ?? "";
     let m: RegExpMatchArray | null;
@@ -179,6 +201,31 @@ export class GarminFakeServer {
     if (p === "/sleep-service/sleep/dailySleepSummariesByDate") return this.store.range("sleep-summaries", q("startDate"), q("endDate"));
     if (p === "/wellness-service/wellness/bodyBattery/reports/daily") return this.store.range("body-battery", q("startDate"), q("endDate"));
     if ((m = p.match(/^\/hrv-service\/hrv\/daily\/([\d-]+)\/([\d-]+)$/))) return this.store.range("hrv-summaries", m[1]!, m[2]!);
+    if ((m = p.match(/^\/usersummary-service\/stats\/stress\/daily\/([\d-]+)\/([\d-]+)$/))) {
+      const [start, end] = [m[1]!, m[2]!];
+      if (isDate(start) && isDate(end) && (Date.parse(end) - Date.parse(start)) / DAY_MS + 1 > DAILY_STRESS_MAX_DAYS) {
+        return { status: 400, body: { message: `Khoảng tối đa ${DAILY_STRESS_MAX_DAYS} ngày` } };
+      }
+      return this.store.range("daily-stress", start, end);
+    }
+    if ((m = p.match(/^\/wellness-service\/wellness\/daily\/spo2acclimation\/(\d{4}-\d{2}-\d{2})$/))) {
+      return this.store.perDay("spo2-daily", m[1]!);
+    }
+    if ((m = p.match(/^\/metrics-service\/metrics\/maxmet\/daily\/([\d-]+)\/([\d-]+)$/))) {
+      const r = this.store.range("vo2max", m[1]!, m[2]!);
+      return cirqa && r.status === 200 ? { status: 200, body: [] } : r;
+    }
+    if ((m = p.match(/^\/fitnessage-service\/fitnessage\/v2\/(\d{4}-\d{2}-\d{2})$/))) return this.store.perDay("fitness-age", m[1]!);
+    if ((m = p.match(/^\/weight-service\/weight\/range\/([\d-]+)\/([\d-]+)$/))) {
+      const [start, end] = [m[1]!, m[2]!];
+      if (!isDate(start) || !isDate(end) || start > end) return { status: 400, body: {} };
+      return { status: 200, body: cirqa ? emptyWeightRange() : weightRange(start, end) };
+    }
+    if ((m = p.match(/^\/periodichealth-service\/menstrualcycle\/summary\/([\d-]+)$/))) {
+      if (!isDate(m[1]!)) return { status: 400, body: {} };
+      // Tài khoản không theo dõi chu kỳ: Garmin trả 204, không phải lỗi.
+      return cirqa ? { status: 204 } : { status: 200, body: menstrualSummary(m[1]!) };
+    }
     if (p === "/sleep-service/sleep/dailySleep") return this.store.perDay("sleep-daily", q("date"));
     if (p === "/wellness-service/wellness/dailyHeartRate") {
       const r = this.store.perDay("heart-rate-daily", q("date"));
@@ -193,11 +240,18 @@ export class GarminFakeServer {
       if (!Number.isInteger(offset) || !Number.isInteger(limit) || offset < 0 || limit < 1) return { status: 400, body: {} };
       const dropDate = spec.dropActivityDate;
       return this.store.activities(q("startDate"), q("endDate"), offset, limit, (items) => {
-        const kept = dropDate === null ? [...items] : withoutActivitiesOn(items, dropDate);
+        const dropped = dropDate === null ? [...items] : withoutActivitiesOn(items, dropDate);
+        const kept = cirqa ? dropped.filter((item) => !hasPower(item)) : dropped;
         return spec.overlapActivity ? withOverlappingActivities(kept) : kept;
       });
     }
-    if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) return this.store.activityDetail(m[1]!);
+    if ((m = p.match(/^\/activity-service\/activity\/(\d+)$/))) {
+      if (spec.detailErrorActivityId === m[1]) return { status: 500, body: { message: "Internal Server Error" } };
+      const r = this.store.activityDetail(m[1]!);
+      // Buổi tập đo công suất không thuộc tài khoản Cirqa: như Garmin với mã buổi của người khác.
+      const powered = r.status === 200 && typeof (r.body as { summaryDTO?: { averagePower?: unknown } }).summaryDTO?.averagePower === "number";
+      return cirqa && powered ? { status: 404, body: {} } : r;
+    }
     if (p === "/biometric-service/heartRateZones/v2") return this.store.staticEndpoint("heart-rate-zones");
     return { status: 404, body: { message: "Máy chủ giả lập chưa hỗ trợ endpoint này" } };
   }

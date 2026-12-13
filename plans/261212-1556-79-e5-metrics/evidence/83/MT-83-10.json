@@ -1,0 +1,378 @@
+{
+  "ma_ca": "MT-83-10",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/fitness?date=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 8,
+      "body_nhan": {
+        "screen": "fitness",
+        "date": "2026-11-14",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "calibration": {
+          "stage": "full",
+          "daysCollected": 14,
+          "daysRequired": 14
+        },
+        "updatedAt": "2026-12-12T12:26:38.039Z",
+        "metrics": [
+          {
+            "code": "fitness.vo2max",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "fitness.vendor_age",
+            "status": "ok",
+            "value": 33
+          },
+          {
+            "code": "zones.hr_max",
+            "status": "ok",
+            "value": 190
+          },
+          {
+            "code": "zones.hr_rest",
+            "status": "ok",
+            "value": 51
+          },
+          {
+            "code": "zones.lthr",
+            "status": "ok",
+            "value": 173
+          },
+          {
+            "code": "zones.method",
+            "status": "ok",
+            "value": null,
+            "text": "LACTATE_THRESHOLD"
+          },
+          {
+            "code": "fitness.endurance_score",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "fitness.hill_score",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "fitness.race_prediction",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "fitness.heat_acclimation",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "fitness.altitude_acclimation",
+            "status": "unsupported",
+            "value": null
+          }
+        ],
+        "series": [],
+        "hrZoneFloors": [
+          99,
+          122,
+          141,
+          154,
+          173
+        ],
+        "fitnessAgeComponents": {
+          "bmi": 22.8,
+          "restingHr": 49,
+          "vigorousDaysAvg": 1.1,
+          "vigorousMinutesAvg": 42.3
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=fitness.vo2max&range=30&end=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "fitness.vo2max",
+        "range": 30,
+        "end": "2026-11-14",
+        "status": "unsupported",
+        "points": [
+          {
+            "date": "2026-10-16",
+            "value": null
+          },
+          {
+            "date": "2026-10-17",
+            "value": null
+          },
+          {
+            "date": "2026-10-18",
+            "value": null
+          },
+          {
+            "date": "2026-10-19",
+            "value": null
+          },
+          {
+            "date": "2026-10-20",
+            "value": null
+          },
+          {
+            "date": "2026-10-21",
+            "value": null
+          },
+          {
+            "date": "2026-10-22",
+            "value": null
+          },
+          {
+            "date": "2026-10-23",
+            "value": null
+          },
+          {
+            "date": "2026-10-24",
+            "value": null
+          },
+          {
+            "date": "2026-10-25",
+            "value": null
+          },
+          {
+            "date": "2026-10-26",
+            "value": null
+          },
+          {
+            "date": "2026-10-27",
+            "value": null
+          },
+          {
+            "date": "2026-10-28",
+            "value": null
+          },
+          {
+            "date": "2026-10-29",
+            "value": null
+          },
+          {
+            "date": "2026-10-30",
+            "value": null
+          },
+          {
+            "date": "2026-10-31",
+            "value": null
+          },
+          {
+            "date": "2026-11-01",
+            "value": null
+          },
+          {
+            "date": "2026-11-02",
+            "value": null
+          },
+          {
+            "date": "2026-11-03",
+            "value": null
+          },
+          {
+            "date": "2026-11-04",
+            "value": null
+          },
+          {
+            "date": "2026-11-05",
+            "value": null
+          },
+          {
+            "date": "2026-11-06",
+            "value": null
+          },
+          {
+            "date": "2026-11-07",
+            "value": null
+          },
+          {
+            "date": "2026-11-08",
+            "value": null
+          },
+          {
+            "date": "2026-11-09",
+            "value": null
+          },
+          {
+            "date": "2026-11-10",
+            "value": null
+          },
+          {
+            "date": "2026-11-11",
+            "value": null
+          },
+          {
+            "date": "2026-11-12",
+            "value": null
+          },
+          {
+            "date": "2026-11-13",
+            "value": null
+          },
+          {
+            "date": "2026-11-14",
+            "value": null
+          }
+        ],
+        "baseline": null
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/body?date=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 7,
+      "body_nhan": {
+        "screen": "body",
+        "date": "2026-11-14",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "calibration": {
+          "stage": "full",
+          "daysCollected": 14,
+          "daysRequired": 14
+        },
+        "updatedAt": "2026-12-12T12:26:38.039Z",
+        "metrics": [
+          {
+            "code": "activity_day.steps",
+            "status": "ok",
+            "value": 5622
+          },
+          {
+            "code": "activity_day.steps_goal",
+            "status": "ok",
+            "value": 10000
+          },
+          {
+            "code": "activity_day.distance",
+            "status": "ok",
+            "value": 4946
+          },
+          {
+            "code": "activity_day.floors_up",
+            "status": "ok",
+            "value": 2
+          },
+          {
+            "code": "activity_day.floors_down",
+            "status": "ok",
+            "value": 1
+          },
+          {
+            "code": "activity_day.kcal_active",
+            "status": "ok",
+            "value": 944
+          },
+          {
+            "code": "activity_day.kcal_resting",
+            "status": "ok",
+            "value": 1331
+          },
+          {
+            "code": "activity_day.kcal_total",
+            "status": "ok",
+            "value": 2275
+          },
+          {
+            "code": "body.weight",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.bmi",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.fat_pct",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.muscle",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.bone",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.water_pct",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.visceral_fat",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.metabolic_age",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "body.weight_goal",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "nutrition.water_ml",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "nutrition.water_goal_ml",
+            "status": "ok",
+            "value": 4113
+          },
+          {
+            "code": "cycle.phase",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "device.model",
+            "status": "unsupported",
+            "value": null
+          },
+          {
+            "code": "device.battery",
+            "status": "unsupported",
+            "value": null
+          }
+        ],
+        "series": []
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (4/4 kiểm tra)."
+}

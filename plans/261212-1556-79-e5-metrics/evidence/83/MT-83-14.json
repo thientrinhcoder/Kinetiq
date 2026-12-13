@@ -1,0 +1,1085 @@
+{
+  "ma_ca": "MT-83-14",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=load.acwr&range=90&end=2026-12-12",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "load.acwr",
+        "range": 90,
+        "end": "2026-12-12",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-09-14",
+            "value": null
+          },
+          {
+            "date": "2026-09-15",
+            "value": null
+          },
+          {
+            "date": "2026-09-16",
+            "value": null
+          },
+          {
+            "date": "2026-09-17",
+            "value": null
+          },
+          {
+            "date": "2026-09-18",
+            "value": null
+          },
+          {
+            "date": "2026-09-19",
+            "value": null
+          },
+          {
+            "date": "2026-09-20",
+            "value": null
+          },
+          {
+            "date": "2026-09-21",
+            "value": null
+          },
+          {
+            "date": "2026-09-22",
+            "value": null
+          },
+          {
+            "date": "2026-09-23",
+            "value": null
+          },
+          {
+            "date": "2026-09-24",
+            "value": null
+          },
+          {
+            "date": "2026-09-25",
+            "value": null
+          },
+          {
+            "date": "2026-09-26",
+            "value": null
+          },
+          {
+            "date": "2026-09-27",
+            "value": null
+          },
+          {
+            "date": "2026-09-28",
+            "value": null
+          },
+          {
+            "date": "2026-09-29",
+            "value": null
+          },
+          {
+            "date": "2026-09-30",
+            "value": null
+          },
+          {
+            "date": "2026-10-01",
+            "value": null
+          },
+          {
+            "date": "2026-10-02",
+            "value": null
+          },
+          {
+            "date": "2026-10-03",
+            "value": null
+          },
+          {
+            "date": "2026-10-04",
+            "value": null
+          },
+          {
+            "date": "2026-10-05",
+            "value": null
+          },
+          {
+            "date": "2026-10-06",
+            "value": null
+          },
+          {
+            "date": "2026-10-07",
+            "value": null
+          },
+          {
+            "date": "2026-10-08",
+            "value": null
+          },
+          {
+            "date": "2026-10-09",
+            "value": null
+          },
+          {
+            "date": "2026-10-10",
+            "value": null
+          },
+          {
+            "date": "2026-10-11",
+            "value": 0.42
+          },
+          {
+            "date": "2026-10-12",
+            "value": 0.34
+          },
+          {
+            "date": "2026-10-13",
+            "value": 0.82
+          },
+          {
+            "date": "2026-10-14",
+            "value": 1.11
+          },
+          {
+            "date": "2026-10-15",
+            "value": 0.85
+          },
+          {
+            "date": "2026-10-16",
+            "value": 0.83
+          },
+          {
+            "date": "2026-10-17",
+            "value": 0.24
+          },
+          {
+            "date": "2026-10-18",
+            "value": 0.24
+          },
+          {
+            "date": "2026-10-19",
+            "value": 0.29
+          },
+          {
+            "date": "2026-10-20",
+            "value": 0.44
+          },
+          {
+            "date": "2026-10-21",
+            "value": 0.14
+          },
+          {
+            "date": "2026-10-22",
+            "value": 1.25
+          },
+          {
+            "date": "2026-10-23",
+            "value": 1.81
+          },
+          {
+            "date": "2026-10-24",
+            "value": 1.3
+          },
+          {
+            "date": "2026-10-25",
+            "value": 1.2
+          },
+          {
+            "date": "2026-10-26",
+            "value": 1.74
+          },
+          {
+            "date": "2026-10-27",
+            "value": 0.34
+          },
+          {
+            "date": "2026-10-28",
+            "value": 0.32
+          },
+          {
+            "date": "2026-10-29",
+            "value": 0.46
+          },
+          {
+            "date": "2026-10-30",
+            "value": 0.75
+          },
+          {
+            "date": "2026-10-31",
+            "value": 0.79
+          },
+          {
+            "date": "2026-11-01",
+            "value": 1.09
+          },
+          {
+            "date": "2026-11-02",
+            "value": 1.69
+          },
+          {
+            "date": "2026-11-03",
+            "value": 0.53
+          },
+          {
+            "date": "2026-11-04",
+            "value": 0.62
+          },
+          {
+            "date": "2026-11-05",
+            "value": 0.77
+          },
+          {
+            "date": "2026-11-06",
+            "value": 0.47
+          },
+          {
+            "date": "2026-11-07",
+            "value": 1.04
+          },
+          {
+            "date": "2026-11-08",
+            "value": 0.4
+          },
+          {
+            "date": "2026-11-09",
+            "value": 0.64
+          },
+          {
+            "date": "2026-11-10",
+            "value": 0.85
+          },
+          {
+            "date": "2026-11-11",
+            "value": 0.34
+          },
+          {
+            "date": "2026-11-12",
+            "value": 0.61
+          },
+          {
+            "date": "2026-11-13",
+            "value": 0.96
+          },
+          {
+            "date": "2026-11-14",
+            "value": 1.38
+          },
+          {
+            "date": "2026-11-15",
+            "value": 0.36
+          },
+          {
+            "date": "2026-11-16",
+            "value": 0.46
+          },
+          {
+            "date": "2026-11-17",
+            "value": 0.42
+          },
+          {
+            "date": "2026-11-18",
+            "value": 0.32
+          },
+          {
+            "date": "2026-11-19",
+            "value": 0.44
+          },
+          {
+            "date": "2026-11-20",
+            "value": 0.41
+          },
+          {
+            "date": "2026-11-21",
+            "value": 0.77
+          },
+          {
+            "date": "2026-11-22",
+            "value": 0.93
+          },
+          {
+            "date": "2026-11-23",
+            "value": 1.09
+          },
+          {
+            "date": "2026-11-24",
+            "value": 0.87
+          },
+          {
+            "date": "2026-11-25",
+            "value": 0.87
+          },
+          {
+            "date": "2026-11-26",
+            "value": 0.91
+          },
+          {
+            "date": "2026-11-27",
+            "value": 0.55
+          },
+          {
+            "date": "2026-11-28",
+            "value": 1.15
+          },
+          {
+            "date": "2026-11-29",
+            "value": 0.96
+          },
+          {
+            "date": "2026-11-30",
+            "value": 0.87
+          },
+          {
+            "date": "2026-12-01",
+            "value": 0.57
+          },
+          {
+            "date": "2026-12-02",
+            "value": 1.19
+          },
+          {
+            "date": "2026-12-03",
+            "value": 1.05
+          },
+          {
+            "date": "2026-12-04",
+            "value": 0.98
+          },
+          {
+            "date": "2026-12-05",
+            "value": 0.78
+          },
+          {
+            "date": "2026-12-06",
+            "value": 1.02
+          },
+          {
+            "date": "2026-12-07",
+            "value": 0.58
+          },
+          {
+            "date": "2026-12-08",
+            "value": 0.96
+          },
+          {
+            "date": "2026-12-09",
+            "value": 0.52
+          },
+          {
+            "date": "2026-12-10",
+            "value": 0.68
+          },
+          {
+            "date": "2026-12-11",
+            "value": 0.48
+          },
+          {
+            "date": "2026-12-12",
+            "value": 0.69
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-09-14",
+            "end": "2026-09-15",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-09-16",
+            "end": "2026-09-21",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-09-22",
+            "end": "2026-10-02",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-03",
+            "end": "2026-10-07",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-10-08",
+            "end": "2026-10-13",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-10-14",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-16",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-11-17",
+            "end": "2026-11-27",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-11-28",
+            "end": "2026-12-02",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-12-03",
+            "end": "2026-12-08",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-12-09",
+            "end": "2026-12-12",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_avg&range=90&end=2026-12-12",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 6,
+      "body_nhan": {
+        "metric": "stress.self_avg",
+        "range": 90,
+        "end": "2026-12-12",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-09-14",
+            "value": null
+          },
+          {
+            "date": "2026-09-15",
+            "value": 86
+          },
+          {
+            "date": "2026-09-16",
+            "value": 70
+          },
+          {
+            "date": "2026-09-17",
+            "value": 69
+          },
+          {
+            "date": "2026-09-18",
+            "value": 69
+          },
+          {
+            "date": "2026-09-19",
+            "value": 62
+          },
+          {
+            "date": "2026-09-20",
+            "value": 48
+          },
+          {
+            "date": "2026-09-21",
+            "value": 57
+          },
+          {
+            "date": "2026-09-22",
+            "value": 48
+          },
+          {
+            "date": "2026-09-23",
+            "value": 49
+          },
+          {
+            "date": "2026-09-24",
+            "value": 44
+          },
+          {
+            "date": "2026-09-25",
+            "value": 50
+          },
+          {
+            "date": "2026-09-26",
+            "value": 35
+          },
+          {
+            "date": "2026-09-27",
+            "value": 50
+          },
+          {
+            "date": "2026-09-28",
+            "value": 42
+          },
+          {
+            "date": "2026-09-29",
+            "value": 49
+          },
+          {
+            "date": "2026-09-30",
+            "value": 45
+          },
+          {
+            "date": "2026-10-01",
+            "value": 49
+          },
+          {
+            "date": "2026-10-02",
+            "value": 40
+          },
+          {
+            "date": "2026-10-03",
+            "value": 49
+          },
+          {
+            "date": "2026-10-04",
+            "value": 55
+          },
+          {
+            "date": "2026-10-05",
+            "value": 52
+          },
+          {
+            "date": "2026-10-06",
+            "value": 54
+          },
+          {
+            "date": "2026-10-07",
+            "value": 56
+          },
+          {
+            "date": "2026-10-08",
+            "value": 47
+          },
+          {
+            "date": "2026-10-09",
+            "value": 43
+          },
+          {
+            "date": "2026-10-10",
+            "value": 54
+          },
+          {
+            "date": "2026-10-11",
+            "value": 55
+          },
+          {
+            "date": "2026-10-12",
+            "value": 56
+          },
+          {
+            "date": "2026-10-13",
+            "value": 56
+          },
+          {
+            "date": "2026-10-14",
+            "value": 41
+          },
+          {
+            "date": "2026-10-15",
+            "value": 44
+          },
+          {
+            "date": "2026-10-16",
+            "value": 45
+          },
+          {
+            "date": "2026-10-17",
+            "value": 52
+          },
+          {
+            "date": "2026-10-18",
+            "value": 53
+          },
+          {
+            "date": "2026-10-19",
+            "value": 40
+          },
+          {
+            "date": "2026-10-20",
+            "value": 44
+          },
+          {
+            "date": "2026-10-21",
+            "value": 52
+          },
+          {
+            "date": "2026-10-22",
+            "value": 51
+          },
+          {
+            "date": "2026-10-23",
+            "value": 37
+          },
+          {
+            "date": "2026-10-24",
+            "value": 39
+          },
+          {
+            "date": "2026-10-25",
+            "value": 42
+          },
+          {
+            "date": "2026-10-26",
+            "value": 39
+          },
+          {
+            "date": "2026-10-27",
+            "value": 37
+          },
+          {
+            "date": "2026-10-28",
+            "value": 49
+          },
+          {
+            "date": "2026-10-29",
+            "value": 49
+          },
+          {
+            "date": "2026-10-30",
+            "value": 46
+          },
+          {
+            "date": "2026-10-31",
+            "value": 38
+          },
+          {
+            "date": "2026-11-01",
+            "value": 30
+          },
+          {
+            "date": "2026-11-02",
+            "value": 38
+          },
+          {
+            "date": "2026-11-03",
+            "value": 32
+          },
+          {
+            "date": "2026-11-04",
+            "value": 43
+          },
+          {
+            "date": "2026-11-05",
+            "value": 41
+          },
+          {
+            "date": "2026-11-06",
+            "value": 34
+          },
+          {
+            "date": "2026-11-07",
+            "value": 38
+          },
+          {
+            "date": "2026-11-08",
+            "value": 34
+          },
+          {
+            "date": "2026-11-09",
+            "value": 41
+          },
+          {
+            "date": "2026-11-10",
+            "value": 45
+          },
+          {
+            "date": "2026-11-11",
+            "value": 42
+          },
+          {
+            "date": "2026-11-12",
+            "value": 39
+          },
+          {
+            "date": "2026-11-13",
+            "value": 49
+          },
+          {
+            "date": "2026-11-14",
+            "value": 51
+          },
+          {
+            "date": "2026-11-15",
+            "value": 47
+          },
+          {
+            "date": "2026-11-16",
+            "value": 50
+          },
+          {
+            "date": "2026-11-17",
+            "value": 49
+          },
+          {
+            "date": "2026-11-18",
+            "value": 44
+          },
+          {
+            "date": "2026-11-19",
+            "value": 46
+          },
+          {
+            "date": "2026-11-20",
+            "value": 50
+          },
+          {
+            "date": "2026-11-21",
+            "value": 44
+          },
+          {
+            "date": "2026-11-22",
+            "value": 40
+          },
+          {
+            "date": "2026-11-23",
+            "value": 46
+          },
+          {
+            "date": "2026-11-24",
+            "value": 39
+          },
+          {
+            "date": "2026-11-25",
+            "value": 41
+          },
+          {
+            "date": "2026-11-26",
+            "value": 33
+          },
+          {
+            "date": "2026-11-27",
+            "value": 44
+          },
+          {
+            "date": "2026-11-28",
+            "value": 37
+          },
+          {
+            "date": "2026-11-29",
+            "value": 46
+          },
+          {
+            "date": "2026-11-30",
+            "value": 35
+          },
+          {
+            "date": "2026-12-01",
+            "value": 39
+          },
+          {
+            "date": "2026-12-02",
+            "value": 28
+          },
+          {
+            "date": "2026-12-03",
+            "value": 32
+          },
+          {
+            "date": "2026-12-04",
+            "value": 46
+          },
+          {
+            "date": "2026-12-05",
+            "value": 41
+          },
+          {
+            "date": "2026-12-06",
+            "value": 39
+          },
+          {
+            "date": "2026-12-07",
+            "value": 37
+          },
+          {
+            "date": "2026-12-08",
+            "value": 40
+          },
+          {
+            "date": "2026-12-09",
+            "value": 39
+          },
+          {
+            "date": "2026-12-10",
+            "value": 34
+          },
+          {
+            "date": "2026-12-11",
+            "value": 28
+          },
+          {
+            "date": "2026-12-12",
+            "value": 57
+          }
+        ],
+        "baseline": {
+          "mean": 40.37,
+          "sd": 7.7,
+          "low": 32.67,
+          "high": 48.07
+        },
+        "cycle": [
+          {
+            "start": "2026-09-14",
+            "end": "2026-09-15",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-09-16",
+            "end": "2026-09-21",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-09-22",
+            "end": "2026-10-02",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-03",
+            "end": "2026-10-07",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-10-08",
+            "end": "2026-10-13",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-10-14",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-16",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-11-17",
+            "end": "2026-11-27",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-11-28",
+            "end": "2026-12-02",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-12-03",
+            "end": "2026-12-08",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-12-09",
+            "end": "2026-12-12",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=fitness.vo2max&range=30&end=2026-12-12",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "fitness.vo2max",
+        "range": 30,
+        "end": "2026-12-12",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-11-13",
+            "value": null
+          },
+          {
+            "date": "2026-11-14",
+            "value": 52.1
+          },
+          {
+            "date": "2026-11-15",
+            "value": null
+          },
+          {
+            "date": "2026-11-16",
+            "value": 51.9
+          },
+          {
+            "date": "2026-11-17",
+            "value": 52.1
+          },
+          {
+            "date": "2026-11-18",
+            "value": null
+          },
+          {
+            "date": "2026-11-19",
+            "value": null
+          },
+          {
+            "date": "2026-11-20",
+            "value": null
+          },
+          {
+            "date": "2026-11-21",
+            "value": 52.2
+          },
+          {
+            "date": "2026-11-22",
+            "value": null
+          },
+          {
+            "date": "2026-11-23",
+            "value": 51.8
+          },
+          {
+            "date": "2026-11-24",
+            "value": 52
+          },
+          {
+            "date": "2026-11-25",
+            "value": null
+          },
+          {
+            "date": "2026-11-26",
+            "value": null
+          },
+          {
+            "date": "2026-11-27",
+            "value": null
+          },
+          {
+            "date": "2026-11-28",
+            "value": 52.1
+          },
+          {
+            "date": "2026-11-29",
+            "value": 52.1
+          },
+          {
+            "date": "2026-11-30",
+            "value": null
+          },
+          {
+            "date": "2026-12-01",
+            "value": 51.9
+          },
+          {
+            "date": "2026-12-02",
+            "value": 51.8
+          },
+          {
+            "date": "2026-12-03",
+            "value": null
+          },
+          {
+            "date": "2026-12-04",
+            "value": null
+          },
+          {
+            "date": "2026-12-05",
+            "value": null
+          },
+          {
+            "date": "2026-12-06",
+            "value": 52.1
+          },
+          {
+            "date": "2026-12-07",
+            "value": null
+          },
+          {
+            "date": "2026-12-08",
+            "value": 51.9
+          },
+          {
+            "date": "2026-12-09",
+            "value": null
+          },
+          {
+            "date": "2026-12-10",
+            "value": null
+          },
+          {
+            "date": "2026-12-11",
+            "value": null
+          },
+          {
+            "date": "2026-12-12",
+            "value": null
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-11-13",
+            "end": "2026-11-16",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-11-17",
+            "end": "2026-11-27",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-11-28",
+            "end": "2026-12-02",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-12-03",
+            "end": "2026-12-08",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-12-09",
+            "end": "2026-12-12",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: LỆCH (2/3 kiểm tra). Lệch: Căng thẳng 89/90, 14/09 null, 15/09 86, 12/12 59 = \"89/90; 15/09=86; 12/12=57\""
+}

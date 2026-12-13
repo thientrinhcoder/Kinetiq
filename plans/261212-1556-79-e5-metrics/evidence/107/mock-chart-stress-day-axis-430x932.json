@@ -1,0 +1,59 @@
+{
+ "key": "chart-stress-day-axis",
+ "story": "107",
+ "cases": [
+  "MT-106-14",
+  "MT-107-10",
+  "MT-107-13"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/stress?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Stress và năng lượng"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "stress-day",
+   "stress-vendor",
+   "energy-day",
+   "energy-vendor",
+   "energy-events",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 8,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "Nhịp tim trong ngày",
+  "thấp nhất 50, cao nhất 152"
+ ],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/stress?ngay=2026-12-01",
+ "verdict": "Lỗi",
+ "evidence": "evidence/107/MT-107-10-430x932.png"
+}

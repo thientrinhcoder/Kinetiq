@@ -1,0 +1,11 @@
+MT-89-01 Kiểm tra không có toạ độ trong bản thô và phản hồi API (PO #89)
+Dữ liệu: kinetiq_e5_qa, người dùng C (buổi tập 18 bản thô chi tiết), không có toạ độ trong bản thô sau scrub.
+Truy vấn bản thô: 0 dòng raw_payloads có khoá startLatitude/startLongitude/endLatitude/endLongitude/latitude/longitude/geoPolylineDTO/activityImages (endpoint activities-search và activity-detail).
+Cột schema: không có cột vị trí (khớp tên lat/lon/location/polyline/gps/coord chỉ có body_battery_latest, spo2_latest_pct, vertical_oscillation_cm; đều không phải toạ độ).
+API người dùng C (GET, cookie phiên, không ghi cookie vào evidence):
+  200 /api/metrics/catalog, sleep, recovery, strain, stress, fitness, body (ngày 2026-11-05)
+  200 /api/today?date=2026-11-05
+  200 /api/activities/24751445332 (dùng source_activity_id)
+  200 /api/metrics/trend?metric=sleep.score&range=30&end=2026-11-14
+  Quét khoá vị trí trong mọi phản hồi: 0 khớp.
+Kết luận: ĐẠT.

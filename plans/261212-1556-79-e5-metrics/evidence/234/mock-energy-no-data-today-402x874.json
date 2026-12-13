@@ -1,0 +1,55 @@
+{
+ "key": "energy-no-data-today",
+ "story": "234",
+ "cases": [
+  "MT-234-09",
+  "MT-235-04"
+ ],
+ "size": "402x874",
+ "url": "/?kich-ban=no-data",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hôm nay, 12/12"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 132,
+  "slots": [
+   "date-stepper",
+   "sync",
+   "score-row",
+   "recommendation",
+   "energy-card",
+   "metrics",
+   "activities",
+   "journal"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 3,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "cardText": "— Năng lượng Chưa có Năng lượng Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng. Đeo đồng hồ và đồng bộ Garmin."
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 32
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/?kich-ban=no-data",
+ "verdict": "Đạt"
+}

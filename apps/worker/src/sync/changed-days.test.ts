@@ -41,3 +41,11 @@ describe("tính lại 28 ngày khi hồ sơ nhịp tim đổi", () => {
   it.todo("recentDays('2026-12-11') trả 28 ngày 2026-11-14 … 2026-12-11 tăng dần");
   it.todo("mergeDays gộp ngày dữ liệu đổi với 28 ngày hồ sơ, tăng dần, không trùng");
 });
+
+describe("changedPhysiologicalDays: bảng chỉ số mở rộng", () => {
+  it.todo("chuỗi day_series của ngày D đổi điểm thì D có trong kết quả");
+  it.todo("chi tiết buổi tập mới (chi tiết vừa kéo) đánh dấu ngày sinh lý của giờ bắt đầu buổi");
+  it.todo("fitness_metrics, body_measurements, cycle_days đổi đánh dấu đúng ngày của dòng");
+  it.todo("dòng bị xoá ở bảng mở rộng (removed) cũng đánh dấu ngày của nó");
+  it.todo("không đổi gì ở cả chín bảng thì kết quả rỗng");
+});

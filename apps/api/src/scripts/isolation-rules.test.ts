@@ -49,3 +49,9 @@ describe("quy tắc GET /api/scores/:date", () => {
   it.todo("A gọi /api/scores/2026-12-07 (ngày B có điểm) nhận 200 learning của A: đạt vì thân không chứa điểm Hồi phục riêng hay tên buổi tập mang dấu của B");
   it.todo("lỗi: thân trả cho A chứa tên 'Chạy bộ Hồ Tây <dấu>' của B thì trượt, lý do 'dấu dữ liệu của lượt chạy'");
 });
+
+describe("quy tắc route Chỉ số và hoạt động", () => {
+  it.todo("GET /api/metrics/catalog là session, không target");
+  it.todo("GET /api/metrics/:screen có target metricScreen; GET /api/metrics/trend có target trend");
+  it.todo("GET /api/activities/:id có target activity và phải 404 khi A gọi mã của B");
+});

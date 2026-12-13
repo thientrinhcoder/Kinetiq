@@ -1,0 +1,592 @@
+{
+  "ma_ca": "MT-83-26",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_avg&range=30&end=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "stress.self_avg",
+        "range": 30,
+        "end": "2026-11-14",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-10-16",
+            "value": 32
+          },
+          {
+            "date": "2026-10-17",
+            "value": 55
+          },
+          {
+            "date": "2026-10-18",
+            "value": 26
+          },
+          {
+            "date": "2026-10-19",
+            "value": 18
+          },
+          {
+            "date": "2026-10-20",
+            "value": 35
+          },
+          {
+            "date": "2026-10-21",
+            "value": 32
+          },
+          {
+            "date": "2026-10-22",
+            "value": 38
+          },
+          {
+            "date": "2026-10-23",
+            "value": 49
+          },
+          {
+            "date": "2026-10-24",
+            "value": 57
+          },
+          {
+            "date": "2026-10-25",
+            "value": 30
+          },
+          {
+            "date": "2026-10-26",
+            "value": 37
+          },
+          {
+            "date": "2026-10-27",
+            "value": 48
+          },
+          {
+            "date": "2026-10-28",
+            "value": 33
+          },
+          {
+            "date": "2026-10-29",
+            "value": 36
+          },
+          {
+            "date": "2026-10-30",
+            "value": 55
+          },
+          {
+            "date": "2026-10-31",
+            "value": 40
+          },
+          {
+            "date": "2026-11-01",
+            "value": 48
+          },
+          {
+            "date": "2026-11-02",
+            "value": 18
+          },
+          {
+            "date": "2026-11-03",
+            "value": 21
+          },
+          {
+            "date": "2026-11-04",
+            "value": 22
+          },
+          {
+            "date": "2026-11-05",
+            "value": 23
+          },
+          {
+            "date": "2026-11-06",
+            "value": 41
+          },
+          {
+            "date": "2026-11-07",
+            "value": 55
+          },
+          {
+            "date": "2026-11-08",
+            "value": 44
+          },
+          {
+            "date": "2026-11-09",
+            "value": 48
+          },
+          {
+            "date": "2026-11-10",
+            "value": 56
+          },
+          {
+            "date": "2026-11-11",
+            "value": 46
+          },
+          {
+            "date": "2026-11-12",
+            "value": 49
+          },
+          {
+            "date": "2026-11-13",
+            "value": 51
+          },
+          {
+            "date": "2026-11-14",
+            "value": 70
+          }
+        ],
+        "baseline": {
+          "mean": 40.4,
+          "sd": 13,
+          "low": 27.4,
+          "high": 53.39
+        },
+        "cycle": [
+          {
+            "start": "2026-10-16",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-14",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=stress.self_avg&range=90&end=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 5,
+      "body_nhan": {
+        "metric": "stress.self_avg",
+        "range": 90,
+        "end": "2026-11-14",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-08-17",
+            "value": null
+          },
+          {
+            "date": "2026-08-18",
+            "value": null
+          },
+          {
+            "date": "2026-08-19",
+            "value": null
+          },
+          {
+            "date": "2026-08-20",
+            "value": null
+          },
+          {
+            "date": "2026-08-21",
+            "value": null
+          },
+          {
+            "date": "2026-08-22",
+            "value": null
+          },
+          {
+            "date": "2026-08-23",
+            "value": null
+          },
+          {
+            "date": "2026-08-24",
+            "value": null
+          },
+          {
+            "date": "2026-08-25",
+            "value": null
+          },
+          {
+            "date": "2026-08-26",
+            "value": null
+          },
+          {
+            "date": "2026-08-27",
+            "value": null
+          },
+          {
+            "date": "2026-08-28",
+            "value": null
+          },
+          {
+            "date": "2026-08-29",
+            "value": null
+          },
+          {
+            "date": "2026-08-30",
+            "value": null
+          },
+          {
+            "date": "2026-08-31",
+            "value": null
+          },
+          {
+            "date": "2026-09-01",
+            "value": null
+          },
+          {
+            "date": "2026-09-02",
+            "value": null
+          },
+          {
+            "date": "2026-09-03",
+            "value": null
+          },
+          {
+            "date": "2026-09-04",
+            "value": null
+          },
+          {
+            "date": "2026-09-05",
+            "value": null
+          },
+          {
+            "date": "2026-09-06",
+            "value": null
+          },
+          {
+            "date": "2026-09-07",
+            "value": null
+          },
+          {
+            "date": "2026-09-08",
+            "value": null
+          },
+          {
+            "date": "2026-09-09",
+            "value": null
+          },
+          {
+            "date": "2026-09-10",
+            "value": null
+          },
+          {
+            "date": "2026-09-11",
+            "value": null
+          },
+          {
+            "date": "2026-09-12",
+            "value": null
+          },
+          {
+            "date": "2026-09-13",
+            "value": null
+          },
+          {
+            "date": "2026-09-14",
+            "value": null
+          },
+          {
+            "date": "2026-09-15",
+            "value": null
+          },
+          {
+            "date": "2026-09-16",
+            "value": null
+          },
+          {
+            "date": "2026-09-17",
+            "value": null
+          },
+          {
+            "date": "2026-09-18",
+            "value": null
+          },
+          {
+            "date": "2026-09-19",
+            "value": null
+          },
+          {
+            "date": "2026-09-20",
+            "value": null
+          },
+          {
+            "date": "2026-09-21",
+            "value": null
+          },
+          {
+            "date": "2026-09-22",
+            "value": null
+          },
+          {
+            "date": "2026-09-23",
+            "value": null
+          },
+          {
+            "date": "2026-09-24",
+            "value": null
+          },
+          {
+            "date": "2026-09-25",
+            "value": null
+          },
+          {
+            "date": "2026-09-26",
+            "value": null
+          },
+          {
+            "date": "2026-09-27",
+            "value": null
+          },
+          {
+            "date": "2026-09-28",
+            "value": null
+          },
+          {
+            "date": "2026-09-29",
+            "value": null
+          },
+          {
+            "date": "2026-09-30",
+            "value": null
+          },
+          {
+            "date": "2026-10-01",
+            "value": null
+          },
+          {
+            "date": "2026-10-02",
+            "value": null
+          },
+          {
+            "date": "2026-10-03",
+            "value": null
+          },
+          {
+            "date": "2026-10-04",
+            "value": null
+          },
+          {
+            "date": "2026-10-05",
+            "value": null
+          },
+          {
+            "date": "2026-10-06",
+            "value": null
+          },
+          {
+            "date": "2026-10-07",
+            "value": null
+          },
+          {
+            "date": "2026-10-08",
+            "value": null
+          },
+          {
+            "date": "2026-10-09",
+            "value": null
+          },
+          {
+            "date": "2026-10-10",
+            "value": null
+          },
+          {
+            "date": "2026-10-11",
+            "value": null
+          },
+          {
+            "date": "2026-10-12",
+            "value": null
+          },
+          {
+            "date": "2026-10-13",
+            "value": null
+          },
+          {
+            "date": "2026-10-14",
+            "value": null
+          },
+          {
+            "date": "2026-10-15",
+            "value": null
+          },
+          {
+            "date": "2026-10-16",
+            "value": 32
+          },
+          {
+            "date": "2026-10-17",
+            "value": 55
+          },
+          {
+            "date": "2026-10-18",
+            "value": 26
+          },
+          {
+            "date": "2026-10-19",
+            "value": 18
+          },
+          {
+            "date": "2026-10-20",
+            "value": 35
+          },
+          {
+            "date": "2026-10-21",
+            "value": 32
+          },
+          {
+            "date": "2026-10-22",
+            "value": 38
+          },
+          {
+            "date": "2026-10-23",
+            "value": 49
+          },
+          {
+            "date": "2026-10-24",
+            "value": 57
+          },
+          {
+            "date": "2026-10-25",
+            "value": 30
+          },
+          {
+            "date": "2026-10-26",
+            "value": 37
+          },
+          {
+            "date": "2026-10-27",
+            "value": 48
+          },
+          {
+            "date": "2026-10-28",
+            "value": 33
+          },
+          {
+            "date": "2026-10-29",
+            "value": 36
+          },
+          {
+            "date": "2026-10-30",
+            "value": 55
+          },
+          {
+            "date": "2026-10-31",
+            "value": 40
+          },
+          {
+            "date": "2026-11-01",
+            "value": 48
+          },
+          {
+            "date": "2026-11-02",
+            "value": 18
+          },
+          {
+            "date": "2026-11-03",
+            "value": 21
+          },
+          {
+            "date": "2026-11-04",
+            "value": 22
+          },
+          {
+            "date": "2026-11-05",
+            "value": 23
+          },
+          {
+            "date": "2026-11-06",
+            "value": 41
+          },
+          {
+            "date": "2026-11-07",
+            "value": 55
+          },
+          {
+            "date": "2026-11-08",
+            "value": 44
+          },
+          {
+            "date": "2026-11-09",
+            "value": 48
+          },
+          {
+            "date": "2026-11-10",
+            "value": 56
+          },
+          {
+            "date": "2026-11-11",
+            "value": 46
+          },
+          {
+            "date": "2026-11-12",
+            "value": 49
+          },
+          {
+            "date": "2026-11-13",
+            "value": 51
+          },
+          {
+            "date": "2026-11-14",
+            "value": 70
+          }
+        ],
+        "baseline": {
+          "mean": 40.4,
+          "sd": 13,
+          "low": 27.4,
+          "high": 53.39
+        },
+        "cycle": [
+          {
+            "start": "2026-10-16",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-14",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Tài liệu ghi trùng mã MT-83-22 và MT-83-23 (đã dùng cho ngủ trưa); QA đặt mã MT-83-26 và MT-83-27. Kết quả QA: LỆCH (1/2 kiểm tra). Lệch: status ok, baseline 40.96/12.42/28.55/53.38 = \"{\\\"mean\\\":40.4,\\\"sd\\\":13,\\\"low\\\":27.4,\\\"high\\\":53.39}\""
+}

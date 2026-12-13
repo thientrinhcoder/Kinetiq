@@ -80,3 +80,57 @@ describe("GarminPersonalApiAdapter.fetchWindow: endpoint tĩnh heart-rate-zones"
   it.todo("lỗi: heartRateZones trả 429 thì fetchWindow ném RATE_LIMITED như mọi endpoint khác");
   it.todo("lỗi: heartRateZones trả 503 thì ném UPSTREAM_UNAVAILABLE, không trả payload dở dang");
 });
+
+describe("GarminPersonalApiAdapter.fetchWindow: daily-stress chia cửa sổ", () => {
+  it.todo("khoảng 30 ngày chia thành năm lời gọi 7, 7, 7, 7, 2 ngày, mỗi lời gọi một payload");
+  it.todo("khoảng 7 ngày gọi một lần; khoảng 1 ngày gọi một lần với start = end");
+  it.todo("splitWindow không tạo cửa sổ chồng ngày hay bỏ sót ngày");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: endpoint sample", () => {
+  it.todo("fitness-age gọi một lần với ngày cuối của khoảng, payload mang cửa sổ của lần kéo");
+  it.todo("204 của menstrual-summary là không có dữ liệu: không có payload, không ném lỗi");
+  it.todo("menstrual-summary lùi theo ngày đầu chu kỳ tới khi phủ ngày đầu khoảng, tối đa SAMPLE_MAX_STEPS lời gọi");
+  it.todo("payload menstrual-summary mang cửa sổ từ ngày đầu chu kỳ (không sớm hơn from) tới ngày đã hỏi");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: chi tiết buổi tập", () => {
+  it.todo("mỗi buổi tập trong activities-search chưa có trong knownActivityDetailIds được gọi một lần");
+  it.todo("buổi đã có trong knownActivityDetailIds không gọi lại");
+  it.todo("payload chi tiết có endpoint activity-detail:<id>, cửa sổ là ngày bắt đầu theo startTimeLocal");
+  it.todo("chi tiết trả 404 (buổi đã xoá) bị bỏ qua, không làm hỏng lần đồng bộ");
+  it.todo("lời gọi chi tiết giữ giãn cách tối thiểu giữa hai lời gọi như endpoint khác");
+});
+
+describe("stripLocationFields", () => {
+  it.todo("bỏ startLatitude, startLongitude, endLatitude, endLongitude, locationName ở mọi tầng lồng nhau");
+  it.todo("bỏ đường chạy (polyline, geoPolylineDTO) khỏi payload chi tiết");
+  it.todo("giữ nguyên trường không phải vị trí và không sửa đối tượng đầu vào");
+  it.todo("bản thô activities-search và activity-detail lưu xuống không còn khoá vị trí");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: chi tiết buổi tập lỗi", () => {
+  it.todo("chi tiết một buổi trả 500: bỏ qua buổi đó, các buổi khác và endpoint sau vẫn có payload, không ném lỗi");
+  it.todo("chi tiết một buổi trả 403 (buổi riêng tư), 404 hoặc hết giờ chờ: bỏ qua như 500");
+  it.todo("buổi bị bỏ gọi onActivityDetailSkipped với activityId và errorCode UPSTREAM_UNAVAILABLE, không kèm payload");
+  it.todo("buổi bị bỏ không có payload activity-detail:<id>, nên lần kéo sau gọi lại chi tiết của nó");
+  it.todo("chi tiết trả 429 vẫn ném RATE_LIMITED và dừng cả lần kéo");
+  it.todo("401 lặp lại ở chi tiết (key bị thu hồi) vẫn ném INVALID_KEY hoặc KEY_EXPIRED");
+  it.todo("biên: 2 buổi lỗi liên tiếp rồi một buổi 200 thì đếm lại từ 0, không ném");
+  it.todo("lỗi: 3 buổi lỗi nguồn liên tiếp (5xx, hết giờ) ngừng kéo chi tiết các buổi còn lại, không ném, trả mọi payload đã kéo của lần đó");
+  it.todo("chạm ngưỡng: buổi lỗi và mọi buổi còn lại đều gọi onActivityDetailSkipped; số lời gọi chi tiết dừng ở 3");
+  it.todo("chạm ngưỡng ghi một console.warn có số buổi còn lại, không kèm payload hay mã người dùng");
+  it.todo("ba buổi liền nhau trả 403 (riêng tư) không chạm ngưỡng: cả ba bị bỏ qua, các buổi sau vẫn được kéo");
+  it.todo("JSON hỏng của chi tiết một buổi chỉ bỏ buổi đó, không tính vào lỗi liên tiếp");
+  it.todo("biên: 2 lỗi 5xx, một 403, một 5xx thì bộ đếm đã về 0 sau 403, không chạm ngưỡng");
+});
+
+describe("GarminPersonalApiAdapter.fetchWindow: sleep-summaries", () => {
+  it.todo("khoảng 30 ngày gọi dailySleepSummariesByDate một lần, payload mang cửa sổ [from, to]");
+  it.todo("204 hoặc mảng rỗng vẫn cho một payload [] để thay giấc trưa cũ của cửa sổ");
+});
+
+describe("stripLocationFields: ảnh buổi tập", () => {
+  it.todo("bỏ metadataDTO.activityImages (link ảnh có thể mang EXIF vị trí, latitude, longitude của ảnh)");
+  it.todo("activityImages rỗng ([]) cũng bị bỏ để payload cũ và mới cho cùng băm");
+});

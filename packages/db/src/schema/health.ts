@@ -1,7 +1,8 @@
-// Mười hai bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười tám bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
-// docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
-// cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
+// docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
+// cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
+// trừ khối lượng: gam của Garmin đổi sang kg. Không có cột toạ độ hay địa danh nào.
 import { sql, type SQL } from "drizzle-orm";
 import {
   boolean,
@@ -260,6 +261,67 @@ export const dailyMetrics = pgTable(
      * nằm ở `sleeps.nap_seconds` và cột này để null.
      */
     napSeconds: integer("nap_seconds"),
+    // --- sinh hoạt (`daily-summaries`) ---
+    stepsGoal: integer("steps_goal"),
+    /** Quãng đường đi bộ cả ngày, mét. */
+    distanceM: real("distance_m"),
+    floorsUp: real("floors_up"),
+    floorsDown: real("floors_down"),
+    kcalActive: integer("kcal_active"),
+    kcalResting: integer("kcal_resting"),
+    kcalTotal: integer("kcal_total"),
+    /** Mục tiêu phút vận động trong tuần. */
+    intensityMinutesGoal: integer("intensity_minutes_goal"),
+    waterMl: integer("water_ml"),
+    waterGoalMl: integer("water_goal_ml"),
+    // --- stress của Garmin (`daily-summaries`, dự phòng `daily-stress`), thời lượng đổi sang giây ---
+    stressMax: integer("stress_max"),
+    stressRestSeconds: integer("stress_rest_seconds"),
+    stressLowSeconds: integer("stress_low_seconds"),
+    stressMediumSeconds: integer("stress_medium_seconds"),
+    stressHighSeconds: integer("stress_high_seconds"),
+    stressActivitySeconds: integer("stress_activity_seconds"),
+    stressUncategorizedSeconds: integer("stress_uncategorized_seconds"),
+    /** Nhãn thô của Garmin, ví dụ `BALANCED`, `STRESSFUL`. */
+    stressQualifier: text("stress_qualifier"),
+    // --- Body Battery ---
+    bodyBatteryCharged: integer("body_battery_charged"),
+    bodyBatteryDrained: integer("body_battery_drained"),
+    /** Sự kiện ảnh hưởng Body Battery: `[{ type, startAt, durationSec, impact }]`, null khi nguồn không trả. */
+    bodyBatteryEvents: jsonb("body_battery_events").$type<BodyBatteryEventRow[]>(),
+    // --- nhịp thở ban ngày ---
+    respAvgBrpm: real("resp_avg_brpm"),
+    respMinBrpm: real("resp_min_brpm"),
+    respMaxBrpm: real("resp_max_brpm"),
+    // --- nhịp tim (`heart-rate-daily`) ---
+    restingHr7dBpm: integer("resting_hr_7d_bpm"),
+    /** Ngưỡng cảnh báo nhịp cao bất thường; các mốc vượt ngưỡng nằm ở `day_series` kind `hr_abnormal`. */
+    abnormalHrThresholdBpm: integer("abnormal_hr_threshold_bpm"),
+    // --- HRV của Garmin (`hrv-daily`) ---
+    hrvNight5minHighMs: real("hrv_night_5min_high_ms"),
+    hrvWeeklyAvgMs: real("hrv_weekly_avg_ms"),
+    hrvBaselineLowUpperMs: real("hrv_baseline_low_upper_ms"),
+    hrvBaselineBalancedLowMs: real("hrv_baseline_balanced_low_ms"),
+    hrvBaselineBalancedUpperMs: real("hrv_baseline_balanced_upper_ms"),
+    hrvStatus: text("hrv_status"),
+    // --- SpO2 ngày (`spo2-daily`, dự phòng `daily-summaries.pulseOx`) ---
+    spo2AvgPct: real("spo2_avg_pct"),
+    spo2MinPct: real("spo2_min_pct"),
+    spo2LatestPct: real("spo2_latest_pct"),
+    spo2SleepAvgPct: real("spo2_sleep_avg_pct"),
+    spo2Avg7dPct: real("spo2_avg_7d_pct"),
+    // --- nhu cầu ngủ và nhịp sinh học của Garmin (`sleep-daily`, có cả ngày không có giấc ngủ chính) ---
+    sleepNeedBaselineMin: integer("sleep_need_baseline_min"),
+    sleepNeedActualMin: integer("sleep_need_actual_min"),
+    sleepNeedNextMin: integer("sleep_need_next_min"),
+    /** Khung giờ nên đi ngủ, phút từ 00:00 giờ địa phương của Garmin. */
+    bedtimeWindowStartMin: integer("bedtime_window_start_min"),
+    bedtimeWindowEndMin: integer("bedtime_window_end_min"),
+    circadianWindowStartMin: integer("circadian_window_start_min"),
+    circadianWindowMidpointMin: integer("circadian_window_midpoint_min"),
+    circadianWindowEndMin: integer("circadian_window_end_min"),
+    circadianLastMidpointMin: integer("circadian_last_midpoint_min"),
+    circadianStatus: text("circadian_status"),
     ...timestamps(),
   },
   (t) => [
@@ -292,6 +354,19 @@ export const sleeps = pgTable(
     napSeconds: integer("nap_seconds"),
     /** Điểm ngủ của nguồn (Garmin Sleep Score), chỉ hiển thị đối chiếu. */
     vendorScore: integer("vendor_score"),
+    unmeasurableSeconds: integer("unmeasurable_seconds"),
+    avgHrBpm: real("avg_hr_bpm"),
+    minRespirationBrpm: real("min_respiration_brpm"),
+    maxRespirationBrpm: real("max_respiration_brpm"),
+    minSpo2Pct: real("min_spo2_pct"),
+    maxSpo2Pct: real("max_spo2_pct"),
+    /** Nhịp tim trung bình trong lúc đo SpO2 khi ngủ. */
+    spo2AvgHrBpm: real("spo2_avg_hr_bpm"),
+    /** Stress trung bình khi ngủ của Garmin, 0–100. */
+    avgStress: real("avg_stress"),
+    deepPct: real("deep_pct"),
+    lightPct: real("light_pct"),
+    remPct: real("rem_pct"),
     ...timestamps(),
   },
   (t) => [
@@ -472,6 +547,8 @@ export const sourceHrProfiles = pgTable(
     zone3FloorBpm: integer("zone3_floor_bpm"),
     zone4FloorBpm: integer("zone4_floor_bpm"),
     zone5FloorBpm: integer("zone5_floor_bpm"),
+    /** Cách Garmin chia vùng, ví dụ `LACTATE_THRESHOLD`, `HR_RESERVE`, `HR_MAX`. */
+    trainingMethod: text("training_method"),
     rawPayloadId: rawPayloadId(),
     ...timestamps(),
   },
@@ -499,7 +576,314 @@ export const sourceHrProfiles = pgTable(
   ],
 );
 
-/** Mười hai bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Một sự kiện Body Battery của Garmin (`daily_metrics.body_battery_events`). */
+export interface BodyBatteryEventRow {
+  /** Nhãn thô của Garmin, ví dụ `SLEEP`, `ACTIVITY`, `STRESS`. */
+  type: string;
+  /** ISO UTC. */
+  startAt: string;
+  durationSec: number | null;
+  /** Điểm thay đổi, âm là tiêu. */
+  impact: number | null;
+}
+
+/**
+ * Loại chuỗi trong ngày: `hrv` (HRV đêm, ms, 5 phút một mẫu), `body_battery` (mức 0–100 của Garmin),
+ * `spo2` (SpO2 trung bình theo giờ, %), `hr_abnormal` (mốc nhịp tim vượt ngưỡng bất thường, nhịp/phút),
+ * `nap` (mỗi giấc ngủ trưa một cặp `[phút bắt đầu, phút kết thúc]` theo giờ Việt Nam của ngày bắt đầu giấc).
+ */
+export const daySeriesKinds = ["hrv", "body_battery", "spo2", "hr_abnormal", "nap"] as const;
+export type DaySeriesKind = (typeof daySeriesKinds)[number];
+
+/** Một điểm của chuỗi: `[phút từ 00:00 giờ Việt Nam của metric_date, giá trị | null]`; âm là trước nửa đêm. */
+export type DaySeriesPoint = [minute: number, value: number | null];
+
+/**
+ * Chuỗi trong ngày theo ngày, mỗi (ngày, loại) một dòng, điểm lưu dạng mảng `jsonb` thay vì mỗi mẫu một
+ * dòng. Phút tăng dần, không trùng; khoảng `-1440…2880` khớp `IntradaySeriesSchema` của contracts.
+ */
+export const daySeries = pgTable(
+  "day_series",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    rawPayloadId: rawPayloadId(),
+    points: jsonb("points").$type<DaySeriesPoint[]>().notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("day_series_natural_key").on(t.userId, t.source, t.metricDate, t.kind),
+    rawPayloadReference("day_series_raw_payload_fk", t),
+    check("day_series_source_check", oneOf(t.source, dataSources)),
+    check("day_series_kind_check", oneOf(t.kind, daySeriesKinds)),
+    check("day_series_points_check", sql`jsonb_typeof(${t.points}) = 'array'`),
+  ],
+);
+
+/** Một đoạn của `splitSummaries` (chạy, đi bộ, đứng…); số vắng là null. */
+export interface ActivitySplitRow {
+  type: string | null;
+  durationSec: number | null;
+  distanceM: number | null;
+  avgSpeedMps: number | null;
+  avgHr: number | null;
+  maxHr: number | null;
+  avgPowerW: number | null;
+  avgCadence: number | null;
+  elevationGainM: number | null;
+  kcal: number | null;
+}
+
+/** Thời gian tốt nhất của một cự ly (`fastestSplit_<mét>`). */
+export interface ActivityBestSplitRow {
+  distanceM: number;
+  durationSec: number;
+}
+
+/** Một nhóm bài sức mạnh (`summarizedExerciseSets`); khối lượng đổi gam sang kg. */
+export interface ActivityStrengthSetRow {
+  category: string;
+  subCategory: string | null;
+  sets: number | null;
+  reps: number | null;
+  maxWeightKg: number | null;
+  volumeKg: number | null;
+}
+
+/**
+ * Chi tiết một buổi tập, mỗi `activities` một dòng (cùng khoá tự nhiên, xoá theo buổi tập). Gộp
+ * `activities-search` với `activity-detail` (`summaryDTO`, `splitSummaries`) khi đã kéo chi tiết
+ * (`detail_fetched`). Không có toạ độ, địa danh hay đường chạy.
+ */
+export const activityDetails = pgTable(
+  "activity_details",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    sourceActivityId: text("source_activity_id").notNull(),
+    rawPayloadId: rawPayloadId(),
+    /** Bằng `activities.start_at`; dùng để xoá và băm theo khoảng ngày. */
+    startAt: timestamptz("start_at").notNull(),
+    /** Đã có bản thô `activity-detail` của buổi này. */
+    detailFetched: boolean("detail_fetched").notNull().default(false),
+    isPr: boolean("is_pr"),
+    lapCount: integer("lap_count"),
+    movingSeconds: real("moving_seconds"),
+    elapsedSeconds: real("elapsed_seconds"),
+    speedAvgMps: real("speed_avg_mps"),
+    speedMaxMps: real("speed_max_mps"),
+    gapMps: real("gap_mps"),
+    hrMinBpm: integer("hr_min_bpm"),
+    powerAvgW: real("power_avg_w"),
+    powerMaxW: real("power_max_w"),
+    powerNormW: real("power_norm_w"),
+    powerZone1Seconds: real("power_zone_1_seconds"),
+    powerZone2Seconds: real("power_zone_2_seconds"),
+    powerZone3Seconds: real("power_zone_3_seconds"),
+    powerZone4Seconds: real("power_zone_4_seconds"),
+    powerZone5Seconds: real("power_zone_5_seconds"),
+    cadenceAvgSpm: real("cadence_avg_spm"),
+    cadenceMaxSpm: real("cadence_max_spm"),
+    groundContactMs: real("ground_contact_ms"),
+    verticalOscillationCm: real("vertical_oscillation_cm"),
+    verticalRatioPct: real("vertical_ratio_pct"),
+    strideLengthCm: real("stride_length_cm"),
+    elevationGainM: real("elevation_gain_m"),
+    elevationLossM: real("elevation_loss_m"),
+    elevationMinM: real("elevation_min_m"),
+    elevationMaxM: real("elevation_max_m"),
+    teAerobic: real("te_aerobic"),
+    teAnaerobic: real("te_anaerobic"),
+    teLabel: text("te_label"),
+    vendorLoad: real("vendor_load"),
+    kcal: real("kcal"),
+    kcalBmr: real("kcal_bmr"),
+    intensityMinutesModerate: integer("intensity_minutes_moderate"),
+    intensityMinutesVigorous: integer("intensity_minutes_vigorous"),
+    bodyBatteryDelta: integer("body_battery_delta"),
+    waterLossMl: real("water_loss_ml"),
+    staminaBeginPct: real("stamina_begin_pct"),
+    staminaEndPct: real("stamina_end_pct"),
+    staminaMinPct: real("stamina_min_pct"),
+    impactLoad: real("impact_load"),
+    tempAvgC: real("temp_avg_c"),
+    tempMinC: real("temp_min_c"),
+    tempMaxC: real("temp_max_c"),
+    recoveryHrBpm: integer("recovery_hr_bpm"),
+    rpe: integer("rpe"),
+    feel: integer("feel"),
+    compliancePct: real("compliance_pct"),
+    totalSets: integer("total_sets"),
+    totalReps: integer("total_reps"),
+    splits: jsonb("splits").$type<ActivitySplitRow[]>().notNull().default([]),
+    bestSplits: jsonb("best_splits").$type<ActivityBestSplitRow[]>().notNull().default([]),
+    strengthSets: jsonb("strength_sets").$type<ActivityStrengthSetRow[]>().notNull().default([]),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("activity_details_natural_key").on(t.userId, t.source, t.sourceActivityId),
+    // Buổi tập bị xoá (khỏi nguồn hoặc khi xoá user) kéo theo chi tiết của nó.
+    foreignKey({
+      name: "activity_details_activity_fk",
+      columns: [t.userId, t.source, t.sourceActivityId],
+      foreignColumns: [activities.userId, activities.source, activities.sourceActivityId],
+    }).onDelete("cascade"),
+    rawPayloadReference("activity_details_raw_payload_fk", t),
+    check("activity_details_source_check", oneOf(t.source, dataSources)),
+    check(
+      "activity_details_lists_check",
+      sql`jsonb_typeof(${t.splits}) = 'array' and jsonb_typeof(${t.bestSplits}) = 'array' and jsonb_typeof(${t.strengthSets}) = 'array'`,
+    ),
+  ],
+);
+
+/** VO2 max (`vo2max`) và tuổi thể lực (`fitness-age`) theo ngày; ngày không có lần cập nhật thì không có dòng. */
+export const fitnessMetrics = pgTable(
+  "fitness_metrics",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    /** VO2 max chung (chạy), ml/kg/phút, số chính xác của Garmin. */
+    vo2max: real("vo2max"),
+    vo2maxCycling: real("vo2max_cycling"),
+    fitnessAge: real("fitness_age"),
+    fitnessAgePrevious: real("fitness_age_previous"),
+    chronologicalAge: integer("chronological_age"),
+    /** Thành phần tuổi thể lực: BMI, nhịp nghỉ, số ngày và số phút vận động mạnh trung bình mỗi tuần. */
+    fitnessAgeBmi: real("fitness_age_bmi"),
+    fitnessAgeRhrBpm: integer("fitness_age_rhr_bpm"),
+    vigorousDaysAvg: real("vigorous_days_avg"),
+    vigorousMinutesAvg: real("vigorous_minutes_avg"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("fitness_metrics_natural_key").on(t.userId, t.source, t.metricDate),
+    rawPayloadReference("fitness_metrics_raw_payload_fk", t),
+    check("fitness_metrics_source_check", oneOf(t.source, dataSources)),
+  ],
+);
+
+/** Cân nặng và thành phần cơ thể (`weight`), lần cân sau cùng của mỗi ngày; khối lượng đổi gam sang kg. */
+export const bodyMeasurements = pgTable(
+  "body_measurements",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    measureDate: date("measure_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    measuredAt: timestamptz("measured_at"),
+    weightKg: real("weight_kg"),
+    bmi: real("bmi"),
+    bodyFatPct: real("body_fat_pct"),
+    bodyWaterPct: real("body_water_pct"),
+    boneMassKg: real("bone_mass_kg"),
+    muscleMassKg: real("muscle_mass_kg"),
+    visceralFat: real("visceral_fat"),
+    metabolicAge: integer("metabolic_age"),
+    physiqueRating: integer("physique_rating"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("body_measurements_natural_key").on(t.userId, t.source, t.measureDate),
+    rawPayloadReference("body_measurements_raw_payload_fk", t),
+    check("body_measurements_source_check", oneOf(t.source, dataSources)),
+    check("body_measurements_weight_check", sql`${t.weightKg} is null or ${t.weightKg} > 0`),
+  ],
+);
+
+/** Giai đoạn chu kỳ kinh nguyệt, trùng `CyclePhase` của contracts. */
+export const cyclePhases = ["menstrual", "follicular", "ovulation", "luteal"] as const;
+export type CyclePhase = (typeof cyclePhases)[number];
+
+/**
+ * Giai đoạn chu kỳ theo ngày (`menstrual-summary`), suy ra từ ngày bắt đầu, độ dài chu kỳ, số ngày
+ * hành kinh và cửa sổ thụ thai của Garmin. Không đủ thông tin để biết giai đoạn thì `phase` null.
+ */
+export const cycleDays = pgTable(
+  "cycle_days",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    cycleDate: date("cycle_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    phase: text("phase"),
+    /** Ngày thứ mấy của chu kỳ, từ 1. */
+    dayInCycle: integer("day_in_cycle").notNull(),
+    cycleStart: date("cycle_start", { mode: "string" }).notNull(),
+    /** Garmin đánh dấu chu kỳ dự đoán (chưa xảy ra). */
+    predicted: boolean("predicted"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("cycle_days_natural_key").on(t.userId, t.source, t.cycleDate),
+    rawPayloadReference("cycle_days_raw_payload_fk", t),
+    check("cycle_days_source_check", oneOf(t.source, dataSources)),
+    check("cycle_days_phase_check", oneOf(t.phase, cyclePhases)),
+    check("cycle_days_day_in_cycle_check", sql`${t.dayInCycle} >= 1`),
+    check("cycle_days_start_check", sql`${t.cycleStart} <= ${t.cycleDate}`),
+  ],
+);
+
+/**
+ * Loại chỉ số tự tính theo ngày: `stress` Căng thẳng (Spec §16), `energy` Năng lượng (Spec §17). Trùng
+ * `StressDay`, `EnergyDay` của contracts.
+ */
+export const derivedKinds = ["stress", "energy"] as const;
+export type DerivedKind = (typeof derivedKinds)[number];
+
+/** Số dư Năng lượng mang sang ngày sau (`EnergyCarry` của `@kinetiq/scoring`). */
+export interface DerivedEnergyCarry {
+  level: number;
+  gapMin: number;
+  daysCollected: number;
+}
+
+/**
+ * Căng thẳng và Năng lượng tự tính theo ngày, mỗi (ngày, loại, phiên bản công thức) một dòng; không gắn
+ * nguồn vì tính từ dữ liệu đã gộp. Đối tượng đầy đủ `StressDay` hoặc `EnergyDay` của contracts là
+ * `{ ...summary, calibration, series }` (worker kiểm schema trước khi ghi). Ngày D của Năng lượng là cửa
+ * sổ `sleep_start` giấc chính D tới `sleep_start` giấc chính D + 1; `carry` là số dư mang sang D + 1, chỉ
+ * có ở dòng `energy`. `computed_at` là lần tính gần nhất của dòng.
+ */
+export const derivedDays = pgTable(
+  "derived_days",
+  {
+    id: id(),
+    userId: userId(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    algoVersion: text("algo_version").notNull(),
+    /** `StressDay` hoặc `EnergyDay` bỏ `series` và `calibration`. */
+    summary: jsonb("summary").$type<Record<string, unknown>>().notNull(),
+    /** `[[phút từ 00:00 giờ Việt Nam của metric_date, giá trị | null], …]`. */
+    series: jsonb("series").$type<DaySeriesPoint[]>().notNull(),
+    calibration: jsonb("calibration").$type<Record<string, unknown>>().notNull(),
+    carry: jsonb("carry").$type<DerivedEnergyCarry>(),
+    computedAt: timestamptz("computed_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("derived_days_natural_key").on(t.userId, t.metricDate, t.kind, t.algoVersion),
+    check("derived_days_kind_check", oneOf(t.kind, derivedKinds)),
+    check("derived_days_summary_check", sql`jsonb_typeof(${t.summary}) = 'object'`),
+    check("derived_days_series_check", sql`jsonb_typeof(${t.series}) = 'array'`),
+    check("derived_days_calibration_check", sql`jsonb_typeof(${t.calibration}) = 'object'`),
+    check(
+      "derived_days_carry_check",
+      sql`(${t.kind} = 'energy' and jsonb_typeof(${t.carry}) = 'object') or (${t.kind} = 'stress' and ${t.carry} is null)`,
+    ),
+  ],
+);
+
+/** Mười tám bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -513,4 +897,10 @@ export const healthSchema = {
   notificationPrefs,
   profiles,
   sourceHrProfiles,
+  daySeries,
+  activityDetails,
+  fitnessMetrics,
+  bodyMeasurements,
+  cycleDays,
+  derivedDays,
 };

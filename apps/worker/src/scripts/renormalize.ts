@@ -1,9 +1,10 @@
 // Lệnh `pnpm --filter @kinetiq/worker renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--compare]`:
-// xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn. `--compare` in
-// băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau thì mã thoát 1.
+// xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn (lấp lịch sử cho bảng,
+// cột mới). `--compare` in băm nội dung chín bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau
+// thì mã thoát 1.
 import { createDatabase } from "@kinetiq/db";
 import { renormalize } from "../sync/renormalize.js";
-import { NORMALIZED_TABLES } from "../sync/normalized-store.js";
+import { NORMALIZED_TABLES, type NormalizedCounts, type NormalizedTable } from "../sync/normalized-store.js";
 import { parseCommonArgs, requireDatabaseUrl } from "./cli-args.js";
 
 const USAGE = "renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--source garmin] [--compare]";
@@ -14,11 +15,16 @@ async function main(): Promise<number> {
   try {
     console.log(`Chuẩn hoá lại ${args.userId} (${args.source}) từ ${args.from} tới ${args.to}…`);
     const result = await renormalize(db, { ...args });
-    const counts = (c: typeof result.deleted) => ({
+    const counts = (c: NormalizedCounts): Record<NormalizedTable, number> => ({
       daily_metrics: c.dailyMetrics,
       sleeps: c.sleeps,
       hr_samples: c.hrSamples,
       activities: c.activities,
+      day_series: c.daySeries,
+      activity_details: c.activityDetails,
+      fitness_metrics: c.fitnessMetrics,
+      body_measurements: c.bodyMeasurements,
+      cycle_days: c.cycleDays,
     });
     const deleted = counts(result.deleted);
     const written = counts(result.written);
@@ -49,7 +55,7 @@ async function main(): Promise<number> {
         console.error(`KHÁC ở: ${result.differences.join(", ")}`);
         return 1;
       }
-      console.log("Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.");
+      console.log(`Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả ${NORMALIZED_TABLES.length} bảng.`);
     }
     return 0;
   } finally {

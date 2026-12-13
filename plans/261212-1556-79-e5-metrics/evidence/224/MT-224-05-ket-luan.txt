@@ -1,0 +1,6 @@
+MT-224-05 Dữ liệu về muộn ngày 05/11 chỉ ảnh hưởng từ 05/11 trở đi (người dùng C, kinetiq_e5_qa).
+Chụp trạng thái: before (60 dòng derived_days, md5 nội dung), normal sau sync, late sau sync late-hr=2026-11-05.
+Kết quả so sánh normal -> late: 11 dòng đổi nội dung (10 energy, 1 stress), ngày sớm nhất 2026-11-05, 0 dòng trước 05/11.
+Lưu ý phương pháp: derived:recompute chạy một mình dùng scores cũ và cho kết quả lệch. Sau scores:recompute rồi derived:recompute, kết quả khớp worker (0 dòng lệch). Đây là cách vận hành đúng, không phải lỗi sản phẩm.
+Lặp lại tính lại: cùng dữ liệu, tính lại hai lần cho kết quả giống nhau (xác định).
+Kết luận: ĐẠT với ghi chú phương pháp (scores trước derived).

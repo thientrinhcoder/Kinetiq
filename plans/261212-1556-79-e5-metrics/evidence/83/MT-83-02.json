@@ -1,0 +1,234 @@
+{
+  "ma_ca": "MT-83-02",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/sleep?date=2026-12-10",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 17,
+  "body_nhan": {
+    "screen": "sleep",
+    "date": "2026-12-10",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "updatedAt": "2026-12-12T12:14:56.687Z",
+    "metrics": [
+      {
+        "code": "sleep.score",
+        "status": "ok",
+        "value": 83
+      },
+      {
+        "code": "sleep.need",
+        "status": "ok",
+        "value": 510
+      },
+      {
+        "code": "sleep.debt",
+        "status": "ok",
+        "value": 91
+      },
+      {
+        "code": "sleep.efficiency",
+        "status": "ok",
+        "value": 91.5
+      },
+      {
+        "code": "sleep.consistency",
+        "status": "ok",
+        "value": 79.7
+      },
+      {
+        "code": "sleep.restorative_pct",
+        "status": "ok",
+        "value": 39.5
+      },
+      {
+        "code": "sleep.bedtime_recommended",
+        "status": "ok",
+        "value": 1320
+      },
+      {
+        "code": "sleep.start",
+        "status": "ok",
+        "value": -46
+      },
+      {
+        "code": "sleep.end",
+        "status": "ok",
+        "value": 417
+      },
+      {
+        "code": "sleep.asleep",
+        "status": "ok",
+        "value": 424
+      },
+      {
+        "code": "sleep.stage.deep",
+        "status": "ok",
+        "value": 79
+      },
+      {
+        "code": "sleep.stage.light",
+        "status": "ok",
+        "value": 256
+      },
+      {
+        "code": "sleep.stage.rem",
+        "status": "ok",
+        "value": 88
+      },
+      {
+        "code": "sleep.stage.awake",
+        "status": "ok",
+        "value": 39
+      },
+      {
+        "code": "sleep.unmeasurable",
+        "status": "ok",
+        "value": 0
+      },
+      {
+        "code": "sleep.awake_count",
+        "status": "ok",
+        "value": 3
+      },
+      {
+        "code": "sleep.hr_avg",
+        "status": "ok",
+        "value": 54
+      },
+      {
+        "code": "sleep.resp_avg",
+        "status": "ok",
+        "value": 13.7
+      },
+      {
+        "code": "sleep.resp_min",
+        "status": "ok",
+        "value": 9.7
+      },
+      {
+        "code": "sleep.resp_max",
+        "status": "ok",
+        "value": 18.2
+      },
+      {
+        "code": "sleep.spo2_avg",
+        "status": "ok",
+        "value": 95.2
+      },
+      {
+        "code": "sleep.spo2_min",
+        "status": "ok",
+        "value": 89
+      },
+      {
+        "code": "sleep.spo2_max",
+        "status": "ok",
+        "value": 98
+      },
+      {
+        "code": "sleep.spo2_hr_avg",
+        "status": "ok",
+        "value": 53
+      },
+      {
+        "code": "sleep.stress_avg",
+        "status": "ok",
+        "value": 16
+      },
+      {
+        "code": "sleep.breathing_disruption",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "sleep.vendor_score",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "sleep.stage_pct.deep",
+        "status": "ok",
+        "value": 19
+      },
+      {
+        "code": "sleep.stage_pct.light",
+        "status": "ok",
+        "value": 60
+      },
+      {
+        "code": "sleep.stage_pct.rem",
+        "status": "ok",
+        "value": 21
+      },
+      {
+        "code": "sleep_need.vendor_baseline",
+        "status": "ok",
+        "value": 480
+      },
+      {
+        "code": "sleep_need.vendor_actual",
+        "status": "ok",
+        "value": 474
+      },
+      {
+        "code": "sleep_need.vendor_next",
+        "status": "ok",
+        "value": 491
+      },
+      {
+        "code": "sleep.vendor_bedtime_window",
+        "status": "ok",
+        "value": null,
+        "range": {
+          "low": 1335,
+          "high": 1395
+        }
+      },
+      {
+        "code": "circadian.optimal_window",
+        "status": "ok",
+        "value": null,
+        "range": {
+          "low": -80,
+          "high": 400
+        }
+      },
+      {
+        "code": "circadian.last_midpoint",
+        "status": "ok",
+        "value": 185
+      },
+      {
+        "code": "circadian.alignment_status",
+        "status": "ok",
+        "value": null,
+        "text": "ALIGNED"
+      },
+      {
+        "code": "nap.total",
+        "status": "unsupported",
+        "value": null
+      }
+    ],
+    "series": [
+      {
+        "code": "sleep.hypnogram",
+        "status": "unsupported",
+        "points": []
+      }
+    ],
+    "naps": []
+  },
+  "ghi_chu_qa": "Ghi chú: sleep.hypnogram nằm trong series (định dạng chuỗi), không trong metrics. Kết quả QA: ĐẠT (11/11 kiểm tra)."
+}

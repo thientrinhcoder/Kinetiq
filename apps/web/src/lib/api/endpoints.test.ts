@@ -20,3 +20,11 @@ describe("endpoints Garmin", () => {
   it.todo("NoContentSchema từ chối thân khác, ví dụ { ok: true }, nên client ném ApiClientError kind contract");
   it.todo("ConnectionCheckResult ok = false vẫn qua schema ở HTTP 200, không bị coi là lỗi gọi");
 });
+
+describe("endpoints Chỉ số", () => {
+  it.todo("metricsCatalog là GET /api/metrics/catalog, phản hồi MetricCatalogResponseSchema, không có thân yêu cầu");
+  it.todo("metricsScreen(screen) là GET /api/metrics/<screen> với đúng schema phản hồi của màn đó, ví dụ 'stress' dùng StressScreenResponseSchema");
+  it.todo("metricsTrend là GET /api/metrics/trend, phản hồi TrendResponseSchema; metric, range, end đi qua query");
+  it.todo("activityDetail(id) là GET /api/activities/<id>, phản hồi ActivityDetailSchema; 'a/b' thành /api/activities/a%2Fb");
+  it.todo("lỗi: metricsScreen nhận phản hồi của màn khác (screen lệch) thì schema từ chối");
+});

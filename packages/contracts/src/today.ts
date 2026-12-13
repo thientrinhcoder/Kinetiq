@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
+import {
+  EnergyBandSchema,
+  EnergyCalibrationSchema,
+  StressBandSchema,
+  energyBandOf,
+  stressBandOf,
+} from "./derived.js";
 import { RecoveryZoneSchema, ScoreCalibrationSchema, recoveryZoneOf } from "./score-common.js";
 import { LoadBandSchema, ScoreFlagSchema } from "./scores.js";
 
@@ -46,22 +53,6 @@ export const TodayScoresSchema = z
   })
   .meta({ id: "TodayScores" });
 export type TodayScores = z.infer<typeof TodayScoresSchema>;
-
-/** Bốn dải Năng lượng theo Spec §17.2: 76–100 dồi dào, 51–75 ổn, 26–50 đang cạn, 0–25 cần nghỉ. */
-export const ENERGY_BANDS = ["full", "ok", "low", "drained"] as const;
-export const EnergyBandSchema = z.enum(ENERGY_BANDS).meta({ id: "EnergyBand" });
-export type EnergyBand = z.infer<typeof EnergyBandSchema>;
-
-/** Cận dưới của từng dải (số nguyên). */
-export const ENERGY_BAND_MIN = { full: 76, ok: 51, low: 26, drained: 0 } as const;
-
-/** Dải của một số Năng lượng nguyên 0–100. */
-export function energyBandOf(value: number): EnergyBand {
-  if (value >= ENERGY_BAND_MIN.full) return "full";
-  if (value >= ENERGY_BAND_MIN.ok) return "ok";
-  if (value >= ENERGY_BAND_MIN.low) return "low";
-  return "drained";
-}
 
 /**
  * Năng lượng của ngày (giai đoạn 1: Body Battery của Garmin). `value` là mức mới nhất lúc `asOf`;
@@ -201,6 +192,8 @@ export const RecommendationAlertSchema = z
     unit: z.enum(["ms", "bpm", "brpm"]).nullable(),
     /** Nền cá nhân cùng đơn vị với `series` (HRV theo ms, không phải ln); `null` với dấu hiệu ốm. */
     baseline: z.number().nullable(),
+    /** Số dấu hiệu lệch nền cùng ngày của `illness` (2–4); vắng ở mã khác và ở phản hồi cũ. */
+    signCount: z.number().int().min(2).max(4).optional(),
   })
   .meta({ id: "RecommendationAlert" });
 
@@ -208,6 +201,39 @@ export const RecommendationAlertSchema = z
 export const RecommendationSkippedSchema = z
   .object({ rule: z.string().min(1), reason: z.string().min(1) })
   .meta({ id: "RecommendationSkipped" });
+
+/**
+ * Dữ kiện luật thở chậm (Spec §10.6): Căng thẳng tự tính hôm qua so với nền 28 ngày (μ + 1σ). Ngưỡng
+ * `null` khi nền của chỉ số đó còn đang học (dưới 7 ngày). `breathingAt` là đầu khung 1 giờ có Căng thẳng
+ * trung bình cao nhất 7 ngày gần nhất trong 08:00–20:00 (`peak_hour`), hoặc `15:00` khi chưa đủ 7 ngày
+ * (`default`); `null` khi luật không bật.
+ */
+export const RecommendationStressFactsSchema = z
+  .object({
+    yesterdayAvg: z.number().min(0).max(100),
+    /** Phần trăm thời gian dải Cao trên thời gian có điểm Căng thẳng lúc thức; `null` khi không có điểm nào. */
+    yesterdayHighPct: z.number().min(0).max(100).nullable(),
+    avgThreshold: z.number().nullable(),
+    highPctThreshold: z.number().nullable(),
+    triggered: z.boolean(),
+    breathingAt: clockTime.nullable(),
+    breathingWindow: z.enum(["peak_hour", "default"]).nullable(),
+  })
+  .refine((f) => f.triggered === (f.breathingAt !== null) && (f.breathingAt === null) === (f.breathingWindow === null), {
+    message: "breathingAt và breathingWindow có khi và chỉ khi luật bật",
+    path: ["breathingAt"],
+  })
+  .meta({ id: "RecommendationStressFacts" });
+export type RecommendationStressFacts = z.infer<typeof RecommendationStressFactsSchema>;
+
+/** Dữ kiện luật Năng lượng chiều (Spec §10.6): Năng lượng tự tính lúc 14:00 hôm nay; `low` khi dưới 30. */
+export const RecommendationEnergyFactsSchema = z
+  .object({
+    at1400: z.number().min(5).max(100),
+    low: z.boolean(),
+  })
+  .meta({ id: "RecommendationEnergyFacts" });
+export type RecommendationEnergyFacts = z.infer<typeof RecommendationEnergyFactsSchema>;
 
 /** Dữ kiện có cấu trúc đứng sau khuyến nghị; trợ lý AI (E8) chỉ viết lời từ đây, không đổi số. */
 export const RecommendationFactsSchema = z
@@ -230,6 +256,10 @@ export const RecommendationFactsSchema = z
     /** Môn tập nhiều nhất trong 28 ngày. */
     topSport28d: z.string().min(1).nullable(),
     skipped: z.array(RecommendationSkippedSchema),
+    /** Luật thở chậm (Spec §10.6); `null` khi bỏ luật (lý do ở `skipped`), vắng ở dữ liệu trước E5. */
+    stress: RecommendationStressFactsSchema.nullable().optional(),
+    /** Luật Năng lượng 14:00 (Spec §10.6); `null` khi bỏ luật (lý do ở `skipped`), vắng ở dữ liệu trước E5. */
+    energy: RecommendationEnergyFactsSchema.nullable().optional(),
   })
   .meta({ id: "RecommendationFacts" });
 export type RecommendationFacts = z.infer<typeof RecommendationFactsSchema>;
@@ -263,6 +293,64 @@ export const RecommendationSchema = z
   .meta({ id: "Recommendation" });
 export type Recommendation = z.infer<typeof RecommendationSchema>;
 
+/** Thẻ Năng lượng của màn Hôm nay (Spec §17); số chỉ mới tới lần đồng bộ gần nhất. */
+export const TodayEnergySchema = z
+  .object({
+    /** Năng lượng lúc dậy; `null` khi đêm qua không có giấc ngủ chính. */
+    atWake: z.number().min(5).max(100).nullable(),
+    current: z.number().min(5).max(100),
+    band: EnergyBandSchema,
+    /**
+     * Tổng nạp và rút trong cửa sổ Năng lượng của ngày (từ `sleep_start` giấc ngủ chính đêm qua) tới
+     * `updatedAt`, cùng cửa sổ và cùng số với `EnergyDay.charged`, `drained` (xem `EnergyDaySchema`):
+     * giấc ngủ đêm qua được tính vào `charged`.
+     */
+    charged: z.number().min(0),
+    drained: z.number().min(0),
+    /** Ngày 1, 2, 3 kể từ ngày đầu hoặc lần đặt lại hiển thị `Đang hiệu chỉnh`; ngày 4 mới `ready`. */
+    calibration: EnergyCalibrationSchema,
+    /** Body Battery gần nhất của Garmin để đối chiếu, nhãn `Body Battery (Garmin)`; `null` khi không có. */
+    vendorBodyBattery: z.number().int().min(0).max(100).nullable(),
+    /** `Cập nhật lúc 14:02`. */
+    updatedAt: IsoDateTimeSchema,
+  })
+  .refine((e) => e.band === energyBandOf(e.current), { message: "band phải khớp dải của current", path: ["band"] })
+  .meta({ id: "TodayEnergy" });
+export type TodayEnergy = z.infer<typeof TodayEnergySchema>;
+
+/** Căng thẳng trung bình của ngày sinh lý hôm qua (Spec §16), kèm nhãn `Ước tính từ nhịp tim`. */
+export const TodayStressYesterdaySchema = z
+  .object({
+    avg: z.number().min(0).max(100),
+    band: StressBandSchema,
+    /** Hôm qua phủ dưới 60% giờ thức: `Thiếu dữ liệu đeo`. */
+    lowWear: z.boolean(),
+  })
+  .refine((s) => s.band === stressBandOf(s.avg), { message: "band phải khớp dải của avg", path: ["band"] })
+  .meta({ id: "TodayStressYesterday" });
+export type TodayStressYesterday = z.infer<typeof TodayStressYesterdaySchema>;
+
+/**
+ * Dữ kiện Căng thẳng và Năng lượng của một ngày cho công cụ đọc của trợ lý (`getStressEnergy(date)`): chỉ
+ * số, không có lời văn. Các phần cùng nguồn và cùng số với `TodayResponse.kinetiqEnergy`, `stressYesterday` và
+ * `recommendation.facts.stress`, `energy`; trợ lý (E8) tự viết lời, không đổi số. Mọi số Căng thẳng là
+ * `Ước tính từ nhịp tim`, không phải số đo của Garmin.
+ */
+export const StressEnergyFactsSchema = z
+  .object({
+    date: LocalDateSchema,
+    /** Căng thẳng trung bình ngày hôm trước `date`; `null` khi hôm trước không có mẫu nhịp tim nào được tính. */
+    stressYesterday: TodayStressYesterdaySchema.nullable(),
+    /** Năng lượng của `date`: ngày hôm nay là số hiện tại, ngày cũ là số cuối ngày (`current` = `atBed`). */
+    energy: TodayEnergySchema.nullable(),
+    /** Luật thở chậm (Spec §10.6); `null` khi luật bị bỏ vì thiếu đầu vào. */
+    breathing: RecommendationStressFactsSchema.nullable(),
+    /** Năng lượng lúc 14:00 của `date` (Spec §10.6); `null` khi chuỗi chưa có điểm 14:00. */
+    energyAt1400: RecommendationEnergyFactsSchema.nullable(),
+  })
+  .meta({ id: "StressEnergyFacts" });
+export type StressEnergyFacts = z.infer<typeof StressEnergyFactsSchema>;
+
 /** Phản hồi màn Hôm nay, ví dụ `GET /api/today?date=2026-12-01`. */
 export const TodayResponseSchema = z
   .object({
@@ -270,6 +358,7 @@ export const TodayResponseSchema = z
     timezone: z.string().min(1),
     algoVersion: z.string().min(1),
     scores: TodayScoresSchema,
+    /** Vòng Năng lượng: Body Battery của Garmin (giai đoạn 1). */
     energy: EnergySchema,
     /** Điểm vòng Giấc ngủ trên màn Hôm nay (Sleep Score Garmin); `scores.sleep` là điểm Kinetiq dùng nội bộ. */
     sleepScore: GarminSleepScoreSchema,
@@ -288,6 +377,10 @@ export const TodayResponseSchema = z
     ),
     /** Thời điểm dữ liệu được cập nhật gần nhất, hiển thị "Cập nhật lúc 14:02". */
     updatedAt: IsoDateTimeSchema,
+    /** Năng lượng Kinetiq tự tính (thẻ `Năng lượng (Kinetiq)`); vắng ở API cũ, `null` khi chưa tính được. */
+    kinetiqEnergy: TodayEnergySchema.nullable().optional(),
+    /** Căng thẳng trung bình hôm qua; vắng ở API cũ, `null` khi hôm qua không có mẫu nào được tính. */
+    stressYesterday: TodayStressYesterdaySchema.nullable().optional(),
   })
   .meta({ id: "TodayResponse" });
 export type TodayResponse = z.infer<typeof TodayResponseSchema>;

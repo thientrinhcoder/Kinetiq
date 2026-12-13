@@ -14,6 +14,7 @@ import { buildMetricTiles } from "./metric-tiles.js";
 import { buildRecommendInput } from "./recommend-input.js";
 import { buildSleepScore } from "./sleep-score.js";
 import { pickTodayActivities } from "./today-activities.js";
+import { readStressEnergy } from "./today-derived.js";
 import { shiftDate } from "./today-date.js";
 import {
   readBodyBattery,
@@ -50,8 +51,9 @@ export function roundScores(day: ScoreDay): TodayScores {
 }
 
 /**
- * Tóm tắt một ngày của `userId`: ba điểm Kinetiq, Năng lượng, Sleep Score Garmin, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và
- * `updatedAt`. Chạy trong transaction `tx` của `withUserContext` nên mọi truy vấn cùng một ảnh chụp dữ
+ * Tóm tắt một ngày của `userId`: ba điểm Kinetiq, Năng lượng (Body Battery Garmin), Sleep Score Garmin, khuyến nghị, bốn ô
+ * chỉ số, hoạt động, trạng thái hiệu chỉnh, Năng lượng Kinetiq (`kinetiqEnergy`: hôm nay là số hiện tại, ngày cũ là số cuối
+ * ngày), Căng thẳng hôm qua và `updatedAt`. Chạy trong transaction `tx` của `withUserContext` nên mọi truy vấn cùng một ảnh chụp dữ
  * liệu; dùng chung cho `GET /api/today` và tin nhắn Telegram. `date` đã kiểm dạng và không ở tương lai.
  * Kết quả được kiểm lại bằng `TodayResponseSchema`; lệch hợp đồng ném lỗi (500) thay vì trả dữ liệu sai.
  */
@@ -80,6 +82,7 @@ export async function buildTodaySummary(
   const dayActivities = scoreDay.strain.value === null ? await readDayActivities(tx, userId, date) : [];
   const activities = pickTodayActivities(scoreDay.strain, dayActivities);
   const topSport28d = await readTopSport(tx, userId, shiftDate(date, 1 - SPORT_DAYS), date);
+  const stressEnergy = await readStressEnergy(tx, userId, date, now);
 
   const recommendation = recommend(
     buildRecommendInput({
@@ -91,6 +94,8 @@ export async function buildTodaySummary(
       weightKg,
       exerciseMinutesToday: activities.reduce((sum, a) => sum + a.durationMin, 0),
       topSport28d,
+      stressDays: stressEnergy.stressDays,
+      energyToday: stressEnergy.energyDay,
     }),
   );
 
@@ -106,5 +111,7 @@ export async function buildTodaySummary(
     recommendation,
     activities,
     updatedAt: (updated ?? now).toISOString(),
+    kinetiqEnergy: stressEnergy.energy,
+    stressYesterday: stressEnergy.stressYesterday,
   });
 }

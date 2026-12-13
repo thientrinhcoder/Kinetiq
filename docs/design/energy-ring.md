@@ -5,8 +5,10 @@ Dữ liệu: khối `energy` của `TodayResponse` (`packages/contracts/src/toda
 `daily_metrics.body_battery_latest`, `_max`, `_min` (chỉ dòng nguồn `garmin`, thời điểm dữ liệu từ `raw_payloads.fetched_at` qua `daily_metrics.raw_payload_id`); không lấy thêm endpoint Garmin, không migration.
 Code: `apps/web/src/components/score/energy-ring.tsx`, `energy-bands.ts`,
 `apps/web/src/components/today/score-row.tsx`. Dải theo
-[đặc tả công thức](../health-metrics-formula-spec.md) §17.2, để giai đoạn sau đổi sang Năng lượng của
-Kinetiq mà người dùng không phải học lại.
+[đặc tả công thức](../health-metrics-formula-spec.md) §17.2. Năng lượng tự tính của Kinetiq không thay vòng
+này: nó nằm ở thẻ `Năng lượng (Kinetiq)` dưới hàng vòng (`TodayResponse.kinetiqEnergy`,
+[`today-screen.md`](today-screen.md) mục 10) và dùng cùng bốn dải, nhãn, token màu nên người dùng chỉ học một
+bộ (chủ dự án chốt 13/12/2026).
 
 ## 1. Dải, nhãn, màu
 
@@ -23,7 +25,7 @@ duy nhất: mỗi dải có nhãn chữ và biểu tượng pin riêng.
 Dải "Cần nghỉ" giữ 0–25 dù §17.2 ghi 5–25: Body Battery của Garmin có thể là 0–4 ở một số thiết bị và thời điểm nên không loại; Năng lượng của Kinetiq (§17) mới kẹp từ 5.
 
 Bốn token `--color-energy-*` nằm trong `apps/web/src/styles/tokens.css` (giao diện chỉ có nền tối, nên
-một bộ hex), chỉ dùng cho vòng Năng lượng; không có cặp `-soft` vì vòng này không có chip hay thẻ cảnh
+một bộ hex), dùng cho vòng Năng lượng và các dải Năng lượng Kinetiq (thẻ, biểu đồ); không có cặp `-soft` vì vòng này không có chip hay thẻ cảnh
 báo cùng tông. Lớp Tailwind tĩnh ở `ENERGY_COLOR_CLASSES` trong `energy-bands.ts`. Bốn màu không
 trùng tím Giấc ngủ (`#a68cff`), xanh dương Strain (`#4fa8ff`) hay ba màu Hồi phục; việc cấp token riêng
 là quyết định của chủ dự án ngày 12/12/2026 và thay cho cách mượn `recovery-*` trước đó (xem ngoại lệ

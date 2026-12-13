@@ -9,6 +9,7 @@ import { connect } from "node:net";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import { METRIC_SCREENS } from "@kinetiq/contracts";
 import { session, type Database } from "@kinetiq/db";
 import { desc, eq } from "drizzle-orm";
 import type { Auth } from "../auth/auth.js";
@@ -239,6 +240,28 @@ export function discoverRoutes(app: NestExpressApplication, auth: Auth): Discove
   return [...unique.values()].sort((x, y) => x.path.localeCompare(y.path) || x.method.localeCompare(y.method));
 }
 
+interface Attack {
+  path: string;
+  query?: Record<string, string>;
+  body?: Record<string, unknown>;
+}
+
+/**
+ * Các yêu cầu nhắm vào B của một route: màn Chỉ số gọi đủ sáu màn với ngày B có dữ liệu; xu hướng hỏi chỉ
+ * số B có số kết thúc ở ngày đó; chi tiết hoạt động mang mã hoạt động của B; route khác một yêu cầu.
+ */
+function buildAttacks(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string): Attack[] {
+  const owner = { id: b.id, userId: b.id, email: b.email };
+  if (rule?.target === "metricScreen") {
+    return METRIC_SCREENS.map((screen) => ({ path: fillPathParams(route.path, screen), query: { ...owner, date: seeded.scoreDate } }));
+  }
+  if (rule?.target === "trend") {
+    return [{ path: route.path, query: { ...owner, metric: "hrv.night_avg", range: "7", end: seeded.scoreDate } }];
+  }
+  if (rule?.target === "activity") return [{ path: fillPathParams(route.path, seeded.activityId), query: owner }];
+  return [buildAttack(route, rule, b, seeded, attackPassword)];
+}
+
 /** Yêu cầu nhắm vào B: tham số đường dẫn, query và thân đều mang mã, email, token phiên của B. */
 function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string) {
   const targetId =
@@ -390,7 +413,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       ...seeded.secretsInData,
       ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
-    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 12 bảng.`);
+    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 18 bảng.`);
 
     const routes = discoverRoutes(app, auth);
     const records: CallRecord[] = [];
@@ -398,9 +421,8 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
     try {
       for (const route of routes) {
         const rule = findRouteRule(route.method, route.path);
-        for (const caller of ["A", "khách"] as const) {
+        for (const caller of ["A", "khách"] as const) for (const attack of buildAttacks(route, rule, b, seeded, attackPassword)) {
           const index = records.length + 1;
-          const attack = buildAttack(route, rule, b, seeded, attackPassword);
           const url = `${attack.path}${attack.query ? `?${new URLSearchParams(attack.query).toString()}` : ""}`;
           const base = { index, caller, method: route.method, url, displayUrl: displayUrl(attack.path, attack.query, b, seeded), origin: route.origin, access: rule?.access ?? "?" };
           if (!rule) {

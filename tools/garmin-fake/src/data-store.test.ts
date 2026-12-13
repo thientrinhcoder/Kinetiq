@@ -8,10 +8,12 @@ describe("SpikeDataStore", () => {
   it.todo("endpoint khoảng lọc phần tử theo calendarDate, date hoặc startTimeLocal trong [start, end]");
   it.todo("endpoint khoảng gộp nhiều tệp và bỏ phần tử trùng ngày");
   it.todo("giữ vỏ phản hồi { data: [...] } của daily-summaries khi lọc");
+  it.todo("phần tử VO2 max lọc theo generic.calendarDate, thiếu generic thì theo cycling.calendarDate");
   it.todo("khoảng ngoài dữ liệu đã lưu trả 200 với mảng rỗng");
   it.todo("start sau end hoặc ngày sai dạng trả 400");
   it.todo("tìm hoạt động trả mới nhất trước và phân trang theo offset, limit");
   it.todo("chi tiết hoạt động không có tệp trả 404");
+  it.todo("sleep-summaries: phần tử ngày chỉ có ngủ trưa (không có calendarDate) lấy ngày từ dailyNapDTOS[0].calendarDate, không bị lọc mất");
   it.todo("đọc mỗi tệp một lần rồi dùng bộ nhớ đệm");
 });
 

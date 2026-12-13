@@ -15,4 +15,6 @@ describe("buildRecommendInput", () => {
   it.todo("không có dòng Giấc ngủ: nhu cầu, nợ, độ đều, giờ đi ngủ đều null (không phải 0)");
   it.todo("cân nặng null khi hồ sơ chưa có; giờ vận động = tổng phút hoạt động / 60");
   it.todo("cùng dữ liệu hai lần gọi cho cùng đầu vào (xác định)");
+  it.todo("stressDays và energyToday được chuyển nguyên cho recommend(), không đổi thứ tự");
+  it.todo("không có Căng thẳng và Năng lượng: stressDays rỗng, energyToday null (luật §10.6 bị bỏ kèm lý do)");
 });

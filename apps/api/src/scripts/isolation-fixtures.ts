@@ -1,10 +1,16 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 12 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 18 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
   account,
   activities,
+  activityDetails,
+  bodyMeasurements,
+  cycleDays,
   dailyMetrics,
+  daySeries,
+  derivedDays,
+  fitnessMetrics,
   healthSchema,
   historyBackfills,
   hrSamples,
@@ -21,9 +27,18 @@ import {
   user,
   withUserContext,
   type Database,
+  type DaySeriesPoint,
   type UserTransaction,
 } from "@kinetiq/db";
-import type { StoredRecoveryComponents, StoredStrainComponents } from "@kinetiq/contracts";
+import {
+  EnergyDaySchema,
+  StressDaySchema,
+  energyBandOf,
+  energyCalibrationForDay,
+  stressBandOf,
+  type StoredRecoveryComponents,
+  type StoredStrainComponents,
+} from "@kinetiq/contracts";
 import { asc, eq, getTableName, inArray, like, sql } from "drizzle-orm";
 
 /** Ngày B có điểm trong dữ liệu thử. */
@@ -51,6 +66,8 @@ export interface SeededData {
   scoreDate: string;
   /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
   marker: string;
+  /** Mã hoạt động (Garmin) của B, tham số `:id` của `GET /api/activities/:id`. */
+  activityId: string;
   rowIds: Record<string, string>;
   /** Chuỗi chỉ có trong dữ liệu của B; thấy ở phản hồi cho A là lộ. */
   secretsInData: Array<{ label: string; value: string }>;
@@ -65,7 +82,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 12 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 18 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -101,6 +118,13 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   const lastCheckedAt = new Date(Date.UTC(2026, 11, 7, 0, 15, 0, randomBytes(2).readUInt16BE() % 1000));
   // Điểm Hồi phục riêng của lượt chạy, 61,0001–67,5535: không trùng số nào trong phản hồi learning của A.
   const recoveryValue = 61 + (randomBytes(2).readUInt16BE() + 1) / 10_000;
+  // Số Căng thẳng và Năng lượng riêng của lượt chạy, bốn chữ số thập phân: Căng thẳng 31–36 và 41–46
+  // (dải Thấp), Năng lượng lúc dậy 81–86 và lúc đi ngủ 13–18, không trùng số nào trong phản hồi của A.
+  const randomLevel = (base: number): number => base + ((randomBytes(2).readUInt16BE() % 50_000) + 1) / 10_000;
+  const stressAvg = randomLevel(31);
+  const stressYesterdayAvg = randomLevel(41);
+  const energyAtWake = randomLevel(81);
+  const energyAtBed = randomLevel(13);
   const rowIds = await withUserContext(db, { userId: owner.id, role: "member" }, async (tx) => {
     const ids: Record<string, string> = {};
     const conn = one(await tx
@@ -165,6 +189,81 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       })
       .returning({ id: activities.id }));
     ids.activities = activity.id;
+    ids.activity_details = one(await tx
+      .insert(activityDetails)
+      .values({
+        userId: owner.id,
+        sourceActivityId: `act-${marker}`,
+        startAt: new Date("2026-12-07T05:30:00+07:00"),
+        detailFetched: true,
+        teAerobic: 3.2,
+        teLabel: `TEMPO ${marker}`,
+        cadenceAvgSpm: 171,
+        splits: [{ type: "INTERVAL_ACTIVE", durationSec: 342, distanceM: 1000, avgSpeedMps: 2.92, avgHr: 146, maxHr: 158, avgPowerW: null, avgCadence: 171, elevationGainM: 4, kcal: 71 }],
+      })
+      .returning({ id: activityDetails.id })).id;
+    ids.day_series = one(await tx
+      .insert(daySeries)
+      .values({ userId: owner.id, metricDate: "2026-12-07", kind: "body_battery", rawPayloadId: raw.id, points: [[0, 31], [360, 84], [420, 81]] })
+      .returning({ id: daySeries.id })).id;
+    // Căng thẳng và Năng lượng tự tính của B theo đúng dạng `derived_days` đã lưu (qua được schema của
+    // contracts, nên API thật đọc và trả được): Căng thẳng hôm trước và đúng ngày SCORE_DATE, Năng lượng
+    // ngày SCORE_DATE. Số riêng của lượt chạy; thấy một trong các số này ở phản hồi cho A là lộ.
+    const stressDay = (date: string, avg: number) => {
+      const day = StressDaySchema.parse({
+        date,
+        algoVersion: "1.1.0",
+        avg,
+        max: Math.min(100, avg + 20),
+        sleepAvg: 12,
+        band: stressBandOf(avg),
+        durations: { rest: 3_600, low: 7_200, medium: 3_600, high: 1_200, activity: 600, unmeasured: 0 },
+        coveragePct: 100,
+        lowWear: false,
+        calibration: { stage: "full", daysCollected: 28, daysRequired: 14 },
+        series: [[480, avg], [482, avg]],
+        gaps: [],
+        updatedAt: "2026-12-07T22:00:00+07:00",
+      });
+      const { calibration, series, ...summary } = day;
+      return { summary: { ...summary, note: marker }, calibration, series };
+    };
+    const insertDerived = async (kind: "stress" | "energy", date: string, parts: { summary: Record<string, unknown>; calibration: Record<string, unknown>; series: DaySeriesPoint[] }) =>
+      one(await tx
+        .insert(derivedDays)
+        .values({ userId: owner.id, metricDate: date, kind, algoVersion: "1.1.0", ...parts })
+        .returning({ id: derivedDays.id })).id;
+    ids.derived_days = await insertDerived("stress", SCORE_DATE, stressDay(SCORE_DATE, stressAvg));
+    await insertDerived("stress", "2026-12-06", stressDay("2026-12-06", stressYesterdayAvg));
+    const energyDay = EnergyDaySchema.parse({
+      date: SCORE_DATE,
+      algoVersion: "1.1.0",
+      atWake: energyAtWake,
+      atBed: energyAtBed,
+      min: 9,
+      current: energyAtBed,
+      charged: 71.5,
+      drained: 58.5,
+      band: energyBandOf(energyAtBed),
+      calibration: energyCalibrationForDay(22),
+      series: [[480, energyAtWake], [840, 27]],
+      gaps: [],
+      updatedAt: "2026-12-07T22:30:00+07:00",
+    });
+    const { calibration: energyCalibration, series: energySeries, ...energySummary } = energyDay;
+    await insertDerived("energy", SCORE_DATE, { summary: { ...energySummary, note: marker }, calibration: energyCalibration, series: energySeries });
+    ids.fitness_metrics = one(await tx
+      .insert(fitnessMetrics)
+      .values({ userId: owner.id, metricDate: "2026-12-07", vo2max: 47.3, fitnessAge: 33.4, chronologicalAge: 39 })
+      .returning({ id: fitnessMetrics.id })).id;
+    ids.body_measurements = one(await tx
+      .insert(bodyMeasurements)
+      .values({ userId: owner.id, measureDate: "2026-12-07", measuredAt: new Date("2026-12-07T06:30:00+07:00"), weightKg: 54.6, bodyFatPct: 24.1 })
+      .returning({ id: bodyMeasurements.id })).id;
+    ids.cycle_days = one(await tx
+      .insert(cycleDays)
+      .values({ userId: owner.id, cycleDate: "2026-12-07", phase: "luteal", dayInCycle: 21, cycleStart: "2026-11-17", predicted: false })
+      .returning({ id: cycleDays.id })).id;
     // Điểm của B ngày SCORE_DATE theo đúng dạng lưu `scores.components`: Hồi phục mang giá trị riêng của
     // lượt chạy, Strain mang tên buổi tập có dấu dữ liệu. Thấy một trong hai ở phản hồi cho A là lộ.
     const recoveryComponents: StoredRecoveryComponents = {
@@ -249,6 +348,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
     passkeyId,
     scoreDate: SCORE_DATE,
     marker,
+    activityId: `act-${marker}`,
     rowIds,
     secretsInData: [
       { label: "dấu dữ liệu của lượt chạy", value: marker },
@@ -257,6 +357,10 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { label: "mã passkey", value: passkeyId },
       { label: "giờ kiểm tra kết nối Garmin của B", value: lastCheckedAt.toISOString() },
       { label: "điểm Hồi phục của B", value: String(recoveryValue) },
+      { label: "Căng thẳng trung bình ngày xem của B", value: String(stressAvg) },
+      { label: "Căng thẳng trung bình hôm qua của B", value: String(stressYesterdayAvg) },
+      { label: "Năng lượng lúc dậy của B", value: String(energyAtWake) },
+      { label: "Năng lượng lúc đi ngủ của B", value: String(energyAtBed) },
       ...Object.entries(rowIds).map(([table, id]) => ({ label: `mã dòng ${table}`, value: id })),
     ],
   };
@@ -292,7 +396,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 12 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 18 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -331,7 +435,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "12 bảng của B": bTables,
+    "18 bảng của B": bTables,
   };
 }
 

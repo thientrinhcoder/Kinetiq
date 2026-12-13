@@ -82,6 +82,12 @@ Không có số đo trằn trọc (chỉ có nhãn), không có chuỗi giai đo
 | `nap.total` | Tổng ngủ trưa trong ngày | giây | `sleep-daily: napTimeSeconds` | 26/30 |
 | `nap.sessions[]` | Từng giấc trưa: bắt đầu, kết thúc, thời lượng, nguồn | ts, giây | `sleep-summaries: [].dailyNapDTOS[].{napStartTimestampGMT, napEndTimestampGMT, napTimeSec, napSource}` | 11 giấc |
 
+`nap.sessions` lưu ở `day_series` `kind = 'nap'`, mỗi giấc một cặp `[phút bắt đầu, phút kết thúc]` tính từ
+00:00 giờ Việt Nam của `calendarDate` (giấc 13:05–13:50 là `[785, 830]`); thời lượng suy ra từ hai mốc.
+Căng thẳng (§16.1) và Năng lượng (§17.1) dùng các giấc này; ngày không có dòng `nap` thì coi là thức.
+Màn Giấc ngủ trả các giấc này ở trường `naps` (`source` là `null`: Garmin không trả `napSource` ở bản chuẩn hoá).
+`nap.total` của màn và xu hướng lấy `sleeps.nap_seconds` khi ngày có giấc ngủ chính, không thì `daily_metrics.nap_seconds`.
+
 ## 4. Hồi phục
 
 ### 4.1 HRV
@@ -155,9 +161,18 @@ Không có số đo trằn trọc (chỉ có nhãn), không có chuỗi giai đo
 Lấy danh sách qua `activities-search`, chi tiết qua `activity-detail`, giáo án qua `activity-workouts`.
 18 buổi trong 30 ngày: chạy, chạy địa hình, sức mạnh, đấm bốc, cardio trong nhà, bấm giờ.
 
+Lỗi khi kéo `activity-detail` của từng buổi không làm hỏng lần đồng bộ: buổi đó bị bỏ qua (không có bản thô nên lần
+sau kéo lại), đếm vào `activityDetailsSkipped` và ghi cảnh báo không kèm payload.
+- Lỗi 4xx riêng của buổi (403 buổi riêng tư) và JSON hỏng là lỗi vĩnh viễn của buổi: chỉ bỏ buổi đó, không tính vào
+  bộ đếm lỗi liên tiếp (Garmin vẫn trả lời nên nguồn không sập).
+- Lỗi nguồn (5xx, mạng, hết giờ) 3 lần liên tiếp: ngừng kéo chi tiết các buổi còn lại của lần này (cũng đếm vào
+  `activityDetailsSkipped`), trả về mọi payload đã kéo (ngủ, nhịp tim, stress, các buổi đã có chi tiết); lần đồng bộ
+  vẫn `succeeded`.
+- Lỗi key (401 lặp lại) và 429 vẫn dừng cả lần kéo như mọi endpoint khác.
+
 | Khoá chuẩn | Ý nghĩa | Đơn vị | Garmin (`activities-search: []` hoặc `activity-detail: summaryDTO`) |
 |---|---|---|---|
-| `workout.id`, `.type`, `.name` | Mã, loại, tên | — | `activityId`, `activityType.typeKey`, `activityName` |
+| `workout.id`, `.type`, `.name` | Mã, loại, tên (nguyên văn như Garmin, xem ghi chú dưới bảng) | — | `activityId`, `activityType.typeKey`, `activityName` |
 | `workout.start`, `.duration`, `.moving`, `.elapsed` | Bắt đầu, thời lượng, di chuyển, tổng | ts / giây | `startTimeGMT`, `duration`, `movingDuration`, `elapsedDuration` |
 | `workout.distance` | Quãng đường | mét | `distance` |
 | `workout.speed_avg`, `_max`, `.gap` | Tốc độ, tốc độ quy đổi dốc | m/s | `averageSpeed`, `maxSpeed`, `avgGradeAdjustedSpeed` |
@@ -185,6 +200,10 @@ Lấy danh sách qua `activities-search`, chi tiết qua `activity-detail`, giá
 | `workout.plan_steps[]` | Bước của giáo án đã chọn: thời lượng, mục tiêu | — | `activity-workouts: [].steps[]` |
 | `workout.is_pr` | Có kỷ lục cá nhân | bool | `pr` |
 
+Tên buổi tập (`workout.name`) giữ nguyên văn như Garmin. Tên Garmin tự đặt có thể mở đầu bằng địa danh
+(`Quan 2 Running`, `Da Lat Trail Running`); Kinetiq không bỏ tiền tố này để người dùng thấy đúng như trên
+Garmin Connect. Trợ lý (E8) không được gửi tên buổi tập ra ngoài khi chưa bỏ địa danh.
+
 Tệp FIT gốc (chuỗi GPS, nhịp tim từng giây, thiết bị ghi) tải được qua
 `download-service/files/activity/{id}` (cờ `--with-fit`), chưa dùng ở bản đầu.
 
@@ -202,11 +221,11 @@ Tệp FIT gốc (chuỗi GPS, nhịp tim từng giây, thiết bị ghi) tải �
 
 | Khoá chuẩn | Ý nghĩa | Garmin | Trạng thái |
 |---|---|---|---|
-| `body.weight`, `.bmi`, `.fat_pct`, `.muscle`, `.bone`, `.water_pct`, `.visceral_fat`, `.metabolic_age` | Thành phần cơ thể | `weight: totalAverage.*` | Endpoint trả cấu trúc nhưng tài khoản chưa ghi cân nặng; danh sách từng lần cân và đơn vị chưa xác minh |
+| `body.weight`, `.bmi`, `.fat_pct`, `.muscle`, `.bone`, `.water_pct`, `.visceral_fat`, `.metabolic_age` | Thành phần cơ thể | `weight: dailyWeightSummaries[].latestWeight.*` (`totalAverage.*` là trung bình khoảng) | Tài khoản spike chưa ghi cân nặng. Kinetiq lưu `body_measurements` theo hình dạng Garmin Connect (khối lượng gam, đổi sang kg); cần đối chiếu khi có tài khoản ghi cân |
 | `body.weight_goal` | Mục tiêu cân nặng | `weight-goals: userGoalRanges` | Trống |
-| `nutrition.water_ml`, `.water_goal_ml` | Nước đã uống, mục tiêu | `daily-summaries: data[].hydration.{consumedInMl, goalInMl}` | 14/30 ngày có ghi |
+| `nutrition.water_ml`, `.water_goal_ml` | Nước đã uống, mục tiêu | `daily-summaries: data[].hydration.{consumedInMl, goalInMl}` | 14/30 ngày có trường (có mục tiêu, `consumedInMl` đều 0 vì chưa ghi lần uống nào), 16 ngày không có |
 | `nutrition.goals` | Mục tiêu calo, đạm, tinh bột, béo theo ngày và bữa | `food-logs: dailyNutritionGoals.*`, `mealDetails[].mealNutritionGoals.*` | Chỉ có mục tiêu, chưa có món ăn đã ghi |
-| `cycle.*` | Chu kỳ kinh nguyệt | `menstrual-summary`, `menstrual-dayview` | HTTP 204 với tài khoản này (không theo dõi) |
+| `cycle.*` | Chu kỳ kinh nguyệt | `menstrual-summary`, `menstrual-dayview` | HTTP 204 với tài khoản này (không theo dõi). Kinetiq lưu `cycle_days` từ `menstrual-summary` (`periodStartDate`, `cycleLength`, `periodLength`, `fertileWindowStart`, `lengthOfFertileWindow`), 204 là không có dữ liệu; hình dạng cần đối chiếu khi có tài khoản theo dõi chu kỳ |
 
 ## 10. Hồ sơ
 
@@ -241,3 +260,25 @@ Thư viện không chính thức (`python-garminconnect`) có một số trườ
 | Khoảng ngày tối đa | `dailysummaries`, `sleep summaries`, `hrv summaries`, `body battery` nhận 30 ngày; `stats/stress`, `stats/steps` chỉ nhận khoảng 7 ngày |
 | Thời gian phản hồi | trung bình 2,8 giây, tối đa 4,0 giây |
 | Độ sâu lịch sử | Ngủ, tổng quan ngày, nhịp tim: có dữ liệu ở mốc 90, 180, 365 và 730 ngày (14/11/2024). HRV: có ở mốc 365 ngày; vài ngày lẻ trả 204 là đêm đó không có HRV |
+
+## 13. Trạng thái lưu trong Kinetiq
+
+Cột "Lưu ở" cho biết khoá chuẩn đã được chuẩn hoá vào bảng nào (migration 0014 và 0016, xem
+[database-schema.md](./database-schema.md#cột-chính)). "Chưa lưu" là trường có trong gói Personal
+nhưng Kinetiq chưa kéo hoặc chưa chuẩn hoá.
+
+| Nhóm | Lưu ở | Chưa lưu |
+|---|---|---|
+| 3.1 Phiên ngủ | `sleeps` (giờ ngủ, giai đoạn, `unmeasurable_seconds`, `avg_hr_bpm`, nhịp thở và SpO2 thấp/cao, `spo2_avg_hr_bpm`, `avg_stress`) | `sleep.breathing_disruption` (cần `sleep-summaries`), `sleep.from_device` |
+| 3.2 Điểm ngủ Garmin | `sleeps.vendor_score`, `deep_pct`, `light_pct`, `rem_pct` | Nhãn thành phần, câu nhận xét |
+| 3.3 Nhu cầu ngủ, nhịp sinh học | `daily_metrics.sleep_need_*`, `bedtime_window_*`, `circadian_*` | Lý do điều chỉnh nhu cầu ngủ |
+| 3.4 Ngủ trưa | `sleeps.nap_seconds`, `daily_metrics.nap_seconds`; từng giấc (`nap.sessions[]`) ở `day_series` loại `nap` (`sleep-summaries`) | `napFeedback`, `napSource` |
+| 4.1 HRV | `daily_metrics.hrv_*`; chuỗi `day_series` loại `hrv` | `markerValue` |
+| 4.2 Nhịp tim | `hr_samples`; `daily_metrics.resting_hr_bpm`, `resting_hr_7d_bpm`, `min_hr_bpm`, `max_hr_bpm`, `abnormal_hr_threshold_bpm`; chuỗi `day_series` loại `hr_abnormal` | `alertCount` |
+| 4.3 SpO2, hô hấp | `daily_metrics.spo2_*`, `resp_*`; chuỗi `day_series` loại `spo2` | Mức môi trường (độ cao) |
+| 4.4 Body Battery | `daily_metrics.body_battery_*` (cao, thấp, hiện tại, nạp, tiêu, sự kiện); chuỗi `day_series` loại `body_battery` | Nhận xét đầu và cuối ngày |
+| 5 Stress | `daily_metrics.stress_avg`, `stress_max`, `stress_*_seconds`, `stress_qualifier` | Tỷ lệ theo mức (`*Proportion`, suy ra được từ thời gian) |
+| 6 Sinh hoạt | `daily_metrics.steps`, `steps_goal`, `distance_m`, `floors_*`, `kcal_*`, `intensity_minutes_*` | `device.wear_window` |
+| 7 Buổi tập | `activities` và `activity_details` (mọi khoá của bảng mục 7 trừ hai dòng bên phải); tên buổi tập lưu nguyên văn ở `activities.name`, có thể chứa địa danh do Garmin tự đặt (E8 không gửi cho trợ lý khi chưa bỏ địa danh) | Toạ độ, `locationName`, đường chạy, ảnh buổi tập (chốt sản phẩm: không lưu, kể cả trong bản thô; bản thô cũ dọn bằng `raw-payloads:scrub`); `workout.plan_steps[]` (cần `activity-workouts`) |
+| 8 Thể lực, vùng | `fitness_metrics` (VO2 max chạy và đạp xe, tuổi thể lực và thành phần); `source_hr_profiles` (kể cả `training_method`) | — |
+| 9 Cơ thể, dinh dưỡng, phụ nữ | `body_measurements`; `daily_metrics.water_ml`, `water_goal_ml`; `cycle_days` | `body.weight_goal` (cần `weight-goals`), `nutrition.goals` |

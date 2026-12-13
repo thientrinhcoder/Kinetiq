@@ -48,7 +48,21 @@
   --color-sleep: #a68cff;
   --color-stress: #ff9f5a;
 
-  /* Năng lượng (Body Battery): bốn dải 76–100, 51–75, 26–50, 0–25; chỉ dùng cho vòng Năng lượng */
+  /* Dải Căng thẳng tự tính (Spec §16.2): tên hậu tố trùng `STRESS_BANDS` của contracts.
+     Nghỉ xanh dương, Thấp vàng cát, Vừa cam (= stress), Cao đỏ cam; luôn kèm nhãn chữ hoặc trục số.
+     Docs: docs/design/charts.md */
+  --color-stress-rest: #5aa2ee;
+  --color-stress-low: #f2d38c;
+  --color-stress-medium: #ff9f5a; /* cùng giá trị --color-stress */
+  --color-stress-high: #f5743a;
+  /* Khoảng không tính Căng thẳng trên trục 24 giờ: Vận động tô gạch chéo, Không đo chỉ gạch chéo */
+  --color-activity: #c7ced8;
+  --color-unmeasured: #727c8b;
+
+  /* Dải nền cá nhân μ±σ trên biểu đồ xu hướng: nền đặc trang trí, mép là nét đứt text-subtle */
+  --color-chart-baseline: #1e2833;
+
+  /* Năng lượng (Body Battery): bốn dải 76–100, 51–75, 26–50, 0–25; dùng cho vòng Năng lượng (Garmin) và dải Năng lượng Kinetiq */
   --color-energy-full: #2fa84f;
   --color-energy-ok: #22c7bd;
   --color-energy-low: #ff8a2b;

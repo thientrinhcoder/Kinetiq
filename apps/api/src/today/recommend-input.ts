@@ -8,7 +8,9 @@ import {
   validateDay,
   type BaselineValue,
   type DayValidationResult,
+  type RecommendEnergyDay,
   type RecommendInput,
+  type RecommendStressDay,
 } from "@kinetiq/scoring";
 import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
 import { lastDays } from "./today-date.js";
@@ -26,6 +28,10 @@ export interface RecommendSources {
   /** Tổng thời lượng hoạt động của ngày, phút. */
   exerciseMinutesToday: number;
   topSport28d: string | null;
+  /** Căng thẳng tự tính 35 ngày trước `date` (ngày có số), cho luật thở chậm §10.6. */
+  stressDays: readonly RecommendStressDay[];
+  /** Năng lượng tự tính của `date`, cho luật 14:00 §10.6; `null` khi chưa tính. */
+  energyToday: RecommendEnergyDay | null;
 }
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
@@ -107,5 +113,7 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
     weightKg: src.weightKg,
     exerciseHoursToday: src.exerciseMinutesToday / 60,
     topSport28d: src.topSport28d,
+    stressDays: src.stressDays,
+    energyToday: src.energyToday,
   };
 }
