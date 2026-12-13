@@ -36,6 +36,11 @@ export interface StressInput {
   sleepWindows: readonly { start: Date; end: Date }[];
   /** Hoạt động đã ghi; hàm tự cộng đệm sau tập (`postActivityMinutes`). */
   activities: readonly { start: Date; end: Date }[];
+  /**
+   * Giấc ngủ chính của đêm trước ngày này (kết thúc ở đầu cửa sổ), để tính `sleepAvg`. `samples` phải phủ
+   * giấc ngủ đó. Bỏ trống thì `sleepAvg` là `null`.
+   */
+  mainSleep?: { start: Date; end: Date } | null;
   /** Nhịp nghỉ lấy từ hồ sơ vì nền chưa đủ 7 ngày (Spec §16.2): gắn cờ `provisional`. */
   hrRestProvisional?: boolean;
 }
@@ -53,6 +58,11 @@ export interface StressResult {
   avg: number | null;
   /** `stress.max`: trung bình trượt lớn nhất; `null` khi không cửa sổ nào đủ mẫu. */
   max: number | null;
+  /**
+   * `stress.sleep_avg`: trung bình S(t) cùng công thức trên các mẫu trong `mainSleep`, không loại mẫu vận
+   * động, không gộp vào `avg`. `null` khi không có mẫu nào.
+   */
+  sleepAvg: number | null;
   /** Thời gian theo dải, giây. `uncategorized` = phần cửa sổ không có mẫu nào xếp dải. */
   durationSec: Record<StressDurationKey, number>;
   /** Số mẫu nhịp tim trong cửa sổ × 2 phút / độ dài cửa sổ, tối đa 1. */
@@ -102,6 +112,7 @@ function validSamples(samples: readonly HrSample[]): { t: number; bpm: number }[
  * - Bỏ mẫu trong giấc ngủ. Xếp "vận động" (không tính stress) khi mẫu nằm trong hoạt động hoặc 30 phút sau,
  *   hoặc `x ≥ STRESS.motionReserve`.
  * - `S = 100 × clamp((x − 0,04) / (0,26 − 0,04), 0, 1)`; dải theo S chưa làm tròn, cận trên gồm cả cận.
+ * - Mẫu trong `mainSleep` tính cùng công thức S nhưng chỉ vào `sleepAvg`, không vào điểm ngày.
  * - Mỗi mẫu đại diện 2 phút. Độ phủ dưới 60% cửa sổ thì gắn `low_wear_coverage` nhưng vẫn tính.
  * - Thiếu HRrest/HRmax hoặc HRmax ≤ HRrest: không tính, cờ `stress_not_computable`.
  */
@@ -121,7 +132,7 @@ export function computeDayStress(input: StressInput, params: StressParams = STRE
 
   const durationSec = emptyDurations();
   durationSec.uncategorized = Math.max(0, windowSec);
-  const base = { avg: null, max: null, durationSec, coverage, scoredSamples: 0, series: [] as StressPoint[] };
+  const base = { avg: null, max: null, sleepAvg: null, durationSec, coverage, scoredSamples: 0, series: [] as StressPoint[] };
 
   const reserve = hrMaxBpm !== null && hrRestBpm !== null ? hrMaxBpm - hrRestBpm : NaN;
   if (hrRestBpm === null || !Number.isFinite(hrRestBpm) || !(reserve > 0) || !(windowSec > 0)) {
@@ -134,6 +145,10 @@ export function computeDayStress(input: StressInput, params: StressParams = STRE
   const bucketMs = params.seriesMinutes * MIN_MS;
   const span = params.reserveCeil - params.reserveFloor;
 
+  const sleepFrom = input.mainSleep?.start.getTime() ?? NaN;
+  const sleepTo = input.mainSleep?.end.getTime() ?? NaN;
+  let sleepSum = 0;
+  let sleepCount = 0;
   const scored: { t: number; s: number }[] = [];
   const buckets = new Map<number, { sum: number; n: number; motion: boolean }>();
   let lo = 0;
@@ -143,12 +158,19 @@ export function computeDayStress(input: StressInput, params: StressParams = STRE
     // Cả hai con trỏ chỉ tiến: t tăng dần nên cửa sổ [t − 5', t + 5'] trượt về phía sau.
     while (series[lo]!.t < t - halfMs) lo += 1;
     while (hi < series.length && series[hi]!.t <= t + halfMs) hi += 1;
-    if (!inWindow(t)) continue;
-
-    if (input.sleepWindows.some((w) => t >= w.start.getTime() && t <= w.end.getTime())) continue;
+    const inMainSleep = t >= sleepFrom && t <= sleepTo;
+    if (!inMainSleep) {
+      if (!inWindow(t)) continue;
+      if (input.sleepWindows.some((w) => t >= w.start.getTime() && t <= w.end.getTime())) continue;
+    }
 
     const hrS = median(series.slice(lo, hi).map((s) => s.bpm).sort((a, b) => a - b));
     const x = Math.min(1, Math.max(0, (hrS - hrRestBpm) / reserve));
+    if (inMainSleep) {
+      sleepSum += 100 * Math.min(1, Math.max(0, (x - params.reserveFloor) / span));
+      sleepCount += 1;
+      continue;
+    }
     const inActivity = input.activities.some((a) => t >= a.start.getTime() && t <= a.end.getTime() + postMs);
     const key = Math.floor(t / bucketMs) * bucketMs;
     const bucket = buckets.get(key) ?? { sum: 0, n: 0, motion: false };
@@ -194,5 +216,5 @@ export function computeDayStress(input: StressInput, params: StressParams = STRE
       state: b.n > 0 ? "scored" : "motion",
     }));
 
-  return { avg, max, durationSec, coverage, scoredSamples: scored.length, series: points, flags: [...flags] };
+  return { avg, max, sleepAvg: sleepCount > 0 ? sleepSum / sleepCount : null, durationSec, coverage, scoredSamples: scored.length, series: points, flags: [...flags] };
 }

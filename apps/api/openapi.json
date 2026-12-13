@@ -1100,6 +1100,85 @@
         }
       }
     },
+    "/api/stress/{date}": {
+      "get": {
+        "operationId": "getStressDay",
+        "summary": "Căng thẳng của chính mình trong một ngày: điểm trung bình, dải, chuỗi 10 phút, thời gian theo dải, stress khi ngủ và cờ chất lượng (Kinetiq ước tính từ nhịp tim), kèm số stress Garmin để đối chiếu",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-05"
+            },
+            "required": true,
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Căng thẳng của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null; garmin có trường null khi Garmin chưa trả",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StressDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/today": {
       "get": {
         "operationId": "getToday",
@@ -2765,6 +2844,380 @@
           "high",
           "too_fast"
         ]
+      },
+      "StressDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "kinetiq": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KinetiqStress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "garmin": {
+            "$ref": "#/components/schemas/GarminStress"
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "kinetiq",
+          "garmin"
+        ],
+        "additionalProperties": false
+      },
+      "KinetiqStress": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StressBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "provisional",
+                  "full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sleepAvg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationSec": {
+            "$ref": "#/components/schemas/StressDurations"
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "scoredSamples": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hrRestBpm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hrMaxBpm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StressPoint"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StressFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "band",
+          "confidence",
+          "max",
+          "sleepAvg",
+          "durationSec",
+          "coverage",
+          "scoredSamples",
+          "hrRestBpm",
+          "hrMaxBpm",
+          "series",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "StressBand": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "low",
+          "medium",
+          "high"
+        ]
+      },
+      "StressDurations": {
+        "type": "object",
+        "properties": {
+          "rest": {
+            "type": "number",
+            "minimum": 0
+          },
+          "low": {
+            "type": "number",
+            "minimum": 0
+          },
+          "medium": {
+            "type": "number",
+            "minimum": 0
+          },
+          "high": {
+            "type": "number",
+            "minimum": 0
+          },
+          "activity": {
+            "type": "number",
+            "minimum": 0
+          },
+          "uncategorized": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "rest",
+          "low",
+          "medium",
+          "high",
+          "activity",
+          "uncategorized"
+        ],
+        "additionalProperties": false
+      },
+      "StressPoint": {
+        "type": "object",
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "scored",
+              "motion"
+            ]
+          }
+        },
+        "required": [
+          "ts",
+          "value",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "StressFlag": {
+        "type": "string",
+        "enum": [
+          "provisional",
+          "low_wear_coverage",
+          "stress_not_computable",
+          "default_profile_used"
+        ]
+      },
+      "GarminStress": {
+        "type": "object",
+        "properties": {
+          "avg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxLevel": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qualifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationSec": {
+            "type": "object",
+            "properties": {
+              "rest": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "medium": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "activity": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "uncategorized": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "rest",
+              "low",
+              "medium",
+              "high",
+              "activity",
+              "uncategorized"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "avg",
+          "maxLevel",
+          "qualifier",
+          "durationSec"
+        ],
+        "additionalProperties": false
       },
       "TodayResponse": {
         "type": "object",

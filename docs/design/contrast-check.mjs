@@ -23,6 +23,7 @@ const KIND = {
 
 const NEUTRAL_BGS = ["bg", "surface", "surface-raised", "surface-pressed"];
 const ENERGY_BANDS = ["full", "ok", "low", "drained"];
+const STRESS_BANDS = ["rest", "low", "medium", "high"];
 const SOFT = { good: "recovery-good-soft", fair: "recovery-fair-soft", low: "recovery-low-soft" };
 
 /** Danh sách cặp được phép dùng: [chữ hoặc nét, nền, loại, ghi chú]. */
@@ -53,6 +54,9 @@ function allowedPairs() {
   for (const band of ENERGY_BANDS) {
     onEachNeutral(`energy-${band}`, "text", "Nhãn dải Năng lượng, luôn kèm biểu tượng pin");
   }
+  for (const band of STRESS_BANDS) {
+    onEachNeutral(`stress-${band}`, "text", "Nhãn dải Căng thẳng, luôn kèm chữ dải");
+  }
   onEachNeutral("danger", "text", "Thông báo lỗi biểu mẫu");
   onEachNeutral("success", "text", "Thông báo thành công");
 
@@ -66,6 +70,7 @@ function allowedPairs() {
     "sleep",
     "stress",
     ...ENERGY_BANDS.map((band) => `energy-${band}`),
+    ...STRESS_BANDS.map((band) => `stress-${band}`),
   ]) {
     pairs.push([stroke, "ring-track", "graphic", "Cung vòng điểm trên đường nền"]);
   }
@@ -187,6 +192,18 @@ function renderReport(rows) {
     "| 51–75 | `--color-energy-ok` | Ổn | pin nửa |",
     "| 26–50 | `--color-energy-low` | Đang cạn | pin yếu |",
     "| 0–25 | `--color-energy-drained` | Cần nghỉ | pin kèm dấu cảnh báo |",
+    "",
+    "## Dải Căng thẳng không chỉ dựa vào màu",
+    "",
+    "Mỗi dải có token riêng (`--color-stress-*`) và luôn kèm nhãn chữ. Quy tắc đầy đủ:",
+    "[`stress-screen.md`](stress-screen.md).",
+    "",
+    "| Điểm hiển thị | Token | Chữ đi kèm |",
+    "|---|---|---|",
+    "| 0–25 | `--color-stress-rest` | Nghỉ |",
+    "| 26–50 | `--color-stress-low` | Thấp |",
+    "| 51–75 | `--color-stress-medium` | Vừa |",
+    "| 76–100 | `--color-stress-high` | Cao |",
     "",
     "## Bảng cặp màu",
     "",

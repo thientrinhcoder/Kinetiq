@@ -81,7 +81,10 @@ export async function buildTodaySummary(
   for (const row of [...metrics, ...sleeps]) if (row.date >= rangeFrom && row.date < date) days.add(row.date);
   const scoreDay = scoreDayFromStoredRows(date, scoreRows, days.size);
 
-  const version = pickAlgoVersion(new Set(scoreRows.map((row) => row.algoVersion)), ALGO_VERSION) ?? ALGO_VERSION;
+  const version = pickAlgoVersion(
+    new Set(scoreRows.filter((row) => row.kind !== "stress").map((row) => row.algoVersion)),
+    ALGO_VERSION,
+  ) ?? ALGO_VERSION;
   const previousStrain = await readStrainByDate(tx, userId, shiftDate(date, 1 - STRAIN_DAYS), shiftDate(date, -1), version);
   const dayActivities = scoreDay.strain.value === null ? await readDayActivities(tx, userId, date) : [];
   const activities = pickTodayActivities(scoreDay.strain, dayActivities);

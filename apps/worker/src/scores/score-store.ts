@@ -4,6 +4,7 @@
 // - Mẫu nhịp tim và buổi tập theo cửa sổ Strain: `readStrainInput` (gộp thiết bị, cắt ở giờ đi ngủ).
 // - HRmax, vùng nhịp tim: `readHrProfile` (`source_hr_profiles`); năm sinh, giới tính, nền ngủ: `profiles`.
 // - Nhịp cao nhất theo ngày lịch từ `hr_samples` (dự phòng HRmax 28 ngày).
+// - Căng thẳng: `readStressDays` (cùng cửa sổ với Strain, mẫu rộng thêm ±5 phút, giấc ngủ chính, mọi buổi tập).
 // - Cân nặng chưa có nguồn: `null`.
 import {
   dailyMetrics,
@@ -29,6 +30,7 @@ import { vietnamDayBounds } from "@kinetiq/sources";
 import { and, between, eq, gte, inArray, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { readHrProfile } from "../sync/normalized-store.js";
 import { readStrainInput, type StrainInputReport } from "../sync/strain-input.js";
+import { readStressDays } from "./stress-input.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MEMBER = "member" as const;
@@ -134,6 +136,14 @@ export async function loadScoreDataset(
   for (let date = from; date <= last; date = shiftDate(date, 1)) {
     hrDays.push(toHrDay(await readStrainInput(db, { userId, source, date })));
   }
+  const stressDays = await readStressDays(
+    db,
+    userId,
+    source,
+    dates,
+    hrDays,
+    base.sleepRows.map((s) => ({ date: s.sleepDate, start: s.sleepStart, end: s.sleepEnd })),
+  );
 
   const profile: ProfileInput = {
     birthYear: base.profile?.birthYear ?? null,
@@ -169,6 +179,7 @@ export async function loadScoreDataset(
     })),
     hrDays,
     dailyMaxHr: base.maxRows,
+    stressDays,
   };
 }
 

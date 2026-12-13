@@ -42,7 +42,7 @@ của màn Hôm nay là `bg` vì hàng vòng không bọc `Card`, các nền cò
 | `energy-low` | 8,31:1 | 7,70:1 | 7,02:1 | 6,28:1 | 6,04:1 |
 | `energy-drained` | 6,39:1 | 5,92:1 | 5,40:1 | 4,83:1 | 4,64:1 |
 
-Ngưỡng: chữ nhãn ≥ 4,5:1 (đạt cả bốn nền), cung ≥ 3:1 (đạt). Cả 89 cặp của báo cáo
+Ngưỡng: chữ nhãn ≥ 4,5:1 (đạt cả bốn nền), cung ≥ 3:1 (đạt). Cả 109 cặp của báo cáo
 [`contrast-report.md`](contrast-report.md) đạt.
 
 Thiếu số (`value` null): giữa vòng hiện `—` màu `text-subtle`, chỉ có đường nền, không nhãn dải; trình đọc màn hình nghe "Năng lượng: chưa có dữ liệu".

@@ -7,7 +7,7 @@
 //   3. Chuỗi nhu cầu ngủ từ đêm D − 31 tới đêm D: nợ ngủ của mỗi đêm dùng nhu cầu và ngủ thực của 3 đêm
 //      trước nó, đêm đầu chuỗi không có nợ.
 //   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
-//   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm).
+//   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) → 9. Căng thẳng D.
 //
 // Chỉ dùng dữ liệu trong `[D − 31, D + 1]`, nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
@@ -16,7 +16,7 @@
 // Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
 // chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
 // n < 7 mà không có lý do nào trong ba lý do đó thì không có bản ghi `recovery`. Không có giấc ngủ chính
-// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`.
+// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`. Ngày không có mẫu nhịp tim trong cửa sổ Căng thẳng thì không có bản ghi `stress`.
 // `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
 // (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
@@ -24,12 +24,14 @@ import { computeLoad } from "./load.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
 import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./recovery.js";
 import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
-import { computeDayStrain } from "./strain.js";
+import { computeDayStrain, resolveHrMax } from "./strain.js";
+import { computeDayStress, type StressPoint, type StressDurationKey } from "./stress.js";
 import { targetStrain } from "./target-strain.js";
 import type {
   ActivityInput,
   BaselineValue,
   DayHrInput,
+  HrSample,
   LoadBand,
   LocalDate,
   NightInput,
@@ -87,6 +89,21 @@ export interface ScoreDayMaxHr {
   bpm: number;
 }
 
+/**
+ * Đầu vào Căng thẳng của một ngày sinh lý, lớp gọi đã cắt sẵn (Spec §16): cùng cửa sổ với Strain nhưng mẫu
+ * nhịp tim phủ thêm ±5 phút ở hai mép (làm mượt) và cả giấc ngủ chính đêm trước (cho `sleep_avg`); hoạt động
+ * gồm mọi buổi (không chỉ buổi chính) bắt đầu trong 6 giờ trước cửa sổ.
+ */
+export interface ScoreDayStressRow {
+  date: LocalDate;
+  window: { start: Date; end: Date };
+  samples: readonly HrSample[];
+  /** Giấc ngủ chính ngày D (đêm trước, kết thúc ở đầu cửa sổ) và ngày D + 1 (đêm sau); mẫu trong đó bị bỏ. */
+  sleepWindows: readonly { start: Date; end: Date }[];
+  mainSleep: { start: Date; end: Date } | null;
+  activities: readonly { start: Date; end: Date }[];
+}
+
 /** Dữ liệu đã đọc của một người; nên phủ `[D − 31, D + 1]` của mọi ngày cần tính. */
 export interface ScoreDataset {
   profile: ProfileInput;
@@ -96,6 +113,8 @@ export interface ScoreDataset {
   metrics: readonly ScoreDayMetricsRow[];
   hrDays: readonly ScoreDayHrRow[];
   dailyMaxHr: readonly ScoreDayMaxHr[];
+  /** Đầu vào Căng thẳng theo ngày; thiếu hoặc không có ngày đó thì không ghi dòng `stress`. */
+  stressDays?: readonly ScoreDayStressRow[];
 }
 
 export interface ScoreDayInput extends ScoreDataset {
@@ -145,6 +164,23 @@ export interface StoredStrainComponents {
   flags: ScoreFlag[];
 }
 
+/** `components` của dòng `stress`; `value` của dòng là `stress.avg` (Spec §16.2). */
+export interface StoredStressComponents {
+  /** `stress.max`: trung bình trượt 30 phút lớn nhất. */
+  max: number | null;
+  /** `stress.sleep_avg`: căng thẳng khi ngủ, báo riêng, không gộp vào `value`. */
+  sleepAvg: number | null;
+  /** Giây theo dải; `uncategorized` là phần cửa sổ không có mẫu nào xếp dải. */
+  durationSec: Record<StressDurationKey, number>;
+  coverage: number;
+  scoredSamples: number;
+  hrRestBpm: number | null;
+  hrMaxBpm: number | null;
+  /** S(t) mỗi 10 phút trong cửa sổ thức, tăng dần theo `ts`. */
+  series: StressPoint[];
+  flags: ScoreFlag[];
+}
+
 interface RecordBase {
   /** Số thực, không làm tròn; `null` khi ngày có bản ghi nhưng không tính được điểm. */
   value: number | null;
@@ -155,13 +191,14 @@ interface RecordBase {
 export type ScoreDayRecord =
   | (RecordBase & { kind: "recovery"; components: StoredRecoveryComponents })
   | (RecordBase & { kind: "sleep"; components: StoredSleepComponents })
-  | (RecordBase & { kind: "strain"; components: StoredStrainComponents });
+  | (RecordBase & { kind: "strain"; components: StoredStrainComponents })
+  | (RecordBase & { kind: "stress"; components: StoredStressComponents });
 
 export type ScoreKind = ScoreDayRecord["kind"];
 
 export interface ScoreDayResult {
   date: LocalDate;
-  /** Tối đa ba bản ghi, thứ tự `recovery`, `sleep`, `strain`. */
+  /** Tối đa bốn bản ghi, thứ tự `recovery`, `sleep`, `strain`, `stress`. */
   records: ScoreDayRecord[];
 }
 
@@ -376,6 +413,25 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
     illnessSigns: illnessSignsForDay(dayToday, baselines).length >= ALERTS.illnessSigns.minSigns,
   });
 
+  // 9. Căng thẳng D (Spec §16): cùng nền nhịp nghỉ và HRmax với Strain, ngưỡng vận động riêng.
+  const stressRow = (input.stressDays ?? []).find((row) => row.date === input.date);
+  const stress = stressRow && stressRow.samples.length > 0 ? stressOfDay(stressRow) : null;
+  function stressOfDay(row: ScoreDayStressRow) {
+    const rest = baselines.restingHr;
+    const hrMax = resolveHrMax({ profile, date: input.date, maxHr28dBpm: maxHr28d(today) });
+    const result = computeDayStress({
+      samples: row.samples,
+      hrRestBpm: rest.mu,
+      hrMaxBpm: hrMax.bpm,
+      window: row.window,
+      sleepWindows: row.sleepWindows,
+      activities: row.activities,
+      mainSleep: row.mainSleep,
+      hrRestProvisional: rest.stage !== "full",
+    });
+    return { result, hrRestBpm: rest.mu, hrMaxBpm: hrMax.bpm, flags: [...new Set([...hrMax.flags, ...result.flags])] };
+  }
+
   const records: ScoreDayRecord[] = [];
   if (recoveryWritten) {
     records.push({
@@ -433,6 +489,25 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
           : null,
         components: result.components,
         flags: result.flags,
+      },
+    });
+  }
+  if (stress) {
+    const { result } = stress;
+    records.push({
+      kind: "stress",
+      value: result.avg,
+      confidence: result.avg === null ? null : confidenceOf(stress.flags),
+      components: {
+        max: result.max,
+        sleepAvg: result.sleepAvg,
+        durationSec: result.durationSec,
+        coverage: result.coverage,
+        scoredSamples: result.scoredSamples,
+        hrRestBpm: stress.hrRestBpm,
+        hrMaxBpm: stress.hrMaxBpm,
+        series: result.series,
+        flags: stress.flags,
       },
     });
   }

@@ -2,6 +2,7 @@ import {
   StoredRecoveryComponentsSchema,
   StoredSleepComponentsSchema,
   StoredStrainComponentsSchema,
+  StoredStressComponentsSchema,
 } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { computeLoad } from "./load.js";
@@ -14,6 +15,7 @@ import {
   type ScoreDayMetricsRow,
   type ScoreDayRecord,
   type ScoreDaySleepRow,
+  type ScoreDayStressRow,
 } from "./score-day.js";
 import { targetStrain } from "./target-strain.js";
 import type { HrSample, ProfileInput } from "./types.js";
@@ -170,6 +172,7 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
       recovery: StoredRecoveryComponentsSchema.strict(),
       sleep: StoredSleepComponentsSchema.strict(),
       strain: StoredStrainComponentsSchema.strict(),
+      stress: StoredStressComponentsSchema.strict(),
     };
     for (const r of result.records) expect(() => shapes[r.kind].parse(r.components)).not.toThrow();
   });
@@ -248,4 +251,75 @@ describe("scoreDay: ca chưa có test chạy thật", () => {
   it.todo("hai dấu hiệu sắp ốm: Hồi phục trần 40, Strain mục tiêu trần 8");
   it.todo("ngủ trưa ngày D − 1 (sleeps.nap_seconds hoặc daily_metrics.nap_seconds) trừ vào nhu cầu đêm D");
   it.todo("ngày sai dạng (2026-02-30): ném RangeError tiếng Việt");
+});
+
+describe("scoreDay: Căng thẳng (Spec §16)", () => {
+  /** Đầu vào Căng thẳng của ngày D: giấc ngủ 22:30 → 06:00, cửa sổ thức 06:00 → 22:30, mẫu 2 phút nhịp `bpm`. */
+  function stressRow(bpmAt: (t: Date) => number): ScoreDayStressRow {
+    const sleepStart = at(shift(D, -1), "22:30");
+    const sleepEnd = at(D, "06:00");
+    const windowEnd = at(D, "22:30");
+    const samples: HrSample[] = [];
+    for (let t = sleepStart.getTime() - 6 * MIN; t <= windowEnd.getTime() + 6 * MIN; t += 2 * MIN) {
+      samples.push({ ts: new Date(t), bpm: bpmAt(new Date(t)) });
+    }
+    return {
+      date: D,
+      window: { start: sleepEnd, end: windowEnd },
+      samples,
+      sleepWindows: [
+        { start: sleepStart, end: sleepEnd },
+        { start: at(D, "22:30"), end: at(shift(D, 1), "06:00") },
+      ],
+      mainSleep: { start: sleepStart, end: sleepEnd },
+      activities: [],
+    };
+  }
+
+  const resting = (t: Date) => (t < at(D, "06:00") ? 56 : 60);
+  const withStress = (row: ScoreDayStressRow) => scoreDay({ ...dataset(), stressDays: [row], date: D });
+
+  it("ghi thêm bản ghi stress sau strain; value là stress.avg, nền nhịp nghỉ và HRmax trùng Strain", () => {
+    const result = withStress(stressRow(resting));
+    expect(result.records.map((r) => r.kind)).toEqual(["recovery", "sleep", "strain", "stress"]);
+    const stress = record(result.records, "stress")!;
+    const strain = record(result.records, "strain")!;
+    const strainRest = strain.components.components.find((c) => c.key === "hr_rest")!.value;
+    const strainMax = strain.components.components.find((c) => c.key === "hr_max")!.value;
+    expect(stress.components.hrRestBpm).toBe(strainRest);
+    expect(stress.components.hrMaxBpm).toBe(strainMax);
+    expect(stress.value).not.toBeNull();
+    expect(stress.confidence).toBe("full");
+    expect(stress.components.sleepAvg).not.toBeNull();
+    expect(stress.components.sleepAvg!).toBeLessThan(stress.value!);
+    expect(() => StoredStressComponentsSchema.strict().parse(stress.components)).not.toThrow();
+  });
+
+  it("không có đầu vào Căng thẳng, hoặc ngày không có mẫu nhịp tim: không ghi bản ghi stress", () => {
+    expect(scoreDay({ ...dataset(), date: D }).records.some((r) => r.kind === "stress")).toBe(false);
+    const empty = { ...stressRow(resting), samples: [] };
+    expect(withStress(empty).records.some((r) => r.kind === "stress")).toBe(false);
+  });
+
+  it("không đổi Hồi phục, Giấc ngủ, Strain so với khi không có Căng thẳng", () => {
+    const without = scoreDay({ ...dataset(), date: D }).records;
+    const withIt = withStress(stressRow(resting)).records.filter((r) => r.kind !== "stress");
+    expect(JSON.stringify(withIt)).toBe(JSON.stringify(without));
+  });
+
+  it("nền nhịp nghỉ mới 7–13 ngày thì dòng stress mang cờ provisional, confidence provisional", () => {
+    const short = scoreDay({ ...dataset({}, -9), stressDays: [stressRow(resting)], date: D });
+    const stress = record(short.records, "stress")!;
+    expect(stress.components.flags).toContain("provisional");
+    expect(stress.confidence).toBe("provisional");
+  });
+
+  it("chưa có nhịp nghỉ nào để làm nền: value null kèm cờ stress_not_computable, confidence null", () => {
+    const noRest = dataset({ [D]: { restingHrBpm: null } }, 0);
+    const result = scoreDay({ ...noRest, stressDays: [stressRow(resting)], date: D });
+    const stress = record(result.records, "stress")!;
+    expect(stress.value).toBeNull();
+    expect(stress.confidence).toBeNull();
+    expect(stress.components.flags).toContain("stress_not_computable");
+  });
 });

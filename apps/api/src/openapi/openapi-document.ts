@@ -15,6 +15,7 @@ import {
   ProfileSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
+  StressDaySchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
@@ -306,6 +307,26 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               description:
                 "Điểm của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có điểm: calibration.stage = learning, ba điểm null, daysCollected là số ngày có dữ liệu trong 28 ngày trước (tối đa 14)",
               ...json(ScoreDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/stress/{date}": {
+        get: {
+          operationId: "getStressDay",
+          summary:
+            "Căng thẳng của chính mình trong một ngày: điểm trung bình, dải, chuỗi 10 phút, thời gian theo dải, stress khi ngủ và cờ chất lượng (Kinetiq ước tính từ nhịp tim), kèm số stress Garmin để đối chiếu",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-05" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Căng thẳng của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null; garmin có trường null khi Garmin chưa trả",
+              ...json(StressDaySchema),
             },
             "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
             "401": unauthenticated,

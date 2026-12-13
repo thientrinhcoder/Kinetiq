@@ -50,6 +50,18 @@ Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượ
 | 26–50 | `--color-energy-low` | Đang cạn | pin yếu |
 | 0–25 | `--color-energy-drained` | Cần nghỉ | pin kèm dấu cảnh báo |
 
+## Dải Căng thẳng không chỉ dựa vào màu
+
+Mỗi dải có token riêng (`--color-stress-*`) và luôn kèm nhãn chữ. Quy tắc đầy đủ:
+[`stress-screen.md`](stress-screen.md).
+
+| Điểm hiển thị | Token | Chữ đi kèm |
+|---|---|---|
+| 0–25 | `--color-stress-rest` | Nghỉ |
+| 26–50 | `--color-stress-low` | Thấp |
+| 51–75 | `--color-stress-medium` | Vừa |
+| 76–100 | `--color-stress-high` | Cao |
+
 ## Bảng cặp màu
 
 | Chữ / nét | Nền | Loại | Tỉ lệ | Ngưỡng | Kết quả | Dùng cho |
@@ -115,6 +127,22 @@ Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượ
 | `energy-drained` #ff5a5a | `surface` #13161b | Chữ thường | 5,92:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
 | `energy-drained` #ff5a5a | `surface-raised` #1b1f26 | Chữ thường | 5,40:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
 | `energy-drained` #ff5a5a | `surface-pressed` #232831 | Chữ thường | 4,83:1 | 4,50:1 | Đạt | Nhãn dải Năng lượng, luôn kèm biểu tượng pin |
+| `stress-rest` #5ab0ff | `bg` #0a0c0f | Chữ thường | 8,47:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-rest` #5ab0ff | `surface` #13161b | Chữ thường | 7,84:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-rest` #5ab0ff | `surface-raised` #1b1f26 | Chữ thường | 7,15:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-rest` #5ab0ff | `surface-pressed` #232831 | Chữ thường | 6,40:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-low` #f1d96b | `bg` #0a0c0f | Chữ thường | 13,87:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-low` #f1d96b | `surface` #13161b | Chữ thường | 12,84:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-low` #f1d96b | `surface-raised` #1b1f26 | Chữ thường | 11,70:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-low` #f1d96b | `surface-pressed` #232831 | Chữ thường | 10,48:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-medium` #ff9f5a | `bg` #0a0c0f | Chữ thường | 9,65:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-medium` #ff9f5a | `surface` #13161b | Chữ thường | 8,94:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-medium` #ff9f5a | `surface-raised` #1b1f26 | Chữ thường | 8,15:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-medium` #ff9f5a | `surface-pressed` #232831 | Chữ thường | 7,29:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-high` #ff6a4d | `bg` #0a0c0f | Chữ thường | 6,91:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-high` #ff6a4d | `surface` #13161b | Chữ thường | 6,40:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-high` #ff6a4d | `surface-raised` #1b1f26 | Chữ thường | 5,84:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
+| `stress-high` #ff6a4d | `surface-pressed` #232831 | Chữ thường | 5,22:1 | 4,50:1 | Đạt | Nhãn dải Căng thẳng, luôn kèm chữ dải |
 | `danger` #ff6b66 | `bg` #0a0c0f | Chữ thường | 7,03:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
 | `danger` #ff6b66 | `surface` #13161b | Chữ thường | 6,51:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
 | `danger` #ff6b66 | `surface-raised` #1b1f26 | Chữ thường | 5,93:1 | 4,50:1 | Đạt | Thông báo lỗi biểu mẫu |
@@ -134,6 +162,10 @@ Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượ
 | `energy-ok` #22c7bd | `ring-track` #262b33 | Phi văn bản | 6,75:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `energy-low` #ff8a2b | `ring-track` #262b33 | Phi văn bản | 6,04:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `energy-drained` #ff5a5a | `ring-track` #262b33 | Phi văn bản | 4,64:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `stress-rest` #5ab0ff | `ring-track` #262b33 | Phi văn bản | 6,15:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `stress-low` #f1d96b | `ring-track` #262b33 | Phi văn bản | 10,08:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `stress-medium` #ff9f5a | `ring-track` #262b33 | Phi văn bản | 7,01:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
+| `stress-high` #ff6a4d | `ring-track` #262b33 | Phi văn bản | 5,02:1 | 3,00:1 | Đạt | Cung vòng điểm trên đường nền |
 | `text-subtle` #8f99a8 | `ring-track` #262b33 | Phi văn bản | 4,93:1 | 3,00:1 | Đạt | Cung và thanh tiến độ khi đang học nền (chưa có điểm) |
 | `border-strong` #6b7584 | `bg` #0a0c0f | Phi văn bản | 4,19:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
 | `border-strong` #6b7584 | `surface` #13161b | Phi văn bản | 3,88:1 | 3,00:1 | Đạt | Viền ô nhập, công tắc, ô chọn |
@@ -144,4 +176,4 @@ Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượ
 | `focus` #8ec5ff | `surface-raised` #1b1f26 | Phi văn bản | 9,11:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 | `focus` #8ec5ff | `surface-pressed` #232831 | Phi văn bản | 8,15:1 | 3,00:1 | Đạt | Vòng tiêu điểm bàn phím, outline-offset 2px |
 
-Tổng: 89 cặp, 89 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.
+Tổng: 109 cặp, 109 đạt, 0 không đạt. Tỉ lệ thấp nhất 3,17:1.

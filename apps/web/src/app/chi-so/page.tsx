@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = { title: "Chỉ số" };
 
-const UPCOMING_METRICS = ["Biến thiên nhịp tim (HRV)", "Nhịp tim nghỉ", "Mức gắng sức", "Căng thẳng"];
+const UPCOMING_METRICS = ["Biến thiên nhịp tim (HRV)", "Nhịp tim nghỉ", "Mức gắng sức"];
 
 export default function MetricsPage() {
   return (
@@ -24,6 +24,18 @@ export default function MetricsPage() {
             <span className="flex min-w-0 flex-col">
               <span className="text-headline">Giấc ngủ</span>
               <span className="text-footnote text-text-muted">Thời lượng, giai đoạn và nhu cầu ngủ</span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-muted" />
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/chi-so/cang-thang"
+            className="flex min-h-touch items-center justify-between gap-3 rounded-lg bg-surface p-4 active:bg-surface-pressed"
+          >
+            <span className="flex min-w-0 flex-col">
+              <span className="text-headline">Căng thẳng</span>
+              <span className="text-footnote text-text-muted">Ước tính từ nhịp tim, theo ngày</span>
             </span>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-muted" />
           </Link>

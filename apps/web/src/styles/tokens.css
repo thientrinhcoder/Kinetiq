@@ -54,6 +54,12 @@
   --color-energy-low: #ff8a2b;
   --color-energy-drained: #ff5a5a;
 
+  /* Căng thẳng: bốn dải Nghỉ · Thấp · Vừa · Cao (Spec §16.2, đặt giống Garmin); chỉ dùng ở trang Căng thẳng */
+  --color-stress-rest: #5ab0ff;
+  --color-stress-low: #f1d96b;
+  --color-stress-medium: #ff9f5a;
+  --color-stress-high: #ff6a4d;
+
   /* Báo lỗi và thành công trong biểu mẫu dùng chung màu trạng thái */
   --color-danger: #ff6b66;
   --color-success: #3ee08f;

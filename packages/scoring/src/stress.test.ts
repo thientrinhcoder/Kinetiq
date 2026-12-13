@@ -242,3 +242,32 @@ describe("ngưỡng vận động của Căng thẳng tách khỏi ngưỡng TRI
     expect(code).not.toMatch(/strain\.js|STRAIN|trimpMinReserve/);
   });
 });
+
+describe("stress.sleep_avg: căng thẳng khi ngủ báo riêng", () => {
+  const sleep = { start: at(-120), end: at(-1) };
+
+  it("trung bình S trên mẫu trong giấc ngủ chính, cùng công thức, không đổi điểm ngày", () => {
+    // 60 mẫu × 2 phút phủ 120 phút ngủ; hr 62 → S = 9,79 (Spec §17.3). Cả ngày thức hr 78 → S = 65,73.
+    const samples = [...flat(-120, 60, 62), ...flat(0, 30, 78)];
+    const withSleep = computeDayStress(input({ samples, mainSleep: sleep }));
+    const without = computeDayStress(input({ samples }));
+    expect(withSleep.sleepAvg).toBeCloseTo(9.79, 2);
+    expect(withSleep.avg).toBeCloseTo(65.73, 2);
+    expect(withSleep.avg).toBe(without.avg);
+    expect(withSleep.durationSec).toEqual(without.durationSec);
+    expect(without.sleepAvg).toBeNull();
+  });
+
+  it("không loại mẫu vận động trong lúc ngủ: x ≥ 0,30 vẫn vào sleep_avg, S bị chặn ở 100", () => {
+    const r = computeDayStress(input({ samples: [...flat(-120, 60, 100), ...flat(0, 30, 62)], mainSleep: sleep }));
+    expect(r.sleepAvg).toBe(100);
+    expect(r.durationSec.activity).toBe(0);
+  });
+
+  it("giấc ngủ không có mẫu nào hoặc không tính được nền thì sleep_avg là null", () => {
+    expect(computeDayStress(input({ samples: flat(0, 30, 62), mainSleep: sleep })).sleepAvg).toBeNull();
+    const noRest = computeDayStress(input({ samples: flat(-120, 60, 62), hrRestBpm: null, mainSleep: sleep }));
+    expect(noRest.sleepAvg).toBeNull();
+    expect(noRest.flags).toContain("stress_not_computable");
+  });
+});

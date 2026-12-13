@@ -1,6 +1,7 @@
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { activities, dailyFitnessAge, dailyMetrics, dailyVo2max, healthSchema } from "./health.js";
+import { readFileSync } from "node:fs";
+import { activities, dailyFitnessAge, dailyMetrics, dailyVo2max, healthSchema, scoreKinds } from "./health.js";
 
 describe("schema health: cột chung của mười hai bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -71,7 +72,12 @@ describe("schema health: activities", () => {
 describe("schema health: scores", () => {
   it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
   it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
-  it.todo("kind chỉ nhận 'recovery', 'sleep', 'strain'; confidence chỉ nhận 'provisional', 'full'");
+  it("kind nhận 'recovery', 'sleep', 'strain', 'stress' và migration nới ràng buộc đúng bốn giá trị đó", () => {
+    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress"]);
+    const sql = readFileSync(new URL("../../drizzle/0017_scores_stress_kind.sql", import.meta.url), "utf8");
+    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress'))`);
+  });
+  it.todo("confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
   it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
   it.todo("components jsonb not null mặc định {}; dòng có trước migration 0009 nhận {}");

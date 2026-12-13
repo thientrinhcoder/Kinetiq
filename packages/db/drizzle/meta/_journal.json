@@ -120,6 +120,13 @@
       "when": 1797134141310,
       "tag": "0016_daily_fitness_age",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797143661163,
+      "tag": "0017_scores_stress_kind",
+      "breakpoints": true
     }
   ]
 }

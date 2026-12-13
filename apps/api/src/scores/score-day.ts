@@ -88,7 +88,9 @@ export function toScoreRow(row: SelectedRow): ScoreRow {
  * `ScoreDay` của `date` từ mọi dòng `scores` của ngày đó (mọi phiên bản công thức): đọc phiên bản
  * hiện hành nếu có, không thì phiên bản mới nhất, rồi ghép cùng `calibrationFor`. Dòng lệch hợp đồng ném lỗi.
  */
-export function scoreDayFromStoredRows(date: string, rows: readonly SelectedRow[], daysWithData: number): ScoreDay {
+export function scoreDayFromStoredRows(date: string, allRows: readonly SelectedRow[], daysWithData: number): ScoreDay {
+  // Dòng `stress` có endpoint riêng (`GET /api/stress/:date`), không nằm trong `ScoreDay`.
+  const rows = allRows.filter((row) => row.kind !== "stress");
   const version = pickAlgoVersion(new Set(rows.map((row) => row.algoVersion)), ALGO_VERSION);
   const chosen: ScoreRow[] = rows.filter((row) => row.algoVersion === version).map(toScoreRow);
   return scoreDayFromRows(date, chosen, calibrationFor(chosen, daysWithData), ALGO_VERSION);

@@ -4,6 +4,7 @@ import {
   HealthResponseSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
+  StressDaySchema,
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
@@ -70,6 +71,13 @@ export const endpoints = {
       method: "GET",
       path: `/api/scores/${encodeURIComponent(date)}`,
       response: ScoreDaySchema,
+    }),
+  /** Căng thẳng một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập, kèm số Garmin để đối chiếu. */
+  stressDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/stress/${encodeURIComponent(date)}`,
+      response: StressDaySchema,
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),

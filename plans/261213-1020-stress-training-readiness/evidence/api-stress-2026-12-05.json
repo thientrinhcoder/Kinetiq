@@ -1,0 +1,70 @@
+{
+ "date": "2026-12-05",
+ "algoVersion": "1.3.0",
+ "kinetiq": {
+  "value": 65.4028653523826,
+  "band": "medium",
+  "confidence": "full",
+  "max": 91.59810777457831,
+  "sleepAvg": 6.342115560193025,
+  "durationSec": {
+   "rest": 0,
+   "low": 7560,
+   "medium": 16320,
+   "high": 16320,
+   "activity": 840,
+   "uncategorized": 17673
+  },
+  "coverage": 0.6989934086147872,
+  "scoredSamples": 335,
+  "hrRestBpm": 52,
+  "hrMaxBpm": 188,
+  "series": [
+   {
+    "ts": "2026-12-05T01:30:00.000Z",
+    "value": 50.33422459893048,
+    "state": "scored"
+   },
+   {
+    "ts": "2026-12-05T02:00:00.000Z",
+    "value": 90.44117647058823,
+    "state": "scored"
+   },
+   {
+    "ts": "2026-12-05T02:10:00.000Z",
+    "value": 74.06417112299465,
+    "state": "scored"
+   },
+   "… 64 điểm, rút gọn",
+   {
+    "ts": "2026-12-05T17:20:00.000Z",
+    "value": 38.63636363636363,
+    "state": "scored"
+   },
+   {
+    "ts": "2026-12-05T17:30:00.000Z",
+    "value": 38.63636363636363,
+    "state": "scored"
+   },
+   {
+    "ts": "2026-12-05T17:40:00.000Z",
+    "value": 34.458556149732615,
+    "state": "scored"
+   }
+  ],
+  "flags": []
+ },
+ "garmin": {
+  "avg": 39,
+  "maxLevel": 97,
+  "qualifier": "stressful",
+  "durationSec": {
+   "rest": 21720,
+   "low": 17760,
+   "medium": 14520,
+   "high": 3900,
+   "activity": 9660,
+   "uncategorized": 18840
+  }
+ }
+}

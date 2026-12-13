@@ -823,6 +823,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.2.0 (làm rõ) | 13/12/2026 | PATCH tài liệu, không tăng `algo_version`: §10.5 bỏ hạn cà phê và hạn ăn tối, thêm luật mục tiêu phút cường độ tuần của Garmin (tuần Thứ Hai–Chủ nhật, vừa + 2 × mạnh, buổi bù vùng 2, dải đỏ/ốm/cảnh báo chỉ báo phần thiếu, đã đạt thì không hiện dòng) kèm test vector ở mục 13. Theo mục 12.1, lý do không tăng: khuyến nghị được tính khi đọc, không lưu trong `scores`, và công thức Hồi phục, Giấc ngủ, Strain không đổi nên không có điểm lịch sử nào cần tính lại. |
 | 1.2.0 (làm rõ) | 13/12/2026 | Chủ dự án duyệt phần Căng thẳng của đề xuất 1.3.0: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30, và ngưỡng vận động là tham số riêng `STRESS.motionReserve`, tách hẳn ngưỡng TRIMP 0,20 của Strain (mục 11, 16.1, 17.1). Mục 16.2 ghi rõ cách cài đặt (dải theo S chưa làm tròn, `stress.max`, `stress.series`, thời gian không đo). Công thức và số đã tính không đổi, nên chưa đổi `algo_version`; số này đổi khi gộp 1.3.0. Hai phần còn lại của đề xuất 1.3.0 (mục 19, 20) vẫn theo dòng dưới. |
 | 1.3.0 (đề xuất, chờ duyệt, chưa áp) | 13/12/2026 | MINOR, ba thay đổi, mỗi thay đổi duyệt riêng được. (1) Căng thẳng 16.1: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30 và chính thức tách khỏi ngưỡng TRIMP 0,20; không đổi công thức nên chỉ lời giải thích và cách đo chỉ tiêu 12.3 thay đổi. Backtest 71 ngày dùng được trong 84 ngày thật: Spearman với `stress.avg` của Garmin 0,756 (chỉ lúc thức) và 0,887 (cả ngày lịch); dải "cao" chênh +3,6 điểm phần trăm; hạ ngưỡng vận động xuống 0,20 cho 0,596–0,602 và hoặc làm dải "cao" biến mất (x1 0,26) hoặc lệch +9,7 (x1 0,18); riêng x1 0,22 đạt cả hai chỉ tiêu nhưng chỉ hơn 0,002 ở Spearman. (2) Thêm mục 19 Trạng thái tập luyện từ ACWR của Training Load Garmin từng buổi, xu hướng VO2 max và HRV Status. (3) Thêm mục 20 Sẵn sàng tập từ sáu thành phần, có nhãn "Tạm tính" tới khi đủ 30 ngày cảm nhận năng lượng. Mục 19 và 20 là chỉ số mới nên không đổi điểm đã tính của Hồi phục, Giấc ngủ, Strain. Theo 12.1 (MINOR) vẫn phải tính lại toàn bộ lịch sử dưới `algo_version` 1.3.0 để không trộn hai phiên bản trên cùng biểu đồ; số của ba điểm cũ không đổi vì công thức của chúng không đổi. Hằng số mục 19 và 20 chưa hiệu chỉnh bằng đối chiếu bên ngoài vì gói Personal không trả Training Status và Training Readiness của Garmin. |
+| 1.3.0 (Căng thẳng đã áp) | 13/12/2026 | MINOR, chỉ phần Căng thẳng của đề xuất 1.3.0 (mục 19, 20 chưa áp). `ALGO_VERSION` lên `1.3.0`. Lý do theo 12.1: lưu thêm loại điểm `stress` là "thêm thành phần tuỳ chọn" (MINOR), và hệ quả của MINOR là tính lại toàn bộ lịch sử để không trộn hai phiên bản trên cùng biểu đồ. Công thức Hồi phục, Giấc ngủ, Strain không đổi: bản tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026) cho số trùng 1.2.0 ở 84 ngày; hai dòng lệch (Strain và Hồi phục 11/12) do 1.2.0 tính lúc ngày 11/12 chưa đủ dữ liệu. Dòng 1.1.0 và 1.2.0 giữ nguyên (API đọc 1.3.0 nếu có, không thì bản mới nhất). Thêm `stress.sleep_avg` (16.1, 16.2), lưu `scores.kind = 'stress'` (migration `0017`), endpoint `GET /api/stress/:date`. Một lệch so với 16.2 cũ cần duyệt: nền nhịp nghỉ lấy μ của nền 28 ngày ngay khi có ≥ 1 giá trị (cùng HRrest với Strain, khớp phương án A0 của backtest), gắn `provisional` khi nền chưa đủ 14 ngày; không đọc `hr_rest_used` của hồ sơ nguồn. Đối chiếu số đã lưu với backtest A0 trên cùng 71 ngày: Spearman 0,756 (trùng), dải "cao" chênh +3,6 điểm phần trăm, 3,9 tuyệt đối (trùng); số liệu ở `plans/261213-1020-stress-training-readiness/evidence/stress-stored-vs-backtest-output.txt`. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -928,6 +929,9 @@ Ngưỡng 0,30 từng trùng ngưỡng TRIMP ở 6.2, nên một mẫu hoặc đ
 không bao giờ cả hai. Từ 1.2.0 ngưỡng TRIMP là 0,20, còn ngưỡng vận động của Căng thẳng **giữ 0,30 và là
 tham số riêng** (xem bảng ở mục 11): mẫu có x trong [0,20; 0,30) vừa được tính Strain vừa được tính Căng thẳng. Căng thẳng khi ngủ tính cùng
 công thức trên các mẫu trong giấc ngủ chính và báo riêng (`stress.sleep_avg`), không gộp vào điểm ngày.
+Cách cài đặt tối giản: `stress.sleep_avg` của ngày D là trung bình S(t) của mọi mẫu trong giấc ngủ chính kết thúc
+ở đầu cửa sổ thức ngày D (đêm trước), cùng công thức S, **không áp điều kiện "vận động"** (đang ngủ) và không cho
+vào `stress.avg`, `stress.max`, chuỗi hay thời gian theo dải; không có mẫu nào thì `null`.
 
 **Đã duyệt 13/12/2026: giữ nguyên cả bốn tham số (làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động
 0,30) và chính thức tách ngưỡng vận động của Căng thẳng khỏi ngưỡng TRIMP 0,20.** Trong code, ngưỡng này là
@@ -974,7 +978,14 @@ stress.series     = S(t) lưu theo ngày để vẽ đường trong ngày
 - `stress.series`: mỗi ô 10 phút có mẫu là một điểm; giá trị là trung bình S các mẫu được tính trong ô,
   `null` khi ô chỉ có mẫu vận động.
 - Nền cá nhân của `stress.avg` theo 2.2; giai đoạn hiệu chỉnh cũng theo 2.2.
-- `μ_rhr` chưa có (n < 7): dùng `profile.hr_rest_used`, gắn nhãn "Tạm tính".
+- `μ_rhr`: cài đặt dùng μ của nền 28 ngày (cùng HRrest với Strain) ngay khi có ít nhất một giá trị, gắn nhãn
+  "Tạm tính" (`provisional`) khi nền chưa đủ 14 ngày; chưa có giá trị nào thì không tính (`stress_not_computable`).
+  *Lệch so với bản trước (n < 7: dùng `profile.hr_rest_used`), chờ chủ dự án duyệt*: giữ cùng HRrest với Strain và với
+  phương án A0 của backtest, và không cần thêm trường hồ sơ.
+- Lưu trữ: dòng `scores` `kind = 'stress'`, `value = stress.avg`, `components = { max, sleepAvg, durationSec, coverage,
+  scoredSamples, hrRestBpm, hrMaxBpm, series, flags }`; chỉ có dòng khi cửa sổ có ít nhất một mẫu nhịp tim. Mẫu làm
+  mượt đọc rộng thêm ±5 phút ở hai mép cửa sổ; hoạt động gồm mọi buổi bắt đầu trong 6 giờ trước cửa sổ (đệm sau tập
+  của buổi dài vẫn được tính).
 - Stress của Garmin (`stress.avg`, thời gian theo mức) hiển thị phụ, không làm đầu vào.
 
 ## 17. Năng lượng (0–100)
