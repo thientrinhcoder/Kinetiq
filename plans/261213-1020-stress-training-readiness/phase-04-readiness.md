@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Sẵn sàng tập"
-status: pending
+status: completed
 ---
 
 # Phase 04: Sẵn sàng tập

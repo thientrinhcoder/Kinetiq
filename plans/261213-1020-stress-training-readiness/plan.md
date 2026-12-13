@@ -1,7 +1,7 @@
 ---
 title: "Căng thẳng trong ngày, Trạng thái tập luyện và Sẵn sàng tập"
 description: "Tự tính ba chỉ số gói Garmin Personal không trả: chuỗi stress trong ngày (§16), Training Status và Training Readiness, hiển thị ở tab Chỉ số."
-status: pending
+status: completed
 priority: P1
 effort: "6 đợt agent"
 branch: feat/stress-training-readiness
@@ -85,3 +85,10 @@ tập luyện và trọng số Sẵn sàng tập. Phase 02 chỉ bắt đầu kh
 | Ngưỡng vận động của Căng thẳng | 0,30, tham số riêng của Căng thẳng/Năng lượng, tách hẳn khỏi ngưỡng TRIMP 0,20 của Strain (không dùng chung hằng số) |
 
 Trước phase 03: điều tra ACWR tính lại lệch `scores.components.load.acwr` tới 0,144 từ 20/10/2026.
+
+## Việc sau
+
+- **Hiệu năng tính lại điểm** (review 13/12/2026, phát hiện 4): mỗi lần tính lại đọc 113–140 ngày bằng truy vấn tuần
+  tự (ba truy vấn mỗi ngày trong `readStrainInput`), và chuỗi tải `buildTrainingChain` dựng hai lần mỗi ngày. Chưa là
+  lỗi ở quy mô gia đình. Khi cần: đọc gộp `hr_samples`, `activities`, `sleeps` của cả khoảng bằng một truy vấn mỗi
+  bảng và dựng chuỗi tải một lần cho mỗi ngày rồi truyền cho Trạng thái tập luyện và Sẵn sàng tập.

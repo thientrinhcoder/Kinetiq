@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Căng thẳng trong ngày"
-status: done
+status: completed
 ---
 
 # Phase 02: Căng thẳng

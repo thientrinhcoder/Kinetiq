@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Spec và backtest"
-status: pending
+status: completed
 ---
 
 # Phase 00: Spec và backtest

@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Nạp thêm dữ liệu"
-status: pending
+status: completed
 ---
 
 # Phase 01: Nạp thêm dữ liệu
