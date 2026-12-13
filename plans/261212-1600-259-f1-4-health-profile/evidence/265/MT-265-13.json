@@ -1,0 +1,18 @@
+{
+  "sheet": {
+    "text": "Xoá kết quả Vitamin D (25-OH) ngày 05/12/2026?\n\nKết quả đã xoá không khôi phục được.\n\nXoá kết quả\nGiữ lại",
+    "modal": "true",
+    "focus": "Xoá kết quả Vitamin D (25-OH) ngày 05/12/2026?",
+    "buttons": [
+      "",
+      "Xoá kết quả",
+      "Giữ lại"
+    ]
+  },
+  "afterEsc": {
+    "open": false,
+    "focus": "Xoá kết quả này"
+  },
+  "afterKeepOpen": false,
+  "deleteRequests": 0
+}

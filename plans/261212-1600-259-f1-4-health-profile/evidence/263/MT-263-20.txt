@@ -1,0 +1,5 @@
+# MT-263-20: /toi khi API dừng
+Dừng API (SIGTERM pid 54961); GET /api/health -> không kết nối
+Màn khi API dừng: {"url":"/toi","edit":false,"lab":false,"body":"Kinetiq\nChưa kiểm tra được phiên đăng nhập\n\nMáy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút.\n\nThử lại\nHôm nay\nChỉ số\nTrợ lý\nNhật ký\nTôi"}
+Bật lại API (pid 71021); GET /api/health -> 200
+Sau khi bật API và bấm Thử lại: 6 dòng hồ sơ

@@ -1,0 +1,27 @@
+{
+  "cachLam": "route Playwright trễ 2,5 s cho PUT",
+  "state": {
+    "text": "Đang lưu…",
+    "busy": "true",
+    "disabled": false,
+    "readOnly": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "opacity": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "cancelLink": true
+  },
+  "putCount": 1,
+  "puts": [
+    {
+      "heightCm": 173
+    }
+  ]
+}

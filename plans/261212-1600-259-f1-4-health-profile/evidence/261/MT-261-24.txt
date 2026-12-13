@@ -1,0 +1,8 @@
+# MT-261-24 (người dùng qa-ho-so-day, database kinetiq_f14_qa)
+Lúc chờ (trễ 2 s bằng route): {"busy":true,"sr":["Đang tải kết quả xét nghiệm…"]}
+$ psql -c "REVOKE SELECT ON lab_results FROM kinetiq_app"
+REVOKE
+GET /api/me/lab-results -> 500; màn: {"alert":"Không tải được kết quả xét nghiệm | Máy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút. | Thử lại","manual":false}
+$ psql -c "GRANT SELECT ON lab_results TO kinetiq_app"
+GRANT
+Sau Thử lại: 2 lần khám, 11 dòng

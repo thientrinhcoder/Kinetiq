@@ -1,0 +1,11 @@
+# MT-261-16: làm API không xếp được job recompute-scores (database kinetiq_f14_qa)
+$ docker exec kinetiq-postgres psql -U postgres -d kinetiq_f14_qa -c "REVOKE INSERT ON pgboss.job, pgboss.job_common FROM kinetiq_app"
+REVOKE
+
+PUT /api/me/profile {"sex":"female"} -> 503 {"error":{"code":"SERVICE_UNAVAILABLE","message":"Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút."}}
+$ docker exec kinetiq-postgres psql -U postgres -d kinetiq_f14_qa -c "GRANT INSERT ON pgboss.job, pgboss.job_common TO kinetiq_app"
+GRANT
+
+Lần lưu thứ hai -> 200
+Thẻ /toi sau khi lưu: Giới tính = Nữ
+Giao diện lúc 503: {"alert":"Hệ thống đang bận\n\nChưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút.","atTop":true,"focused":true,"femaleChecked":"Nữ","url":"/toi/ho-so"}

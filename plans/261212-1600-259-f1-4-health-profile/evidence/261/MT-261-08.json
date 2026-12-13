@@ -1,0 +1,50 @@
+{
+  "birth": {
+    "id": "nam-sinh",
+    "label": "Năm sinh",
+    "inputMode": "numeric",
+    "type": "text",
+    "fontSize": "16px",
+    "invalid": null,
+    "describedby": "nam-sinh-goi-y",
+    "readOnly": false,
+    "disabled": false,
+    "value": "1988"
+  },
+  "quit": {
+    "id": "nam-bo-thuoc",
+    "label": "Năm bỏ thuốc",
+    "inputMode": "numeric",
+    "type": "text",
+    "fontSize": "16px",
+    "invalid": null,
+    "describedby": "nam-bo-thuoc-goi-y",
+    "readOnly": false,
+    "disabled": false,
+    "value": "2019"
+  },
+  "weight": {
+    "id": "can-nang",
+    "label": "Cân nặng",
+    "inputMode": "decimal",
+    "type": "text",
+    "fontSize": "16px",
+    "invalid": null,
+    "describedby": "can-nang-goi-y",
+    "readOnly": false,
+    "disabled": false,
+    "value": "68,5"
+  },
+  "height": {
+    "id": "chieu-cao",
+    "label": "Chiều cao",
+    "inputMode": "decimal",
+    "type": "text",
+    "fontSize": "16px",
+    "invalid": null,
+    "describedby": "chieu-cao-goi-y",
+    "readOnly": false,
+    "disabled": false,
+    "value": "172"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "dong": "Acid uric | Tham chiếu 202–416 µmol/L | Tham chiếu từ 202 đến 416 µmol/L | 390 µmol/L",
+  "man": {
+    "url": "/toi/xet-nghiem/b583cf2d-562e-4162-835d-3939fb13ae8a",
+    "dialog": null,
+    "alert": [
+      "Chưa xoá được kết quả | Không kết nối được máy chủ Kinetiq. Kết quả của bạn chưa thay đổi, hãy thử lại."
+    ]
+  },
+  "yeuCauXoa": [
+    {
+      "method": "DELETE",
+      "url": "/api/me/lab-results/b583cf2d-562e-4162-835d-3939fb13ae8a",
+      "body": null,
+      "status": "failed: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "dongConSauKhiBatMang": 1
+}

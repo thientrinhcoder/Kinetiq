@@ -1,0 +1,6 @@
+# Nhập cân nặng 68 kg, màn Hôm nay có dòng nước (người dùng A)
+Hôm nay trước khi nhập cân nặng: không có dòng nước
+Lưu cân nặng 68 lúc 10:48:57; dải: "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút."
+[cân nặng] job recompute-scores: completed|1
+Hôm nay sau khi nhập cân nặng: Uống khoảng 2.040 ml nước
+$ psql -c "select weight_kg from profiles where user_id = A" -> 68

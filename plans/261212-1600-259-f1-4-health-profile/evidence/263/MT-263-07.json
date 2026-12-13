@@ -1,0 +1,12 @@
+{
+  "sameValueNoPut": true,
+  "dotPut": {
+    "weightKg": 68.4
+  },
+  "cardAfterDot": "68,4 kg",
+  "commaPut": {
+    "weightKg": 68.5
+  },
+  "cardAfterComma": "68,5 kg",
+  "dbWeight": "68.5"
+}

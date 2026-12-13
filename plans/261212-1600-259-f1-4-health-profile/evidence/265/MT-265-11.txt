@@ -1,0 +1,3 @@
+Mở dòng Huyết áp tâm thu 05/12, bấm Lưu thay đổi ngay.
+Request ghi (POST/PATCH/DELETE) sau khi bấm: 0
+Dải trên danh sách: không có

@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "label": "Năm sinh",
+      "value": "1988",
+      "explanation": "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi.",
+      "clipped": false
+    },
+    {
+      "label": "Giới tính",
+      "value": "Nam",
+      "explanation": "Dùng để tính Strain.",
+      "clipped": false
+    },
+    {
+      "label": "Cân nặng",
+      "value": "68,5 kg",
+      "explanation": "Dùng để tính lượng nước gợi ý mỗi ngày.",
+      "clipped": false
+    },
+    {
+      "label": "Chiều cao",
+      "value": "172 cm",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+      "clipped": false
+    },
+    {
+      "label": "Nhu cầu ngủ",
+      "value": "7g30p",
+      "explanation": "Mặc định theo tuổi. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
+      "clipped": false
+    },
+    {
+      "label": "Hút thuốc",
+      "value": "Đã bỏ từ 2019",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+      "clipped": false
+    }
+  ],
+  "diffs": []
+}

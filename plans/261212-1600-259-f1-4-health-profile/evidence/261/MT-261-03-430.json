@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "label": "Năm sinh",
+      "value": "Chưa nhập",
+      "valueClass": "text-body text-text-subtle",
+      "explanation": "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi."
+    },
+    {
+      "label": "Giới tính",
+      "value": "Chưa nhập",
+      "valueClass": "text-body text-text-subtle",
+      "explanation": "Dùng để tính Strain."
+    },
+    {
+      "label": "Cân nặng",
+      "value": "Chưa nhập",
+      "valueClass": "text-body text-text-subtle",
+      "explanation": "Dùng để tính lượng nước gợi ý mỗi ngày."
+    },
+    {
+      "label": "Chiều cao",
+      "value": "Chưa nhập",
+      "valueClass": "text-body text-text-subtle",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+    },
+    {
+      "label": "Nhu cầu ngủ",
+      "value": "7g30p",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Mặc định vì chưa có năm sinh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ."
+    },
+    {
+      "label": "Hút thuốc",
+      "value": "Chưa nhập",
+      "valueClass": "text-body text-text-subtle",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+    }
+  ],
+  "hint": "Nhập năm sinh và giới tính để điểm Strain và Giấc ngủ chính xác hơn.",
+  "hintIcon": true,
+  "emptyState": false
+}

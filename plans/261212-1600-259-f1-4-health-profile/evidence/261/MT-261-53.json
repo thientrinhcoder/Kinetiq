@@ -1,0 +1,130 @@
+{
+  "tabOrderHoSo": [
+    {
+      "tag": "INPUT#nam-sinh",
+      "label": "Năm sinh",
+      "top": 293,
+      "ring": true
+    },
+    {
+      "tag": "INPUT",
+      "label": "Nam",
+      "top": 440,
+      "ring": true
+    },
+    {
+      "tag": "INPUT#can-nang",
+      "label": "Cân nặng",
+      "top": 657,
+      "ring": true
+    },
+    {
+      "tag": "INPUT#chieu-cao",
+      "label": "Chiều cao",
+      "top": 773,
+      "ring": true
+    },
+    {
+      "tag": "SELECT#nhu-cau-ngu",
+      "label": "Nhu cầu ngủ",
+      "top": 907,
+      "ring": true
+    },
+    {
+      "tag": "INPUT",
+      "label": "Đã bỏ",
+      "top": 1084,
+      "ring": true
+    },
+    {
+      "tag": "INPUT#nam-bo-thuoc",
+      "label": "Năm bỏ thuốc",
+      "top": 1143,
+      "ring": true
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Lưu hồ sơ",
+      "top": 1398,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Huỷ",
+      "top": 1454,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Hôm nay",
+      "top": 1534,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Chỉ số",
+      "top": 1534,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Trợ lý",
+      "top": 1534,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Nhật ký",
+      "top": 1534,
+      "ring": true
+    },
+    {
+      "tag": "A",
+      "label": "Tôi",
+      "top": 1534,
+      "ring": true
+    },
+    {
+      "tag": "BODY",
+      "label": "Kinetiq\nTôi\nSửa hồ sơ sức khoẻ",
+      "top": 0,
+      "ring": false
+    },
+    {
+      "tag": "A",
+      "label": "Tôi",
+      "top": 122,
+      "ring": true
+    }
+  ],
+  "arrowDownFromNam": {
+    "focused": "female",
+    "checked": "female"
+  },
+  "focusInsideSheetAfterTabs": [
+    {
+      "inside": true,
+      "el": "BUTTON Bỏ kết quả"
+    },
+    {
+      "inside": true,
+      "el": "BUTTON Tiếp tục nhập"
+    },
+    {
+      "inside": false,
+      "el": "BODY Kinetiq\nKết quả xét nghiệ"
+    },
+    {
+      "inside": true,
+      "el": "BUTTON Tiếp tục nhập"
+    },
+    {
+      "inside": true,
+      "el": "BUTTON Bỏ kết quả"
+    },
+    {
+      "inside": true,
+      "el": "BUTTON Tiếp tục nhập"
+    }
+  ]
+}

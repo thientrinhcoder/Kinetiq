@@ -1,0 +1,508 @@
+{
+  "402": {
+    "10": [
+      true,
+      "[\"Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB\"]"
+    ],
+    "11": [
+      true,
+      "{\"summary\":\"Kinetiq đọc được 3 chỉ số. Hãy so từng dòng với phiếu rồi bấm Lưu. | 1 dòng tô vàng chưa đọc chắc: hãy nhập giá trị theo phiếu hoặc bỏ dòng đó. | Còn 7 lượt đọc phiếu hôm nay.\",\"tri\":\"Chỉ số 3, cần soát\"}"
+    ],
+    "12": [
+      true,
+      "Dải \"Đã lưu 2 kết quả của lần khám 05/12/2026.\". Lần khám trước: . Sau: 05/12/2026 Medlatec · 6 chỉ số / 18/06/2026 Không ghi nơi khám · 1 chỉ số. POST thật (source photo) kiểm ở MT-261-45"
+    ],
+    "13": [
+      true,
+      "Tấm trượt: \"Bỏ kết quả vừa đọc? | Bạn sẽ phải đọc lại phiếu, lượt đã dùng không được hoàn. | Bỏ kết quả | Tiếp tục soát\"; Tiếp tục soát ở lại \"Soát kết quả\"; danh sách không đổi: true"
+    ],
+    "14": [
+      true,
+      "Tải lại ở bước soát: hộp thoại [\"beforeunload\"]. Mock không có request mạng; nhánh 'không POST trước khi Lưu' kiểm bằng API thật ở MT-261-42"
+    ],
+    "15": [
+      true,
+      "Trước khi gửi còn 6 lượt; dải: \"Đã huỷ đọc phiếu. Lượt này vẫn được tính, hôm nay bạn còn 5 lượt.\""
+    ],
+    "17": [
+      true,
+      "Tệp HEIC giả (Chrome không giải mã): Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.; Chọn tệp khác mở ô chọn tệp: true"
+    ],
+    "19": [
+      true,
+      ".txt: Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.; PDF 12.00 MB: Tệp lớn hơn giới hạn | Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB. Hãy chọn tệp khác hoặc nhập tay."
+    ],
+    "20": [
+      true,
+      "Đã hết lượt đọc hôm nay | Bạn đã dùng hết 10 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."
+    ],
+    "21": [
+      true,
+      "Dịch vụ đọc phiếu đang tạm lỗi | Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.; Thử lại gửi lại tệp đang giữ (không mở ô chọn tệp): Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB"
+    ],
+    "22": [
+      true,
+      "Chưa đọc được phiếu này | Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay."
+    ],
+    "23": [
+      true,
+      "Chưa đọc được phiếu này | Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay."
+    ],
+    "25": [
+      true,
+      "Màn: Chưa gửi được phiếu | Không kết nối được máy chủ Kinetiq. Hãy kiểm tra mạng rồi thử lại, hoặc nhập tay."
+    ],
+    "26": [
+      true,
+      "8 màn lỗi: role=alert, focus trong khối lỗi, nút xếp dọc rộng hết hàng, luôn có Nhập tay. Giảm chuyển động chưa kiểm"
+    ],
+    "27": [
+      true,
+      "{\"local\":[\"kinetiq.lastTab\",\"kinetiq.mockAuth\"],\"session\":[\"kinetiq.lab-consent\"],\"idb\":[],\"caches\":[]}"
+    ],
+    "04": [
+      true,
+      "Chụp phiếu khám 179px, Nhập tay 179px; kho mock có sẵn fixture nên không có trạng thái trống"
+    ],
+    "05": [
+      true,
+      "focus \"Đọc số từ phiếu khám\", câu đồng ý nguyên văn: true, input tệp bấm được trước khi đồng ý: 0 ([{\"disabled\":false,\"tabIndex\":-1,\"display\":\"none\",\"hiddenAncestor\":true,\"cls\":\"\"},{\"disabled\":false,\"tabIndex\":-1,\"display\":\"none\",\"hiddenAncestor\":true,\"cls\":\"\"}]), Huỷ về /toi/xet-nghiem"
+    ],
+    "07": [
+      true,
+      "{\"chup\":true,\"chon\":true,\"nhap\":true,\"tips\":true}"
+    ],
+    "08": [
+      true,
+      "[{\"accept\":\"image/*,application/pdf\",\"capture\":\"environment\"},{\"accept\":\"image/*,application/pdf\",\"capture\":null}]. Hành vi trên iPhone thật: hoãn"
+    ],
+    "06": [
+      true,
+      "sessionStorage kinetiq.lab-consent=1; lần hai vào thẳng bước B: true; ngữ cảnh mới hỏi lại: true"
+    ],
+    "09": [
+      true,
+      "Ảnh thử 3024×4032 1.38 MB; trạng thái thấy: [\"Đang chuẩn bị ảnh… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham-05-12.jpg\",\"Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham-05-12.jpg · 593 KB\"]"
+    ],
+    "err": {
+      "17": {
+        "text": "Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.",
+        "focus": "Chưa mở được tệp này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370,
+        "chooserOpened": true
+      },
+      "20": {
+        "text": "Đã hết lượt đọc hôm nay | Bạn đã dùng hết 10 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai.",
+        "focus": "Đã hết lượt đọc hôm nay",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Nhập tay",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Về Kết quả xét nghiệm",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370,
+        "afterManual": "Thêm kết quả xét nghiệm"
+      },
+      "21": {
+        "text": "Dịch vụ đọc phiếu đang tạm lỗi | Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.",
+        "focus": "Dịch vụ đọc phiếu đang tạm lỗi",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Thử lại",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370,
+        "retryBusy": "Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB",
+        "retryOpenedChooser": false
+      },
+      "22": {
+        "text": "Chưa đọc được phiếu này | Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+        "focus": "Chưa đọc được phiếu này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chụp lại",
+            "primary": true,
+            "w": 370,
+            "top": 472
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 528
+          }
+        ],
+        "mainW": 370,
+        "afterChupLai": 1
+      },
+      "23": {
+        "text": "Chưa đọc được phiếu này | Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+        "focus": "Chưa đọc được phiếu này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chụp lại",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370
+      },
+      "25": {
+        "text": "Chưa gửi được phiếu | Không kết nối được máy chủ Kinetiq. Hãy kiểm tra mạng rồi thử lại, hoặc nhập tay.",
+        "focus": "Chưa gửi được phiếu",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Thử lại",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370
+      },
+      "19txt": {
+        "text": "Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.",
+        "focus": "Chưa mở được tệp này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370
+      },
+      "19pdf": {
+        "text": "Tệp lớn hơn giới hạn | Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB. Hãy chọn tệp khác hoặc nhập tay.",
+        "focus": "Tệp lớn hơn giới hạn",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 370,
+            "top": 454
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 370,
+            "top": 510
+          }
+        ],
+        "mainW": 370
+      }
+    }
+  },
+  "430": {
+    "10": [
+      true,
+      "[\"Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB\"]"
+    ],
+    "11": [
+      true,
+      "{\"summary\":\"Kinetiq đọc được 3 chỉ số. Hãy so từng dòng với phiếu rồi bấm Lưu. | 1 dòng tô vàng chưa đọc chắc: hãy nhập giá trị theo phiếu hoặc bỏ dòng đó. | Còn 7 lượt đọc phiếu hôm nay.\",\"tri\":\"Chỉ số 3, cần soát\"}"
+    ],
+    "12": [
+      true,
+      "Dải \"Đã lưu 2 kết quả của lần khám 05/12/2026.\". Lần khám trước: . Sau: 05/12/2026 Medlatec · 6 chỉ số / 18/06/2026 Không ghi nơi khám · 1 chỉ số. POST thật (source photo) kiểm ở MT-261-45"
+    ],
+    "13": [
+      true,
+      "Tấm trượt: \"Bỏ kết quả vừa đọc? | Bạn sẽ phải đọc lại phiếu, lượt đã dùng không được hoàn. | Bỏ kết quả | Tiếp tục soát\"; Tiếp tục soát ở lại \"Soát kết quả\"; danh sách không đổi: true"
+    ],
+    "14": [
+      true,
+      "Tải lại ở bước soát: hộp thoại [\"beforeunload\"]. Mock không có request mạng; nhánh 'không POST trước khi Lưu' kiểm bằng API thật ở MT-261-42"
+    ],
+    "15": [
+      true,
+      "Trước khi gửi còn 6 lượt; dải: \"Đã huỷ đọc phiếu. Lượt này vẫn được tính, hôm nay bạn còn 5 lượt.\""
+    ],
+    "17": [
+      true,
+      "Tệp HEIC giả (Chrome không giải mã): Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.; Chọn tệp khác mở ô chọn tệp: true"
+    ],
+    "19": [
+      true,
+      ".txt: Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.; PDF 12.00 MB: Tệp lớn hơn giới hạn | Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB. Hãy chọn tệp khác hoặc nhập tay."
+    ],
+    "20": [
+      true,
+      "Đã hết lượt đọc hôm nay | Bạn đã dùng hết 10 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."
+    ],
+    "21": [
+      true,
+      "Dịch vụ đọc phiếu đang tạm lỗi | Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.; Thử lại gửi lại tệp đang giữ (không mở ô chọn tệp): Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB"
+    ],
+    "22": [
+      true,
+      "Chưa đọc được phiếu này | Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay."
+    ],
+    "23": [
+      true,
+      "Chưa đọc được phiếu này | Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay."
+    ],
+    "25": [
+      true,
+      "Màn: Chưa gửi được phiếu | Không kết nối được máy chủ Kinetiq. Hãy kiểm tra mạng rồi thử lại, hoặc nhập tay."
+    ],
+    "26": [
+      true,
+      "8 màn lỗi: role=alert, focus trong khối lỗi, nút xếp dọc rộng hết hàng, luôn có Nhập tay. Giảm chuyển động chưa kiểm"
+    ],
+    "27": [
+      true,
+      "{\"local\":[\"kinetiq.lastTab\",\"kinetiq.mockAuth\"],\"session\":[\"kinetiq.lab-consent\"],\"idb\":[],\"caches\":[]}"
+    ],
+    "04": [
+      true,
+      "Chụp phiếu khám 193px, Nhập tay 193px; kho mock có sẵn fixture nên không có trạng thái trống"
+    ],
+    "05": [
+      true,
+      "focus \"Đọc số từ phiếu khám\", câu đồng ý nguyên văn: true, input tệp bấm được trước khi đồng ý: 0 ([{\"disabled\":false,\"tabIndex\":-1,\"display\":\"none\",\"hiddenAncestor\":true,\"cls\":\"\"},{\"disabled\":false,\"tabIndex\":-1,\"display\":\"none\",\"hiddenAncestor\":true,\"cls\":\"\"}]), Huỷ về /toi/xet-nghiem"
+    ],
+    "07": [
+      true,
+      "{\"chup\":true,\"chon\":true,\"nhap\":true,\"tips\":true}"
+    ],
+    "08": [
+      true,
+      "[{\"accept\":\"image/*,application/pdf\",\"capture\":\"environment\"},{\"accept\":\"image/*,application/pdf\",\"capture\":null}]. Hành vi trên iPhone thật: hoãn"
+    ],
+    "06": [
+      true,
+      "sessionStorage kinetiq.lab-consent=1; lần hai vào thẳng bước B: true; ngữ cảnh mới hỏi lại: true"
+    ],
+    "09": [
+      true,
+      "Ảnh thử 3024×4032 1.38 MB; trạng thái thấy: [\"Đang chuẩn bị ảnh… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham-05-12.jpg\",\"Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham-05-12.jpg · 593 KB\"]"
+    ],
+    "err": {
+      "17": {
+        "text": "Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.",
+        "focus": "Chưa mở được tệp này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398,
+        "chooserOpened": true
+      },
+      "20": {
+        "text": "Đã hết lượt đọc hôm nay | Bạn đã dùng hết 10 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai.",
+        "focus": "Đã hết lượt đọc hôm nay",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Nhập tay",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Về Kết quả xét nghiệm",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398,
+        "afterManual": "Thêm kết quả xét nghiệm"
+      },
+      "21": {
+        "text": "Dịch vụ đọc phiếu đang tạm lỗi | Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.",
+        "focus": "Dịch vụ đọc phiếu đang tạm lỗi",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Thử lại",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398,
+        "retryBusy": "Đang đọc phiếu… | Thường mất 5 đến 20 giây. Hãy giữ màn hình mở. | phieu-kham.pdf · 1 KB",
+        "retryOpenedChooser": false
+      },
+      "22": {
+        "text": "Chưa đọc được phiếu này | Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+        "focus": "Chưa đọc được phiếu này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chụp lại",
+            "primary": true,
+            "w": 398,
+            "top": 469
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 525
+          }
+        ],
+        "mainW": 398,
+        "afterChupLai": 1
+      },
+      "23": {
+        "text": "Chưa đọc được phiếu này | Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+        "focus": "Chưa đọc được phiếu này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chụp lại",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398
+      },
+      "25": {
+        "text": "Chưa gửi được phiếu | Không kết nối được máy chủ Kinetiq. Hãy kiểm tra mạng rồi thử lại, hoặc nhập tay.",
+        "focus": "Chưa gửi được phiếu",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Thử lại",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398
+      },
+      "19txt": {
+        "text": "Chưa mở được tệp này | Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn ảnh JPEG hoặc chụp lại.",
+        "focus": "Chưa mở được tệp này",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398
+      },
+      "19pdf": {
+        "text": "Tệp lớn hơn giới hạn | Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB. Hãy chọn tệp khác hoặc nhập tay.",
+        "focus": "Tệp lớn hơn giới hạn",
+        "focusInAlert": true,
+        "btns": [
+          {
+            "t": "Chọn tệp khác",
+            "primary": true,
+            "w": 398,
+            "top": 451
+          },
+          {
+            "t": "Nhập tay",
+            "primary": false,
+            "w": 398,
+            "top": 507
+          }
+        ],
+        "mainW": 398
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "back": "Tôi",
+  "h1": "Sửa hồ sơ sức khoẻ",
+  "nums": [
+    [
+      "Năm sinh",
+      ""
+    ],
+    [
+      "Cân nặng",
+      ""
+    ],
+    [
+      "Chiều cao",
+      ""
+    ]
+  ],
+  "sex": "unspecified",
+  "smoke": "unspecified",
+  "sleep": "Mặc định theo tuổi (7g30p)",
+  "buttons": [
+    "Lưu hồ sơ",
+    "Huỷ"
+  ]
+}
