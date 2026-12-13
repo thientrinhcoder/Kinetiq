@@ -6,8 +6,11 @@
 // - Nhịp cao nhất theo ngày lịch từ `hr_samples` (dự phòng HRmax 28 ngày).
 // - Căng thẳng: `readStressDays` (cùng cửa sổ với Strain, mẫu rộng thêm ±5 phút, giấc ngủ chính, mọi buổi tập).
 // - Cân nặng chưa có nguồn: `null`.
+// - Trạng thái tập luyện (Spec §19) đọc xa hơn: cửa sổ Strain từng ngày tới 112 ngày trước, nền nhịp nghỉ và nhịp cao nhất
+//   tới 28 ngày trước đó (cho TRIMP dự phòng), HRV Status ở `daily_metrics`, VO2 max ở `daily_vo2max`.
 import {
   dailyMetrics,
+  dailyVo2max,
   hrSamples,
   profiles,
   scores,
@@ -18,6 +21,8 @@ import {
 } from "@kinetiq/db";
 import {
   SCORE_DAY_LOOKBACK_DAYS,
+  TRAINING_STATUS,
+  BASELINE,
   type ProfileInput,
   type SaveScoresScope,
   type ScoreDataset,
@@ -50,6 +55,21 @@ export function scoreDataRange(dates: readonly string[]): { from: string; to: st
   return { from: shiftDate(sorted[0]!, -SCORE_DAY_LOOKBACK_DAYS), to: shiftDate(sorted.at(-1)!, 1) };
 }
 
+/**
+ * Khoảng đọc thêm cho Trạng thái tập luyện của `dates`: cửa sổ Strain từ `hrFrom`, số đo ngày và nhịp cao nhất từ
+ * `baselineFrom` (28 ngày trước `hrFrom`, đủ nền nhịp nghỉ), VO2 max từ `vo2From` (cửa sổ 28 ngày của ngày xa nhất
+ * trong 14 ngày phát lại nhãn).
+ */
+export function trainingDataRange(dates: readonly string[]): { hrFrom: string; baselineFrom: string; vo2From: string } {
+  if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
+  const first = [...dates].sort()[0]!;
+  return {
+    hrFrom: shiftDate(first, -TRAINING_STATUS.lookbackDays),
+    baselineFrom: shiftDate(first, -TRAINING_STATUS.lookbackDays - BASELINE.windowDays),
+    vo2From: shiftDate(first, -(TRAINING_STATUS.replayDays - 1 + TRAINING_STATUS.vo2.windowDays - 1)),
+  };
+}
+
 type ActivityRow = StrainInputReport["input"]["activities"][number]["activity"];
 
 function toActivity(row: ActivityRow): ScoreDayActivity {
@@ -65,6 +85,7 @@ function toActivity(row: ActivityRow): ScoreDayActivity {
     hrZoneSec: zones.every((z) => z === null) ? null : [zones[0] ?? 0, zones[1] ?? 0, zones[2] ?? 0, zones[3] ?? 0, zones[4] ?? 0],
     // Chưa chuẩn hoá hiệp tập sức mạnh: tải cơ bắp 0.
     strengthSets: [],
+    trainingLoad: row.trainingLoad,
   };
 }
 
@@ -76,11 +97,13 @@ export function toHrDay(report: StrainInputReport): ScoreDayHrRow {
     window: report.window,
     samples: input.source === "hr_samples" ? input.samples.map((s) => ({ ts: s.ts, bpm: s.bpm })) : [],
     activities: input.activities.filter((a) => a.isPrimary).map((a) => toActivity(a.activity)),
+    otherActivities: input.activities.filter((a) => !a.isPrimary).map((a) => toActivity(a.activity)),
   };
 }
 
 /**
- * Đọc dữ liệu một người cho `recomputeScores`: phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]` của `dates`.
+ * Đọc dữ liệu một người cho `recomputeScores`: phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]` của `dates` cho bốn điểm đầu,
+ * và rộng hơn (xem `trainingDataRange`) cho Trạng thái tập luyện.
  * Cửa sổ Strain đọc cho từng ngày tới ngày lớn nhất.
  */
 export async function loadScoreDataset(
@@ -89,10 +112,12 @@ export async function loadScoreDataset(
   dates: readonly string[],
   source: DataSource = "garmin",
 ): Promise<ScoreDataset> {
-  const { from, to } = scoreDataRange(dates);
+  const { to } = scoreDataRange(dates);
+  const { hrFrom, baselineFrom, vo2From } = trainingDataRange(dates);
+  const from = baselineFrom;
   const bounds = vietnamDayBounds({ from, to });
   const base = await withUserContext(db, { userId, role: MEMBER }, async (tx) => {
-    const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples) =>
+    const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples | typeof dailyVo2max) =>
       and(eq(t.userId, userId), eq(t.source, source));
     const [profile] = await tx
       .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin, weightKg: profiles.weightKg })
@@ -109,6 +134,7 @@ export async function loadScoreDataset(
         hrvNightMs: dailyMetrics.hrvNightAvgMs,
         restingHrBpm: dailyMetrics.restingHrBpm,
         napSeconds: dailyMetrics.napSeconds,
+        hrvStatus: dailyMetrics.hrvStatus,
       })
       .from(dailyMetrics)
       .where(and(owner(dailyMetrics), between(dailyMetrics.metricDate, from, to)))
@@ -127,13 +153,18 @@ export async function loadScoreDataset(
       )
       .groupBy(localDate)
       .orderBy(localDate);
-    return { profile, sleepRows, metricRows, maxRows };
+    const vo2Rows = await tx
+      .select({ date: dailyVo2max.metricDate, precise: dailyVo2max.vo2MaxPrecise, whole: dailyVo2max.vo2MaxValue })
+      .from(dailyVo2max)
+      .where(and(owner(dailyVo2max), between(dailyVo2max.metricDate, vo2From, to)))
+      .orderBy(dailyVo2max.metricDate);
+    return { profile, sleepRows, metricRows, maxRows, vo2Rows };
   });
   const hrProfile = await readHrProfile(db, userId, source);
 
   const hrDays: ScoreDayHrRow[] = [];
   const last = [...dates].sort().at(-1)!;
-  for (let date = from; date <= last; date = shiftDate(date, 1)) {
+  for (let date = hrFrom; date <= last; date = shiftDate(date, 1)) {
     hrDays.push(toHrDay(await readStrainInput(db, { userId, source, date })));
   }
   const stressDays = await readStressDays(
@@ -176,10 +207,15 @@ export async function loadScoreDataset(
       hrvNightMs: m.hrvNightMs,
       restingHrBpm: m.restingHrBpm,
       napMin: minutes(m.napSeconds),
+      hrvStatus: m.hrvStatus,
     })),
     hrDays,
     dailyMaxHr: base.maxRows,
     stressDays,
+    vo2Max: base.vo2Rows.flatMap((r) => {
+      const value = r.precise ?? r.whole;
+      return value === null ? [] : [{ date: r.date, value }];
+    }),
   };
 }
 

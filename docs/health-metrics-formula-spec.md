@@ -1,12 +1,13 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.2.0** · Soạn 14/11/2026, cập nhật 13/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.4.0** · Soạn 14/11/2026, cập nhật 13/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
-> **Đề xuất 1.3.0, chờ duyệt, chưa áp dụng (13/12/2026):** mục 16.1 (ngưỡng vận động của Căng thẳng, giữ nguyên
-> số), mục 19 (Trạng thái tập luyện) và mục 20 (Sẵn sàng tập), cùng các dòng đánh dấu "đề xuất" ở mục 11, 12.3
-> và 14. Không có dòng nào trong số này được code cho tới khi chủ dự án duyệt. Bằng chứng:
-> [`plans/reports/backtest-261213-stress-thresholds.md`](../plans/reports/backtest-261213-stress-thresholds.md).
+> **Đã áp dụng (13/12/2026):** mục 16 (Căng thẳng, `algo_version` 1.3.0) và mục 19 (Trạng thái tập luyện,
+> `algo_version` 1.4.0). **Còn là đề xuất, chưa code:** mục 20 (Sẵn sàng tập) cùng các dòng "đề xuất" ở mục 11.1
+> và 12.3. Bằng chứng:
+> [`plans/reports/backtest-261213-stress-thresholds.md`](../plans/reports/backtest-261213-stress-thresholds.md),
+> [`plans/reports/acwr-drift-261213.md`](../plans/reports/acwr-drift-261213.md).
 
 Tài liệu này là nguồn chuẩn duy nhất để đội phát triển cài đặt `packages/scoring` và lớp luật khuyến
 nghị. Mọi con số trên màn hình Hôm nay, Telegram và trong câu trả lời của trợ lý AI phải đến từ các
@@ -680,19 +681,20 @@ Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring
 | Năng lượng: rút nền d0 · theo stress d1 · theo vận động d2 | 2,0 · 4,0 · 20 điểm/giờ | 17.1 |
 | Năng lượng: sàn · khởi tạo · số ngày hiệu chỉnh | 5 · 50 · 3 | 17.1 |
 | Tuổi Kinetiq: cửa sổ · ngày tính lại | 90 ngày · thứ Hai | 15.3 |
+| Trạng thái tập luyện: tải ngày | Σ `activityTrainingLoad` các buổi trong ngày sinh lý; buổi thiếu số này dùng TRIMP buổi | 19.1 |
+| Trạng thái tập luyện: chuỗi tải tối đa trước D · tối thiểu | 112 ngày · 28 ngày | 19.1, 19.2 |
+| Trạng thái tập luyện: buổi hợp lệ (tải ≥) · số buổi tối thiểu trong 14 ngày | 10 · 3 | 19.1, 19.2 |
+| Trạng thái tập luyện: ngưỡng ACWR của nhãn | 0,5 · 0,8 · 1,0 · 1,3 · 1,5 | 19.2 |
+| Trạng thái tập luyện: HRV Status "xấu" | `LOW`, `POOR` | 19.1 |
+| Trạng thái tập luyện: xu hướng VO2 max (cửa sổ · ngưỡng · khoảng cách tối thiểu hai lần đo) | 28 ngày · ±0,5 ml/kg/phút · 7 ngày | 19.1 |
+| Trạng thái tập luyện: số ngày xác nhận trước khi đổi nhãn hiển thị · cửa sổ phát lại | 2 · 14 ngày | 19.3 |
 
-### 11.1 Tham số đề xuất cho 1.3.0 (chờ duyệt, chưa áp dụng)
+### 11.1 Tham số đề xuất cho Sẵn sàng tập (chờ duyệt, chưa áp dụng)
 
-Thêm vào cùng tệp cấu hình khi được duyệt. Các tham số của Căng thẳng giữ nguyên bảng trên (xem 16.1).
+Thêm vào cùng tệp cấu hình khi được duyệt. Tham số của Căng thẳng và của Trạng thái tập luyện đã nằm ở bảng trên.
 
 | Tham số | Giá trị đề xuất | Mục |
 |---|---|---|
-| Tải ngày cho Trạng thái tập luyện | Σ `activityTrainingLoad` của các buổi trong ngày sinh lý; buổi thiếu số này dùng TRIMP buổi | 19.1 |
-| Buổi hợp lệ · số buổi tối thiểu trong 14 ngày · số ngày chuỗi tải tối thiểu | tải ≥ 10 · 3 · 28 | 19.1, 19.2 |
-| Ngưỡng ACWR của nhãn | 0,5 · 0,8 · 1,0 · 1,3 · 1,5 | 19.2 |
-| HRV Status "xấu" | `LOW`, `POOR` | 19.1 |
-| Xu hướng VO2 max: cửa sổ · ngưỡng · khoảng cách tối thiểu hai lần đo | 28 ngày · ±0,5 ml/kg/phút · 7 ngày | 19.1 |
-| Số ngày xác nhận trước khi đổi nhãn hiển thị | 3 | 19.3 |
 | Sẵn sàng tập: trọng số Hồi phục · Sleep Score · nợ ngủ · tải · thời gian hồi phục · căng thẳng | 0,30 · 0,10 · 0,10 · 0,15 · 0,25 · 0,10 | 20.2 |
 | Sẵn sàng tập: điểm tải theo ACWR | 100 tới 1,3 · 50 tại 1,5 · 0 từ 2,0 | 20.2 |
 | Thời gian hồi phục: giờ cho mỗi điểm tải buổi · trần mỗi buổi · hệ số cộng dồn · trần tổng · mốc điểm 0 | 0,4 · 72 giờ · 0,5 · 96 giờ · 48 giờ | 20.3 |
@@ -730,8 +732,8 @@ Mỗi dòng `scores` lưu `algo_version`. Không trộn hai phiên bản trên c
 | Spearman Căng thẳng trung bình ngày ↔ `stress.avg` của Garmin | ≥ 0,60 | x0, x1 ở 16.1 |
 | Chênh lệch tỷ lệ thời gian dải "cao" so với Garmin | ≤ 10 điểm phần trăm | x1, ngưỡng vận động ở 16.1 |
 | *(đề xuất 13/12/2026, chờ duyệt)* Cách đo hai chỉ tiêu Căng thẳng ở trên | Spearman: `stress.avg` chỉ lúc thức của ngày sinh lý (đúng 16.2), chỉ tiêu bắt buộc; thêm bản cả ngày lịch 24 giờ để tham khảo. Dải "cao": chênh trung bình có dấu và chênh tuyệt đối trung bình theo ngày, cả hai ≤ 10 điểm phần trăm; chỉ dùng ngày có độ phủ nhịp tim ≥ 60%. Backtest 13/12/2026 trên phương án giữ 0,30: 0,756 · 0,887 · +3,6 và 3,9 | giống hai dòng trên |
-| *(đề xuất)* Trạng thái tập luyện: số lần đổi nhãn hiển thị | ≤ 20% số ngày; tỷ lệ ngày "Quá tải" ≤ 20% | số ngày xác nhận, ngưỡng ACWR ở 19.2, 19.3 |
-| *(đề xuất)* Trạng thái tập luyện: ngày "Chưa đủ dữ liệu" sau 28 ngày đầu | ≤ 10% số ngày | số buổi tối thiểu ở 19.2 |
+| Trạng thái tập luyện: số lần đổi nhãn hiển thị | ≤ 20% số ngày; tỷ lệ ngày "Quá tải" ≤ 20% | số ngày xác nhận, ngưỡng ACWR ở 19.2, 19.3 |
+| Trạng thái tập luyện: ngày "Chưa đủ dữ liệu" sau 28 ngày đầu | ≤ 10% số ngày | số buổi tối thiểu ở 19.2 |
 | *(đề xuất)* Sẵn sàng tập: Spearman ↔ Body Battery cao nhất ngày | ≥ 0,50 | trọng số 20.2 |
 | *(đề xuất)* Sẵn sàng tập: Spearman ↔ năng lượng tự đánh giá 1–5 | ≥ 0,30 (cần ≥ 30 ngày; bỏ nhãn "Tạm tính" khi đạt) | trọng số 20.2 |
 | *(đề xuất)* Sẵn sàng tập: Spearman ↔ Hồi phục cùng ngày | ≤ 0,90 (nếu cao hơn thì hai điểm trùng ý nghĩa) | trọng số Hồi phục, thời gian hồi phục ở 20.2, 20.3 |
@@ -824,6 +826,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.2.0 (làm rõ) | 13/12/2026 | Chủ dự án duyệt phần Căng thẳng của đề xuất 1.3.0: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30, và ngưỡng vận động là tham số riêng `STRESS.motionReserve`, tách hẳn ngưỡng TRIMP 0,20 của Strain (mục 11, 16.1, 17.1). Mục 16.2 ghi rõ cách cài đặt (dải theo S chưa làm tròn, `stress.max`, `stress.series`, thời gian không đo). Công thức và số đã tính không đổi, nên chưa đổi `algo_version`; số này đổi khi gộp 1.3.0. Hai phần còn lại của đề xuất 1.3.0 (mục 19, 20) vẫn theo dòng dưới. |
 | 1.3.0 (đề xuất, chờ duyệt, chưa áp) | 13/12/2026 | MINOR, ba thay đổi, mỗi thay đổi duyệt riêng được. (1) Căng thẳng 16.1: giữ nguyên làm mượt 10 phút, x0 0,04, x1 0,26, ngưỡng vận động 0,30 và chính thức tách khỏi ngưỡng TRIMP 0,20; không đổi công thức nên chỉ lời giải thích và cách đo chỉ tiêu 12.3 thay đổi. Backtest 71 ngày dùng được trong 84 ngày thật: Spearman với `stress.avg` của Garmin 0,756 (chỉ lúc thức) và 0,887 (cả ngày lịch); dải "cao" chênh +3,6 điểm phần trăm; hạ ngưỡng vận động xuống 0,20 cho 0,596–0,602 và hoặc làm dải "cao" biến mất (x1 0,26) hoặc lệch +9,7 (x1 0,18); riêng x1 0,22 đạt cả hai chỉ tiêu nhưng chỉ hơn 0,002 ở Spearman. (2) Thêm mục 19 Trạng thái tập luyện từ ACWR của Training Load Garmin từng buổi, xu hướng VO2 max và HRV Status. (3) Thêm mục 20 Sẵn sàng tập từ sáu thành phần, có nhãn "Tạm tính" tới khi đủ 30 ngày cảm nhận năng lượng. Mục 19 và 20 là chỉ số mới nên không đổi điểm đã tính của Hồi phục, Giấc ngủ, Strain. Theo 12.1 (MINOR) vẫn phải tính lại toàn bộ lịch sử dưới `algo_version` 1.3.0 để không trộn hai phiên bản trên cùng biểu đồ; số của ba điểm cũ không đổi vì công thức của chúng không đổi. Hằng số mục 19 và 20 chưa hiệu chỉnh bằng đối chiếu bên ngoài vì gói Personal không trả Training Status và Training Readiness của Garmin. |
 | 1.3.0 (Căng thẳng đã áp) | 13/12/2026 | MINOR, chỉ phần Căng thẳng của đề xuất 1.3.0 (mục 19, 20 chưa áp). `ALGO_VERSION` lên `1.3.0`. Lý do theo 12.1: lưu thêm loại điểm `stress` là "thêm thành phần tuỳ chọn" (MINOR), và hệ quả của MINOR là tính lại toàn bộ lịch sử để không trộn hai phiên bản trên cùng biểu đồ. Công thức Hồi phục, Giấc ngủ, Strain không đổi: bản tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026) cho số trùng 1.2.0 ở 84 ngày; hai dòng lệch (Strain và Hồi phục 11/12) do 1.2.0 tính lúc ngày 11/12 chưa đủ dữ liệu. Dòng 1.1.0 và 1.2.0 giữ nguyên (API đọc 1.3.0 nếu có, không thì bản mới nhất). Thêm `stress.sleep_avg` (16.1, 16.2), lưu `scores.kind = 'stress'` (migration `0017`), endpoint `GET /api/stress/:date`. Một lệch so với 16.2 cũ cần duyệt: nền nhịp nghỉ lấy μ của nền 28 ngày ngay khi có ≥ 1 giá trị (cùng HRrest với Strain, khớp phương án A0 của backtest), gắn `provisional` khi nền chưa đủ 14 ngày; không đọc `hr_rest_used` của hồ sơ nguồn. Đối chiếu số đã lưu với backtest A0 trên cùng 71 ngày: Spearman 0,756 (trùng), dải "cao" chênh +3,6 điểm phần trăm, 3,9 tuyệt đối (trùng); số liệu ở `plans/261213-1020-stress-training-readiness/evidence/stress-stored-vs-backtest-output.txt`. |
+| 1.4.0 (Trạng thái tập luyện đã áp) | 13/12/2026 | MINOR. Chủ dự án duyệt mục 19 với ba lựa chọn: tải là Training Load Garmin từng buổi (thiếu thì TRIMP buổi), nhãn hiển thị đổi sau 2 ngày giữ nhãn mới, bỏ Peaking và Strained. `ALGO_VERSION` lên `1.4.0`. Lý do theo 12.1: lưu thêm loại điểm `training_status` là "thêm thành phần tuỳ chọn" (MINOR, cùng cách đánh số với `stress` ở 1.3.0), nên phải tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng không đổi. Thêm cột `daily_metrics.hrv_status` (HRV Status Garmin) và loại điểm `training_status` (migration `0018`), endpoint `GET /api/training-status/:date`. Làm rõ 19.1 và 19.3: chuỗi tải tối đa 112 ngày trước D, tải ngày cộng mọi buổi, quy tắc ổn định "Chưa đủ dữ liệu" đi qua ngay, phát lại 14 ngày. Điều tra ACWR đã lưu của Strain lệch ACWR tính từ cả lịch sử tới 0,144: do `scoreDay` dựng chuỗi chỉ từ 32 ngày gần nhất, ghi ở `plans/reports/acwr-drift-261213.md`, chưa sửa vì sửa sẽ đổi khoảng Strain mục tiêu (chờ chủ dự án). |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -1098,7 +1101,10 @@ tên nhãn, danh sách đầu vào và dải điểm dưới đây là thông ti
 
 ## 19. Trạng thái tập luyện
 
-**Đề xuất 1.3.0, chờ duyệt, chưa áp dụng (13/12/2026).** Không code mục này cho tới khi chủ dự án duyệt.
+**Đã duyệt 13/12/2026, áp dụng từ `algo_version` 1.4.0.** Chủ dự án chọn: nguồn tải là Training Load Garmin từng
+buổi (buổi thiếu số dùng TRIMP buổi), nhãn hiển thị chỉ đổi khi kết quả thô giữ **2 ngày liên tiếp**, bỏ Peaking và
+Strained. Mục 3 nói Training Load của Garmin "không dùng làm đầu vào công thức"; mục này là ngoại lệ có chủ đích,
+chỉ cho Trạng thái tập luyện, vì Garmin xếp trạng thái theo chính con số đó.
 
 Nhãn cho biết tải tập hiện tại đang làm gì với thể lực: tăng, giữ, hồi phục hay quá sức. Tên nhãn và ý nghĩa
 theo mô tả công khai của Garmin (*Training Status*); gói Personal không trả số của Garmin nên **không có số
@@ -1120,14 +1126,27 @@ A_D      = EWMA_7(L)          C_D = EWMA_28(L)            (2.3, khởi tạo nh�
 ACWR_D   = A_D / max(C_D, 10)                              (cùng sàn 10 của mục 7)
 ```
 
+`L_D` cộng **mọi** buổi có tải, kể cả buổi dưới ngưỡng "hợp lệ" bên dưới; ngưỡng đó chỉ dùng để đếm buổi cho luật 1.
+Mọi buổi đã ghi đều được cộng, kể cả buổi chồng giờ với buổi khác (bấm giờ thủ công chạy song song, bản ghi của thiết bị
+thứ hai): Garmin tính Training Load riêng cho từng buổi, và backtest 13/12/2026 cộng như vậy. Điểm này khác Strain,
+vốn chỉ tính buổi chính sau khi gộp trùng (để không tính nhịp tim hai lần); với Training Load có sẵn thì không có nhịp
+tim bị tính hai lần. Mỗi buổi thuộc ngày sinh lý chứa giờ bắt đầu. Hạn chế đã biết: một buổi Garmin ghi hai lần ở hai
+thiết bị sẽ bị cộng đôi; Garmin gộp sẵn nên chưa gặp trong dữ liệu thật.
+
+**Chuỗi tải bắt đầu ở ngày có dữ liệu đầu tiên của người dùng, nhưng không dài quá 112 ngày trước D** (kể cả khi
+dữ liệu cũ hơn). Phần dư của khởi tạo EWMA 28 ngày sau 84 ngày truy hồi còn dưới 0,3%, nên cắt ở 112 ngày không đổi
+nhãn nào trong 84 ngày thật mà vẫn cho cùng kết quả khi tính lại một ngày hay cả lịch sử. Đây khác với ACWR của Strain
+(mục 7), vốn chỉ dựng chuỗi từ 32 ngày gần nhất và vì vậy lệch tới 0,15 so với chuỗi liền (`plans/reports/acwr-drift-261213.md`).
+
 | Đầu vào | Nguồn | Quy tắc |
 |---|---|---|
-| Buổi hợp lệ | `activities` | tải buổi ≥ 10. Bỏ bấm giờ thủ công gần như không có tải (loại `stop_watch` trong 84 ngày thật có Training Load trung vị 3,6) |
-| HRV Status | `hrv-daily: hrvSummary.status` của ngày D | "xấu" = `LOW` hoặc `POOR`. `UNBALANCED` trung tính. `BALANCED` và không có dữ liệu cũng không xấu. Trong 84 ngày thật: BALANCED 53, UNBALANCED 23, LOW 8 |
-| Xu hướng VO2 max | `vo2max: generic.vo2MaxPreciseValue` | Trong 28 ngày tới hết ngày D: cần ≥ 2 lần đo cách nhau ≥ 7 ngày. `Δ = lần đo cuối − lần đo đầu của cửa sổ`. Δ ≥ +0,5: "tăng"; Δ ≤ −0,5: "giảm"; còn lại "đi ngang"; không đủ lần đo: "không rõ" |
+| Buổi hợp lệ | `activities.training_load` (dự phòng TRIMP buổi) | tải buổi ≥ 10, chỉ để đếm cho luật 1. Bỏ bấm giờ thủ công gần như không có tải (loại `stop_watch` trong 84 ngày thật có Training Load trung vị 3,6) |
+| HRV Status | `hrv-daily: hrvSummary.status` (lưu ở `daily_metrics.hrv_status`), gắn vào ngày thức dậy như HRV đêm | "xấu" = `LOW` hoặc `POOR`. `UNBALANCED` trung tính. `BALANCED` và không có dữ liệu cũng không xấu. Trong 84 ngày thật: BALANCED 53, UNBALANCED 23, LOW 8 |
+| Xu hướng VO2 max | `vo2max: generic.vo2MaxPreciseValue` (lưu ở `daily_vo2max`; thiếu số chính xác thì dùng `vo2MaxValue`) | Trong 28 ngày tới hết ngày D: cần ≥ 2 lần đo cách nhau ≥ 7 ngày. `Δ = lần đo cuối − lần đo đầu của cửa sổ`. Δ ≥ +0,5: "tăng"; Δ ≤ −0,5: "giảm"; còn lại "đi ngang"; không đủ lần đo: "không rõ" |
 
 VO2 max "không rõ" được coi như không "giảm": nhãn vẫn tính được từ tải và HRV, kèm dòng "Chưa có xu hướng VO2
-max". Dữ liệu thật hiện chưa có VO2 max trong database nên backtest chạy với "không rõ".
+max". Backtest của 13/12/2026 chạy với "không rõ" vì lúc đó database chưa có VO2 max; bản cài đặt dùng hai lần đo
+thật (16/11 51,7; 08/12 53,1), nên từ 08/12 xu hướng là "tăng", không đổi nhãn nào vì luật chỉ dùng "giảm".
 
 ### 19.2 Bộ luật
 
@@ -1162,13 +1181,28 @@ bằng giữa hồi phục và tải; phần lớn đã nằm trong "Quá tải"
 
 Bộ luật theo ACWR EWMA 7 ngày nên nhãn thô nhảy theo từng buổi tập. Trong 56 ngày thật (nguồn Training Load
 Garmin) nhãn thô đổi 32 lần trong 55 lần chuyển ngày. Vì vậy nhãn **hiển thị** chỉ đổi sang nhãn mới khi kết
-quả thô của 3 ngày liên tiếp (tính cả hôm nay) giống nhau; chưa đủ thì giữ nhãn hiển thị hôm qua. Ngày đầu tiên
-tính được lấy luôn kết quả thô. Cùng dữ liệu thật, cách này còn 6 lần đổi. Cái giá: nhãn mới chậm hai ngày so
-với tải thật. Điểm ACWR và các số kèm theo (A, C) luôn hiển thị số thật của hôm nay, không trễ.
+quả thô của **2 ngày liên tiếp** (tính cả hôm nay) giống nhau (chủ dự án chọn 2 thay cho 3 đề xuất ban đầu); chưa đủ
+thì giữ nhãn hiển thị hôm qua. Cùng dữ liệu thật, cách này còn 11 lần đổi (3 ngày: 6 lần). Cái giá: nhãn mới chậm một
+ngày so với tải thật. Điểm ACWR và các số kèm theo (A, C) luôn hiển thị số thật của hôm nay, không trễ.
+
+Quy tắc đúng, duyệt từng ngày d theo thứ tự, với `thô(d)` là nhãn theo 19.2:
+
+```
+hiển_thị(d) = thô(d)           nếu d là ngày đầu của cửa sổ phát lại,
+                               hoặc thô(d) = "Chưa đủ dữ liệu",
+                               hoặc hiển_thị(d − 1) = "Chưa đủ dữ liệu",
+                               hoặc thô(d) = thô(d − 1)
+            = hiển_thị(d − 1)  còn lại
+```
+
+"Chưa đủ dữ liệu" đi qua ngay cả hai chiều (không trễ khi bắt đầu hay khi mất dữ liệu), nên ngày đầu tiên tính được
+nhãn lấy luôn kết quả thô. Để tính lại một ngày cho cùng kết quả như tính cả lịch sử, hiển_thị(D) luôn được phát lại
+từ 14 ngày gần nhất (ngày đầu cửa sổ lấy kết quả thô); sau 14 ngày không có hai ngày liên tiếp cùng nhãn thì nhãn
+hiển thị là nhãn thô của ngày đầu cửa sổ rồi mới đổi theo quy tắc, điều chưa xảy ra trong dữ liệu thật.
 
 ### 19.4 Bảng tham số
 
-Xem 11.1. Mọi số trong 19.1 đến 19.3 đều nằm ở tệp cấu hình.
+Xem mục 11 (dòng "Trạng thái tập luyện"). Mọi số trong 19.1 đến 19.3 đều nằm ở `TRAINING_STATUS` trong tệp cấu hình.
 
 ### 19.5 Test vector
 
@@ -1217,9 +1251,12 @@ ACWR = 52,0 / max(47,966; 10)             = 1,084
 | 46,0 (D−12), 47,0 (D−9) | cách 3 ngày < 7 ngày | không rõ |
 | 46,5 (D−5) | một lần đo | không rõ |
 
-**Ổn định nhãn.** Kết quả thô theo ngày: Duy trì, Duy trì, Hiệu quả, Hiệu quả, Hiệu quả, Duy trì.
-Nhãn hiển thị: Duy trì (ngày 1, lấy thô), Duy trì, Duy trì (Hiệu quả mới 1 ngày), Duy trì (2 ngày), Hiệu quả
-(đủ 3 ngày liên tiếp), Hiệu quả (Duy trì mới 1 ngày).
+**Ổn định nhãn (2 ngày).** Kết quả thô theo ngày: Duy trì, Duy trì, Hiệu quả, Hiệu quả, Hiệu quả, Duy trì.
+Nhãn hiển thị: Duy trì (ngày 1, lấy thô), Duy trì, Duy trì (Hiệu quả mới 1 ngày), Hiệu quả (đủ 2 ngày liên tiếp),
+Hiệu quả, Hiệu quả (Duy trì mới 1 ngày).
+
+Kết quả thô: Chưa đủ dữ liệu, Chưa đủ dữ liệu, Hiệu quả, Duy trì, Duy trì. Nhãn hiển thị: Chưa đủ dữ liệu, Chưa đủ
+dữ liệu, Hiệu quả (hôm qua là "Chưa đủ dữ liệu" nên lấy thô ngay), Hiệu quả (Duy trì mới 1 ngày), Duy trì.
 
 ### 19.6 Ca biên
 
@@ -1230,7 +1267,10 @@ Nhãn hiển thị: Duy trì (ngày 1, lấy thô), Duy trì, Duy trì (Hiệu q
 - Đổi thiết bị: coi như bắt đầu lại chuỗi tải (mục 3.2.5), nhãn về "Chưa đủ dữ liệu" tới khi đủ 28 ngày.
 - Buổi nhiều môn (hai buổi một ngày): cộng tải hai buổi vào cùng `L_D`.
 - Tính trong ngày: nhãn của ngày D dùng các buổi đã ghi tới thời điểm tính, nên có thể đổi khi có buổi mới;
-  quy tắc ổn định 19.3 áp lên kết quả cuối ngày của các ngày trước và kết quả tạm của hôm nay.
+  quy tắc ổn định 19.3 áp lên kết quả thô của các ngày trước (tính lại từ dữ liệu, không đọc nhãn đã lưu) và kết
+  quả tạm của hôm nay.
+- Buổi tập có Training Load nhưng ngày đó không có mẫu nhịp tim: vẫn tính theo Training Load. Buổi không có
+  Training Load và ngày đó không có nhịp nghỉ nền hay HRmax: bỏ buổi khỏi tải, gắn cờ `session_load_missing`.
 - Training Load Garmin đo bằng EPOC nên chênh với TRIMP: trên 44 buổi thật tỷ số Garmin/TRIMP trung vị 1,00
   nhưng P25–P75 là 0,60–1,62, Spearman từng buổi 0,751, và nhãn dải ACWR chỉ khớp 46% số ngày giữa hai nguồn.
   Vì vậy nguồn tải ảnh hưởng đáng kể tới nhãn; buổi phải dùng TRIMP dự phòng được gắn cờ để người xem biết.

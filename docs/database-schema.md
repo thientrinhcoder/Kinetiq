@@ -58,7 +58,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `sleeps` | Giấc ngủ chính của đêm | `(user_id, source, sleep_date)` |
 | `hr_samples` | Chuỗi nhịp tim trong ngày | khoá chính `(user_id, source, ts)` |
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
-| `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
+| `scores` | Điểm Hồi phục, Giấc ngủ, Strain, Căng thẳng, Trạng thái tập luyện | `(user_id, score_date, kind, algo_version)` |
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
 | `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
@@ -109,6 +109,7 @@ ngắt kết nối (xoá dòng key) không làm mất tiến độ: kết nối 
 ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-256 hex); `fetched_at`.
 
 **`daily_metrics`**: `metric_date`; `hrv_night_avg_ms`; `resting_hr_bpm`, `min_hr_bpm`, `max_hr_bpm`;
+`hrv_status` (HRV Status của Garmin, viết hoa: `BALANCED`, `UNBALANCED`, `LOW`, `POOR`; null được);
 `steps`; `intensity_minutes_moderate`, `intensity_minutes_vigorous`; `stress_avg`; `stress_max_level`
 (CHECK 0–100); `stress_rest_seconds`, `stress_low_seconds`, `stress_medium_seconds`,
 `stress_high_seconds`, `stress_activity_seconds`, `stress_uncategorized_seconds` (thời gian theo mức
@@ -143,8 +144,8 @@ lớn hơn 0 và không quá 120), `chronological_age integer` (`chronologicalAg
 `previous_fitness_age real` (`previousFitnessAge`, null được, cùng khoảng), `source_updated_date date`
 (ngày Garmin tính số này, từ `lastUpdated`; null được). RLS như `daily_vo2max`.
 
-**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`); `value numeric` (Hồi phục, Giấc
-ngủ trong 0–100, Strain trong 0–21); `algo_version` (semver); `confidence` (`provisional` khi nền có
+**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`, `stress`, `training_status`); `value numeric` (Hồi phục, Giấc
+ngủ trong 0–100, Strain trong 0–21, Trạng thái tập luyện là ACWR); `algo_version` (semver); `confidence` (`provisional` khi nền có
 7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm); `components jsonb not null`
 (mặc định `{}`): thành phần, trọng số và cờ chất lượng (`flags`) ghi cùng lúc với điểm để lời giải thích
 luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết định. Khác `algo_version` thì lưu song
@@ -486,6 +487,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0013_profiles_weight_kg.sql` | Cột `profiles.weight_kg real` (null được) kèm CHECK 30–250; RLS của `profiles` giữ nguyên, không thêm policy |
 | `0014_stress_durations_training_load_vo2max.sql` | Tám cột `daily_metrics.stress_*` (stress cao nhất, sáu thời gian theo mức, nhãn; null được, CHECK 0–100 và không âm), cột `activities.training_load`, bảng `daily_vo2max` kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0010; RLS của hai bảng cũ giữ nguyên |
 | `0016_daily_fitness_age.sql` | Bảng `daily_fitness_age` (tuổi thể lực, tuổi thật, tuổi thể lực trước, ngày Garmin tính; khoá `(user_id, source, metric_date)`, CHECK nguồn và khoảng tuổi) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0010 |
+| `0018_scores_training_status_kind_hrv_status.sql` | `scores_kind_check` thêm `training_status` (năm loại điểm); cột `daily_metrics.hrv_status text` (null được) |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

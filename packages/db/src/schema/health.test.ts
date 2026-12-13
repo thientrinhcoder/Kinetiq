@@ -72,10 +72,11 @@ describe("schema health: activities", () => {
 describe("schema health: scores", () => {
   it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
   it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
-  it("kind nhận 'recovery', 'sleep', 'strain', 'stress' và migration nới ràng buộc đúng bốn giá trị đó", () => {
-    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress"]);
-    const sql = readFileSync(new URL("../../drizzle/0017_scores_stress_kind.sql", import.meta.url), "utf8");
-    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress'))`);
+  it("kind nhận năm giá trị và migration nới ràng buộc đúng năm giá trị đó", () => {
+    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress", "training_status"]);
+    const sql = readFileSync(new URL("../../drizzle/0018_scores_training_status_kind_hrv_status.sql", import.meta.url), "utf8");
+    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress', 'training_status'))`);
+    expect(sql).toContain('ADD COLUMN "hrv_status" text');
   });
   it.todo("confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
@@ -201,6 +202,12 @@ describe("schema health: cột stress, Training Load và daily_vo2max", () => {
     );
     expect(getTableConfig(activities).columns.map((c) => c.name)).toContain("training_load");
     expect(checkNames(activities)).toContain("activities_training_load_check");
+  });
+
+  it("daily_metrics có cột hrv_status cho phép null", () => {
+    const column = getTableConfig(dailyMetrics).columns.find((c) => c.name === "hrv_status");
+    expect(column).toBeDefined();
+    expect(column?.notNull).toBe(false);
   });
 });
 

@@ -407,3 +407,24 @@ describe("normalizeGarmin: tuổi thể lực theo ngày kéo", () => {
     expect(fitnessAge).toEqual([]);
   });
 });
+
+describe("normalizeGarmin: HRV Status", () => {
+  const night = (status: unknown) => ({
+    sleepEndTimestampGMT: Date.parse("2026-11-10T23:00:00Z"),
+    hrvSummary: { calendarDate: "2026-11-11", lastNightAvg: 48, status },
+  });
+
+  it("lưu HRV Status viết hoa vào ngày thức dậy giờ Việt Nam cùng HRV đêm", () => {
+    const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "hrv-daily", payload: night("balanced") })]);
+    expect(dailyMetrics).toHaveLength(1);
+    expect(dailyMetrics[0]).toMatchObject({ metricDate: "2026-11-11", hrvNightAvgMs: 48, hrvStatus: "BALANCED" });
+  });
+
+  it("trạng thái vắng, rỗng hoặc không phải chuỗi thành null, không thành chuỗi giả", () => {
+    for (const status of [undefined, "  ", 3]) {
+      const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "hrv-daily", payload: night(status) })]);
+      expect(dailyMetrics[0]?.hrvStatus).toBeNull();
+      expect(dailyMetrics[0]?.hrvNightAvgMs).toBe(48);
+    }
+  });
+});

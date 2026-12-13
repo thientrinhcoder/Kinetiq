@@ -16,6 +16,8 @@ export * from "./sleep.js";
 export * from "./strain.js";
 export * from "./stress.js";
 export * from "./score-day.js";
+export * from "./training-status.js";
+export * from "./training-status-day.js";
 export * from "./recommend/types.js";
 export * from "./alerts.js";
 export * from "./recommend/recommend.js";

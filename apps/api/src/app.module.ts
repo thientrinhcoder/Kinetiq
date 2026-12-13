@@ -15,12 +15,13 @@ import { SourcesModule } from "./sources/sources.module.js";
 import { StressModule } from "./stress/stress.module.js";
 import { SyncModule } from "./sync/sync.module.js";
 import { TodayModule } from "./today/today.module.js";
+import { TrainingStatusModule } from "./training-status/training-status.module.js";
 
 /** Giới hạn tần suất: `KINETIQ_RATE_LIMIT_PER_MIN` yêu cầu mỗi phút cho mỗi IP (mặc định 60). */
 export const RATE_LIMIT = { ttl: 60_000, limit: readRateLimitPerMin() } as const;
 
 @Module({
-  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, StressModule, TodayModule],
+  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, StressModule, TrainingStatusModule, TodayModule],
   providers: [
     // Thứ tự chạy: giới hạn tần suất, xác thực phiên, rồi vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },

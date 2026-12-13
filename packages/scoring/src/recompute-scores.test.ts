@@ -117,12 +117,15 @@ describe("recomputeScores", () => {
       "2026-12-09:recovery",
       "2026-12-09:sleep",
       "2026-12-09:strain",
+      "2026-12-09:training_status",
       "2026-12-10:recovery",
       "2026-12-10:sleep",
       "2026-12-10:strain",
+      "2026-12-10:training_status",
       "2026-12-11:recovery",
       "2026-12-11:sleep",
       "2026-12-11:strain",
+      "2026-12-11:training_status",
     ]);
     for (const r of rows) {
       expect(r).toMatchObject({ userId: "u-lan", algoVersion: ALGO_VERSION, confidence: "full" });
@@ -139,7 +142,7 @@ describe("recomputeScores", () => {
         userId: "u-lan",
         dates: ["2026-12-11"],
         recomputedDays: 1,
-        savedRows: 3,
+        savedRows: 4,
         algoVersion: ALGO_VERSION,
       },
     ]);

@@ -19,6 +19,7 @@ import {
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
+  TrainingStatusDaySchema,
   SyncStatusSchema,
   TodayResponseSchema,
   UpdateProfileRequestSchema,
@@ -327,6 +328,26 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               description:
                 "Căng thẳng của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null; garmin có trường null khi Garmin chưa trả",
               ...json(StressDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/training-status/{date}": {
+        get: {
+          operationId: "getTrainingStatusDay",
+          summary:
+            "Trạng thái tập luyện của chính mình trong một ngày: nhãn hiển thị và nhãn thô, ACWR, tải 7 và 28 ngày, nguồn tải từng buổi, xu hướng VO2 max, HRV Status (Kinetiq ước tính từ tải tập, VO2 max và HRV)",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-08" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Trạng thái tập luyện của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null",
+              ...json(TrainingStatusDaySchema),
             },
             "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
             "401": unauthenticated,

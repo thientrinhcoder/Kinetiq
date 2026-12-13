@@ -127,6 +127,13 @@
       "when": 1797143661163,
       "tag": "0017_scores_stress_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797145139706,
+      "tag": "0018_scores_training_status_kind_hrv_status",
+      "breakpoints": true
     }
   ]
 }

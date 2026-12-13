@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Trạng thái tập luyện"
-status: pending
+status: completed
 ---
 
 # Phase 03: Trạng thái tập luyện

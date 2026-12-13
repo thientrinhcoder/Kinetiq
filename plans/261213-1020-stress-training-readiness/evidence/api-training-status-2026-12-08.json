@@ -1,0 +1,65 @@
+{
+    "date": "2026-12-08",
+    "algoVersion": "1.4.0",
+    "kinetiq": {
+        "value": 1.5251640242306321,
+        "confidence": "full",
+        "label": "overreaching",
+        "rawLabel": "overreaching",
+        "rule": 2,
+        "acwr": 1.5251640242306321,
+        "acuteLoad": 61.143063379626476,
+        "chronicLoad": 40.08950015095593,
+        "chainDays": 81,
+        "validSessions14d": 5,
+        "hrvStatus": "BALANCED",
+        "hrvBad": false,
+        "vo2": {
+            "trend": "up",
+            "delta": 1.4,
+            "first": {
+                "date": "2026-11-16",
+                "value": 51.7
+            },
+            "last": {
+                "date": "2026-12-08",
+                "value": 53.1
+            }
+        },
+        "sessions": [
+            {
+                "id": "25330572584",
+                "type": "running",
+                "name": "Quan 2 Running",
+                "date": "2026-12-08",
+                "load": 60.226135,
+                "source": "garmin"
+            },
+            {
+                "id": "25320512629",
+                "type": "boxing",
+                "name": "Boxing",
+                "date": "2026-12-07",
+                "load": 188.06723,
+                "source": "garmin"
+            },
+            {
+                "id": "25295078139",
+                "type": "boxing",
+                "name": "Boxing",
+                "date": "2026-12-03",
+                "load": 138.39398,
+                "source": "garmin"
+            },
+            {
+                "id": "25295078151",
+                "type": "strength_training",
+                "name": "Strength Training",
+                "date": "2026-12-03",
+                "load": 4.4595337,
+                "source": "garmin"
+            }
+        ],
+        "flags": []
+    }
+}

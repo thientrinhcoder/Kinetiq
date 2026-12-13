@@ -26,6 +26,8 @@ export interface NormalizedDailyMetric {
   metricDate: string;
   rawPayloadId: string;
   hrvNightAvgMs: number | null;
+  /** HRV Status của Garmin cho đêm ngủ (`hrvSummary.status`), viết hoa: `BALANCED`, `UNBALANCED`, `LOW`, `POOR`. */
+  hrvStatus: string | null;
   restingHrBpm: number | null;
   minHrBpm: number | null;
   maxHrBpm: number | null;
@@ -262,6 +264,7 @@ const FIELD_ENDPOINT_PRIORITY: Partial<Record<DailyField, string[]>> = {
 
 const DAILY_FIELDS: DailyField[] = [
   "hrvNightAvgMs",
+  "hrvStatus",
   "restingHrBpm",
   "minHrBpm",
   "maxHrBpm",
@@ -450,7 +453,10 @@ export function normalizeGarmin(
         contribute(date, {
           endpoint: row.endpoint,
           rawPayloadId: row.id,
-          fields: { hrvNightAvgMs: num(pick(p, "hrvSummary", "lastNightAvg")) },
+          fields: {
+            hrvNightAvgMs: num(pick(p, "hrvSummary", "lastNightAvg")),
+            hrvStatus: str(pick(p, "hrvSummary", "status"))?.trim().toUpperCase() ?? null,
+          },
         });
         break;
       }

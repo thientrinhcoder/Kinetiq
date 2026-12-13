@@ -1,0 +1,125 @@
+Trạng thái tập luyện từng ngày, database kinetiq_e3_real, algo_version 1.4.0, tính lại 13/12/2026.
+86 ngày 2026-09-19 đến 2026-12-13 (84 ngày của backtest 19/09-11/12 và hai ngày sau đó).
+Nguồn tải: Training Load Garmin từng buổi (activities.training_load); ACWR = EWMA7 / max(EWMA28, 10); nhãn hiển thị đổi sau 2 ngày giữ nhãn mới.
+Cột: ngày, thứ, nhãn hiển thị, nhãn thô (luật), ACWR, tải 7 ngày, tải 28 ngày, số ngày chuỗi, buổi hợp lệ 14 ngày, HRV Status, xu hướng VO2 max, cờ.
+
+| Ngày | Thứ | Nhãn hiển thị | Nhãn thô (luật) | ACWR | 7 ngày | 28 ngày | Chuỗi | Buổi 14 ngày | HRV | VO2 max | Cờ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 19/09/2026 | T7 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 37.0 | 37.0 | 1 | 1 | BALANCED | không rõ |  |
+| 20/09/2026 | CN | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 31.3 | 31.3 | 2 | 2 | BALANCED | không rõ |  |
+| 21/09/2026 | T2 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 20.8 | 20.8 | 3 | 2 | BALANCED | không rõ |  |
+| 22/09/2026 | T3 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 15.6 | 15.6 | 4 | 2 | BALANCED | không rõ |  |
+| 23/09/2026 | T4 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 12.5 | 12.5 | 5 | 2 | BALANCED | không rõ |  |
+| 24/09/2026 | T5 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 10.4 | 10.4 | 6 | 2 | BALANCED | không rõ |  |
+| 25/09/2026 | T6 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.89 | 8.9 | 8.9 | 7 | 2 | BALANCED | không rõ |  |
+| 26/09/2026 | T7 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.73 | 58.5 | 33.7 | 8 | 5 | BALANCED | không rõ |  |
+| 27/09/2026 | CN | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.55 | 52.3 | 33.7 | 9 | 6 | BALANCED | không rõ |  |
+| 28/09/2026 | T2 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.29 | 39.2 | 30.3 | 10 | 6 | UNBALANCED | không rõ |  |
+| 29/09/2026 | T3 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.07 | 29.4 | 27.6 | 11 | 6 | UNBALANCED | không rõ |  |
+| 30/09/2026 | T4 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.87 | 22.1 | 25.3 | 12 | 6 | UNBALANCED | không rõ |  |
+| 01/10/2026 | T5 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.71 | 16.6 | 23.3 | 13 | 6 | UNBALANCED | không rõ |  |
+| 02/10/2026 | T6 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.57 | 12.4 | 21.7 | 14 | 6 | BALANCED | không rõ |  |
+| 03/10/2026 | T7 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.66 | 14.3 | 21.6 | 15 | 6 | BALANCED | không rõ |  |
+| 04/10/2026 | CN | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.53 | 10.7 | 20.2 | 16 | 5 | BALANCED | không rõ |  |
+| 05/10/2026 | T2 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.76 | 15.7 | 20.8 | 17 | 7 | BALANCED | không rõ |  |
+| 06/10/2026 | T3 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.92 | 19.8 | 21.5 | 18 | 8 | BALANCED | không rõ |  |
+| 07/10/2026 | T4 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.73 | 14.9 | 20.3 | 19 | 8 | BALANCED | không rõ |  |
+| 08/10/2026 | T5 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 2.00 | 56.8 | 28.4 | 20 | 9 | UNBALANCED | không rõ |  |
+| 09/10/2026 | T6 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.57 | 42.6 | 27.1 | 21 | 9 | UNBALANCED | không rõ |  |
+| 10/10/2026 | T7 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.24 | 32.0 | 25.9 | 22 | 6 | BALANCED | không rõ |  |
+| 11/10/2026 | CN | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.39 | 37.6 | 27.1 | 23 | 6 | BALANCED | không rõ |  |
+| 12/10/2026 | T2 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.08 | 28.2 | 26.0 | 24 | 6 | UNBALANCED | không rõ |  |
+| 13/10/2026 | T3 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.85 | 21.1 | 24.9 | 25 | 6 | UNBALANCED | không rõ |  |
+| 14/10/2026 | T4 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 1.00 | 25.4 | 25.4 | 26 | 7 | UNBALANCED | không rõ |  |
+| 15/10/2026 | T5 | Chưa đủ dữ liệu | Chưa đủ dữ liệu (1) | 0.78 | 19.0 | 24.5 | 27 | 7 | BALANCED | không rõ |  |
+| 16/10/2026 | T6 | Phục hồi | Phục hồi (5) | 0.60 | 14.3 | 23.6 | 28 | 7 | BALANCED | không rõ |  |
+| 17/10/2026 | T7 | Phục hồi | Duy trì (6) * | 0.97 | 25.3 | 26.0 | 29 | 7 | BALANCED | không rõ |  |
+| 18/10/2026 | CN | Phục hồi | Hiệu quả (7) * | 1.29 | 37.9 | 29.4 | 30 | 8 | BALANCED | không rõ |  |
+| 19/10/2026 | T2 | Hiệu quả | Hiệu quả (7) | 1.04 | 28.4 | 27.4 | 31 | 6 | BALANCED | không rõ |  |
+| 20/10/2026 | T3 | Hiệu quả | Hiệu quả (7) | 1.12 | 31.9 | 28.4 | 32 | 6 | BALANCED | không rõ |  |
+| 21/10/2026 | T4 | Hiệu quả | Duy trì (6) * | 0.90 | 23.9 | 26.5 | 33 | 6 | BALANCED | không rõ |  |
+| 22/10/2026 | T5 | Hiệu quả | Phục hồi (5) * | 0.73 | 17.9 | 24.6 | 34 | 5 | BALANCED | không rõ |  |
+| 23/10/2026 | T6 | Phục hồi | Phục hồi (5) | 0.74 | 17.9 | 24.2 | 35 | 6 | BALANCED | không rõ |  |
+| 24/10/2026 | T7 | Phục hồi | Phục hồi (5) | 0.60 | 13.4 | 22.5 | 36 | 6 | BALANCED | không rõ |  |
+| 25/10/2026 | CN | Phục hồi | Giảm sút (4) * | 0.48 | 10.1 | 21.0 | 37 | 5 | BALANCED | không rõ |  |
+| 26/10/2026 | T2 | Giảm sút | Giảm sút (4) | 0.39 | 7.6 | 19.5 | 38 | 5 | BALANCED | không rõ |  |
+| 27/10/2026 | T3 | Giảm sút | Giảm sút (4) | 0.31 | 5.7 | 18.2 | 39 | 5 | UNBALANCED | không rõ |  |
+| 28/10/2026 | T4 | Giảm sút | Giảm sút (4) | 0.25 | 4.3 | 16.9 | 40 | 4 | BALANCED | không rõ |  |
+| 29/10/2026 | T5 | Giảm sút | Giảm sút (4) | 0.20 | 3.2 | 15.8 | 41 | 4 | UNBALANCED | không rõ |  |
+| 30/10/2026 | T6 | Giảm sút | Duy trì (6) * | 0.95 | 18.1 | 19.0 | 42 | 5 | UNBALANCED | không rõ |  |
+| 31/10/2026 | T7 | Giảm sút | Quá tải (2) * | 1.65 | 42.2 | 25.6 | 43 | 5 | LOW | không rõ |  |
+| 01/11/2026 | CN | Quá tải | Quá tải (2) | 1.63 | 44.4 | 27.4 | 44 | 5 | UNBALANCED | không rõ |  |
+| 02/11/2026 | T2 | Quá tải | Hiệu quả (7) * | 1.31 | 33.3 | 25.5 | 45 | 5 | UNBALANCED | không rõ |  |
+| 03/11/2026 | T3 | Hiệu quả | Hiệu quả (7) | 1.29 | 33.6 | 26.1 | 46 | 5 | BALANCED | không rõ |  |
+| 04/11/2026 | T4 | Hiệu quả | Hiệu quả (7) | 1.04 | 25.2 | 24.3 | 47 | 5 | BALANCED | không rõ |  |
+| 05/11/2026 | T5 | Hiệu quả | Duy trì (6) * | 0.86 | 19.7 | 22.8 | 48 | 5 | BALANCED | không rõ |  |
+| 06/11/2026 | T6 | Hiệu quả | Phục hồi (5) * | 0.70 | 14.8 | 21.3 | 49 | 4 | BALANCED | không rõ |  |
+| 07/11/2026 | T7 | Hiệu quả | Hiệu quả (7) | 1.24 | 31.4 | 25.4 | 50 | 5 | BALANCED | không rõ |  |
+| 08/11/2026 | CN | Hiệu quả | Hiệu quả (7) | 1.12 | 28.0 | 24.9 | 51 | 6 | BALANCED | không rõ |  |
+| 09/11/2026 | T2 | Hiệu quả | Duy trì (6) * | 0.91 | 21.0 | 23.1 | 52 | 6 | BALANCED | không rõ |  |
+| 10/11/2026 | T3 | Duy trì | Duy trì (6) | 0.85 | 19.3 | 22.5 | 53 | 7 | UNBALANCED | không rõ |  |
+| 11/11/2026 | T4 | Duy trì | Phục hồi (5) * | 0.69 | 14.4 | 21.0 | 54 | 7 | UNBALANCED | không rõ |  |
+| 12/11/2026 | T5 | Duy trì | Không hiệu quả (3) * | 1.24 | 31.1 | 25.1 | 55 | 8 | LOW | không rõ |  |
+| 13/11/2026 | T6 | Duy trì | Duy trì (6) | 1.00 | 23.3 | 23.4 | 56 | 7 | UNBALANCED | không rõ |  |
+| 14/11/2026 | T7 | Duy trì | Quá tải (2) * | 1.78 | 59.4 | 33.3 | 57 | 8 | LOW | không rõ |  |
+| 15/11/2026 | CN | Quá tải | Quá tải (2) | 1.44 | 44.5 | 31.0 | 58 | 7 | LOW | không rõ |  |
+| 16/11/2026 | T2 | Quá tải | Quá tải (2) | 1.50 | 50.2 | 33.5 | 59 | 8 | LOW | không rõ |  |
+| 17/11/2026 | T3 | Quá tải | Quá tải (2) | 1.61 | 60.3 | 37.5 | 60 | 8 | BALANCED | không rõ |  |
+| 18/11/2026 | T4 | Quá tải | Hiệu quả (7) * | 1.30 | 45.2 | 34.9 | 61 | 8 | UNBALANCED | không rõ |  |
+| 19/11/2026 | T5 | Hiệu quả | Hiệu quả (7) | 1.19 | 41.0 | 34.4 | 62 | 9 | UNBALANCED | không rõ |  |
+| 20/11/2026 | T6 | Hiệu quả | Duy trì (6) * | 0.96 | 30.7 | 32.0 | 63 | 9 | UNBALANCED | không rõ |  |
+| 21/11/2026 | T7 | Hiệu quả | Không hiệu quả (3) * | 1.12 | 37.9 | 33.9 | 64 | 9 | LOW | không rõ |  |
+| 22/11/2026 | CN | Hiệu quả | Quá tải (2) * | 1.45 | 57.4 | 39.6 | 65 | 9 | LOW | không rõ |  |
+| 23/11/2026 | T2 | Hiệu quả | Không hiệu quả (3) * | 1.17 | 43.0 | 36.9 | 66 | 9 | LOW | không rõ |  |
+| 24/11/2026 | T3 | Hiệu quả | Hiệu quả (7) | 1.07 | 38.6 | 36.0 | 67 | 9 | UNBALANCED | không rõ |  |
+| 25/11/2026 | T4 | Hiệu quả | Hiệu quả (7) | 1.03 | 36.9 | 35.8 | 68 | 10 | UNBALANCED | không rõ |  |
+| 26/11/2026 | T5 | Hiệu quả | Duy trì (6) * | 0.83 | 27.7 | 33.3 | 69 | 9 | UNBALANCED | không rõ |  |
+| 27/11/2026 | T6 | Hiệu quả | Phục hồi (5) * | 0.67 | 20.8 | 31.0 | 70 | 9 | BALANCED | không rõ |  |
+| 28/11/2026 | T7 | Phục hồi | Phục hồi (5) | 0.54 | 15.6 | 28.9 | 71 | 7 | BALANCED | không rõ |  |
+| 29/11/2026 | CN | Phục hồi | Duy trì (6) * | 0.97 | 31.3 | 32.3 | 72 | 8 | BALANCED | không rõ |  |
+| 30/11/2026 | T2 | Phục hồi | Phục hồi (5) | 0.78 | 23.5 | 30.1 | 73 | 7 | BALANCED | không rõ |  |
+| 01/12/2026 | T3 | Phục hồi | Phục hồi (5) | 0.63 | 17.6 | 28.0 | 74 | 6 | BALANCED | không rõ |  |
+| 02/12/2026 | T4 | Phục hồi | Phục hồi (5) | 0.51 | 13.2 | 26.1 | 75 | 6 | BALANCED | không rõ |  |
+| 03/12/2026 | T5 | Phục hồi | Hiệu quả (7) * | 1.34 | 45.6 | 34.1 | 76 | 6 | BALANCED | không rõ |  |
+| 04/12/2026 | T6 | Hiệu quả | Hiệu quả (7) | 1.08 | 34.2 | 31.8 | 77 | 6 | BALANCED | không rõ |  |
+| 05/12/2026 | T7 | Hiệu quả | Duy trì (6) * | 0.87 | 25.7 | 29.6 | 78 | 5 | BALANCED | không rõ |  |
+| 06/12/2026 | CN | Hiệu quả | Phục hồi (5) * | 0.70 | 19.2 | 27.5 | 79 | 4 | BALANCED | không rõ |  |
+| 07/12/2026 | T2 | Hiệu quả | Quá tải (2) * | 1.59 | 61.5 | 38.6 | 80 | 5 | BALANCED | không rõ |  |
+| 08/12/2026 | T3 | Quá tải | Quá tải (2) | 1.53 | 61.1 | 40.1 | 81 | 5 | BALANCED | tăng |  |
+| 09/12/2026 | T4 | Quá tải | Hiệu quả (7) * | 1.23 | 45.9 | 37.3 | 82 | 4 | BALANCED | tăng |  |
+| 10/12/2026 | T5 | Quá tải | Duy trì (6) * | 0.99 | 34.4 | 34.8 | 83 | 4 | BALANCED | tăng |  |
+| 11/12/2026 | T6 | Quá tải | Phục hồi (5) * | 0.80 | 25.8 | 32.4 | 84 | 4 | BALANCED | tăng |  |
+| 12/12/2026 | T7 | Quá tải | Duy trì (6) * | 0.95 | 32.0 | 33.6 | 85 | 5 | BALANCED | tăng |  |
+| 13/12/2026 | CN | Quá tải | Phục hồi (5) * | 0.77 | 24.0 | 31.3 | 86 | 4 | BALANCED | tăng |  |
+
+* nhãn thô hôm nay khác nhãn hiển thị: nhãn mới chưa giữ đủ 2 ngày.
+
+## Phân bố nhãn hiển thị
+- Chưa đủ dữ liệu: 27/86
+- Hiệu quả: 24/86
+- Quá tải: 12/86
+- Phục hồi: 12/86
+- Duy trì: 5/86
+- Giảm sút: 6/86
+- Không hiệu quả: 0/86
+
+## Đối chiếu với training-backtest.py (training-status-compare.py)
+
+Số ngày đối chiếu: 84 (2026-09-19 -> 2026-12-11), bản lưu có 86 ngày tới 2026-12-13
+Lệch lớn nhất trên cả 84 ngày: ACWR 0.0000, tải 7 ngày 0.005, tải 28 ngày 0.005 (bản lưu làm tròn 2 chữ số)
+
+Nhãn thô, 56 ngày sau khởi động: khớp 56/56
+
+Nhãn hiển thị (2 ngày), 56 ngày: khớp 54/56
+  2026-10-17: backtest Duy trì | bản lưu Phục hồi
+  2026-10-18: backtest Duy trì | bản lưu Phục hồi
+Số lần đổi nhãn hiển thị: backtest 11/55, bản lưu 11/55
+
+Phân bố nhãn hiển thị của bản lưu:
+  Chưa đủ dữ liệu: 27/86
+  Hiệu quả: 24/86
+  Quá tải: 12/86
+  Phục hồi: 12/86
+  Duy trì: 5/86
+  Giảm sút: 6/86
+  Không hiệu quả: 0/86

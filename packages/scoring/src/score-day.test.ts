@@ -3,6 +3,7 @@ import {
   StoredSleepComponentsSchema,
   StoredStrainComponentsSchema,
   StoredStressComponentsSchema,
+  StoredTrainingStatusComponentsSchema,
 } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { computeLoad } from "./load.js";
@@ -127,7 +128,7 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
   const result = scoreDay({ ...dataset(vectorPlan), date: D });
 
   it("ghi đủ ba bản ghi Hồi phục, Giấc ngủ, Strain, nền 28 ngày nên confidence full", () => {
-    expect(result.records.map((r) => r.kind).sort()).toEqual(["recovery", "sleep", "strain"]);
+    expect(result.records.map((r) => r.kind).sort()).toEqual(["recovery", "sleep", "strain", "training_status"]);
     for (const r of result.records) expect(r.confidence).toBe("full");
   });
 
@@ -173,13 +174,16 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
       sleep: StoredSleepComponentsSchema.strict(),
       strain: StoredStrainComponentsSchema.strict(),
       stress: StoredStressComponentsSchema.strict(),
+      training_status: StoredTrainingStatusComponentsSchema.strict(),
     };
     for (const r of result.records) expect(() => shapes[r.kind].parse(r.components)).not.toThrow();
   });
 
   it("dữ liệu ngoài cửa sổ [D − 31, D + 1] không đổi kết quả", () => {
     const longer = scoreDay({ ...dataset(vectorPlan, -60), date: D });
-    expect(JSON.stringify(longer)).toBe(JSON.stringify(result));
+    // Trạng thái tập luyện đọc tới 112 ngày trước D nên không nằm trong phép so này.
+    const withoutTraining = (r: typeof result) => JSON.stringify(r.records.filter((x) => x.kind !== "training_status"));
+    expect(withoutTraining(longer)).toBe(withoutTraining(result));
   });
 });
 
@@ -218,7 +222,7 @@ describe("scoreDay: giai đoạn hiệu chỉnh của nền HRV", () => {
 
   it("n = 6: không có bản ghi Hồi phục; Giấc ngủ và Strain vẫn ghi", () => {
     const kinds = scoreDay(withHrvNights(6)).records.map((r) => r.kind).sort();
-    expect(kinds).toEqual(["sleep", "strain"]);
+    expect(kinds).toEqual(["sleep", "strain", "training_status"]);
   });
 
   it("n = 6: Giấc ngủ và Strain có điểm nhưng confidence null (nền còn đang học)", () => {
@@ -281,7 +285,7 @@ describe("scoreDay: Căng thẳng (Spec §16)", () => {
 
   it("ghi thêm bản ghi stress sau strain; value là stress.avg, nền nhịp nghỉ và HRmax trùng Strain", () => {
     const result = withStress(stressRow(resting));
-    expect(result.records.map((r) => r.kind)).toEqual(["recovery", "sleep", "strain", "stress"]);
+    expect(result.records.map((r) => r.kind)).toEqual(["recovery", "sleep", "strain", "stress", "training_status"]);
     const stress = record(result.records, "stress")!;
     const strain = record(result.records, "strain")!;
     const strainRest = strain.components.components.find((c) => c.key === "hr_rest")!.value;

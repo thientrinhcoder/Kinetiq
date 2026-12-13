@@ -11,8 +11,16 @@ describe("trang Chỉ số", () => {
     expect(html).toContain('href="/chi-so/cang-thang"');
     const stressRow = html.slice(html.indexOf("Căng thẳng") - 400, html.indexOf("Căng thẳng") + 200);
     expect(stressRow).toContain("<a ");
-    // Ba mục còn chờ vẫn là "Sắp có".
-    expect(html.match(/Sắp có/g)).toHaveLength(3);
+    // Hai mục còn chờ vẫn là "Sắp có"; "Mức gắng sức" đã thành "Tập luyện".
+    expect(html.match(/Sắp có/g)).toHaveLength(2);
+    expect(html).not.toContain("Mức gắng sức");
+  });
+
+  it("Tập luyện là liên kết tới /chi-so/tap-luyen", () => {
+    expect(html).toContain('href="/chi-so/tap-luyen"');
+    const row = html.slice(html.indexOf("Tập luyện") - 400, html.indexOf("Tập luyện") + 200);
+    expect(row).toContain("<a ");
+    expect(row).not.toContain("Sắp có");
   });
 
   it("Giấc ngủ vẫn là liên kết", () => {

@@ -9,6 +9,7 @@ import {
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  TrainingStatusDaySchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
 
@@ -78,6 +79,13 @@ export const endpoints = {
       method: "GET",
       path: `/api/stress/${encodeURIComponent(date)}`,
       response: StressDaySchema,
+    }),
+  /** Trạng thái tập luyện một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
+  trainingStatusDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/training-status/${encodeURIComponent(date)}`,
+      response: TrainingStatusDaySchema,
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),

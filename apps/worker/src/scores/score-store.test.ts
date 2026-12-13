@@ -1,4 +1,5 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { scoreDataRange, trainingDataRange } from "./score-store.js";
 
 describe("loadScoreDataset", () => {
   it.todo("đọc sleeps, daily_metrics, profiles trong [ngày nhỏ nhất − 31, ngày lớn nhất + 1] dưới withUserContext của chính người đó");
@@ -29,4 +30,19 @@ describe("recomputeUserScores khi người dùng đã bị xoá", () => {
 describe("loadScoreDataset: cân nặng", () => {
   it.todo("hồ sơ có weightKg 68.5 thì bodyWeightKg của bộ dữ liệu là 68.5 và Strain tính tải sức mạnh theo cân nặng này");
   it.todo("hồ sơ weightKg null hoặc chưa có dòng hồ sơ thì bodyWeightKg là null và cờ bodyweight_sets_skipped được giữ");
+});
+
+describe("trainingDataRange", () => {
+  it("ngày nhỏ nhất 2026-12-08: cửa sổ Strain từ 112 ngày trước, nền từ 28 ngày trước đó, VO2 max từ 40 ngày trước", () => {
+    expect(trainingDataRange(["2026-12-10", "2026-12-08"])).toEqual({
+      hrFrom: "2026-08-18",
+      baselineFrom: "2026-07-21",
+      vo2From: "2026-10-29",
+    });
+  });
+  it("rộng hơn khoảng đọc của bốn điểm đầu và danh sách rỗng ném RangeError", () => {
+    const { from } = scoreDataRange(["2026-12-08"]);
+    expect(trainingDataRange(["2026-12-08"]).hrFrom < from).toBe(true);
+    expect(() => trainingDataRange([])).toThrow(RangeError);
+  });
 });

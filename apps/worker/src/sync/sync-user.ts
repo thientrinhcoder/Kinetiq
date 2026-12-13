@@ -326,6 +326,7 @@ export async function syncUser(
         before: normalizeRows(scope, previous),
         after: replaced.data,
         removed: replaced.removed,
+        through: vietnamDateOf(deps.now ?? new Date()),
       });
       const recomputeDays = mergeDays(
         changedDays,

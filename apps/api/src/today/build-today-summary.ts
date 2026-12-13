@@ -8,7 +8,7 @@ import {
 } from "@kinetiq/contracts";
 import type { UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION, recommend } from "@kinetiq/scoring";
-import { DATA_WINDOW_DAYS, pickAlgoVersion, scoreDayFromStoredRows } from "../scores/score-day.js";
+import { DATA_WINDOW_DAYS, inScoreDay, pickAlgoVersion, scoreDayFromStoredRows } from "../scores/score-day.js";
 import { buildEnergy } from "./energy.js";
 import { buildMetricTiles } from "./metric-tiles.js";
 import { buildRecommendInput } from "./recommend-input.js";
@@ -82,7 +82,7 @@ export async function buildTodaySummary(
   const scoreDay = scoreDayFromStoredRows(date, scoreRows, days.size);
 
   const version = pickAlgoVersion(
-    new Set(scoreRows.filter((row) => row.kind !== "stress").map((row) => row.algoVersion)),
+    new Set(scoreRows.filter(inScoreDay).map((row) => row.algoVersion)),
     ALGO_VERSION,
   ) ?? ALGO_VERSION;
   const previousStrain = await readStrainByDate(tx, userId, shiftDate(date, 1 - STRAIN_DAYS), shiftDate(date, -1), version);

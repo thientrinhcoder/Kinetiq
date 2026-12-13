@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.3.0";
+export const ALGO_VERSION = "1.4.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -139,6 +139,32 @@ export const LOAD = {
   bands: { decreasingBelow: 0.8, optimalMax: 1.3, highMax: 1.5 },
   monotonyDays: 7,
   monotonyHigh: 2.0,
+} as const;
+
+/**
+ * Trạng thái tập luyện (Spec §19). Ngưỡng ACWR dùng chung sàn mãn tính với `LOAD.chronicFloor`; ngưỡng ở đây là
+ * của nhãn, tách khỏi dải tải của mục 7 (`LOAD.bands`).
+ */
+export const TRAINING_STATUS = {
+  /** Chuỗi tải không dài quá chừng này ngày trước D (phần dư khởi tạo EWMA 28 ngày còn dưới 0,3%). */
+  lookbackDays: 112,
+  /** Dưới chừng này ngày chuỗi: "Chưa đủ dữ liệu". */
+  minChainDays: 28,
+  /** Buổi hợp lệ khi tải ≥ chừng này; chỉ để đếm cho luật "chưa đủ dữ liệu". */
+  validSessionMinLoad: 10,
+  /** Cần ít nhất chừng này buổi hợp lệ trong `sessionWindowDays` ngày tới hết D. */
+  minValidSessions: 3,
+  sessionWindowDays: 14,
+  acwr: { detrainingBelow: 0.5, lowBelow: 0.8, maintainingBelow: 1.0, highAbove: 1.3, overreachingAbove: 1.5 },
+  /** HRV Status của Garmin coi là xấu. `UNBALANCED` trung tính. */
+  hrvBad: ["LOW", "POOR"],
+  vo2: { windowDays: 28, changeThreshold: 0.5, minSpanDays: 7 },
+  /** Số ngày liên tiếp cùng kết quả thô trước khi nhãn hiển thị đổi. */
+  confirmDays: 2,
+  /** Số ngày gần nhất phát lại quy tắc ổn định để nhãn một ngày không phụ thuộc điểm xuất phát. */
+  replayDays: 14,
+  /** Số ngày gần nhất liệt kê buổi tập kèm nguồn tải ở `components.sessions`. */
+  listedSessionDays: 7,
 } as const;
 
 /** Vùng nhịp tim Karvonen (Spec §8), theo % dự trữ nhịp tim. */

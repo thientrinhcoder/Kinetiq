@@ -58,7 +58,7 @@ export type SourceErrorCodeValue = (typeof sourceErrorCodes)[number];
 export const historyBackfillStatuses = ["pending", "running", "done", "failed"] as const;
 export type HistoryBackfillStatusValue = (typeof historyBackfillStatuses)[number];
 
-export const scoreKinds = ["recovery", "sleep", "strain", "stress"] as const;
+export const scoreKinds = ["recovery", "sleep", "strain", "stress", "training_status"] as const;
 export type ScoreKind = (typeof scoreKinds)[number];
 
 /** `provisional`: nền có 7–13 ngày ("Tạm tính"); `full`: từ 14 ngày. Dưới 7 ngày thì không có điểm. */
@@ -274,6 +274,11 @@ export const dailyMetrics = pgTable(
     stressUncategorizedSeconds: integer("stress_uncategorized_seconds"),
     /** Nhãn mức stress ngày của Garmin (`balanced`, `stressful`, …), giữ nguyên chuỗi nguồn trả. */
     stressQualifier: text("stress_qualifier"),
+    /**
+     * HRV Status của Garmin cho đêm ngủ kết thúc ở ngày này (`hrv-daily: hrvSummary.status`, viết hoa:
+     * `BALANCED`, `UNBALANCED`, `LOW`, `POOR`), giữ nguyên chuỗi nguồn trả. Đầu vào của Trạng thái tập luyện.
+     */
+    hrvStatus: text("hrv_status"),
     /** Calo tiêu hao cả ngày (kcal): tổng, vận động, nghỉ; `daily-summaries: calories.burned*`. */
     caloriesTotal: integer("calories_total"),
     caloriesActive: integer("calories_active"),

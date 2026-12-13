@@ -73,6 +73,13 @@ export function calibrationFor(rows: ReadonlyArray<Pick<ScoreRow, "kind" | "conf
   };
 }
 
+/**
+ * Các loại điểm có endpoint riêng (`GET /api/stress/:date`, `GET /api/training-status/:date`) nên không nằm trong
+ * `ScoreDay` và không quyết định phiên bản công thức của màn Hôm nay.
+ */
+const OWN_ENDPOINT_KINDS: readonly string[] = ["stress", "training_status"];
+export const inScoreDay = (row: { kind: string }): boolean => !OWN_ENDPOINT_KINDS.includes(row.kind);
+
 type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;
 
 /** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. `confidence` null là hợp lệ. */
@@ -89,8 +96,7 @@ export function toScoreRow(row: SelectedRow): ScoreRow {
  * hiện hành nếu có, không thì phiên bản mới nhất, rồi ghép cùng `calibrationFor`. Dòng lệch hợp đồng ném lỗi.
  */
 export function scoreDayFromStoredRows(date: string, allRows: readonly SelectedRow[], daysWithData: number): ScoreDay {
-  // Dòng `stress` có endpoint riêng (`GET /api/stress/:date`), không nằm trong `ScoreDay`.
-  const rows = allRows.filter((row) => row.kind !== "stress");
+  const rows = allRows.filter(inScoreDay);
   const version = pickAlgoVersion(new Set(rows.map((row) => row.algoVersion)), ALGO_VERSION);
   const chosen: ScoreRow[] = rows.filter((row) => row.algoVersion === version).map(toScoreRow);
   return scoreDayFromRows(date, chosen, calibrationFor(chosen, daysWithData), ALGO_VERSION);

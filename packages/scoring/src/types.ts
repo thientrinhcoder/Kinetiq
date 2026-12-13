@@ -57,6 +57,8 @@ export interface ActivityInput {
   /** Giây trong vùng 1–5 do nguồn tính, dùng khi thiếu chuỗi nhịp tim. */
   hrZoneSec: readonly [number, number, number, number, number] | null;
   strengthSets: readonly StrengthSet[];
+  /** Training Load của nguồn cho buổi này (Garmin `activityTrainingLoad`, ≥ 0); vắng thì null hoặc không có. */
+  trainingLoad?: number | null;
 }
 
 /** Dữ liệu một ngày sinh lý cho Strain. */
@@ -108,7 +110,11 @@ export type ScoreFlag =
   /** Thiếu HRmax hoặc nhịp nghỉ nền (hoặc HRmax ≤ nhịp nghỉ) nên không tính được Căng thẳng (Spec §16). */
   | "stress_not_computable"
   /** Chưa có cân nặng nên bỏ các hiệp không tạ khỏi tải cơ bắp (Spec §6.4). */
-  | "bodyweight_sets_skipped";
+  | "bodyweight_sets_skipped"
+  /** Có buổi không có Training Load lẫn TRIMP nên bị bỏ khỏi tải (Spec §19.1). */
+  | "session_load_missing"
+  /** Có buổi trong 7 ngày gần nhất phải dùng TRIMP thay Training Load của nguồn (Spec §19.1). */
+  | "trimp_fallback_used";
 
 /** Một thành phần của điểm cho phần "Vì sao". */
 export interface ScoreComponent {
