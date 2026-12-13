@@ -1,7 +1,7 @@
 "use client";
 
 import type { Profile } from "@kinetiq/contracts";
-import { CircleCheck, FlaskConical, Info, Pencil, X } from "lucide-react";
+import { CircleCheck, FlaskConical, Info, Pencil, Scale, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -21,6 +21,7 @@ import {
   savedProfileMessage,
 } from "./health-profile-copy";
 import {
+  BODY_MEASUREMENTS_PATH,
   currentVnYear,
   LAB_RESULTS_PATH,
   profileEditHref,
@@ -34,7 +35,7 @@ function ProfileSkeleton() {
   return (
     <LoadingState title="Đang tải hồ sơ sức khoẻ…" className="border-t border-border">
       <div className="divide-y divide-border">
-        {Array.from({ length: 6 }, (_, index) => (
+        {Array.from({ length: 5 }, (_, index) => (
           <div key={index} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="w-2/5" />
@@ -59,8 +60,8 @@ function SavedStrip({ notice, onClose }: { notice: SavedProfileNotice; onClose: 
 }
 
 /**
- * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: sáu dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ
- * và dòng vào **Kết quả xét nghiệm**. Dòng xét nghiệm hiện cả khi hồ sơ không tải được.
+ * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: năm dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ
+ * và hai dòng vào **Số đo cơ thể** và **Kết quả xét nghiệm**, hiện cả khi hồ sơ không tải được.
  */
 export function HealthProfileCard({
   scenario,
@@ -170,7 +171,15 @@ export function HealthProfileCard({
         </dl>
       ) : null}
 
-      <ul aria-label="Kết quả xét nghiệm" className="border-t border-border">
+      <ul aria-label="Số đo và xét nghiệm" className="divide-y divide-border border-t border-border">
+        <li>
+          <ListRow
+            href={BODY_MEASUREMENTS_PATH}
+            icon={<Scale />}
+            title="Số đo cơ thể"
+            description="Cân nặng, tỷ lệ mỡ, khối lượng cơ theo từng lần khám"
+          />
+        </li>
         <li>
           <ListRow
             href={LAB_RESULTS_PATH}

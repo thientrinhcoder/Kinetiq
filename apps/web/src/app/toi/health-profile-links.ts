@@ -4,6 +4,7 @@ import { getVnDateParts } from "@/lib/format";
 export const PROFILE_PATH = "/toi";
 export const PROFILE_EDIT_PATH = "/toi/ho-so";
 export const LAB_RESULTS_PATH = "/toi/xet-nghiem";
+export const BODY_MEASUREMENTS_PATH = "/toi/so-do-co-the";
 
 /** Tham số báo cho `/toi` biết vừa lưu hồ sơ (`da-luu=ho-so`) và có tính lại điểm không (`tinh-lai=1`). */
 const SAVED_PARAM = "da-luu";

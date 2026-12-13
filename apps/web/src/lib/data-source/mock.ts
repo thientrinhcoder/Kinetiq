@@ -14,6 +14,7 @@ import {
   type ExtractLabResultsResponse,
   type LabExtractStatusResponse,
   type LabResult,
+  type ManualBodyMeasurement,
   type Profile,
   type SourceConnection,
   type SourceErrorCode,
@@ -358,6 +359,39 @@ const profileStores = new Map<MockScenario, Profile>();
 const labResultStores = new Map<MockScenario, LabResult[]>();
 let mockLabCounter = 0;
 
+/** Hai lần khám mẫu (InBody ở phòng khám), mới nhất trước. */
+const MOCK_BODY_MEASUREMENTS: readonly ManualBodyMeasurement[] = [
+  {
+    measureDate: "2026-12-05",
+    weightKg: 68.4,
+    bodyFatPct: 22.5,
+    muscleMassKg: 49.8,
+    boneMassKg: 2.9,
+    bodyWaterPct: 55.1,
+    visceralFat: 7,
+    metabolicAge: 34,
+    updatedAt: "2026-12-05T03:10:00.000Z",
+  },
+  {
+    measureDate: "2026-09-12",
+    weightKg: 70.1,
+    bodyFatPct: 24.0,
+    muscleMassKg: 49.1,
+    boneMassKg: null,
+    bodyWaterPct: null,
+    visceralFat: null,
+    metabolicAge: null,
+    updatedAt: "2026-09-12T02:40:00.000Z",
+  },
+];
+
+/** Lần khám giả lập theo kịch bản, giữ ở mức module như kết quả xét nghiệm. */
+const bodyMeasurementStores = new Map<MockScenario, ManualBodyMeasurement[]>();
+
+function bodyNotFound(): ApiClientError {
+  return new ApiClientError({ kind: "http", status: 404, code: "NOT_FOUND", serverMessage: "Không tìm thấy lần khám ngày này." });
+}
+
 /** UUID v4 hợp lệ, tăng dần, cho dòng xét nghiệm mới. */
 function nextMockLabId(): string {
   mockLabCounter += 1;
@@ -522,6 +556,14 @@ export function createMockDataSource({
     return connection;
   };
 
+  const readBodyMeasurements = (): ManualBodyMeasurement[] => {
+    let list = bodyMeasurementStores.get(scenario);
+    if (!list) {
+      list = scenario === "no-data" ? [] : structuredClone([...MOCK_BODY_MEASUREMENTS]);
+      bodyMeasurementStores.set(scenario, list);
+    }
+    return list;
+  };
   const readLabResults = (): LabResult[] => {
     let results = labResultStores.get(scenario);
     if (!results) {
@@ -668,6 +710,31 @@ export function createMockDataSource({
         return next;
       }),
 
+    getBodyMeasurements: () => respondLater(() => structuredClone(readBodyMeasurements())),
+    saveBodyMeasurement: (date, request) =>
+      respondLater(() => {
+        const saved: ManualBodyMeasurement = {
+          measureDate: date,
+          weightKg: request.weightKg ?? null,
+          bodyFatPct: request.bodyFatPct ?? null,
+          muscleMassKg: request.muscleMassKg ?? null,
+          boneMassKg: request.boneMassKg ?? null,
+          bodyWaterPct: request.bodyWaterPct ?? null,
+          visceralFat: request.visceralFat ?? null,
+          metabolicAge: request.metabolicAge ?? null,
+          updatedAt: nowIso(),
+        };
+        const rest = readBodyMeasurements().filter((m) => m.measureDate !== date);
+        bodyMeasurementStores.set(scenario, [...rest, saved].sort((a, b) => b.measureDate.localeCompare(a.measureDate)));
+        return saved;
+      }),
+    deleteBodyMeasurement: async (date) => {
+      await respondLater(() => {
+        const list = readBodyMeasurements();
+        if (!list.some((m) => m.measureDate === date)) throw bodyNotFound();
+        bodyMeasurementStores.set(scenario, list.filter((m) => m.measureDate !== date));
+      });
+    },
     getLabResults: () => respondLater(() => sortLabResults(readLabResults())),
     createLabResults: (request) =>
       respondLater(() => {

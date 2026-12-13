@@ -11,6 +11,8 @@ import type {
   MetricScreenResponseMap,
   LabExtractStatusResponse,
   LabResult,
+  ManualBodyMeasurement,
+  UpsertBodyMeasurementRequest,
   Profile,
   SourceConnection,
   SyncRequest,
@@ -70,6 +72,15 @@ export interface DataSource {
    * `path` với câu tiếng Việt hiển thị được; 503 nghĩa là hồ sơ chưa đổi.
    */
   updateProfile(request: UpdateProfileRequest): Promise<Profile>;
+  /** Lần khám tự nhập số đo cơ thể (`GET /api/me/body-measurements`), mới nhất trước. */
+  getBodyMeasurements(): Promise<ManualBodyMeasurement[]>;
+  /**
+   * Thêm hoặc thay lần khám của ngày `date` (`PUT /api/me/body-measurements/:date`). Lỗi 400 mang `details[]`
+   * theo trường với câu tiếng Việt; 503 nghĩa là lần khám chưa đổi.
+   */
+  saveBodyMeasurement(date: string, request: UpsertBodyMeasurementRequest): Promise<ManualBodyMeasurement>;
+  /** Xoá lần khám của ngày `date` (`DELETE /api/me/body-measurements/:date`); 404 khi không còn. */
+  deleteBodyMeasurement(date: string): Promise<void>;
   /** Kết quả xét nghiệm của người đang đăng nhập (`GET /api/me/lab-results`), ngày khám mới nhất trước. */
   getLabResults(): Promise<LabResult[]>;
   /**

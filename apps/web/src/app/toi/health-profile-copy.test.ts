@@ -16,7 +16,6 @@ const empty: Profile = {
   birthYear: null,
   sex: "unspecified",
   sleepNeedBaseMin: null,
-  weightKg: null,
   heightCm: null,
   smokingStatus: "unspecified",
   smokingQuitYear: null,
@@ -78,18 +77,17 @@ describe("formatSmoking", () => {
 });
 
 describe("buildProfileRows", () => {
-  it("hồ sơ trống: sáu dòng đúng thứ tự, giá trị trống là null, nhu cầu ngủ vẫn có số", () => {
+  it("hồ sơ trống: năm dòng đúng thứ tự, giá trị trống là null, nhu cầu ngủ vẫn có số", () => {
     const rows = buildProfileRows(empty, YEAR);
     expect(rows.map((row) => row.label)).toEqual([
       "Năm sinh",
       "Giới tính",
-      "Cân nặng",
       "Chiều cao",
       "Nhu cầu ngủ",
       "Hút thuốc",
     ]);
-    expect(rows.map((row) => row.value)).toEqual([null, null, null, null, "7g30p", null]);
-    expect(rows[4]?.explanation).toBe(
+    expect(rows.map((row) => row.value)).toEqual([null, null, null, "7g30p", null]);
+    expect(rows[3]?.explanation).toBe(
       "Mặc định vì chưa có năm sinh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
     );
   });
@@ -100,15 +98,14 @@ describe("buildProfileRows", () => {
         birthYear: 1988,
         sex: "female",
         sleepNeedBaseMin: null,
-        weightKg: 68.5,
         heightCm: 172,
         smokingStatus: "former",
         smokingQuitYear: 2019,
       },
       YEAR,
     );
-    expect(rows.map((row) => row.value)).toEqual(["1988", "Nữ", "68,5 kg", "172 cm", "7g30p", "Đã bỏ từ 2019"]);
-    expect(rows[4]?.explanation.startsWith("Mặc định theo tuổi. ")).toBe(true);
+    expect(rows.map((row) => row.value)).toEqual(["1988", "Nữ", "172 cm", "7g30p", "Đã bỏ từ 2019"]);
+    expect(rows[3]?.explanation.startsWith("Mặc định theo tuổi. ")).toBe(true);
   });
 });
 

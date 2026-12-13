@@ -10,6 +10,9 @@ import {
   MetricCatalogResponseSchema,
   LabExtractStatusResponseSchema,
   LabResultListResponseSchema,
+  ManualBodyMeasurementListResponseSchema,
+  ManualBodyMeasurementSchema,
+  UpsertBodyMeasurementRequestSchema,
   LabResultSchema,
   ProfileSchema,
   ScoreDaySchema,
@@ -137,6 +140,27 @@ export const endpoints = {
     request: UpdateProfileRequestSchema,
     response: ProfileSchema,
   }),
+  /** Lần khám tự nhập số đo cơ thể, mới nhất trước; chưa có thì `measurements: []`. */
+  bodyMeasurements: defineEndpoint({
+    method: "GET",
+    path: "/api/me/body-measurements",
+    response: ManualBodyMeasurementListResponseSchema,
+  }),
+  /** Thêm hoặc thay lần khám của ngày `date`. 503 khi chưa xếp được việc tính lại điểm (lần khám chưa đổi). */
+  upsertBodyMeasurement: (date: string) =>
+    defineEndpoint({
+      method: "PUT",
+      path: `/api/me/body-measurements/${encodeURIComponent(date)}`,
+      request: UpsertBodyMeasurementRequestSchema,
+      response: ManualBodyMeasurementSchema,
+    }),
+  /** Xoá lần khám của ngày `date` (204); 404 khi không có. */
+  deleteBodyMeasurement: (date: string) =>
+    defineEndpoint({
+      method: "DELETE",
+      path: `/api/me/body-measurements/${encodeURIComponent(date)}`,
+      response: NoContentSchema,
+    }),
   /** Kết quả xét nghiệm của người đang đăng nhập, ngày khám mới nhất trước; chưa có thì `results: []`. */
   labResults: defineEndpoint({ method: "GET", path: "/api/me/lab-results", response: LabResultListResponseSchema }),
   /** Thêm nhiều dòng của một lần khám trong một giao dịch (201); trả các dòng vừa lưu. */

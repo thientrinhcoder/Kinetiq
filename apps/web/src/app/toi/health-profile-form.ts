@@ -1,4 +1,4 @@
-import { HEIGHT_CM_RANGE, SLEEP_NEED_BASE_RANGE, WEIGHT_KG_RANGE } from "@kinetiq/contracts";
+import { HEIGHT_CM_RANGE, SLEEP_NEED_BASE_RANGE } from "@kinetiq/contracts";
 import type { Profile, Sex, SmokingStatus, UpdateProfileRequest } from "@kinetiq/contracts";
 import { formatDuration, parseDecimalInput } from "@/lib/format";
 import { defaultSleepNeedMin } from "./health-profile-copy";
@@ -9,7 +9,6 @@ import { defaultSleepNeedMin } from "./health-profile-copy";
 export type ProfileFieldKey =
   | "birthYear"
   | "sex"
-  | "weightKg"
   | "heightCm"
   | "sleepNeedBaseMin"
   | "smokingStatus"
@@ -18,7 +17,6 @@ export type ProfileFieldKey =
 export const PROFILE_FIELD_KEYS: readonly ProfileFieldKey[] = [
   "birthYear",
   "sex",
-  "weightKg",
   "heightCm",
   "sleepNeedBaseMin",
   "smokingStatus",
@@ -29,7 +27,6 @@ export const PROFILE_FIELD_KEYS: readonly ProfileFieldKey[] = [
 export const PROFILE_FIELD_LABELS: Record<ProfileFieldKey, string> = {
   birthYear: "Năm sinh",
   sex: "Giới tính",
-  weightKg: "Cân nặng",
   heightCm: "Chiều cao",
   sleepNeedBaseMin: "Nhu cầu ngủ",
   smokingStatus: "Hút thuốc",
@@ -40,7 +37,6 @@ export const PROFILE_FIELD_LABELS: Record<ProfileFieldKey, string> = {
 export const PROFILE_FIELD_IDS: Record<ProfileFieldKey, string> = {
   birthYear: "nam-sinh",
   sex: "gioi-tinh",
-  weightKg: "can-nang",
   heightCm: "chieu-cao",
   sleepNeedBaseMin: "nhu-cau-ngu",
   smokingStatus: "hut-thuoc",
@@ -53,7 +49,6 @@ export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
 export interface ProfileFormState {
   birthYear: string;
   sex: Sex;
-  weightKg: string;
   heightCm: string;
   sleepNeedBaseMin: string;
   smokingStatus: SmokingStatus;
@@ -71,7 +66,6 @@ export function profileToFormState(profile: Profile): ProfileFormState {
   return {
     birthYear: profile.birthYear === null ? "" : String(profile.birthYear),
     sex: profile.sex,
-    weightKg: numberToInput(profile.weightKg),
     heightCm: numberToInput(profile.heightCm),
     sleepNeedBaseMin: profile.sleepNeedBaseMin === null ? "" : String(profile.sleepNeedBaseMin),
     smokingStatus: profile.smokingStatus,
@@ -106,15 +100,6 @@ export function validateProfileForm(state: ProfileFormState, currentYear: number
   const birthYear = parseYear(state.birthYear, currentYear);
   if (Number.isNaN(birthYear)) errors.birthYear = `Năm sinh phải từ ${MIN_YEAR} đến ${currentYear}.`;
 
-  const weightText = state.weightKg.trim();
-  if (weightText !== "") {
-    const raw = parseDecimalInput(weightText);
-    if (raw === null || Number.isNaN(raw)) errors.weightKg = "Cân nặng phải là số, ví dụ 68,5.";
-    else if (Number.isNaN(parseMeasure(weightText, WEIGHT_KG_RANGE))) {
-      errors.weightKg = `Cân nặng phải từ ${WEIGHT_KG_RANGE.min} đến ${WEIGHT_KG_RANGE.max} kg.`;
-    }
-  }
-
   const heightText = state.heightCm.trim();
   if (heightText !== "") {
     const raw = parseDecimalInput(heightText);
@@ -148,8 +133,6 @@ export function buildProfilePatch(profile: Profile, state: ProfileFormState, cur
   const birthYear = parseYear(state.birthYear, currentYear);
   if (birthYear !== profile.birthYear) patch.birthYear = birthYear;
   if (state.sex !== profile.sex) patch.sex = state.sex;
-  const weightKg = parseDecimalInput(state.weightKg);
-  if (weightKg !== profile.weightKg) patch.weightKg = weightKg;
   const heightCm = parseDecimalInput(state.heightCm);
   if (heightCm !== profile.heightCm) patch.heightCm = heightCm;
   const sleepNeed = parseSleepNeed(state.sleepNeedBaseMin);
@@ -166,14 +149,9 @@ export function buildProfilePatch(profile: Profile, state: ProfileFormState, cur
   return patch;
 }
 
-/** Đổi năm sinh, giới tính, cân nặng hoặc nhu cầu ngủ thì API xếp việc tính lại điểm 28 ngày gần nhất. */
+/** Đổi năm sinh, giới tính hoặc nhu cầu ngủ thì API xếp việc tính lại điểm 28 ngày gần nhất. */
 export function patchRecalculatesScores(patch: UpdateProfileRequest): boolean {
-  return (
-    patch.birthYear !== undefined ||
-    patch.sex !== undefined ||
-    patch.weightKg !== undefined ||
-    patch.sleepNeedBaseMin !== undefined
-  );
+  return patch.birthYear !== undefined || patch.sex !== undefined || patch.sleepNeedBaseMin !== undefined;
 }
 
 export interface SleepNeedOption {
