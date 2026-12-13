@@ -70,9 +70,9 @@ Nhu cầu ngủ luôn có số vì công thức luôn có nền:
 
 | Trường hợp | Giá trị | Dòng giải thích thêm đằng trước câu "Dùng để …" |
 |---|---|---|
-| `sleepNeedBaseMin` có số (người dùng tự chỉnh), ví dụ 480 | `8g` | `Bạn tự chỉnh.` |
+| `sleepNeedBaseMin` có số (người dùng tự chỉnh), ví dụ 480 | `8g00p` | `Bạn tự chỉnh.` |
 | `null`, có năm sinh, 18–64 tuổi | `7g30p` | `Mặc định theo tuổi.` |
-| `null`, có năm sinh, ≤ 17 tuổi / ≥ 65 tuổi | `8g30p` / `7g` | `Mặc định theo tuổi.` |
+| `null`, có năm sinh, ≤ 17 tuổi / ≥ 65 tuổi | `8g30p` / `7g00p` | `Mặc định theo tuổi.` |
 | `null`, chưa có năm sinh | `7g30p` | `Mặc định vì chưa có năm sinh.` |
 
 Ví dụ dòng đầy đủ: **Nhu cầu ngủ** `7g30p` · *Mặc định theo tuổi. Dùng để chấm điểm Giấc ngủ và gợi ý
