@@ -280,18 +280,6 @@ function EditForm({ profile, scenario }: { profile: Profile; scenario?: MockScen
         </div>
 
         <TextField
-          id={PROFILE_FIELD_IDS.weightKg}
-          label={HEALTH_PROFILE_FIELDS.weightKg.label}
-          hint={HEALTH_PROFILE_FIELDS.weightKg.explanation}
-          error={errors.weightKg}
-          inputMode="decimal"
-          suffix="kg"
-          value={state.weightKg}
-          readOnly={saving}
-          onChange={(event) => update("weightKg", event.target.value)}
-        />
-
-        <TextField
           id={PROFILE_FIELD_IDS.heightCm}
           label={HEALTH_PROFILE_FIELDS.heightCm.label}
           hint={HEALTH_PROFILE_FIELDS.heightCm.explanation}

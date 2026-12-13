@@ -13,6 +13,7 @@ import { viewMetric } from "@/lib/metrics/metric-display";
 import { BodyComposition } from "./body-composition";
 import {
   ACTIVITY_CARDS,
+  bodyMeasurementsHref,
   BODY_CARDS,
   BODY_UNSUPPORTED_CODES,
   noteText,
@@ -20,6 +21,7 @@ import {
   type BodyTrendCardSpec,
 } from "./body-model";
 import { BodyNeverWeighed } from "./body-never-weighed";
+import { BodySources } from "./body-sources";
 
 interface Common {
   date: string;
@@ -78,13 +80,14 @@ export async function BodyBody({ date, today, range, scenario }: BodyBodyProps) 
       <Section slot="body" title="Cơ thể" titleId="co-the-tieu-de">
         <CyclePhaseCard metrics={screen.metrics} date={date} today={today} />
         {neverWeighed ? (
-          <BodyNeverWeighed />
+          <BodyNeverWeighed href={bodyMeasurementsHref(scenario)} />
         ) : (
           <>
             {BODY_CARDS.map((spec) => (
               <TrendCardSlot key={spec.metric} spec={spec} metrics={screen.metrics} common={common} />
             ))}
             <BodyComposition metrics={screen.metrics} date={date} />
+            <BodySources sources={screen.bodySources} href={bodyMeasurementsHref(scenario)} />
           </>
         )}
       </Section>

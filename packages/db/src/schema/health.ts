@@ -37,6 +37,13 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
 export const dataSources = ["garmin"] as const;
 export type DataSource = (typeof dataSources)[number];
 
+/**
+ * Nguồn của một lần đo cơ thể: Garmin, hoặc `manual` khi người dùng tự nhập từ lần khám; trùng
+ * `BodyMeasurementSource` của `@kinetiq/contracts`. Chỉ bảng `body_measurements` nhận `manual`.
+ */
+export const bodyMeasurementSources = ["garmin", "manual"] as const;
+export type BodyMeasurementSourceValue = (typeof bodyMeasurementSources)[number];
+
 /** `backfill`: một khúc của lần nạp lịch sử lần đầu (`history_backfills`). */
 export const syncTriggers = ["schedule", "manual", "morning", "backfill"] as const;
 export type SyncTrigger = (typeof syncTriggers)[number];
@@ -72,9 +79,6 @@ export type ProfileSex = (typeof profileSexes)[number];
 
 /** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1); trùng `SLEEP_NEED_BASE_RANGE` của contracts. */
 export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
-
-/** Cân nặng người dùng nhập, kg; trùng `WEIGHT_KG_RANGE` của contracts. */
-export const weightKgRange = { min: 30, max: 250 } as const;
 
 /** Chiều cao người dùng nhập, cm; trùng `HEIGHT_CM_RANGE` của contracts. */
 export const heightCmRange = { min: 100, max: 230 } as const;
@@ -519,8 +523,6 @@ export const profiles = pgTable(
     birthYear: integer("birth_year"),
     sex: text("sex").notNull().default("unspecified"),
     sleepNeedBaseMin: integer("sleep_need_base_min"),
-    /** Cân nặng (kg), null khi chưa nhập; là đầu vào tải sức mạnh của Strain. */
-    weightKg: real("weight_kg"),
     /** Chiều cao (cm), null khi chưa nhập; chưa vào công thức điểm nào. */
     heightCm: real("height_cm"),
     smokingStatus: text("smoking_status").notNull().default("unspecified"),
@@ -537,10 +539,6 @@ export const profiles = pgTable(
     check(
       "profiles_sleep_need_base_min_check",
       sql`${t.sleepNeedBaseMin} between ${sql.raw(String(sleepNeedBaseRange.min))} and ${sql.raw(String(sleepNeedBaseRange.max))}`,
-    ),
-    check(
-      "profiles_weight_kg_check",
-      sql`${t.weightKg} between ${sql.raw(String(weightKgRange.min))} and ${sql.raw(String(weightKgRange.max))}`,
     ),
     check(
       "profiles_height_cm_check",
@@ -817,7 +815,11 @@ export const fitnessMetrics = pgTable(
   ],
 );
 
-/** Cân nặng và thành phần cơ thể (`weight`), lần cân sau cùng của mỗi ngày; khối lượng đổi gam sang kg. */
+/**
+ * Cân nặng và thành phần cơ thể, mỗi nguồn một dòng mỗi ngày. Dòng `garmin` là lần cân sau cùng của ngày
+ * (`weight`, khối lượng đổi gam sang kg); dòng `manual` là lần khám người dùng tự nhập, không có bản thô.
+ * Mỗi chỉ số lấy lần đo mới nhất có giá trị, trùng ngày thì `manual` thắng (`mergeLatestBody`).
+ */
 export const bodyMeasurements = pgTable(
   "body_measurements",
   {
@@ -841,7 +843,8 @@ export const bodyMeasurements = pgTable(
   (t) => [
     unique("body_measurements_natural_key").on(t.userId, t.source, t.measureDate),
     rawPayloadReference("body_measurements_raw_payload_fk", t),
-    check("body_measurements_source_check", oneOf(t.source, dataSources)),
+    check("body_measurements_source_check", oneOf(t.source, bodyMeasurementSources)),
+    check("body_measurements_manual_raw_check", sql`${t.source} <> 'manual' or ${t.rawPayloadId} is null`),
     check("body_measurements_weight_check", sql`${t.weightKg} is null or ${t.weightKg} > 0`),
   ],
 );

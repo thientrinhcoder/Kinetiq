@@ -3,12 +3,23 @@ import {
   FitnessScreenResponseSchema,
   buildScreenMetrics,
   buildScreenSeries,
+  type BodyMetricSource,
   type BodyScreenResponse,
   type FitnessScreenResponse,
   type MetricCode,
   type MetricInput,
 } from "@kinetiq/contracts";
-import { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, sourceHrProfiles, type UserTransaction } from "@kinetiq/db";
+import {
+  bodyMeasurements,
+  cycleDays,
+  dailyMetrics,
+  fitnessMetrics,
+  BODY_MEASUREMENT_COLUMNS,
+  readLatestBody,
+  sourceHrProfiles,
+  type MergedBody,
+  type UserTransaction,
+} from "@kinetiq/db";
 import {
   BODY_COLUMNS,
   CYCLE_COLUMNS,
@@ -16,11 +27,12 @@ import {
   FITNESS_COLUMNS,
   HR_PROFILE_COLUMNS,
   applyNeverSeen,
+  type BodyRow,
   codesOf,
   readEverSeen,
   valuesFromRow,
 } from "./metric-columns.js";
-import { readCycleRow, readDailyRow, readHrProfile, readLatestBody, readLatestFitness } from "./screen-reads.js";
+import { readCycleRow, readDailyRow, readHrProfile, readLatestFitness } from "./screen-reads.js";
 import { forScreen } from "./screen-helpers.js";
 import { screenHeader, type ScreenContext } from "./screen-context.js";
 
@@ -74,22 +86,41 @@ export async function buildFitnessScreen(tx: UserTransaction, ctx: ScreenContext
   });
 }
 
+/** Số đo đã gộp thành một dòng cho `valuesFromRow`, kèm nguồn và ngày đo của từng mã có số. */
+export function bodyRowAndSources(merged: MergedBody): { row: BodyRow; sources: BodyMetricSource[] } {
+  const row = Object.fromEntries(BODY_MEASUREMENT_COLUMNS.map((c) => [c, null])) as BodyRow;
+  const sources: BodyMetricSource[] = [];
+  for (const spec of BODY_COLUMNS) {
+    const picked = merged[spec.column];
+    row[spec.column] = picked?.value ?? null;
+    if (picked) sources.push({ code: spec.code, source: picked.source, measureDate: picked.measureDate });
+  }
+  return { row, sources };
+}
+
 /** Màn Sinh hoạt và cơ thể của ngày D: bước, tầng, calo, nước của D; lần cân gần nhất không sau D; giai đoạn chu kỳ. */
 export async function buildBodyScreen(tx: UserTransaction, ctx: ScreenContext): Promise<BodyScreenResponse> {
   const { userId, date } = ctx;
   const daily = forScreen(DAILY_COLUMNS, "body");
   const day = await readDailyRow(tx, userId, date);
-  const body = await readLatestBody(tx, userId, date);
+  const body = bodyRowAndSources(await readLatestBody(tx, userId, date));
   const cycle = await readCycleRow(tx, userId, date);
-  const values = { ...valuesFromRow(day, daily), ...valuesFromRow(body, BODY_COLUMNS), ...valuesFromRow(cycle, CYCLE_COLUMNS) };
+  const values = {
+    ...valuesFromRow(day, daily),
+    ...valuesFromRow(body.row, BODY_COLUMNS),
+    ...valuesFromRow(cycle, CYCLE_COLUMNS),
+  };
+  // BMI của lần khám tự nhập tính lúc đọc nên không có trong cột; mã đang có số thì coi như đã từng thấy.
   const seen = new Set([
     ...(await readEverSeen(tx, dailyMetrics, userId, daily)),
     ...(await readEverSeen(tx, bodyMeasurements, userId, BODY_COLUMNS)),
     ...(await readEverSeen(tx, cycleDays, userId, CYCLE_COLUMNS)),
+    ...body.sources.map((s) => s.code),
   ]);
   return BodyScreenResponseSchema.parse({
     ...screenHeader("body", ctx),
     metrics: buildScreenMetrics("body", applyNeverSeen(values, codesOf(daily, BODY_COLUMNS, CYCLE_COLUMNS), seen, ctx.hasAnyData)),
     series: buildScreenSeries("body", {}),
+    bodySources: body.sources,
   });
 }

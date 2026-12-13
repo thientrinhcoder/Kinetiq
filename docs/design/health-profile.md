@@ -61,8 +61,7 @@ khớp đặc tả công thức; thẻ và gợi ý dưới ô dùng **cùng m�
 |---|---|---|---|---|---|
 | `birthYear` | Năm sinh | `1988` | `Chưa nhập` | Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi. | §5.1 nền theo tuổi; §6.1 `208 − 0,7 × tuổi` |
 | `sex` | Giới tính | `Nam`, `Nữ` | `Chưa nhập` (`unspecified`) | Dùng để tính Strain. | §6.2 hệ số `b` 1,92 / 1,67 / 1,80 |
-| `weightKg` | Cân nặng | `68 kg`, `68,5 kg` | `Chưa nhập` | Dùng để tính lượng nước gợi ý mỗi ngày. | §10.5 `30 × kg` |
-| `heightCm` | Chiều cao | `172 cm` | `Chưa nhập` | Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq. | §15.2 BMI, chưa làm (#238) |
+| `heightCm` | Chiều cao | `172 cm` | `Chưa nhập` | Dùng để tính BMI từ cân nặng của lần khám. Sau này dùng cho Tuổi Kinetiq. | BMI của lần khám tự nhập; §15.2 chưa làm (#238) |
 | `sleepNeedBaseMin` | Nhu cầu ngủ | `7g30p` | không bao giờ trống, xem dưới | Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ. | §5.1, §5.4 |
 | `smokingStatus` + `smokingQuitYear` | Hút thuốc | `Chưa từng hút`, `Đã bỏ từ 2019`, `Đã bỏ`, `Đang hút` | `Chưa nhập` (`unspecified`) | Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq. | §15.2, chưa làm |
 
@@ -96,11 +95,12 @@ hiện có: `<section aria-labelledby="tieu-de-ho-so-suc-khoe">` nền `surface`
 | Đầu thẻ | `div p-4 pb-3` + `CardHeader` | `h2#tieu-de-ho-so-suc-khoe` `text-headline` "Hồ sơ sức khoẻ"; bên phải `Link` tô `buttonVariants({ variant: "ghost", size: "sm" })` biểu tượng `Pencil` chữ **Sửa**, `href="/toi/ho-so"`, `aria-label="Sửa hồ sơ sức khoẻ"` |
 | Mô tả | `p` `text-footnote text-text-muted` mt-1 | "Chỉ bạn sửa được hồ sơ này. Kinetiq dùng nó để tính điểm cho đúng với bạn." |
 | Lời nhắc khi thiếu | `p` `text-footnote text-text` có biểu tượng `Info` 16px, chỉ hiện khi `birthYear = null` **hoặc** `sex = unspecified` | "Nhập năm sinh và giới tính để điểm Strain và Giấc ngủ chính xác hơn." |
-| Sáu dòng | `<dl>` `border-t border-border divide-y divide-border`; mỗi dòng `div px-4 py-3` | Hàng 1: `dt` nhãn `text-body text-text-muted` bên trái, `dd` giá trị `text-headline text-text font-numeric tabular-nums` bên phải (hoặc `Chưa nhập`). Hàng 2: `dd` thứ hai `text-footnote text-text-subtle` là dòng giải thích, xuống dòng tự do |
-| Dòng liên kết | `ul border-t border-border` > `li` > `ListRow` | `icon={<FlaskConical />}`, `title="Kết quả xét nghiệm"`, `description="Nhập tay hoặc chụp phiếu khám"`, `href="/toi/xet-nghiem"` |
+| Năm dòng | `<dl>` `border-t border-border divide-y divide-border`; mỗi dòng `div px-4 py-3` | Hàng 1: `dt` nhãn `text-body text-text-muted` bên trái, `dd` giá trị `text-headline text-text font-numeric tabular-nums` bên phải (hoặc `Chưa nhập`). Hàng 2: `dd` thứ hai `text-footnote text-text-subtle` là dòng giải thích, xuống dòng tự do |
+| Dòng liên kết | `ul border-t border-border divide-y divide-border` > hai `li` > `ListRow` | `icon={<Scale />}`, `title="Số đo cơ thể"`, `description="Cân nặng, tỷ lệ mỡ, khối lượng cơ theo từng lần khám"`, `href="/toi/so-do-co-the"` (§12); rồi `icon={<FlaskConical />}`, `title="Kết quả xét nghiệm"`, `description="Nhập tay hoặc chụp phiếu khám"`, `href="/toi/xet-nghiem"` |
 
-Thứ tự sáu dòng cố định: Năm sinh, Giới tính, Cân nặng, Chiều cao, Nhu cầu ngủ, Hút thuốc. Dòng
-không bấm được (một liên kết **Sửa** cho cả thẻ, tránh sáu điểm dừng Tab cùng đích).
+Thứ tự năm dòng cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc. Cân nặng không còn ở hồ
+sơ: nó đổi theo từng lần khám nên nằm ở **Số đo cơ thể** (§12). Dòng không bấm được (một liên kết **Sửa** cho cả
+thẻ, tránh năm điểm dừng Tab cùng đích).
 
 ### 3.2 Bố cục 402×874
 
@@ -122,9 +122,6 @@ Nội dung bắt đầu ở y = 122 (đầu trang 114 + `pt-2`), rộng 370, tro
  │ │ Giới tính                      Nam │ │      ≈ 66 (giải thích 1 dòng)
  │ │ Dùng để tính Strain.               │ │
  │ ├────────────────────────────────────┤ │
- │ │ Cân nặng                     68 kg │ │
- │ │ Dùng để tính lượng nước gợi ý mỗi …│ │
- │ ├────────────────────────────────────┤ │
  │ │ Chiều cao                Chưa nhập │ │      Chưa nhập: text-subtle
  │ │ Chưa dùng cho chỉ số nào. Sau này  │ │
  │ │ dùng cho Tuổi Kinetiq.             │ │
@@ -141,7 +138,7 @@ Nội dung bắt đầu ở y = 122 (đầu trang 114 + `pt-2`), rộng 370, tro
  ├────────────────────────────────────────┤ 776  thanh đáy
 ```
 
-Thẻ cao khoảng 590 pt (±40 tuỳ số dòng giải thích bị xuống dòng). Ở 402×874 cả sáu dòng nằm trên thanh
+Thẻ cao khoảng 590 pt (±40 tuỳ số dòng giải thích bị xuống dòng). Ở 402×874 cả năm dòng nằm trên thanh
 đáy; dòng **Kết quả xét nghiệm** có thể chạm mép thanh đáy và cần cuộn nhẹ, chấp nhận được. "Hồ sơ và
 gia đình" nằm dưới màn đầu.
 
@@ -153,8 +150,8 @@ thích về một dòng nên thẻ khoảng 540 pt, kết thúc khoảng y = 705
 
 | Trạng thái | Khi nào | Thể hiện |
 |---|---|---|
-| Đang tải | Lần đầu, chưa có hồ sơ (máy chủ render chậm hoặc client tải lại) | Giữ đầu thẻ thật; sáu dòng thay bằng `LoadingState` có `children`: mỗi dòng `Skeleton shape="text"` rộng 40% bên trái + 25% bên phải, dưới là `Skeleton` cao 13px rộng 80%; `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
-| Trống hoàn toàn | Hồ sơ mặc định (mọi trường `null`/`unspecified`) | Không dùng `EmptyState`: vẫn hiện sáu dòng với `Chưa nhập`, nhu cầu ngủ `7g30p` "Mặc định vì chưa có năm sinh."; lời nhắc thiếu năm sinh, giới tính hiện |
+| Đang tải | Lần đầu, chưa có hồ sơ (máy chủ render chậm hoặc client tải lại) | Giữ đầu thẻ thật; năm dòng thay bằng `LoadingState` có `children`: mỗi dòng `Skeleton shape="text"` rộng 40% bên trái + 25% bên phải, dưới là `Skeleton` cao 13px rộng 80%; `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
+| Trống hoàn toàn | Hồ sơ mặc định (mọi trường `null`/`unspecified`) | Không dùng `EmptyState`: vẫn hiện năm dòng với `Chưa nhập`, nhu cầu ngủ `7g30p` "Mặc định vì chưa có năm sinh."; lời nhắc thiếu năm sinh, giới tính hiện |
 | Có dữ liệu | | Như §3.2 |
 | Lỗi tải | `GET /api/me/profile` lỗi | Thay `dl` bằng `ErrorState layout="section"` `headingLevel={3}`, tiêu đề "Không tải được hồ sơ sức khoẻ", mô tả mặc định, nút **Thử lại**. Nút **Sửa** ẩn (chưa biết giá trị hiện tại). Dòng **Kết quả xét nghiệm** vẫn hiện |
 | Vừa lưu | Quay về từ `/toi/ho-so` với `?da-luu=ho-so` | Dải `role="status"` trên đầu thẻ (trong section), nền `surface-raised`, biểu tượng `CircleCheck` màu `success`, chữ `text` (không dùng nền `recovery-*` cho việc không phải hồi phục): xem §4.5. Gỡ tham số bằng `router.replace` để tải lại không hiện lại |
@@ -191,7 +188,6 @@ Gợi ý (`hint`) dưới mỗi ô là đúng dòng giải thích ở §2.
 |---|---|---|---|
 | Năm sinh | `TextField` | `inputMode="numeric"`, `autoComplete="bday-year"`, `maxLength={4}`, `pattern="[0-9]*"`, không đơn vị | Không phải 4 chữ số hoặc ngoài 1900–2026: "Năm sinh phải từ 1900 đến 2026." (2026 là năm hiện tại giờ Việt Nam, tính lúc chạy) |
 | Giới tính | `ChoiceGroup` (§9), 3 lựa chọn xếp dọc | `Nam` (`male`), `Nữ` (`female`), `Chưa trả lời` (`unspecified`). Gợi ý thêm: "Dùng để tính Strain. Chưa trả lời thì Kinetiq dùng hệ số trung bình." | không có lỗi (luôn có một lựa chọn) |
-| Cân nặng | `TextField` | `inputMode="decimal"`, `suffix="kg"`; nhận `68,5` và `68.5` | Không phải số: "Cân nặng phải là số, ví dụ 68,5." Ngoài khoảng: "Cân nặng phải từ 30 đến 250 kg." |
 | Chiều cao | `TextField` | `inputMode="decimal"`, `suffix="cm"`; nhận `172` và `172,5` | Không phải số: "Chiều cao phải là số, ví dụ 172." Ngoài khoảng: "Chiều cao phải từ 100 đến 230 cm." |
 | Nhu cầu ngủ | `SelectField` (§9) | Lựa chọn đầu `Mặc định theo tuổi (7g30p)` gửi `null`; nhãn mặc định tính lại theo năm sinh đang nhập. Sau đó 13 mức từ `6g30p` tới `9g30p`, bước 15 phút (390…570). Nếu giá trị đang lưu không chia hết cho 15 (ví dụ 455), thêm lựa chọn `7g35p (đang dùng)` đúng vị trí | không có lỗi (chỉ chọn được giá trị hợp lệ) |
 | Hút thuốc | `ChoiceGroup`, 4 lựa chọn | `Chưa từng hút` (`never`), `Đã bỏ` (`former`), `Đang hút` (`current`), `Chưa trả lời` (`unspecified`) | không có lỗi |
@@ -238,8 +234,6 @@ Quy tắc gửi (cho `fe-profile`):
  │ │ (•) Nữ                             │ │
  │ │ ( ) Chưa trả lời                   │ │
  │ │ Dùng để tính Strain. Chưa trả lời …│ │
- │ │ Cân nặng                           │ │
- │ │ [ 68,5                        kg ] │ │
  │ │ Chiều cao                          │ │
  │ │ [                             cm ] │ │
  │ │ Nhu cầu ngủ                        │ │
@@ -716,3 +710,24 @@ Thêm vào checklist chung ở `design-guidelines.md` §7:
    ở §4.2; FE hiện nguyên `details[].message` cạnh ô theo `path`.
 3. **Huỷ khi đang đọc vẫn trừ lượt**; dải huỷ nói rõ "Lượt này vẫn được tính".
 4. **Thẻ "Nên liên hệ cơ sở y tế"** chỉ xét kết quả mới nhất của từng chỉ số (§5.3).
+
+## 12. Số đo cơ thể `/toi/so-do-co-the`
+
+Cân nặng, tỷ lệ mỡ, khối lượng cơ… đổi theo từng lần khám nên không nằm trong hồ sơ. Mỗi lần khám là một dòng
+`body_measurements` `source = 'manual'` (tối đa một lần mỗi ngày). Với từng chỉ số, màn chỉ số, nước gợi ý và
+Strain lấy lần đo mới nhất của Garmin hoặc của lần khám; trùng ngày thì lần khám thắng.
+
+| Phần | Nội dung |
+|---|---|
+| Đầu trang | `‹ Tôi`, h1 `Số đo cơ thể`, mô tả "Nhập số đo mỗi lần đi khám. Chỉ số nào Garmin không có, hoặc lần cân Garmin cũ hơn, thì Kinetiq lấy từ lần khám mới nhất ở đây." |
+| Nút | `Thêm lần khám` (`primary`, cả hàng) mở biểu mẫu ngay trên trang |
+| Biểu mẫu | h2 `Thêm lần khám` hoặc `Sửa lần khám 05/12/2026`. `Ngày đo` (`type="date"`, `max` hôm nay giờ Việt Nam; khi sửa thì không đổi được ngày). Ba ô hiện sẵn: `Cân nặng` (kg), `Tỷ lệ mỡ` (%), `Khối lượng cơ` (kg). Nút `Thêm chỉ số` mở thêm `Khối lượng xương` (kg), `Tỷ lệ nước` (%), `Mỡ nội tạng` (số nguyên), `Tuổi trao đổi chất` (tuổi). Không có ô BMI: BMI tự tính từ cân nặng và chiều cao. Nút `Lưu lần khám`, `Huỷ`, và khi sửa `Xoá lần khám` |
+| Danh sách | h2 `Các lần khám`, mới nhất trước; mỗi dòng `05/12/2026` · `68,4 kg · Mỡ 22,5% · Cơ 49,8 kg · +2 chỉ số`, bấm để sửa |
+| Trống | `EmptyState` "Chưa có lần khám nào" |
+| Xoá | `ConfirmSheet` "Xoá lần khám ngày 05/12/2026?", nút `Xoá lần khám` (`danger`) và `Giữ lại` |
+| Sau khi lưu/xoá | Dải `role=status` "Đã lưu lần khám ngày 05/12/2026." Đổi cân nặng thì thêm "Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút." |
+
+Khoảng hợp lệ (client và API cùng câu): cân nặng 30–250 kg, tỷ lệ mỡ 2–70%, khối lượng cơ 10–120 kg, khối lượng
+xương 0,5–10 kg, tỷ lệ nước 20–80%, mỡ nội tạng số nguyên 1–59, tuổi trao đổi chất số nguyên 10–100. Cần ít nhất
+một chỉ số. API: `GET /api/me/body-measurements`, `PUT` và `DELETE /api/me/body-measurements/:date`. 503 khi chưa xếp
+được việc tính lại điểm: lần khám chưa đổi.

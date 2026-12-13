@@ -15,7 +15,6 @@ const empty: Profile = {
   birthYear: null,
   sex: "unspecified",
   sleepNeedBaseMin: null,
-  weightKg: null,
   heightCm: null,
   smokingStatus: "unspecified",
   smokingQuitYear: null,
@@ -25,7 +24,6 @@ const filled: Profile = {
   birthYear: 1988,
   sex: "male",
   sleepNeedBaseMin: 480,
-  weightKg: 68.5,
   heightCm: 172,
   smokingStatus: "former",
   smokingQuitYear: 2019,
@@ -36,7 +34,6 @@ describe("profileToFormState", () => {
     expect(profileToFormState(empty)).toEqual({
       birthYear: "",
       sex: "unspecified",
-      weightKg: "",
       heightCm: "",
       sleepNeedBaseMin: "",
       smokingStatus: "unspecified",
@@ -44,8 +41,8 @@ describe("profileToFormState", () => {
     });
   });
 
-  it("cân nặng 68.5 hiện '68,5' với dấu phẩy", () => {
-    expect(profileToFormState(filled).weightKg).toBe("68,5");
+  it("chiều cao 172.5 hiện '172,5' với dấu phẩy", () => {
+    expect(profileToFormState({ ...filled, heightCm: 172.5 }).heightCm).toBe("172,5");
   });
 });
 
@@ -66,17 +63,6 @@ describe("validateProfileForm", () => {
     for (const birthYear of ["1900", "2026"]) {
       expect(validateProfileForm({ ...profileToFormState(empty), birthYear }, YEAR)).toEqual({});
     }
-  });
-
-  it("cân nặng nhận '68,5' và '68.5'; chữ báo 'phải là số', ngoài khoảng báo khoảng", () => {
-    const base = profileToFormState(empty);
-    expect(validateProfileForm({ ...base, weightKg: "68,5" }, YEAR)).toEqual({});
-    expect(validateProfileForm({ ...base, weightKg: "68.5" }, YEAR)).toEqual({});
-    expect(validateProfileForm({ ...base, weightKg: "sáu mươi" }, YEAR).weightKg).toBe(
-      "Cân nặng phải là số, ví dụ 68,5.",
-    );
-    expect(validateProfileForm({ ...base, weightKg: "29,9" }, YEAR).weightKg).toBe("Cân nặng phải từ 30 đến 250 kg.");
-    expect(validateProfileForm({ ...base, weightKg: "250,1" }, YEAR).weightKg).toBe("Cân nặng phải từ 30 đến 250 kg.");
   });
 
   it("chiều cao 99 và 231 báo khoảng, 'cao' báo phải là số", () => {
@@ -111,14 +97,15 @@ describe("buildProfilePatch", () => {
   });
 
   it("chỉ gửi trường đã đổi", () => {
-    const state = { ...profileToFormState(filled), weightKg: "70" };
-    expect(buildProfilePatch(filled, state, YEAR)).toEqual({ weightKg: 70 });
+    const state = { ...profileToFormState(filled), heightCm: "175" };
+    expect(buildProfilePatch(filled, state, YEAR)).toEqual({ heightCm: 175 });
   });
 
-  it("ghi '68.5' thành '68,5' không tính là đổi", () => {
-    const state = { ...profileToFormState(filled), weightKg: "68.5" };
-    expect(buildProfilePatch(filled, state, YEAR)).toEqual({});
+  it("ghi '172.5' thành '172,5' không tính là đổi", () => {
+    const state = { ...profileToFormState({ ...filled, heightCm: 172.5 }), heightCm: "172.5" };
+    expect(buildProfilePatch({ ...filled, heightCm: 172.5 }, state, YEAR)).toEqual({});
   });
+
 
   it("xoá trống ô số gửi null", () => {
     const state = { ...profileToFormState(filled), heightCm: "", birthYear: "" };
@@ -160,10 +147,9 @@ describe("buildProfilePatch", () => {
 });
 
 describe("patchRecalculatesScores", () => {
-  it("năm sinh, giới tính, cân nặng, nhu cầu ngủ kéo theo tính lại điểm", () => {
+  it("năm sinh, giới tính, nhu cầu ngủ kéo theo tính lại điểm", () => {
     expect(patchRecalculatesScores({ birthYear: 1990 })).toBe(true);
     expect(patchRecalculatesScores({ sex: "female" })).toBe(true);
-    expect(patchRecalculatesScores({ weightKg: 70 })).toBe(true);
     expect(patchRecalculatesScores({ sleepNeedBaseMin: null })).toBe(true);
   });
 
@@ -227,9 +213,9 @@ describe("mapApiFieldErrors", () => {
 
   it("hai lỗi cùng một ô giữ câu đầu tiên", () => {
     const { fields } = mapApiFieldErrors([
-      { path: "weightKg", message: "Câu một" },
-      { path: "weightKg", message: "Câu hai" },
+      { path: "heightCm", message: "Câu một" },
+      { path: "heightCm", message: "Câu hai" },
     ]);
-    expect(fields.weightKg).toBe("Câu một");
+    expect(fields.heightCm).toBe("Câu một");
   });
 });

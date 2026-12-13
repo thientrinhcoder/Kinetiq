@@ -2,7 +2,6 @@ import { HttpStatus, type PipeTransform } from "@nestjs/common";
 import {
   DEFAULT_TIMEZONE,
   HEIGHT_CM_RANGE,
-  WEIGHT_KG_RANGE,
   UpdateProfileRequestSchema,
   type UpdateProfileRequest,
 } from "@kinetiq/contracts";
@@ -23,7 +22,6 @@ export function profileFieldMessages(year: number = currentVietnamYear()): Reado
     birthYear: `Năm sinh phải từ 1900 đến ${year}.`,
     sex: "Hãy chọn Nam, Nữ hoặc Chưa trả lời.",
     sleepNeedBaseMin: "Nhu cầu ngủ phải từ 6g30p đến 9g30p.",
-    weightKg: `Cân nặng phải từ ${WEIGHT_KG_RANGE.min} đến ${WEIGHT_KG_RANGE.max} kg.`,
     heightCm: `Chiều cao phải từ ${HEIGHT_CM_RANGE.min} đến ${HEIGHT_CM_RANGE.max} cm.`,
     smokingStatus: "Hãy chọn Chưa từng hút, Đã bỏ, Đang hút hoặc Chưa trả lời.",
     smokingQuitYear: `Năm bỏ thuốc phải từ 1900 đến ${year}.`,
@@ -31,8 +29,10 @@ export function profileFieldMessages(year: number = currentVietnamYear()): Reado
 }
 
 export const PROFILE_EMPTY_BODY_MESSAGE =
-  "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, weightKg, heightCm, smokingStatus hoặc smokingQuitYear.";
+  "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, heightCm, smokingStatus hoặc smokingQuitYear.";
 export const PROFILE_NOT_OBJECT_MESSAGE = "Thân yêu cầu phải là một đối tượng JSON.";
+/** Cân nặng không còn nằm trong hồ sơ: nhập theo từng lần khám (`/api/me/body-measurements`). */
+export const PROFILE_WEIGHT_MOVED_MESSAGE = "Cân nặng nay nhập theo từng lần khám ở mục Số đo cơ thể.";
 
 /**
  * Lỗi 400 `VALIDATION_FAILED` cho các vấn đề Zod của hồ sơ, `details[].message` là câu tiếng Việt theo từng
@@ -60,10 +60,16 @@ export function profileValidationException(issues: readonly z.core.$ZodIssue[]):
 /**
  * Kiểm thân `PUT /api/me/profile` bằng `UpdateProfileRequestSchema`; sai thì `400 VALIDATION_FAILED`
  * cùng khuôn `ZodValidationPipe`, nhưng `details[].message` là câu tiếng Việt theo từng trường.
- * Trường lạ bị bỏ; thân chỉ có trường lạ coi như thân rỗng.
+ * Trường lạ bị bỏ; thân chỉ có trường lạ coi như thân rỗng. Riêng `weightKg` (bản cũ của hồ sơ) trả 400 để
+ * cân nặng không bị bỏ qua mà người dùng không biết.
  */
 export class ProfileBodyPipe implements PipeTransform<unknown, UpdateProfileRequest> {
   transform(value: unknown): UpdateProfileRequest {
+    if (value !== null && typeof value === "object" && "weightKg" in value) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Dữ liệu gửi lên không hợp lệ.", [
+        { path: "weightKg", message: PROFILE_WEIGHT_MOVED_MESSAGE },
+      ]);
+    }
     const result = UpdateProfileRequestSchema.safeParse(value);
     if (result.success) return result.data;
     throw profileValidationException(result.error.issues);

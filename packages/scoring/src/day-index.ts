@@ -14,6 +14,22 @@ export function dayNumber(date: LocalDate): number {
 
 export const dateOf = (day: number): LocalDate => new Date(day * DAY_MS).toISOString().slice(0, 10);
 
+/** Một lần cân dùng cho bài không tạ (Garmin hoặc lần khám tự nhập, đã gộp mỗi ngày một số). */
+export interface BodyWeightPoint {
+  date: LocalDate;
+  kg: number;
+}
+
+/** Cân nặng của lần cân mới nhất không sau ngày `day` (số ngày); chưa có lần nào thì `null`. */
+export function bodyWeightOnDay(weights: readonly BodyWeightPoint[], day: number): number | null {
+  const date = dateOf(day);
+  let best: BodyWeightPoint | null = null;
+  for (const w of weights) {
+    if (w.date <= date && Number.isFinite(w.kg) && w.kg > 0 && (best === null || w.date >= best.date)) best = w;
+  }
+  return best?.kg ?? null;
+}
+
 /** Bảng theo ngày, chỉ giữ ngày trong `[lo, hi]` (số ngày); cùng ngày giữ bản sau. */
 export function byDay<T extends { date: LocalDate }>(rows: readonly T[], lo: number, hi: number): Map<number, T> {
   const out = new Map<number, T>();

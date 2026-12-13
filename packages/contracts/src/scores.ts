@@ -11,9 +11,6 @@ export type Sex = z.infer<typeof SexSchema>;
 /** Nền nhu cầu ngủ người dùng tự chỉnh, phút (Spec §5.1). */
 export const SLEEP_NEED_BASE_RANGE = { min: 390, max: 570 } as const;
 
-/** Cân nặng người dùng nhập, kg (đầu vào tải sức mạnh của Strain). */
-export const WEIGHT_KG_RANGE = { min: 30, max: 250 } as const;
-
 /** Năm hiện tại theo giờ Việt Nam, tính ở mỗi lần kiểm để API chạy qua giao thừa vẫn đúng. */
 function currentYearInVietnam(now: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIMEZONE, year: "numeric" }).format(now));
@@ -47,7 +44,6 @@ const ProfileFieldsSchema = z.object({
     .min(SLEEP_NEED_BASE_RANGE.min)
     .max(SLEEP_NEED_BASE_RANGE.max)
     .nullable(),
-  weightKg: z.number().min(WEIGHT_KG_RANGE.min).max(WEIGHT_KG_RANGE.max).nullable(),
   heightCm: z.number().min(HEIGHT_CM_RANGE.min).max(HEIGHT_CM_RANGE.max).nullable(),
   smokingStatus: SmokingStatusSchema,
   /** Năm bỏ thuốc (lưu năm, không lưu "số năm đã bỏ" để khỏi phải sửa theo thời gian). */

@@ -2280,18 +2280,6 @@
               }
             ]
           },
-          "weightKg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 30,
-                "maximum": 250
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "heightCm": {
             "anyOf": [
               {
@@ -2835,18 +2823,6 @@
               }
             ]
           },
-          "weightKg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 30,
-                "maximum": 250
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "heightCm": {
             "anyOf": [
               {
@@ -2879,7 +2855,6 @@
           "birthYear",
           "sex",
           "sleepNeedBaseMin",
-          "weightKg",
           "heightCm",
           "smokingStatus",
           "smokingQuitYear"
@@ -7549,6 +7524,12 @@
             "items": {
               "$ref": "#/components/schemas/MetricSeries"
             }
+          },
+          "bodySources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BodyMetricSource"
+            }
           }
         },
         "required": [
@@ -7558,9 +7539,39 @@
           "calibration",
           "updatedAt",
           "metrics",
-          "series"
+          "series",
+          "bodySources"
         ],
         "additionalProperties": false
+      },
+      "BodyMetricSource": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/BodyMeasurementSource"
+          },
+          "measureDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "code": {
+            "$ref": "#/components/schemas/MetricCode"
+          }
+        },
+        "required": [
+          "source",
+          "measureDate",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "BodyMeasurementSource": {
+        "type": "string",
+        "enum": [
+          "garmin",
+          "manual"
+        ]
       },
       "ActivityDetail": {
         "type": "object",

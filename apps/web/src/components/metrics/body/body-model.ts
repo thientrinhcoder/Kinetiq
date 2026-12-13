@@ -65,3 +65,40 @@ export function compositionCells(metrics: ReadonlyArray<MetricValue>): Compositi
   if (!cells.some((cell) => cell.ok)) return null;
   return cells.map(({ code, label, text }) => ({ code, label, text }));
 }
+
+/** Trang nhập số đo lần khám; giữ `?kich-ban=` của chế độ mock. */
+export function bodyMeasurementsHref(scenario?: string): string {
+  return scenario && scenario !== "ready" ? `/toi/so-do-co-the?kich-ban=${encodeURIComponent(scenario)}` : "/toi/so-do-co-the";
+}
+
+/** Nhãn nguồn của một lần đo cơ thể trên màn chỉ số. */
+export const BODY_SOURCE_LABELS = { garmin: "Garmin", manual: "Nhập tay" } as const;
+
+export interface BodySourceLine {
+  /** `Nhập tay · 28/11/2026` */
+  origin: string;
+  /** `Tỷ lệ mỡ, Khối lượng cơ` */
+  names: string;
+}
+
+/**
+ * Gom các chỉ số cơ thể theo nguồn và ngày đo, lần đo mới nhất trước: `Garmin · 30/11/2026: Cân nặng, BMI`.
+ * Mỗi chỉ số lấy lần đo mới nhất của Garmin hoặc của lần khám tự nhập, nên một màn có thể có nhiều dòng.
+ */
+export function bodySourceLines(
+  sources: ReadonlyArray<{ code: MetricCode; source: keyof typeof BODY_SOURCE_LABELS; measureDate: string }>,
+): BodySourceLine[] {
+  const groups = new Map<string, { source: keyof typeof BODY_SOURCE_LABELS; date: string; names: string[] }>();
+  for (const item of sources) {
+    const key = `${item.measureDate}|${item.source}`;
+    const group = groups.get(key) ?? { source: item.source, date: item.measureDate, names: [] };
+    group.names.push(METRIC_CATALOG[item.code].nameVi);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.date.localeCompare(a.date) || a.source.localeCompare(b.source))
+    .map((group) => {
+      const [year, month, day] = group.date.split("-");
+      return { origin: `${BODY_SOURCE_LABELS[group.source]} · ${day}/${month}/${year}`, names: group.names.join(", ") };
+    });
+}

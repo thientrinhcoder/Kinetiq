@@ -148,6 +148,13 @@
       "when": 1797154020836,
       "tag": "0020_scores_training_status_readiness_kinds",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797170799928,
+      "tag": "0021_body_measurements_manual",
+      "breakpoints": true
     }
   ]
 }

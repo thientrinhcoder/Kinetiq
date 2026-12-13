@@ -1,4 +1,4 @@
-import { activities, dailyMetrics, fitnessMetrics, profiles, rawPayloads, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import { activities, dailyMetrics, fitnessMetrics, rawPayloads, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
 import { vietnamDayBounds } from "@kinetiq/sources";
 import { and, asc, between, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { BodyBatteryRow } from "./energy.js";
@@ -156,9 +156,9 @@ export function readSleeps(tx: UserTransaction, userId: string, from: string, to
     .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, from, to)));
 }
 
-export async function readWeightKg(tx: UserTransaction, userId: string): Promise<number | null> {
-  const [row] = await tx.select({ weightKg: profiles.weightKg }).from(profiles).where(eq(profiles.userId, userId));
-  return row?.weightKg ?? null;
+/** Cân nặng mới nhất không sau `date`, của Garmin hoặc lần khám tự nhập (trùng ngày thì lần khám). */
+export async function readWeightKg(tx: UserTransaction, userId: string, date: string): Promise<number | null> {
+  return (await readLatestBody(tx, userId, date)).weightKg?.value ?? null;
 }
 
 /** Buổi tập của ngày giờ Việt Nam `date`, sắp theo giờ bắt đầu. */

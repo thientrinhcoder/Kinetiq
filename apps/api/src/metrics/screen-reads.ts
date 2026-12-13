@@ -1,6 +1,5 @@
 import {
   activities,
-  bodyMeasurements,
   cycleDays,
   dailyMetrics,
   daySeries,
@@ -51,17 +50,6 @@ export async function readLatestFitness(tx: UserTransaction, userId: string, dat
   const [vo2] = await latest(fitnessMetrics.vo2max);
   const [age] = await latest(fitnessMetrics.fitnessAge);
   return { vo2: vo2 ?? null, age: age ?? null };
-}
-
-/** Lần cân gần nhất không sau `date`. */
-export async function readLatestBody(tx: UserTransaction, userId: string, date: string) {
-  const [row] = await tx
-    .select()
-    .from(bodyMeasurements)
-    .where(and(eq(bodyMeasurements.userId, userId), lte(bodyMeasurements.measureDate, date)))
-    .orderBy(desc(bodyMeasurements.measureDate))
-    .limit(1);
-  return row ?? null;
 }
 
 export async function readHrProfile(tx: UserTransaction, userId: string) {

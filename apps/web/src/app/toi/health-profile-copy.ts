@@ -4,7 +4,7 @@ import { formatDuration, formatNumber } from "@/lib/format";
 // Lời văn của hồ sơ sức khoẻ ở một chỗ cho thẻ trên `/toi` và trang sửa `/toi/ho-so`, theo
 // docs/design/health-profile.md §2. Dòng giải thích khớp đặc tả công thức; thẻ và gợi ý dưới ô dùng cùng câu.
 
-export type ProfileRowKey = "birthYear" | "sex" | "weightKg" | "heightCm" | "sleepNeedBaseMin" | "smokingStatus";
+export type ProfileRowKey = "birthYear" | "sex" | "heightCm" | "sleepNeedBaseMin" | "smokingStatus";
 
 export const HEALTH_PROFILE_FIELDS = {
   birthYear: {
@@ -12,10 +12,9 @@ export const HEALTH_PROFILE_FIELDS = {
     explanation: "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi.",
   },
   sex: { label: "Giới tính", explanation: "Dùng để tính Strain." },
-  weightKg: { label: "Cân nặng", explanation: "Dùng để tính lượng nước gợi ý mỗi ngày." },
   heightCm: {
     label: "Chiều cao",
-    explanation: "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+    explanation: "Dùng để tính BMI từ cân nặng của lần khám. Sau này dùng cho Tuổi Kinetiq.",
   },
   sleepNeedBaseMin: {
     label: "Nhu cầu ngủ",
@@ -81,13 +80,12 @@ export interface ProfileRow {
   explanation: string;
 }
 
-/** Sáu dòng của thẻ, theo thứ tự cố định: Năm sinh, Giới tính, Cân nặng, Chiều cao, Nhu cầu ngủ, Hút thuốc. */
+/** Năm dòng của thẻ, theo thứ tự cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc. */
 export function buildProfileRows(profile: Profile, currentYear: number): ProfileRow[] {
   const sleep = describeSleepNeed(profile, currentYear);
   const values: Record<ProfileRowKey, string | null> = {
     birthYear: profile.birthYear === null ? null : String(profile.birthYear),
     sex: profile.sex === "unspecified" ? null : SEX_LABELS[profile.sex],
-    weightKg: profile.weightKg === null ? null : formatMeasure(profile.weightKg, "kg"),
     heightCm: profile.heightCm === null ? null : formatMeasure(profile.heightCm, "cm"),
     sleepNeedBaseMin: sleep.value,
     smokingStatus: formatSmoking(profile.smokingStatus, profile.smokingQuitYear),

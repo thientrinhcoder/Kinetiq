@@ -31,20 +31,13 @@ describe("PUT /api/me/profile", () => {
 });
 
 describe("cân nặng trong hồ sơ", () => {
-  it.todo("Nguyễn Minh Anh gửi PUT { weightKg: 68.5 } thì 200 trả weightKg 68.5; GET sau đó trả đúng 68.5 và giữ nguyên các trường khác");
-  it.todo("chưa có dòng hồ sơ thì GET trả weightKg null cùng ba trường mặc định");
-  it.todo("biên: weightKg 30 và 250 được nhận và lưu nguyên");
-  it.todo("gửi { weightKg: null } thì xoá cân nặng, trả weightKg null; các trường khác giữ nguyên");
   it.todo("đổi cân nặng xếp đúng một job recompute-scores { userId, dates } với 28 ngày kết thúc hôm nay giờ Asia/Saigon");
-  it.todo("lỗi: weightKg 29.9 hoặc 250.1 thì 400 VALIDATION_FAILED, details[0] { path: \"weightKg\", message: câu nhắc 30 đến 250 kg }");
-  it.todo("lỗi: weightKg \"68\" (chuỗi) hoặc true thì 400 VALIDATION_FAILED với path weightKg và không đổi dòng profiles");
 });
 
 describe("chiều cao và hút thuốc trong hồ sơ", () => {
   it.todo("Nguyễn Minh Anh gửi PUT { heightCm: 172, smokingStatus: \"former\", smokingQuitYear: 2019 } thì 200 trả đủ ba trường; GET sau đó trả đúng như vậy");
   it.todo("chưa có dòng hồ sơ thì GET trả heightCm null, smokingStatus \"unspecified\", smokingQuitYear null");
   it.todo("đổi riêng heightCm hoặc smokingStatus thì không xếp job recompute-scores nào trong pgboss.job");
-  it.todo("đổi weightKg cùng heightCm trong một thân thì xếp đúng một job recompute-scores");
   it.todo("gửi { smokingStatus: \"current\" } khi đang \"former\" kèm năm bỏ thuốc 2019 thì 400 ở smokingQuitYear; gửi kèm { smokingQuitYear: null } thì 200");
   it.todo("biên: heightCm 100 và 230 được nhận; năm bỏ thuốc bằng năm sinh được nhận");
   it.todo("lỗi: thân chỉ có { smokingQuitYear: 2019 } khi hồ sơ đang \"never\" thì 400 VALIDATION_FAILED, details[0] path smokingQuitYear \"Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc\"");

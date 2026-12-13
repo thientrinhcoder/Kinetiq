@@ -460,6 +460,14 @@ export const bodyScreenFullFixture = BodyScreenResponseSchema.parse({
     "cycle.phase": { text: "follicular" },
   }),
   series: buildScreenSeries("body", {}),
+  // Cân Garmin ngày 30/11 có cân nặng và BMI; lần khám tự nhập 28/11 có thành phần cơ thể.
+  bodySources: [
+    { code: "body.weight", source: "garmin", measureDate: "2026-11-30" },
+    { code: "body.bmi", source: "garmin", measureDate: "2026-11-30" },
+    ...(["body.fat_pct", "body.muscle", "body.bone", "body.water_pct", "body.visceral_fat", "body.metabolic_age"] as const).map(
+      (code) => ({ code, source: "manual" as const, measureDate: "2026-11-28" }),
+    ),
+  ],
 });
 
 /**
@@ -479,6 +487,7 @@ export const bodyScreenCirqaFixture = BodyScreenResponseSchema.parse({
   updatedAt: UPDATED_AT,
   metrics: buildScreenMetrics("body", { ...activityDayValues, ...neverSeenBodyValues }),
   series: buildScreenSeries("body", {}),
+  bodySources: [],
 });
 
 export const bodyScreenNoDataFixture = BodyScreenResponseSchema.parse({
@@ -488,6 +497,7 @@ export const bodyScreenNoDataFixture = BodyScreenResponseSchema.parse({
   updatedAt: null,
   metrics: buildScreenMetrics("body", {}),
   series: buildScreenSeries("body", {}),
+  bodySources: [],
 });
 
 /** Ca đầy đủ của từng màn. */

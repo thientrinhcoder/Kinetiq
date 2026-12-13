@@ -6,7 +6,6 @@ export const profileFixture = ProfileSchema.parse({
   birthYear: 1988,
   sex: "male",
   sleepNeedBaseMin: null,
-  weightKg: null,
   heightCm: 168,
   smokingStatus: "former",
   smokingQuitYear: 2019,

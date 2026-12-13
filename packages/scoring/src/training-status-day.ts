@@ -4,7 +4,7 @@
 // `TRAINING_STATUS.lookbackDays` ngày trước D. Tải ngày cộng mọi buổi (cả buổi phụ chồng giờ). Tải buổi lấy Training Load của nguồn; chỉ buổi thiếu số đó mới tính
 // TRIMP buổi, và TRIMP đó dùng nền nhịp nghỉ đầy đủ của chính ngày của buổi (không bị cắt theo cửa sổ), để một buổi
 // cho cùng tải dù tính lại ở ngày nào.
-import { byDay, dateOf } from "./day-index.js";
+import { bodyWeightOnDay, byDay, dateOf } from "./day-index.js";
 import { fullBaselineContext, type FullBaselineContext } from "./full-baseline.js";
 import { TRAINING_STATUS } from "./params/v1.js";
 import type { ScoreDayInput } from "./score-day.js";
@@ -91,7 +91,7 @@ export function buildTrainingChain(input: ScoreDayInput, today: number): Trainin
         profile: input.profile,
         hrRestBpm: wide.restingHrAt(d),
         maxHr28dBpm: wide.maxHr28At(d),
-        bodyWeightKg: input.bodyWeightKg,
+        bodyWeightKg: bodyWeightOnDay(input.bodyWeights, d),
       });
       strainCache.set(d, strain);
     }

@@ -1,5 +1,5 @@
 import { METRIC_CATALOG, type MetricCode, type MetricInput } from "@kinetiq/contracts";
-import type { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, sleeps, sourceHrProfiles, UserTransaction } from "@kinetiq/db";
+import type { BodyMeasurementColumn, cycleDays, dailyMetrics, fitnessMetrics, sleeps, sourceHrProfiles, UserTransaction } from "@kinetiq/db";
 import { eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 
@@ -38,7 +38,8 @@ export interface RangeMetric<R> {
 type DailyRow = typeof dailyMetrics.$inferSelect;
 type SleepRow = typeof sleeps.$inferSelect;
 type FitnessRow = typeof fitnessMetrics.$inferSelect;
-type BodyRow = typeof bodyMeasurements.$inferSelect;
+/** Số đo cơ thể đã gộp hai nguồn (`mergeLatestBody`), một số cho mỗi cột. */
+export type BodyRow = Record<BodyMeasurementColumn, number | null>;
 type HrProfileRow = typeof sourceHrProfiles.$inferSelect;
 type CycleRow = typeof cycleDays.$inferSelect;
 

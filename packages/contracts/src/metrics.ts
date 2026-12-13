@@ -12,6 +12,7 @@ import {
   type MetricCode,
   type MetricScreen,
 } from "./metric-catalog.js";
+import { BodyMetricProvenanceSchema } from "./body-measurements.js";
 import { ScoreCalibrationSchema } from "./score-common.js";
 import { RecommendationAlertSchema, TodayActivitySchema } from "./today.js";
 
@@ -330,8 +331,16 @@ export const FitnessScreenResponseSchema = z
   .meta({ id: "FitnessScreenResponse" });
 export type FitnessScreenResponse = z.infer<typeof FitnessScreenResponseSchema>;
 
+/** Nguồn và ngày đo của một chỉ số `body.*` đang hiện trên màn. */
+export const BodyMetricSourceSchema = BodyMetricProvenanceSchema.extend({ code: MetricCodeSchema }).meta({ id: "BodyMetricSource" });
+export type BodyMetricSource = z.infer<typeof BodyMetricSourceSchema>;
+
 export const BodyScreenResponseSchema = z
-  .object(screenBase("body"))
+  .object({
+    ...screenBase("body"),
+    /** Mỗi chỉ số cơ thể có số: lần đo mới nhất lấy từ Garmin hay lần khám tự nhập, đo ngày nào. */
+    bodySources: z.array(BodyMetricSourceSchema),
+  })
   .superRefine(coverage("body"))
   .meta({ id: "BodyScreenResponse" });
 export type BodyScreenResponse = z.infer<typeof BodyScreenResponseSchema>;

@@ -273,7 +273,13 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
           ? (seeded.rowIds.lab_results ?? b.id)
           : b.id;
   const pathValue =
-    rule?.target === "syncRun" || rule?.target === "labResult" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
+    rule?.target === "syncRun" || rule?.target === "labResult"
+      ? targetId
+      : rule?.target === "scoreDate"
+        ? seeded.scoreDate
+        : rule?.target === "bodyMeasurementDate"
+          ? seeded.manualBodyDate
+          : b.id;
   const path = fillPathParams(route.path, pathValue);
   if (route.method === "GET") {
     const query: Record<string, string> = { id: targetId, userId: b.id, email: b.email };

@@ -28,8 +28,9 @@ describe("recomputeUserScores khi người dùng đã bị xoá", () => {
 });
 
 describe("loadScoreDataset: cân nặng", () => {
-  it.todo("hồ sơ có weightKg 68.5 thì bodyWeightKg của bộ dữ liệu là 68.5 và Strain tính tải sức mạnh theo cân nặng này");
-  it.todo("hồ sơ weightKg null hoặc chưa có dòng hồ sơ thì bodyWeightKg là null và cờ bodyweight_sets_skipped được giữ");
+  it.todo("lần khám 68,5 kg ngày 01/12 và cân Garmin 67,9 kg ngày 08/12: bodyWeights có cả hai, Strain ngày 05/12 dùng 68,5");
+  it.todo("lần cân mới nhất trước đầu khoảng đọc vẫn nằm trong bodyWeights để ngày đầu khoảng có cân nặng");
+  it.todo("không có lần cân nào thì bodyWeights rỗng và cờ bodyweight_sets_skipped được giữ");
 });
 
 describe("trainingDataRange", () => {

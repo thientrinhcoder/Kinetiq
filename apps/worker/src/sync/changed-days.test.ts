@@ -1,4 +1,6 @@
-import { describe, it } from "vitest";
+import type { NormalizedBodyMeasurement, NormalizedGarminData } from "@kinetiq/sources";
+import { describe, expect, it } from "vitest";
+import { changedPhysiologicalDays } from "./changed-days.js";
 
 describe("physiologicalDateOf", () => {
   it.todo("10/11 07:30 giờ Việt Nam, giờ dậy 10/11 là 06:10: thuộc ngày 10/11");
@@ -48,4 +50,48 @@ describe("changedPhysiologicalDays: bảng chỉ số mở rộng", () => {
   it.todo("fitness_metrics, body_measurements, cycle_days đổi đánh dấu đúng ngày của dòng");
   it.todo("dòng bị xoá ở bảng mở rộng (removed) cũng đánh dấu ngày của nó");
   it.todo("không đổi gì ở cả chín bảng thì kết quả rỗng");
+});
+
+describe("changedPhysiologicalDays: lần cân", () => {
+  const empty = (): NormalizedGarminData => ({
+    dailyMetrics: [],
+    sleeps: [],
+    hrSamples: [],
+    activities: [],
+    daySeries: [],
+    activityDetails: [],
+    fitnessMetrics: [],
+    bodyMeasurements: [],
+    cycleDays: [],
+  });
+  const weighIn = (measureDate: string, weightKg: number | null, bodyFatPct: number | null = null): NormalizedBodyMeasurement => ({
+    measureDate,
+    rawPayloadId: "raw-1",
+    measuredAt: null,
+    weightKg,
+    bmi: null,
+    bodyFatPct,
+    bodyWaterPct: null,
+    boneMassKg: null,
+    muscleMassKg: null,
+    visceralFat: null,
+    metabolicAge: null,
+    physiqueRating: null,
+  });
+
+  it("lần cân mới ngày 10/12 đánh dấu 10/12 tới hôm nay (cân nặng của bài không tạ các ngày sau)", () => {
+    const after = { ...empty(), bodyMeasurements: [weighIn("2026-12-10", 68.4)] };
+    expect(changedPhysiologicalDays({ before: empty(), after, through: "2026-12-13" })).toEqual([
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+    ]);
+  });
+
+  it("chỉ đổi tỷ lệ mỡ, giữ cân nặng: không lan về sau", () => {
+    const before = { ...empty(), bodyMeasurements: [weighIn("2026-12-10", 68.4, 22)] };
+    const after = { ...empty(), bodyMeasurements: [weighIn("2026-12-10", 68.4, 22.5)] };
+    expect(changedPhysiologicalDays({ before, after, through: "2026-12-13" })).toEqual(["2026-12-10", "2026-12-11"]);
+  });
 });
