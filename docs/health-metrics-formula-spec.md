@@ -1294,6 +1294,14 @@ f_T  = 100 × clamp(1 − RT / 48, 0, 1)                            RT: thời g
 f_X  = 100 × Φ(−z_stress)                                        z_stress: stress.avg của ngày D − 1 so với nền 28 ngày (2.2), σ sàn 3 điểm
 ```
 
+Thứ tự tính (bắt buộc khi xếp job): Căng thẳng ngày D − 1 phải có trong `derived_days` trước khi tính Sẵn sàng tập
+ngày D. Căng thẳng chỉ đọc nhịp tim, giấc ngủ, buổi tập và hồ sơ, không đọc `scores`, còn Năng lượng (mục 17) đọc Hồi phục
+và nhu cầu ngủ trong `scores`; nên không có vòng phụ thuộc và thứ tự là Căng thẳng, rồi điểm, rồi Năng lượng. Worker
+làm đúng thứ tự đó: job `recompute-scores` tính lại Căng thẳng của các ngày trong job (và ngày sau) rồi mới tính điểm,
+mỗi lô của `recompute-history` làm tương tự trước khi tính điểm lô, và job `recompute-derived` xếp sau điểm để tính
+Năng lượng. Không job nào xếp ngược lại nên không có vòng lặp; mọi bước ghi upsert theo khoá tự nhiên nên chạy lại an toàn.
+Lệnh tay chỉ cần `scores:recompute` (tính Căng thẳng rồi điểm), không cần chạy `derived:recompute` trước.
+
 Tải thấp (ACWR < 0,8) vẫn cho `f_L = 100`: tải nhẹ nghĩa là cơ thể đang tươi, còn việc tải giảm quá sâu đã được
 nhãn "Giảm sút" ở mục 19 nói tới.
 

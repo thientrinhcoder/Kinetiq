@@ -4,6 +4,7 @@
 // và dòng của phiên bản khác không bị đọc, sửa hay xoá nên API vẫn đọc được điểm cũ trong lúc chạy.
 import { listSyncTargets, type Database } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
+import { recomputeUserStress } from "../derived/recompute-user-derived.js";
 import {
   assertRecomputeHistoryJob,
   sendRecomputeDerived,
@@ -49,11 +50,16 @@ export async function processRecomputeHistoryJob(
     return { status: "stale", jobVersion: data.algoVersion, currentVersion: options.currentVersion };
   }
   const batch = historyBatch(data.cursorDate, data.toDate);
-  const result = await recomputeUserScores(
-    db,
-    { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
-    { log: () => undefined },
-  );
+  // Căng thẳng của lô (và ngày sau) trước điểm: Sẵn sàng tập đọc Căng thẳng D − 1, và các lô chạy lần lượt nên
+  // nền 28 ngày trước lô đã có từ các lô trước.
+  const stress = await recomputeUserStress(db, { userId: data.userId, dates: batch.dates });
+  const result = stress.userGone
+    ? { recomputedDays: 0, savedRows: 0, deletedRows: 0, userGone: true as const }
+    : await recomputeUserScores(
+        db,
+        { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
+        { log: () => undefined },
+      );
   // Người dùng đã bị xoá thì dừng chuỗi lô, không xếp lô kế tiếp.
   const nextJobId = batch.nextCursorDate && !result.userGone
     ? await sendRecomputeHistory(boss, { ...data, cursorDate: batch.nextCursorDate })

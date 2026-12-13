@@ -2,8 +2,8 @@
 // `withUserContext` giữ khoá theo người dùng (`pg_advisory_xact_lock`): hai job của cùng người không chạy
 // chồng, và job sau đọc được số dư job trước vừa ghi. Handler `recompute-derived` và lệnh dev
 // `derived:recompute` dùng chung hàm này.
-import { withUserContext, type Database, type DataSource } from "@kinetiq/db";
-import { computeDerived, datesBetween, shiftDate, vnDateOf } from "./derived-compute.js";
+import { withUserContext, type Database, type DataSource, type UserTransaction } from "@kinetiq/db";
+import { computeDerived, datesBetween, shiftDate, stressDatesFor, vnDateOf } from "./derived-compute.js";
 import {
   loadDerivedDataset,
   lockUserDerived,
@@ -24,6 +24,11 @@ export interface RecomputeUserDerivedInput {
    * (sau khi tính lại điểm lịch sử của phiên bản mới).
    */
   full?: boolean;
+  /**
+   * Chỉ tính và ghi Căng thẳng của `stressDates`, không đụng Năng lượng và số dư (`energyFrom` bị bỏ qua). Dùng trước
+   * khi tính điểm: Sẵn sàng tập đọc Căng thẳng ngày D − 1, còn Năng lượng đọc Hồi phục nên chỉ tính được sau điểm.
+   */
+  stressOnly?: boolean;
 }
 
 export interface RecomputeUserDerivedResult {
@@ -44,6 +49,26 @@ function isDeletedUserError(error: unknown): boolean {
 
 const EMPTY = { written: 0, deleted: 0, days: 0 };
 
+
+/** Căng thẳng các ngày `stressDates` (tới hôm nay), không số dư: không cần chuỗi từ ngày đầu có mẫu. */
+async function recomputeStressOnly(
+  tx: UserTransaction,
+  input: RecomputeUserDerivedInput,
+  source: DataSource,
+  now: Date,
+): Promise<RecomputeUserDerivedResult> {
+  const today = vnDateOf(now);
+  const dates = [...new Set(input.stressDates)].filter((d) => d <= today).sort();
+  if (dates.length === 0) return { range: null, stress: EMPTY, energy: EMPTY, invalid: [] };
+  const begin = dates[0]!;
+  const end = dates[dates.length - 1]!;
+  const data = await loadDerivedDataset(tx, { userId: input.userId, source, begin, today: end, now });
+  const result = computeDerived(data, { begin, today: end, startCarry: null, stressDates: new Set(dates), stressOnly: true });
+  const stress = await saveStressDays(tx, input.userId, result.stress);
+  const days = [...result.stress.values()].filter((v) => v !== null).length;
+  return { range: { begin, today: end }, stress: { ...stress, days }, energy: EMPTY, invalid: result.invalid };
+}
+
 export async function recomputeUserDerived(
   db: Database,
   input: RecomputeUserDerivedInput,
@@ -57,6 +82,7 @@ export async function recomputeUserDerived(
   try {
     return await withUserContext(db, { userId: input.userId, role: "member" }, async (tx) => {
       await lockUserDerived(tx, input.userId);
+      if (input.stressOnly) return await recomputeStressOnly(tx, input, source, now);
       const previous = input.full ? null : await readCarryBefore(tx, input.userId, energyFrom);
       // Có số dư của ngày đã đóng: tính tiếp từ ngày sau nó. Ngày chưa đóng hoặc không mẫu ở giữa được tính
       // lại (đủ cửa sổ, đếm khoảng thiếu). Chưa có: tính cả chuỗi từ ngày đầu có mẫu nhịp tim.
@@ -90,4 +116,23 @@ export async function recomputeUserDerived(
 /** Mọi ngày `[from, hôm nay]` cho lệnh dev: Căng thẳng ghi lại cả khoảng, Năng lượng từ `from`. */
 export function fullRangeInput(userId: string, from: string, now: Date = new Date()): RecomputeUserDerivedInput {
   return { userId, stressDates: datesBetween(from, vnDateOf(now)), energyFrom: from };
+}
+
+/**
+ * Tính lại Căng thẳng của các ngày sinh lý `dates` (và ngày sau, phần đêm) trước khi tính điểm, để Sẵn sàng tập
+ * của ngày kế tiếp đọc đúng Căng thẳng vừa đổi. Không đụng Năng lượng: Năng lượng đọc Hồi phục nên do job
+ * `recompute-derived` tính sau điểm. Chạy lại an toàn: dòng nội dung không đổi không bị ghi.
+ */
+export async function recomputeUserStress(
+  db: Database,
+  input: { userId: string; dates: readonly string[] },
+  options: { source?: DataSource; now?: Date } = {},
+): Promise<RecomputeUserDerivedResult> {
+  const today = vnDateOf(options.now ?? new Date());
+  const dates = [...input.dates].sort();
+  return recomputeUserDerived(
+    db,
+    { userId: input.userId, stressDates: stressDatesFor(dates, today), energyFrom: dates[0] ?? today, stressOnly: true },
+    options,
+  );
 }

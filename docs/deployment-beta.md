@@ -197,12 +197,30 @@ rồi lần khởi động sau bỏ qua vì người đã có điểm 1.7.0. Vì
 
    Ngày xa hơn 30 ngày không có VO2 max cho tới khi đồng bộ định kỳ thu được số mới; nhãn Trạng thái tập luyện ở đó dùng
    "không rõ" cho thành phần này. Garmin giới hạn tần suất theo key: kéo lần lượt từng người, không song song.
-   Sẵn sàng tập đọc Căng thẳng của ngày hôm trước từ `derived_days`, nên Căng thẳng phải có trước điểm này. Khi chạy tay
-   thì tính Căng thẳng trước rồi mới tính lại điểm:
-   `dc exec kinetiq-worker node dist/scripts/derived-recompute.js --user <user_id> --from <tu>`, rồi
-   `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js --force`.
+   Không cần xếp thứ tự thủ công giữa Căng thẳng và điểm: Sẵn sàng tập đọc Căng thẳng của ngày hôm trước từ
+   `derived_days`, và worker tự tính Căng thẳng của đúng các ngày đó trước khi tính điểm (job `recompute-scores` và từng
+   lô `recompute-history`), còn Năng lượng, vốn đọc Hồi phục, tính sau điểm ở job `recompute-derived`. Chạy tay
+   `scores-recompute-all.js --force` hay `scores:recompute` đều đúng thứ tự đó; `derived-recompute.js` chỉ cần khi muốn
+   tính lại riêng Căng thẳng và Năng lượng.
 4. Kiểm: `dc logs kinetiq-worker | grep recompute-history` thấy các lô xong, rồi mở màn Hôm nay của một người và xem điểm
    Trạng thái tập luyện không còn cờ `trimp_fallback_used` ở ngày có buổi tập.
+
+**Lưu ý khi chạy thử worker (đã gặp ở lần chạy thử).**
+
+- Tắt lịch đồng bộ Garmin: đặt `KINETIQ_WORKER_DISABLE_SCHEDULE=1` (hoặc `true`) trong môi trường của worker thử
+  (xem `apps/worker/.env.example`). Worker khi đó không đăng ký lịch `sync-schedule`, không chạy cron của pg-boss và
+  không nhận job nhịp, nên không tự gọi Garmin theo giờ; `sync-user` đẩy tay, các job tính lại vẫn chạy. Dòng log
+  khởi động ghi rõ lịch đã tắt. Bỏ biến này ở môi trường thật.
+- Worker chỉ tự xếp tính lại lịch sử khi người đó chưa có dòng điểm nào của phiên bản mới (`ALGO_VERSION`). Người đã có
+  điểm phiên bản đó, dù thiếu hay cũ, không được tự tính lại: dùng `renormalize.js` (tự xếp tính lại có `force`) hoặc
+  `scores-recompute-all.js --force`.
+- Job `recompute-scores` cũ còn treo trong hàng đợi sẽ chạy ngay khi worker khởi động, kể cả khi đang chạy thử trên
+  database có sẵn. Trước khi bật worker thử, kiểm hàng đợi (`select name, state, count(*) from pgboss.job group by 1, 2`)
+  và dọn job không mong muốn.
+- Kiểm chứng chuẩn hoá lại bằng cờ `--compare` của `renormalize.js`: lệnh in băm nội dung chín bảng chuẩn hoá trước và
+  sau khi chuẩn hoá lại. Băm giống nhau thì mã thoát 0 (chuẩn hoá lại tất định, không đổi gì); khác nhau thì mã thoát
+  1. Khác là đúng mong đợi ở lượt đầu lấp cột mới, nhưng chạy lại lần hai trên cùng khoảng mà vẫn khác là dấu hiệu
+  chuẩn hoá không tất định, cần điều tra trước khi tin điểm đã tính.
 
 **Sao lưu.** Lightsail chụp snapshot toàn đĩa mỗi ngày (cấu hình của Rikkaus), gồm cả volume Postgres của
 Kinetiq. Bản dump mang đi được:

@@ -1,4 +1,74 @@
-import { describe, it } from "vitest";
+import type { Database } from "@kinetiq/db";
+import { ALGO_VERSION } from "@kinetiq/scoring";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { JobSender } from "../queues.js";
+import { processRecomputeHistoryJob } from "./history-recompute.js";
+
+const calls: string[] = [];
+const stressMock = vi.fn();
+const scoresMock = vi.fn();
+
+vi.mock("../derived/recompute-user-derived.js", () => ({
+  recomputeUserStress: (...args: unknown[]) => {
+    calls.push("stress");
+    return stressMock(...args);
+  },
+}));
+vi.mock("./recompute-user-scores.js", () => ({
+  recomputeUserScores: (...args: unknown[]) => {
+    calls.push("scores");
+    return scoresMock(...args);
+  },
+}));
+
+const stressResult = { range: null, stress: { written: 0, deleted: 0, days: 0 }, energy: { written: 0, deleted: 0, days: 0 }, invalid: [] };
+
+beforeEach(() => {
+  calls.length = 0;
+  stressMock.mockReset().mockResolvedValue(stressResult);
+  scoresMock.mockReset().mockResolvedValue({ recomputedDays: 14, savedRows: 50, deletedRows: 0 });
+});
+
+describe("processRecomputeHistoryJob: Căng thẳng trước điểm của mỗi lô", () => {
+  const db = {} as Database;
+  const sent: string[] = [];
+  const boss: JobSender = {
+    send: async (queue: string) => {
+      sent.push(queue);
+      return `job-${sent.length}`;
+    },
+  } as unknown as JobSender;
+  const job = { userId: "u-lan", algoVersion: ALGO_VERSION, cursorDate: "2026-11-01", toDate: "2026-11-30" };
+  const options = { currentVersion: ALGO_VERSION, jobId: "hist-1" };
+
+  beforeEach(() => {
+    sent.length = 0;
+  });
+
+  it("tính Căng thẳng của đúng các ngày trong lô rồi mới tính điểm lô đó", async () => {
+    const result = await processRecomputeHistoryJob(db, boss, job, options);
+    expect(calls).toEqual(["stress", "scores"]);
+    const dates = (stressMock.mock.calls[0]![1] as { dates: string[] }).dates;
+    expect(dates[0]).toBe("2026-11-01");
+    expect(dates).toHaveLength(14);
+    expect(scoresMock.mock.calls[0]![1]).toMatchObject({ dates, algoVersion: ALGO_VERSION });
+    expect(result).toMatchObject({ status: "done", last: false });
+  });
+
+  it("người dùng đã bị xoá khi tính Căng thẳng: không tính điểm, không xếp lô kế", async () => {
+    stressMock.mockResolvedValue({ ...stressResult, userGone: true });
+    const result = await processRecomputeHistoryJob(db, boss, job, options);
+    expect(calls).toEqual(["stress"]);
+    expect(sent).toEqual([]);
+    expect(result).toMatchObject({ status: "done", last: true, nextJobId: null, derivedJobId: null });
+  });
+
+  it("job của phiên bản khác: bỏ qua, không tính Căng thẳng lẫn điểm", async () => {
+    const result = await processRecomputeHistoryJob(db, boss, { ...job, algoVersion: "0.0.1" }, options);
+    expect(result.status).toBe("stale");
+    expect(calls).toEqual([]);
+  });
+});
 
 describe("scores: tính lại lịch sử theo lô", () => {
   it.todo("processRecomputeHistoryJob tính một lô 14 ngày qua recomputeUserScores với đúng algoVersion của job");
