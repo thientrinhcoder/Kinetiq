@@ -2,7 +2,7 @@ import { LoadingState } from "@/components/states/loading-state";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Khung xương các khối dưới bộ chọn ngày (docs/design/today-screen.md mục 4.1): hàng đồng bộ, bốn vòng,
+ * Khung xương các khối dưới bộ chọn ngày (docs/design/today-screen.md mục 4.1): hàng đồng bộ, bốn vòng (số, tên vòng, nhãn dải),
  * thẻ khuyến nghị, lưới 2×2 chỉ số, hoạt động. Mỗi khối giữ chiều cao thật để màn không nhảy khi dữ liệu về.
  */
 export function TodayBlocksSkeleton() {
@@ -17,6 +17,7 @@ export function TodayBlocksSkeleton() {
           <div key={column} className="flex flex-col items-center gap-2">
             <Skeleton shape="circle" className="size-20" />
             <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-10" />
           </div>
         ))}
       </div>

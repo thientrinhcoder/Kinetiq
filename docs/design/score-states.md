@@ -8,6 +8,15 @@ Cách vòng điểm và ô chỉ số thể hiện ba trạng thái hiệu chỉ
 giao diện thể hiện chúng thế nào. Màu và nhãn dải điểm (xanh, vàng, đỏ; Tối ưu, Đủ, Thiếu) thuộc
 [`score-bands.md`](score-bands.md).
 
+**Phạm vi (quyết định 13/12/2026).** Các trạng thái này hiện ở màn giải thích điểm (`/diem/...`), ô chỉ
+số và trang thử. **Bốn vòng của màn Hôm nay không hiện chúng nữa**: dưới mỗi vòng chỉ còn tên vòng, nhãn
+dải và (vòng Garmin) dòng nguồn; ngày chưa có số hiện `—`. Màn Hôm nay dùng `todayScoreStates`
+(`apps/web/src/lib/today/today-score-states.ts`) chỉ trả `full` (có số) hoặc `unscored` không lý do
+(chưa có số), nên `ScoreRing` ở đó không dựng `CalibrationNotes`; lời đọc vòng cũng không nhắc nền tạm
+tính hay độ tin cậy thấp. API vẫn trả `calibration` và `flags` cho nơi khác dùng (thẻ khuyến nghị, màn
+giải thích). Vòng Giấc ngủ của màn Hôm nay là Sleep Score Garmin (`GarminSleepRing`), không có trạng thái
+hiệu chỉnh nào.
+
 | Nội dung | Nguồn |
 |---|---|
 | Vòng điểm | `apps/web/src/components/score/score-ring.tsx` (`ScoreRing`) |
@@ -76,7 +85,7 @@ Chữ của chip mang trạng thái, màu không phải tín hiệu duy nhất.
 | `value` | Số thực từ API; `null` khi chưa tính được. Hiển thị: Hồi phục, Giấc ngủ số nguyên (`76`), Strain một chữ số thập phân (`11,1`) |
 | `state` | `ScoreState` |
 | `size` | `lg` 160px (màn giải thích, số `text-metric-xl`), `md` 104px (số `text-title-2`, hiện chưa dùng trên Hôm nay), `sm` 80px (hàng bốn vòng trên Hôm nay, số `text-title-3`) |
-| `order` | 0, 1, 2: vị trí trong hàng bốn vòng (vòng Năng lượng là 3), trễ `--stagger-ring` × n |
+| `order` | 0, 1, 2, 3: vị trí trong hàng bốn vòng (Hồi phục 0, Giấc ngủ Garmin 1, Strain 2, Năng lượng 3), trễ `--stagger-ring` × n |
 
 Bố cục từ trên xuống, căn giữa: vòng SVG (số ở giữa) → tên điểm `text-footnote` → nhãn dải (mọi điểm
 có điểm: biểu tượng và chữ "Hồi phục tốt" / "Tối ưu" / "Vừa", lấy từ `scoreBand()` của

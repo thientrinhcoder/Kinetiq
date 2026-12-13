@@ -2,7 +2,7 @@ import type { UserTransaction } from "@kinetiq/db";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { readBodyBattery } from "./today-reads.js";
+import { readBodyBattery, readGarminSleepScore } from "./today-reads.js";
 
 /** Tx giả ghi lại điều kiện `where` và trả `rows` cho chuỗi select, leftJoin, where. */
 function fakeTx(rows: unknown[]) {
@@ -37,5 +37,20 @@ describe("readBodyBattery", () => {
     const updatedAt = new Date("2026-12-12T01:00:00Z");
     const { tx } = fakeTx([{ latest: 40, max: 85, min: 28, fetchedAt: null, updatedAt }]);
     expect((await readBodyBattery(tx, "user-1", "2026-12-11"))?.fetchedAt).toEqual(updatedAt);
+  });
+});
+
+describe("readGarminSleepScore", () => {
+  it("chỉ đọc dòng ngủ nguồn garmin của đúng người và đúng ngày sinh lý", async () => {
+    const { tx, seen } = fakeTx([]);
+    expect(await readGarminSleepScore(tx, "user-1", "2026-12-11")).toBeUndefined();
+    const query = new PgDialect().sqlToQuery(seen.where!);
+    expect(query.sql).toContain('"sleeps"."source" = $');
+    expect(query.params).toEqual(["user-1", "garmin", "2026-12-11"]);
+  });
+
+  it("trả vendor_score, kể cả null khi Garmin không chấm điểm", async () => {
+    expect(await readGarminSleepScore(fakeTx([{ vendorScore: 84 }]).tx, "user-1", "2026-12-11")).toBe(84);
+    expect(await readGarminSleepScore(fakeTx([{ vendorScore: null }]).tx, "user-1", "2026-12-11")).toBeNull();
   });
 });

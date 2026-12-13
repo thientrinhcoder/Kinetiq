@@ -1,6 +1,6 @@
 # Vòng Năng lượng và hàng bốn vòng
 
-Vòng thứ tư của màn Hôm nay (`/`): **Năng lượng** 0–100, hiển thị Body Battery hiện tại của Garmin.
+Vòng thứ tư của màn Hôm nay (`/`; vòng Giấc ngủ ở giữa là Sleep Score Garmin, xem [`score-bands.md`](score-bands.md)): **Năng lượng** 0–100, hiển thị Body Battery hiện tại của Garmin.
 Dữ liệu: khối `energy` của `TodayResponse` (`packages/contracts/src/today.ts`), đọc từ cột đã có
 `daily_metrics.body_battery_latest`, `_max`, `_min` (chỉ dòng nguồn `garmin`, thời điểm dữ liệu từ `raw_payloads.fetched_at` qua `daily_metrics.raw_payload_id`); không lấy thêm endpoint Garmin, không migration.
 Code: `apps/web/src/components/score/energy-ring.tsx`, `energy-bands.ts`,
@@ -76,35 +76,42 @@ Lời đọc: `Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:
   "14/14" của vòng Đang học). Cỡ `md` 104px còn dùng được nơi có chỗ rộng.
 - Ở 402px: nội dung rộng 370px, bốn cột 86,5px mỗi cột. Nhãn dải xuống dòng trong cột (ví dụ "Hồi phục
   tốt" thành hai dòng), không cắt.
-- Ba vòng điểm là liên kết tới màn giải thích điểm. Vòng Năng lượng **không phải liên kết** vì chưa có
-  màn giải thích.
+- Hồi phục và Strain (điểm Kinetiq) là liên kết tới màn giải thích điểm. Giấc ngủ (Sleep Score Garmin,
+  `GarminSleepRing`) và Năng lượng **không phải liên kết**: Năng lượng chưa có màn giải thích, còn màn giải
+  thích Giấc ngủ nói về điểm Kinetiq nên sẽ hiện số khác số Garmin.
+- Dưới mỗi vòng chỉ còn tên vòng, nhãn dải và (hai vòng Garmin) dòng nguồn; không còn chip `Tạm tính`,
+  `Đang học`, `Độ tin cậy thấp` hay dòng lý do (quyết định 13/12/2026), nên hàng vòng cao 154 ở mọi ca.
 - Không bọc `Card`; chuyển động cung dùng `animate-ring-fill`, vòng thứ tư lệch `--stagger-ring` × 3.
-- Khung xương `TodayBlocksSkeleton` cũng có bốn cột vòng 80px.
+- Khung xương `TodayBlocksSkeleton` cũng có bốn cột vòng 80px, dưới mỗi vòng hai dòng (tên, nhãn dải).
 
 ### Đo thực tế (Chromium, `deviceScaleFactor` 2, safe-area giả lập 62/34 và 59/34)
 
-Đáy dòng đầu thẻ khuyến nghị phải nằm trên đỉnh thanh đáy. Đo ngày 12/12/2026 trên bản sao dữ liệu thật
-(ngày 12/12, 08/12 và 28/09 được dựng lại, cách dựng ở dưới); mỗi ca ghi đáy hàng vòng, đáy dòng đầu thẻ.
+Đáy dòng đầu thẻ khuyến nghị phải nằm trên đỉnh thanh đáy. Đo lại ngày 13/12/2026 trên bản sao dữ liệu
+thật sau khi bỏ chip và dòng trạng thái phụ (ngày 13/12, 08/12 và 28/09 được dựng lại, cách dựng ở dưới);
+mỗi ca ghi đáy hàng vòng, đáy dòng đầu thẻ.
 
 | Ca | Ngày xem | 402×874 (thanh đáy từ 775) | 430×932 (thanh đáy từ 833) |
 |---|---|---|---|
-| Hôm nay, đủ dữ liệu, `Garmin · 16:58` | 12/12 | 388, 556 | 385, 553 |
-| Hôm qua, `Garmin · 16:10`, Strain "Độ tin cậy thấp" và lý do | 11/12 | 444, 612 | 441, 585 |
+| Hôm nay, đủ dữ liệu, `Garmin · 16:10, 11/12` xuống hai dòng | 13/12 | 404, 572 | 401, 545 |
+| Hôm qua, `Garmin · 16:10` | 11/12 | 388, 556 | 385, 529 |
 | Ngày đã qua, `Cuối ngày` | 10/12 | 388, 556 | 385, 529 |
-| Ngày không có Body Battery | 08/12 | 380, 548 | 377, 521 |
-| Tạm tính (Hồi phục 9/14 ngày nền) | 30/09 | 408, 576 | 389, 557 |
-| Đang học (5/14 ngày) | 24/09 | 432, 628 | 413, 609 |
-| Xấu nhất: Tạm tính, Strain "Độ tin cậy thấp" hai lý do, khối cảnh báo ba mã | 28/09 | 460, 774 | 457, 735 |
+| Ngày không có Body Battery | 08/12 | 388, 556 | 385, 529 |
+| Tạm tính (Hồi phục 9/14 ngày nền) | 30/09 | 388, 556 | 385, 553 |
+| Đang học (5/14 ngày), Hồi phục `—` | 24/09 | 388, 584 | 385, 581 |
+| Xấu nhất: Tạm tính, Strain hai cờ chất lượng, khối cảnh báo ba mã | 28/09 | 388, 702 | 385, 663 |
 
 Cả bốn vòng và đầu thẻ khuyến nghị nằm trọn trong màn đầu ở cả hai cỡ, không cuộn ngang
-(`scrollWidth` bằng `clientWidth`). Ca xấu nhất ở 402×874 chỉ còn dư 1px (774 so với 775); một cảnh báo
-nữa hay một dòng lý do nữa sẽ đẩy dòng đầu xuống dưới thanh đáy; ca này cần đủ ba điều kiện cùng lúc
-nên hiếm. Phép tính từng bước ở [`today-screen.md`](today-screen.md) mục 2.2.
+(`scrollWidth` bằng `clientWidth`). Ca xấu nhất ở 402×874 còn dư 73px (702 so với 775; trước khi bỏ
+chip và dòng lý do chỉ dư 1px) vì hàng vòng không còn cao thêm theo trạng thái hiệu chỉnh. Phép tính từng bước ở [`today-screen.md`](today-screen.md) mục 2.2.
 
-Cách dựng các ca (chỉ trên bản sao `kinetiq_fe_tokens` của `kinetiq_e3_real`, đã xoá sau khi chụp):
-12/12 chép dòng chỉ số 11/12 (`latest` 62, thời điểm lấy là lúc chụp) và dòng điểm 09/12; 08/12 xoá ba
-cột Body Battery; 28/09 đặt HRV 20 ms và nhịp tim nghỉ 75 bpm cho 26–28/09 để bật cảnh báo, và thêm cờ
-`activities_only` cho Strain ngày đó. Các ngày 11/12, 10/12, 30/09 và 24/09 là dữ liệu thật không chỉnh.
+Cách dựng các ca (chỉ trên bản sao `kinetiq_fe_garmin_sleep` của `kinetiq_e3_real`, đã xoá sau khi chụp):
+13/12 chép dòng chỉ số, giấc ngủ (Sleep Score 84) và điểm của 11/12 (`latest` Body Battery đặt 62, thời
+điểm lấy giữ của 11/12 nên chữ phụ là `Garmin · 16:10, 11/12`); 08/12 xoá ba cột Body Battery; 28/09 đặt
+HRV 20 ms và nhịp tim nghỉ 75 bpm cho 26–28/09 để bật cảnh báo, và thêm cờ `low_wear_coverage`,
+`activities_only` cho Strain ngày đó (giao diện không hiện chúng nữa, ca này chứng minh điều đó). Các
+ngày 11/12, 10/12, 06/12, 30/09, 24/09 là dữ liệu thật không chỉnh. Hai ảnh thêm cho các mức Sleep Score
+Garmin còn lại: `giac-ngu-rat-tot-2026-10-24` (90, Rất tốt) và `giac-ngu-kem-2026-11-10` (29, Kém), dữ
+liệu thật không chỉnh.
 Số đo gốc và ảnh: `plans/261212-1550-strain-daily-activity-and-energy-ring/evidence/`
 (`measurements.json`).
 
