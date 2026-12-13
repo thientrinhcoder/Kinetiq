@@ -1,0 +1,5 @@
+### PUT {}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"","message":"Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, weightKg, heightCm, smokingStatus hoặc smokingQuitYear."}]}}
+HTTP 400
+

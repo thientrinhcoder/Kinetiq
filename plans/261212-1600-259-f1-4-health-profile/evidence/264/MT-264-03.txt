@@ -1,0 +1,4 @@
+-- select analyte, value, unit, source, user_id from lab_results order by created_at, analyte
+hba1c|6.1|%|manual|<LAN_ID>
+ldl_c|130|mg/dL|manual|<LAN_ID>
+other|28.4|ng/mL|manual|<LAN_ID>

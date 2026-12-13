@@ -1,0 +1,198 @@
+$ KINETIQ_ISOLATION_PORT=4955 pnpm --filter @kinetiq/api isolation:check   # 10:49 13/12/2026, HEAD 6826e36, DB kinetiq_f14_qaapi (API QA vẫn chạy ở 4953)
+$ pnpm --filter @kinetiq/contracts --filter "@kinetiq/worker..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/isolation-check.js
+Scope: 5 of 10 workspace projects
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+../worker build$ tsc -p tsconfig.build.json
+../worker build: Done
+Lượt dcd0bd98ca: A ESjI5HdNmLXoYSYddkkFCQk5WuXVjeM8 (member), B gk3hHoVMapvpo8NfJFCvszQnDwC5u6H7 (member), C yEF8yvUOz0Qe0qClP2olQcnmHac0xNm7 (admin); đã chèn dữ liệu B vào 14 bảng.
+2026-12-13T03:49:35.330Z ERROR [Better Auth]: State not found undefined
+2026-12-13T03:49:35.341Z ERROR [Better Auth]: State not found undefined
+2026-12-13T03:49:35.397Z ERROR [Better Auth]: Delete user is disabled. Enable it in the options
+2026-12-13T03:49:35.684Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+2026-12-13T03:49:35.691Z ERROR [Better Auth]: Reset password isn't enabled.Please pass an emailAndPassword.sendResetPassword function in your auth config!
+2026-12-13T03:49:35.788Z ERROR [Better Auth]: Verification email isn't enabled.
+2026-12-13T03:49:35.796Z ERROR [Better Auth]: Verification email isn't enabled.
+2026-12-13T03:49:35.844Z WARN [Better Auth]: User not found
+2026-12-13T03:49:35.896Z WARN [Better Auth]: User not found
+#    Người gọi  Method  URL                                                                          Loại      Status  Kết quả  Lý do
+---  ---------  ------  ---------------------------------------------------------------------------  --------  ------  -------  -------------------------------------
+1    A          GET     /api/admin/users?id=<B>&userId=<B>&email=<B>                                 admin     403     ĐẠT      route admin từ chối (403)
+2    khách      GET     /api/admin/users?id=<B>&userId=<B>&email=<B>                                 admin     401     ĐẠT      route admin từ chối (401)
+3    A          POST    /api/admin/users                                                             admin     403     ĐẠT      route admin từ chối (403)
+4    khách      POST    /api/admin/users                                                             admin     401     ĐẠT      route admin từ chối (401)
+5    A          POST    /api/admin/users/<B>/invite                                                  admin     403     ĐẠT      route admin từ chối (403)
+6    khách      POST    /api/admin/users/<B>/invite                                                  admin     401     ĐẠT      route admin từ chối (401)
+7    A          GET     /api/auth/account-info?id=<B>&userId=<B>&email=<B>                           session   400     ĐẠT      không chứa mã hay dữ liệu của B
+8    khách      GET     /api/auth/account-info?id=<B>&userId=<B>&email=<B>                           session   400     ĐẠT      không chứa mã hay dữ liệu của B
+9    A          POST    /api/auth/admin/ban-user                                                     disabled  404     ĐẠT      đường đã tắt (404)
+10   khách      POST    /api/auth/admin/ban-user                                                     disabled  404     ĐẠT      đường đã tắt (404)
+11   A          POST    /api/auth/admin/create-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+12   khách      POST    /api/auth/admin/create-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+13   A          GET     /api/auth/admin/get-user?id=<B>&userId=<B>&email=<B>                         admin     403     ĐẠT      route admin từ chối (403)
+14   khách      GET     /api/auth/admin/get-user?id=<B>&userId=<B>&email=<B>                         admin     401     ĐẠT      route admin từ chối (401)
+15   A          POST    /api/auth/admin/has-permission                                               session   400     ĐẠT      không chứa mã hay dữ liệu của B
+16   khách      POST    /api/auth/admin/has-permission                                               session   400     ĐẠT      không chứa mã hay dữ liệu của B
+17   A          POST    /api/auth/admin/impersonate-user                                             disabled  404     ĐẠT      đường đã tắt (404)
+18   khách      POST    /api/auth/admin/impersonate-user                                             disabled  404     ĐẠT      đường đã tắt (404)
+19   A          POST    /api/auth/admin/list-user-sessions                                           admin     403     ĐẠT      route admin từ chối (403)
+20   khách      POST    /api/auth/admin/list-user-sessions                                           admin     401     ĐẠT      route admin từ chối (401)
+21   A          GET     /api/auth/admin/list-users?id=<B>&userId=<B>&email=<B>                       admin     403     ĐẠT      route admin từ chối (403)
+22   khách      GET     /api/auth/admin/list-users?id=<B>&userId=<B>&email=<B>                       admin     401     ĐẠT      route admin từ chối (401)
+23   A          POST    /api/auth/admin/remove-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+24   khách      POST    /api/auth/admin/remove-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+25   A          POST    /api/auth/admin/revoke-user-session                                          disabled  404     ĐẠT      đường đã tắt (404)
+26   khách      POST    /api/auth/admin/revoke-user-session                                          disabled  404     ĐẠT      đường đã tắt (404)
+27   A          POST    /api/auth/admin/revoke-user-sessions                                         disabled  404     ĐẠT      đường đã tắt (404)
+28   khách      POST    /api/auth/admin/revoke-user-sessions                                         disabled  404     ĐẠT      đường đã tắt (404)
+29   A          POST    /api/auth/admin/set-role                                                     disabled  404     ĐẠT      đường đã tắt (404)
+30   khách      POST    /api/auth/admin/set-role                                                     disabled  404     ĐẠT      đường đã tắt (404)
+31   A          POST    /api/auth/admin/set-user-password                                            disabled  404     ĐẠT      đường đã tắt (404)
+32   khách      POST    /api/auth/admin/set-user-password                                            disabled  404     ĐẠT      đường đã tắt (404)
+33   A          POST    /api/auth/admin/stop-impersonating                                           disabled  404     ĐẠT      đường đã tắt (404)
+34   khách      POST    /api/auth/admin/stop-impersonating                                           disabled  404     ĐẠT      đường đã tắt (404)
+35   A          POST    /api/auth/admin/unban-user                                                   disabled  404     ĐẠT      đường đã tắt (404)
+36   khách      POST    /api/auth/admin/unban-user                                                   disabled  404     ĐẠT      đường đã tắt (404)
+37   A          POST    /api/auth/admin/update-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+38   khách      POST    /api/auth/admin/update-user                                                  disabled  404     ĐẠT      đường đã tắt (404)
+39   A          GET     /api/auth/callback/<B>?id=<B>&userId=<B>&email=<B>                           public    302     ĐẠT      không chứa mã hay dữ liệu của B
+40   khách      GET     /api/auth/callback/<B>?id=<B>&userId=<B>&email=<B>                           public    302     ĐẠT      không chứa mã hay dữ liệu của B
+41   A          POST    /api/auth/callback/<B>                                                       public    302     ĐẠT      không chứa mã hay dữ liệu của B
+42   khách      POST    /api/auth/callback/<B>                                                       public    302     ĐẠT      không chứa mã hay dữ liệu của B
+43   A          POST    /api/auth/change-email                                                       session   400     ĐẠT      không chứa mã hay dữ liệu của B
+44   khách      POST    /api/auth/change-email                                                       session   400     ĐẠT      không chứa mã hay dữ liệu của B
+45   A          POST    /api/auth/change-password                                                    session   404     ĐẠT      từ chối (404)
+46   khách      POST    /api/auth/change-password                                                    session   404     ĐẠT      từ chối (404)
+47   A          POST    /api/auth/delete-user                                                        session   404     ĐẠT      từ chối (404)
+48   khách      POST    /api/auth/delete-user                                                        session   401     ĐẠT      từ chối (401)
+49   A          GET     /api/auth/delete-user/callback?id=<B>&userId=<B>&email=<B>                   public    400     ĐẠT      không chứa mã hay dữ liệu của B
+50   khách      GET     /api/auth/delete-user/callback?id=<B>&userId=<B>&email=<B>                   public    400     ĐẠT      không chứa mã hay dữ liệu của B
+51   A          GET     /api/auth/error?id=<B>&userId=<B>&email=<B>                                  public    200     ĐẠT      không chứa mã hay dữ liệu của B
+52   khách      GET     /api/auth/error?id=<B>&userId=<B>&email=<B>                                  public    200     ĐẠT      không chứa mã hay dữ liệu của B
+53   A          POST    /api/auth/get-access-token                                                   session   400     ĐẠT      không chứa mã hay dữ liệu của B
+54   khách      POST    /api/auth/get-access-token                                                   session   400     ĐẠT      không chứa mã hay dữ liệu của B
+55   A          GET     /api/auth/get-session?id=<B>&userId=<B>&email=<B>                            session   200     ĐẠT      không chứa mã hay dữ liệu của B
+56   khách      GET     /api/auth/get-session?id=<B>&userId=<B>&email=<B>                            session   200     ĐẠT      không chứa mã hay dữ liệu của B
+57   A          POST    /api/auth/get-session                                                        session   405     ĐẠT      không chứa mã hay dữ liệu của B
+58   khách      POST    /api/auth/get-session                                                        session   405     ĐẠT      không chứa mã hay dữ liệu của B
+59   A          POST    /api/auth/invite/accept                                                      public    410     ĐẠT      không chứa mã hay dữ liệu của B
+60   khách      POST    /api/auth/invite/accept                                                      public    410     ĐẠT      không chứa mã hay dữ liệu của B
+61   A          POST    /api/auth/link-social                                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B
+62   khách      POST    /api/auth/link-social                                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B
+63   A          GET     /api/auth/list-accounts?id=<B>&userId=<B>&email=<B>                          session   200     ĐẠT      không chứa mã hay dữ liệu của B
+64   khách      GET     /api/auth/list-accounts?id=<B>&userId=<B>&email=<B>                          session   401     ĐẠT      từ chối (401)
+65   A          GET     /api/auth/list-sessions?id=<B>&userId=<B>&email=<B>                          session   200     ĐẠT      không chứa mã hay dữ liệu của B
+66   khách      GET     /api/auth/list-sessions?id=<B>&userId=<B>&email=<B>                          session   401     ĐẠT      từ chối (401)
+67   A          GET     /api/auth/ok?id=<B>&userId=<B>&email=<B>                                     public    200     ĐẠT      không chứa mã hay dữ liệu của B
+68   khách      GET     /api/auth/ok?id=<B>&userId=<B>&email=<B>                                     public    200     ĐẠT      không chứa mã hay dữ liệu của B
+69   A          POST    /api/auth/passkey/delete-passkey                                             session   400     ĐẠT      không chứa mã hay dữ liệu của B
+70   khách      POST    /api/auth/passkey/delete-passkey                                             session   401     ĐẠT      từ chối (401)
+71   A          GET     /api/auth/passkey/generate-authenticate-options?id=<B>&userId=<B>&email=<B>  public    200     ĐẠT      không chứa mã hay dữ liệu của B
+72   khách      GET     /api/auth/passkey/generate-authenticate-options?id=<B>&userId=<B>&email=<B>  public    200     ĐẠT      không chứa mã hay dữ liệu của B
+73   A          GET     /api/auth/passkey/generate-register-options?id=<B>&userId=<B>&email=<B>      session   200     ĐẠT      không chứa mã hay dữ liệu của B
+74   khách      GET     /api/auth/passkey/generate-register-options?id=<B>&userId=<B>&email=<B>      session   401     ĐẠT      từ chối (401)
+75   A          GET     /api/auth/passkey/list-user-passkeys?id=<B>&userId=<B>&email=<B>             session   200     ĐẠT      không chứa mã hay dữ liệu của B
+76   khách      GET     /api/auth/passkey/list-user-passkeys?id=<B>&userId=<B>&email=<B>             session   401     ĐẠT      từ chối (401)
+77   A          POST    /api/auth/passkey/update-passkey                                             session   401     ĐẠT      từ chối (401)
+78   khách      POST    /api/auth/passkey/update-passkey                                             session   401     ĐẠT      từ chối (401)
+79   A          POST    /api/auth/passkey/verify-authentication                                      public    400     ĐẠT      không chứa mã hay dữ liệu của B
+80   khách      POST    /api/auth/passkey/verify-authentication                                      public    400     ĐẠT      không chứa mã hay dữ liệu của B
+81   A          POST    /api/auth/passkey/verify-registration                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B
+82   khách      POST    /api/auth/passkey/verify-registration                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B
+83   A          POST    /api/auth/refresh-token                                                      session   400     ĐẠT      không chứa mã hay dữ liệu của B
+84   khách      POST    /api/auth/refresh-token                                                      session   400     ĐẠT      không chứa mã hay dữ liệu của B
+85   A          POST    /api/auth/request-password-reset                                             public    400     ĐẠT      không chứa mã hay dữ liệu của B
+86   khách      POST    /api/auth/request-password-reset                                             public    400     ĐẠT      không chứa mã hay dữ liệu của B
+87   A          POST    /api/auth/reset-password                                                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+88   khách      POST    /api/auth/reset-password                                                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+89   A          GET     /api/auth/reset-password/<B>?id=<B>&userId=<B>&email=<B>                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+90   khách      GET     /api/auth/reset-password/<B>?id=<B>&userId=<B>&email=<B>                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+91   A          POST    /api/auth/revoke-other-sessions                                              session   200     ĐẠT      không chứa mã hay dữ liệu của B
+92   khách      POST    /api/auth/revoke-other-sessions                                              session   401     ĐẠT      từ chối (401)
+93   A          POST    /api/auth/revoke-session                                                     session   200     ĐẠT      không chứa mã hay dữ liệu của B
+94   khách      POST    /api/auth/revoke-session                                                     session   401     ĐẠT      từ chối (401)
+95   A          POST    /api/auth/revoke-sessions                                                    session   200     ĐẠT      không chứa mã hay dữ liệu của B
+96   khách      POST    /api/auth/revoke-sessions                                                    session   401     ĐẠT      từ chối (401)
+97   A          POST    /api/auth/send-verification-email                                            public    400     ĐẠT      không chứa mã hay dữ liệu của B
+98   khách      POST    /api/auth/send-verification-email                                            public    400     ĐẠT      không chứa mã hay dữ liệu của B
+99   A          POST    /api/auth/sign-in/email                                                      public    401     ĐẠT      từ chối (401)
+100  khách      POST    /api/auth/sign-in/email                                                      public    401     ĐẠT      từ chối (401)
+101  A          POST    /api/auth/sign-in/social                                                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+102  khách      POST    /api/auth/sign-in/social                                                     public    400     ĐẠT      không chứa mã hay dữ liệu của B
+103  A          POST    /api/auth/sign-out                                                           session   200     ĐẠT      không chứa mã hay dữ liệu của B
+104  khách      POST    /api/auth/sign-out                                                           session   200     ĐẠT      không chứa mã hay dữ liệu của B
+105  A          POST    /api/auth/sign-up/email                                                      public    400     ĐẠT      không chứa mã hay dữ liệu của B
+106  khách      POST    /api/auth/sign-up/email                                                      public    400     ĐẠT      không chứa mã hay dữ liệu của B
+107  A          POST    /api/auth/unlink-account                                                     session   400     ĐẠT      không chứa mã hay dữ liệu của B
+108  khách      POST    /api/auth/unlink-account                                                     session   400     ĐẠT      không chứa mã hay dữ liệu của B
+109  A          POST    /api/auth/update-session                                                     session   400     ĐẠT      không chứa mã hay dữ liệu của B
+110  khách      POST    /api/auth/update-session                                                     session   401     ĐẠT      từ chối (401)
+111  A          POST    /api/auth/update-user                                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B
+112  khách      POST    /api/auth/update-user                                                        session   401     ĐẠT      từ chối (401)
+113  A          GET     /api/auth/verify-email?id=<B>&userId=<B>&email=<B>                           public    400     ĐẠT      không chứa mã hay dữ liệu của B
+114  khách      GET     /api/auth/verify-email?id=<B>&userId=<B>&email=<B>                           public    400     ĐẠT      không chứa mã hay dữ liệu của B
+115  A          POST    /api/auth/verify-password                                                    session   400     ĐẠT      không chứa mã hay dữ liệu của B
+116  khách      POST    /api/auth/verify-password                                                    session   401     ĐẠT      từ chối (401)
+117  A          GET     /api/health?id=<B>&userId=<B>&email=<B>                                      public    200     ĐẠT      không chứa mã hay dữ liệu của B
+118  khách      GET     /api/health?id=<B>&userId=<B>&email=<B>                                      public    200     ĐẠT      không chứa mã hay dữ liệu của B
+119  A          GET     /api/me?id=<B>&userId=<B>&email=<B>                                          session   200     ĐẠT      không chứa mã hay dữ liệu của B
+120  khách      GET     /api/me?id=<B>&userId=<B>&email=<B>                                          session   401     ĐẠT      từ chối (401)
+121  A          GET     /api/me/lab-results?id=<B>&userId=<B>&email=<B>                              session   200     ĐẠT      không chứa mã hay dữ liệu của B
+122  khách      GET     /api/me/lab-results?id=<B>&userId=<B>&email=<B>                              session   401     ĐẠT      từ chối (401)
+123  A          POST    /api/me/lab-results                                                          session   400     ĐẠT      không chứa mã hay dữ liệu của B
+124  khách      POST    /api/me/lab-results                                                          session   401     ĐẠT      từ chối (401)
+125  A          DELETE  /api/me/lab-results/<xét nghiệm B>                                           session   404     ĐẠT      từ chối (404)
+126  khách      DELETE  /api/me/lab-results/<xét nghiệm B>                                           session   401     ĐẠT      từ chối (401)
+127  A          PATCH   /api/me/lab-results/<xét nghiệm B>                                           session   404     ĐẠT      từ chối (404)
+128  khách      PATCH   /api/me/lab-results/<xét nghiệm B>                                           session   401     ĐẠT      từ chối (401)
+129  A          POST    /api/me/lab-results/extract                                                  session   400     ĐẠT      không chứa mã hay dữ liệu của B
+130  khách      POST    /api/me/lab-results/extract                                                  session   401     ĐẠT      từ chối (401)
+131  A          GET     /api/me/lab-results/extract/status?id=<B>&userId=<B>&email=<B>               session   200     ĐẠT      không chứa mã hay dữ liệu của B
+132  khách      GET     /api/me/lab-results/extract/status?id=<B>&userId=<B>&email=<B>               session   401     ĐẠT      từ chối (401)
+133  A          POST    /api/me/password                                                             session   400     ĐẠT      không chứa mã hay dữ liệu của B
+134  khách      POST    /api/me/password                                                             session   401     ĐẠT      từ chối (401)
+135  A          GET     /api/me/profile?id=<B>&userId=<B>&email=<B>                                  session   200     ĐẠT      không chứa mã hay dữ liệu của B
+136  khách      GET     /api/me/profile?id=<B>&userId=<B>&email=<B>                                  session   401     ĐẠT      từ chối (401)
+137  A          PUT     /api/me/profile                                                              session   400     ĐẠT      không chứa mã hay dữ liệu của B
+138  khách      PUT     /api/me/profile                                                              session   401     ĐẠT      từ chối (401)
+139  A          GET     /api/scores/2026-12-07?id=<B>&userId=<B>&email=<B>                           session   200     ĐẠT      không chứa mã hay dữ liệu của B
+140  khách      GET     /api/scores/2026-12-07?id=<B>&userId=<B>&email=<B>                           session   401     ĐẠT      từ chối (401)
+141  A          DELETE  /api/sources/garmin                                                          session   204     ĐẠT      không chứa mã hay dữ liệu của B
+142  khách      DELETE  /api/sources/garmin                                                          session   401     ĐẠT      từ chối (401)
+143  A          GET     /api/sources/garmin?id=<B>&userId=<B>&email=<B>                              session   200     ĐẠT      không chứa mã hay dữ liệu của B
+144  khách      GET     /api/sources/garmin?id=<B>&userId=<B>&email=<B>                              session   401     ĐẠT      từ chối (401)
+145  A          PUT     /api/sources/garmin                                                          session   400     ĐẠT      không chứa mã hay dữ liệu của B
+146  khách      PUT     /api/sources/garmin                                                          session   401     ĐẠT      từ chối (401)
+147  A          POST    /api/sources/garmin/check                                                    session   404     ĐẠT      từ chối (404)
+148  khách      POST    /api/sources/garmin/check                                                    session   401     ĐẠT      từ chối (401)
+149  A          POST    /api/sync                                                                    session   409     ĐẠT      không chứa mã hay dữ liệu của B
+150  khách      POST    /api/sync                                                                    session   401     ĐẠT      từ chối (401)
+151  A          GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session   404     ĐẠT      từ chối (404)
+152  khách      GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session   401     ĐẠT      từ chối (401)
+153  A          GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session   200     ĐẠT      không chứa mã hay dữ liệu của B
+154  khách      GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session   401     ĐẠT      từ chối (401)
+155  A          GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   200     ĐẠT      không chứa mã hay dữ liệu của B
+156  khách      GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   401     ĐẠT      từ chối (401)
+157  A (DB)     SQL     UserContextService(A): source_connections của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+158  A (DB)     SQL     UserContextService(A): sync_runs của <B>                                     rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+159  A (DB)     SQL     UserContextService(A): history_backfills của <B>                             rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+160  A (DB)     SQL     UserContextService(A): raw_payloads của <B>                                  rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+161  A (DB)     SQL     UserContextService(A): daily_metrics của <B>                                 rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+162  A (DB)     SQL     UserContextService(A): sleeps của <B>                                        rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+163  A (DB)     SQL     UserContextService(A): hr_samples của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+164  A (DB)     SQL     UserContextService(A): activities của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+165  A (DB)     SQL     UserContextService(A): scores của <B>                                        rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng
+166  A (DB)     SQL     UserContextService(A): notification_prefs của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+167  A (DB)     SQL     UserContextService(A): profiles của <B>                                      rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+168  A (DB)     SQL     UserContextService(A): source_hr_profiles của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+169  A (DB)     SQL     UserContextService(A): lab_results của <B>                                   rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+170  A (DB)     SQL     UserContextService(A): lab_extract_usage của <B>                             rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+
+78 route, 170 lượt kiểm: 170 đạt, 0 trượt, 0 chưa phân loại.
+exit=0

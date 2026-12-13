@@ -1,0 +1,9 @@
+-- select count(*) from lab_results where user_id='<LAN_ID>'
+44
+### POST dòng 2 sai đơn vị
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-11-21","source":"manual","items":[{"analyte":"hba1c","value":5.9,"unit":"%"},{"analyte":"ldl_c","value":130,"unit":"mg"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.1.unit","message":"Dòng 2: Đơn vị phải là một trong: mmol/L, mg/dL"}]}}
+HTTP 400
+
+-- select count(*) from lab_results where user_id='<LAN_ID>'
+44

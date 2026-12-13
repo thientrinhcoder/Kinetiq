@@ -1,0 +1,9 @@
+-- insert into profiles(user_id, smoking_status) values ('<C_ID>', 'quit')
+ERROR:  new row for relation "profiles" violates check constraint "profiles_smoking_status_check"
+DETAIL:  Failing row contains (<C_ID>, null, unspecified, null, 2026-12-13 03:42:36.867027+00, 2026-12-13 03:42:36.867027+00, null, null, quit, null).
+-- insert into profiles(user_id, smoking_status, smoking_quit_year) values ('<C_ID>', 'never', 2019)
+ERROR:  new row for relation "profiles" violates check constraint "profiles_smoking_quit_year_former_check"
+DETAIL:  Failing row contains (<C_ID>, null, unspecified, null, 2026-12-13 03:42:36.917273+00, 2026-12-13 03:42:36.917273+00, null, null, never, 2019).
+-- insert into profiles(user_id, smoking_status, smoking_quit_year) values ('<C_ID>', 'former', 1899)
+ERROR:  new row for relation "profiles" violates check constraint "profiles_smoking_quit_year_check"
+DETAIL:  Failing row contains (<C_ID>, null, unspecified, null, 2026-12-13 03:42:36.973195+00, 2026-12-13 03:42:36.973195+00, null, null, former, 1899).

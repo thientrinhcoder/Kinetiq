@@ -1,0 +1,10 @@
+### PATCH mã không tồn tại
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/00000000-0000-4000-8000-000000000000 (cookie: A.jar [redacted]) body: {"value":1}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy kết quả xét nghiệm này."}}
+HTTP 404
+
+### PATCH mã abc
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/abc (cookie: A.jar [redacted]) body: {"value":1}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy kết quả xét nghiệm này."}}
+HTTP 404
+

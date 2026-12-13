@@ -1,0 +1,21 @@
+### PUT {"smokingStatus":"former","smokingQuitYear":2019}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"former","smokingQuitYear":2019}
+{"birthYear":1990,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":168,"smokingStatus":"former","smokingQuitYear":2019}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1990|female|450|70|168|former|2019|2026-12-13 03:42:15.297+00
+### PUT {"smokingStatus":"never"}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"never"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"smokingQuitYear","message":"Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc"}]}}
+HTTP 400
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1990|female|450|70|168|former|2019|2026-12-13 03:42:15.297+00
+### PUT {"smokingStatus":"never","smokingQuitYear":null}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"never","smokingQuitYear":null}
+{"birthYear":1990,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":168,"smokingStatus":"never","smokingQuitYear":null}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1990|female|450|70|168|never||2026-12-13 03:42:15.407+00

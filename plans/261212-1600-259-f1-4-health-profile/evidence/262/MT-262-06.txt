@@ -1,0 +1,9 @@
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+1
+### PUT heightCm 168 + weightKg 70
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":168,"weightKg":70}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":70,"heightCm":168,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+2

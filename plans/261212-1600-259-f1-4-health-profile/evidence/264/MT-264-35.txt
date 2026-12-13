@@ -1,0 +1,22 @@
+Migrate hai lần trên database trống: xem ../262/MT-262-25.txt (phần 1, 2).
+
+-- \d lab_results (chỉ mục)
+Indexes:
+    "lab_results_pkey" PRIMARY KEY, btree (id)
+    "lab_results_user_measured_idx" btree (user_id, measured_on DESC NULLS LAST)
+Check constraints:
+    "lab_results_analyte_check" CHECK (analyte = ANY (ARRAY['glucose_fasting'::text, 'hba1c'::text, 'cholesterol_total'::text, 'ldl_c'::text, 'hdl_c'::text, 'triglycerides'::text, 'bp_systolic'::text, 'bp_diastolic'::text, 'uric_acid'::text, 'creatinine'::text, 'alt'::text, 'ast'::text, 'other'::text]))
+    "lab_results_source_check" CHECK (source = ANY (ARRAY['manual'::text, 'photo'::text]))
+Foreign-key constraints:
+    "lab_results_user_id_user_id_fk" FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE
+Policies (forced row security enabled):
+    POLICY "lab_results_delete" FOR DELETE
+      USING ((user_id = app_user_id()))
+    POLICY "lab_results_insert" FOR INSERT
+      WITH CHECK ((user_id = app_user_id()))
+    POLICY "lab_results_select" FOR SELECT
+      USING (((user_id = app_user_id()) OR (app_role() = 'admin'::text)))
+    POLICY "lab_results_update" FOR UPDATE
+      USING ((user_id = app_user_id()))
+      WITH CHECK ((user_id = app_user_id()))
+

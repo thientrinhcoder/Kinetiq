@@ -1,0 +1,5 @@
+### POST other thiếu name
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-11-21","source":"manual","items":[{"analyte":"other","value":12,"unit":""}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.0.name","message":"Dòng 1: Cần nhập tên chỉ số"}]}}
+HTTP 400
+

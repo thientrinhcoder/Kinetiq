@@ -1,0 +1,12 @@
+### PATCH {"source":"photo"}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {"source":"photo"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"","message":"Cần ít nhất một trường để cập nhật"}]}}
+HTTP 400
+
+### PATCH {}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"","message":"Cần ít nhất một trường để cập nhật"}]}}
+HTTP 400
+
+-- select id, measured_on, analyte, value, unit, ref_low, ref_high, source, user_id, created_at, updated_at from lab_results where id='9fb2aa9c-0849-4bfd-8817-01d02d10494b'
+9fb2aa9c-0849-4bfd-8817-01d02d10494b|2026-12-05|hba1c|5.5|%||5.7|manual|<LAN_ID>|2026-12-13 03:43:28.615+00|2026-12-13 03:44:07.759+00

@@ -1,0 +1,9 @@
+-- [kinetiq_app] begin; select set_config('app.user_id','<ANH_ID>',true), set_config('app.role','member',true); select user_id, analyte, value from lab_results; commit;
+BEGIN
+<ANH_ID>|member
+<ANH_ID>|ldl_c|3.2
+COMMIT
+-- [kinetiq_app] begin; select set_config('app.user_id','<ANH_ID>',true), set_config('app.role','member',true); insert into lab_results(user_id, measured_on, analyte, value, unit, source) values ('<LAN_ID>','2026-12-05','hba1c',6,'%','manual'); rollback;
+BEGIN
+<ANH_ID>|member
+ERROR:  new row violates row-level security policy for table "lab_results"

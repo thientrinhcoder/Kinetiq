@@ -1,0 +1,17 @@
+Chế độ khoá GIẢ (ANTHROPIC_API_KEY=sai, LAB_EXTRACT_DAILY_LIMIT=3): yêu cầu qua được bước tính lượt sẽ gọi Claude, nhận lỗi xác thực và trả 503 kèm hoàn lượt. Ca này chỉ kiểm phần đếm lượt, không cần Claude đọc thành công.
+-- insert into lab_extract_usage(user_id, day, count) values ('<LAN_ID>','2026-12-13',3) on conflict (user_id, day) do update set count = 3
+INSERT 0 1
+### Lan gửi lần thứ 4 (count đặt sẵn = 3)
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+HTTP 429
+
+-- select user_id, day, count from lab_extract_usage
+<LAN_ID>|2026-12-13|3
+### GET status
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":0}
+HTTP 200
+
+-- log API mới sau lượt gửi (bỏ dòng khởi động):
+(không có dòng 'Đã đọc phiếu'/'Đọc phiếu lỗi': lần này không gọi Claude)

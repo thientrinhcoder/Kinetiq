@@ -1,0 +1,34 @@
+-- log API: stdout/stderr của 'pnpm --filter @kinetiq/api start' (scratchpad api.log),       73 dòng tại 10:44 13/12/2026
+$ grep -nE "6[.,]1|28[.,]4|Vitamin D|Hà Đông|Medlatec|\b130\b|5[.,]4|hba1c|ldl_c" api.log
+59:    at async NodePgSession.transaction (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/node_modules/[4m.pnpm[24m/drizzle-orm@0.45.4_@opentelemetry+api@1.10.0_@types+pg@8.23.1_kysely@0.29.9_pg@8.23.1/node_modules/[4mdrizzle-orm[24m/node-postgres/session.js:186:22)
+số dòng khớp: 1
+$ grep -v "RouterExplorer\|RoutesResolver\|InstanceLoader" api.log | sed ANSI  (các dòng log còn lại)
+$ node --env-file-if-exists=.env dist/main.js
+[Nest] 54342  - 12/13/2026, 10:40:16 AM     LOG [NestFactory] Starting Nest application...
+[Nest] 54342  - 12/13/2026, 10:40:16 AM     LOG [NestApplication] Nest application successfully started +1ms
+2026-12-13T03:40:34.302Z WARN [Better Auth]: User not found
+2026-12-13T03:40:34.373Z WARN [Better Auth]: User not found
+2026-12-13T03:40:34.438Z WARN [Better Auth]: User not found
+2026-12-13T03:40:42.424Z WARN [Better Auth]: User not found
+2026-12-13T03:40:42.481Z WARN [Better Auth]: User not found
+2026-12-13T03:40:42.538Z WARN [Better Auth]: User not found
+[Nest] 54342  - 12/13/2026, 10:41:46 AM   ERROR [ProfileService] Không xếp được job tính lại điểm sau khi đổi hồ sơ: pg-boss is not installed
+[Nest] 54342  - 12/13/2026, 10:41:46 AM   ERROR [ApiExceptionFilter] ApiException: Api Exception
+    at ProfileService.enqueueRecompute (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/profile.service.js:107:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/profile.service.js:94:17
+    at async NodePgSession.transaction (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/node_modules/.pnpm/drizzle-orm@0.45.4_@opentelemetry+api@1.10.0_@types+pg@8.23.1_kysely@0.29.9_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22)
+    at async ProfileService.update (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/profile.service.js:82:23)
+    at async file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/node_modules/.pnpm/@nestjs+core@12.6.3_@nestjs+common@12.6.3_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+pl_1156b16e735556f5212cc9ecf8eb2f44/node_modules/@nestjs/core/router/router-execution-context.js:117:62
+    at async ProfileController.update (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/node_modules/.pnpm/@nestjs+core@12.6.3_@nestjs+common@12.6.3_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+pl_1156b16e735556f5212cc9ecf8eb2f44/node_modules/@nestjs/core/router/router-proxy.js:6:17) {
+  response: {
+    error: {
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút.'
+    }
+  },
+  status: 503,
+  options: undefined,
+  cause: undefined,
+  errorCode: undefined
+}

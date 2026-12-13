@@ -1,0 +1,5 @@
+### POST other có name, unit rỗng
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-11-21","source":"manual","items":[{"analyte":"other","name":"Vitamin D","value":28.4,"unit":""}]}
+{"results":[{"analyte":"other","name":"Vitamin D","value":28.4,"unit":"","refLow":null,"refHigh":null,"refText":null,"id":"34881b4d-a77e-4fdd-86a3-3201fe731df9","measuredOn":"2026-11-21","labName":null,"source":"manual","outOfRange":null,"createdAt":"2026-12-13T03:43:43.481Z","updatedAt":"2026-12-13T03:43:43.481Z"}]}
+HTTP 201
+
