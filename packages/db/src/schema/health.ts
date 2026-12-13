@@ -1,4 +1,4 @@
-// Mười hai bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -81,6 +81,28 @@ export const heightCmRange = { min: 100, max: 230 } as const;
 /** Tình trạng hút thuốc trong hồ sơ; trùng `SmokingStatus` của `@kinetiq/contracts`. */
 export const smokingStatuses = ["never", "former", "current", "unspecified"] as const;
 export type SmokingStatusValue = (typeof smokingStatuses)[number];
+
+/** Mã chỉ số xét nghiệm trong danh mục; trùng `LabAnalyte` của `@kinetiq/contracts`. */
+export const labAnalytes = [
+  "glucose_fasting",
+  "hba1c",
+  "cholesterol_total",
+  "ldl_c",
+  "hdl_c",
+  "triglycerides",
+  "bp_systolic",
+  "bp_diastolic",
+  "uric_acid",
+  "creatinine",
+  "alt",
+  "ast",
+  "other",
+] as const;
+export type LabAnalyteValue = (typeof labAnalytes)[number];
+
+/** Cách một kết quả xét nghiệm vào hệ thống; trùng `LabResultSource` của `@kinetiq/contracts`. */
+export const labResultSources = ["manual", "photo"] as const;
+export type LabResultSourceValue = (typeof labResultSources)[number];
 
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
@@ -524,7 +546,37 @@ export const sourceHrProfiles = pgTable(
   ],
 );
 
-/** Mười hai bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Kết quả xét nghiệm của người dùng, mỗi dòng một chỉ số của một lần khám. Giá trị lưu nguyên đơn vị người dùng
+ * nhập (không quy đổi); `ref_low`, `ref_high`, `ref_text` là khoảng tham chiếu in trên phiếu, hệ thống không tự
+ * đặt khoảng chuẩn. Không lưu ảnh phiếu; `source = 'photo'` chỉ ghi lại rằng số được đọc từ ảnh.
+ */
+export const labResults = pgTable(
+  "lab_results",
+  {
+    id: id(),
+    userId: userId(),
+    measuredOn: date("measured_on", { mode: "string" }).notNull(),
+    analyte: text("analyte").notNull(),
+    /** Tên chỉ số; bắt buộc với `other`, null với các chỉ số trong danh mục (tên lấy từ danh mục). */
+    name: text("name"),
+    value: real("value").notNull(),
+    unit: text("unit").notNull(),
+    refLow: real("ref_low"),
+    refHigh: real("ref_high"),
+    refText: text("ref_text"),
+    labName: text("lab_name"),
+    source: text("source").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    index("lab_results_user_measured_idx").on(t.userId, t.measuredOn.desc()),
+    check("lab_results_analyte_check", oneOf(t.analyte, labAnalytes)),
+    check("lab_results_source_check", oneOf(t.source, labResultSources)),
+  ],
+);
+
+/** Mười ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -538,4 +590,5 @@ export const healthSchema = {
   notificationPrefs,
   profiles,
   sourceHrProfiles,
+  labResults,
 };

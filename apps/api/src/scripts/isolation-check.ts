@@ -242,8 +242,15 @@ export function discoverRoutes(app: NestExpressApplication, auth: Auth): Discove
 /** Yêu cầu nhắm vào B: tham số đường dẫn, query và thân đều mang mã, email, token phiên của B. */
 function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string) {
   const targetId =
-    rule?.target === "passkey" ? seeded.passkeyId : rule?.target === "syncRun" ? (seeded.rowIds.sync_runs ?? b.id) : b.id;
-  const pathValue = rule?.target === "syncRun" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
+    rule?.target === "passkey"
+      ? seeded.passkeyId
+      : rule?.target === "syncRun"
+        ? (seeded.rowIds.sync_runs ?? b.id)
+        : rule?.target === "labResult"
+          ? (seeded.rowIds.lab_results ?? b.id)
+          : b.id;
+  const pathValue =
+    rule?.target === "syncRun" || rule?.target === "labResult" ? targetId : rule?.target === "scoreDate" ? seeded.scoreDate : b.id;
   const path = fillPathParams(route.path, pathValue);
   if (route.method === "GET") {
     const query: Record<string, string> = { id: targetId, userId: b.id, email: b.email };
@@ -272,8 +279,10 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
 
 function displayUrl(path: string, query: Record<string, string> | undefined, b: TestAccount, seeded: SeededData): string {
   const runId = seeded.rowIds.sync_runs;
+  const labId = seeded.rowIds.lab_results;
   const withoutRun = runId ? path.split(encodeURIComponent(runId)).join("<run B>") : path;
-  const shortPath = withoutRun.split(encodeURIComponent(b.id)).join("<B>");
+  const withoutLab = labId ? withoutRun.split(encodeURIComponent(labId)).join("<xét nghiệm B>") : withoutRun;
+  const shortPath = withoutLab.split(encodeURIComponent(b.id)).join("<B>");
   return query ? `${shortPath}?${Object.keys(query).map((key) => `${key}=<B>`).join("&")}` : shortPath;
 }
 
@@ -390,7 +399,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       ...seeded.secretsInData,
       ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
-    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 12 bảng.`);
+    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 13 bảng.`);
 
     const routes = discoverRoutes(app, auth);
     const records: CallRecord[] = [];

@@ -1,6 +1,6 @@
 import { describe, it } from "vitest";
 
-describe("schema health: cột chung của mười hai bảng cá nhân", () => {
+describe("schema health: cột chung của mười ba bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
@@ -96,7 +96,7 @@ describe("schema health: source_hr_profiles", () => {
   it.todo("lỗi: hr_max_used_bpm 99 hoặc 241 bị CHECK source_hr_profiles_hr_max_check từ chối (23514)");
   it.todo("lỗi: zone3_floor_bpm không lớn hơn zone2_floor_bpm bị CHECK source_hr_profiles_zone_order_check từ chối");
   it.todo("lỗi: source ngoài 'garmin' bị CHECK source_hr_profiles_source_check từ chối");
-  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 12 bảng");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 13 bảng");
   it.todo("xoá user thì cascade xoá dòng source_hr_profiles");
 });
 
@@ -120,8 +120,17 @@ describe("schema health: notification_prefs", () => {
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu mười hai bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười hai bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu mười ba bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười ba bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
+});
+
+describe("schema health: lab_results", () => {
+  it.todo("CHECK lab_results_analyte_check nhận đủ 13 mã trong danh mục và từ chối \"glucose\"");
+  it.todo("CHECK lab_results_source_check chỉ nhận manual và photo");
+  it.todo("value, unit, analyte, source, measured_on là NOT NULL; ref_low, ref_high, ref_text, lab_name, name cho phép null");
+  it.todo("chỉ mục lab_results_user_measured_idx sắp (user_id, measured_on desc)");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; Admin đọc được dòng của mọi người nhưng không ghi được dòng người khác");
+  it.todo("xoá user thì xoá theo mọi dòng lab_results của người đó");
 });

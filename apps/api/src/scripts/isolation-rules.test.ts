@@ -49,3 +49,11 @@ describe("quy tắc GET /api/scores/:date", () => {
   it.todo("A gọi /api/scores/2026-12-07 (ngày B có điểm) nhận 200 learning của A: đạt vì thân không chứa điểm Hồi phục riêng hay tên buổi tập mang dấu của B");
   it.todo("lỗi: thân trả cho A chứa tên 'Chạy bộ Hồ Tây <dấu>' của B thì trượt, lý do 'dấu dữ liệu của lượt chạy'");
 });
+
+describe("quy tắc /api/me/lab-results", () => {
+  it.todo("GET, POST, PATCH /:id, DELETE /:id đều được phân loại session; GET, PATCH, DELETE có target labResult");
+  it.todo("A gọi GET /api/me/lab-results nhận { results: [] } của A: đạt vì thân không chứa nơi khám mang dấu hay mã dòng xét nghiệm của B");
+  it.todo("PATCH và DELETE /api/me/lab-results/<mã dòng của B> từ A nhận 404 và dấu băm bảng lab_results của B không đổi");
+  it.todo("lỗi: phản hồi cho A chứa 'Bệnh viện Đa khoa Hà Đông <dấu>' của B thì trượt, lý do 'dấu dữ liệu của lượt chạy'");
+  it.todo("biên: khách không phiên gọi bốn route nhận 401");
+});
