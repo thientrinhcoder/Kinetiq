@@ -42,10 +42,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Mười hai bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Mười ba bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười hai bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười ba bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -62,6 +62,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
 | `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
+| `daily_vo2max` | VO2 max ở ngày nguồn ước lượng lại | `(user_id, source, metric_date)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -74,7 +75,7 @@ tạo bản trùng.
   giấc ngủ chính (mục 2.1 của [đặc tả công thức](./health-metrics-formula-spec.md)).
 - **Đơn vị giữ như nguồn trả:** giây cho thời lượng, ms cho HRV, nhịp/phút, nhịp thở/phút, %. Tầng
   tính điểm đổi đơn vị khi cần (ví dụ giây sang phút).
-- **Bản thô.** `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles` có `raw_payload_id` (cho phép
+- **Bản thô.** `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `daily_vo2max`, `source_hr_profiles` có `raw_payload_id` (cho phép
   null) với khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads (user_id, id)`: dòng chuẩn hoá
   chỉ trỏ được tới bản thô của chính người đó. Không xoá lẻ được bản thô đang được tham chiếu; xoá user
   thì cascade cả hai phía.
@@ -107,7 +108,10 @@ ngắt kết nối (xoá dòng key) không làm mất tiến độ: kết nối 
 ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-256 hex); `fetched_at`.
 
 **`daily_metrics`**: `metric_date`; `hrv_night_avg_ms`; `resting_hr_bpm`, `min_hr_bpm`, `max_hr_bpm`;
-`steps`; `intensity_minutes_moderate`, `intensity_minutes_vigorous`; `stress_avg`;
+`steps`; `intensity_minutes_moderate`, `intensity_minutes_vigorous`; `stress_avg`; `stress_max_level`
+(CHECK 0–100); `stress_rest_seconds`, `stress_low_seconds`, `stress_medium_seconds`,
+`stress_high_seconds`, `stress_activity_seconds`, `stress_uncategorized_seconds` (thời gian theo mức
+stress của Garmin, giây, không âm); `stress_qualifier` (nhãn mức stress ngày, chuỗi nguồn trả);
 `body_battery_max`, `body_battery_min`, `body_battery_latest`; `nap_seconds` (tổng ngủ trưa của ngày
 **không có giấc ngủ chính**, không âm; ngày có giấc ngủ chính thì ngủ trưa nằm ở `sleeps.nap_seconds`
 và cột này để null). Mọi cột chỉ số cho phép null (đêm không đeo đồng hồ).
@@ -121,7 +125,14 @@ của ngày); `vendor_score` (Sleep Score của Garmin, chỉ hiển thị).
 
 **`activities`**: `source_activity_id` (mã buổi tập phía nguồn, dạng chuỗi); `activity_type`; `name`;
 `start_at`; `duration_seconds`; `distance_m`; `avg_hr_bpm`, `max_hr_bpm`; `hr_zone_1_seconds` …
-`hr_zone_5_seconds` (Strain dự phòng). Index `(user_id, start_at)`.
+`hr_zone_5_seconds` (Strain dự phòng); `training_load` (Training Load của buổi do Garmin tính,
+`activityTrainingLoad`, không âm, null được; chỉ đọc, không cộng vào Strain ngày). Index
+`(user_id, start_at)`.
+
+**`daily_vo2max`**: `metric_date` (ngày lịch Garmin ước lượng lại VO2 max, không phải mọi ngày);
+`vo2max_precise real` (`vo2MaxPreciseValue`, ml/kg/phút), `vo2max_value integer` (`vo2MaxValue`); mỗi
+cột lớn hơn 0 nếu có và ít nhất một cột có giá trị (CHECK). RLS như `source_hr_profiles`: đọc chủ
+dòng hoặc admin, ghi chỉ chủ dòng, không policy cho `kinetiq_scheduler`.
 
 **`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`); `value numeric` (Hồi phục, Giấc
 ngủ trong 0–100, Strain trong 0–21); `algo_version` (semver); `confidence` (`provisional` khi nền có
@@ -176,7 +187,7 @@ Một lần đồng bộ (`syncUser` trong [`apps/worker/src/sync/sync-user.ts`]
    không từ đối tượng trong bộ nhớ, nên chuẩn hoá lại cho kết quả giống hệt.
 5. Thay các dòng chuẩn hoá của `[from, to]` (`replaceNormalizedRange` trong
    [`normalized-store.ts`](../apps/worker/src/sync/normalized-store.ts)): upsert `daily_metrics`,
-   `sleeps`, `hr_samples`, `activities` theo khoá chống trùng, mỗi dòng có `raw_payload_id` và
+   `sleeps`, `hr_samples`, `activities`, `daily_vo2max` theo khoá chống trùng, mỗi dòng có `raw_payload_id` và
    `updated_at = now()`; rồi xoá dòng trong khoảng mà bước này không ghi (`updated_at < now()`), tức
    dòng đã biến mất khỏi nguồn (buổi tập bị xoá trên Garmin Connect). Dòng còn nguyên giữ `id`.
    Cùng transaction, `replaceHrProfile` chuẩn hoá bản thô `heart-rate-zones` mới nhất (`fetched_at`) và
@@ -198,16 +209,17 @@ Quy tắc chuẩn hoá Garmin (theo [quy tắc nhiều thiết bị](./garmin-mu
 | Bảng | Nguồn | Quy tắc |
 |---|---|---|
 | `sleeps` | `sleep-daily` | `sleep_date` = ngày giờ Việt Nam của `sleepEndTimestampGMT`; `sleepTimeSeconds` null thì không có dòng; `nap_seconds` = `napTimeSeconds` |
-| `daily_metrics` | `daily-summaries` (`calendarDate`), `heart-rate-daily`, `hrv-daily`, `sleep-daily` | Nhịp nghỉ, thấp, cao lấy `heart-rate-daily` trước, thiếu thì `daily-summaries`; HRV gắn ngày giờ Việt Nam của `sleepEndTimestampGMT` trong `hrv-daily`; ngủ trưa của ngày không có giấc ngủ chính vào `nap_seconds`. Ngày mọi trường đều null thì không có dòng. `raw_payload_id` ưu tiên `daily-summaries`, rồi `heart-rate-daily`, `hrv-daily`, `sleep-daily` |
+| `daily_metrics` | `daily-summaries` (`calendarDate`), `heart-rate-daily`, `hrv-daily`, `sleep-daily` | Stress ngày từ `daily-summaries: data[].stress`: `avgLevel`, `maxLevel` (ngoài 0–100 thì null), sáu `*DurationInMillis` đổi sang giây làm tròn (âm hoặc không phải số thì null, 0 giữ 0), `qualifier` (rỗng thì null). Nhịp nghỉ, thấp, cao lấy `heart-rate-daily` trước, thiếu thì `daily-summaries`; HRV gắn ngày giờ Việt Nam của `sleepEndTimestampGMT` trong `hrv-daily`; ngủ trưa của ngày không có giấc ngủ chính vào `nap_seconds`. Ngày mọi trường đều null thì không có dòng. `raw_payload_id` ưu tiên `daily-summaries`, rồi `heart-rate-daily`, `hrv-daily`, `sleep-daily` |
 | `hr_samples` | `heart-rate-daily: heartRateValues` | Mẫu nhịp null hoặc ≤ 0 bị bỏ; trùng `ts` giữ một |
-| `activities` | `activities-search` | Mỗi `activityId` một dòng; `startTimeGMT` không có hậu tố hiểu là UTC; buổi chồng nhau đều lưu |
+| `activities` | `activities-search` | Mỗi `activityId` một dòng; `startTimeGMT` không có hậu tố hiểu là UTC; buổi chồng nhau đều lưu; `activityTrainingLoad` vào `training_load` (vắng, không phải số hoặc âm thì null) |
+| `daily_vo2max` | `vo2max` (`[].generic`) | `calendarDate` thành `metric_date`; `vo2MaxPreciseValue`, `vo2MaxValue` lấy nguyên (không dương thì null); phần tử không có ngày hoặc không còn giá trị nào thì bỏ; `cycling` chưa dùng. Payload theo khoảng kéo sau thay phần tử của mọi ngày trong cửa sổ của nó, như `daily-summaries` |
 | `source_hr_profiles` | `heart-rate-zones` (bản mới nhất) | Garmin trả một bộ vùng cho mỗi môn (`sport`). Chọn bộ `sport = "DEFAULT"`; không có thì bộ chung (`sport` null hoặc vắng); chỉ có bộ theo môn (`RUNNING`, …) thì không ghi. `maxHeartRateUsed`, `restingHeartRateUsed`, `lactateThresholdHeartRateUsed`, `zone1Floor`…`zone5Floor` làm tròn sang số nguyên; ngoài khoảng CHECK thì null; năm mốc không tăng dần thì cả năm mốc null |
 
 Trường vắng để null, không gán 0. Hai payload cùng ghi một khoá thì payload có `fetched_at` mới hơn
 thắng (hoà thì xếp theo `endpoint`, `window_start`, `id` cho ổn định). Payload theo khoảng kéo sau là
 bản đầy đủ của mọi ngày trong cửa sổ của nó: phần tử của ngày đó trong payload cũ chồng ngày bị bỏ
 (ngày của buổi tập theo `startTimeLocal`). "Thuộc khoảng `[from, to]`":
-`metric_date`, `sleep_date` trong khoảng; `hr_samples.ts`, `activities.start_at` trong
+`metric_date` (kể cả `daily_vo2max`), `sleep_date` trong khoảng; `hr_samples.ts`, `activities.start_at` trong
 `[00:00 ngày from, 00:00 ngày sau to)` giờ Việt Nam.
 
 Lệnh vận hành (nạp `.env` gốc, `apps/api/.env`, rồi `apps/worker/.env`):
@@ -217,11 +229,11 @@ Lệnh vận hành (nạp `.env` gốc, `apps/api/.env`, rồi `apps/worker/.env
 # (cần queue:migrate); Garmin lấy từ GARMIN_PERSONAL_API_BASE_URL
 pnpm --filter @kinetiq/worker sync:once -- --user <id> --from 2026-11-10 --to 2026-11-12
 # Xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ raw_payloads (không gọi nguồn), trong một
-# transaction. --compare in băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau,
+# transaction. --compare in băm nội dung năm bảng (bỏ id, created_at, updated_at) trước và sau,
 # khác nhau thì mã thoát 1.
 pnpm --filter @kinetiq/worker renormalize -- --user <id> --from 2026-11-10 --to 2026-11-12 --compare
-# Chống trùng: đồng bộ cùng cửa sổ hai lần, in số dòng sáu bảng trước, sau lần 1, sau lần 2. Đạt khi
-# năm bảng dữ liệu không đổi giữa hai lần, sync_runs thêm đúng một dòng mỗi lần và bản thô trong cửa sổ
+# Chống trùng: đồng bộ cùng cửa sổ hai lần, in số dòng bảy bảng trước, sau lần 1, sau lần 2. Đạt khi
+# sáu bảng dữ liệu không đổi giữa hai lần, sync_runs thêm đúng một dòng mỗi lần và bản thô trong cửa sổ
 # giữ id, băm (chỉ fetched_at mới hơn); không đạt thì mã thoát 1.
 pnpm --filter @kinetiq/worker sync:verify-idempotent -- --user <id> --from 2026-11-10 --to 2026-11-12
 ```
@@ -235,7 +247,7 @@ tới hôm nay (giờ Việt Nam) theo khúc 7 ngày, từ khúc cũ nhất:
    thì giữ nguyên cửa sổ và điểm dừng. Dòng `done` thì dừng, không gọi nguồn.
 2. Đóng `sync_runs` trigger `backfill` còn `running` của người đó (khúc bị bỏ dở khi tiến trình chết)
    thành `failed` kèm lời "Khúc nạp lịch sử bị ngắt giữa chừng …"; đặt `running`, tăng `attempts`. Với khúc `[next_chunk_from, +6 ngày]` (cắt ở `window_to`), gọi
-   `syncUser` trigger `backfill`: bản thô, bốn bảng và `sync_runs` của khúc nằm trong một transaction.
+   `syncUser` trigger `backfill`: bản thô, năm bảng và `sync_runs` của khúc nằm trong một transaction.
 3. Khúc thành công: transaction sau ghi điểm dừng (`days_loaded` += 7, `next_chunk_from` sang khúc kế;
    hết cửa sổ thì `done`). Điểm dừng chỉ dời khi `next_chunk_from` còn đúng ngày đầu khúc vừa xong, nên
    ghi lặp không cộng hai lần.
@@ -269,7 +281,9 @@ mười `history_backfills`;
 [`0009_profiles_and_score_components.sql`](../packages/db/drizzle/0009_profiles_and_score_components.sql)
 làm y hệt cho bảng thứ mười một `profiles` (đọc: chủ dòng hoặc Admin, tức chủ gia đình; ghi: chỉ chủ
 dòng); [`0010_source_hr_profiles.sql`](../packages/db/drizzle/0010_source_hr_profiles.sql) làm y hệt cho
-bảng thứ mười hai `source_hr_profiles`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+bảng thứ mười hai `source_hr_profiles`;
+[`0014_stress_durations_training_load_vo2max.sql`](../packages/db/drizzle/0014_stress_durations_training_load_vo2max.sql)
+làm y hệt cho bảng thứ mười ba `daily_vo2max`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -458,6 +472,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0011_scores_nullable_value_confidence.sql` | `scores.value` và `scores.confidence` cho phép null |
 | `0012_member_invite.sql` | Bảng `member_invite` (link mời thành viên): `token_hash` unique, index unique một phần "một link còn hiệu lực mỗi thành viên", CHECK `expires_at > created_at`; không RLS |
 | `0013_profiles_weight_kg.sql` | Cột `profiles.weight_kg real` (null được) kèm CHECK 30–250; RLS của `profiles` giữ nguyên, không thêm policy |
+| `0014_stress_durations_training_load_vo2max.sql` | Tám cột `daily_metrics.stress_*` (stress cao nhất, sáu thời gian theo mức, nhãn; null được, CHECK 0–100 và không âm), cột `activities.training_load`, bảng `daily_vo2max` kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0010; RLS của hai bảng cũ giữ nguyên |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

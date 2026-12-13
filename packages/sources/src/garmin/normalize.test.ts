@@ -1,4 +1,5 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { normalizeGarmin, type GarminRawPayloadRow } from "./normalize.js";
 
 describe("normalizeGarmin: tất định", () => {
   it.todo("cùng mảng raw_payloads cho cùng đầu ra, kể cả khi đảo thứ tự phần tử đầu vào");
@@ -106,4 +107,191 @@ describe("normalizeGarminHrProfile", () => {
   it.todo("biên: HRmax 99 hoặc 241, nhịp nghỉ 24 hoặc 121, LTHR 79 hoặc 241 ngoài khoảng hợp lý thì thành null");
   it.todo("biên: mốc vùng không tăng dần (zone3Floor ≤ zone2Floor) thì cả năm mốc thành null, HRmax giữ nguyên");
   it.todo("lỗi: payload không phải mảng (object, chuỗi, null) thì trả null, không ném");
+});
+
+function raw(partial: Partial<GarminRawPayloadRow> & Pick<GarminRawPayloadRow, "endpoint" | "payload">): GarminRawPayloadRow {
+  return {
+    id: partial.id ?? `${partial.endpoint}-${partial.windowStart ?? "2026-11-10"}`,
+    windowStart: "2026-11-10",
+    windowEnd: "2026-11-12",
+    fetchedAt: "2026-11-13T00:00:00Z",
+    ...partial,
+  };
+}
+
+const STRESS_DAY = {
+  calendarDate: "2026-11-10",
+  stress: {
+    avgLevel: 26,
+    maxLevel: 79,
+    qualifier: "balanced",
+    restDurationInMillis: 39360000,
+    activityDurationInMillis: 6540000,
+    uncategorizedDurationInMillis: 8580000,
+    lowStressDurationInMillis: 26400000,
+    mediumStressDurationInMillis: 5460000,
+    highStressDurationInMillis: 60000,
+  },
+};
+
+describe("normalizeGarmin: thời gian theo mức stress", () => {
+  it("đổi mili giây sang giây và lấy stress cao nhất, nhãn mức", () => {
+    const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "daily-summaries", payload: { data: [STRESS_DAY] } })]);
+    expect(dailyMetrics).toHaveLength(1);
+    expect(dailyMetrics[0]).toMatchObject({
+      metricDate: "2026-11-10",
+      stressAvg: 26,
+      stressMaxLevel: 79,
+      stressRestSeconds: 39360,
+      stressLowSeconds: 26400,
+      stressMediumSeconds: 5460,
+      stressHighSeconds: 60,
+      stressActivitySeconds: 6540,
+      stressUncategorizedSeconds: 8580,
+      stressQualifier: "balanced",
+    });
+  });
+
+  it("trường vắng, âm hay ngoài khoảng thành null, không thành 0", () => {
+    const { dailyMetrics } = normalizeGarmin([
+      raw({
+        endpoint: "daily-summaries",
+        payload: {
+          data: [
+            {
+              calendarDate: "2026-11-10",
+              stress: { avgLevel: 20, maxLevel: -1, restDurationInMillis: -5, qualifier: "  ", lowStressDurationInMillis: "abc" },
+            },
+            { calendarDate: "2026-11-11", stress: { avgLevel: 30, maxLevel: 101 } },
+          ],
+        },
+      }),
+    ]);
+    for (const row of dailyMetrics) {
+      expect(row.stressMaxLevel).toBeNull();
+      expect(row.stressRestSeconds).toBeNull();
+      expect(row.stressLowSeconds).toBeNull();
+      expect(row.stressHighSeconds).toBeNull();
+      expect(row.stressQualifier).toBeNull();
+    }
+  });
+
+  it("thời gian bằng 0 là giá trị của nguồn, giữ 0", () => {
+    const { dailyMetrics } = normalizeGarmin([
+      raw({
+        endpoint: "daily-summaries",
+        payload: { data: [{ calendarDate: "2026-11-10", stress: { highStressDurationInMillis: 0 } }] },
+      }),
+    ]);
+    expect(dailyMetrics[0]?.stressHighSeconds).toBe(0);
+  });
+
+  it("payload daily-summaries kéo sau thắng cho ngày chung", () => {
+    const later = { ...STRESS_DAY, stress: { ...STRESS_DAY.stress, highStressDurationInMillis: 600000 } };
+    const { dailyMetrics } = normalizeGarmin([
+      raw({ id: "old", endpoint: "daily-summaries", payload: { data: [STRESS_DAY] }, fetchedAt: "2026-11-11T00:00:00Z" }),
+      raw({ id: "new", endpoint: "daily-summaries", payload: { data: [later] }, fetchedAt: "2026-11-12T00:00:00Z" }),
+    ]);
+    expect(dailyMetrics).toHaveLength(1);
+    expect(dailyMetrics[0]).toMatchObject({ stressHighSeconds: 600, rawPayloadId: "new" });
+  });
+});
+
+describe("normalizeGarmin: Training Load từng buổi", () => {
+  const activity = (activityId: number, load: unknown) => ({
+    activityId,
+    startTimeGMT: "2026-11-10 02:56:26",
+    startTimeLocal: "2026-11-10 09:56:26",
+    duration: 3600,
+    activityTrainingLoad: load,
+  });
+
+  it("lưu activityTrainingLoad nguyên giá trị", () => {
+    const { activities } = normalizeGarmin([raw({ endpoint: "activities-search", payload: [activity(1, 88.89472961425781)] })]);
+    expect(activities[0]?.trainingLoad).toBeCloseTo(88.8947, 4);
+  });
+
+  it("vắng, sai kiểu hoặc âm thì null", () => {
+    const { activities } = normalizeGarmin([
+      raw({ endpoint: "activities-search", payload: [activity(1, undefined), activity(2, "9"), activity(3, -4)] }),
+    ]);
+    expect(activities.map((a) => a.trainingLoad)).toEqual([null, null, null]);
+  });
+
+  it("Training Load 0 giữ 0", () => {
+    const { activities } = normalizeGarmin([raw({ endpoint: "activities-search", payload: [activity(1, 0)] })]);
+    expect(activities[0]?.trainingLoad).toBe(0);
+  });
+});
+
+describe("normalizeGarmin: VO2 max theo ngày", () => {
+  const entry = (calendarDate: string, precise: unknown, value: unknown) => ({
+    generic: { calendarDate, vo2MaxPreciseValue: precise, vo2MaxValue: value, sport: "RUNNING", subSport: "GENERIC" },
+    cycling: null,
+  });
+
+  it("mỗi phần tử generic thành một dòng theo calendarDate, sắp theo ngày", () => {
+    const { vo2Max } = normalizeGarmin([
+      raw({ endpoint: "vo2max", payload: [entry("2026-11-11", 52, 52), entry("2026-11-10", 50.8, 51)] }),
+    ]);
+    expect(vo2Max).toEqual([
+      { metricDate: "2026-11-10", rawPayloadId: "vo2max-2026-11-10", vo2MaxPrecise: 50.8, vo2MaxValue: 51 },
+      { metricDate: "2026-11-11", rawPayloadId: "vo2max-2026-11-10", vo2MaxPrecise: 52, vo2MaxValue: 52 },
+    ]);
+  });
+
+  it("bỏ phần tử thiếu ngày, thiếu cả hai giá trị hay giá trị không dương; chỉ có một giá trị thì giữ", () => {
+    const { vo2Max } = normalizeGarmin([
+      raw({
+        endpoint: "vo2max",
+        payload: [
+          { cycling: null },
+          entry("2026-11-10", null, null),
+          entry("2026-11-11", 0, -3),
+          entry("2026-11-12", 51.5, undefined),
+        ],
+      }),
+    ]);
+    expect(vo2Max).toEqual([
+      { metricDate: "2026-11-12", rawPayloadId: "vo2max-2026-11-10", vo2MaxPrecise: 51.5, vo2MaxValue: null },
+    ]);
+  });
+
+  it("payload không phải mảng không sinh dòng, không ném lỗi", () => {
+    expect(normalizeGarmin([raw({ endpoint: "vo2max", payload: { generic: {} } })]).vo2Max).toEqual([]);
+    expect(normalizeGarmin([raw({ endpoint: "vo2max", payload: null })]).vo2Max).toEqual([]);
+  });
+
+  it("payload kéo sau phủ ngày đó thay bản cũ; ngày ngoài cửa sổ của bản sau vẫn giữ", () => {
+    const { vo2Max } = normalizeGarmin([
+      raw({
+        id: "old",
+        endpoint: "vo2max",
+        windowStart: "2026-11-01",
+        windowEnd: "2026-11-10",
+        fetchedAt: "2026-11-10T00:00:00Z",
+        payload: [entry("2026-11-02", 50, 50), entry("2026-11-09", 51, 51)],
+      }),
+      raw({
+        id: "new",
+        endpoint: "vo2max",
+        windowStart: "2026-11-05",
+        windowEnd: "2026-11-14",
+        fetchedAt: "2026-11-14T00:00:00Z",
+        payload: [entry("2026-11-12", 52, 52)],
+      }),
+    ]);
+    expect(vo2Max.map((v) => [v.metricDate, v.rawPayloadId])).toEqual([
+      ["2026-11-02", "old"],
+      ["2026-11-12", "new"],
+    ]);
+  });
+
+  it("range lọc theo metricDate", () => {
+    const { vo2Max } = normalizeGarmin(
+      [raw({ endpoint: "vo2max", payload: [entry("2026-11-09", 50, 50), entry("2026-11-10", 51, 51)] })],
+      { range: { from: "2026-11-10", to: "2026-11-10" } },
+    );
+    expect(vo2Max.map((v) => v.metricDate)).toEqual(["2026-11-10"]);
+  });
 });

@@ -1,4 +1,4 @@
-// Mười hai bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -260,6 +260,20 @@ export const dailyMetrics = pgTable(
      * nằm ở `sleeps.nap_seconds` và cột này để null.
      */
     napSeconds: integer("nap_seconds"),
+    /** Stress cao nhất trong ngày, 0–100. */
+    stressMaxLevel: integer("stress_max_level"),
+    /**
+     * Thời gian theo mức stress của Garmin (giây): nghỉ, thấp, vừa, cao, vận động, chưa phân loại.
+     * Số đối chiếu thật duy nhất của chuỗi stress trong ngày (Garmin không trả chuỗi theo giờ).
+     */
+    stressRestSeconds: integer("stress_rest_seconds"),
+    stressLowSeconds: integer("stress_low_seconds"),
+    stressMediumSeconds: integer("stress_medium_seconds"),
+    stressHighSeconds: integer("stress_high_seconds"),
+    stressActivitySeconds: integer("stress_activity_seconds"),
+    stressUncategorizedSeconds: integer("stress_uncategorized_seconds"),
+    /** Nhãn mức stress ngày của Garmin (`balanced`, `stressful`, …), giữ nguyên chuỗi nguồn trả. */
+    stressQualifier: text("stress_qualifier"),
     ...timestamps(),
   },
   (t) => [
@@ -267,6 +281,14 @@ export const dailyMetrics = pgTable(
     rawPayloadReference("daily_metrics_raw_payload_fk", t),
     check("daily_metrics_source_check", oneOf(t.source, dataSources)),
     check("daily_metrics_nap_seconds_check", sql`${t.napSeconds} is null or ${t.napSeconds} >= 0`),
+    check(
+      "daily_metrics_stress_max_level_check",
+      sql`${t.stressMaxLevel} is null or ${t.stressMaxLevel} between 0 and 100`,
+    ),
+    check(
+      "daily_metrics_stress_seconds_check",
+      sql`(${t.stressRestSeconds} is null or ${t.stressRestSeconds} >= 0) and (${t.stressLowSeconds} is null or ${t.stressLowSeconds} >= 0) and (${t.stressMediumSeconds} is null or ${t.stressMediumSeconds} >= 0) and (${t.stressHighSeconds} is null or ${t.stressHighSeconds} >= 0) and (${t.stressActivitySeconds} is null or ${t.stressActivitySeconds} >= 0) and (${t.stressUncategorizedSeconds} is null or ${t.stressUncategorizedSeconds} >= 0)`,
+    ),
   ],
 );
 
@@ -344,6 +366,8 @@ export const activities = pgTable(
     hrZone3Seconds: real("hr_zone_3_seconds"),
     hrZone4Seconds: real("hr_zone_4_seconds"),
     hrZone5Seconds: real("hr_zone_5_seconds"),
+    /** Training Load của buổi do Garmin tính (`activityTrainingLoad`, điểm); chỉ đọc, không cộng vào Strain ngày. */
+    trainingLoad: real("training_load"),
     ...timestamps(),
   },
   (t) => [
@@ -352,6 +376,35 @@ export const activities = pgTable(
     rawPayloadReference("activities_raw_payload_fk", t),
     check("activities_source_check", oneOf(t.source, dataSources)),
     check("activities_duration_check", sql`${t.durationSeconds} >= 0`),
+    check("activities_training_load_check", sql`${t.trainingLoad} is null or ${t.trainingLoad} >= 0`),
+  ],
+);
+
+/**
+ * VO2 max theo ngày Garmin cập nhật (`vo2max: [].generic`): mỗi `calendarDate` một dòng, chỉ có ở ngày
+ * Garmin ước lượng lại (khoảng 4 lần trong 30 ngày), không phải mọi ngày.
+ */
+export const dailyVo2max = pgTable(
+  "daily_vo2max",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    /** `vo2MaxPreciseValue`, ml/kg/phút, một chữ số thập phân. */
+    vo2MaxPrecise: real("vo2max_precise"),
+    /** `vo2MaxValue`, ml/kg/phút, số nguyên Garmin hiển thị. */
+    vo2MaxValue: integer("vo2max_value"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("daily_vo2max_natural_key").on(t.userId, t.source, t.metricDate),
+    rawPayloadReference("daily_vo2max_raw_payload_fk", t),
+    check("daily_vo2max_source_check", oneOf(t.source, dataSources)),
+    check("daily_vo2max_precise_check", sql`${t.vo2MaxPrecise} is null or ${t.vo2MaxPrecise} > 0`),
+    check("daily_vo2max_value_check", sql`${t.vo2MaxValue} is null or ${t.vo2MaxValue} > 0`),
+    check("daily_vo2max_has_value_check", sql`${t.vo2MaxPrecise} is not null or ${t.vo2MaxValue} is not null`),
   ],
 );
 
@@ -499,7 +552,7 @@ export const sourceHrProfiles = pgTable(
   ],
 );
 
-/** Mười hai bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Mười ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -513,4 +566,5 @@ export const healthSchema = {
   notificationPrefs,
   profiles,
   sourceHrProfiles,
+  dailyVo2max,
 };

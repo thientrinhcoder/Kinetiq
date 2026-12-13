@@ -23,7 +23,8 @@ function itemDate(item: unknown): string | undefined {
     const v = o[field];
     if (typeof v === "string" && DATE_RE.test(v.slice(0, 10))) return v.slice(0, 10);
   }
-  return undefined;
+  // VO2 max (`vo2max`): ngày nằm trong `generic.calendarDate`.
+  return o.generic !== undefined ? itemDate(o.generic) : undefined;
 }
 
 /** Khoá chống trùng khi gộp nhiều tệp của cùng endpoint. */

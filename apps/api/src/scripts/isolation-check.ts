@@ -390,7 +390,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       ...seeded.secretsInData,
       ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
-    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 12 bảng.`);
+    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 13 bảng.`);
 
     const routes = discoverRoutes(app, auth);
     const records: CallRecord[] = [];

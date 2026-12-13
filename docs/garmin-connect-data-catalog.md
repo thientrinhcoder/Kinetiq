@@ -136,6 +136,12 @@ Không có số đo trằn trọc (chỉ có nhãn), không có chuỗi giai đo
 | `stress.duration.{rest,low,medium,high,activity,uncategorized}` | Thời gian theo mức stress | ms (`daily-summaries`), giây (`daily-stress`) | `daily-summaries: data[].stress.*DurationInMillis`, `*Proportion` | 30/30 |
 | `stress.qualifier` | Nhãn mức stress ngày | nhãn | `daily-summaries: data[].stress.qualifier` | 30/30 |
 
+Kinetiq lưu `avgLevel`, `maxLevel`, sáu thời gian theo mức (đổi mili giây sang giây, làm tròn) và
+`qualifier` vào `daily_metrics` (`stress_avg`, `stress_max_level`, `stress_{rest,low,medium,high,activity,uncategorized}_seconds`,
+`stress_qualifier`). `maxLevel` ngoài 0–100, thời gian âm hoặc không phải số thì lưu null, không gán 0.
+Đây là số đối chiếu thật duy nhất cho chuỗi stress Kinetiq tự dựng. Nguồn là `daily-summaries`, đã
+gộp mọi thiết bị của tài khoản, nên không có luật gộp riêng.
+
 **Không có chuỗi stress theo giờ** trong gói Personal. `daily-stress` từ chối khoảng 30 ngày (HTTP
 400) nhưng nhận khoảng 7 ngày.
 
@@ -169,7 +175,7 @@ Lấy danh sách qua `activities-search`, chi tiết qua `activity-detail`, giá
 | `workout.elevation_gain`, `_loss`, `_min`, `_max` | Độ cao | mét | `elevationGain`, `elevationLoss`, `minElevation`, `maxElevation` |
 | `workout.start_lat`, `_lon`, `.end_lat`, `_lon`, `.location` | Điểm đầu, cuối, địa danh | độ | `startLatitude`, `startLongitude`, `endLatitude`, `endLongitude`, `locationName` |
 | `workout.te_aerobic`, `.te_anaerobic`, `.te_label` | Training Effect | 0–5, nhãn | `aerobicTrainingEffect`, `anaerobicTrainingEffect`, `trainingEffectLabel` |
-| `workout.vendor_load` | Training Load của buổi | điểm | `activityTrainingLoad` |
+| `workout.vendor_load` | Training Load của buổi | điểm | `activityTrainingLoad` (lưu `activities.training_load`; vắng hoặc âm thì null) |
 | `workout.kcal`, `.kcal_bmr` | Calo | kcal | `calories`, `bmrCalories` |
 | `workout.intensity_min.{moderate,vigorous}` | Phút cường độ | phút | `moderateIntensityMinutes`, `vigorousIntensityMinutes` |
 | `workout.body_battery_delta` | Body Battery thay đổi | điểm | `differenceBodyBattery` |
@@ -193,6 +199,13 @@ Tệp FIT gốc (chuỗi GPS, nhịp tim từng giây, thiết bị ghi) tải �
 | Khoá chuẩn | Ý nghĩa | Đơn vị | Garmin | Độ phủ |
 |---|---|---|---|---|
 | `fitness.vo2max` | VO2 max (chạy) | ml/kg/phút | `vo2max: [].generic.{vo2MaxPreciseValue, vo2MaxValue, calendarDate}` | 4 lần cập nhật/30 ngày |
+
+`vo2max` là endpoint khoảng ngày (`/metrics-service/metrics/maxmet/daily/{start}/{end}`, tối đa 30
+ngày) trả mảng `{ generic: { calendarDate, vo2MaxPreciseValue, vo2MaxValue, sport, subSport }, cycling }`;
+chỉ có phần tử ở ngày Garmin ước lượng lại, không phải mọi ngày. Kinetiq đọc `generic` và lưu mỗi
+`calendarDate` một dòng ở `daily_vo2max` (`vo2max_precise`, `vo2max_value`); phần tử không có ngày, hoặc
+cả hai giá trị đều vắng hay không dương thì bỏ. Mọi lần đồng bộ cũng kéo `vo2max`, nên lịch sử VO2 max
+chỉ dài bằng các cửa sổ đã đồng bộ (nạp lịch sử lần đầu 28 ngày, `sync`/`backfill` mỗi lần tối đa 30 ngày).
 | `fitness.vendor_age` | Tuổi thể lực | năm | `fitness-age: fitnessAge`, `previousFitnessAge`, `chronologicalAge` | khi gọi |
 | `fitness.vendor_age.components` | Thành phần: BMI, nhịp nghỉ, số ngày và phút vận động mạnh | — | `fitness-age: components.{bmi, rhr, vigorousDaysAvg, vigorousMinutesAvg}` | khi gọi |
 | `zones.hr_max`, `.hr_rest`, `.lthr` | Nhịp tối đa, nhịp nghỉ, nhịp ngưỡng lactate dùng cho vùng | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed}` | có |

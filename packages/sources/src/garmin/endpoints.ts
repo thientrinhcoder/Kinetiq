@@ -1,6 +1,6 @@
 // Endpoint Garmin Connect Personal API mà Kinetiq cần cho bảng chuẩn hoá.
 // Đường dẫn lấy từ tools/garmin-spike/garmin-endpoints.ts (đã chạy với Garmin thật, 14/11/2026);
-// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles`.
+// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles`, `daily_vo2max`.
 
 export const GARMIN_DEFAULT_BASE_URL = "https://personal.connectapi.garmin.com";
 export const GARMIN_TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -16,7 +16,8 @@ export type GarminEndpointKey =
   | "hrv-daily"
   | "heart-rate-daily"
   | "activities-search"
-  | "heart-rate-zones";
+  | "heart-rate-zones"
+  | "vo2max";
 
 export type GarminEndpointShape =
   /** Một lời gọi cho cả khoảng ngày. */
@@ -41,7 +42,8 @@ export interface GarminEndpoint {
 
 export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
   {
-    // Bước chân, phút cường độ, stress, Body Battery, nhịp tim nghỉ/thấp/cao theo ngày.
+    // Bước chân, phút cường độ, stress (trung bình, cao nhất, thời gian theo mức), Body Battery, nhịp tim
+    // nghỉ/thấp/cao theo ngày.
     key: "daily-summaries",
     feeds: ["daily_metrics"],
     shape: {
@@ -68,7 +70,7 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     shape: { kind: "per-day", build: (d) => `/wellness-service/wellness/dailyHeartRate?date=${d}` },
   },
   {
-    // Buổi tập kèm thời gian theo vùng nhịp tim (`hrTimeInZone_1..5`).
+    // Buổi tập kèm thời gian theo vùng nhịp tim (`hrTimeInZone_1..5`) và Training Load (`activityTrainingLoad`).
     key: "activities-search",
     feeds: ["activities"],
     shape: {
@@ -82,5 +84,11 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     key: "heart-rate-zones",
     feeds: ["source_hr_profiles"],
     shape: { kind: "static", build: () => "/biometric-service/heartRateZones/v2" },
+  },
+  {
+    // VO2 max: chỉ có dòng ở ngày Garmin ước lượng lại (`[].generic.{calendarDate, vo2MaxPreciseValue, vo2MaxValue}`).
+    key: "vo2max",
+    feeds: ["daily_vo2max"],
+    shape: { kind: "range", build: (s, e) => `/metrics-service/metrics/maxmet/daily/${s}/${e}` },
   },
 ];

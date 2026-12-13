@@ -40,6 +40,7 @@ async function main(): Promise<number> {
       sleeps: result.counts.sleeps,
       hr_samples: result.counts.hrSamples,
       activities: result.counts.activities,
+      daily_vo2max: result.counts.vo2Max,
       source_hr_profiles: result.counts.sourceHrProfiles,
     });
     console.log(

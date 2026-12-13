@@ -1,6 +1,6 @@
 // Lệnh `pnpm --filter @kinetiq/worker renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--compare]`:
 // xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn. `--compare` in
-// băm nội dung bốn bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau thì mã thoát 1.
+// băm nội dung năm bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau thì mã thoát 1.
 import { createDatabase } from "@kinetiq/db";
 import { renormalize } from "../sync/renormalize.js";
 import { NORMALIZED_TABLES } from "../sync/normalized-store.js";
@@ -19,6 +19,7 @@ async function main(): Promise<number> {
       sleeps: c.sleeps,
       hr_samples: c.hrSamples,
       activities: c.activities,
+      daily_vo2max: c.vo2Max,
     });
     const deleted = counts(result.deleted);
     const written = counts(result.written);
@@ -49,7 +50,7 @@ async function main(): Promise<number> {
         console.error(`KHÁC ở: ${result.differences.join(", ")}`);
         return 1;
       }
-      console.log("Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả bốn bảng.");
+      console.log("Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả năm bảng.");
     }
     return 0;
   } finally {

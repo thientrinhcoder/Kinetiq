@@ -1,4 +1,6 @@
-import { describe, it } from "vitest";
+import { getTableConfig } from "drizzle-orm/pg-core";
+import { describe, expect, it } from "vitest";
+import { activities, dailyMetrics, dailyVo2max, healthSchema } from "./health.js";
 
 describe("schema health: cột chung của mười hai bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -124,4 +126,52 @@ describe("quyền của role sau migration", () => {
   it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười hai bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
+});
+
+describe("schema health: cột stress, Training Load và daily_vo2max", () => {
+  const checkNames = (table: Parameters<typeof getTableConfig>[0]) => getTableConfig(table).checks.map((c) => c.name);
+
+  it("daily_vo2max nằm trong healthSchema nên RLS phủ nó, khoá chống trùng theo người, nguồn, ngày", () => {
+    expect(Object.values(healthSchema)).toContain(dailyVo2max);
+    const config = getTableConfig(dailyVo2max);
+    expect(config.name).toBe("daily_vo2max");
+    expect(config.uniqueConstraints.map((u) => u.columns.map((c) => c.name))).toContainEqual([
+      "user_id",
+      "source",
+      "metric_date",
+    ]);
+  });
+
+  it("daily_vo2max có CHECK nguồn, giá trị dương và ít nhất một giá trị", () => {
+    expect(checkNames(dailyVo2max)).toEqual(
+      expect.arrayContaining([
+        "daily_vo2max_source_check",
+        "daily_vo2max_precise_check",
+        "daily_vo2max_value_check",
+        "daily_vo2max_has_value_check",
+      ]),
+    );
+  });
+
+  it("daily_metrics có tám cột stress mới cho phép null kèm CHECK khoảng; activities có training_load", () => {
+    const names = getTableConfig(dailyMetrics).columns.map((c) => c.name);
+    for (const column of [
+      "stress_max_level",
+      "stress_rest_seconds",
+      "stress_low_seconds",
+      "stress_medium_seconds",
+      "stress_high_seconds",
+      "stress_activity_seconds",
+      "stress_uncategorized_seconds",
+      "stress_qualifier",
+    ]) {
+      expect(names).toContain(column);
+    }
+    expect(getTableConfig(dailyMetrics).columns.filter((c) => c.name.startsWith("stress_") && c.notNull)).toEqual([]);
+    expect(checkNames(dailyMetrics)).toEqual(
+      expect.arrayContaining(["daily_metrics_stress_max_level_check", "daily_metrics_stress_seconds_check"]),
+    );
+    expect(getTableConfig(activities).columns.map((c) => c.name)).toContain("training_load");
+    expect(checkNames(activities)).toContain("activities_training_load_check");
+  });
 });

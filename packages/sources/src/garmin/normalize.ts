@@ -1,5 +1,5 @@
-// Chuẩn hoá payload thô của Garmin Personal API thành dòng của bốn bảng `daily_metrics`, `sleeps`,
-// `hr_samples`, `activities` (theo khoảng ngày), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
+// Chuẩn hoá payload thô của Garmin Personal API thành dòng của năm bảng `daily_metrics`, `sleeps`,
+// `hr_samples`, `activities`, `daily_vo2max` (theo khoảng ngày), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
 // không theo ngày). Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
 // cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
 // quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
@@ -37,6 +37,16 @@ export interface NormalizedDailyMetric {
   bodyBatteryMin: number | null;
   bodyBatteryLatest: number | null;
   napSeconds: number | null;
+  /** Stress cao nhất ngày (0–100); ngoài khoảng thì null. */
+  stressMaxLevel: number | null;
+  /** Thời gian theo mức stress của Garmin, giây (nguồn trả mili giây). */
+  stressRestSeconds: number | null;
+  stressLowSeconds: number | null;
+  stressMediumSeconds: number | null;
+  stressHighSeconds: number | null;
+  stressActivitySeconds: number | null;
+  stressUncategorizedSeconds: number | null;
+  stressQualifier: string | null;
 }
 
 export interface NormalizedSleep {
@@ -77,6 +87,15 @@ export interface NormalizedActivity {
   hrZone3Seconds: number | null;
   hrZone4Seconds: number | null;
   hrZone5Seconds: number | null;
+  /** `activityTrainingLoad` của Garmin; âm thì null. */
+  trainingLoad: number | null;
+}
+
+export interface NormalizedVo2Max {
+  metricDate: string;
+  rawPayloadId: string;
+  vo2MaxPrecise: number | null;
+  vo2MaxValue: number | null;
 }
 
 export interface NormalizedGarminData {
@@ -84,6 +103,7 @@ export interface NormalizedGarminData {
   sleeps: NormalizedSleep[];
   hrSamples: NormalizedHrSample[];
   activities: NormalizedActivity[];
+  vo2Max: NormalizedVo2Max[];
 }
 
 /** Khoảng ngày lịch giờ Việt Nam `YYYY-MM-DD`, gồm hai đầu. */
@@ -161,6 +181,21 @@ function str(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
+const nonNegative = (n: number | null): number | null => (n !== null && n >= 0 ? n : null);
+const positive = (n: number | null): number | null => (n !== null && n > 0 ? n : null);
+
+/** Mili giây Garmin sang giây nguyên; âm hoặc vắng thì null. */
+function secondsFromMillis(value: unknown): number | null {
+  const n = num(value);
+  return n !== null && n >= 0 ? Math.round(n / 1000) : null;
+}
+
+/** Số nguyên trong `[min, max]`, ngoài khoảng hoặc vắng thì null. */
+function intIn(value: unknown, min: number, max: number): number | null {
+  const n = int(value);
+  return n !== null && n >= min && n <= max ? n : null;
+}
+
 function dateStr(value: unknown): string | null {
   return typeof value === "string" && DATE_RE.test(value) ? value : null;
 }
@@ -192,7 +227,7 @@ const DAILY_ENDPOINT_PRIORITY = ["daily-summaries", "heart-rate-daily", "hrv-dai
 interface DailyContribution {
   endpoint: string;
   rawPayloadId: string;
-  fields: Partial<Record<DailyField, number | null>>;
+  fields: Partial<Record<DailyField, number | string | null>>;
 }
 
 /**
@@ -218,6 +253,14 @@ const DAILY_FIELDS: DailyField[] = [
   "bodyBatteryMin",
   "bodyBatteryLatest",
   "napSeconds",
+  "stressMaxLevel",
+  "stressRestSeconds",
+  "stressLowSeconds",
+  "stressMediumSeconds",
+  "stressHighSeconds",
+  "stressActivitySeconds",
+  "stressUncategorizedSeconds",
+  "stressQualifier",
 ];
 
 function dailySummaryItems(payload: unknown): unknown[] {
@@ -231,7 +274,7 @@ function mergeDaily(date: string, contributions: DailyContribution[]): Normalize
   let hasValue = false;
   for (const field of DAILY_FIELDS) {
     const order = FIELD_ENDPOINT_PRIORITY[field];
-    let value: number | null = null;
+    let value: number | string | null = null;
     if (order) {
       for (const endpoint of order) {
         // Đóng góp đã sắp theo thời gian kéo; trong cùng endpoint, bản sau thắng.
@@ -246,7 +289,7 @@ function mergeDaily(date: string, contributions: DailyContribution[]): Normalize
       const latest = contributions.filter((c) => c.fields[field] !== undefined).at(-1);
       value = latest?.fields[field] ?? null;
     }
-    row[field] = value;
+    (row as unknown as Record<DailyField, number | string | null>)[field] = value;
     if (value !== null) hasValue = true;
   }
   if (!hasValue) return null;
@@ -262,7 +305,7 @@ function mergeDaily(date: string, contributions: DailyContribution[]): Normalize
 // --- payload theo khoảng ------------------------------------------------------------------------
 
 /** Endpoint một payload phủ nhiều ngày: payload kéo sau là bản đầy đủ của mọi ngày trong cửa sổ của nó. */
-const WINDOW_ENDPOINTS = new Set(["daily-summaries", "activities-search"]);
+const WINDOW_ENDPOINTS = new Set(["daily-summaries", "activities-search", "vo2max"]);
 
 /**
  * Phần tử ngày `date` của payload theo khoảng ở `rows[index]` đã bị thay: một payload cùng endpoint kéo
@@ -303,6 +346,7 @@ export function normalizeGarmin(
   // Theo thứ tự payload cũ trước; `mergeHrSamples` giữ mẫu đến sau cho mỗi `ts`.
   const hrCandidates: Array<HrSampleCandidate & { rawPayloadId: string }> = [];
   const activities = new Map<string, NormalizedActivity>();
+  const vo2Max = new Map<string, NormalizedVo2Max>();
 
   const contribute = (date: string | null, c: DailyContribution) => {
     if (!date) return;
@@ -330,6 +374,14 @@ export function normalizeGarmin(
               intensityMinutesModerate: int(pick(item, "intensityMinutes", "moderate")),
               intensityMinutesVigorous: int(pick(item, "intensityMinutes", "vigorous")),
               stressAvg: int(pick(item, "stress", "avgLevel")),
+              stressMaxLevel: intIn(pick(item, "stress", "maxLevel"), 0, 100),
+              stressRestSeconds: secondsFromMillis(pick(item, "stress", "restDurationInMillis")),
+              stressLowSeconds: secondsFromMillis(pick(item, "stress", "lowStressDurationInMillis")),
+              stressMediumSeconds: secondsFromMillis(pick(item, "stress", "mediumStressDurationInMillis")),
+              stressHighSeconds: secondsFromMillis(pick(item, "stress", "highStressDurationInMillis")),
+              stressActivitySeconds: secondsFromMillis(pick(item, "stress", "activityDurationInMillis")),
+              stressUncategorizedSeconds: secondsFromMillis(pick(item, "stress", "uncategorizedDurationInMillis")),
+              stressQualifier: str(pick(item, "stress", "qualifier")),
               bodyBatteryMax: int(pick(item, "bodyBattery", "maxValue")),
               bodyBatteryMin: int(pick(item, "bodyBattery", "minValue")),
               bodyBatteryLatest: int(pick(item, "bodyBattery", "latestValue")),
@@ -435,7 +487,21 @@ export function normalizeGarmin(
             hrZone3Seconds: num(pick(item, "hrTimeInZone_3")),
             hrZone4Seconds: num(pick(item, "hrTimeInZone_4")),
             hrZone5Seconds: num(pick(item, "hrTimeInZone_5")),
+            trainingLoad: nonNegative(num(pick(item, "activityTrainingLoad"))),
           });
+        }
+        break;
+      }
+
+      case "vo2max": {
+        // Mỗi phần tử `{ generic: { calendarDate, vo2MaxPreciseValue, vo2MaxValue, … }, cycling }`; chỉ đọc `generic`.
+        for (const item of Array.isArray(p) ? p : []) {
+          const metricDate = dateStr(pick(item, "generic", "calendarDate"));
+          if (!metricDate || superseded(metricDate)) continue;
+          const vo2MaxPrecise = positive(num(pick(item, "generic", "vo2MaxPreciseValue")));
+          const vo2MaxValue = positive(int(pick(item, "generic", "vo2MaxValue")));
+          if (vo2MaxPrecise === null && vo2MaxValue === null) continue;
+          vo2Max.set(metricDate, { metricDate, rawPayloadId: row.id, vo2MaxPrecise, vo2MaxValue });
         }
         break;
       }
@@ -466,6 +532,7 @@ export function normalizeGarmin(
     activities: [...activities.values()]
       .filter((a) => inInstantRange(a.startAt))
       .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
+    vo2Max: [...vo2Max.values()].filter((v) => inDateRange(v.metricDate)).sort((a, b) => cmp(a.metricDate, b.metricDate)),
   };
 }
 

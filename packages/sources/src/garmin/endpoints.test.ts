@@ -1,4 +1,5 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { GARMIN_WINDOW_ENDPOINTS } from "./endpoints.js";
 
 describe("GARMIN_WINDOW_ENDPOINTS", () => {
   it.todo("chỉ gồm endpoint phục vụ daily_metrics, sleeps, hr_samples, activities");
@@ -13,4 +14,20 @@ describe("GARMIN_WINDOW_ENDPOINTS: heart-rate-zones", () => {
   it.todo("có heart-rate-zones dạng static, đường dẫn /biometric-service/heartRateZones/v2, phục vụ source_hr_profiles");
   it.todo("đường dẫn static không phụ thuộc ngày: build() luôn trả cùng một chuỗi");
   it.todo("key heart-rate-zones trùng key trong tools/garmin-spike/garmin-endpoints.ts");
+});
+
+describe("GARMIN_WINDOW_ENDPOINTS: vo2max", () => {
+  const vo2max = GARMIN_WINDOW_ENDPOINTS.find((e) => e.key === "vo2max");
+
+  it("là endpoint khoảng ngày đặt ngày đầu rồi ngày cuối vào đường dẫn, phục vụ daily_vo2max", () => {
+    expect(vo2max?.feeds).toEqual(["daily_vo2max"]);
+    expect(vo2max?.shape.kind).toBe("range");
+    if (vo2max?.shape.kind !== "range") return;
+    expect(vo2max.shape.build("2026-11-01", "2026-11-14")).toBe("/metrics-service/metrics/maxmet/daily/2026-11-01/2026-11-14");
+  });
+
+  it("key endpoint là duy nhất", () => {
+    const keys = GARMIN_WINDOW_ENDPOINTS.map((e) => e.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
 });
