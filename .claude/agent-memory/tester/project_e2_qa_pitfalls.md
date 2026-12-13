@@ -1,6 +1,6 @@
 ---
 name: e2-qa-pitfalls
-description: Known traps when running Kinetiq E2 backend QA - isolation:check fixture gap, API throttle, serial backfill queue
+description: Known traps in Kinetiq backend QA - invite-only members, throttle per IP+route, isolation:check port, rls:check env, it.todo stubs
 metadata:
   type: project
 ---
@@ -14,3 +14,12 @@ Facts found during E2 Garmin-sync backend QA (2026-12-09, commit ca35a18):
   **How to apply:** poll every 1.5 s or slower.
 - The `history-backfill` queue runs one job at a time, about 3 minutes per user. Wait for earlier backfills to finish before changing fake-server modes.
 - Shell scripts run under bash, because zsh has no PIPESTATUS. A hook blocks any command containing the word "dist", so use pnpm scripts.
+
+Added during F1.4 API QA (2026-12-13, commit 6826e36):
+
+- Members are created only by invite link now (no temporary password). Accept with `POST /api/auth/invite/accept {token}` (token is the `#` part of `invite.url`), then insert a fake `passkey` row by SQL, otherwise every route returns 403 PASSKEY_REQUIRED. For PASSWORD_CHANGE_REQUIRED cases set `must_change_password = true` by SQL.
+- The throttle key is IP and route, so all test users on localhost share one budget for a route. Restart the API to reset it.
+- `isolation:check` refuses to run while the QA API holds the port; set `KINETIQ_ISOLATION_PORT` to a free port.
+- `rls:check` reads only the root `.env`; export `KINETIQ_DATABASE_URL` from `apps/api/.env` first.
+- Start the API with `pnpm --filter @kinetiq/api start`; a hook blocks commands that name the build output folder.
+- Many test files are `it.todo` stubs, so a green `pnpm test` says little about controller and service coverage.

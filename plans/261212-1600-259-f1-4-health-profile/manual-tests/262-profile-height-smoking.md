@@ -32,9 +32,9 @@ khoản, hàm `login`/`call`/`db` dùng lại từ
 | MT-262-12 | | `PUT` | `{ "birthYear": 1988, "smokingStatus": "former", "smokingQuitYear": 1988 }` | 200 (biên: năm bỏ thuốc bằng năm sinh được nhận) |
 | MT-262-13 | | `PUT` | `{ "smokingStatus": "former", "smokingQuitYear": 2027 }` | 400, path `smokingQuitYear`, "Năm bỏ thuốc không được ở tương lai"; `2026` thì 200 |
 | MT-262-14 | | `PUT` | `{ "heightCm": 100 }` và `{ "heightCm": 230 }` | cả hai 200, giá trị lưu đúng |
-| MT-262-15 | | `PUT` | `{ "heightCm": 99.9 }`, `{ "heightCm": 230.1 }`, `{ "heightCm": "172" }` | cả ba 400, path `heightCm`, "Chiều cao phải là số cm từ 100 đến 230, hoặc null để xoá."; dòng DB không đổi |
+| MT-262-15 | | `PUT` | `{ "heightCm": 99.9 }`, `{ "heightCm": 230.1 }`, `{ "heightCm": "172" }` | cả ba 400, path `heightCm`, "Chiều cao phải từ 100 đến 230 cm."; dòng DB không đổi |
 | MT-262-16 | Lan có `heightCm` | `PUT` | `{ "heightCm": null }` | 200 `heightCm` null; trường khác giữ nguyên |
-| MT-262-17 | | `PUT` | `{ "smokingStatus": "quit" }` | 400, path `smokingStatus`, "Tình trạng hút thuốc chỉ nhận never, former, current hoặc unspecified." |
+| MT-262-17 | | `PUT` | `{ "smokingStatus": "quit" }` | 400, path `smokingStatus`, "Hãy chọn Chưa từng hút, Đã bỏ, Đang hút hoặc Chưa trả lời." |
 | MT-262-18 | | `PUT` | `{}` | 400, path rỗng, "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, weightKg, heightCm, smokingStatus hoặc smokingQuitYear." |
 | MT-262-19 | Lan và Nguyễn Minh Anh đều có hồ sơ | Lan `GET`; Minh Anh `PUT { heightCm: 181, smokingStatus: "current" }` | không | `GET` của Lan vẫn trả chiều cao và hút thuốc của Lan (RLS theo dòng, không rò) |
 | MT-262-20 | | `PUT` kèm `userId` của Minh Anh | `{ "heightCm": 160, "userId": "<id Minh Anh>" }` | 200, chỉ hồ sơ của Lan đổi; dòng của Minh Anh giữ nguyên |

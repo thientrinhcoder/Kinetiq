@@ -28,7 +28,7 @@ Phục vụ story #264. Danh mục và quy tắc ở [lab-results-catalog](../..
 | MT-264-10 | | `POST` | `{ analyte: "other", name: "Vitamin D", value: 28.4, unit: "" }` | 201 (`other` nhận đơn vị trống) |
 | MT-264-11 | | `POST` | `{ analyte: "hba1c", value: 6.1, unit: "%", refLow: 6, refHigh: 5 }` | 400, path `items.0.refHigh`, "Dòng 1: Cận trên phải lớn hơn hoặc bằng cận dưới" |
 | MT-264-12 | | `POST` | `measuredOn: "05/12/2026"`; `source: "scan"`; `value: "6.1"`; `analyte: "glucose"` | mỗi ca 400 với câu tiếng Việt theo trường (ví dụ "Ngày đo phải có dạng YYYY-MM-DD, ví dụ 2026-12-05."), không lộ câu tiếng Anh của Zod |
-| MT-264-13 | | `POST` thân `null`, `[]`, `"abc"` | không | 400 "Thân yêu cầu phải là một đối tượng JSON." |
+| MT-264-13 | | `POST` thân `null`, `[]`, `"abc"` | không | cả ba 400 `VALIDATION_FAILED`; `[]` có `details` "Thân yêu cầu phải là một đối tượng JSON."; `null` và `"abc"` bị bộ đọc JSON chặn trước nên chỉ có câu chung "Dữ liệu gửi lên không hợp lệ." |
 | MT-264-14 | | `POST` kèm `userId` của B | thân hợp lệ có thêm `"userId": "<ANH_ID>"` | 201; `select user_id` ra `LAN_ID`; B không có dòng mới |
 | MT-264-15 | Lan có dòng HbA1c `ROW_HBA1C` (6,1, refHigh 5,7) | `PATCH /api/me/lab-results/<ROW_HBA1C>` | `{ "value": 5.5 }` | 200 trả dòng `value` 5.5, `outOfRange` `false`, `updatedAt` mới hơn `createdAt`; `source`, `measuredOn` giữ nguyên |
 | MT-264-16 | như MT-264-15 | `PATCH` | `{ "refLow": null, "refHigh": null }` | 200 `outOfRange` `null` |
