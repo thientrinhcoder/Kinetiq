@@ -82,6 +82,6 @@ tập luyện và trọng số Sẵn sàng tập. Phase 02 chỉ bắt đầu kh
 | Số ngày giữ nhãn trước khi đổi | 2 ngày |
 | Thời gian hồi phục | Theo tải buổi (0,4 giờ/điểm, tối đa 72 giờ/buổi) |
 | Bỏ Peaking/Strained; 4 dải 80/60/40; trọng số A; v1 không loại ngủ trưa | Người điều phối chọn mặc định theo đề xuất |
-| Ngưỡng vận động của Căng thẳng | Chờ chủ dự án (đã hỏi lại về ý nghĩa căng thẳng tinh thần) |
+| Ngưỡng vận động của Căng thẳng | 0,30, tham số riêng của Căng thẳng/Năng lượng, tách hẳn khỏi ngưỡng TRIMP 0,20 của Strain (không dùng chung hằng số) |
 
 Trước phase 03: điều tra ACWR tính lại lệch `scores.components.load.acwr` tới 0,144 từ 20/10/2026.
