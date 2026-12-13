@@ -129,7 +129,7 @@ Một tài khoản Garmin có thể dùng nhiều thiết bị; Garmin đã gộ
 | `intensity_min.{moderate,vigorous,goal}` | phút | `daily-summaries: data[].intensityMinutes.*` (`goal` là mục tiêu theo tuần) | Không | Tuổi Kinetiq, khuyến nghị (§10.5) |
 | `calories.{total,active,resting}` | kcal | `daily-summaries: data[].calories.{burnedTotal, burnedActive, burnedResting}` | Không | Chỉ số chính (hiển thị) |
 | `vo2max` | ml/kg/phút | `vo2max: [].generic.vo2MaxPreciseValue` | Không | Tuổi Kinetiq |
-| `weight_kg` | kg | `weight` (tài khoản chưa có dữ liệu) hoặc nhập tay | Không | Nước, hồ sơ |
+| `weight_kg` | kg | `weight` của Garmin hoặc lần khám tự nhập (`body_measurements.source = 'manual'`); lấy lần đo mới nhất tính đến ngày đang xét, trùng ngày thì lần khám thắng | Không | Nước, Strain (hiệp không tạ) |
 | `profile.{hr_max, hr_rest_used, lthr, zones}` | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed, zone1Floor..zone5Floor}` | Có** | Strain, vùng nhịp tim |
 | `profile.{birth_year, sex}` | — | **không có trong API**, người dùng nhập trong Kinetiq | Có | TRIMP, nhu cầu ngủ, Tuổi Kinetiq |
 
@@ -590,6 +590,9 @@ Môn tập gợi ý lấy từ môn xuất hiện nhiều nhất trong 28 ngày.
 ```
 Nước (ml)   = 30 × cân nặng (kg) + 600 × số giờ vận động trong ngày
 ```
+
+Cân nặng là lần đo mới nhất tính đến ngày đó, từ cân Garmin hoặc lần khám người dùng tự nhập; không có lần đo nào
+thì không gợi ý nước.
 
 Không gợi ý calo, thực đơn, thực phẩm bổ sung hay liều lượng nào. Hạn cà phê và hạn ăn tối đã bỏ khỏi
 luật (13/12/2026); `facts` không còn `caffeineCutoff` và `dinnerCutoff`.

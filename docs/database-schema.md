@@ -170,15 +170,15 @@ song.
 **`profiles`**: `birth_year integer` (null được, CHECK `1900` đến năm hiện tại giờ Asia/Ho_Chi_Minh;
 giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,
 mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút);
-`weight_kg real` (null được, CHECK 30–250 kg, đầu vào tải sức mạnh của Strain; null thì Strain bỏ hiệp không tạ khỏi tải cơ bắp, cờ
-`bodyweight_sets_skipped`); `height_cm real` (null được, CHECK 100–230 cm); `smoking_status` (`never`,
+`height_cm real` (null được, CHECK 100–230 cm); `smoking_status` (`never`,
 `former`, `current`, `unspecified`, mặc định `unspecified`); `smoking_quit_year integer` (null được, CHECK `1900`
-đến năm hiện tại giờ Asia/Ho_Chi_Minh, và CHECK chỉ có giá trị khi `smoking_status = 'former'`). Chiều cao và hút
-thuốc chưa vào công thức điểm nào. Chưa có dòng thì `GET /api/me/profile` trả mặc định
-`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null, heightCm: null, smokingStatus: "unspecified", smokingQuitYear: null }`;
+đến năm hiện tại giờ Asia/Ho_Chi_Minh, và CHECK chỉ có giá trị khi `smoking_status = 'former'`). Chiều cao dùng để tính BMI cho lần khám tự nhập;
+hút thuốc chưa vào công thức nào. Cân nặng không còn ở `profiles` (từ 0021): nó là dòng `source = 'manual'` của
+`body_measurements`. Chưa có dòng thì `GET /api/me/profile` trả mặc định
+`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, heightCm: null, smokingStatus: "unspecified", smokingQuitYear: null }`;
 `PUT` upsert trong `withUserContext` của chính người gọi, kiểm lại hồ sơ sau khi gộp (năm bỏ thuốc chỉ đi với
 `former` và không trước năm sinh, sai thì 400), và chỉ xếp tính lại 28 ngày gần nhất khi thân có `birthYear`,
-`sex`, `sleepNeedBaseMin` hoặc `weightKg`. Chính sách RLS của `profiles` lọc theo dòng nên phủ cả các cột này.
+`sex` hoặc `sleepNeedBaseMin`; thân còn gửi `weightKg` thì 400. Chính sách RLS của `profiles` lọc theo dòng nên phủ cả các cột này.
 
 **`lab_results`**: `id uuid`; `measured_on date` (ngày khám); `analyte` (CHECK 13 mã của
 [danh mục xét nghiệm](./lab-results-catalog.md): `glucose_fasting`, `hba1c`, `cholesterol_total`, `ldl_c`, `hdl_c`,
@@ -233,7 +233,13 @@ có dòng.
 
 **`body_measurements`**: `measure_date`; `measured_at`; `weight_kg` (CHECK null hoặc > 0), `bmi`,
 `body_fat_pct`, `body_water_pct`, `bone_mass_kg`, `muscle_mass_kg`, `visceral_fat`, `metabolic_age`,
-`physique_rating`. Ngày mà mọi số đo đều null thì không có dòng.
+`physique_rating`. Ngày mà mọi số đo đều null thì không có dòng. `source` là `garmin` hoặc `manual` (từ 0021):
+dòng `manual` là một lần khám người dùng tự nhập qua `/api/me/body-measurements/:date` (tối đa một dòng mỗi ngày,
+`raw_payload_id` luôn null, CHECK `body_measurements_manual_raw_check`), không có `bmi` (BMI tính lúc đọc từ cân
+nặng của dòng và `profiles.height_cm`). Màn chỉ số, xu hướng, nước gợi ý và Strain đọc qua
+[`packages/db/src/body-measurements.ts`](../packages/db/src/body-measurements.ts): với từng chỉ số lấy lần đo mới
+nhất của mọi nguồn, trùng ngày thì `manual` thắng; công thức dùng cân nặng tính đến từng ngày. Đồng bộ Garmin chỉ
+xoá và ghi dòng `source = 'garmin'`. Lưu hay xoá lần khám làm đổi cân nặng thì xếp tính lại điểm 28 ngày gần nhất.
 
 **`cycle_days`**: `cycle_date`; `phase` (`menstrual`, `follicular`, `ovulation`, `luteal`, null khi
 nguồn không đủ thông tin); `day_in_cycle` (≥ 1); `cycle_start` (≤ `cycle_date`); `predicted`.
@@ -610,6 +616,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0017_profiles_height_smoking.sql` | Cột `profiles.height_cm` (CHECK 100–230), `smoking_status` (CHECK theo bốn giá trị, mặc định `unspecified`), `smoking_quit_year` (CHECK 1900 đến năm hiện tại và chỉ đi với `former`); RLS của `profiles` giữ nguyên |
 | `0018_lab_results.sql` | Bảng `lab_results` (kết quả xét nghiệm, CHECK `analyte` 13 mã và `source`, chỉ mục `(user_id, measured_on desc)`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0009 |
 | `0019_lab_extract_usage.sql` | Bảng `lab_extract_usage` (bộ đếm lượt đọc phiếu khám theo người theo ngày, khoá chính `(user_id, day)`, CHECK `count >= 0`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0018 |
+| `0021_body_measurements_manual.sql` | `body_measurements_source_check` nhận thêm `manual`, thêm `body_measurements_manual_raw_check`; chuyển `profiles.weight_kg` khác null của từng người thành một dòng `manual` ngày `created_at` của hồ sơ (giờ Asia/Ho_Chi_Minh, để những ngày đã có điểm vẫn thấy cân nặng khi tính lại), đặt `app.user_id` theo từng người vì FORCE RLS; rồi bỏ cột `profiles.weight_kg`. Lùi lại: thêm lại cột, chép cân nặng của dòng `manual` mới nhất về, xoá dòng `manual`, trả CHECK về `garmin` |
 | `0020_scores_training_status_readiness_kinds.sql` | `scores_kind_check` nhận thêm `training_status` và `readiness` (năm loại điểm); chỉ nới ràng buộc, không đụng dòng đã có. Lấp lịch sử: `scores:recompute` trên khoảng đã đồng bộ; lùi lại: xoá dòng hai loại mới rồi trả ràng buộc về ba loại |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,

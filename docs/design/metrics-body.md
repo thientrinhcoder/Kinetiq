@@ -127,18 +127,33 @@ màn không gợi ý chu kỳ với người không theo dõi.
 Mã `body.bone`, `body.water_pct`, `body.visceral_fat`, `body.metabolic_age` (catalog `trend: false`). Ô
 `no_data` hiện `—`; cả bốn `no_data` thì ẩn thẻ. Cao: 16 + 24 + 12 + 76 + 12 + 16 + 16 = **172**.
 
+### 3.3a Nguồn của số đo
+
+Mỗi chỉ số `body.*` lấy lần đo mới nhất của cân Garmin hoặc lần khám người dùng tự nhập ở `/toi/so-do-co-the`
+(trùng ngày thì lần khám thắng; BMI của lần khám tính từ cân nặng và chiều cao trong hồ sơ). Xu hướng cũng gộp theo
+ngày như vậy. `BodyScreenResponse.bodySources` ghi từng mã có số lấy từ nguồn nào, đo ngày nào. Dưới C5 có khối
+chữ `text-caption text-text-subtle`, mỗi nhóm nguồn và ngày một dòng, mới nhất trước, rồi liên kết
+`Nhập số đo lần khám`:
+
+```text
+Garmin · 30/11/2026: Cân nặng, BMI
+Nhập tay · 28/11/2026: Tỷ lệ mỡ, Khối lượng cơ, Khối lượng xương, Tỷ lệ nước, Mỡ nội tạng, Tuổi trao đổi chất
+Nhập số đo lần khám
+```
+
 ### 3.4 Tài khoản chưa từng có số cân
 
-Khi `body.weight` có `status: "unsupported"` trong khi catalog ghi `support: "supported"` (quyết định plan:
+Khi `body.weight` có `status: "unsupported"` (không có cân Garmin lẫn lần khám có cân nặng) trong khi catalog ghi `support: "supported"` (quyết định plan:
 mã chưa từng có giá trị), C1–C5 gộp thành **một** khối cao 120 (bố cục `charts.md` §8):
 
 ```text
 ┌ Card variant="raised", cao 120 ────────────────────────────── 338 ┐
 │                          [CircleSlash]                            │
 │                      Thiết bị không hỗ trợ                        │
-│   Tài khoản Garmin của bạn chưa từng có số cân. Kinetiq lấy cân   │
-│   nặng và thành phần cơ thể từ cân Garmin Index hoặc số bạn ghi   │
-│   trong Garmin Connect.                                           │
+│   Chưa có số cân từ Garmin hay lần khám nào. Kinetiq lấy cân nặng │
+│   và thành phần cơ thể từ cân Garmin Index, số bạn ghi trong      │
+│   Garmin Connect, hoặc số đo bạn nhập mỗi lần đi khám.            │
+│                       Nhập số đo lần khám                         │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
