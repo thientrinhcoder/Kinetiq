@@ -88,6 +88,8 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 | Ngủ trưa: kéo `sleep-summaries`, lưu từng giấc trưa vào `day_series` `kind = 'nap'` dạng `[[phút bắt đầu, phút kết thúc], …]` (phút từ 00:00 giờ VN của ngày); §16, §17 dùng giấc trưa này; thiếu thì coi là thức | Review đợt 1: luật ngủ trưa §16.1, §17.1 không chạy được |
 | Tên buổi tập giữ nguyên văn như Garmin (có thể chứa địa danh do Garmin tự đặt); E8 không gửi tên buổi tập cho trợ lý khi chưa bỏ địa danh | Dữ liệu ở máy chủ của mình, người dùng thấy như trên Garmin; ràng buộc cho E8 |
 | Dọn toạ độ trong `raw_payloads` cũ bằng script chạy một lần, chạy lại không đổi gì; bắt buộc chạy trước khi deploy beta có E5 | Review đợt 1 |
+| 13/12/2026: vòng Năng lượng trên Hôm nay là Body Battery của Garmin (`TodayResponse.energy`, như `main`); Năng lượng Kinetiq ở thẻ riêng `Năng lượng (Kinetiq)` dưới hàng vòng (`TodayResponse.kinetiqEnergy`); một bộ dải `full/ok/low/drained` và token `energy-*` cho cả hai | Chủ dự án chốt khi merge `main` (#269) vào nhánh E5; tránh hai bộ tên dải và hai tên `energy` |
+| Ngưỡng vận động của Căng thẳng và Năng lượng giữ 0,30 riêng (`STRESS.activityMinReserve`), không theo ngưỡng TRIMP 0,20 của Strain 1.2.0; `ALGO_VERSION` chung là 1.2.0 | Spec §16.1, §17.1 ghi "tạm giữ 0,30"; test vector §16 không đổi |
 | Cảnh báo lệch nền (#95): lịch sử 90 ngày cho màn Hồi phục và dải nền cá nhân μ±σ cho biểu đồ, dùng `alerts.ts`, `baseline.ts` của E3/E4; không có mã cảnh báo mới | Không mở rộng enum đóng `RecommendationAlertSchema` |
 
 ## Quy ước kiểm thử
