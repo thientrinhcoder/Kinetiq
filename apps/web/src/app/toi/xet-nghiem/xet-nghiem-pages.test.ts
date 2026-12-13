@@ -17,3 +17,9 @@ describe("/toi/xet-nghiem/[id]", () => {
   it.todo("tiêu đề tab 'Sửa kết quả xét nghiệm · Kinetiq', đúng một h1 'Sửa kết quả'");
   it.todo("mã dòng lạ hoặc của người khác: màn 'Không tìm thấy kết quả này', không lộ dòng nào");
 });
+
+describe("/toi/xet-nghiem/them?cach=chup", () => {
+  it.todo("tiêu đề tab 'Chụp phiếu khám · Kinetiq', đúng một h1 ('Chụp phiếu khám', bước soát 'Soát kết quả')");
+  it.todo("không cuộn ngang ở 402×874 và 430×932 ở mọi bước");
+  it.todo("cach khác 'chup' (?cach=tay) mở biểu mẫu nhập tay");
+});

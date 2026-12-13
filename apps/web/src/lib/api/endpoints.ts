@@ -1,12 +1,15 @@
 import {
   ConnectionCheckResultSchema,
   CreateLabResultsRequestSchema,
+  ExtractLabResultsResponseSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  LabExtractStatusResponseSchema,
   LabResultListResponseSchema,
   LabResultSchema,
   ProfileSchema,
   ScoreDaySchema,
+  type ExtractLabResultsResponse,
   SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
@@ -112,6 +115,21 @@ export const endpoints = {
       path: `/api/me/lab-results/${encodeURIComponent(id)}`,
       response: NoContentSchema,
     }),
+  /** Đọc phiếu khám có bật không (có khoá Claude API) và số lượt còn lại hôm nay; không tính lượt. */
+  labExtractStatus: defineEndpoint({
+    method: "GET",
+    path: "/api/me/lab-results/extract/status",
+    response: LabExtractStatusResponseSchema,
+  }),
+  /**
+   * Đọc một phiếu khám (multipart: tệp ở trường `file`, `consent` = `"true"`; dựng bằng `buildLabExtractForm`).
+   * Trả 200, không lưu gì. Lượt tính ngay khi API nhận tệp hợp lệ, huỷ giữa chừng không được hoàn.
+   */
+  extractLabResults: defineEndpoint<ExtractLabResultsResponse, FormData>({
+    method: "POST",
+    path: "/api/me/lab-results/extract",
+    response: ExtractLabResultsResponseSchema,
+  }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
     method: "GET",

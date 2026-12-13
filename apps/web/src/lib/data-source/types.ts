@@ -1,8 +1,10 @@
 import type {
   ConnectionCheckResult,
   CreateLabResultsRequest,
+  ExtractLabResultsResponse,
   GarminConnectRequest,
   HealthResponse,
+  LabExtractStatusResponse,
   LabResult,
   Profile,
   SourceConnection,
@@ -57,4 +59,17 @@ export interface DataSource {
   updateLabResult(id: string, request: UpdateLabResultRequest): Promise<LabResult>;
   /** Xoá một dòng (`DELETE /api/me/lab-results/:id`). 404 khi dòng không còn hoặc không phải của mình. */
   deleteLabResult(id: string): Promise<void>;
+  /** Đọc phiếu khám có bật không và số lượt còn lại hôm nay (`GET /api/me/lab-results/extract/status`). */
+  getLabExtractStatus(): Promise<LabExtractStatusResponse>;
+  /**
+   * Gửi một phiếu khám để đọc số (`POST /api/me/lab-results/extract`, kèm đồng ý). Không lưu gì; lỗi 400, 429, 503
+   * mang câu tiếng Việt của API. `signal` huỷ yêu cầu (ném `AbortError`), lượt đã tính không được hoàn.
+   */
+  extractLabResults(upload: LabExtractUpload, options?: { signal?: AbortSignal }): Promise<ExtractLabResultsResponse>;
+}
+
+/** Tệp phiếu khám đã chuẩn bị ở trình duyệt (ảnh JPEG đã thu nhỏ, hoặc PDF nguyên tệp). */
+export interface LabExtractUpload {
+  file: Blob;
+  fileName: string;
 }

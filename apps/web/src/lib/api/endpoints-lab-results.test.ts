@@ -1,4 +1,4 @@
-import { labResultListFixture } from "@kinetiq/contracts/fixtures";
+import { extractLabResultsFixture, labResultListFixture } from "@kinetiq/contracts/fixtures";
 import { describe, expect, it } from "vitest";
 import { endpoints } from "./endpoints";
 
@@ -30,5 +30,12 @@ describe("endpoints xét nghiệm", () => {
     const endpoint = endpoints.deleteLabResult("abc");
     expect(endpoint).toMatchObject({ method: "DELETE", path: "/api/me/lab-results/abc" });
     expect(endpoint.response.safeParse(undefined).success).toBe(true);
+  });
+
+  it("labExtractStatus là GET .../extract/status; extractLabResults là POST .../extract nhận fixture", () => {
+    expect(endpoints.labExtractStatus).toMatchObject({ method: "GET", path: "/api/me/lab-results/extract/status" });
+    expect(endpoints.labExtractStatus.response.safeParse({ enabled: true, dailyLimit: 10, remainingToday: 8 }).success).toBe(true);
+    expect(endpoints.extractLabResults).toMatchObject({ method: "POST", path: "/api/me/lab-results/extract" });
+    expect(endpoints.extractLabResults.response.safeParse(extractLabResultsFixture).success).toBe(true);
   });
 });

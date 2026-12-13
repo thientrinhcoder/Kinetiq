@@ -78,7 +78,10 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
       const headers = new Headers(options.headers);
       headers.set("Accept", "application/json");
       const hasBody = callOptions.body !== undefined;
-      if (hasBody) headers.set("Content-Type", "application/json");
+      // `FormData` (gửi tệp) để trình duyệt tự đặt `multipart/form-data` kèm boundary; thân khác là JSON.
+      const formBody =
+        typeof FormData !== "undefined" && callOptions.body instanceof FormData ? callOptions.body : undefined;
+      if (hasBody && !formBody) headers.set("Content-Type", "application/json");
 
       let response: Response;
       try {
@@ -88,7 +91,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
             method: endpoint.method,
             credentials: "include",
             headers,
-            body: hasBody ? JSON.stringify(callOptions.body) : undefined,
+            body: formBody ?? (hasBody ? JSON.stringify(callOptions.body) : undefined),
             signal: callOptions.signal,
           },
         );

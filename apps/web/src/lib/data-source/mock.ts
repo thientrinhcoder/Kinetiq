@@ -1,7 +1,11 @@
 import {
   isOutOfReferenceRange,
+  LAB_EXTRACT_LIMITS,
   SYNC_COOLDOWN_SEC,
   type ConnectionCheckResult,
+  type ErrorCode,
+  type ExtractLabResultsResponse,
+  type LabExtractStatusResponse,
   type LabResult,
   type Profile,
   type SourceConnection,
@@ -16,6 +20,7 @@ import {
   garminBackfillingFixture,
   garminCheckInvalidKeyFixture,
   garminNeedsReauthFixture,
+  extractLabResultsFixture,
   garminNotConnectedFixture,
   healthOkFixture,
   labResultListFixture,
@@ -35,7 +40,23 @@ export interface MockDataSourceOptions {
   scenario?: MockScenario;
   /** Độ trễ giả lập mỗi lần gọi, để thấy trạng thái đang tải. Mặc định 0. */
   delayMs?: number;
+  /** Thời gian giả lập một lần đọc phiếu khám. Mặc định `MOCK_LAB_EXTRACT_MS`. */
+  labExtractMs?: number;
 }
+
+/** Một lần đọc phiếu giả lập mất 2,5 giây, đủ để thấy màn "Đang đọc phiếu…" và bấm Huỷ. */
+export const MOCK_LAB_EXTRACT_MS = 2500;
+/** Lượt đọc phiếu còn lại lúc mở, trên tổng `LAB_EXTRACT_LIMITS.dailyQuota`. */
+export const MOCK_LAB_EXTRACT_REMAINING = 8;
+
+// Câu lỗi của API đọc phiếu (`apps/api/src/me/lab-extract*.ts`), chép lại để chế độ mock hiện đúng chữ.
+const MOCK_EXTRACT_MESSAGES = {
+  disabled: "Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được.",
+  quota: `Bạn đã dùng hết ${LAB_EXTRACT_LIMITS.dailyQuota} lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai.`,
+  unavailable: "Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.",
+  unreadable:
+    "Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+} as const;
 
 /** Số giây chờ giả lập cho kịch bản 429. */
 export const MOCK_RETRY_AFTER_SEC = 120;
@@ -124,6 +145,42 @@ function nowIso(): string {
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function abortError(): DOMException {
+  return new DOMException("Đã huỷ yêu cầu", "AbortError");
+}
+
+/** Như `sleep` nhưng dừng ngay khi `signal` bị huỷ và ném `AbortError`, giống `fetch`. */
+function sleepUnlessAborted(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortError());
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortError());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/** Lượt đọc phiếu còn lại theo kịch bản, giữ ở mức module như kết quả xét nghiệm. */
+const labExtractRemaining = new Map<MockScenario, number>();
+
+function extractError(status: 400 | 429 | 503, code: ErrorCode, message: string): ApiClientError {
+  return new ApiClientError({
+    kind: status === 429 ? "rate_limited" : "http",
+    status,
+    code,
+    serverMessage: message,
+    details: status === 400 ? [{ path: "file", message }] : undefined,
+  });
 }
 
 /** Tiến độ nạp lịch sử sau `elapsedMs`; đủ ngày thì xong và ghi lần đồng bộ cuối. */
@@ -311,6 +368,7 @@ const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
 export function createMockDataSource({
   scenario = "ready",
   delayMs = 0,
+  labExtractMs = MOCK_LAB_EXTRACT_MS,
 }: MockDataSourceOptions = {}): DataSource {
   async function respond<T>(value: T): Promise<T> {
     if (delayMs > 0) await sleep(delayMs);
@@ -347,6 +405,11 @@ export function createMockDataSource({
       labResultStores.set(scenario, results);
     }
     return results;
+  };
+
+  const readExtractRemaining = (): number => {
+    if (scenario === "lab-extract-quota") return 0;
+    return labExtractRemaining.get(scenario) ?? MOCK_LAB_EXTRACT_REMAINING;
   };
 
   const readSync = (): SyncMockEntry => {
@@ -525,6 +588,37 @@ export function createMockDataSource({
         if (!results.some((result) => result.id === id)) throw labNotFound();
         labResultStores.set(scenario, results.filter((result) => result.id !== id));
       });
+    },
+
+    getLabExtractStatus: () =>
+      respondLater(
+        (): LabExtractStatusResponse => ({
+          enabled: scenario !== "lab-extract-off",
+          dailyLimit: LAB_EXTRACT_LIMITS.dailyQuota,
+          remainingToday: readExtractRemaining(),
+        }),
+      ),
+    // Cùng thứ tự kiểm như API: tắt (503), hết lượt (429), tính lượt khi nhận tệp, rồi mới "đọc". Lỗi phía dịch vụ
+    // đọc thì hoàn lượt; huỷ giữa chừng thì không.
+    extractLabResults: async (_upload, { signal } = {}): Promise<ExtractLabResultsResponse> => {
+      const error = scenarioError(scenario);
+      if (error) throw error;
+      if (scenario === "lab-extract-off") throw extractError(503, "FEATURE_DISABLED", MOCK_EXTRACT_MESSAGES.disabled);
+      const before = readExtractRemaining();
+      if (before <= 0) throw extractError(429, "RATE_LIMITED", MOCK_EXTRACT_MESSAGES.quota);
+      labExtractRemaining.set(scenario, before - 1);
+      await sleepUnlessAborted(labExtractMs, signal);
+      if (scenario === "lab-extract-down") {
+        labExtractRemaining.set(scenario, before);
+        throw extractError(503, "SERVICE_UNAVAILABLE", MOCK_EXTRACT_MESSAGES.unavailable);
+      }
+      if (scenario === "lab-extract-unreadable") {
+        labExtractRemaining.set(scenario, before);
+        throw extractError(400, "VALIDATION_FAILED", MOCK_EXTRACT_MESSAGES.unreadable);
+      }
+      const remainingToday = before - 1;
+      if (scenario === "lab-extract-empty") return { measuredOn: null, labName: null, items: [], remainingToday };
+      return { ...structuredClone(extractLabResultsFixture), remainingToday };
     },
   };
 }
