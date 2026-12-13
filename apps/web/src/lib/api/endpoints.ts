@@ -2,12 +2,14 @@ import {
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  ProfileSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
 
@@ -73,6 +75,15 @@ export const endpoints = {
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
+  /** Hồ sơ sức khoẻ của người đang đăng nhập; chưa lưu lần nào thì trả mặc định (mọi trường trống). */
+  profile: defineEndpoint({ method: "GET", path: "/api/me/profile", response: ProfileSchema }),
+  /** Chỉ gửi trường đã đổi; trả hồ sơ sau khi lưu. 503 khi chưa xếp được việc tính lại điểm. */
+  updateProfile: defineEndpoint({
+    method: "PUT",
+    path: "/api/me/profile",
+    request: UpdateProfileRequestSchema,
+    response: ProfileSchema,
+  }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
     method: "GET",

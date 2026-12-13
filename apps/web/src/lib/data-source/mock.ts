@@ -1,6 +1,7 @@
 import {
   SYNC_COOLDOWN_SEC,
   type ConnectionCheckResult,
+  type Profile,
   type SourceConnection,
   type SourceErrorCode,
   type SyncRun,
@@ -15,6 +16,7 @@ import {
   garminNeedsReauthFixture,
   garminNotConnectedFixture,
   healthOkFixture,
+  profileFixture,
   rateLimitedErrorFixture,
   syncFailedFixture,
   todayAlertFixture,
@@ -262,6 +264,12 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
   return { ...previous, status, errorCode, lastCheckedAt: nowIso() };
 }
 
+/**
+ * Hồ sơ sức khoẻ giả lập, giữ ở mức module theo kịch bản như kết nối Garmin để `/toi` và `/toi/ho-so`
+ * thấy cùng giá trị sau khi lưu.
+ */
+const profileStores = new Map<MockScenario, Profile>();
+
 /** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
 const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
   learning: todayLearningFixture,
@@ -421,5 +429,13 @@ export function createMockDataSource({
       await respond(undefined);
       writeGarmin(garminNotConnectedFixture);
     },
+
+    getProfile: () => respondLater(() => profileStores.get(scenario) ?? profileFixture),
+    updateProfile: (request) =>
+      respondLater(() => {
+        const next: Profile = { ...(profileStores.get(scenario) ?? profileFixture), ...request };
+        profileStores.set(scenario, next);
+        return next;
+      }),
   };
 }

@@ -2,11 +2,13 @@ import type {
   ConnectionCheckResult,
   GarminConnectRequest,
   HealthResponse,
+  Profile,
   SourceConnection,
   SyncRequest,
   SyncRun,
   SyncStatus,
   TodayResponse,
+  UpdateProfileRequest,
 } from "@kinetiq/contracts";
 
 /**
@@ -34,4 +36,11 @@ export interface DataSource {
   checkGarminConnection(): Promise<ConnectionCheckResult>;
   /** Ngắt kết nối, xoá key đã lưu (`DELETE /api/sources/garmin`). */
   disconnectGarmin(): Promise<void>;
+  /** Hồ sơ sức khoẻ của người đang đăng nhập (`GET /api/me/profile`); chưa lưu lần nào thì mọi trường trống. */
+  getProfile(): Promise<Profile>;
+  /**
+   * Lưu các trường đã đổi (`PUT /api/me/profile`) và trả hồ sơ sau khi lưu. Lỗi 400 mang `details[]` theo
+   * `path` với câu tiếng Việt hiển thị được; 503 nghĩa là hồ sơ chưa đổi.
+   */
+  updateProfile(request: UpdateProfileRequest): Promise<Profile>;
 }

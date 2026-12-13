@@ -74,6 +74,8 @@ export class ApiClientError extends Error {
   readonly kind: ApiErrorKind;
   readonly status: number | undefined;
   readonly code: ErrorCode | undefined;
+  /** Câu tiếng Việt máy chủ trả trong thân lỗi, nguyên văn. Chỉ hiển thị khi biết câu đó viết cho người dùng. */
+  readonly serverMessage: string | undefined;
   readonly details: ReadonlyArray<ErrorDetail>;
   readonly retryAfterSec: number | undefined;
   readonly issues: ReadonlyArray<SchemaIssue>;
@@ -88,6 +90,7 @@ export class ApiClientError extends Error {
     this.kind = init.kind;
     this.status = init.status;
     this.code = init.code;
+    this.serverMessage = init.serverMessage;
     this.details = init.details ?? [];
     this.retryAfterSec = init.retryAfterSec;
     this.issues = init.issues ?? [];

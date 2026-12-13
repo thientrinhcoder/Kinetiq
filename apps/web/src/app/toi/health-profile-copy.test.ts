@@ -1,0 +1,130 @@
+import type { Profile } from "@kinetiq/contracts";
+import { describe, expect, it } from "vitest";
+import {
+  buildProfileRows,
+  defaultSleepNeedMin,
+  describeSleepNeed,
+  formatMeasure,
+  formatSmoking,
+  needsBirthYearOrSex,
+  savedProfileMessage,
+} from "./health-profile-copy";
+
+const YEAR = 2026;
+
+const empty: Profile = {
+  birthYear: null,
+  sex: "unspecified",
+  sleepNeedBaseMin: null,
+  weightKg: null,
+  heightCm: null,
+  smokingStatus: "unspecified",
+  smokingQuitYear: null,
+};
+
+describe("defaultSleepNeedMin", () => {
+  it("14–17 tuổi 8g30p, 18–64 tuổi 7g30p, từ 65 tuổi 7g, theo năm hiện tại", () => {
+    expect(defaultSleepNeedMin(2012, YEAR)).toBe(510);
+    expect(defaultSleepNeedMin(2009, YEAR)).toBe(510);
+    expect(defaultSleepNeedMin(2008, YEAR)).toBe(450);
+    expect(defaultSleepNeedMin(1988, YEAR)).toBe(450);
+    expect(defaultSleepNeedMin(1962, YEAR)).toBe(450);
+    expect(defaultSleepNeedMin(1961, YEAR)).toBe(420);
+  });
+
+  it("chưa có năm sinh dùng 7g30p", () => {
+    expect(defaultSleepNeedMin(null, YEAR)).toBe(450);
+  });
+});
+
+describe("describeSleepNeed", () => {
+  it("bốn trường hợp của đặc tả", () => {
+    expect(describeSleepNeed({ birthYear: 1988, sleepNeedBaseMin: 480 }, YEAR)).toEqual({
+      value: "8g00p",
+      origin: "Bạn tự chỉnh.",
+    });
+    expect(describeSleepNeed({ birthYear: 1988, sleepNeedBaseMin: null }, YEAR)).toEqual({
+      value: "7g30p",
+      origin: "Mặc định theo tuổi.",
+    });
+    expect(describeSleepNeed({ birthYear: 1950, sleepNeedBaseMin: null }, YEAR)).toEqual({
+      value: "7g00p",
+      origin: "Mặc định theo tuổi.",
+    });
+    expect(describeSleepNeed({ birthYear: null, sleepNeedBaseMin: null }, YEAR)).toEqual({
+      value: "7g30p",
+      origin: "Mặc định vì chưa có năm sinh.",
+    });
+  });
+});
+
+describe("formatMeasure", () => {
+  it("bỏ ',0' và giữ tối đa một chữ số thập phân", () => {
+    expect(formatMeasure(68, "kg")).toBe("68 kg");
+    expect(formatMeasure(68.5, "kg")).toBe("68,5 kg");
+    expect(formatMeasure(68.04, "kg")).toBe("68 kg");
+    expect(formatMeasure(172, "cm")).toBe("172 cm");
+  });
+});
+
+describe("formatSmoking", () => {
+  it("bốn trạng thái và năm bỏ thuốc", () => {
+    expect(formatSmoking("never", null)).toBe("Chưa từng hút");
+    expect(formatSmoking("current", null)).toBe("Đang hút");
+    expect(formatSmoking("former", 2019)).toBe("Đã bỏ từ 2019");
+    expect(formatSmoking("former", null)).toBe("Đã bỏ");
+    expect(formatSmoking("unspecified", null)).toBeNull();
+  });
+});
+
+describe("buildProfileRows", () => {
+  it("hồ sơ trống: sáu dòng đúng thứ tự, giá trị trống là null, nhu cầu ngủ vẫn có số", () => {
+    const rows = buildProfileRows(empty, YEAR);
+    expect(rows.map((row) => row.label)).toEqual([
+      "Năm sinh",
+      "Giới tính",
+      "Cân nặng",
+      "Chiều cao",
+      "Nhu cầu ngủ",
+      "Hút thuốc",
+    ]);
+    expect(rows.map((row) => row.value)).toEqual([null, null, null, null, "7g30p", null]);
+    expect(rows[4]?.explanation).toBe(
+      "Mặc định vì chưa có năm sinh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
+    );
+  });
+
+  it("hồ sơ đầy đủ hiện giá trị theo đặc tả", () => {
+    const rows = buildProfileRows(
+      {
+        birthYear: 1988,
+        sex: "female",
+        sleepNeedBaseMin: null,
+        weightKg: 68.5,
+        heightCm: 172,
+        smokingStatus: "former",
+        smokingQuitYear: 2019,
+      },
+      YEAR,
+    );
+    expect(rows.map((row) => row.value)).toEqual(["1988", "Nữ", "68,5 kg", "172 cm", "7g30p", "Đã bỏ từ 2019"]);
+    expect(rows[4]?.explanation.startsWith("Mặc định theo tuổi. ")).toBe(true);
+  });
+});
+
+describe("needsBirthYearOrSex", () => {
+  it("nhắc khi thiếu năm sinh hoặc giới tính, đủ cả hai thì không", () => {
+    expect(needsBirthYearOrSex({ birthYear: null, sex: "male" })).toBe(true);
+    expect(needsBirthYearOrSex({ birthYear: 1988, sex: "unspecified" })).toBe(true);
+    expect(needsBirthYearOrSex({ birthYear: 1988, sex: "female" })).toBe(false);
+  });
+});
+
+describe("savedProfileMessage", () => {
+  it("nhắc tính lại điểm chỉ khi trường ảnh hưởng điểm đã đổi", () => {
+    expect(savedProfileMessage(true)).toBe(
+      "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút.",
+    );
+    expect(savedProfileMessage(false)).toBe("Đã lưu hồ sơ sức khoẻ.");
+  });
+});
