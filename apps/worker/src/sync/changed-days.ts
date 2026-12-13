@@ -4,9 +4,10 @@
 // chính thì mốc 04:00 giờ Việt Nam (`physiologicalDayWindow`). Cửa sổ Strain của D cắt ở giờ đi ngủ
 // đêm D (`sleep_start` của bản ngày D + 1, `strainDayWindow`), nên bản giấc ngủ ngày D đổi giờ dậy
 // hoặc giờ đi ngủ đều đánh dấu thêm D − 1.
-// Trạng thái tập luyện đọc ngược xa hơn: tải một buổi, một lần đo VO2 max hay HRV Status của ngày d còn nằm trong
-// nhãn các ngày d … d + 27 (ACWR 28 ngày, cửa sổ VO2 max 28 ngày, phát lại nhãn 14 ngày), nên các thay đổi đó đánh
-// dấu thêm 27 ngày sau d, tới ngày `through` (thường là hôm nay) và không xa hơn.
+// Các điểm đọc theo chuỗi thì ảnh hưởng của ngày d không có hạn: tải một buổi (EWMA mãn tính, chuỗi TRIMP 112 ngày
+// của ACWR Strain), mẫu nhịp tim (TRIMP của ngày d), một lần đo VO2 max (xu hướng 28 ngày, nhãn phát lại 14 ngày) hay
+// HRV Status của d đều còn nằm trong điểm của mọi ngày sau d. Các thay đổi đó nên đánh dấu mọi ngày từ d tới `through`
+// (thường là hôm nay), không cắt ở số ngày cố định.
 // Sẵn sàng tập của ngày d + 1 đọc căng thẳng, Hồi phục và buổi tập của ngày d, nên mọi ngày đổi còn đánh dấu thêm ngày sau nó
 // (tới `through`).
 import {
@@ -34,9 +35,6 @@ export interface ChangedDaysInput {
   /** Ngày muộn nhất được đánh dấu khi mở rộng về sau (thường là hôm nay giờ Việt Nam); thiếu thì không mở rộng. */
   through?: string;
 }
-
-/** Số ngày sau ngày d mà tải, VO2 max hay HRV Status của d còn ảnh hưởng nhãn Trạng thái tập luyện. */
-export const TRAINING_FORWARD_DAYS = 27;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -145,9 +143,13 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
       const next = shiftDate(d, 1);
       if (next <= through) out.add(next);
     }
+    // Ngày mà thay đổi lan về sau qua chuỗi: tải buổi, mẫu nhịp tim, VO2 max, HRV Status.
     const seeds = new Set<string>();
     for (const a of [...act.before, ...act.after, ...(removed?.activities ?? [])]) {
       for (const d of physiologicalDatesOfSpan(a.startAt, a.durationSeconds, wakeAfter)) seeds.add(d);
+    }
+    for (const h of [...hr.before, ...hr.after, ...(removed?.hrSamples ?? [])]) {
+      seeds.add(physiologicalDateOf(h.ts, wakeAfter));
     }
     const vo2 = diffByKey(before.vo2Max, after.vo2Max, (r) => r.metricDate);
     for (const r of [...vo2.before, ...vo2.after, ...(removed?.vo2Max ?? [])]) seeds.add(r.metricDate);
@@ -158,12 +160,8 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
     );
     for (const r of [...hrv.before, ...hrv.after]) seeds.add(r.metricDate);
     for (const seed of seeds) {
+      for (let d = seed; d <= through; d = shiftDate(d, 1)) out.add(d);
       out.add(seed);
-      for (let k = 1; k <= TRAINING_FORWARD_DAYS; k += 1) {
-        const d = shiftDate(seed, k);
-        if (d > through) break;
-        out.add(d);
-      }
     }
   }
   return [...out].sort();
