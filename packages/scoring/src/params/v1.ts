@@ -93,6 +93,34 @@ export const STRAIN = {
   bodyweightFactor: 0.5,
 } as const;
 
+/**
+ * Căng thẳng (Spec §16). Khối này độc lập với `STRAIN`: không dùng chung hằng số nào và không suy ra từ nhau.
+ *
+ * `motionReserve` (0,30) là ngưỡng loại mẫu "vận động" của Căng thẳng và Năng lượng. Căng thẳng đo căng thẳng
+ * tinh thần lúc không vận động nên chỉ cần loại khi cường độ đã rõ là vận động; Strain tính cả vận động sinh
+ * hoạt nên có ngưỡng TRIMP thấp hơn (`STRAIN.trimpMinReserve`, 0,20). Đổi một ngưỡng không được kéo theo ngưỡng kia.
+ */
+export const STRESS = {
+  /** Làm mượt: trung vị mẫu nhịp tim trong ±số phút này quanh t (tối đa 5 mẫu 2 phút). */
+  smoothHalfWidthMinutes: 5,
+  /** Mỗi mẫu nhịp tim đại diện cho số phút này khi cộng thời gian dải. */
+  sampleMinutes: 2,
+  /** S(t) = 100 × clamp((x − reserveFloor) / (reserveCeil − reserveFloor), 0, 1). */
+  reserveFloor: 0.04,
+  reserveCeil: 0.26,
+  /** Mẫu có x ≥ ngưỡng này xếp "vận động", không tính stress. */
+  motionReserve: 0.3,
+  /** Loại thêm số phút sau khi một hoạt động kết thúc. */
+  postActivityMinutes: 30,
+  /** Cận trên (gồm cả cận) của dải Nghỉ · Thấp · Vừa; trên nữa là Cao. */
+  bandMax: { rest: 25, low: 50, medium: 75 },
+  /** Chuỗi S(t) để vẽ lấy mẫu theo ô thời gian này. */
+  seriesMinutes: 10,
+  /** `stress.max`: trung bình trượt dài từng này phút, cần ít nhất từng này mẫu được tính trong cửa sổ. */
+  maxWindowMinutes: 30,
+  maxWindowMinSamples: 8,
+} as const;
+
 /** Strain mục tiêu (Spec §6.5). */
 export const TARGET_STRAIN = {
   centerBase: 4,

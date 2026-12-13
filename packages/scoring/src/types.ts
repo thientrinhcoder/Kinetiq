@@ -105,6 +105,8 @@ export type ScoreFlag =
   | "device_changed"
   /** Thiếu HRmax hoặc nhịp nghỉ nền nên không tính được TRIMP; Strain bằng 0 (Spec §6.1). */
   | "strain_not_computable"
+  /** Thiếu HRmax hoặc nhịp nghỉ nền (hoặc HRmax ≤ nhịp nghỉ) nên không tính được Căng thẳng (Spec §16). */
+  | "stress_not_computable"
   /** Chưa có cân nặng nên bỏ các hiệp không tạ khỏi tải cơ bắp (Spec §6.4). */
   | "bodyweight_sets_skipped";
 
