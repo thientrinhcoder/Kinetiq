@@ -15,5 +15,9 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     disconnectGarmin: () => client.call(endpoints.garminDisconnect),
     getProfile: () => client.call(endpoints.profile),
     updateProfile: (request) => client.call(endpoints.updateProfile, { body: request }),
+    getLabResults: async () => (await client.call(endpoints.labResults)).results,
+    createLabResults: async (request) => (await client.call(endpoints.createLabResults, { body: request })).results,
+    updateLabResult: (id, request) => client.call(endpoints.updateLabResult(id), { body: request }),
+    deleteLabResult: (id) => client.call(endpoints.deleteLabResult(id)),
   };
 }
