@@ -33,6 +33,7 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   RATE_LIMITED: "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
   SOURCE_NOT_CONNECTED: "Bạn chưa kết nối nguồn dữ liệu.",
   SERVICE_UNAVAILABLE: "Hệ thống tạm chưa sẵn sàng, vui lòng thử lại sau ít phút.",
+  FEATURE_DISABLED: "Tính năng này chưa được bật trên Kinetiq này.",
   INTERNAL: "Hệ thống đang gặp sự cố, vui lòng thử lại sau.",
 };
 

@@ -79,6 +79,12 @@ services:
       KINETIQ_API_PORT: "3001"
       # Sau Caddy, req.ip là IP của proxy; tin dải mạng riêng để giới hạn tần suất tính theo IP khách.
       KINETIQ_TRUST_PROXY: uniquelocal
+      # Đọc phiếu khám bằng Claude: chỉ API cần khoá. Admin tự ghi ANTHROPIC_API_KEY vào /opt/kinetiq/.env;
+      # trống thì tính năng tắt (503 FEATURE_DISABLED) và API vẫn chạy. Hai biến sau trống thì dùng mặc định
+      # (claude-sonnet-5-5, 10 lượt mỗi người mỗi ngày).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LAB_EXTRACT_MODEL: ${LAB_EXTRACT_MODEL:-}
+      LAB_EXTRACT_DAILY_LIMIT: ${LAB_EXTRACT_DAILY_LIMIT:-}
       NODE_OPTIONS: --max-old-space-size=256
     mem_limit: 384m
     healthcheck:

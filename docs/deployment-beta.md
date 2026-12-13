@@ -74,6 +74,14 @@ Worker gọi Garmin Personal API thật (`GARMIN_PERSONAL_API_BASE_URL` để tr
 `KINETIQ_ENCRYPTION_KEY` để mã hoá và giải mã key Garmin người dùng dán vào; **đừng xoá hay đổi khoá này
 trong `.env`**, nếu không mọi key đã lưu thành vô dụng và người dùng phải dán lại.
 
+**Khoá Claude API (đọc phiếu khám).** Chỉ `kinetiq-api` nhận `ANTHROPIC_API_KEY`; web và worker không có. Khoá do
+Admin tự cấp và tự ghi vào `/opt/kinetiq/.env`, `deploy-remote.sh` không sinh và không ghi đè nó. Chưa có khoá thì
+API vẫn chạy: `POST /api/me/lab-results/extract` trả `503 FEATURE_DISABLED`, `GET /api/me/lab-results/extract/status`
+trả `enabled: false` và màn hình ẩn nút chụp phiếu; nhập tay vẫn dùng được. Hai biến tuỳ chọn `LAB_EXTRACT_MODEL`
+(mặc định `claude-sonnet-5-5`) và `LAB_EXTRACT_DAILY_LIMIT` (mặc định và tối đa 10 lượt mỗi người mỗi ngày giờ
+Việt Nam) đặt cùng chỗ khi cần đổi. Phiếu khám chỉ nằm trong bộ nhớ của API trong lúc đọc: không ghi đĩa,
+không ghi log; chỉ bộ đếm lượt (`lab_extract_usage`) được lưu.
+
 ## Dựng lần đầu
 
 Làm theo thứ tự; bước 1 là điều kiện của mọi bước sau.
@@ -120,6 +128,23 @@ alias dc='docker compose --env-file .env --env-file site.env --env-file images.e
 dc ps
 dc logs --follow kinetiq-api  # hoặc kinetiq-web, kinetiq-worker, postgres
 ```
+
+**Bật hoặc đổi khoá Claude API.** Ghi dòng khoá vào `.env` rồi tạo lại đúng container API (không in khoá ra
+terminal chung, không dán vào chat hay lịch sử lệnh dùng chung):
+
+```bash
+cd /opt/kinetiq
+read -rs -p 'ANTHROPIC_API_KEY: ' key; echo
+grep -q '^ANTHROPIC_API_KEY=' .env \
+  && sed -i "s|^ANTHROPIC_API_KEY=.*|ANTHROPIC_API_KEY=${key}|" .env \
+  || printf 'ANTHROPIC_API_KEY=%s\n' "$key" >> .env
+unset key
+dc up --detach kinetiq-api
+curl -s -o /dev/null -w '%{http_code}\n' https://kinetiq.rikkaus.capital/api/health   # 200
+```
+
+Kiểm: đăng nhập, gọi `GET /api/me/lab-results/extract/status`, kết quả phải có `"enabled": true`. Gỡ khoá thì xoá
+dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api`.
 
 **Rollback API hoặc web.** Image cũ vẫn còn trên VPS (`docker images --digests | grep kinetiq`). Sửa digest
 trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi
