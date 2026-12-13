@@ -49,6 +49,12 @@ export interface RecommendInput {
   /** Giờ nên đi ngủ `HH:mm` giờ Việt Nam; `null` khi chưa đủ dữ liệu. */
   bedtime: string | null;
 
+  /**
+   * Phút cường độ của tuần Garmin (thứ Hai–Chủ nhật) chứa `date`, tính tới hết `date`: `doneMin` = Σ (phút vừa +
+   * 2 × phút mạnh); `null` khi thiếu mục tiêu hoặc thiếu số của một ngày trong tuần.
+   */
+  intensityWeek: { weekStart: string; goalMin: number; doneMin: number } | null;
+
   /** Cân nặng, kg; `null` thì bỏ dòng nước và ghi vào `facts.skipped`. */
   weightKg: number | null;
   /** Số giờ vận động trong ngày. */

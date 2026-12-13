@@ -45,16 +45,17 @@ của màn Hôm nay là `bg` vì hàng vòng không bọc `Card`, các nền cò
 Ngưỡng: chữ nhãn ≥ 4,5:1 (đạt cả bốn nền), cung ≥ 3:1 (đạt). Cả 89 cặp của báo cáo
 [`contrast-report.md`](contrast-report.md) đạt.
 
-Thiếu số (`value` null): giữa vòng hiện `—` màu `text-subtle`, chỉ có đường nền, không nhãn dải, không
-chữ phụ; trình đọc màn hình nghe "Năng lượng: chưa có dữ liệu".
+Thiếu số (`value` null): giữa vòng hiện `—` màu `text-subtle`, chỉ có đường nền, không nhãn dải; trình đọc màn hình nghe "Năng lượng: chưa có dữ liệu".
 
-## 2. Chữ phụ
+## 2. Thời điểm lấy số (chỉ trong lời đọc)
 
-| Tình huống | Chữ phụ (`text-caption`, `text-text-muted`) |
+Từ 13/12/2026 màn Hôm nay **không hiện chữ phụ** dưới vòng Năng lượng (`Garmin · 14:02`, `Cuối ngày`); giờ lấy số chỉ còn trong `aria-label`. Bảng dưới là quy tắc của `asOfParts` cho lời đọc.
+
+| Tình huống | Phần thời điểm trong lời đọc |
 |---|---|
-| `final` (dữ liệu được lấy sau khi ngày đã đóng) | `Cuối ngày` |
-| Có `asOf`, ngày của `asOf` (giờ Việt Nam) trùng ngày của vòng | `Garmin · 14:02` |
-| Có `asOf`, khác ngày của vòng | `Garmin · 16:19, 11/12` |
+| `final` (dữ liệu được lấy sau khi ngày đã đóng) | `mức cuối ngày` |
+| Có `asOf`, ngày của `asOf` (giờ Việt Nam) trùng ngày của vòng | `Garmin lúc 14:02` |
+| Có `asOf`, khác ngày của vòng | `Garmin lúc 16:19 ngày 11/12` |
 | Chưa có `asOf` | `Garmin` |
 | Chưa có số | không có |
 
@@ -79,8 +80,9 @@ Lời đọc: `Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:
 - Hồi phục và Strain (điểm Kinetiq) là liên kết tới màn giải thích điểm. Giấc ngủ (Sleep Score Garmin,
   `GarminSleepRing`) và Năng lượng **không phải liên kết**: Năng lượng chưa có màn giải thích, còn màn giải
   thích Giấc ngủ nói về điểm Kinetiq nên sẽ hiện số khác số Garmin.
-- Dưới mỗi vòng chỉ còn tên vòng, nhãn dải và (hai vòng Garmin) dòng nguồn; không còn chip `Tạm tính`,
-  `Đang học`, `Độ tin cậy thấp` hay dòng lý do (quyết định 13/12/2026), nên hàng vòng cao 154 ở mọi ca.
+- Thứ tự: Giấc ngủ, Hồi phục, Năng lượng, Strain (quyết định 13/12/2026). Dưới mỗi vòng chỉ còn tên vòng và nhãn
+  dải; không còn dòng nguồn `Garmin`, `Cuối ngày`, chip `Tạm tính`, `Đang học`, `Độ tin cậy thấp` hay dòng lý do,
+  nên hàng vòng cao 146 ở mọi ca (nhãn dải dài như "Hồi phục vừa" xuống hai dòng).
 - Không bọc `Card`; chuyển động cung dùng `animate-ring-fill`, vòng thứ tư lệch `--stagger-ring` × 3.
 - Khung xương `TodayBlocksSkeleton` cũng có bốn cột vòng 80px, dưới mỗi vòng hai dòng (tên, nhãn dải).
 
@@ -99,6 +101,8 @@ mỗi ca ghi đáy hàng vòng, đáy dòng đầu thẻ.
 | Tạm tính (Hồi phục 9/14 ngày nền) | 30/09 | 388, 556 | 385, 553 |
 | Đang học (5/14 ngày), Hồi phục `—` | 24/09 | 388, 584 | 385, 581 |
 | Xấu nhất: Tạm tính, Strain hai cờ chất lượng, khối cảnh báo ba mã | 28/09 | 388, 702 | 385, 663 |
+
+**Đo lại 13/12/2026 sau khi bỏ dòng nguồn và đổi thứ tự vòng** (bản sao `kinetiq_fe_today_layout`, đã xoá): hàng vòng cao 146 (cũ 154 và 170), đáy dòng đầu thẻ khuyến nghị 548 ở 402×874 và 521 ở 430×932 (thanh đáy từ 775 và 833), dải đỏ 524 và 521; chi tiết và ảnh ở `plans/261213-1031-today-layout-and-recommendations/evidence/`. Bảng trên là số đo trước thay đổi này.
 
 Cả bốn vòng và đầu thẻ khuyến nghị nằm trọn trong màn đầu ở cả hai cỡ, không cuộn ngang
 (`scrollWidth` bằng `clientWidth`). Ca xấu nhất ở 402×874 còn dư 73px (702 so với 775; trước khi bỏ

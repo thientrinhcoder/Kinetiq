@@ -7,13 +7,15 @@ import { GarminSleepRing } from "./garmin-sleep-ring";
 const render = (sleep: GarminSleepScore) => renderToStaticMarkup(createElement(GarminSleepRing, { sleep }));
 
 describe("GarminSleepRing", () => {
-  it("có số: số 84, cung tím, nhãn Tốt, dòng nguồn Garmin và không có dòng trạng thái phụ", () => {
+  it("có số: số 84, cung tím, nhãn Tốt, nguồn Garmin chỉ nằm trong lời đọc và không có dòng phụ", () => {
     const html = render({ value: 84, band: "good", source: "garmin" });
     expect(html).toContain(">84<");
     expect(html).toContain("stroke-sleep");
     expect(html).toContain("Giấc ngủ");
     expect(html).toContain("Tốt");
-    expect(html).toContain(">Garmin<");
+    expect(html).toContain("Giấc ngủ 84 phần trăm, mức Tốt, Garmin");
+    expect(html).not.toContain(">Garmin<");
+    expect(html).not.toContain("text-caption text-text-muted");
     expect(html).toContain('data-state="good"');
     expect(html).not.toMatch(/Độ tin cậy thấp|Tạm tính|Đang học|Thiếu dữ liệu đeo/);
   });
@@ -36,7 +38,7 @@ describe("GarminSleepRing", () => {
     expect(render({ value: 25, band: "poor", source: "garmin" })).toContain(`--ring-offset:${circumference * 0.75}`);
   });
 
-  it("chưa có số: hiện —, không cung, không nhãn dải, không dòng nguồn", () => {
+  it("chưa có số: hiện —, không cung, không nhãn dải", () => {
     const html = render({ value: null, band: null, source: "garmin" });
     expect(html).toContain(">—<");
     expect(html).not.toContain("animate-ring-fill");

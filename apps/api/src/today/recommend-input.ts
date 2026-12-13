@@ -10,6 +10,7 @@ import {
   type DayValidationResult,
   type RecommendInput,
 } from "@kinetiq/scoring";
+import { buildIntensityWeek } from "./intensity-week.js";
 import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
 import { lastDays } from "./today-date.js";
 
@@ -104,6 +105,7 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
     sleepDebtMin: hasSleep ? sleep.secondary.debtMin : null,
     sleepConsistency: hasSleep ? sleep.secondary.consistency : null,
     bedtime: sleep.bedtime,
+    intensityWeek: buildIntensityWeek(date, src.metrics),
     weightKg: src.weightKg,
     exerciseHoursToday: src.exerciseMinutesToday / 60,
     topSport28d: src.topSport28d,

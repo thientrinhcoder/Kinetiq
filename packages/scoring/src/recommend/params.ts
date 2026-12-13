@@ -14,7 +14,12 @@ export const RECOMMEND = {
   /** §10.4: giãn cơ khi `hrv_low_streak`; ngủ trưa khi dải đỏ do giấc ngủ. */
   recovery: { stretchMin: 15, napMin: 20, napBeforeHour: 15 },
   /** §10.5. */
-  nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600, caffeineHoursBeforeBed: 8, dinnerHoursBeforeBed: 3 },
+  nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600 },
+  /**
+   * §10.5 mục tiêu phút cường độ tuần: buổi bù vùng 2 dài tối đa `maxSessionMin` phút (không ngắn hơn
+   * `minSessionMin`), mỗi ngày còn lại của tuần (kể cả hôm nay) tối đa một buổi.
+   */
+  intensityGoal: { maxSessionMin: 60, minSessionMin: 20, roundToMin: 5 },
   /** Độ dài tối đa hiển thị (docs/design/today-screen.md mục 3.3). */
   maxLength: { headline: 36, firstItem: 70 },
 } as const;

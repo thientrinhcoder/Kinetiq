@@ -274,6 +274,12 @@ export const dailyMetrics = pgTable(
     stressUncategorizedSeconds: integer("stress_uncategorized_seconds"),
     /** Nhãn mức stress ngày của Garmin (`balanced`, `stressful`, …), giữ nguyên chuỗi nguồn trả. */
     stressQualifier: text("stress_qualifier"),
+    /** Calo tiêu hao cả ngày (kcal): tổng, vận động, nghỉ; `daily-summaries: calories.burned*`. */
+    caloriesTotal: integer("calories_total"),
+    caloriesActive: integer("calories_active"),
+    caloriesResting: integer("calories_resting"),
+    /** Mục tiêu phút cường độ của tuần theo Garmin; phút mạnh tính gấp đôi (`intensityMinutes.goal`). */
+    intensityMinutesGoal: integer("intensity_minutes_goal"),
     ...timestamps(),
   },
   (t) => [
@@ -284,6 +290,14 @@ export const dailyMetrics = pgTable(
     check(
       "daily_metrics_stress_max_level_check",
       sql`${t.stressMaxLevel} is null or ${t.stressMaxLevel} between 0 and 100`,
+    ),
+    check(
+      "daily_metrics_calories_check",
+      sql`(${t.caloriesTotal} is null or ${t.caloriesTotal} >= 0) and (${t.caloriesActive} is null or ${t.caloriesActive} >= 0) and (${t.caloriesResting} is null or ${t.caloriesResting} >= 0)`,
+    ),
+    check(
+      "daily_metrics_intensity_minutes_goal_check",
+      sql`${t.intensityMinutesGoal} is null or ${t.intensityMinutesGoal} > 0`,
     ),
     check(
       "daily_metrics_stress_seconds_check",

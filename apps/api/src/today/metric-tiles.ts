@@ -8,6 +8,19 @@ export interface DailyMetricRow {
   hrvNightMs: number | null;
   restingHrBpm: number | null;
   steps: number | null;
+  /** Stress trung bình ngày 0–100 và nhãn mức của Garmin (`daily-summaries: stress.avgLevel`, `stress.qualifier`). */
+  stressAvg: number | null;
+  stressQualifier: string | null;
+  /** Calo tiêu hao cả ngày và phần vận động, kcal. */
+  caloriesTotal: number | null;
+  caloriesActive: number | null;
+  /** Nhịp tim thấp nhất và cao nhất trong ngày, bpm. */
+  minHrBpm: number | null;
+  maxHrBpm: number | null;
+  /** Phút cường độ vừa và mạnh của ngày, và mục tiêu tuần của Garmin. */
+  intensityMinutesModerate: number | null;
+  intensityMinutesVigorous: number | null;
+  intensityMinutesGoal: number | null;
 }
 
 /** Giấc ngủ chính của đêm (`sleeps`). */
@@ -17,15 +30,22 @@ export interface SleepRow {
   respirationBrpm: number | null;
 }
 
+/** Bốn ô có nền cá nhân để so (chênh `deltaFromBaseline`). */
+type BaselineKey = "hrv_night" | "resting_hr" | "sleep_duration" | "steps";
+
 const UNITS: Record<MetricTileKey, MetricTile["unit"]> = {
   hrv_night: "ms",
   resting_hr: "bpm",
   sleep_duration: "min",
   steps: "steps",
+  stress: "level",
+  calories: "kcal",
+  heart_rate: "bpm",
 };
 
 /** Số chữ số thập phân khi hiển thị: HRV và nhịp tim một chữ số, thời gian ngủ (phút) và số bước là số nguyên. */
-const DIGITS: Record<MetricTileKey, number> = { hrv_night: 1, resting_hr: 1, sleep_duration: 0, steps: 0 };
+const DIGITS: Record<BaselineKey, number> = { hrv_night: 1, resting_hr: 1, sleep_duration: 0, steps: 0 };
+const BASELINE_KEYS: readonly BaselineKey[] = ["hrv_night", "resting_hr", "sleep_duration", "steps"];
 
 const round = (value: number, digits: number): number => {
   const k = 10 ** digits;
@@ -48,15 +68,22 @@ export function baselineMean(date: string, series: ReadonlyMap<string, number | 
   return count < BASELINE_DAYS_REQUIRED ? null : sum / count;
 }
 
-/** Bốn ô chỉ số của ngày `date` theo thứ tự `METRIC_TILE_KEYS`, kèm chênh so với trung bình 28 ngày trước. */
+/** Số đo hợp lệ của Garmin: âm (Garmin dùng −1 cho "không có") hay vắng đều là chưa có số. */
+const reading = (value: number | null | undefined): number | null => (value === null || value === undefined || value < 0 ? null : value);
+
+/**
+ * Bảy ô chỉ số của ngày `date` theo thứ tự `METRIC_TILE_KEYS`. Bốn ô đầu kèm chênh so với trung bình 28 ngày
+ * trước. Ba ô sau (Căng thẳng, Calo, Nhịp tim trong ngày) chỉ là số đo của ngày, không so với nền: ngày đang diễn
+ * ra mới có một phần calo nên so với các ngày đủ sẽ lệch, và khoảng nhịp tim không có một nền đơn giản.
+ */
 export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[], sleeps: readonly SleepRow[]): MetricTile[] {
-  const series: Record<MetricTileKey, Map<string, number | null>> = {
+  const series: Record<BaselineKey, Map<string, number | null>> = {
     hrv_night: new Map(metrics.map((m) => [m.date, m.hrvNightMs])),
     resting_hr: new Map(metrics.map((m) => [m.date, m.restingHrBpm])),
     sleep_duration: new Map(sleeps.map((s) => [s.date, s.asleepSeconds / 60])),
     steps: new Map(metrics.map((m) => [m.date, m.steps])),
   };
-  return METRIC_TILE_KEYS.map((key) => {
+  const baselineTiles = BASELINE_KEYS.map((key): MetricTile => {
     const today = series[key].get(date) ?? null;
     const mean = today === null ? null : baselineMean(date, series[key]);
     const digits = DIGITS[key];
@@ -65,6 +92,44 @@ export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[
       value: today === null ? null : round(today, digits),
       unit: UNITS[key],
       deltaFromBaseline: today === null || mean === null ? null : round(today - mean, digits),
+      secondaryValue: null,
+      qualifier: null,
     };
   });
+
+  const day = metrics.find((m) => m.date === date);
+  const stress = reading(day?.stressAvg);
+  const minHr = reading(day?.minHrBpm);
+  const maxHr = reading(day?.maxHrBpm);
+  // Khoảng nhịp tim chỉ hiện khi có đủ hai đầu và đúng thứ tự.
+  const hasRange = minHr !== null && maxHr !== null && minHr <= maxHr;
+  const extraTiles: MetricTile[] = [
+    {
+      key: "stress",
+      value: stress,
+      unit: UNITS.stress,
+      deltaFromBaseline: null,
+      secondaryValue: null,
+      // `unknown` là nhãn Garmin dùng khi không đủ dữ liệu để xếp mức.
+      qualifier: stress === null || !day?.stressQualifier || day.stressQualifier === "unknown" ? null : day.stressQualifier,
+    },
+    {
+      key: "calories",
+      value: reading(day?.caloriesTotal),
+      unit: UNITS.calories,
+      deltaFromBaseline: null,
+      secondaryValue: reading(day?.caloriesTotal) === null ? null : reading(day?.caloriesActive),
+      qualifier: null,
+    },
+    {
+      key: "heart_rate",
+      value: hasRange ? minHr : null,
+      unit: UNITS.heart_rate,
+      deltaFromBaseline: null,
+      secondaryValue: hasRange ? maxHr : null,
+      qualifier: null,
+    },
+  ];
+  const byKey = new Map([...baselineTiles, ...extraTiles].map((tile) => [tile.key, tile]));
+  return METRIC_TILE_KEYS.map((key) => byKey.get(key)!);
 }

@@ -14,11 +14,11 @@ export interface ScoreRowProps {
 }
 
 /**
- * Hàng bốn vòng đặt thẳng trên nền (không bọc thẻ, để màn đầu còn chỗ cho khuyến nghị): Hồi phục, Giấc
- * ngủ, Strain, Năng lượng. Hồi phục và Strain (điểm Kinetiq) là liên kết tới màn giải thích điểm của ngày
- * đó. Giấc ngủ (Sleep Score của Garmin) và Năng lượng (Body Battery của Garmin) không phải liên kết:
- * màn giải thích Giấc ngủ nói về điểm Kinetiq nên sẽ hiện số khác. Dưới mỗi vòng chỉ có tên, nhãn dải và
- * (vòng Garmin) dòng nguồn. Bốn vòng luôn một hàng, chật thì thu đường kính vòng.
+ * Hàng bốn vòng đặt thẳng trên nền (không bọc thẻ, để màn đầu còn chỗ cho khuyến nghị): Giấc ngủ, Hồi phục,
+ * Năng lượng, Strain. Hồi phục và Strain (điểm Kinetiq) là liên kết tới màn giải thích điểm của ngày đó.
+ * Giấc ngủ (Sleep Score của Garmin) và Năng lượng (Body Battery của Garmin) không phải liên kết: màn giải
+ * thích Giấc ngủ nói về điểm Kinetiq nên sẽ hiện số khác. Dưới mỗi vòng chỉ có tên và nhãn dải (nguồn và giờ
+ * lấy số nằm trong lời đọc của vòng). Bốn vòng luôn một hàng, chật thì thu đường kính vòng.
  */
 export function ScoreRow({ date, today }: ScoreRowProps) {
   const states = todayScoreStates(today);
@@ -39,10 +39,10 @@ export function ScoreRow({ date, today }: ScoreRowProps) {
         Điểm trong ngày
       </h2>
       <div className="grid grid-cols-4 gap-2">
-        {linked("recovery", 0)}
-        <GarminSleepRing key={`${date}-sleep`} sleep={today.sleepScore} size="sm" order={1} />
-        {linked("strain", 2)}
-        <EnergyRing key={`${date}-energy`} energy={today.energy} date={date} size="sm" order={3} />
+        <GarminSleepRing key={`${date}-sleep`} sleep={today.sleepScore} size="sm" order={0} />
+        {linked("recovery", 1)}
+        <EnergyRing key={`${date}-energy`} energy={today.energy} date={date} size="sm" order={2} />
+        {linked("strain", 3)}
       </div>
     </section>
   );

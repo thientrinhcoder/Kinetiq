@@ -54,6 +54,15 @@ export function readDailyMetrics(tx: UserTransaction, userId: string, from: stri
       hrvNightMs: dailyMetrics.hrvNightAvgMs,
       restingHrBpm: dailyMetrics.restingHrBpm,
       steps: dailyMetrics.steps,
+      stressAvg: dailyMetrics.stressAvg,
+      stressQualifier: dailyMetrics.stressQualifier,
+      caloriesTotal: dailyMetrics.caloriesTotal,
+      caloriesActive: dailyMetrics.caloriesActive,
+      minHrBpm: dailyMetrics.minHrBpm,
+      maxHrBpm: dailyMetrics.maxHrBpm,
+      intensityMinutesModerate: dailyMetrics.intensityMinutesModerate,
+      intensityMinutesVigorous: dailyMetrics.intensityMinutesVigorous,
+      intensityMinutesGoal: dailyMetrics.intensityMinutesGoal,
     })
     .from(dailyMetrics)
     .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, from, to)));

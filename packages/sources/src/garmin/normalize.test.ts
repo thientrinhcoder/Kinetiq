@@ -134,6 +134,43 @@ const STRESS_DAY = {
   },
 };
 
+describe("normalizeGarmin: calo và mục tiêu phút cường độ", () => {
+  const day = (extra: Record<string, unknown>) => ({ calendarDate: "2026-12-11", ...extra });
+  const run = (item: Record<string, unknown>) =>
+    normalizeGarmin([raw({ endpoint: "daily-summaries", payload: { data: [item] } })]).dailyMetrics;
+
+  it("lấy tổng, vận động, nghỉ và mục tiêu tuần từ daily-summaries", () => {
+    const [row] = run(
+      day({
+        calories: { burnedTotal: 2005, burnedActive: 95, burnedResting: 1910 },
+        intensityMinutes: { goal: 300, moderate: 30, vigorous: 43 },
+      }),
+    );
+    expect(row).toMatchObject({
+      caloriesTotal: 2005,
+      caloriesActive: 95,
+      caloriesResting: 1910,
+      intensityMinutesGoal: 300,
+      intensityMinutesModerate: 30,
+      intensityMinutesVigorous: 43,
+    });
+  });
+
+  it("làm tròn số thực, giữ 0 là giá trị của nguồn", () => {
+    const [row] = run(day({ calories: { burnedTotal: 2005.4, burnedActive: 0, burnedResting: 1910 }, intensityMinutes: { goal: 150.0 } }));
+    expect(row).toMatchObject({ caloriesTotal: 2005, caloriesActive: 0, intensityMinutesGoal: 150 });
+  });
+
+  it("trường vắng, âm hay mục tiêu bằng 0 thành null, không thành 0", () => {
+    const [row] = run(day({ steps: { value: 1 }, calories: { burnedTotal: -1, burnedActive: "abc" }, intensityMinutes: { goal: 0, moderate: 5 } }));
+    expect(row?.caloriesTotal).toBeNull();
+    expect(row?.caloriesActive).toBeNull();
+    expect(row?.caloriesResting).toBeNull();
+    expect(row?.intensityMinutesGoal).toBeNull();
+    expect(row?.intensityMinutesModerate).toBe(5);
+  });
+});
+
 describe("normalizeGarmin: thời gian theo mức stress", () => {
   it("đổi mili giây sang giây và lấy stress cao nhất, nhãn mức", () => {
     const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "daily-summaries", payload: { data: [STRESS_DAY] } })]);

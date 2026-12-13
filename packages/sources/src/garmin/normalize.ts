@@ -47,6 +47,12 @@ export interface NormalizedDailyMetric {
   stressActivitySeconds: number | null;
   stressUncategorizedSeconds: number | null;
   stressQualifier: string | null;
+  /** Calo tiêu hao cả ngày, tổng, vận động và nghỉ (kcal); âm thì null. */
+  caloriesTotal: number | null;
+  caloriesActive: number | null;
+  caloriesResting: number | null;
+  /** Mục tiêu phút cường độ của tuần theo Garmin (phút, quy đổi vừa + 2 × mạnh); không dương thì null. */
+  intensityMinutesGoal: number | null;
 }
 
 export interface NormalizedSleep {
@@ -261,6 +267,10 @@ const DAILY_FIELDS: DailyField[] = [
   "stressActivitySeconds",
   "stressUncategorizedSeconds",
   "stressQualifier",
+  "caloriesTotal",
+  "caloriesActive",
+  "caloriesResting",
+  "intensityMinutesGoal",
 ];
 
 function dailySummaryItems(payload: unknown): unknown[] {
@@ -382,6 +392,10 @@ export function normalizeGarmin(
               stressActivitySeconds: secondsFromMillis(pick(item, "stress", "activityDurationInMillis")),
               stressUncategorizedSeconds: secondsFromMillis(pick(item, "stress", "uncategorizedDurationInMillis")),
               stressQualifier: str(pick(item, "stress", "qualifier")),
+              caloriesTotal: nonNegative(int(pick(item, "calories", "burnedTotal"))),
+              caloriesActive: nonNegative(int(pick(item, "calories", "burnedActive"))),
+              caloriesResting: nonNegative(int(pick(item, "calories", "burnedResting"))),
+              intensityMinutesGoal: positive(int(pick(item, "intensityMinutes", "goal"))),
               bodyBatteryMax: int(pick(item, "bodyBattery", "maxValue")),
               bodyBatteryMin: int(pick(item, "bodyBattery", "minValue")),
               bodyBatteryLatest: int(pick(item, "bodyBattery", "latestValue")),

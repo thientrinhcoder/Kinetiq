@@ -25,7 +25,7 @@ interface Expect {
   skipped?: string[];
   /** `facts.skipped` không được có các luật này. */
   notSkipped?: string[];
-  facts?: Partial<Record<"waterMl" | "caffeineCutoff" | "dinnerCutoff" | "highStrainStreakDays", unknown>>;
+  facts?: Partial<Record<"waterMl" | "highStrainStreakDays" | "intensityWeek", unknown>>;
   /** Đầu vào không hợp lệ phải ném `RangeError`. */
   throws?: boolean;
 }
@@ -66,6 +66,7 @@ function base(): RecommendInput {
     sleepDebtMin: 25,
     sleepConsistency: 86,
     bedtime: "22:30",
+    intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204 },
     weightKg: 70,
     exerciseHoursToday: 1,
     topSport28d: "running",
@@ -275,12 +276,13 @@ const CASES: Case[] = [
   },
   // ---- §10.5 ----
   {
-    name: "10.5 nước 70 kg + 1 giờ = 2.700 ml, hạn 14:30 và 19:30",
+    name: "10.5 nước 70 kg + 1 giờ = 2.700 ml, không còn hạn cà phê và hạn ăn tối",
     input: base(),
     expect: {
       driver: "recovery_green",
-      facts: { waterMl: 2700, caffeineCutoff: "14:30", dinnerCutoff: "19:30" },
-      items: ["Hạn cà phê 14:30 · Hạn ăn tối 19:30 · Uống khoảng 2.700 ml nước"],
+      facts: { waterMl: 2700 },
+      items: ["Uống khoảng 2.700 ml nước"],
+      absent: ["Hạn cà phê", "Hạn ăn tối"],
     },
   },
   {
@@ -289,14 +291,82 @@ const CASES: Case[] = [
     expect: { driver: "recovery_green", facts: { waterMl: 2340 }, items: ["2.340 ml nước"] },
   },
   {
-    name: "10.5 giờ ngủ 00:30 cho hạn 16:30 và 21:30",
-    input: with_({ bedtime: "00:30" }),
-    expect: { driver: "recovery_green", facts: { caffeineCutoff: "16:30", dinnerCutoff: "21:30" } },
-  },
-  {
     name: "10.5 không cân nặng bỏ dòng nước",
     input: with_({ weightKg: null }),
-    expect: { driver: "recovery_green", skipped: ["water"], facts: { waterMl: null }, absent: ["ml nước"], items: ["Hạn cà phê 14:30"] },
+    expect: { driver: "recovery_green", skipped: ["water"], facts: { waterMl: null }, absent: ["ml nước"] },
+  },
+  // ---- §10.5 mục tiêu phút cường độ tuần ----
+  {
+    name: "10.5 cường độ: còn thiếu 96 phút, thứ Sáu còn 3 ngày, xanh: 2 buổi vùng 2 × 50 phút",
+    input: base(),
+    expect: {
+      driver: "recovery_green",
+      items: ["Còn thiếu 96 phút cường độ để đạt 300 phút tuần này: thêm 2 buổi vùng 2 × 50 phút"],
+      facts: { intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204, remainingMin: 96 } },
+    },
+  },
+  {
+    name: "10.5 cường độ: dải vàng vẫn gợi ý buổi vùng 2",
+    input: with_(yellow),
+    expect: { driver: "recovery_yellow", items: ["thêm 2 buổi vùng 2 × 50 phút"] },
+  },
+  {
+    name: "10.5 cường độ: dải đỏ chỉ báo phần thiếu, không bù",
+    input: with_(red),
+    expect: {
+      driver: "recovery_red",
+      items: ["Còn thiếu 96 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ"],
+      absent: ["thêm 2 buổi"],
+    },
+  },
+  {
+    name: "10.5 cường độ: ốm chỉ báo phần thiếu, không bù",
+    input: with_({ illnessSigns: true, recovery: { value: 38, zone: "yellow" }, target: { min: 7, max: 10, cap: 8 } }),
+    expect: { driver: "illness", items: ["hôm nay chưa nên bù cường độ"], absent: ["thêm 2 buổi"] },
+  },
+  {
+    name: "10.5 cường độ: chuỗi Strain cao chỉ báo phần thiếu, không bù",
+    input: with_({ strainLast7Days: strainTail(15, 16) }),
+    expect: { driver: "strain_streak", items: ["hôm nay chưa nên bù cường độ"], absent: ["thêm 2 buổi"] },
+  },
+  {
+    name: "10.5 cường độ: đã đạt đúng mục tiêu thì không có dòng",
+    input: with_({ intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 300 } }),
+    expect: {
+      driver: "recovery_green",
+      absent: ["cường độ"],
+      facts: { intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 300, remainingMin: 0 } },
+    },
+  },
+  {
+    name: "10.5 cường độ: vượt mục tiêu, remainingMin về 0",
+    input: with_({ intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 340 } }),
+    expect: { driver: "recovery_green", absent: ["cường độ"], facts: { intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 340, remainingMin: 0 } } },
+  },
+  {
+    name: "10.5 cường độ: thiếu 1 phút, buổi bù không ngắn hơn 20 phút",
+    input: with_({ intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 299 } }),
+    expect: { driver: "recovery_green", items: ["Còn thiếu 1 phút cường độ để đạt 300 phút tuần này: thêm 1 buổi vùng 2 × 20 phút"] },
+  },
+  {
+    name: "10.5 cường độ: thiếu đúng 180 phút vào thứ Sáu (3 ngày): 3 buổi × 60 phút",
+    input: with_({ intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 120 } }),
+    expect: { driver: "recovery_green", items: ["Còn thiếu 180 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 60 phút"] },
+  },
+  {
+    name: "10.5 cường độ: thiếu 181 phút vào thứ Sáu cần 4 buổi > 3 ngày: chỉ báo phần thiếu",
+    input: with_({ intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 119 } }),
+    expect: { driver: "recovery_green", items: ["Còn thiếu 181 phút cường độ để đạt 300 phút tuần này"], absent: ["thêm"] },
+  },
+  {
+    name: "10.5 cường độ: Chủ nhật còn đúng một ngày, thiếu 60 phút: 1 buổi × 60 phút",
+    input: with_({ date: "2026-12-13", intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 240 }, recentReadings: [reading("2026-12-11", 62, 52, 15), reading("2026-12-12", 60, 51, 15.2), reading("2026-12-13", 61, 52, 15)] }),
+    expect: { driver: "recovery_green", items: ["thêm 1 buổi vùng 2 × 60 phút"] },
+  },
+  {
+    name: "10.5 cường độ: không có mục tiêu hoặc thiếu số một ngày: bỏ dòng và ghi skipped",
+    input: with_({ intensityWeek: null }),
+    expect: { driver: "recovery_green", skipped: ["intensity_goal"], absent: ["cường độ"], facts: { intensityWeek: null } },
   },
   // ---- ưu tiên §10.1 ----
   {
@@ -326,13 +396,12 @@ const CASES: Case[] = [
   },
   // ---- thiếu đầu vào ----
   {
-    name: "thiếu giờ ngủ: bỏ giờ ngủ, hạn cà phê, hạn ăn tối",
+    name: "thiếu giờ ngủ: bỏ dòng giờ đi ngủ",
     input: with_({ bedtime: null }),
     expect: {
       driver: "recovery_green",
       skipped: ["bedtime"],
-      facts: { caffeineCutoff: null, dinnerCutoff: null },
-      absent: ["Đi ngủ lúc", "Hạn cà phê"],
+      absent: ["Đi ngủ lúc"],
       items: ["Uống khoảng 2.700 ml nước"],
     },
   },

@@ -30,10 +30,9 @@ describe("recommend: hồi phục (§10.4)", () => {
   it.todo("biên: z HRV đúng −1,0 trong 3 ngày thì bật cảnh báo");
 });
 
-describe("recommend: dinh dưỡng, nước (§10.5)", () => {
+describe("recommend: dinh dưỡng, nước (§10.5); mục tiêu phút cường độ có test ở intensity-goal.test.ts", () => {
   it.todo("nước = 30 ml × cân nặng + 600 ml × giờ vận động, hiển thị dạng 2.550 ml");
-  it.todo("hạn cà phê = giờ ngủ − 8 giờ, hạn ăn tối = giờ ngủ − 3 giờ");
-  it.todo("giờ ngủ sau nửa đêm cho hạn cùng ngày dương lịch");
+  it.todo("không còn hạn cà phê và hạn ăn tối (xem intensity-goal.test.ts)");
   it.todo("không cân nặng: bỏ dòng nước và ghi facts.skipped");
   it.todo("không gợi ý calo, thực đơn, thực phẩm bổ sung, liều lượng");
 });

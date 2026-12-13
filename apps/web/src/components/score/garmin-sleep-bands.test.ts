@@ -4,7 +4,6 @@ import {
   formatGarminSleep,
   garminSleepAriaLabel,
   garminSleepBand,
-  garminSleepCaption,
   roundGarminSleep,
 } from "./garmin-sleep-bands";
 
@@ -39,15 +38,7 @@ describe("garminSleepBand: biên dải theo ngưỡng qualifier Garmin", () => {
   });
 });
 
-describe("dòng nguồn và lời cho trình đọc màn hình", () => {
-  it("có số: dòng nguồn chỉ là Garmin, không có giờ", () => {
-    expect(garminSleepCaption({ value: 84, band: "good", source: "garmin" })).toBe("Garmin");
-  });
-
-  it("chưa có số: không có dòng nguồn", () => {
-    expect(garminSleepCaption({ value: null, band: null, source: "garmin" })).toBeNull();
-  });
-
+describe("lời cho trình đọc màn hình", () => {
   it("aria-label nêu số, mức và nguồn", () => {
     expect(garminSleepAriaLabel({ value: 84, band: "good", source: "garmin" })).toBe("Giấc ngủ 84 phần trăm, mức Tốt, Garmin");
     expect(garminSleepAriaLabel({ value: null, band: null, source: "garmin" })).toBe("Giấc ngủ: chưa có dữ liệu");

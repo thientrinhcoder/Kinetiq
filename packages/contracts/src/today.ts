@@ -131,20 +131,36 @@ export const GarminSleepScoreSchema = z
   });
 export type GarminSleepScore = z.infer<typeof GarminSleepScoreSchema>;
 
-/** Bốn ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
-export const METRIC_TILE_KEYS = ["hrv_night", "resting_hr", "sleep_duration", "steps"] as const;
+/** Bảy ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
+export const METRIC_TILE_KEYS = [
+  "hrv_night",
+  "resting_hr",
+  "sleep_duration",
+  "steps",
+  "stress",
+  "calories",
+  "heart_rate",
+] as const;
 export const MetricTileKeySchema = z.enum(METRIC_TILE_KEYS).meta({ id: "MetricTileKey" });
 export type MetricTileKey = z.infer<typeof MetricTileKeySchema>;
 
-export const MetricUnitSchema = z.enum(["ms", "bpm", "min", "steps"]).meta({ id: "MetricUnit" });
+/** `level`: điểm Căng thẳng 0–100 của Garmin, không có đơn vị hiển thị. */
+export const MetricUnitSchema = z.enum(["ms", "bpm", "min", "steps", "kcal", "level"]).meta({ id: "MetricUnit" });
 
 export const MetricTileSchema = z
   .object({
     key: MetricTileKeySchema,
     value: z.number().nonnegative().nullable(),
     unit: MetricUnitSchema,
-    /** Chênh lệch so với nền cá nhân, cùng đơn vị; `null` khi chưa có nền. */
+    /** Chênh lệch so với nền cá nhân, cùng đơn vị; `null` khi chưa có nền hoặc ô không so với nền. */
     deltaFromBaseline: z.number().nullable(),
+    /**
+     * Số thứ hai của ô: `calories` là calo vận động (kcal), `heart_rate` là nhịp tim cao nhất trong ngày
+     * (`value` là thấp nhất); các ô khác `null`.
+     */
+    secondaryValue: z.number().nonnegative().nullable(),
+    /** Nhãn mức Garmin giữ nguyên chuỗi nguồn trả (`balanced`, `stressful`…): chỉ ô `stress`; ô khác `null`. */
+    qualifier: z.string().min(1).nullable(),
   })
   .meta({ id: "MetricTile" });
 export type MetricTile = z.infer<typeof MetricTileSchema>;
@@ -209,6 +225,25 @@ export const RecommendationSkippedSchema = z
   .object({ rule: z.string().min(1), reason: z.string().min(1) })
   .meta({ id: "RecommendationSkipped" });
 
+/**
+ * Mục tiêu phút cường độ tuần của Garmin (Spec §10.5): `doneMin` = Σ (phút vừa + 2 × phút mạnh) từ đầu tuần
+ * (thứ Hai) tới hết ngày đang xem; `remainingMin = max(0, goalMin − doneMin)`.
+ */
+export const IntensityWeekSchema = z
+  .object({
+    /** Thứ Hai đầu tuần chứa ngày đang xem. */
+    weekStart: LocalDateSchema,
+    goalMin: z.number().int().positive(),
+    doneMin: z.number().int().nonnegative(),
+    remainingMin: z.number().int().nonnegative(),
+  })
+  .refine((w) => w.remainingMin === Math.max(0, w.goalMin - w.doneMin), {
+    message: "remainingMin phải bằng max(0, goalMin − doneMin)",
+    path: ["remainingMin"],
+  })
+  .meta({ id: "IntensityWeek" });
+export type IntensityWeek = z.infer<typeof IntensityWeekSchema>;
+
 /** Dữ kiện có cấu trúc đứng sau khuyến nghị; trợ lý AI (E8) chỉ viết lời từ đây, không đổi số. */
 export const RecommendationFactsSchema = z
   .object({
@@ -223,8 +258,8 @@ export const RecommendationFactsSchema = z
     sleepDebtMin: z.number().nonnegative().nullable(),
     sleepConsistency: z.number().nullable(),
     bedtime: clockTime.nullable(),
-    caffeineCutoff: clockTime.nullable(),
-    dinnerCutoff: clockTime.nullable(),
+    /** Phút cường độ của tuần Garmin chứa ngày xem, tính tới hết ngày đó; `null` khi thiếu mục tiêu hoặc số của ngày nào đó trong tuần. */
+    intensityWeek: IntensityWeekSchema.nullable(),
     /** Nước nên uống trong ngày, ml; null khi chưa có cân nặng. */
     waterMl: z.number().int().nonnegative().nullable(),
     /** Môn tập nhiều nhất trong 28 ngày. */

@@ -20,16 +20,24 @@ function tileState(calibration: TodayResponse["calibration"]): ScoreState {
   return { kind: "learning", daysCollected: collected, daysRequired: required };
 }
 
+/** Bốn ô đầu so với nền cá nhân nên theo trạng thái hiệu chỉnh; ba ô sau là số đo thẳng của Garmin trong ngày. */
+const BASELINE_TILES: ReadonlySet<string> = new Set(["hrv_night", "resting_hr", "sleep_duration", "steps"]);
+
+/**
+ * Lưới hai cột, bảy ô theo `METRIC_TILE_KEYS`. Số ô lẻ nên ô cuối (Nhịp tim trong ngày) trải hai cột để
+ * lưới không để một ô trống bên cạnh. Bề rộng mỗi ô khoảng 179px ở 402px, ô cuối khoảng 370px.
+ */
 export function MetricGrid({ metrics, calibration, className }: MetricGridProps) {
-  const state = tileState(calibration);
+  const baselineState = tileState(calibration);
   const ordered = METRIC_TILE_KEYS.flatMap((key) => metrics.filter((tile) => tile.key === key).slice(0, 1));
 
   return (
     <section data-slot="metrics" aria-labelledby={TITLE_ID} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <SectionHeader title="Chỉ số chính" titleId={TITLE_ID} />
       <div className="grid grid-cols-2 gap-3">
-        {ordered.map((tile) => {
+        {ordered.map((tile, index) => {
           const display = describeMetricTile(tile);
+          const spansRow = ordered.length % 2 === 1 && index === ordered.length - 1;
           return (
             <MetricTile
               key={tile.key}
@@ -37,9 +45,10 @@ export function MetricGrid({ metrics, calibration, className }: MetricGridProps)
               label={display.label}
               value={display.value}
               unit={display.unit}
-              delta={display.delta}
-              state={state}
+              delta={display.delta ?? display.detail}
+              state={BASELINE_TILES.has(tile.key) ? baselineState : { kind: "full" }}
               calibrationNote={false}
+              className={spansRow ? "col-span-2" : undefined}
             />
           );
         })}

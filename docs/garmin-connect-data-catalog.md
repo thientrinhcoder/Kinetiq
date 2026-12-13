@@ -153,8 +153,15 @@ gộp mọi thiết bị của tài khoản, nên không có luật gộp riêng
 | `activity_day.distance` | Quãng đường đi bộ | mét | `daily-summaries: data[].movement.steps.distanceInMeters` | 30/30 |
 | `activity_day.floors_up`, `.floors_down` | Tầng leo, xuống | tầng | `daily-summaries: data[].movement.floors{Ascended,Descended}.value` | 30/30 |
 | `activity_day.kcal_active`, `.kcal_resting`, `.kcal_total` | Calo vận động, nghỉ, tổng | kcal | `daily-summaries: data[].calories.{burnedActive, burnedResting, burnedTotal}` | 30/30 |
-| `activity_day.intensity_min.{moderate,vigorous}`, `.goal` | Phút vận động cường độ | phút | `daily-summaries: data[].intensityMinutes.*` | 30/30 |
+| `activity_day.intensity_min.{moderate,vigorous}`, `.goal` | Phút vận động cường độ trong ngày; mục tiêu theo tuần | phút | `daily-summaries: data[].intensityMinutes.*` | 30/30 |
 | `device.wear_window` | Khoảng thời gian có dữ liệu đeo | ts, ms | `daily-summaries: data[].wellnessChronology.*` | 30/30 |
+
+Kinetiq lưu `calories.{burnedTotal, burnedActive, burnedResting}` vào `daily_metrics.calories_total`,
+`calories_active`, `calories_resting` (kcal, làm tròn; âm hoặc không phải số thì null) và
+`intensityMinutes.goal` vào `intensity_minutes_goal` (không dương thì null). `goal` là mục tiêu **theo tuần**:
+ở cả 84 ngày dữ liệu thật nó là 300, lớn hơn mọi tổng phút một ngày; `moderate` và `vigorous` là số riêng từng
+ngày, không cộng dồn, và payload không có tổng tuần. Luật khuyến nghị cộng từ Thứ Hai tới ngày xem theo
+vừa + 2 × mạnh ([đặc tả công thức](health-metrics-formula-spec.md) §10.5).
 
 ## 7. Hoạt động (buổi tập)
 

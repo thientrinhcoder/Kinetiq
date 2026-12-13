@@ -175,3 +175,22 @@ describe("schema health: cột stress, Training Load và daily_vo2max", () => {
     expect(checkNames(activities)).toContain("activities_training_load_check");
   });
 });
+
+describe("schema health: cột calo và mục tiêu phút cường độ", () => {
+  it("daily_metrics có bốn cột mới cho phép null kèm CHECK không âm và mục tiêu dương", () => {
+    const config = getTableConfig(dailyMetrics);
+    const columns = config.columns.filter((c) =>
+      ["calories_total", "calories_active", "calories_resting", "intensity_minutes_goal"].includes(c.name),
+    );
+    expect(columns.map((c) => c.name).sort()).toEqual([
+      "calories_active",
+      "calories_resting",
+      "calories_total",
+      "intensity_minutes_goal",
+    ]);
+    expect(columns.filter((c) => c.notNull)).toEqual([]);
+    expect(config.checks.map((c) => c.name)).toEqual(
+      expect.arrayContaining(["daily_metrics_calories_check", "daily_metrics_intensity_minutes_goal_check"]),
+    );
+  });
+});

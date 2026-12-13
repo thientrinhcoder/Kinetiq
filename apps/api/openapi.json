@@ -2792,8 +2792,8 @@
             "$ref": "#/components/schemas/GarminSleepScore"
           },
           "metrics": {
-            "minItems": 4,
-            "maxItems": 4,
+            "minItems": 7,
+            "maxItems": 7,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetricTile"
@@ -3109,13 +3109,37 @@
               "number",
               "null"
             ]
+          },
+          "secondaryValue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "key",
           "value",
           "unit",
-          "deltaFromBaseline"
+          "deltaFromBaseline",
+          "secondaryValue",
+          "qualifier"
         ],
         "additionalProperties": false
       },
@@ -3125,7 +3149,10 @@
           "hrv_night",
           "resting_hr",
           "sleep_duration",
-          "steps"
+          "steps",
+          "stress",
+          "calories",
+          "heart_rate"
         ]
       },
       "MetricUnit": {
@@ -3134,7 +3161,9 @@
           "ms",
           "bpm",
           "min",
-          "steps"
+          "steps",
+          "kcal",
+          "level"
         ]
       },
       "Recommendation": {
@@ -3331,22 +3360,10 @@
               }
             ]
           },
-          "caffeineCutoff": {
+          "intensityWeek": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "dinnerCutoff": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                "$ref": "#/components/schemas/IntensityWeek"
               },
               {
                 "type": "null"
@@ -3393,8 +3410,7 @@
           "sleepDebtMin",
           "sleepConsistency",
           "bedtime",
-          "caffeineCutoff",
-          "dinnerCutoff",
+          "intensityWeek",
           "waterMl",
           "topSport28d",
           "skipped"
@@ -3446,6 +3462,38 @@
           "series",
           "unit",
           "baseline"
+        ],
+        "additionalProperties": false
+      },
+      "IntensityWeek": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "goalMin": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "doneMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "remainingMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "weekStart",
+          "goalMin",
+          "doneMin",
+          "remainingMin"
         ],
         "additionalProperties": false
       },

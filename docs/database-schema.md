@@ -114,7 +114,9 @@ ngày đã yêu cầu, gồm hai đầu); `payload jsonb`; `payload_hash` (SHA-2
 stress của Garmin, giây, không âm); `stress_qualifier` (nhãn mức stress ngày, chuỗi nguồn trả);
 `body_battery_max`, `body_battery_min`, `body_battery_latest`; `nap_seconds` (tổng ngủ trưa của ngày
 **không có giấc ngủ chính**, không âm; ngày có giấc ngủ chính thì ngủ trưa nằm ở `sleeps.nap_seconds`
-và cột này để null). Mọi cột chỉ số cho phép null (đêm không đeo đồng hồ).
+và cột này để null); `calories_total`, `calories_active`, `calories_resting` (calo tiêu hao cả ngày, kcal,
+không âm); `intensity_minutes_goal` (mục tiêu phút cường độ theo tuần của Garmin, dương). Mọi cột chỉ số
+cho phép null (đêm không đeo đồng hồ).
 
 **`sleeps`**: `sleep_date`; `sleep_start`, `sleep_end` (bắt buộc, `sleep_end > sleep_start`);
 `asleep_seconds` (bắt buộc, không âm); `deep_seconds`, `light_seconds`, `rem_seconds`,

@@ -1,7 +1,7 @@
 import type { GarminSleepScore } from "@kinetiq/contracts";
 import { createElement } from "react";
 import { cn } from "@/lib/utils";
-import { formatGarminSleep, garminSleepAriaLabel, garminSleepBand, garminSleepCaption, roundGarminSleep } from "./garmin-sleep-bands";
+import { formatGarminSleep, garminSleepAriaLabel, garminSleepBand, roundGarminSleep } from "./garmin-sleep-bands";
 import { RingFace } from "./score-ring";
 import { SCORE_COLOR_CLASSES } from "./score-bands";
 
@@ -27,7 +27,6 @@ export interface GarminSleepRingProps {
 export function GarminSleepRing({ sleep, size = "sm", order = 0, className }: GarminSleepRingProps) {
   const rounded = roundGarminSleep(sleep.value);
   const band = garminSleepBand(rounded);
-  const caption = garminSleepCaption(sleep);
   const sizes = SIZE[size];
   const color = SCORE_COLOR_CLASSES.sleep;
   // createElement: biểu tượng tra theo dải lúc chạy, không khai báo thành phần mới trong lúc dựng.
@@ -54,7 +53,6 @@ export function GarminSleepRing({ sleep, size = "sm", order = 0, className }: Ga
           <span className="min-w-0">{band.label}</span>
         </span>
       ) : null}
-      {caption ? <span className="text-caption text-text-muted">{caption}</span> : null}
     </div>
   );
 }
