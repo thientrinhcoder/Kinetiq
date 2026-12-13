@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Hiệu năng 90 ngày"
-status: pending
+status: completed
 priority: P1
 effort: "1 luồng"
 dependencies: [3]
@@ -20,5 +20,5 @@ Agent `tester`, skill `ak:web-testing`. Database `kinetiq_e5_perf`, seed 90 ngà
 - Script đo đặt ở `tools/perf/metrics-screens.mjs` (theo mẫu `today-p95.mjs`).
 - Vượt ngưỡng: ghi luồng sở hữu và nguyên nhân; điều phối giao sửa, đo lại.
 
-- [ ] Số đo, `evidence/108/`
-- [ ] `manual-tests/108-chart-performance.md` (gồm ca iPhone thật để chủ dự án chạy)
+- [x] Số đo, `evidence/108/` (đạt một phần: tải tới khi sẵn sàng 2,05–2,16 s vượt ngưỡng 2 s; sửa để sau E5)
+- [x] `manual-tests/108-chart-performance.md` (gồm ca iPhone thật để chủ dự án chạy)

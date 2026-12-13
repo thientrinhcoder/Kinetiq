@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Thiết kế biểu đồ, nạp dữ liệu, công thức"
-status: pending
+status: completed
 priority: P0
 effort: "3 luồng song song"
 dependencies: [0]
@@ -25,8 +25,8 @@ Mô tả cho trình đọc màn hình (tóm tắt bằng lời: `Xu hướng HRV
 `docs/design/metric-dictionary.md` (#84): bảng tên tiếng Việt, đơn vị, định dạng, ví dụ cho từng mã của
 `METRIC_CATALOG`; kiểm bằng script so khớp mã (đọc `@kinetiq/contracts`), không chép tay.
 
-- [ ] `charts.md`, `metric-dictionary.md`, token mới, báo cáo tương phản
-- [ ] `manual-tests/106-chart-design.md`, `manual-tests/84-metric-dictionary.md`
+- [x] `charts.md`, `metric-dictionary.md`, token mới, báo cáo tương phản
+- [x] `manual-tests/106-chart-design.md`, `manual-tests/84-metric-dictionary.md`
 
 ## `be-ingest` (#81)
 
@@ -50,8 +50,8 @@ trước migration.
 - `packages/db/src/scripts/seed-days.ts`: sinh thêm dữ liệu cho bảng mới (dùng cho đợt 4).
 - Fixture chuẩn hoá cho từng trường (AC #81) và test case `it.todo`.
 
-- [ ] Endpoint, chuẩn hoá, migration, RLS, worker, fake, seed
-- [ ] `manual-tests/81-garmin-fields.md` (sync với `garmin-fake`, SQL đối chiếu từng trường, renormalize)
+- [x] Endpoint, chuẩn hoá, migration, RLS, worker, fake, seed
+- [x] `manual-tests/81-garmin-fields.md` (sync với `garmin-fake`, SQL đối chiếu từng trường, renormalize)
 
 ## `be-formulas` (#223, #231 phần hàm thuần, #95 phần tính)
 
@@ -71,8 +71,8 @@ Agent `fullstack-developer`, skill `ak:backend-development`. Chỉ trong `packag
 - Test case `it.todo` cho mọi hàm (ca thường, biên: S đúng 25 và 26, x đúng 0,30, mẫu ở phút thứ 30 sau
   hoạt động, độ phủ đúng 60%, khoảng trống đúng 24 giờ).
 
-- [ ] Hàm thuần, tham số, demo in ĐẠT cho mọi vector
-- [ ] `manual-tests/223-stress-formula.md`, `manual-tests/231-energy-formula.md`
+- [x] Hàm thuần, tham số, demo in ĐẠT cho mọi vector
+- [x] `manual-tests/223-stress-formula.md`, `manual-tests/231-energy-formula.md`
 
 ## Cổng chất lượng của đợt
 

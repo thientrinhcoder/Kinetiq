@@ -1,7 +1,7 @@
 ---
 phase: 0
 title: "Hợp đồng, chốt PO, catalog"
-status: pending
+status: completed
 priority: P1
 effort: "điều phối + 1 luồng contracts"
 dependencies: []
@@ -55,8 +55,8 @@ E5 chỉ hiển thị lớp giai đoạn chu kỳ trên biểu đồ xu hướng
 ghi "chờ người có chuyên môn y tế duyệt", làm cùng F6.3. Tài khoản hiện trả 204, nên #104 kiểm bằng
 fixture.
 
-- [ ] Ghi năm quyết định trên vào `reports/po-decisions.md` và bình luận vào issue khi chủ dự án cho
-      phép đăng
+- [x] Ghi năm quyết định trên vào `reports/po-decisions.md` và bình luận vào issue khi chủ dự án cho
+      phép đăng (đã ghi tệp; bình luận issue chưa đăng, chờ chủ dự án)
 
 ## Luồng `contracts` (một agent, trên nhánh `feat/e5-metrics`)
 
@@ -88,9 +88,9 @@ Tạo hợp đồng zod trong `packages/contracts/src/`, xuất qua `index.ts`, 
   `metricsTrend`, `activityDetail(id)`; `lib/data-source` thêm phương thức mock đọc fixture.
 - Test case `it.todo` tiếng Việt cho từng schema.
 
-- [ ] Hợp đồng, fixture, endpoint web, `pnpm lint typecheck test build` xanh
-- [ ] Phiên điều phối đọc lại hợp đồng với §16, §17, danh mục dữ liệu trước khi mở đợt 1
-- [ ] `manual-tests/82-metric-catalog.md`
+- [x] Hợp đồng, fixture, endpoint web, `pnpm lint typecheck test build` xanh
+- [x] Phiên điều phối đọc lại hợp đồng với §16, §17, danh mục dữ liệu trước khi mở đợt 1
+- [x] `manual-tests/82-metric-catalog.md`
 
 ## Rủi ro
 

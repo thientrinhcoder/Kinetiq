@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Manual test và evidence"
-status: pending
+status: in-progress
 priority: P1
 effort: "2 luồng QA song song"
 dependencies: [4]
@@ -21,7 +21,7 @@ Database `kinetiq_e5_qa`, API 4953, `garmin-fake`. Evidence `evidence/<story>/MT
 (method, URL, header đã che cookie, body gửi, status, body nhận), `.txt` cho SQL, log, demo công thức.
 Tổng hợp `evidence/results-api.md`.
 
-- [ ] Chạy đủ ca, tổng hợp
+- [ ] Chạy đủ ca, tổng hợp (đã chạy và tổng hợp phần được phép; ca chế độ API chưa chạy, để sau E5)
 
 ## `qa-ui`
 
@@ -33,10 +33,10 @@ kiểm không cuộn ngang, không bị Dynamic Island che, vùng chạm ≥ 44�
 trình đọc màn hình, định dạng tiếng Việt, mạng không có request chứa toạ độ. Tổng hợp
 `evidence/results-ui.md`.
 
-- [ ] Chạy đủ ca, tổng hợp
+- [ ] Chạy đủ ca, tổng hợp (đã chạy và tổng hợp phần được phép; ca chế độ API chưa chạy, để sau E5)
 
 ## Kết thúc
 
-- [ ] `evidence/results.md`: bảng 38 story, AC, ca, kết quả, đường dẫn evidence; ca để chủ dự án tự làm
+- [ ] `evidence/results.md`: bảng 36 story, AC, ca, kết quả, đường dẫn evidence; ca để chủ dự án tự làm
       (#87 Garmin Connect, #108 iPhone thật)
 - [ ] Sync-back plan, báo cáo PM, đề xuất bình luận và đóng issue (chờ chủ dự án cho phép)

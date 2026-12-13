@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Thư viện biểu đồ, API theo màn, lưu Căng thẳng và Năng lượng, thiết kế màn"
-status: pending
+status: completed
 priority: P0
 effort: "5 luồng song song"
 dependencies: [1]
@@ -20,8 +20,8 @@ thuần trong `chart-geometry.ts`. SVG, không thư viện mới; server compone
 fixture). Trang mẫu `/thu-bieu-do` hiện mọi thành phần với mọi biến thể (AC: trang mẫu và ảnh hai kích
 thước). Test case `it.todo` cho hàm toạ độ và mô tả trình đọc màn hình.
 
-- [ ] Thành phần, trang mẫu, loader
-- [ ] `manual-tests/107-chart-library.md`
+- [x] Thành phần, trang mẫu, loader
+- [x] `manual-tests/107-chart-library.md`
 
 ## `be-metrics-api` (#83, #82 phần API, #95 phần API)
 
@@ -37,8 +37,8 @@ Agent `fullstack-developer`, skill `ak:backend-development`. Module `apps/api/sr
 - Sinh lại `apps/api/openapi.json`; mở rộng `isolation-check` cho route mới (người B không đọc được của A).
 - Test case `it.todo`.
 
-- [ ] Route, isolation, OpenAPI
-- [ ] `manual-tests/83-metrics-api.md`, `manual-tests/95-baseline-deviation.md`
+- [x] Route, isolation, OpenAPI
+- [x] `manual-tests/83-metrics-api.md`, `manual-tests/95-baseline-deviation.md`
 
 ## `be-derived` (#224, #225)
 
@@ -54,8 +54,8 @@ trước migration.
   `15:00`), Năng lượng 14:00 < 30 → nghỉ 10–20 phút. Thêm vào `facts`, không đổi thứ tự ưu tiên §10.1.
 - Test case `it.todo`; ca dữ liệu về muộn (AC #224).
 
-- [ ] Migration, job, luật, script
-- [ ] `manual-tests/224-stress-storage.md`, `manual-tests/225-breathing-rule.md`
+- [x] Migration, job, luật, script
+- [x] `manual-tests/224-stress-storage.md`, `manual-tests/225-breathing-rule.md`
 
 ## `ds-screens-a` (#86, #90, #96) và `ds-screens-b` (#99, #227, #234)
 
@@ -75,8 +75,8 @@ liệu, không hỗ trợ, lỗi, đang tải), phép tính chiều cao màn đ�
 - `metrics-fitness.md`, `metrics-body.md` (#99): VO2 max, tuổi thể lực, các trường không hỗ trợ; bước
   `8.432 bước`, tầng, calo, cân nặng, lớp chu kỳ.
 
-- [ ] Sáu tệp thiết kế
-- [ ] `manual-tests/86-…`, `90-…`, `96-…`, `99-…`, `227-…`, `234-…` (ca chụp hai kích thước)
+- [x] Sáu tệp thiết kế
+- [x] `manual-tests/86-…`, `90-…`, `96-…`, `99-…`, `227-…`, `234-…` (ca chụp hai kích thước)
 
 ## Cổng chất lượng của đợt
 

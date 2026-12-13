@@ -4,6 +4,8 @@ Ngày: 12/12/2026 · Epic: [#79](https://github.com/thientrinhcoder/Kinetiq/issu
 
 ## Kết quả
 
+> Đính chính 13/12/2026: GitHub có 36 story dưới 8 feature (sub-issue của #80, #85, #88, #93, #98, #105, #221, #229); số 38 và số đếm theo team dưới đây bị đếm sai.
+
 Epic có 8 Feature và **38 story**, tất cả đang mở. Theo team: 7 PO, 9 DS, 13 FE, 9 BE (trong đó 3
 spike: #108 FE, #226 BE, #232 BE). Theo ưu tiên: 2 story P0 (#106, #107, cùng F5.6 Biểu đồ dùng chung),
 36 story P1. E3 và E4 đã vào `main` (`2d08d01`), nên E5 không còn bị chặn bởi epic khác.

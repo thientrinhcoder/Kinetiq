@@ -37,7 +37,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fixture-fix | Fixture Hôm nay E4 vẫn nêu chuỗi HRV `58, 52, 49` (không kèm nền) | giữ ở E5; không mâu thuẫn trên màn Hôm nay | Đã chốt |
 | be-ingest-fix | `NapSessionSchema.source`: Garmin trả số, `day_series` không lưu nguồn → API trả `null` (schema đã cho phép) | — | Đã chốt |
 | be-ingest-fix | Nới refine `StressDaySchema`: `lowWear` chỉ khi có bước thức và độ phủ < 60% | điều phối chấp nhận (sửa đúng ngữ nghĩa, kiểu không đổi) | Đã chốt |
-| be-ingest-fix | `seed:days` chưa sinh dòng `nap` cho seed 90 ngày | đợt 4 perf (seed 90 ngày) | Mở |
+| be-ingest-fix | `seed:days` chưa sinh dòng `nap` cho seed 90 ngày | đợt 4 perf (seed 90 ngày) | Đã xong (seed 90 ngày của luồng perf) |
 | be-ingest-fix | Ngưỡng dừng đồng bộ khi 3 buổi chi tiết lỗi liên tiếp (ngoài đề bài) | điều phối chốt lại sau review đợt 3: chạm ngưỡng chỉ ngừng kéo chi tiết, giữ payload khác; lỗi 4xx từng buổi không tính | Đã chốt, `be-fix-w3` sửa |
 | be-ingest | Chạy `raw-payloads:scrub` trên beta trước lần deploy có E5 | chủ dự án khi deploy | Mở |
 | fe-recovery-body | Chip `Đang học cơ thể bạn` hiện nhầm trên mọi xu hướng không có dải nền (chế độ api) | điều phối | Đã sửa (`99be3ce`), tập mã có nền dùng chung ở contracts |
@@ -60,7 +60,7 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-sleep-strain | `metricsDataSource` trong `load-metrics.ts` là private nên `load-activity-detail.ts` lặp lại | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
 | fe-sleep-strain | `MiniRing` cố định tên "Strain", không có dòng phụ; vòng buổi tập đang làm phẳng bằng `twMerge` | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
 | fe-sleep-strain | Chữ vùng công suất không hỗ trợ của `HrZoneBars` khác thiết kế | luồng đánh bóng dùng chung | Đã sửa (`fe-polish`) |
-| fe-sleep-strain | Seed không có `splitSummaries` (API đọc từ `raw_payloads`) | đợt 4 seed 90 ngày | Mở |
+| fe-sleep-strain | Seed không có `splitSummaries` (API đọc từ `raw_payloads`) | đợt 4 seed 90 ngày | Đã xong (seed 90 ngày của luồng perf) |
 | review-wave3 | Chặn: màn Giấc ngủ báo không có ngủ trưa (API `naps: []`, `nap.total` đọc sai cột, màn ẩn tổng) | `be-fix-w3` (API), `fe-polish` (màn) | Đã sửa (API: `be-fix-w3`; màn: `fe-polish`) |
 | review-wave3 | Thẻ Năng lượng không mang `?ngay=` | điều phối chốt: liên kết giữa màn giữ `?ngay=`/`?khoang=` theo `metrics-sleep.md` §1.1 | Đã sửa (`fe-polish`) |
 | review-wave3 | Hai bộ đọc chỉ số `metric-display.ts`, `metric-values.ts` trùng việc và lệch khi `text` null | `fe-polish` gộp | Đã sửa (`fe-polish`) |
@@ -69,12 +69,15 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | fe-polish | API chưa trả dải nền Căng thẳng (`stress.self_avg`) trong khi thiết kế §8 có `Nền của bạn 25–37` | điều phối chốt: API trả dải từ `stressBaselines` (μ ± σ, `null` khi đang học) | Đã sửa |
 | fe-polish | Ngủ trưa `ok` bằng 0 hiện `0p` + câu "Không có giấc ngủ trưa trong ngày này" (thiết kế cũ ghi `—`) | điều phối chốt | Đã chốt |
 | be-metrics-api | DB thử `kinetiq_e5_api`: mất mật khẩu admin A do ghi đè `scratchpad/mt/` | đợt QA dựng DB và người dùng riêng; không dùng lại `kinetiq_e5_api` | Đã chốt |
-| perf | Mọi màn tải ~2,05–2,16 s (ngưỡng 2 s); `/` 2052 ms so với E4 1884 ms → hồi quy do E5 | `fe-perf` chứng minh nguyên nhân rồi sửa, đo lại | Mở |
-| perf | Đổi 7 → 90 ngày ở màn Căng thẳng 597 ms | `fe-perf` | Mở |
+| perf | Mọi màn tải ~2,05–2,16 s (ngưỡng 2 s); `/` 2052 ms so với E4 1884 ms → hồi quy do E5 | `fe-perf` chứng minh nguyên nhân rồi sửa, đo lại | Để sau E5 (chủ dự án chọn 13/12/2026) |
+| perf | Đổi 7 → 90 ngày ở màn Căng thẳng 597 ms | `fe-perf` | Để sau E5 (chủ dự án chọn 13/12/2026) |
 | perf | Đo bằng Chromium (CPU 4× qua CDP) vì máy không có WebKit | chấp nhận; ca iPhone thật MT-108-06 do chủ dự án | Đã chốt |
 | perf | `db:setup` ghi lại mật khẩu role `kinetiq_owner`/`kinetiq_app` trên cụm Postgres dùng chung theo `.env` của worktree | ghi nhận; mọi worktree dùng cùng giá trị mẫu | Ghi nhận |
-| fe-perf | Luồng dừng (BLOCKED): khởi động API/web để đo bị từ chối quyền sau khi agent thử né hook `.ckignore` bằng ghép chuỗi; chưa có số đo hay sửa mã | chờ chủ dự án quyết cách cho phép; điều phối không chạy thay | Mở |
-| qa-ui | Chỉ chạy chế độ mock: đọc `.env` bị từ chối nên không bật API/DB `kinetiq_e5_qaui`; 61 ca chế độ api "Không chạy được" | chờ chủ dự án quyết cách cho phép bật API cục bộ | Mở |
-| qa-ui | L-01…L-04 (câu thẻ trống chung, lặp chữ, HRV/SpO2 đọc min–max thay vì trung bình, đáy biểu đồ HRV dưới thanh điều hướng), Q1 bước chân trống ở mock, Q2 `Nạp 0`/`Tiêu 0` ngày đang học, T-01…T-04 tài liệu ca lệch fixture | `fe-qafix`; L-03 theo đặc tả `metrics-recovery.md` | Mở |
+| fe-perf | Luồng dừng (BLOCKED): khởi động API/web để đo bị từ chối quyền sau khi agent thử né hook `.ckignore` bằng ghép chuỗi; chưa có số đo hay sửa mã | chờ chủ dự án quyết cách cho phép; điều phối không chạy thay | Để sau E5 (chủ dự án chọn 13/12/2026) |
+| qa-ui | Chỉ chạy chế độ mock: đọc `.env` bị từ chối nên không bật API/DB `kinetiq_e5_qaui`; 61 ca chế độ api "Không chạy được" | chờ chủ dự án quyết cách cho phép bật API cục bộ | Để sau E5 (chủ dự án chọn 13/12/2026) |
+| qa-ui | L-01…L-04 (câu thẻ trống chung, lặp chữ, HRV/SpO2 đọc min–max thay vì trung bình, đáy biểu đồ HRV dưới thanh điều hướng), Q1 bước chân trống ở mock, Q2 `Nạp 0`/`Tiêu 0` ngày đang học, T-01…T-04 tài liệu ca lệch fixture | `fe-qafix`; L-03 theo đặc tả `metrics-recovery.md` | Đã xong (`fe-qafix`; L-04 không tái hiện, Q2 là số thật) |
 | qa-ui | Q3 khối `details` trên màn Strain ngoài thiết kế | giữ, cập nhật `metrics-strain.md` | Đã chốt |
 | qa-ui | Commit evidence ghi dòng đồng tác giả theo model thật đã chạy luồng QA | giữ nguyên (đúng sự thật) | Đã chốt |
+
+| qa-api | D1–D5: D1, D2 đúng thiết kế; D3 lưu ý vận hành; D4 kết luận nhầm (evidence có `series`); D5 sửa tài liệu ca | điều phối | Đã xong |
+| qa-api | Ca API chưa chạy (phần lớn MT-81, 224-03/07/08, 231S-05…09, 232-01/02/04/05/06, 233-09) | để sau E5 cùng 61 ca chế độ API của QA giao diện | Để sau E5 (chủ dự án chọn 13/12/2026) |

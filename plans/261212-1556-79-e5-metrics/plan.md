@@ -1,7 +1,7 @@
 ---
 title: "E5: Chỉ số chi tiết và xu hướng"
-description: "38 story của Epic #79: chuẩn hoá trường Garmin còn lại, metric_catalog, API theo màn và getTrend, thư viện biểu đồ, sáu màn Chỉ số, chi tiết hoạt động, Căng thẳng và Năng lượng tự tính."
-status: pending
+description: "36 story của Epic #79: chuẩn hoá trường Garmin còn lại, metric_catalog, API theo màn và getTrend, thư viện biểu đồ, sáu màn Chỉ số, chi tiết hoạt động, Căng thẳng và Năng lượng tự tính."
+status: in-progress
 priority: P1
 effort: "6 đợt agent"
 issue: 79
@@ -14,8 +14,7 @@ created: 2026-12-12
 
 # E5: Chỉ số chi tiết và xu hướng
 
-Epic [#79](https://github.com/thientrinhcoder/Kinetiq/issues/79) có 8 feature và 38 story (7 PO, 9 DS,
-13 FE, 9 BE). Chỉ #106 và #107 là P0. Phân tích số story, ưu tiên, phụ thuộc:
+Epic [#79](https://github.com/thientrinhcoder/Kinetiq/issues/79) có 8 feature và 36 story (đính chính 13/12/2026: GitHub có 36 story dưới 8 feature; con số 38 ban đầu là đếm sai). Chỉ #106 và #107 là P0. Phân tích số story, ưu tiên, phụ thuộc:
 [báo cáo PM](../reports/pm-261212-1556-e5-metrics-story-order.md).
 
 Quyết định gốc: [kế hoạch tổng](../261114-1052-family-health-tracker/plan.md),
@@ -28,7 +27,7 @@ manual test, evidence), [design guidelines](../../docs/design-guidelines.md).
 
 ## Hợp đồng
 
-- **Outcome:** nhánh `feat/e5-metrics` (cắt từ `origin/main` `2d08d01`) có đủ 38 story. Sync Garmin kéo
+- **Outcome:** nhánh `feat/e5-metrics` (cắt từ `origin/main` `2d08d01`) có đủ 36 story. Sync Garmin kéo
   thêm các endpoint còn thiếu của danh mục mục 4–9, lưu vào bảng chuẩn hoá có RLS, lấp lịch sử từ
   `raw_payloads`. `METRIC_CATALOG` là nguồn tên, đơn vị, nguồn, thiết bị duy nhất cho giao diện và trợ lý.
   API theo màn `GET /api/metrics/:screen?date=`, `GET /api/metrics/trend?metric=&range=7|30|90&end=`,
