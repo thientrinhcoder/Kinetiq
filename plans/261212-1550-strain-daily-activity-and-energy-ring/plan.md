@@ -50,6 +50,14 @@ Nguồn: [đặc tả công thức](../../docs/health-metrics-formula-spec.md) �
 | Nhãn "Cuối ngày" chỉ khi dữ liệu được lấy sau khi ngày đã đóng; `asOf` là thời điểm dữ liệu của dòng ngày đó | `final = fetched_at >= 00:00 ngày kế tiếp giờ Việt Nam`; ngày đã qua mà lần lấy cuối còn trong ngày hiện `Garmin · 16:19, 11/12` |
 | Dải màu dùng §17.2: 76–100 "Dồi dào", 51–75 "Ổn", 26–50 "Đang cạn", 0–25 "Cần nghỉ" | Giai đoạn 2 giữ nguyên dải nên người dùng không phải học lại |
 
+### Bổ sung ngày 13/12/2026
+
+| Quyết định | Lý do |
+|---|---|
+| Nguồn số của bốn vòng: Hồi phục giữ điểm Kinetiq; Giấc ngủ đổi sang Sleep Score của Garmin (`sleeps.vendor_score`, nguồn `sleep-daily: sleepScores.overall.value`); Strain giữ Kinetiq (công thức 1.2.0); Năng lượng giữ Body Battery Garmin | Chủ dự án chọn. Garmin Personal API không trả Training Readiness nên Hồi phục không đổi sang Garmin được. Điểm Giấc ngủ Kinetiq vẫn tính, vẫn dùng nội bộ cho Hồi phục, nhu cầu ngủ, giờ đi ngủ và luật §10 |
+| Giấc ngủ dùng dải qualifier Garmin: 90–100 Rất tốt, 80–89 Tốt, 60–79 Khá, 0–59 Kém; vòng Giấc ngủ không còn là liên kết tới màn giải thích Kinetiq | Ngưỡng đã đối chiếu với 76 đêm thật, không mâu thuẫn. Bỏ liên kết để màn không hiện hai số giấc ngủ khác nhau |
+| Bỏ mọi dòng trạng thái phụ dưới bốn vòng (`Độ tin cậy thấp`, dòng lý do, `Tạm tính`, `Đang học x/14`); dưới vòng chỉ còn tên, nhãn dải và (vòng Garmin) dòng nguồn; ngày chưa có số hiện `—` | Chủ dự án chọn: màn gọn hơn. Khối cảnh báo sắp ốm §9 trong thẻ khuyến nghị, màn giải thích điểm `/diem/...` và API `/api/scores` giữ nguyên |
+
 ## Phase
 
 | Phase | Nội dung | Phụ thuộc |

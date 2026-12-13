@@ -83,6 +83,45 @@ export const EnergySchema = z
   });
 export type Energy = z.infer<typeof EnergySchema>;
 
+/** Bốn dải Sleep Score của Garmin theo ngưỡng qualifier Garmin công bố: 90–100, 80–89, 60–79, dưới 60. */
+export const GARMIN_SLEEP_BANDS = ["excellent", "good", "fair", "poor"] as const;
+export const GarminSleepBandSchema = z.enum(GARMIN_SLEEP_BANDS).meta({ id: "GarminSleepBand" });
+export type GarminSleepBand = z.infer<typeof GarminSleepBandSchema>;
+
+/** Cận dưới của từng dải Sleep Score Garmin (số nguyên). */
+export const GARMIN_SLEEP_BAND_MIN = { excellent: 90, good: 80, fair: 60, poor: 0 } as const;
+
+/** Dải của một Sleep Score Garmin nguyên 0–100. */
+export function garminSleepBandOf(value: number): GarminSleepBand {
+  if (value >= GARMIN_SLEEP_BAND_MIN.excellent) return "excellent";
+  if (value >= GARMIN_SLEEP_BAND_MIN.good) return "good";
+  if (value >= GARMIN_SLEEP_BAND_MIN.fair) return "fair";
+  return "poor";
+}
+
+/**
+ * Điểm giấc ngủ hiển thị ở vòng Giấc ngủ của màn Hôm nay: Sleep Score của Garmin cho đêm thuộc ngày
+ * sinh lý (`sleeps.vendor_score`, nguồn `sleep-daily: sleepScores.overall.value`). Khác `scores.sleep`
+ * (điểm Giấc ngủ của Kinetiq, vẫn dùng nội bộ cho Hồi phục, nhu cầu ngủ và khuyến nghị). Ràng buộc:
+ * `band` khớp `value` theo ngưỡng Garmin; `value` null thì `band` null.
+ */
+export const GarminSleepScoreSchema = z
+  .object({
+    value: score100.nullable(),
+    band: GarminSleepBandSchema.nullable(),
+    source: z.literal("garmin"),
+  })
+  .refine((s) => (s.value === null ? s.band === null : s.band === garminSleepBandOf(s.value)), {
+    message: "band phải khớp ngưỡng của value (null khi value null)",
+    path: ["band"],
+  })
+  .meta({
+    id: "GarminSleepScore",
+    description:
+      "Sleep Score của Garmin cho đêm thuộc ngày sinh lý. `band` khớp `value` theo ngưỡng qualifier Garmin (90/80/60); `value` null thì `band` null.",
+  });
+export type GarminSleepScore = z.infer<typeof GarminSleepScoreSchema>;
+
 /** Bốn ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
 export const METRIC_TILE_KEYS = ["hrv_night", "resting_hr", "sleep_duration", "steps"] as const;
 export const MetricTileKeySchema = z.enum(METRIC_TILE_KEYS).meta({ id: "MetricTileKey" });
@@ -321,6 +360,8 @@ export const TodayResponseSchema = z
     scores: TodayScoresSchema,
     /** Vòng Năng lượng: Body Battery của Garmin (giai đoạn 1). */
     energy: EnergySchema,
+    /** Điểm vòng Giấc ngủ trên màn Hôm nay (Sleep Score Garmin); `scores.sleep` là điểm Kinetiq dùng nội bộ. */
+    sleepScore: GarminSleepScoreSchema,
     metrics: z
       .array(MetricTileSchema)
       .length(METRIC_TILE_KEYS.length)

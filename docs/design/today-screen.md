@@ -20,6 +20,15 @@ chúng thế nào.
 Không cần token mới. Mọi màu, cỡ chữ, khoảng cách dưới đây đã có trong `apps/web/src/styles/tokens.css`
 và mọi cặp màu chữ–nền đã đo trong [`contrast-report.md`](contrast-report.md).
 
+**Nguồn số của bốn vòng (quyết định 13/12/2026).** Hồi phục và Strain là điểm Kinetiq (`scores.recovery`,
+`scores.strain`, công thức 1.2.0). Giấc ngủ là Sleep Score của Garmin (`TodayResponse.sleepScore`, từ
+`sleeps.vendor_score`), không phải `scores.sleep`; điểm Giấc ngủ của Kinetiq vẫn tính và vẫn dùng nội bộ
+cho Hồi phục, nhu cầu ngủ, giờ đi ngủ và luật khuyến nghị. Năng lượng là Body Battery của Garmin
+(`TodayResponse.energy`). Dưới mỗi vòng chỉ còn tên vòng, nhãn dải và (hai vòng Garmin) dòng nguồn; chip
+`Độ tin cậy thấp`, dòng lý do, `Tạm tính` và `Đang học x/14` không hiện ở bốn vòng, ngày chưa có số hiện
+`—`. Khối cảnh báo sắp ốm §9 trong thẻ khuyến nghị giữ nguyên. Vòng Giấc ngủ không phải liên kết để màn
+giải thích Kinetiq (`/diem/<ngày>/giac-ngu`) không hiện một con số khác bên cạnh số Garmin.
+
 **Không có bộ chọn thành viên ở E4.** Theo quyết định 06/12/2026 và [báo cáo PO](../../plans/261211-2118-70-e4-today/reports/po-member-picker.md),
 bộ chọn chỉ dành cho **chủ gia đình** và làm ở E9. Ở E4, đầu trang giữ nguyên chữ `Kinetiq` của
 `layout.tsx`; ô ảnh đại diện bên trái trong sơ đồ của `app-frame.md` để trống cho mọi vai trò
@@ -34,7 +43,7 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 |---|---|---|---|---|
 | 1 | Bộ chọn ngày, cũng là `h1` | `date-stepper` | `IconButton` hoặc `Link` tô như `IconButton` ×2, `h1` | `fe-rings` |
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
-| 3 | Bốn vòng (ba điểm và Năng lượng) | `score-row` | `ScoreRing size="sm"` ×3 bọc `Link`, `EnergyRing size="sm"` (không phải liên kết) | `fe-rings` |
+| 3 | Bốn vòng: Hồi phục, Giấc ngủ, Strain, Năng lượng | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
 | 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
 | 4a | Thẻ Năng lượng (Kinetiq, mục 10) | `energy` | `Link` tô `cardVariants({ interactive: true })` + vòng `sm` | `fe-stress-energy` |
 | 5 | Chỉ số chính 2×2 | `metrics` | `SectionHeader` + `MetricTile` ×4 | `fe-cards` |
@@ -85,8 +94,8 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 | Khoảng giữa khối | 12 | `gap-3` của section màn |
 | (1) Bộ chọn ngày | 44 | `IconButton` `size-touch` (44), `icon-button.tsx`; `h1` `text-headline` dòng 24 nằm giữa |
 | (2) Hàng đồng bộ | 44 | `sync-button.tsx`: `Button size="sm"` = `h-touch` (`button-variants.ts`); cột trái 1–2 dòng `text-caption` 16 ≤ 44 |
-| (3) Vòng `sm` | 80 | `score-ring.tsx` `SIZE.sm.box = "size-20"` (20 × 4px); `energy-ring.tsx` cùng cỡ |
-| (3) Hàng bốn vòng | 154 (hôm nay), 210 (Strain độ tin cậy thấp, ngày 11/12), 146 (không có Body Battery) | Đo ở 402×874, xem [`energy-ring.md`](energy-ring.md) mục 3; các ca Tạm tính (174), Đang học (198) và xấu nhất (226) đo ở mục 2.2 |
+| (3) Vòng `sm` | 80 | `score-ring.tsx` `SIZE.sm.box = "size-20"` (20 × 4px); `garmin-sleep-ring.tsx`, `energy-ring.tsx` cùng cỡ |
+| (3) Hàng bốn vòng | 154 (mọi ngày), 170 (hôm nay, dòng nguồn Năng lượng xuống hai dòng) | Đo ở 402×874 sau khi bỏ chip và dòng trạng thái phụ; dưới mỗi vòng chỉ còn tên, nhãn dải và dòng nguồn Garmin, nên hàng không còn cao hơn theo Tạm tính, Đang học hay độ tin cậy thấp. Xem mục 2.2 và [`energy-ring.md`](energy-ring.md) mục 3 |
 | (4) Đệm thẻ | 16 | `cardVariants` `p-4`; con cách nhau `gap-3` 12 |
 | (4) Hàng đầu thẻ | 24 | `RecoveryBadge size="sm"` `h-6` (`badge.tsx`); `h2` `text-footnote` dòng 18 |
 | (4) Headline | 24 | `text-headline` dòng 24, **một dòng** (giới hạn ở mục 3.3) |
@@ -99,41 +108,42 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 Giới hạn màn đầu là đỉnh thanh đáy: 874 − 34 − 64 = **776**. Vùng nội dung bắt đầu ở 62 + 52 + 8 = **122**.
 Mốc cần nằm trên 776 là **đáy dòng đầu tiên của `items`** (gồm dòng Strain mục tiêu nếu có).
 
-| Bước | Đủ, xanh | Tạm tính | Đang học | Xấu nhất: Tạm tính, hai lý do tin cậy thấp, ba cảnh báo §9 |
-|---|---|---|---|---|
-| Đỉnh vùng nội dung | 122 | 122 | 122 | 122 |
-| + bộ chọn ngày 44 + 12 | 178 | 178 | 178 | 178 |
-| + hàng đồng bộ 44 + 12 | 234 | 234 | 234 | 234 |
-| + hàng bốn vòng | 154 → 388 (đo) | 174 → 408 (đo) | 198 → 432 (đo) | 226 → 460 (đo) |
-| + 12 (đỉnh thẻ) | 400 (đo) | 420 (đo) | 444 (đo) | 472 (đo) |
-| + đệm thẻ 16 | 416 | 436 | 460 | 488 |
-| + khối cảnh báo §9 + 12 | — | — | — | 158 + 12 → 658 (đo: khối 158, đáy 646) |
-| + hàng đầu thẻ (badge) 24 + 12 | 452 | 472 | 496 | 694 |
-| + headline 24 + 12 | 488 | 508 | 532 | 730 |
-| + đoạn giải thích + dòng đầu `items` | 68 → **556** (đo) | 68 → **576** (đo) | 48 + 48 → **628** (đo) | 44 → **774** (đo) |
-| Còn trống tới 776 | 220 | 200 | 148 | 2 |
+| Bước | Đủ, xanh (cũng là ca Tạm tính) | Đang học | Xấu nhất: Tạm tính, Strain hai cờ chất lượng, ba cảnh báo §9 |
+|---|---|---|---|
+| Đỉnh vùng nội dung | 122 | 122 | 122 |
+| + bộ chọn ngày 44 + 12 | 178 | 178 | 178 |
+| + hàng đồng bộ 44 + 12 | 234 | 234 | 234 |
+| + hàng bốn vòng | 154 → 388 (đo) | 154 → 388 (đo) | 154 → 388 (đo) |
+| + 12 (đỉnh thẻ) | 400 (đo) | 400 (đo) | 400 (đo) |
+| + đệm thẻ 16 | 416 | 416 | 416 |
+| + khối cảnh báo §9 + 12 | — | — | 158 + 12 → 586 (đo: khối 158, đáy 574) |
+| + hàng đầu thẻ (badge) 24 + 12 | 452 | 452 | 622 |
+| + headline 24 + 12 | 488 | 488 | 658 |
+| + đoạn giải thích + dòng đầu `items` | 68 → **556** (đo) | 48 + 48 → **584** (đo) | 44 → **702** (đo) |
+| Còn trống tới 776 | 220 | 192 | 74 |
 
-Đo ngày 12/12/2026 ở 402×874 trên bản sao dữ liệu thật; ngày dùng và cách dựng ca xấu nhất ở
+Đo ngày 13/12/2026 ở 402×874 trên bản sao dữ liệu thật; ngày dùng và cách dựng ca xấu nhất ở
 [`energy-ring.md`](energy-ring.md) mục 3. Ghi chú từng cột:
 
-- **Tạm tính** (30/09): chip `Tạm tính` dưới vòng Hồi phục cộng thêm 20 vào hàng bốn vòng (174).
-- **Đang học** (24/09): chip `Đang học cơ thể bạn (5/14 ngày)` xuống năm dòng trong cột 86,5px nên hàng
-  vòng cao 198; thẻ có thêm đoạn giải thích hai dòng (36 + 12) rồi dòng đầu `items` hai dòng chữ (48),
-  nên dòng đầu kết thúc ở 628 chứ không theo phép tính 68 của ca Đủ.
-- **Xấu nhất** (28/09): khối cảnh báo cao 158, gấp đôi ước tính 80 + 12 trước đây, vì ba mã cảnh báo cho
-  một tiêu đề cộng hai dòng mô tả bổ sung, mỗi dòng có thể xuống hai dòng chữ. Dòng đầu `items` ở ca này
-  là "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn" (một dòng chữ) và dòng Strain tối đa, nên 44 chứ không phải 68.
-  Dòng đầu kết thúc ở 774, chỉ còn dư 1px so với đỉnh thanh đáy 775 (776 là mốc lý thuyết của mục 2.2).
+- **Hàng bốn vòng** luôn cao 154: dưới vòng chỉ còn tên vòng, nhãn dải và (vòng Garmin) một dòng nguồn.
+  Chip `Tạm tính`, `Đang học cơ thể bạn (5/14 ngày)`, `Độ tin cậy thấp` và dòng lý do đã bỏ khỏi bốn
+  vòng (quyết định 13/12/2026, xem [`score-states.md`](score-states.md)), nên các ca Tạm tính, Đang học
+  và xấu nhất không còn làm hàng cao thêm 20, 44 và 72 như trước.
+- **Tạm tính** (30/09): trùng ca Đủ về chiều cao.
+- **Đang học** (24/09): Hồi phục hiện `—` không kèm chip; thẻ vẫn có đoạn giải thích hai dòng (36 + 12) rồi
+  dòng đầu `items` hai dòng chữ (48), nên dòng đầu kết thúc ở 584 chứ không theo phép tính 68 của ca Đủ.
+- **Xấu nhất** (28/09): khối cảnh báo §9 giữ nguyên, cao 158 vì ba mã cảnh báo cho một tiêu đề cộng hai
+  dòng mô tả bổ sung. Dòng đầu `items` là "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn" (một dòng chữ) và dòng
+  Strain tối đa nên 44. Dòng đầu kết thúc ở 702, dư 73px so với đỉnh thanh đáy 775 (trước khi bỏ dòng
+  trạng thái phụ chỉ dư 1px).
 
-Cả bốn ca nằm trọn trên thanh đáy ở 402×874. Ca xấu nhất sát giới hạn: thêm một dòng lý do tin cậy
-thấp hay một cảnh báo nữa là dòng đầu xuống dưới thanh đáy. Ca này cần đủ ba điều kiện cùng lúc (Tạm
-tính, hai lý do tin cậy thấp, ba mã cảnh báo) nên hiếm; nếu cần nới thì rút gọn khối cảnh báo trước.
+Cả ba ca nằm trọn trên thanh đáy ở 402×874.
 
 ### 2.3 Phép tính ở 430×932
 
 Giới hạn: 932 − 34 − 64 = **834**; vùng nội dung bắt đầu ở 59 + 52 + 8 = **119**. Bề rộng nội dung
 398 (cột vòng khoảng 93, lòng thẻ 366) nên không khối nào cao hơn ở 402. Đã đo: ca Đủ kết thúc ở 553,
-còn 281; ca xấu nhất kết thúc ở 735, còn 99.
+còn 281; ca xấu nhất kết thúc ở 663, còn 171.
 
 ### 2.4 Điều kiện để phép tính đúng
 
@@ -256,10 +266,10 @@ Thứ tự chọn theo `design-guidelines.md` §5: ngoại tuyến (banner, vẫ
 
 | Trạng thái | Khi nào (API) | Bốn vòng | Thẻ khuyến nghị | Ô chỉ số | Hoạt động |
 |---|---|---|---|---|---|
-| Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, dải, không chip | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
-| Tạm tính | `stage = "provisional"` (9/14) | Chip `Tạm tính` dưới vòng có `confidence = "provisional"` | Như đầy đủ | Như đầy đủ, không chip (chip chỉ nằm ở vòng để màn không lặp 7 lần) | Danh sách |
-| Đang học | `stage = "learning"` (5/14) | Hồi phục: `5/14 ngày`, cung xám 5/14, chip `Đang học cơ thể bạn (5/14 ngày)`; Giấc ngủ, Strain có điểm | Badge `Đang học 5/14 ngày`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Kinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.` rồi các dòng `items` nếu luật vẫn chạy (ngủ, dinh dưỡng) | `MetricTile` `state = learning`: số đo nếu có, thanh tiến độ 5/14 thay dòng so với nền | Danh sách |
-| `insufficient_data` ngoài giai đoạn học | `status = "insufficient_data"`, Hồi phục `value = null` có cờ `missing_hrv` | Hồi phục `—`, chip `Thiếu HRV đêm qua` | Badge `Chưa có Hồi phục`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Đêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.` rồi `items` nếu có | Ô HRV `—` (đọc "Chưa có dữ liệu") | Danh sách |
+| Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, nhãn dải; Giấc ngủ và Năng lượng thêm dòng nguồn `Garmin` | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
+| Tạm tính | `stage = "provisional"` (9/14) | Như đầy đủ: không chip `Tạm tính` (đã bỏ khỏi bốn vòng) | Như đầy đủ | Như đầy đủ, không chip | Danh sách |
+| Đang học | `stage = "learning"` (5/14) | Hồi phục: `—`, không cung, không chip; Giấc ngủ (Garmin), Strain có điểm | Badge `Đang học 5/14 ngày`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Kinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.` rồi các dòng `items` nếu luật vẫn chạy (ngủ, dinh dưỡng) | `MetricTile` `state = learning`: số đo nếu có, thanh tiến độ 5/14 thay dòng so với nền | Danh sách |
+| `insufficient_data` ngoài giai đoạn học | `status = "insufficient_data"`, Hồi phục `value = null` có cờ `missing_hrv` | Hồi phục `—`, không nêu lý do (lý do nằm ở thẻ khuyến nghị và màn giải thích điểm) | Badge `Chưa có Hồi phục`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Đêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.` rồi `items` nếu có | Ô HRV `—` (đọc "Chưa có dữ liệu") | Danh sách |
 | Có cảnh báo | `facts` có mã §9 đang bật | Như trạng thái hiệu chỉnh tương ứng | Khối cảnh báo trên đầu thẻ (mục 3.4) | Như đầy đủ | Danh sách |
 | Ngày cũ | `?ngay=` khác hôm nay | Điểm của ngày đó | `h2` `Khuyến nghị hôm qua` / `Khuyến nghị ngày 09/12`; nội dung là khuyến nghị tính lại cho ngày đó | Số của ngày đó | Hoạt động của ngày đó |
 | Không có hoạt động | `activities = []` | — | — | — | Một `ListRow` tĩnh, biểu tượng `Watch`: tiêu đề `Chưa có hoạt động`; mô tả hôm nay `Buổi tập từ Garmin sẽ hiện ở đây sau lần đồng bộ tới.`, ngày cũ `Ngày này không có buổi tập nào.` |
@@ -278,7 +288,7 @@ hoặc `Đang tải dữ liệu ngày 09/12…`). Khung giữ đúng chiều cao
 |---|---|
 | Bộ chọn ngày | Hàng 44: `Skeleton shape="title"` `w-36` căn giữa (hai nút thật vẫn hiện nếu `loading.tsx` biết ngày; không biết thì cũng là khung) |
 | Hàng đồng bộ | `Skeleton` `w-32` bên trái, `Skeleton` `h-11 w-44 rounded-sm` bên phải |
-| Bốn vòng | Mỗi cột: `Skeleton shape="circle" className="size-20"`, dưới là `Skeleton` `h-4 w-16` |
+| Bốn vòng | Mỗi cột: `Skeleton shape="circle" className="size-20"`, dưới là hai `Skeleton` `h-4` (tên vòng `w-14`, nhãn dải `w-10`) |
 | Thẻ khuyến nghị | `Skeleton shape="block"` `h-40` |
 | Chỉ số | Lưới 2×2 `Skeleton shape="block"` (`h-24`) |
 | Hoạt động | `Skeleton shape="block"` `h-28` |
@@ -387,14 +397,16 @@ nên nút không bị thanh đáy che khi cuộn hết. Biểu mẫu thuộc E6;
 | Chuỗi cảnh báo | Chữ nhìn thấy `aria-hidden`, kèm `sr-only` "HRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61." |
 | Dòng hoạt động | Phần nhìn thấy `aria-hidden`, một câu `sr-only`: "Chạy bộ, bắt đầu 06:10, 45 phút, Strain 11,4." |
 
-Lời đọc vòng điểm (đã có trong `score-state.ts`, liên kết thêm câu cuối):
+Lời đọc bốn vòng. Chỉ Hồi phục và Strain là liên kết (thêm câu cuối "Xem giải thích."); lời đọc không còn
+nhắc nền tạm tính, đang học hay độ tin cậy thấp:
 
-| Trạng thái | Câu đọc của liên kết vòng |
+| Vòng | Câu đọc |
 |---|---|
-| Đủ | "Hồi phục 72%, hồi phục tốt. Xem giải thích." · "Giấc ngủ 86 trên 100, mức Tối ưu. Xem giải thích." · "Strain 12,8 trên 21, mức Vừa. Xem giải thích." |
-| Tạm tính | "Hồi phục 58%, hồi phục vừa. Tạm tính, nền cá nhân mới có 9 trên 14 ngày. Xem giải thích." |
-| Đang học | "Hồi phục: chưa có điểm. Đang học cơ thể bạn, đã có 5 trên 14 ngày dữ liệu. Xem giải thích." |
-| Không tính được | "Hồi phục: chưa có điểm. Thiếu HRV đêm qua. Xem giải thích." |
+| Hồi phục | "Hồi phục 72%, hồi phục tốt. Xem giải thích." |
+| Giấc ngủ (không phải liên kết) | "Giấc ngủ 84 phần trăm, mức Tốt, Garmin" (`garminSleepAriaLabel`) |
+| Strain | "Strain 12,8 trên 21, mức Vừa. Xem giải thích." |
+| Năng lượng (không phải liên kết) | "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 14:02, cao nhất 85, thấp nhất 28" |
+| Chưa có số (mọi lý do: đang học, thiếu HRV, không có dòng điểm) | "Hồi phục: chưa có điểm. Xem giải thích." · "Giấc ngủ: chưa có dữ liệu" · "Năng lượng: chưa có dữ liệu" |
 
 Lời đọc thẻ khuyến nghị ở trạng thái có cảnh báo, theo thứ tự tài liệu: "Lưu ý: HRV thấp 3 ngày liền.
 HRV 3 ngày gần nhất: 58, rồi 52, rồi 49 mi-li-giây, dưới nền 61. Khuyến nghị hôm nay, tiêu đề cấp 2. Hồi
@@ -405,12 +417,12 @@ tập cường độ cao. Strain mục tiêu từ 8,0 đến 11,0. …"
 
 - **Màu không là tín hiệu duy nhất:** vòng điểm có nhãn dải chữ và biểu tượng; badge có chữ và biểu
   tượng; khối cảnh báo có chữ "Cảnh báo"/"Lưu ý" và biểu tượng khác hình; Strain buổi tập có chữ
-  "Strain". Màu đỏ, vàng, xanh lá chỉ dùng cho Hồi phục và cảnh báo.
+  "Strain". Màu đỏ, vàng, xanh lá chỉ dùng cho Hồi phục và cảnh báo. Bốn mức Sleep Score Garmin giữ màu tím Giấc ngủ và phân biệt bằng nhãn chữ cùng biểu tượng ([`score-bands.md`](score-bands.md)).
 - **Tương phản** (đều có trong `contrast-report.md`): `text` trên `surface` cho headline và dòng;
   `text-muted` trên `surface` cho `h2` thẻ và ô biểu tượng; `strain` trên `surface` 7,23:1 cho Strain mục
   tiêu và Strain buổi tập; chip badge như `badge.tsx` ghi; `text-subtle` trên `bg` 6,79:1 cho nút `›`
   tắt.
-- **Vùng chạm:** `‹ ›` 44×44; nút đồng bộ 176×44; mỗi vòng điểm là liên kết cả cột (khoảng 86×154; vòng Năng lượng không bấm được);
+- **Vùng chạm:** `‹ ›` 44×44; nút đồng bộ 176×44; vòng Hồi phục và Strain là liên kết cả cột (khoảng 86×154); vòng Giấc ngủ và Năng lượng (nguồn Garmin) không bấm được;
   `MetricTile` cả ô (khoảng 179×98); nút Ghi nhật ký 370×48; mục thanh đáy 80×64. Dòng khuyến nghị và
   dòng hoạt động không bấm được.
 - **Không cuộn ngang:** mọi khối `min-w-0`; badge `max-w-full` và `truncate`; chữ dòng và tên buổi tập
@@ -428,7 +440,7 @@ Một người dùng, hôm nay Thứ Sáu 11/12/2026, đồng bộ lúc 06:58.
 
 | Trường | Đầy đủ (`todayReadyFixture`) | Có cảnh báo (`todayAlertFixture`) |
 |---|---|---|
-| Hồi phục, Giấc ngủ, Strain | `72` Hồi phục tốt · `86` Tối ưu · `12,8` Vừa | `52` Hồi phục vừa · `74` Đủ · `6,3` Nhẹ |
+| Hồi phục, Giấc ngủ (Garmin), Strain | `72` Hồi phục tốt · `84` Tốt · `12,8` Vừa | `52` Hồi phục vừa · `48` Kém · `6,3` Nhẹ |
 | headline | `Hồi phục tốt: được tập chất lượng` | `HRV thấp 3 ngày: ưu tiên giãn cơ` |
 | Dòng đầu, Strain mục tiêu | `Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng.` · `13,5–16,5` | `Vùng 2 trong 30–45 phút, không tập cường độ cao.` · `8,0–11,0` |
 | Giấc ngủ, dinh dưỡng | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` · `Uống khoảng 2.550 ml nước · Hạn cà phê 14:45 · Hạn ăn tối 19:45` | `Nên đi ngủ lúc 22:30 để đủ 8g05p.` · `… Hạn cà phê 14:30 · Hạn ăn tối 19:30` |

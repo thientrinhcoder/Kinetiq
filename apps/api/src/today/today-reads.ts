@@ -79,6 +79,18 @@ export async function readBodyBattery(tx: UserTransaction, userId: string, date:
   return { latest: row.latest, max: row.max, min: row.min, fetchedAt: row.fetchedAt ?? row.updatedAt };
 }
 
+/**
+ * Sleep Score Garmin (`sleeps.vendor_score`) của đêm thuộc ngày `date`; `undefined` khi ngày chưa có
+ * dòng ngủ nguồn garmin, `null` khi dòng có nhưng Garmin không trả điểm.
+ */
+export async function readGarminSleepScore(tx: UserTransaction, userId: string, date: string): Promise<number | null | undefined> {
+  const [row] = await tx
+    .select({ vendorScore: sleeps.vendorScore })
+    .from(sleeps)
+    .where(and(eq(sleeps.userId, userId), eq(sleeps.source, "garmin"), eq(sleeps.sleepDate, date)));
+  return row?.vendorScore;
+}
+
 export function readSleeps(tx: UserTransaction, userId: string, from: string, to: string): Promise<SleepRow[]> {
   return tx
     .select({
