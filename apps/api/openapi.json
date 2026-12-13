@@ -2788,6 +2788,9 @@
           "energy": {
             "$ref": "#/components/schemas/Energy"
           },
+          "sleepScore": {
+            "$ref": "#/components/schemas/GarminSleepScore"
+          },
           "metrics": {
             "minItems": 4,
             "maxItems": 4,
@@ -2820,6 +2823,7 @@
           "algoVersion",
           "scores",
           "energy",
+          "sleepScore",
           "metrics",
           "calibration",
           "recommendation",
@@ -3031,6 +3035,53 @@
           "ok",
           "low",
           "drained"
+        ]
+      },
+      "GarminSleepScore": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GarminSleepBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "const": "garmin"
+          }
+        },
+        "required": [
+          "value",
+          "band",
+          "source"
+        ],
+        "additionalProperties": false,
+        "description": "Sleep Score của Garmin cho đêm thuộc ngày sinh lý. `band` khớp `value` theo ngưỡng qualifier Garmin (90/80/60); `value` null thì `band` null."
+      },
+      "GarminSleepBand": {
+        "type": "string",
+        "enum": [
+          "excellent",
+          "good",
+          "fair",
+          "poor"
         ]
       },
       "MetricTile": {

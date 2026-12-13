@@ -21,7 +21,7 @@ riêng của Garmin chỉ hiển thị để đối chiếu.
 | Kinetiq | Tương đương Whoop | Tương đương Garmin | Khác biệt chính |
 |---|---|---|---|
 | Hồi phục 0–100% | Recovery (xanh ≥ 67, vàng 34–66, đỏ ≤ 33) | Training Readiness, Body Battery sáng | Chỉ dùng HRV, nhịp nghỉ, giấc ngủ, nhịp thở so với nền cá nhân; giống nhau cho mọi thiết bị |
-| Giấc ngủ 0–100% | Sleep Performance (ngủ thực / nhu cầu) | Sleep Score | Thang giống Whoop; Sleep Score Garmin hiển thị phụ |
+| Giấc ngủ 0–100% | Sleep Performance (ngủ thực / nhu cầu) | Sleep Score | Thang giống Whoop. Màn Hôm nay hiển thị Sleep Score của Garmin ở vòng Giấc ngủ (từ 13/12/2026); điểm Giấc ngủ Kinetiq của mục 5 vẫn tính và dùng nội bộ cho Hồi phục, nhu cầu ngủ, giờ đi ngủ và luật khuyến nghị, công thức không đổi |
 | Strain 0–21 | Day Strain, Activity Strain | Training Load, Acute Load | Thang log 0–21 từ TRIMP nhịp tim |
 | Strain mục tiêu | Strain Coach | Suggested workout | Theo Hồi phục và tỷ lệ tải 7/28 ngày |
 | Tải 7/28 ngày | — | Acute Load, Load Ratio | EWMA, không phải tổng thô |

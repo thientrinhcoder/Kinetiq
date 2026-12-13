@@ -15,7 +15,8 @@ dùng trong `/thu-diem`).
    xanh dương ở mọi dải (nguyên tắc 3 của [design guidelines](../design-guidelines.md)). Strain cao
    không phải là xấu, nên không tô đỏ. Ngoại lệ có chủ đích: vòng Năng lượng (Body Battery) có bốn
    token riêng `energy-full`, `energy-ok`, `energy-low`, `energy-drained` (xanh lá đậm, xanh ngọc, cam,
-   đỏ), không mượn `recovery-*`; xem [`energy-ring.md`](energy-ring.md).
+   đỏ), không mượn `recovery-*`; xem [`energy-ring.md`](energy-ring.md). Vòng Giấc ngủ của màn Hôm nay
+   (Sleep Score của Garmin, mục "Giấc ngủ của Garmin" dưới) vẫn giữ màu tím cho cả bốn mức.
 
 ## 2. Bảng dải
 
@@ -40,6 +41,28 @@ dùng chung `RECOVERY_LEVELS` của `RecoveryBadge`.
 
 `band` trùng `SleepBandSchema` của contracts; ngưỡng đọc từ `SLEEP.bands` trong
 `packages/scoring/src/params/v1.ts`.
+
+### Giấc ngủ của Garmin (vòng Giấc ngủ trên màn Hôm nay)
+
+Từ 13/12/2026 vòng Giấc ngủ của màn Hôm nay hiện Sleep Score của Garmin (`sleeps.vendor_score`, nguồn
+`sleep-daily: sleepScores.overall.value`), xếp dải theo ngưỡng qualifier của Garmin chứ không theo
+ngưỡng Spec §5.2 ở trên (bảng trên vẫn dùng cho điểm Giấc ngủ của Kinetiq ở màn giải thích điểm).
+Ngưỡng đã đối chiếu với 76 đêm thật trong bản thô `sleep-daily` của `kinetiq_e3_real`: không đêm nào
+mâu thuẫn (POOR 29–59, FAIR 66–79, GOOD 80–89, EXCELLENT 90).
+
+| Sleep Score | `band` | Qualifier Garmin | Nhãn | Token màu | Biểu tượng |
+|---|---|---|---|---|---|
+| 90–100 | `excellent` | `EXCELLENT` | Rất tốt | `sleep` | dấu tích trong huy hiệu (`BadgeCheck`) |
+| 80–89 | `good` | `GOOD` | Tốt | `sleep` | dấu tích trong vòng tròn (`CircleCheck`) |
+| 60–79 | `fair` | `FAIR` | Khá | `sleep` | gạch ngang trong vòng tròn (`CircleMinus`) |
+| 0–59 | `poor` | `POOR` | Kém | `sleep` | chấm than trong tam giác (`TriangleAlert`) |
+
+Ngưỡng do `garminSleepBandOf` trong `packages/contracts/src/today.ts` quyết định (`GARMIN_SLEEP_BAND_MIN`);
+nhãn, biểu tượng ở `apps/web/src/components/score/garmin-sleep-bands.ts`. Cả bốn mức dùng một token
+`sleep` (không thêm token mới) và phân biệt bằng nhãn chữ cùng biểu tượng khác hình, theo quy tắc 2. Chữ
+nhãn `sleep` trên bốn nền trung tính đạt 5,50–7,28:1 (≥ 4,5:1), cung trên `ring-track` 5,29:1 (≥ 3:1),
+đều đã có trong `contrast-check.mjs` nên không cần chạy lại với `--write`. Làm tròn trước, xếp dải sau
+như mọi điểm khác.
 
 ### Strain (Spec §6.3)
 
