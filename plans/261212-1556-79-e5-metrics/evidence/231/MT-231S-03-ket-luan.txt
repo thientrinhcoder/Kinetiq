@@ -1,0 +1,5 @@
+MT-231S-03 Energy chạy lại sau dữ liệu về muộn (người dùng C).
+Worker xử lý job recompute-scores rồi recompute-derived: 10 dòng energy ghi từ 05/11 đến 14/11, 0 dòng energy trước 05/11.
+Worker bình thường và worker sau late khác nhau ở 11 dòng (05/11 energy, 05/11 stress, 06/11 đến 14/11 energy), đúng với vùng bị ảnh hưởng.
+Trạng thái worker bình thường so với tính trực tiếp sau scores:recompute: 0 dòng lệch.
+Kết luận: ĐẠT. Số liệu cụ thể không được chép vào evidence.

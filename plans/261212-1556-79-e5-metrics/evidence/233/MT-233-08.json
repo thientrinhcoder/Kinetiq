@@ -1,0 +1,313 @@
+{
+  "ma_ca": "MT-233-08",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today?date=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 20,
+      "body_nhan": {
+        "date": "2026-11-14",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "algoVersion": "1.1.0",
+        "scores": {
+          "recovery": {
+            "value": 39,
+            "zone": "yellow",
+            "flags": []
+          },
+          "sleep": {
+            "value": 100,
+            "flags": [
+              "default_profile_used"
+            ]
+          },
+          "strain": {
+            "value": 11.8,
+            "flags": [
+              "low_wear_coverage"
+            ]
+          }
+        },
+        "metrics": [
+          {
+            "key": "hrv_night",
+            "value": 52,
+            "unit": "ms",
+            "deltaFromBaseline": -3.7
+          },
+          {
+            "key": "resting_hr",
+            "value": 54,
+            "unit": "bpm",
+            "deltaFromBaseline": 4.3
+          },
+          {
+            "key": "sleep_duration",
+            "value": 526,
+            "unit": "min",
+            "deltaFromBaseline": 136
+          },
+          {
+            "key": "steps",
+            "value": 5622,
+            "unit": "steps",
+            "deltaFromBaseline": -3092
+          }
+        ],
+        "calibration": {
+          "stage": "full",
+          "daysCollected": 14,
+          "daysRequired": 14
+        },
+        "recommendation": {
+          "status": "ready",
+          "driver": "recovery_yellow",
+          "headline": "Hồi phục vừa: tập nhẹ vùng 2",
+          "items": [
+            {
+              "kind": "training",
+              "text": "Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ"
+            },
+            {
+              "kind": "sleep",
+              "text": "Đi ngủ lúc 21:18 để đủ 8g30p"
+            },
+            {
+              "kind": "sleep",
+              "text": "Nợ ngủ 2g20p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+            },
+            {
+              "kind": "sleep",
+              "text": "Độ đều giấc ngủ 8/100, lệch trung bình khoảng 83 phút: giữ giờ dậy cố định"
+            },
+            {
+              "kind": "nutrition",
+              "text": "Hạn cà phê 13:18 · Hạn ăn tối 18:18"
+            },
+            {
+              "kind": "recovery",
+              "text": "Năng lượng lúc 14:00 còn 20: nghỉ 10–20 phút"
+            }
+          ],
+          "targetStrain": {
+            "min": 7.1,
+            "max": 10.1
+          },
+          "facts": {
+            "recoveryZone": "yellow",
+            "recoveryScore": 39,
+            "alerts": [],
+            "acwr": 1.2239002497365328,
+            "loadBand": "optimal",
+            "highStrainStreakDays": 0,
+            "sleepDebtMin": 140.20109025571168,
+            "sleepConsistency": 8.287029685251156,
+            "bedtime": "21:18",
+            "caffeineCutoff": "13:18",
+            "dinnerCutoff": "18:18",
+            "waterMl": null,
+            "topSport28d": "stop_watch",
+            "skipped": [
+              {
+                "rule": "water",
+                "reason": "Chưa có cân nặng"
+              },
+              {
+                "rule": "journal_habits",
+                "reason": "Chưa có nhật ký"
+              }
+            ],
+            "stress": {
+              "yesterdayAvg": 51.40057765136268,
+              "yesterdayHighPct": 13.122171945701357,
+              "avgThreshold": 53.00050483443027,
+              "highPctThreshold": 19.930456716078044,
+              "triggered": false,
+              "breathingAt": null,
+              "breathingWindow": null
+            },
+            "energy": {
+              "at1400": 19.530078419521452,
+              "low": true
+            }
+          }
+        },
+        "activities": [
+          {
+            "activityId": "25071166680",
+            "type": "boxing",
+            "name": "Quyền anh",
+            "startAt": "2026-11-14T02:35:29.000Z",
+            "durationMin": 18,
+            "strain": 4.1
+          },
+          {
+            "activityId": "25073232194",
+            "type": "strength_training",
+            "name": "Sức bền",
+            "startAt": "2026-11-14T02:56:26.000Z",
+            "durationMin": 61,
+            "strain": 8.1
+          }
+        ],
+        "updatedAt": "2026-12-12T12:26:38.039Z",
+        "energy": {
+          "atWake": 64.96817365761675,
+          "current": 5,
+          "band": "depleted",
+          "charged": 58.71817365761675,
+          "drained": 59.96817365761652,
+          "calibration": {
+            "stage": "ready",
+            "daysCollected": 29,
+            "daysRequired": 3
+          },
+          "vendorBodyBattery": 30,
+          "updatedAt": "2026-12-12T12:26:38.039Z"
+        },
+        "stressYesterday": {
+          "avg": 51.40057765136268,
+          "band": "medium",
+          "lowWear": false
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today?date=2026-10-16",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 13,
+      "body_nhan": {
+        "date": "2026-10-16",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "algoVersion": "1.1.0",
+        "scores": {
+          "recovery": {
+            "value": null,
+            "zone": null,
+            "flags": []
+          },
+          "sleep": {
+            "value": 84,
+            "flags": [
+              "default_profile_used"
+            ]
+          },
+          "strain": {
+            "value": 0,
+            "flags": [
+              "strain_not_computable"
+            ]
+          }
+        },
+        "metrics": [
+          {
+            "key": "hrv_night",
+            "value": 56,
+            "unit": "ms",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "resting_hr",
+            "value": 49,
+            "unit": "bpm",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "sleep_duration",
+            "value": 376,
+            "unit": "min",
+            "deltaFromBaseline": null
+          },
+          {
+            "key": "steps",
+            "value": 2592,
+            "unit": "steps",
+            "deltaFromBaseline": null
+          }
+        ],
+        "calibration": {
+          "stage": "learning",
+          "daysCollected": 0,
+          "daysRequired": 14
+        },
+        "recommendation": {
+          "status": "insufficient_data",
+          "driver": "none",
+          "headline": "Chưa đủ dữ liệu để gợi ý",
+          "items": [
+            {
+              "kind": "sleep",
+              "text": "Đeo đồng hồ khi ngủ để Kinetiq học cơ thể bạn"
+            }
+          ],
+          "targetStrain": null,
+          "facts": {
+            "recoveryZone": null,
+            "recoveryScore": null,
+            "alerts": [],
+            "acwr": null,
+            "loadBand": null,
+            "highStrainStreakDays": 0,
+            "sleepDebtMin": null,
+            "sleepConsistency": null,
+            "bedtime": null,
+            "caffeineCutoff": null,
+            "dinnerCutoff": null,
+            "waterMl": null,
+            "topSport28d": null,
+            "skipped": [
+              {
+                "rule": "hrv_low_streak",
+                "reason": "Nền HRV chưa đủ để so sánh"
+              },
+              {
+                "rule": "rhr_high_streak",
+                "reason": "Nền nhịp tim nghỉ chưa đủ để so sánh"
+              },
+              {
+                "rule": "resp_high",
+                "reason": "Nền nhịp thở chưa đủ để so sánh"
+              },
+              {
+                "rule": "recovery_zone",
+                "reason": "Chưa có điểm Hồi phục"
+              }
+            ]
+          }
+        },
+        "activities": [],
+        "updatedAt": "2026-12-12T12:26:38.039Z",
+        "energy": {
+          "atWake": 100,
+          "current": 66.59073468497851,
+          "band": "good",
+          "charged": 55.899999999999665,
+          "drained": 39.30926531502115,
+          "calibration": {
+            "stage": "calibrating",
+            "daysCollected": 0,
+            "daysRequired": 3
+          },
+          "vendorBodyBattery": 40,
+          "updatedAt": "2026-12-12T12:26:38.039Z"
+        },
+        "stressYesterday": null
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (4/4 kiểm tra)."
+}

@@ -11,7 +11,7 @@ CREATE TABLE "lab_extract_usage" (
 --> statement-breakpoint
 ALTER TABLE "lab_extract_usage" ADD CONSTRAINT "lab_extract_usage_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
--- RLS theo đúng mẫu 0015: đọc dòng của chính mình hoặc mọi dòng khi app.role = 'admin' (chủ gia đình);
+-- RLS theo đúng mẫu 0018: đọc dòng của chính mình hoặc mọi dòng khi app.role = 'admin' (chủ gia đình);
 -- ghi (insert, update, delete) chỉ dòng của chính mình, kể cả admin. Không có policy riêng cho kinetiq_scheduler.
 DO $$
 DECLARE

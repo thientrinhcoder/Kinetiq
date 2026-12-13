@@ -1,0 +1,59 @@
+{
+ "key": "recovery-learning",
+ "story": "97",
+ "cases": [
+  "MT-97-08",
+  "MT-96-15"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30&kich-ban=learning",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hồi phục"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "trends",
+   "range",
+   "night",
+   "abnormal-hr",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "related"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 5,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30&kich-ban=learning",
+ "verdict": "Đạt",
+ "evidence": "evidence/97/MT-96-15a-430x932.png"
+}

@@ -8,6 +8,15 @@ Cách vòng điểm và ô chỉ số thể hiện ba trạng thái hiệu chỉ
 giao diện thể hiện chúng thế nào. Màu và nhãn dải điểm (xanh, vàng, đỏ; Tối ưu, Đủ, Thiếu) thuộc
 [`score-bands.md`](score-bands.md).
 
+**Phạm vi (quyết định 13/12/2026).** Các trạng thái này hiện ở màn giải thích điểm (`/diem/...`), ô chỉ
+số và trang thử. **Bốn vòng của màn Hôm nay không hiện chúng nữa**: dưới mỗi vòng chỉ còn tên vòng, nhãn
+dải và (vòng Garmin) dòng nguồn; ngày chưa có số hiện `—`. Màn Hôm nay dùng `todayScoreStates`
+(`apps/web/src/lib/today/today-score-states.ts`) chỉ trả `full` (có số) hoặc `unscored` không lý do
+(chưa có số), nên `ScoreRing` ở đó không dựng `CalibrationNotes`; lời đọc vòng cũng không nhắc nền tạm
+tính hay độ tin cậy thấp. API vẫn trả `calibration` và `flags` cho nơi khác dùng (thẻ khuyến nghị, màn
+giải thích). Vòng Giấc ngủ của màn Hôm nay là Sleep Score Garmin (`GarminSleepRing`), không có trạng thái
+hiệu chỉnh nào.
+
 | Nội dung | Nguồn |
 |---|---|
 | Vòng điểm | `apps/web/src/components/score/score-ring.tsx` (`ScoreRing`) |
@@ -75,8 +84,8 @@ Chữ của chip mang trạng thái, màu không phải tín hiệu duy nhất.
 | `kind` | `recovery` (thang 100), `sleep` (thang 100), `strain` (thang 21) |
 | `value` | Số thực từ API; `null` khi chưa tính được. Hiển thị: Hồi phục, Giấc ngủ số nguyên (`76`), Strain một chữ số thập phân (`11,1`) |
 | `state` | `ScoreState` |
-| `size` | `lg` 160px (màn giải thích, số `text-metric-xl`), `md` 104px (hàng ba vòng trên Hôm nay, số `text-title-2`) |
-| `order` | 0, 1, 2: vị trí trong hàng ba vòng, trễ `--stagger-ring` × n |
+| `size` | `lg` 160px (màn giải thích, số `text-metric-xl`), `md` 104px (số `text-title-2`, hiện chưa dùng trên Hôm nay), `sm` 80px (hàng bốn vòng trên Hôm nay, số `text-title-3`) |
+| `order` | 0, 1, 2, 3: vị trí trong hàng bốn vòng (Hồi phục 0, Giấc ngủ Garmin 1, Strain 2, Năng lượng 3), trễ `--stagger-ring` × n |
 
 Bố cục từ trên xuống, căn giữa: vòng SVG (số ở giữa) → tên điểm `text-footnote` → nhãn dải (mọi điểm
 có điểm: biểu tượng và chữ "Hồi phục tốt" / "Tối ưu" / "Vừa", lấy từ `scoreBand()` của
@@ -95,7 +104,7 @@ xếp dải theo số đã làm tròn, nên vòng không lặp ngưỡng 67/34.
 Cặp màu: cung trên `ring-track` 4,93–8,58:1 (`stroke-text-subtle` trên `ring-track` 4,93:1 là cặp
 thêm cho trạng thái đang học, đã chạy `contrast-check.mjs --write`); chip `text-muted` và `text` trên
 `surface-raised`; nhãn mức `recovery-*` trên nền trang. Chip được xuống dòng, không cắt chữ, vì cột
-vòng `md` chỉ rộng khoảng 115px ở 402pt.
+vòng `sm` chỉ rộng khoảng 86px ở 402pt.
 
 ## 3. Ô chỉ số (`MetricTile`)
 
@@ -140,7 +149,7 @@ tiến độ `aria-hidden`.
 
 | Chuyển động | Bình thường | `prefers-reduced-motion: reduce` |
 |---|---|---|
-| Cung vòng chạy (`animate-ring-fill`) | Từ 0 tới giá trị cuối trong 1100ms, `ease-ring`; hàng ba vòng lệch 120ms | Tắt; cung hiện ngay giá trị cuối |
+| Cung vòng chạy (`animate-ring-fill`) | Từ 0 tới giá trị cuối trong 1100ms, `ease-ring`; hàng bốn vòng lệch 120ms | Tắt; cung hiện ngay giá trị cuối |
 | Cung tiến độ khi đang học | Như trên, chạy tới 5/14 | Hiện ngay |
 | Chip, thanh tiến độ ô chỉ số | Không chuyển động | Như bình thường |
 

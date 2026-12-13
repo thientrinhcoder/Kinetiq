@@ -148,8 +148,8 @@ export function describeCalibration(state: ScoreState): string {
  * Nhãn đầy đủ của vòng điểm cho trình đọc màn hình, ví dụ
  * "Hồi phục 76%, hồi phục tốt. Tạm tính, nền cá nhân mới có 9 trên 14 ngày."
  */
-export function describeScore(kind: ScoreKind, value: number | null, state: ScoreState, bandLabel?: string): string {
-  const name = SCORE_LABELS[kind];
+export function describeScore(kind: ScoreKind, value: number | null, state: ScoreState, bandLabel?: string, nameOverride?: string): string {
+  const name = nameOverride ?? SCORE_LABELS[kind];
   const calibration = describeCalibration(state);
   if (state.kind === "learning" || state.kind === "unscored" || value === null || !Number.isFinite(value)) {
     return [`${name}: ${lowerFirst(CALIBRATION_MESSAGES.noScore)}.`, calibration].filter(Boolean).join(" ");

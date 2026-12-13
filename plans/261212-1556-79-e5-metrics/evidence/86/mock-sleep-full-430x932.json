@@ -1,0 +1,114 @@
+{
+ "key": "sleep-full",
+ "story": "86",
+ "cases": [
+  "MT-86-02",
+  "MT-86-03",
+  "MT-86-05",
+  "MT-86-06",
+  "MT-86-07",
+  "MT-86-10",
+  "MT-86-17",
+  "MT-86-22",
+  "MT-87-01",
+  "MT-87-02",
+  "MT-87-05",
+  "MT-87-06",
+  "MT-87-14",
+  "MT-87-08"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/giac-ngu?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Giấc ngủ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "stages",
+   "tonight",
+   "naps",
+   "trends",
+   "range",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "fold": {
+   "navTop": 833,
+   "foldBottom": 747,
+   "fits": true
+  },
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "stages",
+   "tonight",
+   "naps",
+   "trends",
+   "range",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "readoutDeep": "Sâu · 1g05p\n\n23:30 → 06:10 · Trên giường 6g40p",
+  "pressedDeep": "true",
+  "readoutUndo": "Ngủ 6g12p · Thức 28p\n\n23:30 → 06:10 · Trên giường 6g40p",
+  "readoutRem": "REM · 1g37p\n\n23:30 → 06:10 · Trên giường 6g40p",
+  "stageButtons": [
+   {
+    "w": 83,
+    "h": 178
+   },
+   {
+    "w": 83,
+    "h": 178
+   },
+   {
+    "w": 83,
+    "h": 178
+   },
+   {
+    "w": 83,
+    "h": 178
+   }
+  ]
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/giac-ngu?ngay=2026-12-01",
+ "verdict": "Đạt",
+ "evidence": "evidence/86/MT-86-03-430x932.png"
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { scoreBand } from "./score-bands";
+import { CircleDashed, Signal, SignalHigh, SignalLow, SignalMedium } from "lucide-react";
+import { scoreBand, scoreBandIcon } from "./score-bands";
 
 describe("scoreBand: Hồi phục", () => {
   it.each([
@@ -48,6 +49,16 @@ describe("scoreBand: Strain", () => {
   });
 
   it.todo("năm giá trị mẫu bảng §6.3 (3,1 · 7,1 · 11,1 · 15,6 · 20,9) rơi đúng năm mức theo thứ tự");
+});
+
+describe("scoreBandIcon: Strain", () => {
+  it("mức Ít vận động dùng vòng nét đứt, bốn mức còn lại giữ thang vạch", () => {
+    expect(scoreBandIcon("strain", "rest")).toBe(CircleDashed);
+    expect(scoreBandIcon("strain", "light")).toBe(SignalLow);
+    expect(scoreBandIcon("strain", "moderate")).toBe(SignalMedium);
+    expect(scoreBandIcon("strain", "high")).toBe(SignalHigh);
+    expect(scoreBandIcon("strain", "very_high")).toBe(Signal);
+  });
 });
 
 describe("scoreBand: làm tròn trước khi xếp dải", () => {

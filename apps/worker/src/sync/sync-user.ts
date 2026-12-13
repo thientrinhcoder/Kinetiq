@@ -1,4 +1,6 @@
-// Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn,
+// Một lần đồng bộ của một người: mở hoặc nhận `sync_runs`, đọc key đã mã hoá, kéo dữ liệu nguồn (chi tiết
+// buổi tập cho buổi chưa có bản thô chi tiết và cho mọi buổi của `ACTIVITY_DETAIL_REFRESH_DAYS` ngày gần nhất;
+// chi tiết một buổi lỗi riêng thì bỏ qua buổi đó, ghi cảnh báo, kéo lại lần sau),
 // lưu `raw_payloads`, chuẩn hoá từ chính các dòng thô đã lưu rồi thay các dòng chuẩn hoá của khoảng và
 // upsert hồ sơ nhịp tim (`source_hr_profiles`),
 // xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn) và, khi HRmax hay mốc vùng
@@ -39,6 +41,7 @@ import {
 } from "./changed-days.js";
 import {
   normalizeRows,
+  readKnownActivityDetailIds,
   readRawPayloads,
   replaceHrProfile,
   replaceNormalizedRange,
@@ -88,6 +91,8 @@ export interface SyncUserDeps {
 
 export interface SyncUserCounts extends NormalizedCounts {
   rawPayloads: number;
+  /** Buổi tập bị bỏ chi tiết ở lần này vì lỗi riêng của buổi đó (403, 5xx, hết giờ chờ); kéo lại lần sau. */
+  activityDetailsSkipped: number;
   /** 1 khi lần này ghi `source_hr_profiles` (có bộ vùng dùng được), 0 khi không. */
   sourceHrProfiles: number;
   /** Bản thô mới hoặc có băm khác lần trước. */
@@ -145,6 +150,18 @@ export const MESSAGE_NEEDS_REAUTH =
 export const MESSAGE_UNEXPECTED = "Đồng bộ thất bại do lỗi hệ thống. Kinetiq sẽ thử lại ở lần đồng bộ sau.";
 
 const WORKER_ROLE = "member" as const;
+
+/**
+ * Buổi tập bắt đầu trong số ngày gần nhất này (theo giờ Việt Nam, gồm hôm nay) luôn được kéo lại chi tiết,
+ * kể cả khi đã có bản thô: người dùng hay sửa buổi tập (cắt bớt, RPE, cảm nhận) trên Garmin Connect ngay
+ * sau khi tập. Bằng cửa sổ đồng bộ thường (`SYNC_WINDOW_DAYS`); buổi cũ hơn chỉ kéo khi chưa có.
+ */
+export const ACTIVITY_DETAIL_REFRESH_DAYS = 3;
+
+/** Ngày đầu (giờ Việt Nam) của khoảng kéo lại chi tiết buổi tập tính tới `now`. */
+export function activityDetailRefreshFrom(now: Date): string {
+  return recentDays(vietnamDateOf(now), ACTIVITY_DETAIL_REFRESH_DAYS)[0]!;
+}
 
 let sharedRegistry: HealthSourceRegistry | undefined;
 let sharedEncryptionKey: Buffer | undefined;
@@ -306,9 +323,26 @@ export async function syncUser(
     if (stored.status === "needs_reauth") throw new SyncFailure(MESSAGE_NEEDS_REAUTH);
 
     const source = (deps.registry ?? defaultRegistry()).get(input.source);
+    const knownActivityDetailIds = await withUserContext(db, context, (tx) =>
+      readKnownActivityDetailIds(
+        tx,
+        { userId: input.userId, source: input.source, from: input.from, to: input.to },
+        { refreshFrom: activityDetailRefreshFrom(deps.now ?? new Date()) },
+      ),
+    );
+    let activityDetailsSkipped = 0;
     const payloads = await source.fetchWindow(
       { apiKey: stored.apiKey, previouslyActive: stored.status === "active" },
       { from: input.from, to: input.to },
+      {
+        knownActivityDetailIds,
+        onActivityDetailSkipped: ({ activityId, errorCode }) => {
+          activityDetailsSkipped += 1;
+          console.warn(
+            `[worker] sync-user: run ${runId} bỏ qua chi tiết buổi tập ${activityId} (${errorCode}), sẽ kéo lại ở lần đồng bộ sau`,
+          );
+        },
+      },
     );
 
     const written = await withUserContext(db, context, async (tx) => {
@@ -343,6 +377,7 @@ export async function syncUser(
       const counts: SyncUserCounts = {
         rawPayloads: raw.written,
         rawPayloadsChanged: raw.changed,
+        activityDetailsSkipped,
         ...replaced.counts,
         sourceHrProfiles: hrProfile ? 1 : 0,
       };

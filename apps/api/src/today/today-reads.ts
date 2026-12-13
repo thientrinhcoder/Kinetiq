@@ -1,6 +1,7 @@
-import { activities, dailyMetrics, profiles, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import { activities, dailyMetrics, profiles, rawPayloads, scores, sleeps, type UserTransaction } from "@kinetiq/db";
 import { vietnamDayBounds } from "@kinetiq/sources";
 import { and, asc, between, desc, eq, gte, lt, sql } from "drizzle-orm";
+import type { BodyBatteryRow } from "./energy.js";
 import type { ActivityRow } from "./today-activities.js";
 import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
 
@@ -56,6 +57,38 @@ export function readDailyMetrics(tx: UserTransaction, userId: string, from: stri
     })
     .from(dailyMetrics)
     .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, from, to)));
+}
+
+/**
+ * Body Battery Garmin của đúng ngày `date` kèm thời điểm dữ liệu của dòng (`fetched_at` của bản thô,
+ * dự phòng `updated_at`); `undefined` khi ngày chưa có dòng `daily_metrics`.
+ */
+export async function readBodyBattery(tx: UserTransaction, userId: string, date: string): Promise<BodyBatteryRow | undefined> {
+  const [row] = await tx
+    .select({
+      latest: dailyMetrics.bodyBatteryLatest,
+      max: dailyMetrics.bodyBatteryMax,
+      min: dailyMetrics.bodyBatteryMin,
+      fetchedAt: rawPayloads.fetchedAt,
+      updatedAt: dailyMetrics.updatedAt,
+    })
+    .from(dailyMetrics)
+    .leftJoin(rawPayloads, and(eq(rawPayloads.userId, dailyMetrics.userId), eq(rawPayloads.id, dailyMetrics.rawPayloadId)))
+    .where(and(eq(dailyMetrics.userId, userId), eq(dailyMetrics.source, "garmin"), eq(dailyMetrics.metricDate, date)));
+  if (!row) return undefined;
+  return { latest: row.latest, max: row.max, min: row.min, fetchedAt: row.fetchedAt ?? row.updatedAt };
+}
+
+/**
+ * Sleep Score Garmin (`sleeps.vendor_score`) của đêm thuộc ngày `date`; `undefined` khi ngày chưa có
+ * dòng ngủ nguồn garmin, `null` khi dòng có nhưng Garmin không trả điểm.
+ */
+export async function readGarminSleepScore(tx: UserTransaction, userId: string, date: string): Promise<number | null | undefined> {
+  const [row] = await tx
+    .select({ vendorScore: sleeps.vendorScore })
+    .from(sleeps)
+    .where(and(eq(sleeps.userId, userId), eq(sleeps.source, "garmin"), eq(sleeps.sleepDate, date)));
+  return row?.vendorScore;
 }
 
 export function readSleeps(tx: UserTransaction, userId: string, from: string, to: string): Promise<SleepRow[]> {
@@ -122,4 +155,13 @@ export async function readUpdatedAt(tx: UserTransaction, userId: string): Promis
   const row = result.rows[0];
   const picked = row?.last_sync ?? row?.last_row ?? null;
   return picked === null ? null : new Date(picked);
+}
+
+/** Body Battery gần nhất của Garmin trong `daily_metrics` của ngày `date`; `null` khi ngày không có số. */
+export async function readBodyBatteryLatest(tx: UserTransaction, userId: string, date: string): Promise<number | null> {
+  const [row] = await tx
+    .select({ latest: dailyMetrics.bodyBatteryLatest })
+    .from(dailyMetrics)
+    .where(and(eq(dailyMetrics.userId, userId), eq(dailyMetrics.metricDate, date)));
+  return row?.latest ?? null;
 }

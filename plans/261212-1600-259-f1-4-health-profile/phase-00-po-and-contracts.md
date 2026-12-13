@@ -44,7 +44,7 @@ Phiên điều phối cắt `feat/f1.4-health-profile` từ `origin/main`.
 ## Hợp đồng
 
 > **Đã chuyển sang `be-schema` (#262), chủ dự án chốt 13/12/2026.** Mở rộng `ProfileSchema` làm
-> `ProfileService` đỏ khi bảng `profiles` chưa có cột mới, nên hợp đồng hồ sơ đi cùng migration 0014. Bản
+> `ProfileService` đỏ khi bảng `profiles` chưa có cột mới, nên hợp đồng hồ sơ đi cùng migration 0017. Bản
 > đã viết và chạy xanh ở phase 0 nằm trong [profile-contract.patch](./profile-contract.patch).
 
 `packages/contracts/src/scores.ts`, mở rộng `ProfileSchema`:

@@ -25,7 +25,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "build": "tsc -p tsconfig.build.json && node dist/fixtures/index.js"
+    "build": "tsc -p tsconfig.build.json && node dist/fixtures/index.js",
+    "contracts:probe": "tsc -p tsconfig.build.json && node dist/scripts/contracts-probe.js"
   },
   "dependencies": {
     "zod": "^4.6.7"

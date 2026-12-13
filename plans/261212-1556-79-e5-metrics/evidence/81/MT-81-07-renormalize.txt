@@ -1,0 +1,43 @@
+$ pnpm --filter "@kinetiq/worker^..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/renormalize.js -- --user lonEB8yYsT9mV4NHLYejHNmdX4Pllc9J --from 2026-10-16 --to 2026-11-14 --compare
+Scope: 4 of 10 workspace projects
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+Chuẩn hoá lại lonEB8yYsT9mV4NHLYejHNmdX4Pllc9J (garmin) từ 2026-10-16 tới 2026-11-14…
+┌───────────────────┬────────┬────────┬────────────────────┬────────────────────┬───────┐
+│ (index)           │ đã xoá │ đã ghi │ băm trước          │ băm sau            │ giống │
+├───────────────────┼────────┼────────┼────────────────────┼────────────────────┼───────┤
+│ daily_metrics     │ 30     │ 30     │ '85664300fe3a6a33' │ '85664300fe3a6a33' │ 'có'  │
+│ sleeps            │ 24     │ 24     │ '8743303ca216d1f0' │ '8743303ca216d1f0' │ 'có'  │
+│ hr_samples        │ 18505  │ 18505  │ '42566efabd2b1975' │ '42566efabd2b1975' │ 'có'  │
+│ activities        │ 18     │ 18     │ '56a214d76aed4a04' │ '56a214d76aed4a04' │ 'có'  │
+│ day_series        │ 93     │ 93     │ '0975a91e1c5997dd' │ '0975a91e1c5997dd' │ 'có'  │
+│ activity_details  │ 18     │ 18     │ 'e4dede28990432de' │ 'e4dede28990432de' │ 'có'  │
+│ fitness_metrics   │ 5      │ 5      │ '7c73aaa08cdd156f' │ '7c73aaa08cdd156f' │ 'có'  │
+│ body_measurements │ 10     │ 10     │ '2dff3d041e5c0cb3' │ '2dff3d041e5c0cb3' │ 'có'  │
+│ cycle_days        │ 30     │ 30     │ '38f6ba844cfd4477' │ '38f6ba844cfd4477' │ 'có'  │
+└───────────────────┴────────┴────────┴────────────────────┴────────────────────┴───────┘
+daily_metrics: trước 30 dòng 85664300fe3a6a3355f39202de96485949a6e1452120b61f2a78e1f40447a8a1
+daily_metrics: sau   30 dòng 85664300fe3a6a3355f39202de96485949a6e1452120b61f2a78e1f40447a8a1
+sleeps: trước 24 dòng 8743303ca216d1f06445be95180e669799e6caa0b46f32147c2309c09d6d1e7f
+sleeps: sau   24 dòng 8743303ca216d1f06445be95180e669799e6caa0b46f32147c2309c09d6d1e7f
+hr_samples: trước 18505 dòng 42566efabd2b197561d584cb0706e461e7c324b68d4ea0f42d3d9db0a00e3d6b
+hr_samples: sau   18505 dòng 42566efabd2b197561d584cb0706e461e7c324b68d4ea0f42d3d9db0a00e3d6b
+activities: trước 18 dòng 56a214d76aed4a04880c1fc75db55e955f51f2a99290721b4117902cd6a7da20
+activities: sau   18 dòng 56a214d76aed4a04880c1fc75db55e955f51f2a99290721b4117902cd6a7da20
+day_series: trước 93 dòng 0975a91e1c5997ddd4a4716e89655d2976378530728ef8a151fd65759946e761
+day_series: sau   93 dòng 0975a91e1c5997ddd4a4716e89655d2976378530728ef8a151fd65759946e761
+activity_details: trước 18 dòng e4dede28990432deca8cf655d058695f0571a6e61829c68b7a41b973b131be79
+activity_details: sau   18 dòng e4dede28990432deca8cf655d058695f0571a6e61829c68b7a41b973b131be79
+fitness_metrics: trước 5 dòng 7c73aaa08cdd156f7cdb8226de8e87b71ca4b26242e2d40578e9a1bae39c59b6
+fitness_metrics: sau   5 dòng 7c73aaa08cdd156f7cdb8226de8e87b71ca4b26242e2d40578e9a1bae39c59b6
+body_measurements: trước 10 dòng 2dff3d041e5c0cb355f67a1cd2a0f2c6247cff05bb15fd4dd4ab8e2d7e9ee228
+body_measurements: sau   10 dòng 2dff3d041e5c0cb355f67a1cd2a0f2c6247cff05bb15fd4dd4ab8e2d7e9ee228
+cycle_days: trước 30 dòng 38f6ba844cfd4477c5e9d7f86561b375193db082a2fd84084afcf29a37f06cda
+cycle_days: sau   30 dòng 38f6ba844cfd4477c5e9d7f86561b375193db082a2fd84084afcf29a37f06cda
+Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả 9 bảng.

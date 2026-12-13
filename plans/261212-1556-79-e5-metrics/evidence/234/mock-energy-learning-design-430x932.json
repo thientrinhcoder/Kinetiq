@@ -1,0 +1,53 @@
+{
+ "key": "energy-learning-design",
+ "story": "234",
+ "cases": [
+  "MT-234-07",
+  "MT-234-03",
+  "MT-235-03"
+ ],
+ "size": "430x932",
+ "url": "/?kich-ban=learning",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hôm nay, 12/12"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 129,
+  "slots": [
+   "date-stepper",
+   "sync",
+   "score-row",
+   "recommendation",
+   "energy-card",
+   "metrics",
+   "activities",
+   "journal"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 4,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 32
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/?kich-ban=learning",
+ "verdict": "Đạt"
+}

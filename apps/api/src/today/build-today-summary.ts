@@ -9,13 +9,18 @@ import {
 import type { UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION, recommend } from "@kinetiq/scoring";
 import { DATA_WINDOW_DAYS, pickAlgoVersion, scoreDayFromStoredRows } from "../scores/score-day.js";
+import { buildEnergy } from "./energy.js";
 import { buildMetricTiles } from "./metric-tiles.js";
 import { buildRecommendInput } from "./recommend-input.js";
+import { buildSleepScore } from "./sleep-score.js";
 import { pickTodayActivities } from "./today-activities.js";
+import { readStressEnergy } from "./today-derived.js";
 import { shiftDate } from "./today-date.js";
 import {
+  readBodyBattery,
   readDailyMetrics,
   readDayActivities,
+  readGarminSleepScore,
   readScoreRows,
   readSleeps,
   readStrainByDate,
@@ -46,8 +51,9 @@ export function roundScores(day: ScoreDay): TodayScores {
 }
 
 /**
- * Tóm tắt một ngày của `userId`: ba điểm, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và
- * `updatedAt`. Chạy trong transaction `tx` của `withUserContext` nên mọi truy vấn cùng một ảnh chụp dữ
+ * Tóm tắt một ngày của `userId`: ba điểm Kinetiq, Năng lượng (Body Battery Garmin), Sleep Score Garmin, khuyến nghị, bốn ô
+ * chỉ số, hoạt động, trạng thái hiệu chỉnh, Năng lượng Kinetiq (`kinetiqEnergy`: hôm nay là số hiện tại, ngày cũ là số cuối
+ * ngày), Căng thẳng hôm qua và `updatedAt`. Chạy trong transaction `tx` của `withUserContext` nên mọi truy vấn cùng một ảnh chụp dữ
  * liệu; dùng chung cho `GET /api/today` và tin nhắn Telegram. `date` đã kiểm dạng và không ở tương lai.
  * Kết quả được kiểm lại bằng `TodayResponseSchema`; lệch hợp đồng ném lỗi (500) thay vì trả dữ liệu sai.
  */
@@ -63,6 +69,8 @@ export async function buildTodaySummary(
   const sleeps = await readSleeps(tx, userId, rangeFrom, date);
   const weightKg = await readWeightKg(tx, userId);
   const updated = await readUpdatedAt(tx, userId);
+  const bodyBattery = await readBodyBattery(tx, userId, date);
+  const garminSleepScore = await readGarminSleepScore(tx, userId, date);
 
   // Số ngày có dữ liệu trong 28 ngày trước `date`, không tính chính ngày đó.
   const days = new Set<string>();
@@ -74,6 +82,7 @@ export async function buildTodaySummary(
   const dayActivities = scoreDay.strain.value === null ? await readDayActivities(tx, userId, date) : [];
   const activities = pickTodayActivities(scoreDay.strain, dayActivities);
   const topSport28d = await readTopSport(tx, userId, shiftDate(date, 1 - SPORT_DAYS), date);
+  const stressEnergy = await readStressEnergy(tx, userId, date, now);
 
   const recommendation = recommend(
     buildRecommendInput({
@@ -85,6 +94,8 @@ export async function buildTodaySummary(
       weightKg,
       exerciseMinutesToday: activities.reduce((sum, a) => sum + a.durationMin, 0),
       topSport28d,
+      stressDays: stressEnergy.stressDays,
+      energyToday: stressEnergy.energyDay,
     }),
   );
 
@@ -93,10 +104,14 @@ export async function buildTodaySummary(
     timezone: DEFAULT_TIMEZONE,
     algoVersion: scoreDay.algoVersion,
     scores: roundScores(scoreDay),
+    energy: buildEnergy(date, bodyBattery),
+    sleepScore: buildSleepScore(garminSleepScore),
     metrics: buildMetricTiles(date, metrics, sleeps),
     calibration: scoreDay.calibration,
     recommendation,
     activities,
     updatedAt: (updated ?? now).toISOString(),
+    kinetiqEnergy: stressEnergy.energy,
+    stressYesterday: stressEnergy.stressYesterday,
   });
 }

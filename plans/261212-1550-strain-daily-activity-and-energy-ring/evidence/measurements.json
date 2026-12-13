@@ -1,0 +1,1536 @@
+[
+  {
+    "file": "hom-nay-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(34, 199, 189)",
+    "energyLabelColor": "rgb(34, 199, 189)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Hôm nay, 13/12",
+    "rowBottom": 404,
+    "itemBottom": 572,
+    "recTop": 416,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 404,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 404,
+        "label": "Năng lượng 62 phần trăm, mức Ổn, Garmin lúc 16:10 ngày 11/12, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "62 | Năng lượng | Ổn | Garmin · 16:10, 11/12"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-11-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(47, 168, 79)",
+    "energyLabelColor": "rgb(47, 168, 79)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Sáu, 11/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 16:10, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "84 | Năng lượng | Dồi dào | Garmin · 16:10"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-10-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 10/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 60%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 72 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 5,4 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 27 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 71, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "60 | % | Hồi phục | Hồi phục vừa",
+      "72 | Giấc ngủ | Khá | Garmin",
+      "5,4 | Strain | Ít vận động",
+      "27 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "khong-co-body-battery-2026-12-08-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": null,
+    "energyLabelColor": null,
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Ba, 08/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 46%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 74 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 7,7 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng: chưa có dữ liệu"
+      }
+    ],
+    "ringTexts": [
+      "46 | % | Hồi phục | Hồi phục vừa",
+      "74 | Giấc ngủ | Khá | Garmin",
+      "7,7 | Strain | Nhẹ",
+      "— | Năng lượng"
+    ]
+  },
+  {
+    "file": "nang-luong-doi-dao-2026-12-11-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(47, 168, 79)",
+    "energyLabelColor": "rgb(47, 168, 79)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Sáu, 11/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 16:10, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "84 | Năng lượng | Dồi dào | Garmin · 16:10"
+    ]
+  },
+  {
+    "file": "nang-luong-on-2026-12-06-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(34, 199, 189)",
+    "energyLabelColor": "rgb(34, 199, 189)",
+    "alertH": 82,
+    "alertBottom": 498,
+    "h1": "Chủ Nhật, 06/12",
+    "rowBottom": 388,
+    "itemBottom": 626,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 28%, cần nghỉ ngơi."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 78 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 1,2 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 55 phần trăm, mức Ổn, mức cuối ngày, cao nhất 65, thấp nhất 27"
+      }
+    ],
+    "ringTexts": [
+      "28 | % | Hồi phục | Cần nghỉ ngơi",
+      "78 | Giấc ngủ | Khá | Garmin",
+      "1,2 | Strain | Ít vận động",
+      "55 | Năng lượng | Ổn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "nang-luong-dang-can-2026-12-10-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 10/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 60%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 72 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 5,4 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 27 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 71, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "60 | % | Hồi phục | Hồi phục vừa",
+      "72 | Giấc ngủ | Khá | Garmin",
+      "5,4 | Strain | Ít vận động",
+      "27 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "nang-luong-can-nghi-2026-12-09-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Tư, 09/12",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 75%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 81 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 4,5 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 23 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 87, thấp nhất 23"
+      }
+    ],
+    "ringTexts": [
+      "75 | % | Hồi phục | Hồi phục tốt",
+      "81 | Giấc ngủ | Tốt | Garmin",
+      "4,5 | Strain | Ít vận động",
+      "23 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "tam-tinh-2026-09-30-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Tư, 30/09",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 69%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 81 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 5,3 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 47 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 80, thấp nhất 17"
+      }
+    ],
+    "ringTexts": [
+      "69 | % | Hồi phục | Hồi phục tốt",
+      "81 | Giấc ngủ | Tốt | Garmin",
+      "5,3 | Strain | Ít vận động",
+      "47 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "dang-hoc-2026-09-24-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 24/09",
+    "rowBottom": 388,
+    "itemBottom": 584,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 340,
+        "label": "Hồi phục: chưa có điểm."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 80 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 7,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 16 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 81, thấp nhất 14"
+      }
+    ],
+    "ringTexts": [
+      "— | Hồi phục",
+      "80 | Giấc ngủ | Tốt | Garmin",
+      "7,3 | Strain | Nhẹ",
+      "16 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "giac-ngu-rat-tot-2026-10-24-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Bảy, 24/10",
+    "rowBottom": 388,
+    "itemBottom": 556,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 59%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 90 phần trăm, mức Rất tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 8,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 23 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 92, thấp nhất 23"
+      }
+    ],
+    "ringTexts": [
+      "59 | % | Hồi phục | Hồi phục vừa",
+      "90 | Giấc ngủ | Rất tốt | Garmin",
+      "8,3 | Strain | Nhẹ",
+      "23 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "giac-ngu-kem-2026-11-10-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": 82,
+    "alertBottom": 498,
+    "h1": "Thứ Ba, 10/11",
+    "rowBottom": 388,
+    "itemBottom": 626,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 3%, cần nghỉ ngơi."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 29 phần trăm, mức Kém, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 9,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 5 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 26, thấp nhất 5"
+      }
+    ],
+    "ringTexts": [
+      "3 | % | Hồi phục | Cần nghỉ ngơi",
+      "29 | Giấc ngủ | Kém | Garmin",
+      "9,3 | Strain | Nhẹ",
+      "5 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "xau-nhat-2026-09-28-402x874.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": 158,
+    "alertBottom": 574,
+    "h1": "Thứ Hai, 28/09",
+    "rowBottom": 388,
+    "itemBottom": 702,
+    "recTop": 400,
+    "navTop": 775,
+    "scrollW": 402,
+    "clientW": 402,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 87,
+        "top": 234,
+        "bottom": 380,
+        "label": "Hồi phục 48%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 111,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Giấc ngủ 88 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 205,
+        "width": 87,
+        "top": 234,
+        "bottom": 364,
+        "label": "Strain 5,8 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 300,
+        "width": 87,
+        "top": 234,
+        "bottom": 388,
+        "label": "Năng lượng 30 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 81, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "48 | % | Hồi phục | Hồi phục vừa",
+      "88 | Giấc ngủ | Tốt | Garmin",
+      "5,8 | Strain | Ít vận động",
+      "30 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "hom-nay-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(34, 199, 189)",
+    "energyLabelColor": "rgb(34, 199, 189)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Hôm nay, 13/12",
+    "rowBottom": 401,
+    "itemBottom": 545,
+    "recTop": 413,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 401,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 401,
+        "label": "Năng lượng 62 phần trăm, mức Ổn, Garmin lúc 16:10 ngày 11/12, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "62 | Năng lượng | Ổn | Garmin · 16:10, 11/12"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-11-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(47, 168, 79)",
+    "energyLabelColor": "rgb(47, 168, 79)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Sáu, 11/12",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 16:10, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "84 | Năng lượng | Dồi dào | Garmin · 16:10"
+    ]
+  },
+  {
+    "file": "ngay-qua-2026-12-10-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 10/12",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 60%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 72 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 5,4 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 27 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 71, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "60 | % | Hồi phục | Hồi phục vừa",
+      "72 | Giấc ngủ | Khá | Garmin",
+      "5,4 | Strain | Ít vận động",
+      "27 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "khong-co-body-battery-2026-12-08-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": null,
+    "energyLabelColor": null,
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Ba, 08/12",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 46%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 74 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 7,7 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng: chưa có dữ liệu"
+      }
+    ],
+    "ringTexts": [
+      "46 | % | Hồi phục | Hồi phục vừa",
+      "74 | Giấc ngủ | Khá | Garmin",
+      "7,7 | Strain | Nhẹ",
+      "— | Năng lượng"
+    ]
+  },
+  {
+    "file": "nang-luong-doi-dao-2026-12-11-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(47, 168, 79)",
+    "energyLabelColor": "rgb(47, 168, 79)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Sáu, 11/12",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 62%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 84 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 0,0 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 84 phần trăm, mức Dồi dào, Garmin lúc 16:10, cao nhất 85, thấp nhất 28"
+      }
+    ],
+    "ringTexts": [
+      "62 | % | Hồi phục | Hồi phục vừa",
+      "84 | Giấc ngủ | Tốt | Garmin",
+      "0,0 | Strain | Ít vận động",
+      "84 | Năng lượng | Dồi dào | Garmin · 16:10"
+    ]
+  },
+  {
+    "file": "nang-luong-on-2026-12-06-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(34, 199, 189)",
+    "energyLabelColor": "rgb(34, 199, 189)",
+    "alertH": 82,
+    "alertBottom": 495,
+    "h1": "Chủ Nhật, 06/12",
+    "rowBottom": 385,
+    "itemBottom": 623,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 28%, cần nghỉ ngơi."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 78 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 1,2 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 55 phần trăm, mức Ổn, mức cuối ngày, cao nhất 65, thấp nhất 27"
+      }
+    ],
+    "ringTexts": [
+      "28 | % | Hồi phục | Cần nghỉ ngơi",
+      "78 | Giấc ngủ | Khá | Garmin",
+      "1,2 | Strain | Ít vận động",
+      "55 | Năng lượng | Ổn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "nang-luong-dang-can-2026-12-10-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 10/12",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 60%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 72 phần trăm, mức Khá, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 5,4 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 27 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 71, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "60 | % | Hồi phục | Hồi phục vừa",
+      "72 | Giấc ngủ | Khá | Garmin",
+      "5,4 | Strain | Ít vận động",
+      "27 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "nang-luong-can-nghi-2026-12-09-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Tư, 09/12",
+    "rowBottom": 385,
+    "itemBottom": 553,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Hồi phục 75%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 81 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 4,5 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 23 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 87, thấp nhất 23"
+      }
+    ],
+    "ringTexts": [
+      "75 | % | Hồi phục | Hồi phục tốt",
+      "81 | Giấc ngủ | Tốt | Garmin",
+      "4,5 | Strain | Ít vận động",
+      "23 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "tam-tinh-2026-09-30-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Tư, 30/09",
+    "rowBottom": 385,
+    "itemBottom": 553,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Hồi phục 69%, hồi phục tốt."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 81 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 5,3 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 47 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 80, thấp nhất 17"
+      }
+    ],
+    "ringTexts": [
+      "69 | % | Hồi phục | Hồi phục tốt",
+      "81 | Giấc ngủ | Tốt | Garmin",
+      "5,3 | Strain | Ít vận động",
+      "47 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  },
+  {
+    "file": "dang-hoc-2026-09-24-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Năm, 24/09",
+    "rowBottom": 385,
+    "itemBottom": 581,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 337,
+        "label": "Hồi phục: chưa có điểm."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 80 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 7,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 16 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 81, thấp nhất 14"
+      }
+    ],
+    "ringTexts": [
+      "— | Hồi phục",
+      "80 | Giấc ngủ | Tốt | Garmin",
+      "7,3 | Strain | Nhẹ",
+      "16 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "giac-ngu-rat-tot-2026-10-24-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": null,
+    "alertBottom": null,
+    "h1": "Thứ Bảy, 24/10",
+    "rowBottom": 385,
+    "itemBottom": 529,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 59%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 90 phần trăm, mức Rất tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 8,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 23 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 92, thấp nhất 23"
+      }
+    ],
+    "ringTexts": [
+      "59 | % | Hồi phục | Hồi phục vừa",
+      "90 | Giấc ngủ | Rất tốt | Garmin",
+      "8,3 | Strain | Nhẹ",
+      "23 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "giac-ngu-kem-2026-11-10-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 90, 90)",
+    "energyLabelColor": "rgb(255, 90, 90)",
+    "alertH": 82,
+    "alertBottom": 495,
+    "h1": "Thứ Ba, 10/11",
+    "rowBottom": 385,
+    "itemBottom": 623,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 3%, cần nghỉ ngơi."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 29 phần trăm, mức Kém, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 9,3 trên 21, mức Nhẹ."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 5 phần trăm, mức Cần nghỉ, mức cuối ngày, cao nhất 26, thấp nhất 5"
+      }
+    ],
+    "ringTexts": [
+      "3 | % | Hồi phục | Cần nghỉ ngơi",
+      "29 | Giấc ngủ | Kém | Garmin",
+      "9,3 | Strain | Nhẹ",
+      "5 | Năng lượng | Cần nghỉ | Cuối ngày"
+    ]
+  },
+  {
+    "file": "xau-nhat-2026-09-28-430x932.png",
+    "sleepArcStroke": "rgb(166, 140, 255)",
+    "sleepLabelColor": "rgb(166, 140, 255)",
+    "sleepIsLink": false,
+    "ringLinks": 2,
+    "rowStatusText": false,
+    "energyArcStroke": "rgb(255, 138, 43)",
+    "energyLabelColor": "rgb(255, 138, 43)",
+    "alertH": 122,
+    "alertBottom": 535,
+    "h1": "Thứ Hai, 28/09",
+    "rowBottom": 385,
+    "itemBottom": 663,
+    "recTop": 397,
+    "navTop": 833,
+    "scrollW": 430,
+    "clientW": 430,
+    "rings": [
+      {
+        "kind": "recovery",
+        "left": 16,
+        "width": 94,
+        "top": 231,
+        "bottom": 377,
+        "label": "Hồi phục 48%, hồi phục vừa."
+      },
+      {
+        "kind": "sleep",
+        "left": 118,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Giấc ngủ 88 phần trăm, mức Tốt, Garmin"
+      },
+      {
+        "kind": "strain",
+        "left": 219,
+        "width": 94,
+        "top": 231,
+        "bottom": 361,
+        "label": "Strain 5,8 trên 21, mức Ít vận động."
+      },
+      {
+        "kind": "energy",
+        "left": 321,
+        "width": 94,
+        "top": 231,
+        "bottom": 385,
+        "label": "Năng lượng 30 phần trăm, mức Đang cạn, mức cuối ngày, cao nhất 81, thấp nhất 21"
+      }
+    ],
+    "ringTexts": [
+      "48 | % | Hồi phục | Hồi phục vừa",
+      "88 | Giấc ngủ | Tốt | Garmin",
+      "5,8 | Strain | Ít vận động",
+      "30 | Năng lượng | Đang cạn | Cuối ngày"
+    ]
+  }
+]

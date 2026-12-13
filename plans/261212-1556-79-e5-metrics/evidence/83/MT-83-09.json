@@ -1,0 +1,139 @@
+{
+  "ma_ca": "MT-83-09",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/body?date=2026-12-10",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 7,
+  "body_nhan": {
+    "screen": "body",
+    "date": "2026-12-10",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "updatedAt": "2026-12-12T12:14:56.687Z",
+    "metrics": [
+      {
+        "code": "activity_day.steps",
+        "status": "ok",
+        "value": 4515
+      },
+      {
+        "code": "activity_day.steps_goal",
+        "status": "ok",
+        "value": 8000
+      },
+      {
+        "code": "activity_day.distance",
+        "status": "ok",
+        "value": 3522
+      },
+      {
+        "code": "activity_day.floors_up",
+        "status": "ok",
+        "value": 10
+      },
+      {
+        "code": "activity_day.floors_down",
+        "status": "ok",
+        "value": 11
+      },
+      {
+        "code": "activity_day.kcal_active",
+        "status": "ok",
+        "value": 181
+      },
+      {
+        "code": "activity_day.kcal_resting",
+        "status": "ok",
+        "value": 1671
+      },
+      {
+        "code": "activity_day.kcal_total",
+        "status": "ok",
+        "value": 1852
+      },
+      {
+        "code": "body.weight",
+        "status": "ok",
+        "value": 67.8
+      },
+      {
+        "code": "body.bmi",
+        "status": "ok",
+        "value": 22.9
+      },
+      {
+        "code": "body.fat_pct",
+        "status": "ok",
+        "value": 18.5
+      },
+      {
+        "code": "body.muscle",
+        "status": "ok",
+        "value": 30.9
+      },
+      {
+        "code": "body.bone",
+        "status": "ok",
+        "value": 3.1
+      },
+      {
+        "code": "body.water_pct",
+        "status": "ok",
+        "value": 56.1
+      },
+      {
+        "code": "body.visceral_fat",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "body.metabolic_age",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "body.weight_goal",
+        "status": "no_data",
+        "value": null
+      },
+      {
+        "code": "nutrition.water_ml",
+        "status": "ok",
+        "value": 2350
+      },
+      {
+        "code": "nutrition.water_goal_ml",
+        "status": "ok",
+        "value": 2400
+      },
+      {
+        "code": "cycle.phase",
+        "status": "ok",
+        "value": null,
+        "text": "ovulation"
+      },
+      {
+        "code": "device.model",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "device.battery",
+        "status": "unsupported",
+        "value": null
+      }
+    ],
+    "series": []
+  },
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (4/4 kiểm tra)."
+}

@@ -1,0 +1,677 @@
+{
+  "ma_ca": "MT-95-04",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/recovery?date=2026-12-12",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 26,
+  "body_nhan": {
+    "screen": "recovery",
+    "date": "2026-12-12",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "updatedAt": "2026-12-12T12:14:56.687Z",
+    "metrics": [
+      {
+        "code": "recovery.score",
+        "status": "ok",
+        "value": 58
+      },
+      {
+        "code": "hrv.night_avg",
+        "status": "ok",
+        "value": 35,
+        "baseline": {
+          "mean": 54.3,
+          "sd": 5.85,
+          "low": 48.76,
+          "high": 60.46
+        }
+      },
+      {
+        "code": "hrv.night_5min_high",
+        "status": "ok",
+        "value": 82.5
+      },
+      {
+        "code": "hrv.vendor_weekly_avg",
+        "status": "ok",
+        "value": 60.4
+      },
+      {
+        "code": "hrv.vendor_baseline",
+        "status": "ok",
+        "value": null,
+        "range": {
+          "low": 49,
+          "high": 64
+        }
+      },
+      {
+        "code": "hrv.vendor_status",
+        "status": "ok",
+        "value": null,
+        "text": "BALANCED"
+      },
+      {
+        "code": "hr.resting",
+        "status": "ok",
+        "value": 72,
+        "baseline": {
+          "mean": 54,
+          "sd": 1.5,
+          "low": 52.5,
+          "high": 55.5
+        }
+      },
+      {
+        "code": "hr.resting_7d",
+        "status": "ok",
+        "value": 53
+      },
+      {
+        "code": "spo2.day_avg",
+        "status": "ok",
+        "value": 95.7
+      },
+      {
+        "code": "spo2.day_min",
+        "status": "ok",
+        "value": 91
+      },
+      {
+        "code": "spo2.latest",
+        "status": "ok",
+        "value": 96
+      },
+      {
+        "code": "spo2.sleep_avg",
+        "status": "ok",
+        "value": 95.3
+      },
+      {
+        "code": "spo2.avg_7d",
+        "status": "ok",
+        "value": 95.6
+      },
+      {
+        "code": "resp.day_avg",
+        "status": "ok",
+        "value": 14.5
+      },
+      {
+        "code": "resp.day_min",
+        "status": "ok",
+        "value": 10
+      },
+      {
+        "code": "resp.day_max",
+        "status": "ok",
+        "value": 21.5
+      },
+      {
+        "code": "recovery.skin_temp",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.training_readiness",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "recovery.vendor_recovery_time",
+        "status": "unsupported",
+        "value": null
+      }
+    ],
+    "series": [
+      {
+        "code": "hrv.night_series",
+        "status": "ok",
+        "points": [
+          [
+            -25,
+            62
+          ],
+          [
+            -20,
+            75
+          ],
+          [
+            -15,
+            78
+          ],
+          [
+            -10,
+            62
+          ],
+          [
+            -5,
+            69
+          ],
+          [
+            0,
+            63
+          ],
+          [
+            5,
+            65
+          ],
+          [
+            10,
+            71
+          ],
+          [
+            15,
+            49
+          ],
+          [
+            20,
+            56
+          ],
+          [
+            25,
+            62
+          ],
+          [
+            30,
+            55
+          ],
+          [
+            35,
+            53
+          ],
+          [
+            40,
+            73
+          ],
+          [
+            45,
+            51
+          ],
+          [
+            50,
+            58
+          ],
+          [
+            55,
+            52
+          ],
+          [
+            60,
+            67
+          ],
+          [
+            65,
+            48
+          ],
+          [
+            70,
+            62
+          ],
+          [
+            75,
+            58
+          ],
+          [
+            80,
+            61
+          ],
+          [
+            85,
+            54
+          ],
+          [
+            90,
+            61
+          ],
+          [
+            95,
+            67
+          ],
+          [
+            100,
+            59
+          ],
+          [
+            105,
+            50
+          ],
+          [
+            110,
+            66
+          ],
+          [
+            115,
+            50
+          ],
+          [
+            120,
+            53
+          ],
+          [
+            125,
+            56
+          ],
+          [
+            130,
+            61
+          ],
+          [
+            135,
+            58
+          ],
+          [
+            140,
+            62
+          ],
+          [
+            145,
+            45
+          ],
+          [
+            150,
+            78
+          ],
+          [
+            155,
+            63
+          ],
+          [
+            160,
+            67
+          ],
+          [
+            165,
+            46
+          ],
+          [
+            170,
+            52
+          ],
+          [
+            175,
+            65
+          ],
+          [
+            180,
+            59
+          ],
+          [
+            185,
+            64
+          ],
+          [
+            190,
+            63
+          ],
+          [
+            195,
+            54
+          ],
+          [
+            200,
+            67
+          ],
+          [
+            205,
+            55
+          ],
+          [
+            210,
+            69
+          ],
+          [
+            215,
+            50
+          ],
+          [
+            220,
+            64
+          ],
+          [
+            225,
+            61
+          ],
+          [
+            230,
+            55
+          ],
+          [
+            235,
+            64
+          ],
+          [
+            240,
+            53
+          ],
+          [
+            245,
+            65
+          ],
+          [
+            250,
+            60
+          ],
+          [
+            255,
+            66
+          ],
+          [
+            260,
+            64
+          ],
+          [
+            265,
+            50
+          ],
+          [
+            270,
+            60
+          ],
+          [
+            275,
+            60
+          ],
+          [
+            280,
+            68
+          ],
+          [
+            285,
+            66
+          ],
+          [
+            290,
+            76
+          ],
+          [
+            295,
+            68
+          ],
+          [
+            300,
+            57
+          ],
+          [
+            305,
+            70
+          ],
+          [
+            310,
+            55
+          ],
+          [
+            315,
+            61
+          ],
+          [
+            320,
+            61
+          ],
+          [
+            325,
+            67
+          ],
+          [
+            330,
+            57
+          ],
+          [
+            335,
+            58
+          ],
+          [
+            340,
+            68
+          ],
+          [
+            345,
+            64
+          ],
+          [
+            350,
+            64
+          ],
+          [
+            355,
+            61
+          ],
+          [
+            360,
+            64
+          ],
+          [
+            365,
+            54
+          ],
+          [
+            370,
+            56
+          ],
+          [
+            375,
+            62
+          ],
+          [
+            380,
+            61
+          ],
+          [
+            385,
+            63
+          ]
+        ]
+      },
+      {
+        "code": "spo2.hourly",
+        "status": "ok",
+        "points": [
+          [
+            -25,
+            95
+          ],
+          [
+            35,
+            95
+          ],
+          [
+            95,
+            94
+          ],
+          [
+            155,
+            95
+          ],
+          [
+            215,
+            94
+          ],
+          [
+            275,
+            95
+          ],
+          [
+            335,
+            93
+          ]
+        ]
+      }
+    ],
+    "alerts": [
+      {
+        "code": "illness",
+        "series": [],
+        "unit": null,
+        "baseline": null,
+        "signCount": 2
+      },
+      {
+        "code": "hrv_low_streak",
+        "series": [
+          35,
+          35,
+          35
+        ],
+        "unit": "ms",
+        "baseline": 54.3
+      }
+    ],
+    "abnormalHr": {
+      "thresholdBpm": 120,
+      "events": []
+    },
+    "baselineBands": {
+      "hrv": {
+        "mean": 54.3,
+        "sd": 5.85,
+        "low": 48.76,
+        "high": 60.46
+      },
+      "restingHr": {
+        "mean": 54,
+        "sd": 1.5,
+        "low": 52.5,
+        "high": 55.5
+      },
+      "respiration": {
+        "mean": 14.3,
+        "sd": 0.3,
+        "low": 14,
+        "high": 14.6
+      }
+    },
+    "alertHistory": {
+      "from": "2026-09-14",
+      "to": "2026-12-12",
+      "note": "Đây là so sánh với mức nền của bạn, không phải chẩn đoán.",
+      "events": [
+        {
+          "code": "illness",
+          "series": [],
+          "unit": null,
+          "baseline": null,
+          "signCount": 2,
+          "date": "2026-12-12",
+          "title": "Nhiều chỉ số cùng lệch nền",
+          "message": "Hôm nay có 2 chỉ số cùng lệch khỏi mức nền. Nên ưu tiên nghỉ ngơi."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            35,
+            35,
+            35
+          ],
+          "unit": "ms",
+          "baseline": 54.3,
+          "date": "2026-12-12",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (10/12–12/12/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            48.7,
+            46.8,
+            50.3
+          ],
+          "unit": "ms",
+          "baseline": 56.1,
+          "date": "2026-11-19",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (17/11–19/11/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            50.6,
+            45.8,
+            51.7
+          ],
+          "unit": "ms",
+          "baseline": 57.9,
+          "date": "2026-10-16",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (14/10–16/10/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            50.8,
+            50.6,
+            45.8
+          ],
+          "unit": "ms",
+          "baseline": 58,
+          "date": "2026-10-15",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (13/10–15/10/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            50.2,
+            50.8,
+            50.6
+          ],
+          "unit": "ms",
+          "baseline": 58,
+          "date": "2026-10-14",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (12/10–14/10/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            47.9,
+            50.2,
+            50.8
+          ],
+          "unit": "ms",
+          "baseline": 58,
+          "date": "2026-10-13",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (11/10–13/10/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            50.1,
+            47.9,
+            50.2
+          ],
+          "unit": "ms",
+          "baseline": 58,
+          "date": "2026-10-12",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (10/10–12/10/2026)."
+        },
+        {
+          "code": "hrv_low_streak",
+          "series": [
+            51,
+            50.1,
+            47.9
+          ],
+          "unit": "ms",
+          "baseline": 58.1,
+          "date": "2026-10-11",
+          "title": "HRV thấp hơn mức nền",
+          "message": "HRV của bạn thấp hơn mức nền 3 ngày liên tiếp (09/10–11/10/2026)."
+        }
+      ]
+    }
+  },
+  "ghi_chu_qa": "Ghi chú: 'series [35,35,35]' không có trong sự kiện lịch sử; kiểm bằng câu và dải nền thay thế. Kết quả QA: ĐẠT (5/5 kiểm tra)."
+}

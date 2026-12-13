@@ -21,6 +21,11 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     connectGarmin: (request) => client.call(endpoints.garminConnect, { body: request }),
     checkGarminConnection: () => client.call(endpoints.garminCheck),
     disconnectGarmin: () => client.call(endpoints.garminDisconnect),
+    getMetricsCatalog: () => client.call(endpoints.metricsCatalog),
+    getMetricsScreen: (screen, { date } = {}) => client.call(endpoints.metricsScreen(screen), { searchParams: { date } }),
+    getMetricTrend: ({ metric, range, end }) =>
+      client.call(endpoints.metricsTrend, { searchParams: { metric, range: String(range), end } }),
+    getActivityDetail: (activityId) => client.call(endpoints.activityDetail(activityId)),
     getProfile: () => client.call(endpoints.profile),
     updateProfile: (request) => client.call(endpoints.updateProfile, { body: request }),
     getLabResults: async () => (await client.call(endpoints.labResults)).results,

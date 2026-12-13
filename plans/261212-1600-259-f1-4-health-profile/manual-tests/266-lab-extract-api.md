@@ -2,7 +2,7 @@
 
 Phục vụ story #266. Hợp đồng: `ExtractLabResultsFieldsSchema`, `ExtractLabResultsResponseSchema`, `LAB_EXTRACT_LIMITS`,
 `LabExtractStatusResponseSchema` trong `packages/contracts/src/lab-results.ts`. Quy tắc: `docs/lab-results-catalog.md`.
-Migration: `packages/db/drizzle/0016_lab_extract_usage.sql`. Cách tạo tài khoản, hàm `login`/`call`/`db` dùng lại từ
+Migration: `packages/db/drizzle/0019_lab_extract_usage.sql`. Cách tạo tài khoản, hàm `login`/`call`/`db` dùng lại từ
 [profile-api.md của E3](../../261210-1640-51-e3-core-scores/manual-tests/profile-api.md).
 
 ## Chuẩn bị

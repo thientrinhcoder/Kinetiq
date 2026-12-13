@@ -1,0 +1,31 @@
+$ pnpm --filter "@kinetiq/worker^..." build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/verify-idempotent.js -- --user lonEB8yYsT9mV4NHLYejHNmdX4Pllc9J --from 2026-11-10 --to 2026-11-14
+Scope: 4 of 10 workspace projects
+../../packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+../../packages/db build$ tsc -p tsconfig.build.json
+../../packages/contracts build: Done
+../../packages/db build: Done
+../../packages/scoring build$ tsc -p tsconfig.build.json
+../../packages/sources build$ tsc -p tsconfig.build.json
+../../packages/sources build: Done
+../../packages/scoring build: Done
+Nguồn garmin: http://127.0.0.1:4961
+Đồng bộ lonEB8yYsT9mV4NHLYejHNmdX4Pllc9J từ 2026-11-10 tới 2026-11-14 hai lần…
+Lần 1: sync_runs 16a57cb5-9d30-4be2-952e-149ba65cb56c succeeded
+Lần 2: sync_runs cb4342ff-f548-43a0-96c7-971273ef7482 succeeded
+┌───────────────────┬───────┬───────────┬───────────┬───────────────┬─────────┐
+│ (index)           │ trước │ sau lần 1 │ sau lần 2 │ chênh (2 − 1) │ kết quả │
+├───────────────────┼───────┼───────────┼───────────┼───────────────┼─────────┤
+│ raw_payloads      │ 161   │ 170       │ 170       │ 0             │ 'đạt'   │
+│ daily_metrics     │ 30    │ 30        │ 30        │ 0             │ 'đạt'   │
+│ sleeps            │ 24    │ 24        │ 24        │ 0             │ 'đạt'   │
+│ hr_samples        │ 18505 │ 18505     │ 18505     │ 0             │ 'đạt'   │
+│ activities        │ 18    │ 18        │ 18        │ 0             │ 'đạt'   │
+│ day_series        │ 93    │ 93        │ 93        │ 0             │ 'đạt'   │
+│ activity_details  │ 18    │ 18        │ 18        │ 0             │ 'đạt'   │
+│ fitness_metrics   │ 5     │ 5         │ 5         │ 0             │ 'đạt'   │
+│ body_measurements │ 10    │ 10        │ 10        │ 0             │ 'đạt'   │
+│ cycle_days        │ 30    │ 30        │ 30        │ 0             │ 'đạt'   │
+│ sync_runs         │ 6     │ 7         │ 8         │ 1             │ 'đạt'   │
+└───────────────────┴───────┴───────────┴───────────┴───────────────┴─────────┘
+raw_payloads trong cửa sổ: 36 dòng; 36 dòng băm trùng chỉ đổi fetched_at, 0 dòng băm khác (nguồn trả nội dung mới)
+ĐẠT: đồng bộ lại cùng cửa sổ không sinh dòng trùng; sync_runs thêm đúng một dòng mỗi lần.

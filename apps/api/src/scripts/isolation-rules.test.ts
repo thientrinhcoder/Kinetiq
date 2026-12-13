@@ -50,6 +50,12 @@ describe("quy tắc GET /api/scores/:date", () => {
   it.todo("lỗi: thân trả cho A chứa tên 'Chạy bộ Hồ Tây <dấu>' của B thì trượt, lý do 'dấu dữ liệu của lượt chạy'");
 });
 
+describe("quy tắc route Chỉ số và hoạt động", () => {
+  it.todo("GET /api/metrics/catalog là session, không target");
+  it.todo("GET /api/metrics/:screen có target metricScreen; GET /api/metrics/trend có target trend");
+  it.todo("GET /api/activities/:id có target activity và phải 404 khi A gọi mã của B");
+});
+
 describe("quy tắc /api/me/lab-results", () => {
   it.todo("GET, POST, PATCH /:id, DELETE /:id đều được phân loại session; GET, PATCH, DELETE có target labResult");
   it.todo("A gọi GET /api/me/lab-results nhận { results: [] } của A: đạt vì thân không chứa nơi khám mang dấu hay mã dòng xét nghiệm của B");

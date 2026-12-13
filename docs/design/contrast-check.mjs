@@ -22,7 +22,23 @@ const KIND = {
 };
 
 const NEUTRAL_BGS = ["bg", "surface", "surface-raised", "surface-pressed"];
+const ENERGY_BANDS = ["full", "ok", "low", "drained"];
 const SOFT = { good: "recovery-good-soft", fair: "recovery-fair-soft", low: "recovery-low-soft" };
+const STRESS_BAND_TOKENS = ["stress-rest", "stress-low", "stress-medium", "stress-high"];
+const ENERGY_BAND_TOKENS = ENERGY_BANDS.map((band) => `energy-${band}`);
+const CHART_SERIES_TOKENS = [
+  "text",
+  "recovery-good",
+  "recovery-fair",
+  "recovery-low",
+  "strain",
+  "sleep",
+  "stress",
+  ...STRESS_BAND_TOKENS,
+  ...ENERGY_BAND_TOKENS,
+  "activity",
+  "unmeasured",
+];
 
 /** Danh sách cặp được phép dùng: [chữ hoặc nét, nền, loại, ghi chú]. */
 function allowedPairs() {
@@ -55,16 +71,41 @@ function allowedPairs() {
   for (const metric of ["strain", "sleep", "stress"]) {
     onEachNeutral(metric, "text", "Nhãn và số của chỉ số");
   }
+  for (const band of ENERGY_BANDS) {
+    onEachNeutral(`energy-${band}`, "text", "Số, nhãn dải và đường Năng lượng, luôn kèm chữ hoặc biểu tượng pin");
+  }
   onEachNeutral("danger", "text", "Thông báo lỗi biểu mẫu");
   onEachNeutral("success", "text", "Thông báo thành công");
 
   pairs.push(["on-action", "action", "text", "Nút hành động chính"]);
 
-  for (const stroke of ["recovery-good", "recovery-fair", "recovery-low", "strain", "sleep", "stress"]) {
+  for (const stroke of [
+    "recovery-good",
+    "recovery-fair",
+    "recovery-low",
+    "strain",
+    "sleep",
+    "stress",
+    ...ENERGY_BAND_TOKENS,
+  ]) {
     pairs.push([stroke, "ring-track", "graphic", "Cung vòng điểm trên đường nền"]);
   }
   pairs.push(["text-subtle", "ring-track", "graphic", "Cung và thanh tiến độ khi đang học nền (chưa có điểm)"]);
   onEachNeutral("border-strong", "graphic", "Viền ô nhập, công tắc, ô chọn");
+
+  // Biểu đồ E5 (docs/design/charts.md). Dải Căng thẳng và Năng lượng dùng làm cả chữ (số, nhãn dải
+  // trong chú giải và chip) lẫn nét (cột, đường), nên đo ở ngưỡng chữ thường, cao hơn ngưỡng nét.
+  for (const band of STRESS_BAND_TOKENS) onEachNeutral(band, "text", "Số, nhãn dải và cột Căng thẳng");
+  for (const band of STRESS_BAND_TOKENS) {
+    pairs.push([band, "ring-track", "graphic", "Cung vòng nhỏ, thanh thời gian theo dải trên đường nền"]);
+  }
+  onEachNeutral("activity", "graphic", "Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải");
+  onEachNeutral("unmeasured", "graphic", "Khoảng Không đo trên trục 24 giờ: gạch chéo, ô chú giải");
+  // Mọi nét dữ liệu có thể nằm trên dải nền cá nhân μ±σ; mép dải là nét đứt text-subtle.
+  for (const stroke of CHART_SERIES_TOKENS) {
+    pairs.push([stroke, "chart-baseline", "graphic", "Nét dữ liệu vẽ chồng lên dải nền cá nhân"]);
+  }
+  pairs.push(["text-subtle", "chart-baseline", "graphic", "Mép nét đứt của dải nền cá nhân"]);
   // Vòng tiêu điểm luôn cách thành phần 2px (outline-offset) nên nằm trên nền trung tính,
   // kể cả quanh nút hành động sáng màu.
   onEachNeutral("focus", "graphic", "Vòng tiêu điểm bàn phím, outline-offset 2px");
@@ -143,8 +184,9 @@ function renderReport(rows) {
     ...Object.values(KIND).map((k) => `- ${k.label}: tối thiểu ${fmt(k.min)}:1`),
     "",
     "Chỉ những cặp dưới đây được phép dùng. Cặp mới phải thêm vào `allowedPairs()` trong script và",
-    "chạy lại trước khi đưa vào giao diện. `--color-border` và `--color-ring-track` chỉ trang trí,",
-    "không mang thông tin, nên không nằm trong bảng với vai trò nét chính.",
+    "chạy lại trước khi đưa vào giao diện. `--color-border`, `--color-ring-track` và nền",
+    "`--color-chart-baseline` chỉ trang trí, không mang thông tin một mình, nên không nằm trong bảng với",
+    "vai trò nét chính (mép dải nền là nét đứt `text-subtle`, có đo).",
     "",
     "## Trạng thái hồi phục không chỉ dựa vào màu",
     "",
@@ -168,7 +210,39 @@ function renderReport(rows) {
     "| Strain 14,0–17,9 | `--color-strain` | Cao | ba vạch sóng |",
     "| Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |",
     "| Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |",
-    "| Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |",
+    "| Strain 0,0–5,9 | `--color-strain` | Ít vận động | vòng tròn nét đứt |",
+    "",
+    "## Dải Năng lượng không chỉ dựa vào màu",
+    "",
+    "Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượng pin. Quy tắc đầy đủ:",
+    "[`energy-ring.md`](energy-ring.md).",
+    "",
+    "| Số hiển thị | Token | Chữ đi kèm | Biểu tượng |",
+    "|---|---|---|---|",
+    "| 76–100 | `--color-energy-full` | Dồi dào | pin đầy |",
+    "| 51–75 | `--color-energy-ok` | Ổn | pin nửa |",
+    "| 26–50 | `--color-energy-low` | Đang cạn | pin yếu |",
+    "| 0–25 | `--color-energy-drained` | Cần nghỉ | pin kèm dấu cảnh báo |",
+    "",
+    "## Dải Căng thẳng và Năng lượng không chỉ dựa vào màu",
+    "",
+    "Trên biểu đồ, dải còn đọc được từ vị trí theo trục số 0–100 có vạch 25, 50, 75; ở mọi nơi khác,",
+    "màu luôn đi kèm chữ. Vận động và Không đo dùng thêm mẫu gạch chéo. Quy tắc đầy đủ:",
+    "[`charts.md`](charts.md).",
+    "",
+    "| Giá trị | Token | Chữ đi kèm | Mẫu |",
+    "|---|---|---|---|",
+    "| Căng thẳng 0–25 | `--color-stress-rest` | Nghỉ | cột đặc |",
+    "| Căng thẳng 26–50 | `--color-stress-low` | Thấp | cột đặc |",
+    "| Căng thẳng 51–75 | `--color-stress-medium` | Vừa | cột đặc |",
+    "| Căng thẳng 76–100 | `--color-stress-high` | Cao | cột đặc |",
+    "| Mẫu vận động | `--color-activity` | Vận động | gạch chéo trên nền đặc cùng màu viền |",
+    "| Không có nhịp tim | `--color-unmeasured` | Không đo | chỉ gạch chéo, không nền |",
+    "| Năng lượng 76–100 | `--color-energy-full` | Dồi dào | đường liền |",
+    "| Năng lượng 51–75 | `--color-energy-ok` | Ổn | đường liền |",
+    "| Năng lượng 26–50 | `--color-energy-low` | Đang cạn | đường liền |",
+    "| Năng lượng 0–25 (Kinetiq 5–25) | `--color-energy-drained` | Cần nghỉ | đường liền |",
+    "| Dải nền cá nhân μ±σ | `--color-chart-baseline` | Nền của bạn 49–60 ms | nền đặc, mép nét đứt `text-subtle` |",
     "",
     "## Bảng cặp màu",
     "",

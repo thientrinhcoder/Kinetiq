@@ -1,0 +1,54 @@
+{
+ "key": "strain-reduced-motion",
+ "story": "90",
+ "cases": [
+  "MT-90-23"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/strain?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Strain"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "activities",
+   "zones",
+   "heart-rate",
+   "load",
+   "details",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": true
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 33
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/strain?ngay=2026-12-01",
+ "verdict": "Đạt"
+}

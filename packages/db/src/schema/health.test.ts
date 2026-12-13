@@ -1,6 +1,6 @@
 import { describe, it } from "vitest";
 
-describe("schema health: cột chung của mười ba bảng cá nhân", () => {
+describe("schema health: cột chung của hai mươi bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
@@ -96,7 +96,7 @@ describe("schema health: source_hr_profiles", () => {
   it.todo("lỗi: hr_max_used_bpm 99 hoặc 241 bị CHECK source_hr_profiles_hr_max_check từ chối (23514)");
   it.todo("lỗi: zone3_floor_bpm không lớn hơn zone2_floor_bpm bị CHECK source_hr_profiles_zone_order_check từ chối");
   it.todo("lỗi: source ngoài 'garmin' bị CHECK source_hr_profiles_source_check từ chối");
-  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 13 bảng");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 20 bảng");
   it.todo("xoá user thì cascade xoá dòng source_hr_profiles");
 });
 
@@ -120,10 +120,19 @@ describe("schema health: notification_prefs", () => {
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu mười ba bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười ba bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu hai mươi bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên hai mươi bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
+});
+
+describe("derived_days", () => {
+  it.todo("khoá duy nhất (user_id, metric_date, kind, algo_version): ghi lần hai cùng khoá là upsert, không dòng trùng");
+  it.todo("CHECK: kind chỉ nhận stress hoặc energy; summary, calibration là object; series là mảng");
+  it.todo("CHECK: dòng energy bắt buộc carry là object, dòng stress phải có carry null");
+  it.todo("RLS ENABLE + FORCE với bốn policy: người khác đọc 0 dòng, không sửa, không xoá, không chèn dòng mang user_id của người khác");
+  it.todo("admin đọc được dòng của thành viên nhưng không ghi được");
+  it.todo("xoá người dùng thì cascade xoá dòng derived_days của người đó");
 });
 
 describe("schema health: lab_results", () => {

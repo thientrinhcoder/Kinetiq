@@ -1,0 +1,90 @@
+{
+  "ma_ca": "MT-83-08",
+  "method": "GET",
+  "url": "http://localhost:4960/api/metrics/fitness?date=2026-12-10",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 10,
+  "body_nhan": {
+    "screen": "fitness",
+    "date": "2026-12-10",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "updatedAt": "2026-12-12T12:14:56.687Z",
+    "metrics": [
+      {
+        "code": "fitness.vo2max",
+        "status": "ok",
+        "value": 51.9
+      },
+      {
+        "code": "fitness.vendor_age",
+        "status": "ok",
+        "value": 29
+      },
+      {
+        "code": "zones.hr_max",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "zones.hr_rest",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "zones.lthr",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "zones.method",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.endurance_score",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.hill_score",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.race_prediction",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.heat_acclimation",
+        "status": "unsupported",
+        "value": null
+      },
+      {
+        "code": "fitness.altitude_acclimation",
+        "status": "unsupported",
+        "value": null
+      }
+    ],
+    "series": [],
+    "hrZoneFloors": null,
+    "fitnessAgeComponents": {
+      "bmi": 23.1,
+      "restingHr": 53,
+      "vigorousDaysAvg": 2.8,
+      "vigorousMinutesAvg": 73
+    }
+  },
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3 kiểm tra)."
+}

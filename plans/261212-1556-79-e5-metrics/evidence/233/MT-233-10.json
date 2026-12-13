@@ -1,0 +1,71 @@
+{
+  "ma_ca": "MT-233-10",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today?date=2026-12-13",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 3,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "date",
+              "message": "Không xem được ngày trong tương lai."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today?date=12-12-2026",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 2,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "date",
+              "message": "Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/today",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json"
+      },
+      "body_gui": null,
+      "status": 401,
+      "thoi_gian_ms": 0,
+      "body_nhan": {
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+        }
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3 kiểm tra)."
+}

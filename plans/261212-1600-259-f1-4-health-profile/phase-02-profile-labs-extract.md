@@ -68,7 +68,7 @@ Nạp skill `claude-api` trước khi viết. Thêm `@anthropic-ai/sdk` vào `ap
 1. `FileInterceptor` với `memoryStorage`, giới hạn theo #260; kiểm MIME và chữ ký tệp (JPEG, PNG, WebP,
    PDF); `consent !== "true"` thì 400.
 2. Đếm lượt trong ngày giờ Việt Nam (bảng nhỏ `lab_extract_usage(user_id, day, count)` có RLS, migration
-   `0016`, hoặc bộ đếm có sẵn nếu repo đã có; luồng ghi lý do chọn). Quá lượt thì 429 tiếng Việt.
+   `0019`, hoặc bộ đếm có sẵn nếu repo đã có; luồng ghi lý do chọn). Quá lượt thì 429 tiếng Việt.
 3. Gọi Claude: ảnh hoặc PDF dạng base64, câu lệnh hệ thống tiếng Việt yêu cầu chỉ chép số in trên
    phiếu, không đoán, không nhận xét y khoa; đầu ra ép theo JSON schema (tool use) khớp
    `ExtractLabResultsResponseSchema`; ánh xạ tên trên phiếu sang mã `LAB_ANALYTES`, không khớp thì

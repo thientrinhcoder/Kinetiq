@@ -1,0 +1,678 @@
+{
+  "ma_ca": "MT-83-16",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/seed-7-2026-12-12",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 7,
+      "body_nhan": {
+        "activityId": "seed-7-2026-12-12",
+        "type": "cycling",
+        "name": "Đạp xe buổi sáng",
+        "startAt": "2026-12-12T00:10:00.000Z",
+        "date": "2026-12-12",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "isPr": false,
+        "metrics": [
+          {
+            "code": "workout.strain",
+            "status": "ok",
+            "value": 8.4
+          },
+          {
+            "code": "workout.muscular_load",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "workout.duration",
+            "status": "ok",
+            "value": 50
+          },
+          {
+            "code": "workout.moving",
+            "status": "ok",
+            "value": 49
+          },
+          {
+            "code": "workout.elapsed",
+            "status": "ok",
+            "value": 51
+          },
+          {
+            "code": "workout.distance",
+            "status": "ok",
+            "value": 16500
+          },
+          {
+            "code": "workout.speed_avg",
+            "status": "ok",
+            "value": 5.5
+          },
+          {
+            "code": "workout.speed_max",
+            "status": "ok",
+            "value": 7.7
+          },
+          {
+            "code": "workout.gap",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.hr_avg",
+            "status": "ok",
+            "value": 135
+          },
+          {
+            "code": "workout.hr_max",
+            "status": "ok",
+            "value": 157
+          },
+          {
+            "code": "workout.hr_min",
+            "status": "ok",
+            "value": 90
+          },
+          {
+            "code": "workout.power_avg",
+            "status": "ok",
+            "value": 182
+          },
+          {
+            "code": "workout.power_max",
+            "status": "ok",
+            "value": 520
+          },
+          {
+            "code": "workout.power_norm",
+            "status": "ok",
+            "value": 197
+          },
+          {
+            "code": "workout.cadence_avg",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.cadence_max",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.running_dynamics.ground_contact",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.running_dynamics.vertical_oscillation",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.running_dynamics.vertical_ratio",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.running_dynamics.stride_length",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.elevation_gain",
+            "status": "ok",
+            "value": 45
+          },
+          {
+            "code": "workout.elevation_loss",
+            "status": "ok",
+            "value": 78
+          },
+          {
+            "code": "workout.elevation_min",
+            "status": "ok",
+            "value": 6
+          },
+          {
+            "code": "workout.elevation_max",
+            "status": "ok",
+            "value": 12
+          },
+          {
+            "code": "workout.te_aerobic",
+            "status": "ok",
+            "value": 2.7
+          },
+          {
+            "code": "workout.te_anaerobic",
+            "status": "ok",
+            "value": 0.6
+          },
+          {
+            "code": "workout.te_label",
+            "status": "ok",
+            "value": null,
+            "text": "TEMPO"
+          },
+          {
+            "code": "workout.vendor_load",
+            "status": "ok",
+            "value": 78
+          },
+          {
+            "code": "workout.kcal",
+            "status": "ok",
+            "value": 450
+          },
+          {
+            "code": "workout.kcal_bmr",
+            "status": "ok",
+            "value": 57
+          },
+          {
+            "code": "workout.intensity_min.moderate",
+            "status": "ok",
+            "value": 15
+          },
+          {
+            "code": "workout.intensity_min.vigorous",
+            "status": "ok",
+            "value": 10
+          },
+          {
+            "code": "workout.body_battery_delta",
+            "status": "ok",
+            "value": -8
+          },
+          {
+            "code": "workout.water_loss_est",
+            "status": "ok",
+            "value": 700
+          },
+          {
+            "code": "workout.stamina_begin",
+            "status": "ok",
+            "value": 100
+          },
+          {
+            "code": "workout.stamina_end",
+            "status": "ok",
+            "value": 75
+          },
+          {
+            "code": "workout.stamina_min",
+            "status": "ok",
+            "value": 73
+          },
+          {
+            "code": "workout.impact_load",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.temp_avg",
+            "status": "ok",
+            "value": 27.8
+          },
+          {
+            "code": "workout.temp_min",
+            "status": "ok",
+            "value": 25
+          },
+          {
+            "code": "workout.temp_max",
+            "status": "ok",
+            "value": 30
+          },
+          {
+            "code": "workout.recovery_hr",
+            "status": "ok",
+            "value": 115
+          },
+          {
+            "code": "workout.rpe",
+            "status": "ok",
+            "value": 7
+          },
+          {
+            "code": "workout.feel",
+            "status": "ok",
+            "value": 50
+          },
+          {
+            "code": "workout.compliance",
+            "status": "unsupported",
+            "value": null
+          }
+        ],
+        "splitSummaries": [],
+        "hrZones": [
+          {
+            "zone": 1,
+            "minutes": 5
+          },
+          {
+            "zone": 2,
+            "minutes": 17.5
+          },
+          {
+            "zone": 3,
+            "minutes": 20
+          },
+          {
+            "zone": 4,
+            "minutes": 6.5
+          },
+          {
+            "zone": 5,
+            "minutes": 1
+          }
+        ],
+        "powerZones": [
+          {
+            "zone": 1,
+            "minutes": 5
+          },
+          {
+            "zone": 2,
+            "minutes": 15
+          },
+          {
+            "zone": 3,
+            "minutes": 17.5
+          },
+          {
+            "zone": 4,
+            "minutes": 10
+          },
+          {
+            "zone": 5,
+            "minutes": 2.5
+          }
+        ],
+        "bestSplits": [],
+        "strengthSets": [],
+        "planSteps": [],
+        "route": {
+          "status": "unsupported"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/25003648031",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 6,
+      "body_nhan": {
+        "activityId": "25003648031",
+        "type": "trail_running",
+        "name": "Da Lat Trail Running",
+        "startAt": "2026-11-08T00:33:00.000Z",
+        "date": "2026-11-08",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "isPr": false,
+        "metrics": [
+          {
+            "code": "workout.strain",
+            "status": "ok",
+            "value": 5.1
+          },
+          {
+            "code": "workout.muscular_load",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "workout.duration",
+            "status": "ok",
+            "value": 63
+          },
+          {
+            "code": "workout.moving",
+            "status": "ok",
+            "value": 59
+          },
+          {
+            "code": "workout.elapsed",
+            "status": "ok",
+            "value": 63
+          },
+          {
+            "code": "workout.distance",
+            "status": "ok",
+            "value": 5067
+          },
+          {
+            "code": "workout.speed_avg",
+            "status": "ok",
+            "value": 1.35
+          },
+          {
+            "code": "workout.speed_max",
+            "status": "ok",
+            "value": 3.72
+          },
+          {
+            "code": "workout.gap",
+            "status": "ok",
+            "value": 1.43
+          },
+          {
+            "code": "workout.hr_avg",
+            "status": "ok",
+            "value": 104
+          },
+          {
+            "code": "workout.hr_max",
+            "status": "ok",
+            "value": 134
+          },
+          {
+            "code": "workout.hr_min",
+            "status": "ok",
+            "value": 71
+          },
+          {
+            "code": "workout.power_avg",
+            "status": "ok",
+            "value": 116
+          },
+          {
+            "code": "workout.power_max",
+            "status": "ok",
+            "value": 324
+          },
+          {
+            "code": "workout.power_norm",
+            "status": "ok",
+            "value": 148
+          },
+          {
+            "code": "workout.cadence_avg",
+            "status": "ok",
+            "value": 106
+          },
+          {
+            "code": "workout.cadence_max",
+            "status": "ok",
+            "value": 212
+          },
+          {
+            "code": "workout.running_dynamics.ground_contact",
+            "status": "ok",
+            "value": 290.8
+          },
+          {
+            "code": "workout.running_dynamics.vertical_oscillation",
+            "status": "ok",
+            "value": 6.3
+          },
+          {
+            "code": "workout.running_dynamics.vertical_ratio",
+            "status": "ok",
+            "value": 8.8
+          },
+          {
+            "code": "workout.running_dynamics.stride_length",
+            "status": "ok",
+            "value": 77
+          },
+          {
+            "code": "workout.elevation_gain",
+            "status": "ok",
+            "value": 126
+          },
+          {
+            "code": "workout.elevation_loss",
+            "status": "ok",
+            "value": 115
+          },
+          {
+            "code": "workout.elevation_min",
+            "status": "ok",
+            "value": 1499
+          },
+          {
+            "code": "workout.elevation_max",
+            "status": "ok",
+            "value": 1572
+          },
+          {
+            "code": "workout.te_aerobic",
+            "status": "ok",
+            "value": 1.7
+          },
+          {
+            "code": "workout.te_anaerobic",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "workout.te_label",
+            "status": "ok",
+            "value": null,
+            "text": "RECOVERY"
+          },
+          {
+            "code": "workout.vendor_load",
+            "status": "ok",
+            "value": 18
+          },
+          {
+            "code": "workout.kcal",
+            "status": "ok",
+            "value": 335
+          },
+          {
+            "code": "workout.kcal_bmr",
+            "status": "ok",
+            "value": 83
+          },
+          {
+            "code": "workout.intensity_min.moderate",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "code": "workout.intensity_min.vigorous",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "code": "workout.body_battery_delta",
+            "status": "ok",
+            "value": -7
+          },
+          {
+            "code": "workout.water_loss_est",
+            "status": "ok",
+            "value": 435
+          },
+          {
+            "code": "workout.stamina_begin",
+            "status": "ok",
+            "value": 95
+          },
+          {
+            "code": "workout.stamina_end",
+            "status": "ok",
+            "value": 91
+          },
+          {
+            "code": "workout.stamina_min",
+            "status": "ok",
+            "value": 91
+          },
+          {
+            "code": "workout.impact_load",
+            "status": "ok",
+            "value": 5170
+          },
+          {
+            "code": "workout.temp_avg",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.temp_min",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.temp_max",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.recovery_hr",
+            "status": "ok",
+            "value": 19
+          },
+          {
+            "code": "workout.rpe",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.feel",
+            "status": "no_data",
+            "value": null
+          },
+          {
+            "code": "workout.compliance",
+            "status": "no_data",
+            "value": null
+          }
+        ],
+        "splitSummaries": [
+          {
+            "splitType": "RWD_STAND",
+            "noOfSplits": 30,
+            "durationMin": 3.2,
+            "movingMin": 0,
+            "distanceM": 46.1,
+            "avgSpeedMps": 0.24,
+            "maxSpeedMps": 0,
+            "avgHr": 93,
+            "maxHr": 118,
+            "avgPowerW": 0,
+            "avgCadence": 0,
+            "elevationGainM": 0,
+            "elevationLossM": 0,
+            "kcal": 12
+          },
+          {
+            "splitType": "RWD_RUN",
+            "noOfSplits": 26,
+            "durationMin": 15.1,
+            "movingMin": 14.6,
+            "distanceM": 1798.6,
+            "avgSpeedMps": 1.99,
+            "maxSpeedMps": 3.72,
+            "avgHr": 106,
+            "maxHr": 134,
+            "avgPowerW": 189,
+            "avgCadence": 151.2,
+            "elevationGainM": 21,
+            "elevationLossM": 74,
+            "kcal": 106
+          },
+          {
+            "splitType": "RWD_WALK",
+            "noOfSplits": 50,
+            "durationMin": 44.4,
+            "movingMin": 43.4,
+            "distanceM": 3221.9,
+            "avgSpeedMps": 1.21,
+            "maxSpeedMps": 2.04,
+            "avgHr": 104,
+            "maxHr": 130,
+            "avgPowerW": 99,
+            "avgCadence": 99.7,
+            "elevationGainM": 106,
+            "elevationLossM": 41,
+            "kcal": 218
+          }
+        ],
+        "hrZones": [
+          {
+            "zone": 1,
+            "minutes": 42.5
+          },
+          {
+            "zone": 2,
+            "minutes": 6
+          },
+          {
+            "zone": 3,
+            "minutes": 0
+          },
+          {
+            "zone": 4,
+            "minutes": 0
+          },
+          {
+            "zone": 5,
+            "minutes": 0
+          }
+        ],
+        "powerZones": [
+          {
+            "zone": 1,
+            "minutes": 3.9
+          },
+          {
+            "zone": 2,
+            "minutes": 0.6
+          },
+          {
+            "zone": 3,
+            "minutes": 0.7
+          },
+          {
+            "zone": 4,
+            "minutes": 0
+          },
+          {
+            "zone": 5,
+            "minutes": 0
+          }
+        ],
+        "bestSplits": [
+          {
+            "distanceM": 1000,
+            "durationSec": 562.4769897460938
+          },
+          {
+            "distanceM": 1609,
+            "durationSec": 983.5449829101562
+          },
+          {
+            "distanceM": 5000,
+            "durationSec": 3690.843994140625
+          }
+        ],
+        "strengthSets": [],
+        "planSteps": [],
+        "route": {
+          "status": "unsupported"
+        }
+      }
+    }
+  ],
+  "ghi_chu_qa": "Ghi chú: 'RPE thô 70' không có trong phản hồi API (chỉ có giá trị đã chuẩn hoá), kiểm riêng ở raw_payloads. Kết quả QA: ĐẠT (8/8 kiểm tra)."
+}

@@ -1,7 +1,7 @@
 # Manual test: chiều cao và hút thuốc trong hồ sơ (`GET/PUT /api/me/profile`)
 
 Phục vụ story #262. Hợp đồng: `ProfileSchema` (`heightCm`, `smokingStatus`, `smokingQuitYear`, `HEIGHT_CM_RANGE`) trong
-`packages/contracts/src/scores.ts`. Migration: `packages/db/drizzle/0014_profiles_height_smoking.sql`. Cách tạo tài
+`packages/contracts/src/scores.ts`. Migration: `packages/db/drizzle/0017_profiles_height_smoking.sql`. Cách tạo tài
 khoản, hàm `login`/`call`/`db` dùng lại từ
 [profile-api.md của E3](../../261210-1640-51-e3-core-scores/manual-tests/profile-api.md).
 

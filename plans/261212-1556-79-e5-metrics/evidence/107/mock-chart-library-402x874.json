@@ -1,0 +1,76 @@
+{
+ "key": "chart-library",
+ "story": "107",
+ "cases": [
+  "MT-107-02",
+  "MT-107-03",
+  "MT-107-04",
+  "MT-107-05",
+  "MT-107-06",
+  "MT-107-07",
+  "MT-107-08",
+  "MT-106-04",
+  "MT-106-05",
+  "MT-106-06",
+  "MT-106-07",
+  "MT-106-08",
+  "MT-106-09",
+  "MT-106-10",
+  "MT-106-11",
+  "MT-106-12",
+  "MT-84-08"
+ ],
+ "size": "402x874",
+ "url": "/thu-bieu-do",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thư viện biểu đồ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 166,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 55,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "Nền của bạn 48–60 ms · 3 ngày không có dữ liệu"
+ ],
+ "foundForbidden": [],
+ "extra": {
+  "robots": "noindex, nofollow",
+  "h2": [
+   "Vòng điểm nhỏ",
+   "Bộ chọn khoảng",
+   "Xu hướng",
+   "Trong ngày",
+   "Giai đoạn ngủ",
+   "Vùng nhịp tim",
+   "Bản đồ"
+  ],
+  "charts": 36,
+  "busy": 8,
+  "urlAfter7": "/thu-bieu-do?khoang=7"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 27
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/thu-bieu-do?khoang=7",
+ "verdict": "Lỗi",
+ "evidence": "evidence/107/MT-107-04-402x874.png"
+}

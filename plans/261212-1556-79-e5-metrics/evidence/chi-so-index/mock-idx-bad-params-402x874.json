@@ -1,0 +1,45 @@
+{
+ "key": "idx-bad-params",
+ "story": "chi-so-index",
+ "cases": [
+  "MT-IDX-03"
+ ],
+ "size": "402x874",
+ "url": "/chi-so?ngay=abc&khoang=7",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Chỉ số"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 122,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "finalUrl": "/chi-so?khoang=7"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 42
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so?khoang=7",
+ "verdict": "Đạt"
+}

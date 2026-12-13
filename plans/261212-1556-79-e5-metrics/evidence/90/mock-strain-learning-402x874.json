@@ -1,0 +1,56 @@
+{
+ "key": "strain-learning",
+ "story": "90",
+ "cases": [
+  "MT-90-08",
+  "MT-91-03"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/strain?ngay=2026-12-01&kich-ban=learning",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Strain"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "activities",
+   "zones",
+   "heart-rate",
+   "load",
+   "details",
+   "trends",
+   "range"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 2,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/strain?ngay=2026-12-01&kich-ban=learning",
+ "verdict": "Đạt",
+ "evidence": "evidence/90/MT-90-08b-402x874.png"
+}

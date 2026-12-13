@@ -43,4 +43,4 @@ export {
   MOCK_SYNC_RUN_MS,
   type MockDataSourceOptions,
 } from "./mock";
-export type { DataSource, LabExtractUpload } from "./types";
+export type { DataSource, LabExtractUpload, MetricTrendQuery } from "./types";

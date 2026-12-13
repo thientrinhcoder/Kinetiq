@@ -14,10 +14,19 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
 /**
  * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
  * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
- * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `labResult` dùng mã dòng `lab_results`
- * của B (tham số `:id`).
+ * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `metricScreen` gọi lần lượt từng màn
+ * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
+ * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`).
  */
-export type RouteTarget = "user" | "passkey" | "syncRun" | "scoreDate" | "labResult";
+export type RouteTarget =
+  | "user"
+  | "passkey"
+  | "syncRun"
+  | "scoreDate"
+  | "metricScreen"
+  | "trend"
+  | "activity"
+  | "labResult";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -54,7 +63,23 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/today": {
     access: "session",
     target: "scoreDate",
-    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động của B",
+    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động, Năng lượng và Căng thẳng hôm qua của B",
+  },
+  "GET /api/metrics/catalog": { access: "session", note: "danh mục tĩnh, không có dữ liệu người dùng" },
+  "GET /api/metrics/trend": {
+    access: "session",
+    target: "trend",
+    note: "query mang chỉ số và ngày B có số: A nhận xu hướng của A, không thấy số đo hay mã của B",
+  },
+  "GET /api/metrics/:screen": {
+    access: "session",
+    target: "metricScreen",
+    note: "sáu màn Chỉ số với ngày B có dữ liệu: A chỉ thấy số của A, không thấy chỉ số, chuỗi, hoạt động hay cảnh báo của B",
+  },
+  "GET /api/activities/:id": {
+    access: "session",
+    target: "activity",
+    note: "đường dẫn mang mã hoạt động của B: phải 404",
   },
   "GET /api/scores/:date": {
     access: "session",

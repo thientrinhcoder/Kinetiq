@@ -1,10 +1,15 @@
-// Đọc `raw_payloads` đã lưu, chuẩn hoá và ghi bốn bảng chuẩn hoá cho một khoảng ngày. Mọi hàm chạy
+// Đọc `raw_payloads` đã lưu, chuẩn hoá và ghi chín bảng chuẩn hoá cho một khoảng ngày. Mọi hàm chạy
 // trong transaction của `withUserContext` của chính người đang đồng bộ; RLS chặn mọi dòng của người
 // khác. Đồng bộ (`syncUser`) và chuẩn hoá lại (`renormalize`) dùng chung đường này nên cho cùng kết quả.
 // Hồ sơ nhịp tim (`source_hr_profiles`) không theo ngày: `replaceHrProfile` ghi, `readHrProfile` đọc.
 import {
   activities,
+  activityDetails,
+  bodyMeasurements,
+  cycleDays,
   dailyMetrics,
+  daySeries,
+  fitnessMetrics,
   hrSamples,
   rawPayloads,
   sleeps,
@@ -16,6 +21,8 @@ import {
 } from "@kinetiq/db";
 import type { ProfileInput } from "@kinetiq/scoring";
 import {
+  ACTIVITY_DETAIL_ENDPOINT_PREFIX,
+  activityIdOfDetailEndpoint,
   HR_ZONES_ENDPOINT,
   normalizeGarmin,
   normalizeGarminHrProfile,
@@ -25,7 +32,7 @@ import {
   type NormalizedGarminData,
   type NormalizedHrProfile,
 } from "@kinetiq/sources";
-import { and, asc, desc, eq, getTableColumns, gte, lt, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, like, lt, lte, sql, type SQL } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { canonicalHash } from "./canonical-json.js";
 
@@ -39,10 +46,25 @@ export interface NormalizedCounts {
   sleeps: number;
   hrSamples: number;
   activities: number;
+  daySeries: number;
+  activityDetails: number;
+  fitnessMetrics: number;
+  bodyMeasurements: number;
+  cycleDays: number;
 }
 
-/** Bốn bảng chuẩn hoá theo thứ tự in và băm. */
-export const NORMALIZED_TABLES = ["daily_metrics", "sleeps", "hr_samples", "activities"] as const;
+/** Chín bảng chuẩn hoá theo thứ tự in và băm. */
+export const NORMALIZED_TABLES = [
+  "daily_metrics",
+  "sleeps",
+  "hr_samples",
+  "activities",
+  "day_series",
+  "activity_details",
+  "fitness_metrics",
+  "body_measurements",
+  "cycle_days",
+] as const;
 export type NormalizedTable = (typeof NORMALIZED_TABLES)[number];
 
 const NORMALIZERS: Record<DataSource, (rows: GarminRawPayloadRow[], range: DateRange) => NormalizedGarminData> = {
@@ -83,6 +105,37 @@ export async function readRawPayloads(tx: UserTransaction, scope: UserSourceRang
     .orderBy(asc(rawPayloads.fetchedAt), asc(rawPayloads.endpoint), asc(rawPayloads.windowStart), asc(rawPayloads.id));
 }
 
+/**
+ * Mã buổi tập đã có bản thô `activity-detail` trong khoảng (nới một ngày mỗi phía như `readRawPayloads`):
+ * đồng bộ không kéo lại chi tiết của các buổi này. `refreshFrom`: bản thô có ngày buổi tập từ ngày này trở
+ * đi không tính là đã có, để đồng bộ kéo lại chi tiết của buổi gần đây (bắt sửa đổi trên nguồn).
+ */
+export async function readKnownActivityDetailIds(
+  tx: UserTransaction,
+  scope: UserSourceRange,
+  { refreshFrom }: { refreshFrom?: string } = {},
+): Promise<Set<string>> {
+  const rows = await tx
+    .select({ endpoint: rawPayloads.endpoint })
+    .from(rawPayloads)
+    .where(
+      and(
+        eq(rawPayloads.userId, scope.userId),
+        eq(rawPayloads.source, scope.source),
+        like(rawPayloads.endpoint, `${ACTIVITY_DETAIL_ENDPOINT_PREFIX}%`),
+        lte(rawPayloads.windowStart, shiftDate(scope.to, 1)),
+        gte(rawPayloads.windowEnd, shiftDate(scope.from, -1)),
+        ...(refreshFrom ? [lt(rawPayloads.windowStart, refreshFrom)] : []),
+      ),
+    );
+  const ids = new Set<string>();
+  for (const { endpoint } of rows) {
+    const id = activityIdOfDetailEndpoint(endpoint);
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
 /** `set` của `on conflict do update`: mọi cột lấy từ `excluded`, trừ khoá, `id`, `created_at`. */
 function excludedSet(table: PgTable, skip: readonly string[]): Record<string, SQL> {
   const set: Record<string, SQL> = {};
@@ -110,6 +163,11 @@ export interface RemovedNormalizedRows {
   sleeps: { sleepDate: string; sleepEnd: Date }[];
   hrSamples: { ts: Date }[];
   activities: { startAt: Date; durationSeconds: number }[];
+  daySeries: { metricDate: string }[];
+  activityDetails: { startAt: Date }[];
+  fitnessMetrics: { metricDate: string }[];
+  bodyMeasurements: { measureDate: string }[];
+  cycleDays: { cycleDate: string }[];
 }
 
 export interface ReplacedNormalizedRange {
@@ -121,7 +179,7 @@ export interface ReplacedNormalizedRange {
 }
 
 /**
- * Chuẩn hoá các dòng thô đã lưu của khoảng rồi thay đúng các dòng chuẩn hoá của khoảng đó: upsert bốn
+ * Chuẩn hoá các dòng thô đã lưu của khoảng rồi thay đúng các dòng chuẩn hoá của khoảng đó: upsert chín
  * bảng theo khoá chống trùng (kèm `raw_payload_id`, `updated_at = now()`), sau đó xoá dòng trong khoảng
  * không được ghi ở bước này (`updated_at` trước `now()` của transaction), tức dòng đã biến mất khỏi nguồn.
  * Dòng còn nguyên giữ `id` và `created_at`; số dòng không đổi khi nguồn không đổi.
@@ -184,12 +242,68 @@ async function upsertNormalized(
         set: excludedSet(activities, ["id", "userId", "source", "sourceActivityId", "createdAt"]),
       });
   }
+  for (const part of chunks(data.daySeries)) {
+    await tx
+      .insert(daySeries)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [daySeries.userId, daySeries.source, daySeries.metricDate, daySeries.kind],
+        set: excludedSet(daySeries, ["id", "userId", "source", "metricDate", "kind", "createdAt"]),
+      });
+  }
+  // Sau `activities`: khoá ngoại (user_id, source, source_activity_id) cần buổi tập có trước.
+  for (const part of chunks(data.activityDetails)) {
+    await tx
+      .insert(activityDetails)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [activityDetails.userId, activityDetails.source, activityDetails.sourceActivityId],
+        set: excludedSet(activityDetails, ["id", "userId", "source", "sourceActivityId", "createdAt"]),
+      });
+  }
+  for (const part of chunks(data.fitnessMetrics)) {
+    await tx
+      .insert(fitnessMetrics)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [fitnessMetrics.userId, fitnessMetrics.source, fitnessMetrics.metricDate],
+        set: excludedSet(fitnessMetrics, ["id", "userId", "source", "metricDate", "createdAt"]),
+      });
+  }
+  for (const part of chunks(data.bodyMeasurements)) {
+    await tx
+      .insert(bodyMeasurements)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [bodyMeasurements.userId, bodyMeasurements.source, bodyMeasurements.measureDate],
+        set: excludedSet(bodyMeasurements, ["id", "userId", "source", "measureDate", "createdAt"]),
+      });
+  }
+  for (const part of chunks(data.cycleDays)) {
+    await tx
+      .insert(cycleDays)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [cycleDays.userId, cycleDays.source, cycleDays.cycleDate],
+        set: excludedSet(cycleDays, ["id", "userId", "source", "cycleDate", "createdAt"]),
+      });
+  }
 
+  return countsOf(data);
+}
+
+/** Số phần tử mỗi bảng của một kết quả chuẩn hoá. */
+export function countsOf(data: NormalizedGarminData): NormalizedCounts {
   return {
     dailyMetrics: data.dailyMetrics.length,
     sleeps: data.sleeps.length,
     hrSamples: data.hrSamples.length,
     activities: data.activities.length,
+    daySeries: data.daySeries.length,
+    activityDetails: data.activityDetails.length,
+    fitnessMetrics: data.fitnessMetrics.length,
+    bodyMeasurements: data.bodyMeasurements.length,
+    cycleDays: data.cycleDays.length,
   };
 }
 
@@ -221,6 +335,36 @@ function rangeWhere(scope: UserSourceRange) {
       gte(activities.startAt, start),
       lt(activities.startAt, end),
     ),
+    day_series: and(
+      eq(daySeries.userId, scope.userId),
+      eq(daySeries.source, scope.source),
+      gte(daySeries.metricDate, scope.from),
+      lte(daySeries.metricDate, scope.to),
+    ),
+    activity_details: and(
+      eq(activityDetails.userId, scope.userId),
+      eq(activityDetails.source, scope.source),
+      gte(activityDetails.startAt, start),
+      lt(activityDetails.startAt, end),
+    ),
+    fitness_metrics: and(
+      eq(fitnessMetrics.userId, scope.userId),
+      eq(fitnessMetrics.source, scope.source),
+      gte(fitnessMetrics.metricDate, scope.from),
+      lte(fitnessMetrics.metricDate, scope.to),
+    ),
+    body_measurements: and(
+      eq(bodyMeasurements.userId, scope.userId),
+      eq(bodyMeasurements.source, scope.source),
+      gte(bodyMeasurements.measureDate, scope.from),
+      lte(bodyMeasurements.measureDate, scope.to),
+    ),
+    cycle_days: and(
+      eq(cycleDays.userId, scope.userId),
+      eq(cycleDays.source, scope.source),
+      gte(cycleDays.cycleDate, scope.from),
+      lte(cycleDays.cycleDate, scope.to),
+    ),
   } satisfies Record<NormalizedTable, SQL | undefined>;
 }
 
@@ -231,6 +375,11 @@ function rangeWhere(scope: UserSourceRange) {
 async function deleteStaleNormalized(tx: UserTransaction, scope: UserSourceRange): Promise<RemovedNormalizedRows> {
   const where = rangeWhere(scope);
   const stale = (column: PgColumn, cond: SQL | undefined) => and(cond, lt(column, sql`now()`));
+  // Chi tiết trước buổi tập: xoá buổi tập cũng cascade chi tiết, nên xoá trước để đếm đúng dòng đã xoá.
+  const removedDetails = await tx
+    .delete(activityDetails)
+    .where(stale(activityDetails.updatedAt, where.activity_details))
+    .returning({ startAt: activityDetails.startAt });
   return {
     dailyMetrics: await tx
       .delete(dailyMetrics)
@@ -248,18 +397,42 @@ async function deleteStaleNormalized(tx: UserTransaction, scope: UserSourceRange
       .delete(activities)
       .where(stale(activities.updatedAt, where.activities))
       .returning({ startAt: activities.startAt, durationSeconds: activities.durationSeconds }),
+    daySeries: await tx
+      .delete(daySeries)
+      .where(stale(daySeries.updatedAt, where.day_series))
+      .returning({ metricDate: daySeries.metricDate }),
+    activityDetails: removedDetails,
+    fitnessMetrics: await tx
+      .delete(fitnessMetrics)
+      .where(stale(fitnessMetrics.updatedAt, where.fitness_metrics))
+      .returning({ metricDate: fitnessMetrics.metricDate }),
+    bodyMeasurements: await tx
+      .delete(bodyMeasurements)
+      .where(stale(bodyMeasurements.updatedAt, where.body_measurements))
+      .returning({ measureDate: bodyMeasurements.measureDate }),
+    cycleDays: await tx
+      .delete(cycleDays)
+      .where(stale(cycleDays.updatedAt, where.cycle_days))
+      .returning({ cycleDate: cycleDays.cycleDate }),
   };
 }
 
-/** Xoá dòng chuẩn hoá của khoảng ở bốn bảng (bản thô giữ nguyên). */
+/** Xoá dòng chuẩn hoá của khoảng ở chín bảng (bản thô giữ nguyên). */
 export async function deleteNormalizedRange(tx: UserTransaction, scope: UserSourceRange): Promise<NormalizedCounts> {
   const where = rangeWhere(scope);
   const count = async (table: PgTable, cond: SQL | undefined) => (await tx.delete(table).where(cond)).rowCount ?? 0;
+  // Chi tiết trước buổi tập (khoá ngoại cascade) để số dòng đã xoá của từng bảng đúng.
+  const activityDetailsDeleted = await count(activityDetails, where.activity_details);
   return {
     dailyMetrics: await count(dailyMetrics, where.daily_metrics),
     sleeps: await count(sleeps, where.sleeps),
     hrSamples: await count(hrSamples, where.hr_samples),
     activities: await count(activities, where.activities),
+    daySeries: await count(daySeries, where.day_series),
+    activityDetails: activityDetailsDeleted,
+    fitnessMetrics: await count(fitnessMetrics, where.fitness_metrics),
+    bodyMeasurements: await count(bodyMeasurements, where.body_measurements),
+    cycleDays: await count(cycleDays, where.cycle_days),
   };
 }
 
@@ -277,7 +450,7 @@ function contentColumns(table: PgTable): Record<string, PgColumn> {
   );
 }
 
-/** Băm nội dung bốn bảng trong khoảng; giống nhau nghĩa là dữ liệu chuẩn hoá giống hệt. */
+/** Băm nội dung chín bảng trong khoảng; giống nhau nghĩa là dữ liệu chuẩn hoá giống hệt. */
 export async function digestNormalizedRange(
   tx: UserTransaction,
   scope: UserSourceRange,
@@ -300,6 +473,37 @@ export async function digestNormalizedRange(
         .from(activities)
         .where(where.activities)
         .orderBy(asc(activities.sourceActivityId)),
+    ),
+    day_series: digest(
+      await tx
+        .select(contentColumns(daySeries))
+        .from(daySeries)
+        .where(where.day_series)
+        .orderBy(asc(daySeries.metricDate), asc(daySeries.kind)),
+    ),
+    activity_details: digest(
+      await tx
+        .select(contentColumns(activityDetails))
+        .from(activityDetails)
+        .where(where.activity_details)
+        .orderBy(asc(activityDetails.sourceActivityId)),
+    ),
+    fitness_metrics: digest(
+      await tx
+        .select(contentColumns(fitnessMetrics))
+        .from(fitnessMetrics)
+        .where(where.fitness_metrics)
+        .orderBy(asc(fitnessMetrics.metricDate)),
+    ),
+    body_measurements: digest(
+      await tx
+        .select(contentColumns(bodyMeasurements))
+        .from(bodyMeasurements)
+        .where(where.body_measurements)
+        .orderBy(asc(bodyMeasurements.measureDate)),
+    ),
+    cycle_days: digest(
+      await tx.select(contentColumns(cycleDays)).from(cycleDays).where(where.cycle_days).orderBy(asc(cycleDays.cycleDate)),
     ),
   };
 }

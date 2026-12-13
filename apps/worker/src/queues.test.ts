@@ -44,3 +44,10 @@ describe("worker: hàng đợi recompute-history", () => {
   it.todo("lỗi: assertRecomputeHistoryJob từ chối thiếu userId, algoVersion '1.1', cursorDate '2026-02-30', toDate không phải chuỗi");
   it.todo("lỗi: assertRecomputeHistoryJob từ chối cursorDate sau toDate");
 });
+
+describe("recompute-derived", () => {
+  it.todo("QUEUE_OPTIONS có recompute-derived policy standard để job chờ của cùng người không bị bỏ");
+  it.todo("assertRecomputeDerivedJob nhận userId và ít nhất một ngày YYYY-MM-DD có thật; sai thì ném TypeError tiếng Việt");
+  it.todo("sendRecomputeDerived dùng id cố định từ <user>:<id job recompute-scores>: gửi lại trả null");
+});
+

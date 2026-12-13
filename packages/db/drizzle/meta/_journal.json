@@ -103,22 +103,43 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1797128222918,
-      "tag": "0014_profiles_height_smoking",
+      "when": 1797069385483,
+      "tag": "0014_metric_detail_tables",
       "breakpoints": true
     },
     {
       "idx": 15,
       "version": "7",
-      "when": 1797128357377,
-      "tag": "0015_lab_results",
+      "when": 1797071773577,
+      "tag": "0015_derived_days",
       "breakpoints": true
     },
     {
       "idx": 16,
       "version": "7",
+      "when": 1797072952004,
+      "tag": "0016_day_series_nap_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797128222918,
+      "tag": "0017_profiles_height_smoking",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797128357377,
+      "tag": "0018_lab_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
       "when": 1797130059836,
-      "tag": "0016_lab_extract_usage",
+      "tag": "0019_lab_extract_usage",
       "breakpoints": true
     }
   ]

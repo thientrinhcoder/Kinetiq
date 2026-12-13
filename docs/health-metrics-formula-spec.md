@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.1.0** · Soạn 14/11/2026, cập nhật 11/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.2.0** · Soạn 14/11/2026, cập nhật 12/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 Tài liệu này là nguồn chuẩn duy nhất để đội phát triển cài đặt `packages/scoring` và lớp luật khuyến
@@ -21,7 +21,7 @@ riêng của Garmin chỉ hiển thị để đối chiếu.
 | Kinetiq | Tương đương Whoop | Tương đương Garmin | Khác biệt chính |
 |---|---|---|---|
 | Hồi phục 0–100% | Recovery (xanh ≥ 67, vàng 34–66, đỏ ≤ 33) | Training Readiness, Body Battery sáng | Chỉ dùng HRV, nhịp nghỉ, giấc ngủ, nhịp thở so với nền cá nhân; giống nhau cho mọi thiết bị |
-| Giấc ngủ 0–100% | Sleep Performance (ngủ thực / nhu cầu) | Sleep Score | Thang giống Whoop; Sleep Score Garmin hiển thị phụ |
+| Giấc ngủ 0–100% | Sleep Performance (ngủ thực / nhu cầu) | Sleep Score | Thang giống Whoop. Màn Hôm nay hiển thị Sleep Score của Garmin ở vòng Giấc ngủ (từ 13/12/2026); điểm Giấc ngủ Kinetiq của mục 5 vẫn tính và dùng nội bộ cho Hồi phục, nhu cầu ngủ, giờ đi ngủ và luật khuyến nghị, công thức không đổi |
 | Strain 0–21 | Day Strain, Activity Strain | Training Load, Acute Load | Thang log 0–21 từ TRIMP nhịp tim |
 | Strain mục tiêu | Strain Coach | Suggested workout | Theo Hồi phục và tỷ lệ tải 7/28 ngày |
 | Tải 7/28 ngày | — | Acute Load, Load Ratio | EWMA, không phải tổng thô |
@@ -415,13 +415,16 @@ x      = clamp((HR − HRrest) / (HRmax − HRrest), 0, 1)                      
 ### 6.2 TRIMP theo Banister
 
 ```
-TRIMP = Σ Δtᵢ × xᵢ × 0,64 × e^(b × xᵢ)    với mọi mẫu có xᵢ ≥ 0,30
+TRIMP = Σ Δtᵢ × xᵢ × 0,64 × e^(b × xᵢ)    với mọi mẫu có xᵢ ≥ 0,20
 b     = 1,92 (nam) · 1,67 (nữ) · 1,80 (không khai báo)
 Δtᵢ   = phút tới mẫu kế tiếp, tối đa 5 phút (khoảng hở dài hơn coi như không đeo)
 ```
 
-Bỏ mẫu dưới 30% dự trữ (mức rất nhẹ theo ACSM) để nhịp tim lúc ngồi yên suốt 16 giờ không cộng thành
-một buổi tập.
+Bỏ mẫu dưới 20% dự trữ để nhịp tim lúc ngồi yên suốt 16 giờ không cộng thành một buổi tập. Ngưỡng 0,20
+(khoảng 79 bpm với HRmax 188, HRrest 52) giữ lại mức nhẹ của sinh hoạt hằng ngày như đi bộ và việc nhà,
+thường ở 79–93 bpm. Ngưỡng 0,30 trước đây (khoảng 93 bpm) làm các hoạt động này cho 0, nên ngày không
+tập có Strain trung vị 0,5, dưới mục tiêu 2–6 của mục 12.3. Backtest trên 84 ngày dữ liệu thật: ngày không
+tập trung vị 4,8, ngày có tập trung vị 11,5 (chủ dự án chọn 0,20 ngày 12/12/2026).
 
 **Dự phòng theo vùng** khi không có chuỗi nhịp tim trong ngày: với mỗi hoạt động, `TRIMP = Σ_z
 (giây_z / 60) × x_z × 0,64 × e^(b × x_z)`, trong đó `x_z` là điểm giữa vùng z đổi sang % dự trữ.
@@ -606,7 +609,7 @@ Với mỗi thói quen h trong 90 ngày gần nhất (thói quen ngày D ảnh h
 Chỉ đưa thói quen "rõ" vào khuyến nghị, kèm số mẫu: "Trong 7 lần uống bia gần nhất, HRV sáng hôm
 sau thấp hơn trung bình 9 ms." Không nói nhân quả.
 
-## 11. Bảng tham số v1.1.0
+## 11. Bảng tham số v1.2.0
 
 Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring` (ví dụ
 `packages/scoring/src/params/v1.ts`), không rải trong code.
@@ -624,7 +627,7 @@ Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring
 | Trọng số nợ ngủ | 0,5 · 0,3 · 0,2, tối đa 60 phút | 5.1 |
 | Trần trừ ngủ trưa | 90 phút | 5.1 |
 | Thời gian vào giấc | 15 phút | 5.4 |
-| Ngưỡng TRIMP | x ≥ 0,30 | 6.2 |
+| Ngưỡng TRIMP | x ≥ 0,20 | 6.2 |
 | b TRIMP | 1,92 · 1,67 · 1,80 | 6.2 |
 | Thang Strain | a = 6,5, c = 25 | 6.3 |
 | Strain mục tiêu | 4 + 0,12·R, ±1,5 | 6.5 |
@@ -632,7 +635,7 @@ Tất cả tham số nằm trong một tệp cấu hình của `packages/scoring
 | Nước | 30 ml/kg + 600 ml/giờ vận động | 10.5 |
 | Hạn cà phê · ăn tối | 8 · 3 giờ trước ngủ | 10.5 |
 | Căng thẳng: cửa sổ làm mịn | trung vị 5 mẫu (10 phút) | 16.1 |
-| Căng thẳng: x0 · x1 · ngưỡng vận động | 0,04 · 0,26 · 0,30 | 16.1 |
+| Căng thẳng: x0 · x1 · ngưỡng vận động | 0,04 · 0,26 · 0,30 (tạm giữ, xem 16.1) | 16.1 |
 | Căng thẳng: loại sau buổi tập | 30 phút | 16.1 |
 | Căng thẳng: ngưỡng dải | 25 · 50 · 75 | 16.2 |
 | Năng lượng: nạp khi ngủ | 80 điểm cho đủ nhu cầu ngủ, nhân (0,5 + 0,5·R/100) | 17.1 |
@@ -741,6 +744,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.1.0 | 22/11/2026 | Thêm Căng thẳng tự tính (mục 16) và Năng lượng tự tính (mục 17) từ chuỗi nhịp tim 2 phút, thay cho việc chỉ hiển thị số của Garmin; luật 10.6 dùng hai điểm mới. Tuổi Kinetiq (mục 15) thêm phân rã theo yếu tố, năm nhóm, mức tin cậy, tính lại mỗi thứ Hai và ba yếu tố lối sống. Lý do: đối chiếu với Bevel (Stress, Energy Bank, Biological Age). Chưa có code nào chạy 1.0.0 nên không cần tính lại lịch sử. Hằng số của hai mục mới chưa hiệu chỉnh. |
 | 1.1.0 (làm rõ) | 10/12/2026 | PATCH tài liệu, không tăng `algo_version`: thêm mục 3.2 Ca biên (đêm thiếu dữ liệu, ngủ trưa, ca đêm, lệch múi giờ khi đi xa, đổi thiết bị), mỗi ca có quy tắc, ví dụ giờ Việt Nam, điểm được tính và nhãn hiển thị; nêu hạn chế v1 (gắn ngày theo `Asia/Ho_Chi_Minh` khi đi xa, theo giấc ngủ chính Garmin chọn) và chỗ lệch với code hiện có. Thêm hai quy tắc hiển thị chờ chủ dự án duyệt: dải xếp trên giá trị đã làm tròn (mục 2.5) và ranh giới mức Strain (mục 6.3). Không đổi tham số mục 11, không đổi điểm số đã tính. |
 | 1.1.0 (làm rõ) | 11/12/2026 | Chủ dự án quyết các điểm của checklist duyệt. Giấc ngủ chính là giấc Garmin chọn, gắn vào ngày dậy giờ Việt Nam, bỏ điều kiện khung 03:00–14:00; mốc 04:00 chỉ dùng khi không có dòng `sleeps` (mục 2.1, 3.2). Strain ngày D cắt ở giờ đi ngủ đêm D (`sleep_start` của ngày D + 1), không có thì 04:00 ngày D + 1. HRmax theo `heart-rate-zones`, dự phòng `208 − 0,7 × tuổi` rồi nhịp cao nhất 28 ngày, không dùng nhịp cao nhất trong ngày (mục 3, 6.1). Duyệt dải theo số đã làm tròn (2.5), ranh giới mức Strain (6.3), biên ACWR (7). Không tăng `algo_version` vì chưa có điểm nào được lưu ở bất kỳ phiên bản nào, nên không có lịch sử cần tính lại. |
+| 1.2.0 | 12/12/2026 | MINOR: hạ ngưỡng TRIMP của Strain từ x ≥ 0,30 xuống x ≥ 0,20 (mục 6.2, 11). Lý do: ngưỡng 0,30 nằm khoảng 93 bpm nên đi bộ và việc nhà cho 0, ngày không tập có Strain trung vị 0,5, dưới mục tiêu 2–6 của mục 12.3. Backtest 84 ngày dữ liệu thật: ngày không tập trung vị 4,8, ngày có tập 11,5; test vector mục 13 không đổi. Tính lại toàn bộ lịch sử. Ngưỡng vận động của Căng thẳng (16.1) và Năng lượng (17.1) tạm giữ 0,30, xem lại khi làm epic Căng thẳng. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -842,8 +846,10 @@ loại mẫu = t nằm trong giấc ngủ chính hoặc ngủ trưa
 S(t)     = 100 × clamp((x(t) − 0,04) / (0,26 − 0,04), 0, 1)
 ```
 
-Ngưỡng 0,30 trùng ngưỡng TRIMP ở 6.2, nên một mẫu hoặc được tính Strain, hoặc được tính Căng thẳng,
-không bao giờ cả hai. Căng thẳng khi ngủ tính cùng công thức trên các mẫu trong giấc ngủ chính và báo
+Ngưỡng 0,30 từng trùng ngưỡng TRIMP ở 6.2, nên một mẫu hoặc được tính Strain, hoặc được tính Căng thẳng,
+không bao giờ cả hai. Từ 1.2.0 ngưỡng TRIMP là 0,20, còn ngưỡng vận động của Căng thẳng **tạm giữ 0,30**:
+mẫu có x trong [0,20; 0,30) vừa được tính Strain vừa được tính Căng thẳng. Xem lại ngưỡng này khi làm
+epic Căng thẳng; mục 16 không đổi công thức ở bản 1.2.0. Căng thẳng khi ngủ tính cùng công thức trên các mẫu trong giấc ngủ chính và báo
 riêng (`stress.sleep_avg`), không gộp vào điểm ngày.
 
 ### 16.2 Dải và kết quả theo ngày
@@ -888,6 +894,9 @@ Với mỗi bước dt = 2 phút (1/30 giờ):
 
 E(t) = clamp(E(t − dt) + ΔE, 5, 100)
 ```
+
+Ngưỡng vận động 0,30 ở đây và ở 16.1 **tạm giữ** dù ngưỡng TRIMP của Strain đã hạ xuống 0,20 từ 1.2.0
+(mục 6.2); xem lại khi làm epic Căng thẳng. Công thức mục 17 không đổi ở bản 1.2.0.
 
 - Khởi tạo: ngày đầu tiên có dữ liệu đặt `E = 50`. Ba ngày đầu gắn nhãn "Đang hiệu chỉnh".
 - Giấc ngủ chính không hợp lệ theo 3.1 vẫn nạp theo thời gian ngủ thực với `R = 50`.

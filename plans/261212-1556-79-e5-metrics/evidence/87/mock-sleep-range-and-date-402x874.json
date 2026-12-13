@@ -1,0 +1,66 @@
+{
+ "key": "sleep-range-and-date",
+ "story": "87",
+ "cases": [
+  "MT-87-03",
+  "MT-87-04",
+  "MT-86-08",
+  "MT-86-15"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/giac-ngu?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Giấc ngủ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "stages",
+   "tonight",
+   "naps",
+   "trends",
+   "range",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "radioCount": 3,
+  "urlAfter90": "/chi-so/giac-ngu?ngay=2026-12-01&khoang=90",
+  "urlAfter7": "/chi-so/giac-ngu?ngay=2026-12-01&khoang=7",
+  "prevCount": 1,
+  "urlPrev": "/chi-so/giac-ngu?ngay=2026-11-30&khoang=7"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 37
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/giac-ngu?ngay=2026-11-30&khoang=7",
+ "verdict": "Đạt"
+}

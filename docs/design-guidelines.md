@@ -25,7 +25,8 @@ trỏ tới nguồn chi tiết thay vì chép lại:
 2. **Con số là nhân vật chính.** Điểm và chỉ số dùng `font-numeric tabular-nums`, cỡ `text-metric`
    hoặc `text-metric-xl`; nhãn và đơn vị nhỏ, màu phụ.
 3. **Màu có nghĩa, không trang trí.** Xanh, vàng, đỏ chỉ cho trạng thái hồi phục; xanh dương cho
-   strain, tím cho giấc ngủ, cam cho căng thẳng. Không gradient, không emoji.
+   strain, tím cho giấc ngủ, cam cho căng thẳng; vòng Năng lượng có bốn token riêng `energy-*`
+   (xanh lá đậm, xanh ngọc, cam, đỏ). Không gradient, không emoji.
 4. **Màu không bao giờ là tín hiệu duy nhất.** Trạng thái luôn kèm chữ hoặc biểu tượng.
 5. **Một màn, một hành động chính.** Tối đa một nút `primary` nhìn thấy cùng lúc.
 6. **Nói tiếng Việt như người thật.** Câu ngắn, cụ thể, nói người dùng làm gì được tiếp.
@@ -61,6 +62,10 @@ Lớp Tailwind có dạng `bg-*`, `text-*`, `border-*`, `stroke-*`, `fill-*`, `o
 | `strain` | `#4fa8ff` | Strain |
 | `sleep` | `#a68cff` | Giấc ngủ |
 | `stress` | `#ff9f5a` | Căng thẳng |
+| `energy-full` | `#2fa84f` | Năng lượng 76–100 (Dồi dào) |
+| `energy-ok` | `#22c7bd` | Năng lượng 51–75 (Ổn) |
+| `energy-low` | `#ff8a2b` | Năng lượng 26–50 (Đang cạn) |
+| `energy-drained` | `#ff5a5a` | Năng lượng 0–25 (Cần nghỉ) |
 | `danger` | `#ff6b66` | Lỗi biểu mẫu, hành động nguy hiểm |
 | `success` | `#3ee08f` | Thành công, chênh lệch tốt |
 | `ring-track` | `#262b33` | Đường nền vòng điểm, thanh tiến độ (trang trí) |
@@ -69,12 +74,12 @@ Lớp Tailwind có dạng `bg-*`, `text-*`, `border-*`, `stroke-*`, `fill-*`, `o
 [`contrast-report.md`](design/contrast-report.md). Tóm tắt:
 
 - `text`, `text-muted`, `text-subtle` trên `bg`, `surface`, `surface-raised`, `surface-pressed`.
-- Màu trạng thái và màu chỉ số (`recovery-*`, `strain`, `sleep`, `stress`, `danger`, `success`)
+- Màu trạng thái và màu chỉ số (`recovery-*`, `strain`, `sleep`, `stress`, `energy-*`, `danger`, `success`)
   làm chữ trên bốn nền trên.
 - `recovery-*` trên `recovery-*-soft` cùng tông; `text` trên mọi `recovery-*-soft`.
 - `attention` trên bốn nền trung tính và trên `attention-soft`; `text`, `text-muted` trên `attention-soft`.
 - `on-status` trên `recovery-*` đặc; `on-action` trên `action`.
-- Nét phi văn bản: `recovery-*`, `strain`, `sleep`, `stress` trên `ring-track`; `border-strong` và
+- Nét phi văn bản: `recovery-*`, `strain`, `sleep`, `stress`, `energy-*` trên `ring-track`; `border-strong` và
   `focus` trên bốn nền.
 
 Cặp mới phải thêm vào `allowedPairs()` trong `docs/design/contrast-check.mjs`, chạy

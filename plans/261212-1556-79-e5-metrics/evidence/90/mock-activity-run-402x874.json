@@ -1,0 +1,109 @@
+{
+ "key": "activity-run",
+ "story": "90",
+ "cases": [
+  "MT-90-11",
+  "MT-90-12",
+  "MT-92-01",
+  "MT-92-02",
+  "MT-92-03",
+  "MT-92-05",
+  "MT-90-05",
+  "MT-92-12"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/hoat-dong/act-20261201-0612",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Chạy bộ buổi sáng"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 178,
+  "slots": [
+   "back",
+   "title",
+   "summary",
+   "zones",
+   "route",
+   "power-zones",
+   "splits",
+   "details",
+   "best-splits",
+   "details",
+   "plan",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "Vùng 2 · 9p",
+  "129–146 nhịp/phút · Nền hiếu khí"
+ ],
+ "foundForbidden": [],
+ "extra": {
+  "fold": {
+   "navTop": 775,
+   "foldBottom": 724,
+   "fits": true
+  },
+  "slots": [
+   "back",
+   "title",
+   "summary",
+   "zones",
+   "route",
+   "power-zones",
+   "splits",
+   "details",
+   "best-splits",
+   "details",
+   "plan",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "zone2Count": 1,
+  "zoneReadout": "Vùng 2 · 9p\n\n129–146 nhịp/phút · Nền hiếu khí"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoat-dong/act-20261201-0612",
+ "verdict": "Lỗi",
+ "evidence": "evidence/90/MT-90-11-402x874.png"
+}

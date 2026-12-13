@@ -1,7 +1,7 @@
 # Manual test: kết quả xét nghiệm (`/api/me/lab-results`)
 
 Phục vụ story #264. Danh mục và quy tắc ở [lab-results-catalog](../../../docs/lab-results-catalog.md); hợp đồng ở
-`packages/contracts/src/lab-results.ts`; migration `packages/db/drizzle/0015_lab_results.sql`; mã ở
+`packages/contracts/src/lab-results.ts`; migration `packages/db/drizzle/0018_lab_results.sql`; mã ở
 `apps/api/src/me/lab-results.*`. Cách tạo tài khoản, hàm `login`/`call`/`db` dùng lại từ
 [profile-api.md của E3](../../261210-1640-51-e3-core-scores/manual-tests/profile-api.md).
 

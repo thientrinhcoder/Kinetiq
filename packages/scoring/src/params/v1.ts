@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.1.0";
+export const ALGO_VERSION = "1.2.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -83,7 +83,7 @@ export const SLEEP = {
 export const STRAIN = {
   /** HRmax = intercept − slope × tuổi (Tanaka 2001). */
   hrMaxFormula: { intercept: 208, slope: 0.7 },
-  trimpMinReserve: 0.3,
+  trimpMinReserve: 0.2,
   trimpFactor: 0.64,
   trimpB: { male: 1.92, female: 1.67, unspecified: 1.8 },
   maxSampleGapMinutes: 5,
@@ -138,6 +138,60 @@ export const ALERTS = {
   rhrVeryHigh: { deltaBpm: 10, days: 3 },
   /** `spo2_low`: SpO2 khi ngủ < 90% trong 2 đêm liên tiếp, khuyên đi khám. */
   spo2Low: { belowPct: 90, nights: 2 },
+} as const;
+
+/** Dải nền và lịch sử cảnh báo lệch nền theo khoảng ngày (Spec §2.2, §9) cho màn Hồi phục. */
+export const BASELINE_DEVIATION = {
+  /** Khoảng ngày dài nhất một lần tính, tính cả hai đầu. */
+  maxRangeDays: 90,
+} as const;
+
+/**
+ * Căng thẳng (Spec §16), bước 2 phút. Ngưỡng vận động từng trùng ngưỡng TRIMP (§6.2) và nay tạm giữ 0,30 riêng (xem
+ * `activityMinReserve`). Ngưỡng dải 25 · 50 · 75 nằm ở `stressBandOf` của `@kinetiq/contracts`.
+ */
+export const STRESS = {
+  stepMinutes: 2,
+  /** hr_s(t) = trung vị các mẫu trong 5 bước quanh t (10 phút). */
+  smoothingSteps: 5,
+  /** S = 100 × clamp((x − x0) / (x1 − x0), 0, 1). */
+  x0: 0.04,
+  x1: 0.26,
+  /**
+   * x ≥ ngưỡng này là "vận động", không tính Căng thẳng. Tạm giữ 0,30 dù ngưỡng TRIMP của Strain đã hạ
+   * xuống 0,20 từ 1.2.0 (Spec §16.1, §17.1): mẫu x trong [0,20; 0,30) vừa vào Strain vừa vào Căng thẳng.
+   */
+  activityMinReserve: 0.3,
+  /** Loại mẫu trong hoạt động và tới hết số phút này sau khi hoạt động kết thúc (tính cả phút cuối). */
+  postActivityMinutes: 30,
+  /** `stress.max` là trung bình trượt lớn nhất trên cửa sổ này. */
+  maxWindowMinutes: 30,
+} as const;
+
+/** Năng lượng (Spec §17), cùng bước 2 phút với Căng thẳng; đơn vị điểm/giờ. */
+export const ENERGY = {
+  /** nạp_ngủ = (80 / nhu cầu ngủ giờ) × (0,5 + 0,5 × R/100). */
+  sleepChargeForFullNeed: 80,
+  sleepChargeRecoveryBase: 0.5,
+  /** R khi chưa có Hồi phục hoặc giấc ngủ chính không hợp lệ. */
+  defaultRecovery: 50,
+  napFactor: 0.5,
+  /** Nghỉ: S ở dải Nghỉ liên tục ít nhất `restMinMinutes` phút thì nạp 1,5 điểm/giờ. */
+  restChargePerHour: 1.5,
+  restMinMinutes: 20,
+  /** Rút: d0 nền, d1 theo S/100, d2 theo x. */
+  drainBasePerHour: 2.0,
+  drainStressPerHour: 4.0,
+  drainActivityPerHour: 20,
+  floor: 5,
+  ceiling: 100,
+  /** Ngày đầu có dữ liệu và sau khi đặt lại. */
+  initial: 50,
+  calibrationDays: 3,
+  /** Không có mẫu nhịp tim quá số phút này liên tục thì đặt lại E = 50 và hiệu chỉnh lại. */
+  resetGapMinutes: 24 * 60,
+  /** `energy.series` lấy mẫu mỗi số phút này. */
+  seriesEveryMinutes: 10,
 } as const;
 
 /** Sai số cho phép khi so test vector (Spec §13). */

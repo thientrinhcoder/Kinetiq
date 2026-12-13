@@ -1,9 +1,14 @@
 import type {
+  ActivityDetail,
   ConnectionCheckResult,
   CreateLabResultsRequest,
   ExtractLabResultsResponse,
   GarminConnectRequest,
   HealthResponse,
+  MetricCatalogResponse,
+  MetricCode,
+  MetricScreen,
+  MetricScreenResponseMap,
   LabExtractStatusResponse,
   LabResult,
   Profile,
@@ -12,9 +17,18 @@ import type {
   SyncRun,
   SyncStatus,
   TodayResponse,
+  TrendRange,
+  TrendResponse,
   UpdateLabResultRequest,
   UpdateProfileRequest,
 } from "@kinetiq/contracts";
+
+/** Tham số xu hướng; `end` dạng `YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam. */
+export interface MetricTrendQuery {
+  metric: MetricCode;
+  range: TrendRange;
+  end?: string;
+}
 
 /**
  * Giao diện dữ liệu duy nhất mà màn hình được gọi. Màn hình không biết dữ liệu đến từ
@@ -41,6 +55,14 @@ export interface DataSource {
   checkGarminConnection(): Promise<ConnectionCheckResult>;
   /** Ngắt kết nối, xoá key đã lưu (`DELETE /api/sources/garmin`). */
   disconnectGarmin(): Promise<void>;
+  /** Danh mục chỉ số (`GET /api/metrics/catalog`). */
+  getMetricsCatalog(): Promise<MetricCatalogResponse>;
+  /** Một màn của tab Chỉ số (`GET /api/metrics/:screen?date=`); `date` bỏ trống là hôm nay. */
+  getMetricsScreen<S extends MetricScreen>(screen: S, options?: { date?: string }): Promise<MetricScreenResponseMap[S]>;
+  /** Xu hướng 7/30/90 ngày của một chỉ số (`GET /api/metrics/trend`). */
+  getMetricTrend(query: MetricTrendQuery): Promise<TrendResponse>;
+  /** Chi tiết một hoạt động (`GET /api/activities/:id`); không có thì ném `ApiClientError` 404. */
+  getActivityDetail(activityId: string): Promise<ActivityDetail>;
   /** Hồ sơ sức khoẻ của người đang đăng nhập (`GET /api/me/profile`); chưa lưu lần nào thì mọi trường trống. */
   getProfile(): Promise<Profile>;
   /**

@@ -22,7 +22,7 @@ export const recomputeHistoryHandler = defineHandler<RecomputeHistoryJob>(
     return async (jobs: Job<RecomputeHistoryJob>[]) => {
       for (const job of jobs) {
         try {
-          const result = await processRecomputeHistoryJob(database.db, boss, job.data, { currentVersion });
+          const result = await processRecomputeHistoryJob(database.db, boss, job.data, { currentVersion, jobId: job.id });
           if (result.status === "stale") {
             console.warn(
               `[recompute-history] job ${job.id} của phiên bản ${result.jobVersion}, worker đang tính ${result.currentVersion}: bỏ qua`,
@@ -32,7 +32,9 @@ export const recomputeHistoryHandler = defineHandler<RecomputeHistoryJob>(
           console.log(
             `[recompute-history] job ${job.id} ${job.data.cursorDate}…${job.data.toDate} v${job.data.algoVersion}: ` +
               `${result.days} ngày, ghi ${result.savedRows} dòng, xoá ${result.deletedRows} dòng, ` +
-              (result.last ? "lô cuối" : result.nextJobId ? `đã xếp lô kế ${result.nextJobId}` : "lô kế đã có sẵn"),
+              (result.last
+                ? `lô cuối, recompute-derived ${result.derivedJobId ?? "không xếp"}`
+                : result.nextJobId ? `đã xếp lô kế ${result.nextJobId}` : "lô kế đã có sẵn"),
           );
         } catch (err) {
           console.error(
