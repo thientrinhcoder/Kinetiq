@@ -5,7 +5,7 @@ import {
   todayProvisionalFixture,
   todayReadyFixture,
 } from "./fixtures/today.js";
-import { EnergySchema, TodayResponseSchema, energyBandOf } from "./today.js";
+import { EnergySchema, GarminSleepScoreSchema, TodayResponseSchema, energyBandOf, garminSleepBandOf } from "./today.js";
 
 describe("today: hợp đồng màn Hôm nay", () => {
   it.todo("chấp nhận ba điểm Hồi phục 0–100, Giấc ngủ 0–100, Strain 0–21 kèm algoVersion");
@@ -70,6 +70,46 @@ describe("energy: vòng Năng lượng", () => {
 
   it("phản hồi thiếu energy bị từ chối", () => {
     const { energy: _energy, ...rest } = todayReadyFixture;
+    expect(TodayResponseSchema.safeParse(rest).success).toBe(false);
+  });
+});
+
+describe("sleepScore: vòng Giấc ngủ (Sleep Score Garmin)", () => {
+  const BOUNDARIES: ReadonlyArray<readonly [number, "excellent" | "good" | "fair" | "poor"]> = [
+    [0, "poor"],
+    [59, "poor"],
+    [60, "fair"],
+    [79, "fair"],
+    [80, "good"],
+    [89, "good"],
+    [90, "excellent"],
+    [100, "excellent"],
+  ];
+
+  it.each(BOUNDARIES)("garminSleepBandOf(%i) là %s", (value, band) => {
+    expect(garminSleepBandOf(value)).toBe(band);
+  });
+
+  it("các fixture mang khối sleepScore hợp lệ; fixture đang học không có số", () => {
+    expect(todayReadyFixture.sleepScore).toEqual({ value: 84, band: "good", source: "garmin" });
+    expect(todayProvisionalFixture.sleepScore.band).toBe("fair");
+    expect(todayAlertFixture.sleepScore.band).toBe("poor");
+    expect(todayLearningFixture.sleepScore).toEqual({ value: null, band: null, source: "garmin" });
+  });
+
+  it("từ chối band lệch ngưỡng, số ngoài 0–100, số thập phân hoặc nguồn khác Garmin", () => {
+    const base = { value: 80, band: "good", source: "garmin" };
+    expect(GarminSleepScoreSchema.safeParse(base).success).toBe(true);
+    expect(GarminSleepScoreSchema.safeParse({ ...base, band: "fair" }).success).toBe(false);
+    expect(GarminSleepScoreSchema.safeParse({ ...base, value: null }).success).toBe(false);
+    expect(GarminSleepScoreSchema.safeParse({ value: null, band: "poor", source: "garmin" }).success).toBe(false);
+    expect(GarminSleepScoreSchema.safeParse({ ...base, value: 101, band: "excellent" }).success).toBe(false);
+    expect(GarminSleepScoreSchema.safeParse({ ...base, value: 79.5, band: "fair" }).success).toBe(false);
+    expect(GarminSleepScoreSchema.safeParse({ ...base, source: "whoop" }).success).toBe(false);
+  });
+
+  it("phản hồi thiếu sleepScore bị từ chối", () => {
+    const { sleepScore: _sleepScore, ...rest } = todayReadyFixture;
     expect(TodayResponseSchema.safeParse(rest).success).toBe(false);
   });
 });
