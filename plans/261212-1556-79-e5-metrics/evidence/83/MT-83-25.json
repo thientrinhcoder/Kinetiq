@@ -1,0 +1,342 @@
+{
+  "ma_ca": "MT-83-25",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=nap.total&range=30&end=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "nap.total",
+        "range": 30,
+        "end": "2026-11-14",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-10-16",
+            "value": 0
+          },
+          {
+            "date": "2026-10-17",
+            "value": 64
+          },
+          {
+            "date": "2026-10-18",
+            "value": 93
+          },
+          {
+            "date": "2026-10-19",
+            "value": 0
+          },
+          {
+            "date": "2026-10-20",
+            "value": 0
+          },
+          {
+            "date": "2026-10-21",
+            "value": 0
+          },
+          {
+            "date": "2026-10-22",
+            "value": 0
+          },
+          {
+            "date": "2026-10-23",
+            "value": 31
+          },
+          {
+            "date": "2026-10-24",
+            "value": 85
+          },
+          {
+            "date": "2026-10-25",
+            "value": 114
+          },
+          {
+            "date": "2026-10-26",
+            "value": 0
+          },
+          {
+            "date": "2026-10-27",
+            "value": null
+          },
+          {
+            "date": "2026-10-28",
+            "value": null
+          },
+          {
+            "date": "2026-10-29",
+            "value": 28
+          },
+          {
+            "date": "2026-10-30",
+            "value": 0
+          },
+          {
+            "date": "2026-10-31",
+            "value": 153
+          },
+          {
+            "date": "2026-11-01",
+            "value": null
+          },
+          {
+            "date": "2026-11-02",
+            "value": 0
+          },
+          {
+            "date": "2026-11-03",
+            "value": 0
+          },
+          {
+            "date": "2026-11-04",
+            "value": 0
+          },
+          {
+            "date": "2026-11-05",
+            "value": 90
+          },
+          {
+            "date": "2026-11-06",
+            "value": 49
+          },
+          {
+            "date": "2026-11-07",
+            "value": 57
+          },
+          {
+            "date": "2026-11-08",
+            "value": 0
+          },
+          {
+            "date": "2026-11-09",
+            "value": null
+          },
+          {
+            "date": "2026-11-10",
+            "value": 0
+          },
+          {
+            "date": "2026-11-11",
+            "value": 0
+          },
+          {
+            "date": "2026-11-12",
+            "value": 0
+          },
+          {
+            "date": "2026-11-13",
+            "value": 0
+          },
+          {
+            "date": "2026-11-14",
+            "value": 0
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-10-16",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-14",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=nap.total&range=30&end=2026-11-14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "metric": "nap.total",
+        "range": 30,
+        "end": "2026-11-14",
+        "status": "unsupported",
+        "points": [
+          {
+            "date": "2026-10-16",
+            "value": null
+          },
+          {
+            "date": "2026-10-17",
+            "value": null
+          },
+          {
+            "date": "2026-10-18",
+            "value": null
+          },
+          {
+            "date": "2026-10-19",
+            "value": null
+          },
+          {
+            "date": "2026-10-20",
+            "value": null
+          },
+          {
+            "date": "2026-10-21",
+            "value": null
+          },
+          {
+            "date": "2026-10-22",
+            "value": null
+          },
+          {
+            "date": "2026-10-23",
+            "value": null
+          },
+          {
+            "date": "2026-10-24",
+            "value": null
+          },
+          {
+            "date": "2026-10-25",
+            "value": null
+          },
+          {
+            "date": "2026-10-26",
+            "value": null
+          },
+          {
+            "date": "2026-10-27",
+            "value": null
+          },
+          {
+            "date": "2026-10-28",
+            "value": null
+          },
+          {
+            "date": "2026-10-29",
+            "value": null
+          },
+          {
+            "date": "2026-10-30",
+            "value": null
+          },
+          {
+            "date": "2026-10-31",
+            "value": null
+          },
+          {
+            "date": "2026-11-01",
+            "value": null
+          },
+          {
+            "date": "2026-11-02",
+            "value": null
+          },
+          {
+            "date": "2026-11-03",
+            "value": null
+          },
+          {
+            "date": "2026-11-04",
+            "value": null
+          },
+          {
+            "date": "2026-11-05",
+            "value": null
+          },
+          {
+            "date": "2026-11-06",
+            "value": null
+          },
+          {
+            "date": "2026-11-07",
+            "value": null
+          },
+          {
+            "date": "2026-11-08",
+            "value": null
+          },
+          {
+            "date": "2026-11-09",
+            "value": null
+          },
+          {
+            "date": "2026-11-10",
+            "value": null
+          },
+          {
+            "date": "2026-11-11",
+            "value": null
+          },
+          {
+            "date": "2026-11-12",
+            "value": null
+          },
+          {
+            "date": "2026-11-13",
+            "value": null
+          },
+          {
+            "date": "2026-11-14",
+            "value": null
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-10-16",
+            "end": "2026-10-19",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-10-20",
+            "end": "2026-10-30",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-10-31",
+            "end": "2026-11-04",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-11-05",
+            "end": "2026-11-10",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-11-11",
+            "end": "2026-11-14",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (4/4 kiểm tra)."
+}
