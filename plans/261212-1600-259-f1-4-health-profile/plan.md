@@ -61,8 +61,10 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
     `pnpm --filter @kinetiq/api isolation:check` xanh.
   - Mỗi story có `it.todo` tiếng Việt (ca thường, biên, lỗi) cạnh code; test sẵn có vẫn xanh.
   - AC 8 story chứng minh bằng kịch bản manual test do agent QA chạy, evidence ở [evidence/](./evidence/).
-  - Đọc phiếu được thử trên ít nhất 3 phiếu thật đã che thông tin cá nhân (một ảnh chụp, một ảnh chụp
-    nghiêng hoặc mờ, một PDF), ghi tỉ lệ dòng đọc đúng.
+  - Đọc phiếu bằng Claude là tính năng phụ (chủ dự án chốt 13/12/2026): code, test tự động và ca không cần
+    khoá (thiếu đồng ý, tệp sai, quá lượt, tính năng tắt, nút chụp ẩn) phải xong; thử trên phiếu thật và
+    đo tỉ lệ dòng đọc đúng **không chặn** Feature hoàn thành, làm sau khi chủ dự án cấp khoá và phiếu mẫu.
+    Thiếu khoá hay phiếu thì bỏ qua các ca đó, không hỏi lại.
 
 ## Quyết định thiết kế (12/12/2026)
 
@@ -80,6 +82,7 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
 | Danh mục bản đầu 13 mã: 8 mã bắt buộc của #260, thêm `uric_acid`, `creatinine`, `alt`, `ast`, và `other` | Chủ dự án chốt ở #260 (12/12); acid uric, creatinin, ALT, AST có trên hầu hết phiếu khám tổng quát. Chi tiết ở [lab-results-catalog](../../docs/lab-results-catalog.md) |
 | Ảnh ≤ 5 MB; PDF ≤ 10 trang và ≤ 10 MB; 10 lượt/người/ngày giờ Việt Nam | Chủ dự án chốt ở #260 (12/12) |
 | Model `claude-sonnet-5-5`, đặt trong biến môi trường | Chủ dự án chốt ở #260 (12/12); đọc tốt bảng in tiếng Việt với chi phí vừa phải |
+| Đọc phiếu bằng Claude là phụ; nhập tay, hồ sơ, danh sách xét nghiệm là chính. Chưa có khoá hay phiếu thật thì bỏ qua ca thử thật, không chặn tiến độ | Chủ dự án chốt 13/12/2026 |
 | Khoá Claude API của beta do Admin (chủ dự án) cấp và tự ghi tay vào `/opt/kinetiq/.env` trên VPS; compose chỉ chuyển `ANTHROPIC_API_KEY` cho `kinetiq-api`; `deploy-remote.sh` không sinh và không ghi đè khoá này | Chủ dự án chốt 13/12/2026; khoá không đi qua git hay GitHub, giống các bí mật beta khác |
 | Câu đồng ý: *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* | Chủ dự án chốt ở #260 (12/12), đổi "Ảnh phiếu" thành "Phiếu khám (ảnh hoặc PDF)" ngày 13/12 vì PDF cũng được nhận |
 | Huỷ khi đang đọc phiếu vẫn trừ lượt; API tính lượt ngay khi nhận tệp hợp lệ | Chủ dự án chốt 13/12; tệp đã tới Claude là đã tốn phí, chặn huỷ liên tục để vượt 10 lượt |
