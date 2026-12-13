@@ -29,5 +29,5 @@ dependencies: [2]
 Ảnh không được giữ trong `localStorage`, IndexedDB hay cache của service worker; giải phóng object URL
 sau khi gửi.
 
-- [ ] Luồng đủ bước; `it.todo` cho thu nhỏ ảnh, đồng ý, lỗi, không lưu tự động
-- [ ] `manual-tests/267-lab-photo-review.md`
+- [x] Luồng đủ bước; `it.todo` cho thu nhỏ ảnh, đồng ý, lỗi, không lưu tự động
+- [x] `manual-tests/267-lab-photo-review.md`

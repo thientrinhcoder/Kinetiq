@@ -1,7 +1,7 @@
 "use client";
 
 import type { LabResult } from "@kinetiq/contracts";
-import { CircleCheck, Flag, FlaskConical, PenLine, Stethoscope, X } from "lucide-react";
+import { Camera, CircleCheck, Flag, FlaskConical, PenLine, Stethoscope, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -21,6 +21,7 @@ import {
   labNoticeMessage,
   labResultEditHref,
   labResultNewHref,
+  labResultPhotoHref,
   labResultsHref,
   type LabNotice,
 } from "./lab-results-links";
@@ -36,6 +37,45 @@ import {
 } from "./lab-results-logic";
 
 type LoadState = { status: "loading" } | { status: "ready"; results: LabResult[] } | { status: "error" };
+/** Đọc phiếu khám: đang hỏi `status`, bật, hoặc tắt (kể cả khi không hỏi được: chỉ còn Nhập tay). */
+type ExtractAvailability = "pending" | "on" | "off";
+
+/** Hàng hành động (§5.1): bật đọc phiếu thì Chụp phiếu khám + Nhập tay; tắt thì chỉ Nhập tay, `primary`, cả hàng. */
+function ActionsRow({ extract, scenario }: { extract: ExtractAvailability; scenario?: MockScenario }) {
+  if (extract === "pending") {
+    return (
+      <div data-slot="actions" className="grid grid-cols-2 gap-3">
+        <Skeleton shape="block" className="h-12 rounded-md" />
+        <Skeleton shape="block" className="h-12 rounded-md" />
+      </div>
+    );
+  }
+  if (extract === "off") {
+    return (
+      <div data-slot="actions">
+        <Link href={labResultNewHref(scenario)} className={buttonVariants({ className: "w-full" })}>
+          <PenLine aria-hidden="true" />
+          Nhập tay
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div data-slot="actions" className="grid grid-cols-2 gap-3">
+      <Link href={labResultPhotoHref(scenario)} className={buttonVariants({ className: "min-w-0 px-3" })}>
+        <Camera aria-hidden="true" />
+        Chụp phiếu khám
+      </Link>
+      <Link
+        href={labResultNewHref(scenario)}
+        className={buttonVariants({ variant: "secondary", className: "min-w-0 px-3" })}
+      >
+        <PenLine aria-hidden="true" />
+        Nhập tay
+      </Link>
+    </div>
+  );
+}
 
 function VisitsSkeleton() {
   return (
@@ -135,7 +175,7 @@ function VisitSection({ visit, scenario }: { visit: LabVisit; scenario?: MockSce
 }
 
 /**
- * Nội dung `/toi/xet-nghiem`: nút nhập tay, dải vừa lưu/sửa/xoá, thẻ "Nên liên hệ cơ sở y tế" và các lần
+ * Nội dung `/toi/xet-nghiem`: nút chụp phiếu (khi đọc phiếu bật) và nhập tay, dải vừa lưu/sửa/xoá, thẻ "Nên liên hệ cơ sở y tế" và các lần
  * khám. Đọc `GET /api/me/lab-results` qua `DataSource`.
  */
 export function LabResultsList({ scenario, notice: initialNotice }: { scenario?: MockScenario; notice: LabNotice | null }) {
@@ -145,6 +185,23 @@ export function LabResultsList({ scenario, notice: initialNotice }: { scenario?:
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState<LabNotice | null>(initialNotice);
+  const [extract, setExtract] = useState<ExtractAvailability>("pending");
+
+  useEffect(() => {
+    let cancelled = false;
+    dataSource.getLabExtractStatus().then(
+      (status) => {
+        if (!cancelled) setExtract(status.enabled ? "on" : "off");
+      },
+      () => {
+        // Không hỏi được thì ẩn nút chụp: Nhập tay luôn dùng được; lỗi tải danh sách đã có màn riêng.
+        if (!cancelled) setExtract("off");
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [dataSource]);
 
   useEffect(() => {
     let cancelled = false;
@@ -178,14 +235,7 @@ export function LabResultsList({ scenario, notice: initialNotice }: { scenario?:
 
   return (
     <>
-      {state.status === "error" ? null : (
-        <div data-slot="actions">
-          <Link href={labResultNewHref(scenario)} className={buttonVariants({ className: "w-full" })}>
-            <PenLine aria-hidden="true" />
-            Nhập tay
-          </Link>
-        </div>
-      )}
+      {state.status === "error" ? null : <ActionsRow extract={extract} scenario={scenario} />}
 
       {notice ? (
         <div data-slot="notice">
@@ -202,7 +252,11 @@ export function LabResultsList({ scenario, notice: initialNotice }: { scenario?:
           layout="section"
           icon={<FlaskConical strokeWidth={1.75} />}
           title="Chưa có kết quả xét nghiệm nào"
-          description="Nhập tay từng chỉ số trên phiếu khám của bạn."
+          description={
+            extract === "on"
+              ? "Chụp phiếu khám để Kinetiq đọc số giúp bạn, hoặc nhập tay từng chỉ số. Bạn luôn được soát lại trước khi lưu."
+              : "Nhập tay từng chỉ số trên phiếu khám của bạn."
+          }
         />
       ) : null}
       {state.status === "ready" && state.results.length > 0 ? (

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   labNoticeMessage,
   labResultEditHref,
+  isPhotoMethod,
   labResultNewHref,
+  labResultPhotoHref,
   labResultsHref,
   readLabNotice,
 } from "./lab-results-links";
@@ -63,5 +65,20 @@ describe("dải vừa lưu, sửa, xoá", () => {
     expect(labNoticeMessage({ kind: "deleted", name: "Glucose lúc đói", measuredOn: "2026-12-05" })).toBe(
       "Đã xoá kết quả Glucose lúc đói ngày 05/12/2026.",
     );
+  });
+});
+
+describe("liên kết chụp phiếu", () => {
+  it("labResultPhotoHref thêm ?cach=chup, giữ kịch bản mock", () => {
+    expect(labResultPhotoHref()).toBe("/toi/xet-nghiem/them?cach=chup");
+    expect(labResultPhotoHref("ready")).toBe("/toi/xet-nghiem/them?cach=chup");
+    expect(labResultPhotoHref("lab-extract-down")).toBe("/toi/xet-nghiem/them?cach=chup&kich-ban=lab-extract-down");
+  });
+
+  it("isPhotoMethod chỉ nhận cach=chup", () => {
+    expect(isPhotoMethod({ cach: "chup" })).toBe(true);
+    expect(isPhotoMethod({ cach: ["chup", "tay"] })).toBe(true);
+    expect(isPhotoMethod({ cach: "tay" })).toBe(false);
+    expect(isPhotoMethod({})).toBe(false);
   });
 });

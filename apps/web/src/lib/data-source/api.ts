@@ -1,5 +1,13 @@
 import { createApiClient, endpoints, type ApiClient } from "@/lib/api";
-import type { DataSource } from "./types";
+import type { DataSource, LabExtractUpload } from "./types";
+
+/** Thân multipart của `POST /api/me/lab-results/extract`: tệp ở trường `file` và đồng ý `consent` = `"true"`. */
+export function buildLabExtractForm({ file, fileName }: LabExtractUpload): FormData {
+  const form = new FormData();
+  form.set("consent", "true");
+  form.set("file", file, fileName);
+  return form;
+}
 
 /** Nguồn dữ liệu thật: gọi API qua lớp có kiểu của `@/lib/api`. */
 export function createApiDataSource(client: ApiClient = createApiClient()): DataSource {
@@ -19,5 +27,8 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     createLabResults: async (request) => (await client.call(endpoints.createLabResults, { body: request })).results,
     updateLabResult: (id, request) => client.call(endpoints.updateLabResult(id), { body: request }),
     deleteLabResult: (id) => client.call(endpoints.deleteLabResult(id)),
+    getLabExtractStatus: () => client.call(endpoints.labExtractStatus),
+    extractLabResults: (upload, { signal } = {}) =>
+      client.call(endpoints.extractLabResults, { body: buildLabExtractForm(upload), signal }),
   };
 }

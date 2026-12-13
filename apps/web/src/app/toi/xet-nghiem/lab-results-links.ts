@@ -52,6 +52,22 @@ export function labResultNewHref(scenario?: MockScenario): string {
   return withQuery(`${LAB_RESULTS_PATH}/them`, scenarioParams(scenario));
 }
 
+const METHOD_PARAM = "cach";
+const PHOTO_METHOD = "chup";
+
+/** `/toi/xet-nghiem/them?cach=chup`: luồng chụp phiếu khám. */
+export function labResultPhotoHref(scenario?: MockScenario): string {
+  const params = new URLSearchParams({ [METHOD_PARAM]: PHOTO_METHOD });
+  for (const [key, value] of scenarioParams(scenario)) params.set(key, value);
+  return withQuery(`${LAB_RESULTS_PATH}/them`, params);
+}
+
+/** `?cach=chup` của `/toi/xet-nghiem/them` mở luồng chụp phiếu; giá trị khác là biểu mẫu nhập tay. */
+export function isPhotoMethod(params: Record<string, string | string[] | undefined>): boolean {
+  const value = params[METHOD_PARAM];
+  return (Array.isArray(value) ? value[0] : value) === PHOTO_METHOD;
+}
+
 /** `/toi/xet-nghiem/<id>`. */
 export function labResultEditHref(id: string, scenario?: MockScenario): string {
   return withQuery(`${LAB_RESULTS_PATH}/${encodeURIComponent(id)}`, scenarioParams(scenario));
