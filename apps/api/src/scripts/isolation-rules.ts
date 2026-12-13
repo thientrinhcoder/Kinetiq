@@ -14,9 +14,19 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
 /**
  * Mã của B đặt vào đường dẫn, thân và query: mặc định mã người dùng; `passkey` dùng mã passkey của B;
  * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
- * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`).
+ * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `metricScreen` gọi lần lượt từng màn
+ * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
+ * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`).
  */
-export type RouteTarget = "user" | "passkey" | "syncRun" | "scoreDate";
+export type RouteTarget =
+  | "user"
+  | "passkey"
+  | "syncRun"
+  | "scoreDate"
+  | "metricScreen"
+  | "trend"
+  | "activity"
+  | "labResult";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -34,6 +44,12 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "GET /api/me/profile": { access: "session", note: "hồ sơ của chính mình; A nhận mặc định của A, không thấy hồ sơ B" },
   "PUT /api/me/profile": { access: "session", note: "thân mang userId của B và không có trường hồ sơ nên 400; dòng hồ sơ B phải còn nguyên" },
+  "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
+  "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
+  "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },
+  "DELETE /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B: phải 404, dòng B còn nguyên" },
+  "GET /api/me/lab-results/extract/status": { access: "session", note: "tính năng bật hay tắt và lượt còn lại của chính mình; không nhận mã từ ngoài" },
+  "POST /api/me/lab-results/extract": { access: "session", note: "thân JSON mang userId của B, không có tệp và đồng ý nên 400; không tính lượt, dòng và bộ đếm của B còn nguyên" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/admin/users/:id/invite": { access: "admin", note: "Admin cấp link mời mới cho B (quy tắc 9)" },
@@ -47,7 +63,23 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/today": {
     access: "session",
     target: "scoreDate",
-    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động của B",
+    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động, Năng lượng và Căng thẳng hôm qua của B",
+  },
+  "GET /api/metrics/catalog": { access: "session", note: "danh mục tĩnh, không có dữ liệu người dùng" },
+  "GET /api/metrics/trend": {
+    access: "session",
+    target: "trend",
+    note: "query mang chỉ số và ngày B có số: A nhận xu hướng của A, không thấy số đo hay mã của B",
+  },
+  "GET /api/metrics/:screen": {
+    access: "session",
+    target: "metricScreen",
+    note: "sáu màn Chỉ số với ngày B có dữ liệu: A chỉ thấy số của A, không thấy chỉ số, chuỗi, hoạt động hay cảnh báo của B",
+  },
+  "GET /api/activities/:id": {
+    access: "session",
+    target: "activity",
+    note: "đường dẫn mang mã hoạt động của B: phải 404",
   },
   "GET /api/scores/:date": {
     access: "session",

@@ -1,0 +1,141 @@
+{
+  "h1": "Sửa hồ sơ sức khoẻ",
+  "back": "Tôi",
+  "inputs": [
+    {
+      "id": "nam-sinh",
+      "label": "Năm sinh",
+      "inputMode": "numeric",
+      "type": "text",
+      "fontSize": "16px",
+      "invalid": null,
+      "describedby": "nam-sinh-goi-y",
+      "readOnly": false,
+      "disabled": false,
+      "value": "1988"
+    },
+    {
+      "id": "can-nang",
+      "label": "Cân nặng",
+      "inputMode": "decimal",
+      "type": "text",
+      "fontSize": "16px",
+      "invalid": null,
+      "describedby": "can-nang-goi-y",
+      "readOnly": false,
+      "disabled": false,
+      "value": "68,5"
+    },
+    {
+      "id": "chieu-cao",
+      "label": "Chiều cao",
+      "inputMode": "decimal",
+      "type": "text",
+      "fontSize": "16px",
+      "invalid": null,
+      "describedby": "chieu-cao-goi-y",
+      "readOnly": false,
+      "disabled": false,
+      "value": "172"
+    },
+    {
+      "id": "nhu-cau-ngu",
+      "label": "Nhu cầu ngủ",
+      "inputMode": "",
+      "type": "select-one",
+      "fontSize": "16px",
+      "invalid": null,
+      "describedby": "nhu-cau-ngu-goi-y",
+      "disabled": false,
+      "value": ""
+    },
+    {
+      "id": "nam-bo-thuoc",
+      "label": "Năm bỏ thuốc",
+      "inputMode": "numeric",
+      "type": "text",
+      "fontSize": "16px",
+      "invalid": null,
+      "describedby": "nam-bo-thuoc-goi-y",
+      "readOnly": false,
+      "disabled": false,
+      "value": "2019"
+    }
+  ],
+  "radios": [
+    {
+      "legend": "Giới tính",
+      "options": [
+        "Nam",
+        "Nữ",
+        "Chưa trả lời"
+      ],
+      "checked": "male"
+    },
+    {
+      "legend": "Hút thuốc",
+      "options": [
+        "Chưa từng hút",
+        "Đã bỏ",
+        "Năm bỏ thuốc",
+        "Đang hút",
+        "Chưa trả lời"
+      ],
+      "checked": "former"
+    }
+  ],
+  "selectOptions": [
+    "Mặc định theo tuổi (7g30p)",
+    "6g30p",
+    "6g45p",
+    "7g00p",
+    "7g15p",
+    "7g30p",
+    "7g45p",
+    "8g00p",
+    "8g15p",
+    "8g30p",
+    "8g45p",
+    "9g00p",
+    "9g15p",
+    "9g30p"
+  ],
+  "measure": {
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "h1Count": 1,
+    "navTop": 833,
+    "smallTargets": []
+  },
+  "cover": {
+    "nav": 833,
+    "saveBottom": 746,
+    "cancelBottom": 802,
+    "hints": [
+      "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi.",
+      "Dùng để tính Strain. Chưa trả lời thì Kinetiq dùng hệ số trung bình.",
+      "Dùng để tính lượng nước gợi ý mỗi ngày.",
+      "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+      "Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
+      "Không bắt buộc. Kinetiq lưu năm bỏ thuốc nên không phải sửa lại mỗi năm.",
+      "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq."
+    ],
+    "saveCls": "relative inline-flex min-w-touch shrink-0 items-center justify-center whitespace-nowrap border border-transparent font-semibold select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-raised disabled:text-text-subtle aria-busy:cursor-progress outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus data-[demo-state=focus]:outline-2 data-[demo-state=focus]:outline-solid data-[demo-state=focus]:outline-focus transition-[scale,background-color,color,border-color] duration-(--duration-instant) ease-standard motion-reduce:transition-none active:scale-(--press-scale) data-[demo-state=pressed]:scale-(--press-scale) disabled:active:scale-100 bg-action text-on-action active:bg-text-muted data-[demo-state=pressed]:bg-text-muted h-12 gap-2 rounded-md px-5 text-body [&_svg:not([class*='size-'])]:size-5 w-full"
+  },
+  "expectSleepLabels": [
+    "Mặc định theo tuổi (7g30p)",
+    "6g30p",
+    "6g45p",
+    "7g",
+    "7g15p",
+    "7g30p",
+    "7g45p",
+    "8g",
+    "8g15p",
+    "8g30p",
+    "8g45p",
+    "9g",
+    "9g15p",
+    "9g30p"
+  ]
+}

@@ -47,6 +47,7 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
 | 3 | Bốn vòng: Giấc ngủ, Hồi phục, Năng lượng, Strain | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
 | 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
+| 4a | Thẻ Năng lượng (Kinetiq, mục 10) | `energy` | `Link` tô `cardVariants({ interactive: true })` + vòng `sm` | `fe-stress-energy` |
 | 5 | Chỉ số chính, lưới hai cột chín ô | `metrics` | `SectionHeader` + `MetricTile` ×9 | `fe-cards` |
 | 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
 | 7 | Nút **Ghi nhật ký** | `journal` | `Link` tô `buttonVariants({ variant: "primary" })` | `fe-cards` |
@@ -153,6 +154,8 @@ còn 281; ca xấu nhất kết thúc ở 663, còn 171.
 - `h1` nằm trong hàng bộ chọn ngày, không có dòng tiêu đề `text-title-2` "Hôm nay" riêng (trang hiện tại
   có, cao 32 + 12; bỏ đi khi dựng màn mới).
 - Headline một dòng, dòng `items` tối đa hai dòng ở 402 (mục 3.3).
+- Thẻ Năng lượng (Kinetiq) đứng **sau** thẻ khuyến nghị, nên không đổi phép tính ở mục 2.2, 2.3 (lý do và vị
+  trí ở mục 10.1).
 - Ngoại lệ có chủ ý: khối lỗi đồng bộ ("Chưa đồng bộ được"), banner passkey của Admin, banner ngoại tuyến
   được phép đẩy thẻ khuyến nghị xuống dưới màn đầu, vì chúng là thông tin ưu tiên hơn.
 - Playwright Chromium luôn trả `env(safe-area-inset-*) = 0`. Khi đo màn đầu, QA chèn
@@ -339,7 +342,7 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
 | `resting_hr` | `Nhịp tim nghỉ` | `formatNumber(52)` | `bpm` | `formatDelta(-3, "bpm")` + ` so với nền` | `52 bpm` · `−3 bpm so với nền` |
 | `sleep_duration` | `Thời lượng ngủ` | `formatDuration(432)` | (không) | thời lượng có dấu: `+12p`, `−1g05p` + ` so với nền` | `7g12p` · `+12p so với nền` |
 | `steps` | `Số bước` | `formatNumber(8432)` | `bước` | `formatDelta(1204, "bước")` + ` so với nền` | `8.432 bước` · `+1.204 bước so với nền` |
-| `stress` | `Căng thẳng` | `formatNumber(39)` (stress trung bình ngày Garmin, 0–100) | (không) | không so với nền; dòng phụ là nhãn mức theo `qualifier` | `39` · `Căng thẳng` |
+| `stress` | `Căng thẳng` | `formatNumber(39)` (stress trung bình ngày tự tính, 0–100) | (không) | không so với nền; dòng phụ là nhãn dải `band` | `39` · `Căng thẳng` |
 | `calories` | `Calo` | `formatNumber(2410)` (tổng) | `kcal` | không so với nền; dòng phụ là calo vận động | `2.410 kcal` · `Vận động 640 kcal` |
 | `heart_rate` | `Nhịp tim trong ngày` | `formatRange(min, max)` (`value` = thấp nhất, `secondaryValue` = cao nhất) | `bpm` | không | `49–75 bpm` |
 | `vo2max` | `VO2 max` | `formatNumber(53.1, 1)` (số gần nhất không muộn hơn ngày xem) | `ml/kg/ph` | không so với nền; dòng phụ `Cập nhật dd/mm` khi ngày đo khác ngày xem (`asOfDate`) | `53,1 ml/kg/ph` · `Cập nhật 08/12` |
@@ -351,8 +354,9 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
   đo không cuộn ngang ở cả hai cỡ (`scrollWidth` bằng `clientWidth` ở mọi ô).
 - Ba ô đo trong ngày là số đo thẳng của Garmin trong ngày nên **không so với nền** (calo của ngày đang diễn ra mới có một
   phần, nên so với ngày đủ sẽ lệch; khoảng nhịp tim không có nền đơn giản) và luôn ở trạng thái `full`, kể cả khi
-  nền đang học. Nhãn mức stress: `calm` Thư giãn, `balanced` Cân bằng, `stressful` Căng thẳng, `very_stressful`
-  Rất căng thẳng (hậu tố `_awake` bỏ đi); `unknown` hoặc mã lạ thì không có dòng phụ.
+  nền đang học. Ô Căng thẳng đọc Căng thẳng
+  tự tính (`derived_days`, `StressDay.avg`) của đúng ngày xem, cùng nguồn với màn `/chi-so/stress`; dòng phụ là dải
+  `rest` Nghỉ, `low` Thấp, `medium` Vừa, `high` Cao (`StressBand`); ngày chưa có dòng thì `—` và không có dòng phụ.
 - **VO2 max và Tuổi thể lực** là số Garmin tính lại thưa (VO2 max khoảng vài lần mỗi tháng; tuổi thể lực theo ngày
   đồng bộ) nên lấy **số gần nhất không muộn hơn ngày xem**, không giới hạn độ cũ, và ghi ngày của số đó khi khác
   ngày xem. Không có số nào trước ngày xem thì `—` kèm chữ ẩn. Cả hai luôn ở trạng thái `full`, không có chênh
@@ -467,3 +471,108 @@ Một người dùng, hôm nay Thứ Sáu 11/12/2026, đồng bộ lúc 06:58.
 
 Con số chính xác của fixture do phase 0 quyết định; bảng này chỉ là mẫu định dạng. Không dùng số tròn
 giả hay lorem ipsum trong trang mẫu.
+
+## 10. Thẻ Năng lượng (Kinetiq)
+
+Thẻ `Năng lượng (Kinetiq)` cho biết mức Năng lượng tự tính hiện tại (Spec §17), lượng nạp và tiêu từ giờ đi ngủ đêm qua, Body Battery của
+Garmin để đối chiếu, và giờ của số liệu. Dữ liệu là `TodayResponse.kinetiqEnergy` (`TodayEnergy`: `atWake`, `current`,
+`band`, `charged`, `drained`, `calibration`, `vendorBodyBattery`, `updatedAt`) trong
+`packages/contracts/src/today.ts`. Phần Năng lượng chi tiết nằm ở
+[`metrics-stress-energy.md`](metrics-stress-energy.md) mục 5, 6. Thẻ đứng dưới hàng bốn vòng, nơi vòng thứ tư `Năng lượng` là Body Battery của Garmin (`TodayResponse.energy`,
+[`energy-ring.md`](energy-ring.md)); tiêu đề `Năng lượng (Kinetiq)` giúp phân biệt hai số. Chữ theo chốt PO #230: dải
+`Dồi dào`, `Ổn`, `Đang cạn`, `Cần nghỉ`, `Đang hiệu chỉnh`, `Cập nhật lúc 14:02`, `Body Battery (Garmin)`.
+
+### 10.1 Vị trí và phép tính màn đầu
+
+Khối **4a**, ngay sau thẻ khuyến nghị và trước **Chỉ số chính** (`gap-3` như mọi khối).
+
+| Phương án | Ca Đủ (402) | Ca xấu nhất (402) | Kết luận |
+|---|---|---|---|
+| **Sau thẻ khuyến nghị** (chọn) | Ba vòng và đầu thẻ khuyến nghị không đổi: đáy dòng đầu `items` 556 | 768, không đổi | Đạt; đỉnh thẻ Năng lượng ở khoảng 720 (thẻ khuyến nghị đủ bốn dòng cao khoảng 308, 400 → 708, + 12), hàng vòng và tên `Năng lượng (Kinetiq)` lộ trong màn đầu |
+| Giữa ba vòng và thẻ khuyến nghị | 556 + 168 + 12 = 736 | 768 + 180 = **948** | Không đạt: ca xấu nhất đẩy đầu thẻ khuyến nghị quá 776; ca Tạm tính (764) chỉ còn 12 |
+| Vòng thứ tư trong hàng ba vòng | Bốn cột 86,5 chứa vòng `sm` 80 | — | Đã có từ vòng Năng lượng Body Battery của Garmin (`energy-ring.md`); số Kinetiq vẫn ở thẻ riêng vì có thêm Nạp, Tiêu, hiệu chỉnh và là số khác nguồn |
+
+Phép tính mục 2.2 giữ nguyên: Đủ **556**, Tạm tính **584**, xấu nhất **768** (≤ 776). Ở 430×932 (mục 2.3), thẻ
+khuyến nghị kết thúc khoảng 705, thẻ Năng lượng 717–885, giới hạn 834: hàng vòng và hàng ba số lộ trong màn đầu.
+Thẻ không có ngoại lệ ưu tiên như banner (mục 2.4): nó không bao giờ đứng trên thẻ khuyến nghị.
+
+### 10.2 Giải phẫu
+
+```text
+┌ Link + cardVariants({ interactive: true }), p-4, gap-3 ────────── 338 ┐
+│ ( 58 )  Năng lượng (Kinetiq)                                   [›]    │ hàng vòng: vòng sm 56×56
+│  56     Ổn                                                            │   tên h2, nhãn dải, chip
+│ Lúc dậy             Nạp                 Tiêu                          │ lưới 3 cột 112,7 (122 ở 430)
+│ 94                  64                  36                            │
+│ Body Battery (Garmin) 61 · Cập nhật lúc 16:12                         │ dòng cuối
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+| Phần | Lớp và thành phần | Nội dung (`todayEnergyFixture`) |
+|---|---|---|
+| Vỏ | `<section aria-labelledby="nang-luong-tieu-de">` bọc `Link href="/chi-so/stress#nang-luong"` (đang xem ngày cũ thì `/chi-so/stress?ngay=2026-12-09#nang-luong`, dựng bằng `screenHref`) tô `cardVariants({ interactive: true })`; nhấn `surface-pressed`, vòng focus | Cả thẻ là một vùng chạm 370×168 |
+| Vòng | Vòng `sm` ([`charts.md`](charts.md) §2), cung `stroke-energy-<band>` trên `ring-track` (≥ 5,04:1), dài `current / 100` chu vi; số giữa `font-numeric text-headline` | `58` (làm tròn `57,9`) |
+| Tên | `h2 id="nang-luong-tieu-de"` `text-footnote font-semibold text-text-muted` | `Năng lượng (Kinetiq)` |
+| Nhãn dải | `text-footnote font-semibold text-energy-<band>` (≥ 6,14:1 trên `surface-pressed`) | `Ổn` (`energyBandOf(57,9)` = `ok`) |
+| Chip | `CalibrationNotes` biểu tượng `Hourglass`, chỉ khi `calibration.stage = "calibrating"` | `Đang hiệu chỉnh (1/3 ngày)` |
+| Mũi tên | `ChevronRight` 20px `text-subtle`, `aria-hidden` | |
+| Ba số | `dl` lưới `grid-cols-3 gap-3`; `dt` `text-caption text-text-muted`, `dd` `font-numeric text-headline text-text tabular-nums` | `Lúc dậy 94` · `Nạp 64` · `Tiêu 36` |
+| Dòng cuối | `p` `text-caption text-text-subtle`, `flex-wrap` | `Body Battery (Garmin) 61 · Cập nhật lúc 16:12` |
+
+- Số hiển thị là số nguyên làm tròn: `atWake` 93,9 → `94`, `charged` 63,9 → `64`, `drained` 36 → `36`. Dải
+  tính trên số đã làm tròn (`energyBandOf`), nên vòng, nhãn và màn Stress và năng lượng không lệch nhau.
+- `Nạp`, `Tiêu` là lượng nạp và rút trong cửa sổ từ giờ đi ngủ đêm qua tới `updatedAt`, cùng cửa sổ với
+  `EnergyDay`; chữ `Tiêu` theo tên catalog `energy.self_drained` (`Năng lượng tiêu`). Không ghi dấu `+`/`−` vì
+  nhãn đã nói chiều.
+- `Cập nhật lúc` = `formatTime(updatedAt)`; `updatedAt` khác ngày đang xem thì thêm ngày: `Cập nhật lúc 22:35,
+  11/12`. Chữ này bắt buộc (#235): số liệu chỉ tới lần đồng bộ gần nhất, không phải "bây giờ".
+- Body Battery là số của Garmin, chỉ để đối chiếu: đứng ở dòng cuối, cỡ `caption`, màu `text-subtle`, luôn có
+  chữ `(Garmin)`, không có vòng hay màu dải riêng.
+- Không có câu khuyến nghị trong thẻ: luật "Năng lượng 14:00 dưới 30 → nghỉ 10–20 phút" (Spec §10.6) đã là một
+  dòng của thẻ khuyến nghị; lặp lại sẽ làm hai thẻ nói cùng một việc.
+
+Cao: 16 + 56 + 12 + (16 + 24) + 12 + 16 + 16 = **168**. Có chip: cột chữ cạnh vòng cao 18 + 4 + 18 + 4 + 20 = 64,
+thẻ **176**. Dòng cuối xuống hai dòng (chỉ khi có ngày trong `Cập nhật lúc`): + 16.
+
+### 10.3 Trạng thái
+
+| Trạng thái | Khi nào (API) | Hiển thị |
+|---|---|---|
+| Đầy đủ | `kinetiqEnergy` có, `calibration.stage = "ready"` | Như mục 10.2 |
+| Đang hiệu chỉnh | `calibration.stage = "calibrating"` | Chip `Đang hiệu chỉnh (n/3 ngày)`, `n = daysCollected + 1` (cùng cách ghi với `metrics-stress-energy.md` mục 5); số vẫn hiện. `todayEnergyCalibratingFixture`: vòng `50`, `Đang cạn`, chip `Đang hiệu chỉnh (1/3 ngày)`, `Lúc dậy —`, `Nạp 0`, `Tiêu 0`, `Body Battery (Garmin) —`, `Cập nhật lúc 07:15` |
+| Cần nghỉ | `band = "drained"` (Kinetiq 5–25) | Cung `energy-drained`, nhãn `Cần nghỉ`; không có cảnh báo riêng |
+| Chưa có lúc dậy | `atWake = null` (chưa có giấc ngủ chính, mới kết nối) | Ô `Lúc dậy` là `—` `text-subtle` kèm `sr-only` `chưa có dữ liệu` |
+| Không có Body Battery | `vendorBodyBattery = null` | `Body Battery (Garmin) —`, câu đọc `Body Battery của Garmin: không có dữ liệu` |
+| Chưa có Năng lượng | `kinetiqEnergy` vắng hoặc `null` (chưa có nhịp tim nào, API cũ) | Vẫn là liên kết tới màn chi tiết; vòng `—` chỉ đường nền; tên `Năng lượng (Kinetiq)`; dòng `Chưa có Năng lượng` (`text-footnote text-text`) + `Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng. Đeo đồng hồ và đồng bộ Garmin.` (`text-caption text-text-subtle`); không có ba số và dòng cuối. Cao 16 + 56 + 12 + 18 + 32 + 16 = 150 |
+| Ngày cũ | `?ngay=` khác hôm nay | Như đầy đủ với số của ngày đó; dòng cuối `Body Battery (Garmin) 61 · Số cuối ngày 09/12` thay `Cập nhật lúc` |
+| Đang tải | `loading.tsx` | `Skeleton shape="block"` `h-42` (168) giữa khung thẻ khuyến nghị và lưới chỉ số |
+| Lỗi, ngoại tuyến | Như cả màn (mục 4) | Thẻ ẩn cùng khối 3–7 khi lỗi; ngoại tuyến hiện bản lưu, dòng cuối giữ giờ cũ |
+
+### 10.4 Trình đọc màn hình
+
+Thẻ là một liên kết; tên đọc đủ một câu bằng `aria-label` (bắt đầu bằng chữ nhìn thấy `Năng lượng (Kinetiq)`, đạt
+"nhãn nằm trong tên"). Vòng và các chữ bên trong `aria-hidden` để không đọc hai lần.
+
+| Ca | Câu đọc của liên kết |
+|---|---|
+| Đầy đủ | `Năng lượng (Kinetiq) 58 trên 100, mức Ổn. Lúc dậy 94, nạp 64, tiêu 36. Body Battery của Garmin 61, để đối chiếu. Cập nhật lúc 16 giờ 12. Xem chi tiết Năng lượng.` |
+| Đang hiệu chỉnh | `Năng lượng (Kinetiq) 50 trên 100, mức Đang cạn. Đang hiệu chỉnh, ngày 1 trên 3. Lúc dậy chưa có dữ liệu, nạp 0, tiêu 0. Body Battery của Garmin: không có dữ liệu. Cập nhật lúc 7 giờ 15. Xem chi tiết Năng lượng.` |
+| Chưa có Năng lượng | `Năng lượng (Kinetiq): chưa có dữ liệu. Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng. Xem chi tiết Năng lượng.` |
+
+### 10.5 Màu, vùng chạm, chuyển động
+
+- Màu dải chỉ là tín hiệu phụ: nhãn `Ổn`, `Đang cạn`… luôn có chữ. Màu dải Năng lượng là token `energy-*` dùng chung với vòng Garmin ([`score-bands.md`](score-bands.md)); màu chỉ báo dải, còn nguồn được nói bằng tiêu đề `Năng lượng (Kinetiq)` và chữ `Body Battery (Garmin)`.
+- Vùng chạm: cả thẻ 370×168 (398×168); không có nút con.
+- Chuyển động: vòng `sm` chạy `animate-ring-fill` cùng lúc với hàng ba vòng (thứ tự `order = 3`, lệch
+  `--stagger-ring`); giảm chuyển động thì hiện ngay giá trị cuối. Thẻ không có chuyển động khác.
+
+### 10.6 Dữ liệu mẫu
+
+| Trường | Đầy đủ (`todayEnergyFixture`, 01/12/2026) | Đang hiệu chỉnh (`todayEnergyCalibratingFixture`) |
+|---|---|---|
+| Vòng, nhãn | `58`, `Ổn` | `50`, `Đang cạn`, chip `Đang hiệu chỉnh (1/3 ngày)` |
+| Lúc dậy · Nạp · Tiêu | `94` · `64` · `36` | `—` · `0` · `0` |
+| Dòng cuối | `Body Battery (Garmin) 61 · Cập nhật lúc 16:12` | `Body Battery (Garmin) — · Cập nhật lúc 07:15` |
+
+Với đồng bộ lúc 14:02 trên dữ liệu thật, dòng cuối là `Cập nhật lúc 14:02` (ví dụ trong AC của story FE). Số
+của thẻ và của màn Stress và năng lượng cùng ngày, cùng giờ cập nhật phải trùng nhau (cùng dòng `derived_days`).

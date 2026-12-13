@@ -1,0 +1,147 @@
+{
+  "description": "Trường vắng, null hay giá trị gác -1/-2 của Garmin thành null, không thành 0; daily-stress chỉ lấp phần daily-summaries thiếu; ngày không có số nào không sinh dòng",
+  "options": {},
+  "rawPayloads": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "endpoint": "daily-summaries",
+      "windowStart": "2026-11-11",
+      "windowEnd": "2026-11-12",
+      "payload": {
+        "data": [
+          {
+            "calendarDate": "2026-11-11",
+            "movement": {
+              "steps": {
+                "value": 4210,
+                "goal": null
+              }
+            },
+            "stress": {
+              "avgLevel": -1,
+              "maxLevel": -2
+            },
+            "bodyBattery": {
+              "maxValue": null
+            },
+            "hydration": {}
+          },
+          {
+            "calendarDate": "2026-11-12",
+            "stress": {
+              "avgLevel": -1
+            }
+          }
+        ]
+      },
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "endpoint": "daily-stress",
+      "windowStart": "2026-11-11",
+      "windowEnd": "2026-11-12",
+      "payload": [
+        {
+          "calendarDate": "2026-11-11",
+          "values": {
+            "overallStressLevel": 27,
+            "restStressDuration": 24000,
+            "lowStressDuration": null,
+            "mediumStressDuration": -1,
+            "highStressDuration": 600
+          }
+        }
+      ],
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "endpoint": "spo2-daily",
+      "windowStart": "2026-11-11",
+      "windowEnd": "2026-11-11",
+      "payload": {
+        "calendarDate": "2026-11-11",
+        "averageSpO2": null,
+        "lowestSpO2": null,
+        "spO2HourlyAverages": null
+      },
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    }
+  ],
+  "expected": {
+    "dailyMetrics": [
+      {
+        "metricDate": "2026-11-11",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "hrvNightAvgMs": null,
+        "restingHrBpm": null,
+        "minHrBpm": null,
+        "maxHrBpm": null,
+        "steps": 4210,
+        "intensityMinutesModerate": null,
+        "intensityMinutesVigorous": null,
+        "stressAvg": 27,
+        "bodyBatteryMax": null,
+        "bodyBatteryMin": null,
+        "bodyBatteryLatest": null,
+        "napSeconds": null,
+        "stepsGoal": null,
+        "distanceM": null,
+        "floorsUp": null,
+        "floorsDown": null,
+        "kcalActive": null,
+        "kcalResting": null,
+        "kcalTotal": null,
+        "intensityMinutesGoal": null,
+        "waterMl": null,
+        "waterGoalMl": null,
+        "stressMax": null,
+        "stressRestSeconds": 24000,
+        "stressLowSeconds": null,
+        "stressMediumSeconds": null,
+        "stressHighSeconds": 600,
+        "stressActivitySeconds": null,
+        "stressUncategorizedSeconds": null,
+        "stressQualifier": null,
+        "bodyBatteryCharged": null,
+        "bodyBatteryDrained": null,
+        "bodyBatteryEvents": null,
+        "respAvgBrpm": null,
+        "respMinBrpm": null,
+        "respMaxBrpm": null,
+        "restingHr7dBpm": null,
+        "abnormalHrThresholdBpm": null,
+        "hrvNight5minHighMs": null,
+        "hrvWeeklyAvgMs": null,
+        "hrvBaselineLowUpperMs": null,
+        "hrvBaselineBalancedLowMs": null,
+        "hrvBaselineBalancedUpperMs": null,
+        "hrvStatus": null,
+        "spo2AvgPct": null,
+        "spo2MinPct": null,
+        "spo2LatestPct": null,
+        "spo2SleepAvgPct": null,
+        "spo2Avg7dPct": null,
+        "sleepNeedBaselineMin": null,
+        "sleepNeedActualMin": null,
+        "sleepNeedNextMin": null,
+        "bedtimeWindowStartMin": null,
+        "bedtimeWindowEndMin": null,
+        "circadianWindowStartMin": null,
+        "circadianWindowMidpointMin": null,
+        "circadianWindowEndMin": null,
+        "circadianLastMidpointMin": null,
+        "circadianStatus": null
+      }
+    ],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [],
+    "activityDetails": [],
+    "fitnessMetrics": [],
+    "bodyMeasurements": [],
+    "cycleDays": []
+  }
+}

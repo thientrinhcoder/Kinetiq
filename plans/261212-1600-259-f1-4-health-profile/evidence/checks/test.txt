@@ -1,0 +1,76 @@
+$ pnpm test   # 10:47 13/12/2026, HEAD 6826e36
+$ pnpm -r test
+Scope: 9 of 10 workspace projects
+packages/contracts test$ vitest run
+packages/db test$ vitest run
+tools/garmin-fake test$ vitest run
+tools/garmin-fake test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/tools/garmin-fake
+packages/db test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/packages/db
+packages/contracts test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/packages/contracts
+tools/garmin-fake test:  Test Files  5 skipped (5)
+tools/garmin-fake test:       Tests  74 todo (74)
+tools/garmin-fake test:    Start at  10:47:56
+tools/garmin-fake test:    Duration  335ms (transform 67%, import 29%, worker 4%)
+tools/garmin-fake test: Done
+packages/db test:  Test Files  15 skipped (15)
+packages/db test:       Tests  302 todo (302)
+packages/db test:    Start at  10:47:56
+packages/db test:    Duration  514ms (transform 56%, import 37%, worker 7%)
+packages/db test: Done
+packages/contracts test:  Test Files  3 passed | 8 skipped (11)
+packages/contracts test:       Tests  34 passed | 123 todo (157)
+packages/contracts test:    Start at  10:47:56
+packages/contracts test:    Duration  569ms (transform 67%, import 29%, worker 2%, tests 1%)
+packages/contracts test: Done
+packages/sources test$ vitest run
+packages/scoring test$ vitest run
+packages/sources test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/packages/sources
+packages/scoring test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/packages/scoring
+packages/sources test:  Test Files  1 passed | 7 skipped (8)
+packages/sources test:       Tests  3 passed | 239 todo (242)
+packages/sources test:    Start at  10:47:56
+packages/sources test:    Duration  259ms (transform 75%, import 20%, worker 4%, tests 1%)
+packages/sources test: Done
+packages/scoring test:  Test Files  10 passed | 5 skipped (15)
+packages/scoring test:       Tests  66 passed | 187 todo (253)
+packages/scoring test:    Start at  10:47:56
+packages/scoring test:    Duration  443ms (transform 57%, import 27%, tests 12%, worker 4%)
+packages/scoring test: Done
+apps/web test$ vitest run
+apps/worker test$ vitest run
+apps/worker test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/worker
+apps/web test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/web
+apps/worker test:  Test Files  37 skipped (37)
+apps/worker test:       Tests  460 todo (460)
+apps/worker test:    Start at  10:47:57
+apps/worker test:    Duration  806ms (transform 58%, import 35%, worker 7%)
+apps/worker test:     Isolate  37 workers spawned · ~123ms startup each (spawn + environment, per file)
+apps/worker test:              at least ~383ms faster with isolate: false — reuses workers across files instead of one per file
+apps/worker test: Done
+apps/web test:  Test Files  18 passed | 130 skipped (148)
+apps/web test:       Tests  286 passed | 2193 todo (2479)
+apps/web test:    Start at  10:47:57
+apps/web test:    Duration  2.73s (transform 60%, import 33%, worker 5%, tests 2%)
+apps/web test:     Isolate  148 workers spawned · ~90ms startup each (spawn + environment, per file)
+apps/web test:              at least ~1.40s faster with isolate: false — reuses workers across files instead of one per file
+apps/web test: Done
+apps/api test$ vitest run
+apps/api test:  RUN  v5.1.2 /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM     LOG [LabExtractService] Đã đọc phiếu: user=u-minh-anh size=9B ms=0 items=1
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM     LOG [LabExtractService] Đã đọc phiếu: user=u-minh-anh size=9B ms=0 items=1
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=u-minh-anh size=9B ms=0 kind=unavailable upstream=529
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=u-minh-anh size=9B ms=0 kind=bad_output
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=u-minh-anh size=9B ms=0 kind=unreadable upstream=400
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=u-minh-anh size=9B ms=0 kind=internal
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=u-minh-anh size=9B ms=0 kind=unavailable
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM   ERROR [LabExtractService] Không trả được lượt đọc phiếu: user=u-minh-anh
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM     LOG [LabExtractService] Đã đọc phiếu: user=u-minh-anh size=9B ms=0 items=0
+apps/api test: [Nest] 61721  - 12/13/2026, 10:48:02 AM     LOG [LabExtractService] Đã đọc phiếu: user=u-minh-anh size=9B ms=0 items=1
+apps/api test:  Test Files  12 passed | 42 skipped (54)
+apps/api test:       Tests  137 passed | 696 todo (833)
+apps/api test:    Start at  10:48:00
+apps/api test:    Duration  1.95s (import 77%, transform 18%, tests 2%, worker 2%)
+apps/api test:     Isolate  54 workers spawned · ~97ms startup each (spawn + environment, per file)
+apps/api test:              at least ~487ms faster with isolate: false — reuses workers across files instead of one per file
+apps/api test: Done
+exit=0

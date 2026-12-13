@@ -1,0 +1,9 @@
+-- select id, measured_on, analyte, value, unit, ref_low, ref_high, source, user_id, created_at, updated_at from lab_results where id='9fb2aa9c-0849-4bfd-8817-01d02d10494b'
+9fb2aa9c-0849-4bfd-8817-01d02d10494b|2026-12-05|hba1c|5.5|%|||manual|<LAN_ID>|2026-12-13 03:43:28.615+00|2026-12-13 03:44:07.621+00
+### PATCH {"unit":"mg/dL"}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {"unit":"mg/dL"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"unit","message":"Đơn vị phải là một trong: %, mmol/mol"}]}}
+HTTP 400
+
+-- select id, measured_on, analyte, value, unit, ref_low, ref_high, source, user_id, created_at, updated_at from lab_results where id='9fb2aa9c-0849-4bfd-8817-01d02d10494b'
+9fb2aa9c-0849-4bfd-8817-01d02d10494b|2026-12-05|hba1c|5.5|%|||manual|<LAN_ID>|2026-12-13 03:43:28.615+00|2026-12-13 03:44:07.621+00

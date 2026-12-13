@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Manual test và evidence"
-status: pending
+status: in-progress
 priority: P1
 effort: "2 luồng QA song song"
 dependencies: [3]
@@ -20,8 +20,10 @@ Chạy `manual-tests/262-*`, `264-*`, `266-*`. Ca bắt buộc:
   trả 400; chỉ đổi chiều cao thì không có job `recompute-scores` mới (`.txt` truy vấn pg-boss).
 - A không đọc, sửa, xoá được xét nghiệm của B (404, dấu băm bảng của B không đổi); Admin gọi
   `/api/me/lab-results` chỉ thấy của chính mình.
-- `extract` không `consent` trả 400; tệp `.txt` đổi đuôi `.jpg` trả 400; lượt thứ 11 trong ngày trả 429;
-  thiếu khoá trả 503 `FEATURE_DISABLED`; sau khi đọc, `grep` log API không thấy giá trị xét nghiệm.
+- `extract` không `consent` trả 400; tệp `.txt` đổi đuôi `.jpg` trả 400; thiếu khoá trả 503
+  `FEATURE_DISABLED` và `extract/status` trả `enabled: false`. Các ca cần khoá Claude thật (đọc thành công,
+  lượt thứ 11 trả 429, `grep` log sau khi đọc, 3 phiếu thật) để **hoãn**, ghi "hoãn: chưa có khoá" trong
+  evidence; không chặn phase này.
 - Năm lệnh kiểm tra của plan xanh, lưu đầu ra `.txt`.
 
 ## `qa-ui`
@@ -33,10 +35,11 @@ Chạy `manual-tests/261-*`, `263-*`, `265-*`, `267-*` bằng Playwright, ảnh 
 - Nhập cân nặng 68 kg, màn Hôm nay có dòng nước.
 - Trang xét nghiệm: thêm một lần khám 4 dòng, một dòng ngoài khoảng có chữ và thẻ "Nên liên hệ cơ sở y
   tế"; sửa; xoá.
-- Chụp phiếu: đồng ý, chọn ảnh phiếu đã che thông tin, màn soát có dòng tô vàng, bỏ một dòng, lưu; đóng
-  màn soát không lưu thì danh sách không đổi.
+- Chụp phiếu khi chưa có khoá: nút **Chụp phiếu khám** ẩn, nhập tay vẫn dùng được. Màn soát (dòng tô
+  vàng, bỏ một dòng, lưu; đóng không lưu thì danh sách không đổi) chạy ở chế độ mock với
+  `extractLabResultsFixture` nếu web hỗ trợ; luồng đọc phiếu thật để **hoãn** tới khi có khoá.
 
 Evidence ở `evidence/<story>/`; phiếu mẫu đã che họ tên, ngày sinh, mã bệnh nhân, số điện thoại.
 
-- [ ] Evidence đủ 8 story; báo cáo QA ở `reports/`
+- [x] Evidence đủ 8 story (#260 kiểm bằng test hợp đồng); báo cáo QA ở `reports/qa-api-*` và `reports/qa-ui-*`
 - [ ] Đánh dấu AC trên issue #260–#267 theo evidence; cập nhật status plan

@@ -1,0 +1,155 @@
+{
+  "ma_ca": "MT-233-02",
+  "method": "GET",
+  "url": "http://localhost:4960/api/today?date=2026-12-10",
+  "headers": {
+    "Origin": "http://localhost:4962",
+    "Accept": "application/json",
+    "Cookie": "[đã che]"
+  },
+  "body_gui": null,
+  "status": 200,
+  "thoi_gian_ms": 29,
+  "body_nhan": {
+    "date": "2026-12-10",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "algoVersion": "1.1.0",
+    "scores": {
+      "recovery": {
+        "value": 88,
+        "zone": "green",
+        "flags": []
+      },
+      "sleep": {
+        "value": 83,
+        "flags": [
+          "default_profile_used"
+        ]
+      },
+      "strain": {
+        "value": 0,
+        "flags": [
+          "default_profile_used"
+        ]
+      }
+    },
+    "metrics": [
+      {
+        "key": "hrv_night",
+        "value": 61.8,
+        "unit": "ms",
+        "deltaFromBaseline": 7.3
+      },
+      {
+        "key": "resting_hr",
+        "value": 52,
+        "unit": "bpm",
+        "deltaFromBaseline": -2
+      },
+      {
+        "key": "sleep_duration",
+        "value": 424,
+        "unit": "min",
+        "deltaFromBaseline": -15
+      },
+      {
+        "key": "steps",
+        "value": 4515,
+        "unit": "steps",
+        "deltaFromBaseline": -5764
+      }
+    ],
+    "calibration": {
+      "stage": "full",
+      "daysCollected": 14,
+      "daysRequired": 14
+    },
+    "recommendation": {
+      "status": "ready",
+      "driver": "recovery_green",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "items": [
+        {
+          "kind": "training",
+          "text": "Vùng 4–5 môn chạy bộ hoặc sức mạnh nặng"
+        },
+        {
+          "kind": "sleep",
+          "text": "Đi ngủ lúc 22:00 để đủ 8g30p"
+        },
+        {
+          "kind": "sleep",
+          "text": "Nợ ngủ 1g31p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+        },
+        {
+          "kind": "nutrition",
+          "text": "Hạn cà phê 14:00 · Hạn ăn tối 19:00"
+        }
+      ],
+      "targetStrain": {
+        "min": 14.1,
+        "max": 17.1
+      },
+      "facts": {
+        "recoveryZone": "green",
+        "recoveryScore": 88,
+        "alerts": [],
+        "acwr": 0.6806526613744405,
+        "loadBand": "decreasing",
+        "highStrainStreakDays": 0,
+        "sleepDebtMin": 90.96094461180235,
+        "sleepConsistency": 79.66817276173497,
+        "bedtime": "22:00",
+        "caffeineCutoff": "14:00",
+        "dinnerCutoff": "19:00",
+        "waterMl": null,
+        "topSport28d": "running",
+        "skipped": [
+          {
+            "rule": "water",
+            "reason": "Chưa có cân nặng"
+          },
+          {
+            "rule": "journal_habits",
+            "reason": "Chưa có nhật ký"
+          }
+        ],
+        "stress": {
+          "yesterdayAvg": 38.80767040060749,
+          "yesterdayHighPct": 1.3100436681222707,
+          "avgThreshold": 47.96090667430687,
+          "highPctThreshold": 1.736546262880995,
+          "triggered": false,
+          "breathingAt": null,
+          "breathingWindow": null
+        },
+        "energy": {
+          "at1400": 79.91119894598172,
+          "low": false
+        }
+      }
+    },
+    "activities": [],
+    "updatedAt": "2026-12-12T12:14:56.687Z",
+    "energy": {
+      "atWake": 100,
+      "current": 64.73320158102753,
+      "band": "good",
+      "charged": 49.97687747035563,
+      "drained": 42.3820816864293,
+      "calibration": {
+        "stage": "ready",
+        "daysCollected": 86,
+        "daysRequired": 3
+      },
+      "vendorBodyBattery": 55,
+      "updatedAt": "2026-12-12T12:14:00.000Z"
+    },
+    "stressYesterday": {
+      "avg": 38.80767040060749,
+      "band": "low",
+      "lowWear": false
+    }
+  },
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (1/1 kiểm tra)."
+}

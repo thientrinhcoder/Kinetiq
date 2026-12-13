@@ -1,26 +1,58 @@
 import {
+  METRIC_CATALOG,
+  StressScreenResponseSchema,
+  isOutOfReferenceRange,
+  LAB_EXTRACT_LIMITS,
   SYNC_COOLDOWN_SEC,
+  type ActivityDetail,
   type ConnectionCheckResult,
+  type MetricCode,
+  type MetricScreen,
+  type MetricScreenResponseMap,
+  type MetricValue,
+  type ErrorCode,
+  type ExtractLabResultsResponse,
+  type LabExtractStatusResponse,
+  type LabResult,
+  type Profile,
   type SourceConnection,
   type SourceErrorCode,
   type SyncRun,
   type SyncRunStatus,
   type SyncStatus,
   type TodayResponse,
+  type TrendResponse,
 } from "@kinetiq/contracts";
 import {
+  activityDetailFixtures,
+  emptyTrend,
   garminActiveFixture,
   garminBackfillingFixture,
   garminCheckInvalidKeyFixture,
   garminNeedsReauthFixture,
+  extractLabResultsFixture,
   garminNotConnectedFixture,
   healthOkFixture,
+  metricCatalogFixture,
+  metricScreenCirqaFixtures,
+  metricScreenFullFixtures,
+  metricScreenLearningFixtures,
+  metricScreenNoDataFixtures,
+  labResultListFixture,
+  profileFixture,
   rateLimitedErrorFixture,
+  recoveryScreenAlertFixture,
+  stressDayLowWearFixture,
   syncFailedFixture,
   todayAlertFixture,
-  todayLearningFixture,
+  todayEnergyCalibratingFixture,
+  todayEnergyFixture,
   todayProvisionalFixture,
   todayReadyFixture,
+  trendFixtures,
+  trendRecoveryLearning90Fixture,
+  trendVo2maxCirqaFixture,
+  trendWeightNoDataFixture,
 } from "@kinetiq/contracts/fixtures";
 import { ApiClientError } from "@/lib/api";
 import type { MockScenario } from "./config";
@@ -30,7 +62,23 @@ export interface MockDataSourceOptions {
   scenario?: MockScenario;
   /** Độ trễ giả lập mỗi lần gọi, để thấy trạng thái đang tải. Mặc định 0. */
   delayMs?: number;
+  /** Thời gian giả lập một lần đọc phiếu khám. Mặc định `MOCK_LAB_EXTRACT_MS`. */
+  labExtractMs?: number;
 }
+
+/** Một lần đọc phiếu giả lập mất 2,5 giây, đủ để thấy màn "Đang đọc phiếu…" và bấm Huỷ. */
+export const MOCK_LAB_EXTRACT_MS = 2500;
+/** Lượt đọc phiếu còn lại lúc mở, trên tổng `LAB_EXTRACT_LIMITS.dailyQuota`. */
+export const MOCK_LAB_EXTRACT_REMAINING = 8;
+
+// Câu lỗi của API đọc phiếu (`apps/api/src/me/lab-extract*.ts`), chép lại để chế độ mock hiện đúng chữ.
+const MOCK_EXTRACT_MESSAGES = {
+  disabled: "Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được.",
+  quota: `Bạn đã dùng hết ${LAB_EXTRACT_LIMITS.dailyQuota} lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai.`,
+  unavailable: "Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.",
+  unreadable:
+    "Chưa đọc được phiếu này. Ảnh có thể bị mờ, nghiêng hoặc thiếu sáng, hoặc PDF bị khoá. Lượt này không bị trừ. Hãy chụp lại thẳng và rõ hơn, hoặc nhập tay.",
+} as const;
 
 /** Số giây chờ giả lập cho kịch bản 429. */
 export const MOCK_RETRY_AFTER_SEC = 120;
@@ -121,6 +169,42 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function abortError(): DOMException {
+  return new DOMException("Đã huỷ yêu cầu", "AbortError");
+}
+
+/** Như `sleep` nhưng dừng ngay khi `signal` bị huỷ và ném `AbortError`, giống `fetch`. */
+function sleepUnlessAborted(ms: number, signal: AbortSignal | undefined): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortError());
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortError());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/** Lượt đọc phiếu còn lại theo kịch bản, giữ ở mức module như kết quả xét nghiệm. */
+const labExtractRemaining = new Map<MockScenario, number>();
+
+function extractError(status: 400 | 429 | 503, code: ErrorCode, message: string): ApiClientError {
+  return new ApiClientError({
+    kind: status === 429 ? "rate_limited" : "http",
+    status,
+    code,
+    serverMessage: message,
+    details: status === 400 ? [{ path: "file", message }] : undefined,
+  });
+}
+
 /** Tiến độ nạp lịch sử sau `elapsedMs`; đủ ngày thì xong và ghi lần đồng bộ cuối. */
 function advanceBackfill(connection: SourceConnection, elapsedMs: number): SourceConnection {
   const backfill = connection.historyBackfill;
@@ -164,10 +248,9 @@ function nextMockRunId(): string {
 }
 
 function initialSync(scenario: MockScenario, now: number): SyncMockEntry {
-  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayReadyFixture.updatedAt };
+  // Mốc đồng bộ gần nhất khớp `updatedAt` của màn Hôm nay cùng kịch bản.
+  const base = { runs: [], lastManualAt: null, initialLastSucceededAt: todayFixtureFor(scenario).updatedAt };
   switch (scenario) {
-    case "learning":
-      return { ...base, initialLastSucceededAt: todayLearningFixture.updatedAt };
     case "sync-running":
       // Lần chạy theo lịch vừa bắt đầu: màn mở ra phải thấy "Đang đồng bộ…" rồi tự xong.
       return { ...base, runs: [{ runId: nextMockRunId(), requestedAt: now - 500, outcome: "succeeded" }] };
@@ -262,17 +345,154 @@ function failedNow(previous: SourceConnection, status: SourceConnection["status"
   return { ...previous, status, errorCode, lastCheckedAt: nowIso() };
 }
 
-/** Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. */
+/**
+ * Hồ sơ sức khoẻ giả lập, giữ ở mức module theo kịch bản như kết nối Garmin để `/toi` và `/toi/ho-so`
+ * thấy cùng giá trị sau khi lưu.
+ */
+const profileStores = new Map<MockScenario, Profile>();
+
+/**
+ * Kết quả xét nghiệm giả lập theo kịch bản, giữ ở mức module để danh sách, biểu mẫu thêm và trang sửa thấy
+ * cùng dữ liệu khi chuyển trang phía client. Tải lại trang thì về `labResultListFixture`.
+ */
+const labResultStores = new Map<MockScenario, LabResult[]>();
+let mockLabCounter = 0;
+
+/** UUID v4 hợp lệ, tăng dần, cho dòng xét nghiệm mới. */
+function nextMockLabId(): string {
+  mockLabCounter += 1;
+  return `00000000-0000-4000-9000-${mockLabCounter.toString(16).padStart(12, "0")}`;
+}
+
+function labNotFound(): ApiClientError {
+  return new ApiClientError({
+    kind: "http",
+    status: 404,
+    code: "NOT_FOUND",
+    serverMessage: "Không tìm thấy kết quả xét nghiệm này.",
+  });
+}
+
+/** Ngày khám mới nhất trước; cùng ngày thì giữ thứ tự lưu (sort ổn định). */
+function sortLabResults(results: readonly LabResult[]): LabResult[] {
+  return [...results].sort((a, b) => b.measuredOn.localeCompare(a.measuredOn));
+}
+
+/**
+ * Fixture màn Hôm nay theo kịch bản; kịch bản không có ở đây dùng `todayReadyFixture`. `ready` và `learning`
+ * mang thẻ Năng lượng (đầy đủ 16:12, đang hiệu chỉnh ngày đầu) để thẻ Năng lượng chụp được trên bản mock.
+ */
 const TODAY_FIXTURES: Partial<Record<MockScenario, TodayResponse>> = {
-  learning: todayLearningFixture,
+  ready: todayEnergyFixture,
+  learning: todayEnergyCalibratingFixture,
   provisional: todayProvisionalFixture,
   alert: todayAlertFixture,
 };
+
+function todayFixtureFor(scenario: MockScenario): TodayResponse {
+  return TODAY_FIXTURES[scenario] ?? todayReadyFixture;
+}
+
+/** Đổi số của một mã theo ngày Căng thẳng khác; `null` thành `no_data` (không mang nền sang). */
+function withValue(metric: MetricValue, value: number | null): MetricValue {
+  if (value === null) return { code: metric.code, status: "no_data", value: null };
+  return { ...metric, status: "ok", value };
+}
+
+/**
+ * Màn Stress của ngày thiếu dữ liệu đeo: như ca đầy đủ, nhưng ngày Căng thẳng là `stressDayLowWearFixture`
+ * (phủ 48% giờ thức) và các số `stress.self_*` lấy từ chính ngày đó; nền cá nhân giữ nguyên.
+ */
+function stressScreenLowWear(): MetricScreenResponseMap["stress"] {
+  const day = stressDayLowWearFixture;
+  const values: Partial<Record<MetricCode, number | null>> = {
+    "stress.self_avg": day.avg,
+    "stress.self_max": day.max,
+    "stress.self_sleep_avg": day.sleepAvg,
+    "stress.self_duration.rest": day.durations.rest,
+    "stress.self_duration.low": day.durations.low,
+    "stress.self_duration.medium": day.durations.medium,
+    "stress.self_duration.high": day.durations.high,
+    "stress.self_duration.activity": day.durations.activity,
+    "stress.self_duration.unmeasured": day.durations.unmeasured,
+    "stress.self_coverage": day.coveragePct,
+  };
+  const full = metricScreenFullFixtures.stress;
+  return StressScreenResponseSchema.parse({
+    ...full,
+    metrics: full.metrics.map((m) => (Object.hasOwn(values, m.code) ? withValue(m, values[m.code] ?? null) : m)),
+    stressDay: day,
+  });
+}
+
+/** Phản hồi màn Chỉ số theo kịch bản; kịch bản không có ở đây dùng ca đầy đủ. */
+const METRIC_SCREEN_FIXTURES: Partial<Record<MockScenario, MetricScreenResponseMap>> = {
+  "stress-low-wear": { ...metricScreenFullFixtures, stress: stressScreenLowWear() },
+  // Cảnh báo lệch nền: màn Hồi phục mang thẻ cảnh báo HRV thấp 3 ngày liên tiếp, các màn khác như ca đầy đủ.
+  alert: { ...metricScreenFullFixtures, recovery: recoveryScreenAlertFixture },
+  learning: metricScreenLearningFixtures,
+  "no-data": metricScreenNoDataFixtures,
+  "cirqa-only": metricScreenCirqaFixtures,
+};
+
+/** Xu hướng riêng của kịch bản, ưu tiên trước `trendFixtures` chung. */
+const SCENARIO_TREND_FIXTURES: Partial<Record<MockScenario, ReadonlyArray<TrendResponse>>> = {
+  learning: [trendRecoveryLearning90Fixture],
+  "cirqa-only": [trendVo2maxCirqaFixture, trendWeightNoDataFixture],
+};
+
+/** Ngày của fixture Chỉ số; xu hướng không có fixture kết thúc ở ngày này khi không truyền `end`. */
+const MOCK_METRICS_DATE = metricScreenFullFixtures.sleep.date;
+
+/**
+ * Xu hướng mẫu: fixture khớp mã, cửa sổ và `end` (bỏ trống thì khớp mọi ngày cuối); không có fixture
+ * hoặc kịch bản `no-data` thì trả xu hướng `no_data` đúng mã và cửa sổ được hỏi, không bịa số.
+ */
+function mockTrend(scenario: MockScenario, metric: TrendResponse["metric"], range: TrendResponse["range"], end?: string): TrendResponse {
+  if (!METRIC_CATALOG[metric].trend) {
+    // API trả 400 cho chỉ số không có xu hướng; mock làm giống để màn hình xử lý cùng một lỗi.
+    throw new ApiClientError({
+      kind: "http",
+      status: 400,
+      code: "VALIDATION_FAILED",
+      serverMessage: "Chỉ số này không có xu hướng.",
+    });
+  }
+  if (scenario !== "no-data") {
+    const candidates = [...(SCENARIO_TREND_FIXTURES[scenario] ?? []), ...trendFixtures];
+    const match = candidates.find((t) => t.metric === metric && t.range === range && (end === undefined || t.end === end));
+    if (match) return match;
+  }
+  return emptyTrend(metric, range, end ?? MOCK_METRICS_DATE);
+}
+
+/**
+ * Màn Chỉ số theo kịch bản và ngày được hỏi: fixture chỉ có ngày 01/12/2026 (`MOCK_METRICS_DATE`), ngày khác
+ * trả ca không có dữ liệu mang đúng ngày được hỏi, không đem số của ngày khác sang (không bịa số).
+ */
+function mockMetricsScreen<S extends MetricScreen>(scenario: MockScenario, screen: S, date?: string): MetricScreenResponseMap[S] {
+  if (date === undefined || date === MOCK_METRICS_DATE) return (METRIC_SCREEN_FIXTURES[scenario] ?? metricScreenFullFixtures)[screen];
+  return { ...metricScreenNoDataFixtures[screen], date, updatedAt: null };
+}
+
+function findActivity(activityId: string): ActivityDetail {
+  const activity = activityDetailFixtures.find((candidate) => candidate.activityId === activityId);
+  if (!activity) {
+    throw new ApiClientError({
+      kind: "http",
+      status: 404,
+      code: "NOT_FOUND",
+      serverMessage: "Không tìm thấy hoạt động này.",
+    });
+  }
+  return activity;
+}
 
 /** Nguồn dữ liệu mẫu: trả fixture của `@kinetiq/contracts`, không gọi mạng. */
 export function createMockDataSource({
   scenario = "ready",
   delayMs = 0,
+  labExtractMs = MOCK_LAB_EXTRACT_MS,
 }: MockDataSourceOptions = {}): DataSource {
   async function respond<T>(value: T): Promise<T> {
     if (delayMs > 0) await sleep(delayMs);
@@ -302,6 +522,20 @@ export function createMockDataSource({
     return connection;
   };
 
+  const readLabResults = (): LabResult[] => {
+    let results = labResultStores.get(scenario);
+    if (!results) {
+      results = structuredClone(labResultListFixture.results);
+      labResultStores.set(scenario, results);
+    }
+    return results;
+  };
+
+  const readExtractRemaining = (): number => {
+    if (scenario === "lab-extract-quota") return 0;
+    return labExtractRemaining.get(scenario) ?? MOCK_LAB_EXTRACT_REMAINING;
+  };
+
   const readSync = (): SyncMockEntry => {
     let entry = syncStores.get(scenario);
     if (!entry) {
@@ -329,7 +563,7 @@ export function createMockDataSource({
 
   return {
     getHealth: () => respond(healthOkFixture),
-    getToday: () => respond(TODAY_FIXTURES[scenario] ?? todayReadyFixture),
+    getToday: () => respond(todayFixtureFor(scenario)),
     requestSync: () =>
       respondLater(() => {
         const entry = readSync();
@@ -420,6 +654,99 @@ export function createMockDataSource({
     disconnectGarmin: async () => {
       await respond(undefined);
       writeGarmin(garminNotConnectedFixture);
+    },
+
+    getMetricsCatalog: () => respond(metricCatalogFixture),
+    getMetricsScreen: (screen, options) => respondLater(() => mockMetricsScreen(scenario, screen, options?.date)),
+    getMetricTrend: ({ metric, range, end }) => respondLater(() => mockTrend(scenario, metric, range, end)),
+    getActivityDetail: (activityId) => respondLater(() => findActivity(activityId)),
+    getProfile: () => respondLater(() => profileStores.get(scenario) ?? profileFixture),
+    updateProfile: (request) =>
+      respondLater(() => {
+        const next: Profile = { ...(profileStores.get(scenario) ?? profileFixture), ...request };
+        profileStores.set(scenario, next);
+        return next;
+      }),
+
+    getLabResults: () => respondLater(() => sortLabResults(readLabResults())),
+    createLabResults: (request) =>
+      respondLater(() => {
+        const stamp = nowIso();
+        const created = request.items.map((item): LabResult => {
+          const refLow = item.refLow ?? null;
+          const refHigh = item.refHigh ?? null;
+          return {
+            id: nextMockLabId(),
+            measuredOn: request.measuredOn,
+            labName: request.labName ?? null,
+            source: request.source,
+            analyte: item.analyte,
+            name: item.name ?? null,
+            value: item.value,
+            unit: item.unit,
+            refLow,
+            refHigh,
+            refText: item.refText ?? null,
+            outOfRange: isOutOfReferenceRange(item.value, refLow, refHigh),
+            createdAt: stamp,
+            updatedAt: stamp,
+          };
+        });
+        labResultStores.set(scenario, [...readLabResults(), ...created]);
+        return created;
+      }),
+    updateLabResult: (id, request) =>
+      respondLater(() => {
+        const results = readLabResults();
+        const index = results.findIndex((result) => result.id === id);
+        const current = results[index];
+        if (!current) throw labNotFound();
+        const merged = { ...current, ...request };
+        const next: LabResult = {
+          ...merged,
+          outOfRange: isOutOfReferenceRange(merged.value, merged.refLow, merged.refHigh),
+          updatedAt: nowIso(),
+        };
+        labResultStores.set(scenario, results.map((result, position) => (position === index ? next : result)));
+        return next;
+      }),
+    deleteLabResult: async (id) => {
+      await respondLater(() => {
+        const results = readLabResults();
+        if (!results.some((result) => result.id === id)) throw labNotFound();
+        labResultStores.set(scenario, results.filter((result) => result.id !== id));
+      });
+    },
+
+    getLabExtractStatus: () =>
+      respondLater(
+        (): LabExtractStatusResponse => ({
+          enabled: scenario !== "lab-extract-off",
+          dailyLimit: LAB_EXTRACT_LIMITS.dailyQuota,
+          remainingToday: readExtractRemaining(),
+        }),
+      ),
+    // Cùng thứ tự kiểm như API: tắt (503), hết lượt (429), tính lượt khi nhận tệp, rồi mới "đọc". Lỗi phía dịch vụ
+    // đọc thì hoàn lượt; huỷ giữa chừng thì không.
+    extractLabResults: async (_upload, { signal } = {}): Promise<ExtractLabResultsResponse> => {
+      const error = scenarioError(scenario);
+      if (error) throw error;
+      if (scenario === "lab-extract-off") throw extractError(503, "FEATURE_DISABLED", MOCK_EXTRACT_MESSAGES.disabled);
+      const before = readExtractRemaining();
+      if (before <= 0) throw extractError(429, "RATE_LIMITED", MOCK_EXTRACT_MESSAGES.quota);
+      labExtractRemaining.set(scenario, before - 1);
+      await sleepUnlessAborted(labExtractMs, signal);
+      if (scenario === "lab-extract-down") {
+        labExtractRemaining.set(scenario, before);
+        throw extractError(503, "SERVICE_UNAVAILABLE", MOCK_EXTRACT_MESSAGES.unavailable);
+      }
+      if (scenario === "lab-extract-unreadable") {
+        labExtractRemaining.set(scenario, before);
+        throw extractError(400, "VALIDATION_FAILED", MOCK_EXTRACT_MESSAGES.unreadable);
+      }
+      const remainingToday = before - 1;
+      if (scenario === "lab-extract-empty") return { measuredOn: null, labName: null, items: [], remainingToday };
+      return { ...structuredClone(extractLabResultsFixture), remainingToday };
     },
   };
 }

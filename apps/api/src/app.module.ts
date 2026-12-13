@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ActivitiesModule } from "./activities/activities.module.js";
 import { AdminModule } from "./admin/admin.module.js";
 import { AuthGuard } from "./auth/auth.guard.js";
 import { AuthModule } from "./auth/auth.module.js";
@@ -10,9 +11,9 @@ import { readRateLimitPerMin } from "./config.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MeModule } from "./me/me.module.js";
+import { MetricsModule } from "./metrics/metrics.module.js";
 import { ScoresModule } from "./scores/scores.module.js";
 import { SourcesModule } from "./sources/sources.module.js";
-import { StressModule } from "./stress/stress.module.js";
 import { SyncModule } from "./sync/sync.module.js";
 import { TodayModule } from "./today/today.module.js";
 import { ReadinessModule } from "./readiness/readiness.module.js";
@@ -22,7 +23,7 @@ import { TrainingStatusModule } from "./training-status/training-status.module.j
 export const RATE_LIMIT = { ttl: 60_000, limit: readRateLimitPerMin() } as const;
 
 @Module({
-  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, StressModule, TrainingStatusModule, ReadinessModule, TodayModule],
+  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, TodayModule, MetricsModule, ActivitiesModule, TrainingStatusModule, ReadinessModule],
   providers: [
     // Thứ tự chạy: giới hạn tần suất, xác thực phiên, rồi vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },

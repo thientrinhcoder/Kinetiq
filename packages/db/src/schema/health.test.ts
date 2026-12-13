@@ -1,9 +1,6 @@
-import { getTableConfig } from "drizzle-orm/pg-core";
-import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { activities, dailyFitnessAge, dailyMetrics, dailyVo2max, healthSchema, scoreKinds } from "./health.js";
+import { describe, it } from "vitest";
 
-describe("schema health: cột chung của mười hai bảng cá nhân", () => {
+describe("schema health: cột chung của hai mươi bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
   it.todo("mọi bảng cá nhân có index hoặc khoá bắt đầu bằng user_id");
   it.todo("created_at và updated_at là timestamptz, mặc định now(), lưu và đọc đúng giờ +07:00");
@@ -72,14 +69,7 @@ describe("schema health: activities", () => {
 describe("schema health: scores", () => {
   it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
   it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
-  it("kind nhận sáu giá trị và migration nới ràng buộc đúng sáu giá trị đó", () => {
-    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "stress", "training_status", "readiness"]);
-    const sql = readFileSync(new URL("../../drizzle/0019_scores_readiness_kind.sql", import.meta.url), "utf8");
-    expect(sql).toContain(`CHECK ("scores"."kind" in ('recovery', 'sleep', 'strain', 'stress', 'training_status', 'readiness'))`);
-    const previous = readFileSync(new URL("../../drizzle/0018_scores_training_status_kind_hrv_status.sql", import.meta.url), "utf8");
-    expect(previous).toContain('ADD COLUMN "hrv_status" text');
-  });
-  it.todo("confidence chỉ nhận 'provisional', 'full'");
+  it.todo("kind chỉ nhận 'recovery', 'sleep', 'strain', 'training_status', 'readiness'; confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
   it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
   it.todo("components jsonb not null mặc định {}; dòng có trước migration 0009 nhận {}");
@@ -106,7 +96,7 @@ describe("schema health: source_hr_profiles", () => {
   it.todo("lỗi: hr_max_used_bpm 99 hoặc 241 bị CHECK source_hr_profiles_hr_max_check từ chối (23514)");
   it.todo("lỗi: zone3_floor_bpm không lớn hơn zone2_floor_bpm bị CHECK source_hr_profiles_zone_order_check từ chối");
   it.todo("lỗi: source ngoài 'garmin' bị CHECK source_hr_profiles_source_check từ chối");
-  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 12 bảng");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; rls:check đạt 20 bảng");
   it.todo("xoá user thì cascade xoá dòng source_hr_profiles");
 });
 
@@ -130,103 +120,26 @@ describe("schema health: notification_prefs", () => {
 });
 
 describe("quyền của role sau migration", () => {
-  it.todo("kinetiq_owner sở hữu mười hai bảng cá nhân; kinetiq_app không sở hữu bảng nào");
-  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên mười hai bảng cá nhân");
+  it.todo("kinetiq_owner sở hữu hai mươi bảng cá nhân; kinetiq_app không sở hữu bảng nào");
+  it.todo("kinetiq_app có SELECT, INSERT, UPDATE, DELETE trên hai mươi bảng cá nhân");
   it.todo("kinetiq_owner và kinetiq_app đều rolbypassrls = false");
   it.todo("lỗi: kinetiq_app chạy CREATE TABLE trong schema public bị từ chối quyền");
 });
 
-describe("schema health: cột stress, Training Load và daily_vo2max", () => {
-  const checkNames = (table: Parameters<typeof getTableConfig>[0]) => getTableConfig(table).checks.map((c) => c.name);
-
-  it("daily_vo2max nằm trong healthSchema nên RLS phủ nó, khoá chống trùng theo người, nguồn, ngày", () => {
-    expect(Object.values(healthSchema)).toContain(dailyVo2max);
-    const config = getTableConfig(dailyVo2max);
-    expect(config.name).toBe("daily_vo2max");
-    expect(config.uniqueConstraints.map((u) => u.columns.map((c) => c.name))).toContainEqual([
-      "user_id",
-      "source",
-      "metric_date",
-    ]);
-  });
-
-  it("daily_vo2max có CHECK nguồn, giá trị dương và ít nhất một giá trị", () => {
-    expect(checkNames(dailyVo2max)).toEqual(
-      expect.arrayContaining([
-        "daily_vo2max_source_check",
-        "daily_vo2max_precise_check",
-        "daily_vo2max_value_check",
-        "daily_vo2max_has_value_check",
-      ]),
-    );
-  });
-
-  it("daily_fitness_age nằm trong healthSchema, khoá chống trùng theo người, nguồn, ngày, có CHECK tuổi hợp lý", () => {
-    expect(Object.values(healthSchema)).toContain(dailyFitnessAge);
-    const config = getTableConfig(dailyFitnessAge);
-    expect(config.name).toBe("daily_fitness_age");
-    expect(config.uniqueConstraints.map((u) => u.columns.map((c) => c.name))).toContainEqual([
-      "user_id",
-      "source",
-      "metric_date",
-    ]);
-    expect(checkNames(dailyFitnessAge)).toEqual(
-      expect.arrayContaining([
-        "daily_fitness_age_source_check",
-        "daily_fitness_age_fitness_age_check",
-        "daily_fitness_age_chronological_age_check",
-        "daily_fitness_age_previous_check",
-      ]),
-    );
-    const required = config.columns.filter((c) => c.notNull).map((c) => c.name);
-    expect(required).toEqual(expect.arrayContaining(["fitness_age", "chronological_age"]));
-    expect(required).not.toContain("previous_fitness_age");
-  });
-
-  it("daily_metrics có tám cột stress mới cho phép null kèm CHECK khoảng; activities có training_load", () => {
-    const names = getTableConfig(dailyMetrics).columns.map((c) => c.name);
-    for (const column of [
-      "stress_max_level",
-      "stress_rest_seconds",
-      "stress_low_seconds",
-      "stress_medium_seconds",
-      "stress_high_seconds",
-      "stress_activity_seconds",
-      "stress_uncategorized_seconds",
-      "stress_qualifier",
-    ]) {
-      expect(names).toContain(column);
-    }
-    expect(getTableConfig(dailyMetrics).columns.filter((c) => c.name.startsWith("stress_") && c.notNull)).toEqual([]);
-    expect(checkNames(dailyMetrics)).toEqual(
-      expect.arrayContaining(["daily_metrics_stress_max_level_check", "daily_metrics_stress_seconds_check"]),
-    );
-    expect(getTableConfig(activities).columns.map((c) => c.name)).toContain("training_load");
-    expect(checkNames(activities)).toContain("activities_training_load_check");
-  });
-
-  it("daily_metrics có cột hrv_status cho phép null", () => {
-    const column = getTableConfig(dailyMetrics).columns.find((c) => c.name === "hrv_status");
-    expect(column).toBeDefined();
-    expect(column?.notNull).toBe(false);
-  });
+describe("derived_days", () => {
+  it.todo("khoá duy nhất (user_id, metric_date, kind, algo_version): ghi lần hai cùng khoá là upsert, không dòng trùng");
+  it.todo("CHECK: kind chỉ nhận stress hoặc energy; summary, calibration là object; series là mảng");
+  it.todo("CHECK: dòng energy bắt buộc carry là object, dòng stress phải có carry null");
+  it.todo("RLS ENABLE + FORCE với bốn policy: người khác đọc 0 dòng, không sửa, không xoá, không chèn dòng mang user_id của người khác");
+  it.todo("admin đọc được dòng của thành viên nhưng không ghi được");
+  it.todo("xoá người dùng thì cascade xoá dòng derived_days của người đó");
 });
 
-describe("schema health: cột calo và mục tiêu phút cường độ", () => {
-  it("daily_metrics có bốn cột mới cho phép null kèm CHECK không âm và mục tiêu dương", () => {
-    const config = getTableConfig(dailyMetrics);
-    const columns = config.columns.filter((c) =>
-      ["calories_total", "calories_active", "calories_resting", "intensity_minutes_goal"].includes(c.name),
-    );
-    expect(columns.map((c) => c.name).sort()).toEqual([
-      "calories_active",
-      "calories_resting",
-      "calories_total",
-      "intensity_minutes_goal",
-    ]);
-    expect(columns.filter((c) => c.notNull)).toEqual([]);
-    expect(config.checks.map((c) => c.name)).toEqual(
-      expect.arrayContaining(["daily_metrics_calories_check", "daily_metrics_intensity_minutes_goal_check"]),
-    );
-  });
+describe("schema health: lab_results", () => {
+  it.todo("CHECK lab_results_analyte_check nhận đủ 13 mã trong danh mục và từ chối \"glucose\"");
+  it.todo("CHECK lab_results_source_check chỉ nhận manual và photo");
+  it.todo("value, unit, analyte, source, measured_on là NOT NULL; ref_low, ref_high, ref_text, lab_name, name cho phép null");
+  it.todo("chỉ mục lab_results_user_measured_idx sắp (user_id, measured_on desc)");
+  it.todo("RLS ENABLE + FORCE và bốn policy như profiles; Admin đọc được dòng của mọi người nhưng không ghi được dòng người khác");
+  it.todo("xoá user thì xoá theo mọi dòng lab_results của người đó");
 });

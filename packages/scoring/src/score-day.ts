@@ -7,20 +7,20 @@
 //   3. Chuỗi nhu cầu ngủ từ đêm D − 31 tới đêm D: nợ ngủ của mỗi đêm dùng nhu cầu và ngủ thực của 3 đêm
 //      trước nó, đêm đầu chuỗi không có nợ.
 //   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
-//   7. Tải 7/28 từ chuỗi TRIMP liền tới 112 ngày (`strain-load-series.ts`) → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) → 9. Căng thẳng D →
-//   10. Trạng thái tập luyện D (chuỗi tải riêng tới 112 ngày trước D, xem `training-status-day.ts`).
-//   11. Sẵn sàng tập D (Hồi phục, Sleep Score, nợ ngủ, ACWR hôm trước, giờ hồi phục, căng thẳng hôm qua đã lưu).
+//   7. Tải 7/28 từ chuỗi TRIMP liền tới 112 ngày (`strain-load-series.ts`) → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) →
+//   9. Trạng thái tập luyện D (chuỗi tải riêng tới 112 ngày trước D, xem `training-status-day.ts`).
+//   10. Sẵn sàng tập D (Hồi phục, Sleep Score, nợ ngủ, ACWR hôm trước, giờ hồi phục, Căng thẳng hôm qua của `derived_days`).
 //
-// Hồi phục, Giấc ngủ, điểm Strain, Căng thẳng chỉ dùng dữ liệu trong `[D − 31, D + 1]`; chuỗi tải của Strain mục tiêu và
+// Hồi phục, Giấc ngủ, điểm Strain chỉ dùng dữ liệu trong `[D − 31, D + 1]`; chuỗi tải của Strain mục tiêu và
 // Trạng thái tập luyện đọc tới 112 ngày trước D (cộng 28 ngày cho nền nhịp nghỉ), nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
-// đêm trước tính lại từ dữ liệu. Ngoại lệ duy nhất là `stress.avg` của các ngày trước (`stressHistory`) cho căng thẳng
-// hôm qua của Sẵn sàng tập, vì dựng lại 29 chuỗi căng thẳng trong mỗi lần tính một ngày là quá nặng.
+// đêm trước tính lại từ dữ liệu. Ngoại lệ duy nhất là `stress.avg` của các ngày trước (`stressHistory`, đọc từ `derived_days`) cho Căng thẳng
+// hôm qua của Sẵn sàng tập: Căng thẳng do luồng `derived` tính, không tính lại trong điểm.
 //
 // Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
 // chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
 // n < 7 mà không có lý do nào trong ba lý do đó thì không có bản ghi `recovery`. Không có giấc ngủ chính
-// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`. Ngày không có mẫu nhịp tim nào trong cửa sổ thức của Căng thẳng (mẫu giấc ngủ và lề đọc thêm không tính) thì không có bản ghi `stress`.
+// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`.
 // `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
 // (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
@@ -30,8 +30,7 @@ import { buildStrainTrimpSeries } from "./strain-load-series.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
 import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./recovery.js";
 import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
-import { computeDayStrain, resolveHrMax } from "./strain.js";
-import { computeDayStress, type StressPoint, type StressDurationKey } from "./stress.js";
+import { computeDayStrain } from "./strain.js";
 import { scoreReadinessDay, type ScoreDayStressAvg, type StoredReadinessComponents } from "./readiness-day.js";
 import { scoreTrainingStatusDay, type StoredTrainingStatusComponents } from "./training-status-day.js";
 import type { Vo2MaxMeasure } from "./training-status.js";
@@ -40,7 +39,6 @@ import type {
   ActivityInput,
   BaselineValue,
   DayHrInput,
-  HrSample,
   LoadBand,
   LocalDate,
   NightInput,
@@ -103,30 +101,6 @@ export interface ScoreDayMaxHr {
   bpm: number;
 }
 
-/**
- * Đầu vào Căng thẳng của một ngày sinh lý, lớp gọi đã cắt sẵn (Spec §16): cùng cửa sổ với Strain nhưng mẫu
- * nhịp tim phủ thêm ±5 phút ở hai mép (làm mượt) và cả giấc ngủ chính đêm trước (cho `sleep_avg`); hoạt động
- * gồm mọi buổi (không chỉ buổi chính) bắt đầu trong 6 giờ trước cửa sổ.
- */
-export interface ScoreDayStressRow {
-  date: LocalDate;
-  window: { start: Date; end: Date };
-  samples: readonly HrSample[];
-  /** Giấc ngủ chính ngày D (đêm trước, kết thúc ở đầu cửa sổ) và ngày D + 1 (đêm sau); mẫu trong đó bị bỏ. */
-  sleepWindows: readonly { start: Date; end: Date }[];
-  mainSleep: { start: Date; end: Date } | null;
-  activities: readonly { start: Date; end: Date }[];
-}
-
-function hasSampleInWindow(row: ScoreDayStressRow): boolean {
-  const from = row.window.start.getTime();
-  const to = row.window.end.getTime();
-  return row.samples.some((sample) => {
-    const t = sample.ts.getTime();
-    return t >= from && t < to;
-  });
-}
-
 /** Dữ liệu đã đọc của một người; nên phủ `[D − 31, D + 1]` của mọi ngày cần tính. */
 export interface ScoreDataset {
   profile: ProfileInput;
@@ -136,12 +110,10 @@ export interface ScoreDataset {
   metrics: readonly ScoreDayMetricsRow[];
   hrDays: readonly ScoreDayHrRow[];
   dailyMaxHr: readonly ScoreDayMaxHr[];
-  /** Đầu vào Căng thẳng theo ngày; thiếu hoặc không có ngày đó thì không ghi dòng `stress`. */
-  stressDays?: readonly ScoreDayStressRow[];
   /** Các lần đo VO2 max (ml/kg/phút) quanh ngày tính; thiếu thì xu hướng "không rõ". */
   vo2Max?: readonly Vo2MaxMeasure[];
   /**
-   * `stress.avg` đã lưu của các ngày trước D (khoảng 29 ngày), cho căng thẳng hôm qua của Sẵn sàng tập. Thiếu hoặc
+   * `stress.avg` của `derived_days` cho các ngày trước D (khoảng 29 ngày), cho căng thẳng hôm qua của Sẵn sàng tập. Thiếu hoặc
    * không có ngày D − 1 thì bỏ thành phần đó. `recomputeScores` bổ sung điểm vừa tính của các ngày nhỏ hơn.
    */
   stressHistory?: readonly ScoreDayStressAvg[];
@@ -194,23 +166,6 @@ export interface StoredStrainComponents {
   flags: ScoreFlag[];
 }
 
-/** `components` của dòng `stress`; `value` của dòng là `stress.avg` (Spec §16.2). */
-export interface StoredStressComponents {
-  /** `stress.max`: trung bình trượt 30 phút lớn nhất. */
-  max: number | null;
-  /** `stress.sleep_avg`: căng thẳng khi ngủ, báo riêng, không gộp vào `value`. */
-  sleepAvg: number | null;
-  /** Giây theo dải; `uncategorized` là phần cửa sổ không có mẫu nào xếp dải. */
-  durationSec: Record<StressDurationKey, number>;
-  coverage: number;
-  scoredSamples: number;
-  hrRestBpm: number | null;
-  hrMaxBpm: number | null;
-  /** S(t) mỗi 10 phút trong cửa sổ thức, tăng dần theo `ts`. */
-  series: StressPoint[];
-  flags: ScoreFlag[];
-}
-
 interface RecordBase {
   /** Số thực, không làm tròn; `null` khi ngày có bản ghi nhưng không tính được điểm. */
   value: number | null;
@@ -222,7 +177,6 @@ export type ScoreDayRecord =
   | (RecordBase & { kind: "recovery"; components: StoredRecoveryComponents })
   | (RecordBase & { kind: "sleep"; components: StoredSleepComponents })
   | (RecordBase & { kind: "strain"; components: StoredStrainComponents })
-  | (RecordBase & { kind: "stress"; components: StoredStressComponents })
   | (RecordBase & { kind: "training_status"; components: StoredTrainingStatusComponents })
   | (RecordBase & { kind: "readiness"; components: StoredReadinessComponents });
 
@@ -232,7 +186,7 @@ export type ScoreKind = ScoreDayRecord["kind"];
 
 export interface ScoreDayResult {
   date: LocalDate;
-  /** Tối đa sáu bản ghi, thứ tự `recovery`, `sleep`, `strain`, `stress`, `training_status`, `readiness`. */
+  /** Tối đa năm bản ghi, thứ tự `recovery`, `sleep`, `strain`, `training_status`, `readiness`. */
   records: ScoreDayRecord[];
 }
 
@@ -420,26 +374,6 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
     illnessSigns: illnessSignsForDay(dayToday, baselines).length >= ALERTS.illnessSigns.minSigns,
   });
 
-  // 9. Căng thẳng D (Spec §16): cùng nền nhịp nghỉ và HRmax với Strain, ngưỡng vận động riêng.
-  const stressRow = (input.stressDays ?? []).find((row) => row.date === input.date);
-  // Chỉ mẫu trong cửa sổ thức mới tính: mẫu giấc ngủ đêm trước và lề ±5 phút không đủ để có dòng.
-  const stress = stressRow && hasSampleInWindow(stressRow) ? stressOfDay(stressRow) : null;
-  function stressOfDay(row: ScoreDayStressRow) {
-    const rest = baselines.restingHr;
-    const hrMax = resolveHrMax({ profile, date: input.date, maxHr28dBpm: maxHr28d(today) });
-    const result = computeDayStress({
-      samples: row.samples,
-      hrRestBpm: rest.mu,
-      hrMaxBpm: hrMax.bpm,
-      window: row.window,
-      sleepWindows: row.sleepWindows,
-      activities: row.activities,
-      mainSleep: row.mainSleep,
-      hrRestProvisional: rest.stage !== "full",
-    });
-    return { result, hrRestBpm: rest.mu, hrMaxBpm: hrMax.bpm, flags: [...new Set([...hrMax.flags, ...result.flags])] };
-  }
-
   const records: ScoreDayRecord[] = [];
   if (recoveryWritten) {
     records.push({
@@ -500,31 +434,12 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
       },
     });
   }
-  if (stress) {
-    const { result } = stress;
-    records.push({
-      kind: "stress",
-      value: result.avg,
-      confidence: result.avg === null ? null : confidenceOf(stress.flags),
-      components: {
-        max: result.max,
-        sleepAvg: result.sleepAvg,
-        durationSec: result.durationSec,
-        coverage: result.coverage,
-        scoredSamples: result.scoredSamples,
-        hrRestBpm: stress.hrRestBpm,
-        hrMaxBpm: stress.hrMaxBpm,
-        series: result.series,
-        flags: stress.flags,
-      },
-    });
-  }
-  // 10. Trạng thái tập luyện (Spec §19): chuỗi tải riêng, dài hơn cửa sổ của các điểm trên.
+  // 9. Trạng thái tập luyện (Spec §19): chuỗi tải riêng, dài hơn cửa sổ của các điểm trên.
   const training = scoreTrainingStatusDay(input, today);
   if (training) {
     records.push({ kind: "training_status", value: training.value, confidence: training.confidence, components: training.components });
   }
-  // 11. Sẵn sàng tập (Spec §20): cần Hồi phục đã ghi, Sleep Score Garmin, nợ ngủ, chuỗi tải và căng thẳng hôm qua đã lưu.
+  // 10. Sẵn sàng tập (Spec §20): cần Hồi phục đã ghi, Sleep Score Garmin, nợ ngủ, chuỗi tải và Căng thẳng hôm qua của `derived_days`.
   const readiness = scoreReadinessDay(input, today, {
     recovery: recoveryWritten ? recovery.value : null,
     recoveryProvisional: recovery.flags.includes("provisional"),

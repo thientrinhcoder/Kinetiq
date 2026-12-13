@@ -1,0 +1,27 @@
+Chế độ không khoá. Kiểm tệp và đồng ý chạy trước kiểm tính năng, nên tệp hợp lệ đi tiếp tới bước tính năng và nhận 503 FEATURE_DISABLED (nghĩa là đã qua kiểm tệp); tệp sai nhận 400.
+### GIF
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@gif.gif --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay.","details":[{"path":"file","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay."}]}}
+HTTP 400
+
+### .txt đổi đuôi .jpg
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@note.jpg --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay.","details":[{"path":"file","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay."}]}}
+HTTP 400
+
+### tệp rỗng
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@empty.jpg --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Chưa có tệp phiếu khám. Hãy chọn ảnh hoặc PDF rồi thử lại.","details":[{"path":"file","message":"Chưa có tệp phiếu khám. Hãy chọn ảnh hoặc PDF rồi thử lại."}]}}
+HTTP 400
+
+### HEIC chưa đổi
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@heic.heic --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay.","details":[{"path":"file","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay."}]}}
+HTTP 400
+
+### không có trường file
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Chưa có tệp phiếu khám. Hãy chọn ảnh hoặc PDF rồi thử lại.","details":[{"path":"file","message":"Chưa có tệp phiếu khám. Hãy chọn ảnh hoặc PDF rồi thử lại."}]}}
+HTTP 400
+
+-- lab_extract_usage:

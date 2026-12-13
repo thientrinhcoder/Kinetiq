@@ -1,0 +1,6 @@
+Hoãn: chưa có khoá (cần items thật từ MT-266-05). Phần kiểm được không cần Claude: dòng value null gửi vào POST /api/me/lab-results bị 400.
+### POST source photo, một dòng value null
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-12-05","source":"photo","items":[{"analyte":"glucose_fasting","value":null,"unit":"mmol/L"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.0.value","message":"Dòng 1: Giá trị phải là một số."}]}}
+HTTP 400
+

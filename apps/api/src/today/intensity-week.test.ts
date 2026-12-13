@@ -8,8 +8,6 @@ function row(date: string, moderate: number | null, vigorous: number | null, goa
     hrvNightMs: null,
     restingHrBpm: null,
     steps: null,
-    stressAvg: null,
-    stressQualifier: null,
     caloriesTotal: null,
     caloriesActive: null,
     minHrBpm: null,

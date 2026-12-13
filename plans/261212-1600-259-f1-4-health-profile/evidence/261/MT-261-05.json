@@ -1,0 +1,16 @@
+{
+  "edit": {
+    "h": 44,
+    "w": 76,
+    "name": "Sửa hồ sơ sức khoẻ"
+  },
+  "lastRow": {
+    "text": "Kết quả xét nghiệm / Nhập tay hoặc chụp phiếu khám",
+    "href": "/toi/xet-nghiem",
+    "h": 62,
+    "hasArrow": true
+  },
+  "smallTargets": [],
+  "focusableInRows": 0,
+  "afterClick": "/toi/ho-so"
+}

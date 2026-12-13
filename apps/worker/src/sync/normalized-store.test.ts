@@ -16,7 +16,7 @@ describe("normalizeStoredRange", () => {
 describe("replaceNormalizedRange", () => {
   it.todo("dòng trong khoảng không còn trong kết quả chuẩn hoá (buổi tập bị xoá trên Garmin) bị xoá và trả trong removed");
   it.todo("dòng còn trong kết quả giữ id và created_at, updated_at là now() của transaction");
-  it.todo("đồng bộ lại cùng nội dung: removed rỗng ở cả bốn bảng, số dòng không đổi");
+  it.todo("đồng bộ lại cùng nội dung: removed rỗng ở cả chín bảng, số dòng không đổi");
   it.todo("không xoá dòng ngoài [from, to] dù cùng người và nguồn");
   it.todo("không xoá dòng của người khác (RLS) hay của nguồn khác");
   it.todo("mẫu nhịp tim vắng ở payload heart-rate-daily mới bị xoá; giấc ngủ chính biến mất thì dòng sleeps của ngày đó bị xoá");
@@ -46,4 +46,29 @@ describe("readHrProfile", () => {
   it.todo("biên: thiếu một trong năm mốc vùng thì hrZoneFloorsBpm là null, hrMaxBpm vẫn có");
   it.todo("cách ly: đọc bằng userId của A không bao giờ thấy dòng của B (RLS), kể cả khi truyền source đúng");
   it.todo("lỗi: userId rỗng thì withUserContext ném lỗi tiếng Việt, không truy vấn");
+});
+
+describe("replaceNormalizedRange: bảng chỉ số mở rộng", () => {
+  it.todo("upsert day_series theo (user_id, source, metric_date, kind), points là mảng [phút, giá trị]");
+  it.todo("upsert activity_details sau activities; khoá ngoại tới activities không vi phạm");
+  it.todo("upsert fitness_metrics, body_measurements, cycle_days theo ngày, đồng bộ lại không tạo dòng trùng");
+  it.todo("dòng chi tiết của buổi tập đã bị xoá khỏi nguồn bị xoá và có trong removed.activityDetails");
+  it.todo("dòng cân nặng, chu kỳ, chuỗi không còn trong chuẩn hoá mới bị xoá, có trong removed");
+  it.todo("không đụng dòng của người khác hay của khoảng ngoài phạm vi");
+});
+
+describe("readKnownActivityDetailIds", () => {
+  it.todo("trả mã buổi có bản thô activity-detail:<id> với window trong khoảng nới một ngày mỗi phía");
+  it.todo("bản thô endpoint khác hay của người khác không được tính");
+});
+
+describe("deleteNormalizedRange, digestNormalizedRange: chín bảng", () => {
+  it.todo("xoá activity_details trước activities, số dòng đã xoá từng bảng đúng");
+  it.todo("băm gồm day_series, activity_details, fitness_metrics, body_measurements, cycle_days, bỏ id và mốc thời gian");
+});
+
+describe("readKnownActivityDetailIds: kéo lại buổi gần đây", () => {
+  it.todo("refreshFrom 2026-12-10: bản thô activity-detail có window_start 2026-12-10 trở đi không tính là đã có");
+  it.todo("bản thô có window_start trước refreshFrom vẫn tính là đã có, không kéo lại");
+  it.todo("không truyền refreshFrom thì giữ cách cũ: mọi bản thô trong khoảng nới ±1 ngày tính là đã có");
 });

@@ -1,0 +1,62 @@
+{
+ "key": "recovery-no-data",
+ "story": "97",
+ "cases": [
+  "MT-97-09",
+  "MT-96-16"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30&kich-ban=no-data",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Hồi phục"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "trends",
+   "range",
+   "night",
+   "abnormal-hr",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "related"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 2,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "Chưa có HRV trong đêm",
+  "Chưa có SpO2 theo giờ ngày này"
+ ],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=30&kich-ban=no-data",
+ "verdict": "Lỗi",
+ "evidence": "evidence/97/MT-96-16-430x932.png"
+}

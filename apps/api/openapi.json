@@ -336,6 +336,457 @@
         }
       }
     },
+    "/api/me/lab-results": {
+      "get": {
+        "operationId": "listLabResults",
+        "summary": "Kết quả xét nghiệm của chính mình, mới nhất trước (ngày khám giảm dần); outOfRange tính lúc đọc",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh sách kết quả; chưa có thì mảng rỗng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabResultListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createLabResults",
+        "summary": "Thêm nhiều dòng của một lần khám trong một giao dịch (tối đa 40 dòng); một dòng sai thì không dòng nào được lưu",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLabResultsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Các dòng đã lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabResultListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: câu tiếng Việt theo từng trường, lỗi ở dòng nào thì có tiền tố \"Dòng N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/lab-results/extract": {
+      "post": {
+        "operationId": "extractLabResults",
+        "summary": "Đọc phiếu khám (ảnh JPEG, PNG, WebP tối đa 5 MB hoặc PDF tối đa 10 MB và 10 trang) bằng Claude; không lưu gì, tính một lượt trong ngày giờ Việt Nam",
+        "description": "Multipart: tệp ở trường `file`, trường `consent` phải là `true`. Lượt được tính ngay khi nhận tệp hợp lệ, trước khi gọi Claude; huỷ hay ngắt kết nối không hoàn lượt, Claude lỗi thì hoàn.",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Ảnh JPEG, PNG, WebP hoặc PDF"
+                  },
+                  "consent": {
+                    "type": "string",
+                    "const": "true"
+                  }
+                },
+                "required": [
+                  "file",
+                  "consent"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Các dòng đọc được kèm số lượt còn lại hôm nay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractLabResultsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thiếu đồng ý hoặc tệp, sai định dạng, quá giới hạn, hoặc Claude không đọc được tệp; câu tiếng Việt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED: hết lượt đọc phiếu trong ngày (hoặc quá nhiều yêu cầu mỗi phút, kèm Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "FEATURE_DISABLED (chưa có khoá Claude API) hoặc SERVICE_UNAVAILABLE (Claude lỗi, quá 30 giây hoặc trả kết quả không dùng được; lượt được hoàn)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/lab-results/extract/status": {
+      "get": {
+        "operationId": "getLabExtractStatus",
+        "summary": "Đọc phiếu khám có bật không và còn bao nhiêu lượt hôm nay; không tính lượt",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trạng thái tính năng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabExtractStatusResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/lab-results/{id}": {
+      "patch": {
+        "operationId": "updateLabResult",
+        "summary": "Sửa một dòng kết quả của chính mình; gửi trường nào đổi trường đó, source không đổi được",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabResultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dòng sau khi sửa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thân rỗng, trường ngoài miền giá trị hoặc dòng sau khi gộp vi phạm ràng buộc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteLabResult",
+        "summary": "Xoá một dòng kết quả của chính mình",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Đã xoá"
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "operationId": "listMembers",
@@ -1100,85 +1551,6 @@
         }
       }
     },
-    "/api/stress/{date}": {
-      "get": {
-        "operationId": "getStressDay",
-        "summary": "Căng thẳng của chính mình trong một ngày: điểm trung bình, dải, chuỗi 10 phút, thời gian theo dải, stress khi ngủ và cờ chất lượng (Kinetiq ước tính từ nhịp tim), kèm số stress Garmin để đối chiếu",
-        "security": [
-          {
-            "sessionCookie": []
-          },
-          {
-            "bearerToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "date",
-            "schema": {
-              "type": "string",
-              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
-              "example": "2026-12-05"
-            },
-            "required": true,
-            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Căng thẳng của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null; garmin có trường null khi Garmin chưa trả",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StressDay"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthApiError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthApiError"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/training-status/{date}": {
       "get": {
         "operationId": "getTrainingStatusDay",
@@ -1415,6 +1787,343 @@
         }
       }
     },
+    "/api/metrics/catalog": {
+      "get": {
+        "operationId": "getMetricCatalog",
+        "summary": "Danh mục chỉ số dùng chung cho giao diện và trợ lý: mã, tên tiếng Việt, đơn vị, nguồn, màn, mức hỗ trợ, có xu hướng hay không",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh mục chỉ số",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricCatalogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/trend": {
+      "get": {
+        "operationId": "getMetricTrend",
+        "summary": "Xu hướng 7, 30 hoặc 90 ngày của một chỉ số của chính mình; ngày thiếu là null, kèm mức nền và lớp chu kỳ khi có",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "metric",
+            "schema": {
+              "type": "string",
+              "description": "Mã chỉ số trong danh mục, có trend = true",
+              "example": "hrv.night_avg"
+            },
+            "required": true,
+            "description": "Mã chỉ số trong danh mục, có trend = true"
+          },
+          {
+            "in": "query",
+            "name": "range",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7",
+                "30",
+                "90"
+              ],
+              "description": "Số ngày",
+              "example": "30"
+            },
+            "required": true,
+            "description": "Số ngày"
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "schema": {
+              "description": "Ngày cuối YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay",
+              "example": "2026-12-12",
+              "type": "string"
+            },
+            "description": "Ngày cuối YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chuỗi điểm theo ngày, cũ trước; status ok, no_data hoặc unsupported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: metric thiếu, không có trong danh mục hoặc không có xu hướng; range không phải 7/30/90; end sai dạng hoặc ở tương lai",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/{screen}": {
+      "get": {
+        "operationId": "getMetricScreen",
+        "summary": "Một màn Chỉ số của chính mình cho một ngày: mọi mã của màn có mặt kèm status ok, no_data hoặc unsupported",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "screen",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sleep",
+                "strain",
+                "recovery",
+                "stress",
+                "fitness",
+                "body"
+              ],
+              "description": "Tên màn",
+              "example": "recovery"
+            },
+            "required": true,
+            "description": "Tên màn"
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay",
+              "example": "2026-12-12",
+              "type": "string"
+            },
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phản hồi của màn, phân biệt theo trường screen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricScreenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: screen lạ (details.path = screen) hoặc date sai dạng, ở tương lai (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/activities/{id}": {
+      "get": {
+        "operationId": "getActivityDetail",
+        "summary": "Chi tiết một hoạt động của chính mình: chỉ số buổi tập, tổng đoạn, vùng nhịp tim và công suất; không có đường chạy",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Mã hoạt động Garmin",
+              "example": "25073232194"
+            },
+            "required": true,
+            "description": "Mã hoạt động Garmin"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chi tiết hoạt động",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không tồn tại, sai định dạng hoặc của người khác",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sync/{runId}": {
       "get": {
         "operationId": "getSyncRun",
@@ -1582,6 +2291,33 @@
                 "type": "null"
               }
             ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 230
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smokingStatus": {
+            "$ref": "#/components/schemas/SmokingStatus"
+          },
+          "smokingQuitYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1592,6 +2328,202 @@
           "female",
           "unspecified"
         ]
+      },
+      "SmokingStatus": {
+        "type": "string",
+        "enum": [
+          "never",
+          "former",
+          "current",
+          "unspecified"
+        ]
+      },
+      "CreateLabResultsRequest": {
+        "type": "object",
+        "properties": {
+          "measuredOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "labName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/LabResultSource"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateLabResultItem"
+            }
+          }
+        },
+        "required": [
+          "measuredOn",
+          "source",
+          "items"
+        ]
+      },
+      "LabResultSource": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "photo"
+        ]
+      },
+      "CreateLabResultItem": {
+        "type": "object",
+        "properties": {
+          "analyte": {
+            "$ref": "#/components/schemas/LabAnalyte"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refLow": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refHigh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "analyte",
+          "value",
+          "unit"
+        ]
+      },
+      "LabAnalyte": {
+        "type": "string",
+        "enum": [
+          "glucose_fasting",
+          "hba1c",
+          "cholesterol_total",
+          "ldl_c",
+          "hdl_c",
+          "triglycerides",
+          "bp_systolic",
+          "bp_diastolic",
+          "uric_acid",
+          "creatinine",
+          "alt",
+          "ast",
+          "other"
+        ]
+      },
+      "UpdateLabResultRequest": {
+        "type": "object",
+        "properties": {
+          "analyte": {
+            "$ref": "#/components/schemas/LabAnalyte"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refLow": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refHigh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measuredOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "labName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       },
       "CreateMemberRequest": {
         "type": "object",
@@ -1734,6 +2666,7 @@
           "RATE_LIMITED",
           "SOURCE_NOT_CONNECTED",
           "SERVICE_UNAVAILABLE",
+          "FEATURE_DISABLED",
           "INTERNAL"
         ]
       },
@@ -1913,13 +2846,326 @@
                 "type": "null"
               }
             ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 230
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smokingStatus": {
+            "$ref": "#/components/schemas/SmokingStatus"
+          },
+          "smokingQuitYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "birthYear",
           "sex",
           "sleepNeedBaseMin",
-          "weightKg"
+          "weightKg",
+          "heightCm",
+          "smokingStatus",
+          "smokingQuitYear"
+        ],
+        "additionalProperties": false
+      },
+      "LabResultListResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabResult"
+            }
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "LabResult": {
+        "type": "object",
+        "properties": {
+          "analyte": {
+            "$ref": "#/components/schemas/LabAnalyte"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refLow": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refHigh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "measuredOn": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "labName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/LabResultSource"
+          },
+          "outOfRange": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "analyte",
+          "name",
+          "value",
+          "unit",
+          "refLow",
+          "refHigh",
+          "refText",
+          "id",
+          "measuredOn",
+          "labName",
+          "source",
+          "outOfRange",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ExtractLabResultsResponse": {
+        "type": "object",
+        "properties": {
+          "measuredOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labName": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtractedLabItem"
+            }
+          },
+          "remainingToday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "measuredOn",
+          "labName",
+          "items",
+          "remainingToday"
+        ],
+        "additionalProperties": false
+      },
+      "ExtractedLabItem": {
+        "type": "object",
+        "properties": {
+          "analyte": {
+            "$ref": "#/components/schemas/LabAnalyte"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refLow": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refHigh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refText": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rawText": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/LabExtractConfidence"
+          }
+        },
+        "required": [
+          "analyte",
+          "name",
+          "value",
+          "unit",
+          "refLow",
+          "refHigh",
+          "refText",
+          "rawText",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "LabExtractConfidence": {
+        "type": "string",
+        "enum": [
+          "high",
+          "low"
+        ]
+      },
+      "LabExtractStatusResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "dailyLimit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "remainingToday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "enabled",
+          "dailyLimit",
+          "remainingToday"
         ],
         "additionalProperties": false
       },
@@ -3003,380 +4249,6 @@
           "too_fast"
         ]
       },
-      "StressDay": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "algoVersion": {
-            "type": "string",
-            "pattern": "^\\d+\\.\\d+\\.\\d+$"
-          },
-          "kinetiq": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/KinetiqStress"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "garmin": {
-            "$ref": "#/components/schemas/GarminStress"
-          }
-        },
-        "required": [
-          "date",
-          "algoVersion",
-          "kinetiq",
-          "garmin"
-        ],
-        "additionalProperties": false
-      },
-      "KinetiqStress": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "band": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/StressBand"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "confidence": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "provisional",
-                  "full"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "max": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "sleepAvg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "durationSec": {
-            "$ref": "#/components/schemas/StressDurations"
-          },
-          "coverage": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
-          },
-          "scoredSamples": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "hrRestBpm": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hrMaxBpm": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "series": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StressPoint"
-            }
-          },
-          "flags": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StressFlag"
-            }
-          }
-        },
-        "required": [
-          "value",
-          "band",
-          "confidence",
-          "max",
-          "sleepAvg",
-          "durationSec",
-          "coverage",
-          "scoredSamples",
-          "hrRestBpm",
-          "hrMaxBpm",
-          "series",
-          "flags"
-        ],
-        "additionalProperties": false
-      },
-      "StressBand": {
-        "type": "string",
-        "enum": [
-          "rest",
-          "low",
-          "medium",
-          "high"
-        ]
-      },
-      "StressDurations": {
-        "type": "object",
-        "properties": {
-          "rest": {
-            "type": "number",
-            "minimum": 0
-          },
-          "low": {
-            "type": "number",
-            "minimum": 0
-          },
-          "medium": {
-            "type": "number",
-            "minimum": 0
-          },
-          "high": {
-            "type": "number",
-            "minimum": 0
-          },
-          "activity": {
-            "type": "number",
-            "minimum": 0
-          },
-          "uncategorized": {
-            "type": "number",
-            "minimum": 0
-          }
-        },
-        "required": [
-          "rest",
-          "low",
-          "medium",
-          "high",
-          "activity",
-          "uncategorized"
-        ],
-        "additionalProperties": false
-      },
-      "StressPoint": {
-        "type": "object",
-        "properties": {
-          "ts": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "scored",
-              "motion"
-            ]
-          }
-        },
-        "required": [
-          "ts",
-          "value",
-          "state"
-        ],
-        "additionalProperties": false
-      },
-      "StressFlag": {
-        "type": "string",
-        "enum": [
-          "provisional",
-          "low_wear_coverage",
-          "stress_not_computable",
-          "default_profile_used"
-        ]
-      },
-      "GarminStress": {
-        "type": "object",
-        "properties": {
-          "avg": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "maxLevel": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "qualifier": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "durationSec": {
-            "type": "object",
-            "properties": {
-              "rest": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "low": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "medium": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "high": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "activity": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "uncategorized": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "rest",
-              "low",
-              "medium",
-              "high",
-              "activity",
-              "uncategorized"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "avg",
-          "maxLevel",
-          "qualifier",
-          "durationSec"
-        ],
-        "additionalProperties": false
-      },
       "TrainingStatusDay": {
         "type": "object",
         "properties": {
@@ -3927,6 +4799,26 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "kinetiqEnergy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayEnergy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stressYesterday": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TodayStressYesterday"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4236,8 +5128,7 @@
           "qualifier": {
             "anyOf": [
               {
-                "type": "string",
-                "minLength": 1
+                "$ref": "#/components/schemas/StressBand"
               },
               {
                 "type": "null"
@@ -4293,6 +5184,15 @@
           "level",
           "ml_kg_min",
           "years"
+        ]
+      },
+      "StressBand": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "low",
+          "medium",
+          "high"
         ]
       },
       "Recommendation": {
@@ -4527,6 +5427,26 @@
             "items": {
               "$ref": "#/components/schemas/RecommendationSkipped"
             }
+          },
+          "stress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationStressFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "energy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecommendationEnergyFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4584,6 +5504,11 @@
               "number",
               "null"
             ]
+          },
+          "signCount": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4
           }
         },
         "required": [
@@ -4644,6 +5569,96 @@
         ],
         "additionalProperties": false
       },
+      "RecommendationStressFacts": {
+        "type": "object",
+        "properties": {
+          "yesterdayAvg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "yesterdayHighPct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgThreshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "highPctThreshold": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "triggered": {
+            "type": "boolean"
+          },
+          "breathingAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breathingWindow": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "peak_hour",
+                  "default"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "yesterdayAvg",
+          "yesterdayHighPct",
+          "avgThreshold",
+          "highPctThreshold",
+          "triggered",
+          "breathingAt",
+          "breathingWindow"
+        ],
+        "additionalProperties": false
+      },
+      "RecommendationEnergyFacts": {
+        "type": "object",
+        "properties": {
+          "at1400": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "low": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at1400",
+          "low"
+        ],
+        "additionalProperties": false
+      },
       "TodayActivity": {
         "type": "object",
         "properties": {
@@ -4690,6 +5705,2279 @@
           "startAt",
           "durationMin",
           "strain"
+        ],
+        "additionalProperties": false
+      },
+      "TodayEnergy": {
+        "type": "object",
+        "properties": {
+          "atWake": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 100
+          },
+          "band": {
+            "$ref": "#/components/schemas/EnergyBand"
+          },
+          "charged": {
+            "type": "number",
+            "minimum": 0
+          },
+          "drained": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/EnergyCalibration"
+          },
+          "vendorBodyBattery": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "atWake",
+          "current",
+          "band",
+          "charged",
+          "drained",
+          "calibration",
+          "vendorBodyBattery",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EnergyCalibration": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "calibrating",
+              "ready"
+            ]
+          },
+          "daysCollected": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "daysRequired": {
+            "type": "number",
+            "const": 3
+          }
+        },
+        "required": [
+          "stage",
+          "daysCollected",
+          "daysRequired"
+        ],
+        "additionalProperties": false
+      },
+      "TodayStressYesterday": {
+        "type": "object",
+        "properties": {
+          "avg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "band": {
+            "$ref": "#/components/schemas/StressBand"
+          },
+          "lowWear": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "avg",
+          "band",
+          "lowWear"
+        ],
+        "additionalProperties": false
+      },
+      "MetricCatalogResponse": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricCatalogItem"
+            }
+          }
+        },
+        "required": [
+          "metrics"
+        ],
+        "additionalProperties": false
+      },
+      "MetricCatalogItem": {
+        "type": "object",
+        "properties": {
+          "nameVi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/MetricSource"
+          },
+          "screen": {
+            "$ref": "#/components/schemas/MetricCatalogScreen"
+          },
+          "support": {
+            "$ref": "#/components/schemas/MetricSupport"
+          },
+          "format": {
+            "$ref": "#/components/schemas/MetricFormat"
+          },
+          "trend": {
+            "type": "boolean"
+          },
+          "range": {
+            "type": "boolean"
+          },
+          "code": {
+            "$ref": "#/components/schemas/MetricCode"
+          }
+        },
+        "required": [
+          "nameVi",
+          "unit",
+          "source",
+          "screen",
+          "support",
+          "format",
+          "trend",
+          "range",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "MetricSource": {
+        "type": "string",
+        "enum": [
+          "G",
+          "T",
+          "N"
+        ]
+      },
+      "MetricCatalogScreen": {
+        "type": "string",
+        "enum": [
+          "sleep",
+          "strain",
+          "recovery",
+          "stress",
+          "fitness",
+          "body",
+          "activity"
+        ]
+      },
+      "MetricSupport": {
+        "type": "string",
+        "enum": [
+          "supported",
+          "unsupported"
+        ]
+      },
+      "MetricFormat": {
+        "type": "string",
+        "enum": [
+          "duration",
+          "clock",
+          "integer",
+          "decimal1",
+          "decimal2",
+          "percent",
+          "steps",
+          "bpm",
+          "brpm",
+          "ms",
+          "kcal",
+          "distance",
+          "pace",
+          "label",
+          "series",
+          "list"
+        ]
+      },
+      "MetricCode": {
+        "type": "string",
+        "enum": [
+          "sleep.score",
+          "sleep.need",
+          "sleep.debt",
+          "sleep.efficiency",
+          "sleep.consistency",
+          "sleep.restorative_pct",
+          "sleep.bedtime_recommended",
+          "sleep.start",
+          "sleep.end",
+          "sleep.asleep",
+          "sleep.stage.deep",
+          "sleep.stage.light",
+          "sleep.stage.rem",
+          "sleep.stage.awake",
+          "sleep.unmeasurable",
+          "sleep.awake_count",
+          "sleep.hr_avg",
+          "sleep.resp_avg",
+          "sleep.resp_min",
+          "sleep.resp_max",
+          "sleep.spo2_avg",
+          "sleep.spo2_min",
+          "sleep.spo2_max",
+          "sleep.spo2_hr_avg",
+          "sleep.stress_avg",
+          "sleep.breathing_disruption",
+          "sleep.vendor_score",
+          "sleep.stage_pct.deep",
+          "sleep.stage_pct.light",
+          "sleep.stage_pct.rem",
+          "sleep_need.vendor_baseline",
+          "sleep_need.vendor_actual",
+          "sleep_need.vendor_next",
+          "sleep.vendor_bedtime_window",
+          "circadian.optimal_window",
+          "circadian.last_midpoint",
+          "circadian.alignment_status",
+          "nap.total",
+          "nap.sessions",
+          "sleep.hypnogram",
+          "recovery.score",
+          "hrv.night_avg",
+          "hrv.night_5min_high",
+          "hrv.night_series",
+          "hrv.vendor_weekly_avg",
+          "hrv.vendor_baseline",
+          "hrv.vendor_status",
+          "hr.resting",
+          "hr.resting_7d",
+          "hr.abnormal_events",
+          "spo2.day_avg",
+          "spo2.day_min",
+          "spo2.latest",
+          "spo2.sleep_avg",
+          "spo2.avg_7d",
+          "spo2.hourly",
+          "resp.day_avg",
+          "resp.day_min",
+          "resp.day_max",
+          "recovery.skin_temp",
+          "fitness.training_readiness",
+          "recovery.vendor_recovery_time",
+          "strain.day",
+          "strain.target",
+          "load.acute",
+          "load.chronic",
+          "load.acwr",
+          "hr.min",
+          "hr.max",
+          "hr.series",
+          "activity_day.intensity_min.moderate",
+          "activity_day.intensity_min.vigorous",
+          "activity_day.intensity_min.goal",
+          "fitness.training_status",
+          "load.vendor_acute",
+          "load.vendor_ratio",
+          "stress.avg",
+          "stress.max",
+          "stress.duration.rest",
+          "stress.duration.low",
+          "stress.duration.medium",
+          "stress.duration.high",
+          "stress.duration.activity",
+          "stress.duration.uncategorized",
+          "stress.qualifier",
+          "stress.vendor_series",
+          "energy.vendor_max",
+          "energy.vendor_min",
+          "energy.vendor_latest",
+          "energy.vendor_charged",
+          "energy.vendor_drained",
+          "energy.vendor_series",
+          "energy.vendor_events",
+          "stress.self_avg",
+          "stress.self_max",
+          "stress.self_sleep_avg",
+          "stress.self_duration.rest",
+          "stress.self_duration.low",
+          "stress.self_duration.medium",
+          "stress.self_duration.high",
+          "stress.self_duration.activity",
+          "stress.self_duration.unmeasured",
+          "stress.self_coverage",
+          "energy.self_wake",
+          "energy.self_bed",
+          "energy.self_min",
+          "energy.self_charged",
+          "energy.self_drained",
+          "fitness.vo2max",
+          "fitness.vendor_age",
+          "fitness.vendor_age.components",
+          "zones.hr_max",
+          "zones.hr_rest",
+          "zones.lthr",
+          "zones.floor",
+          "zones.method",
+          "fitness.endurance_score",
+          "fitness.hill_score",
+          "fitness.race_prediction",
+          "fitness.heat_acclimation",
+          "fitness.altitude_acclimation",
+          "activity_day.steps",
+          "activity_day.steps_goal",
+          "activity_day.distance",
+          "activity_day.floors_up",
+          "activity_day.floors_down",
+          "activity_day.kcal_active",
+          "activity_day.kcal_resting",
+          "activity_day.kcal_total",
+          "body.weight",
+          "body.bmi",
+          "body.fat_pct",
+          "body.muscle",
+          "body.bone",
+          "body.water_pct",
+          "body.visceral_fat",
+          "body.metabolic_age",
+          "body.weight_goal",
+          "nutrition.water_ml",
+          "nutrition.water_goal_ml",
+          "cycle.phase",
+          "device.model",
+          "device.battery",
+          "workout.strain",
+          "workout.muscular_load",
+          "workout.duration",
+          "workout.moving",
+          "workout.elapsed",
+          "workout.distance",
+          "workout.speed_avg",
+          "workout.speed_max",
+          "workout.gap",
+          "workout.hr_avg",
+          "workout.hr_max",
+          "workout.hr_min",
+          "workout.hr_zone_time",
+          "workout.power_avg",
+          "workout.power_max",
+          "workout.power_norm",
+          "workout.power_zone_time",
+          "workout.cadence_avg",
+          "workout.cadence_max",
+          "workout.running_dynamics.ground_contact",
+          "workout.running_dynamics.vertical_oscillation",
+          "workout.running_dynamics.vertical_ratio",
+          "workout.running_dynamics.stride_length",
+          "workout.elevation_gain",
+          "workout.elevation_loss",
+          "workout.elevation_min",
+          "workout.elevation_max",
+          "workout.te_aerobic",
+          "workout.te_anaerobic",
+          "workout.te_label",
+          "workout.vendor_load",
+          "workout.kcal",
+          "workout.kcal_bmr",
+          "workout.intensity_min.moderate",
+          "workout.intensity_min.vigorous",
+          "workout.body_battery_delta",
+          "workout.water_loss_est",
+          "workout.stamina_begin",
+          "workout.stamina_end",
+          "workout.stamina_min",
+          "workout.impact_load",
+          "workout.temp_avg",
+          "workout.temp_min",
+          "workout.temp_max",
+          "workout.recovery_hr",
+          "workout.rpe",
+          "workout.feel",
+          "workout.compliance",
+          "workout.splits",
+          "workout.best_splits",
+          "workout.strength_sets",
+          "workout.plan_steps",
+          "workout.route"
+        ]
+      },
+      "TrendResponse": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/MetricCode"
+          },
+          "range": {
+            "$ref": "#/components/schemas/TrendRange"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MetricStatus"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            }
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cycle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendCyclePhase"
+            }
+          }
+        },
+        "required": [
+          "metric",
+          "range",
+          "end",
+          "status",
+          "points",
+          "baseline"
+        ],
+        "additionalProperties": false
+      },
+      "TrendRange": {
+        "anyOf": [
+          {
+            "type": "number",
+            "const": 7
+          },
+          {
+            "type": "number",
+            "const": 30
+          },
+          {
+            "type": "number",
+            "const": 90
+          }
+        ]
+      },
+      "MetricStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "no_data",
+          "unsupported"
+        ]
+      },
+      "TrendPoint": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "MetricBaseline": {
+        "type": "object",
+        "properties": {
+          "mean": {
+            "type": "number"
+          },
+          "sd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "low": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "mean",
+          "sd",
+          "low",
+          "high"
+        ],
+        "additionalProperties": false
+      },
+      "TrendCyclePhase": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/CyclePhase"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "phase"
+        ],
+        "additionalProperties": false
+      },
+      "CyclePhase": {
+        "type": "string",
+        "enum": [
+          "menstrual",
+          "follicular",
+          "ovulation",
+          "luteal"
+        ]
+      },
+      "MetricScreenResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SleepScreenResponse"
+          },
+          {
+            "$ref": "#/components/schemas/StrainScreenResponse"
+          },
+          {
+            "$ref": "#/components/schemas/RecoveryScreenResponse"
+          },
+          {
+            "$ref": "#/components/schemas/StressScreenResponse"
+          },
+          {
+            "$ref": "#/components/schemas/FitnessScreenResponse"
+          },
+          {
+            "$ref": "#/components/schemas/BodyScreenResponse"
+          }
+        ],
+        "type": "object",
+        "discriminator": {
+          "propertyName": "screen",
+          "mapping": {
+            "sleep": "#/components/schemas/SleepScreenResponse",
+            "strain": "#/components/schemas/StrainScreenResponse",
+            "recovery": "#/components/schemas/RecoveryScreenResponse",
+            "stress": "#/components/schemas/StressScreenResponse",
+            "fitness": "#/components/schemas/FitnessScreenResponse",
+            "body": "#/components/schemas/BodyScreenResponse"
+          }
+        }
+      },
+      "SleepScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "sleep"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          },
+          "naps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NapSession"
+            }
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series",
+          "naps"
+        ],
+        "additionalProperties": false
+      },
+      "MetricValue": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/MetricCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MetricStatus"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "MetricRange": {
+        "type": "object",
+        "properties": {
+          "low": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "low",
+          "high"
+        ],
+        "additionalProperties": false
+      },
+      "MetricSeries": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/MetricCode"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MetricStatus"
+          },
+          "points": {
+            "$ref": "#/components/schemas/IntradaySeries"
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "IntradaySeries": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -1440,
+              "maximum": 2880
+            },
+            {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "NapSession": {
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "durationMin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "startAt",
+          "endAt",
+          "durationMin",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "StrainScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "strain"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayActivity"
+            }
+          },
+          "hrZones": {
+            "anyOf": [
+              {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ZoneTime"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series",
+          "activities",
+          "hrZones"
+        ],
+        "additionalProperties": false
+      },
+      "ZoneTime": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "minutes": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "zone",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "recovery"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationAlert"
+            }
+          },
+          "abnormalHr": {
+            "$ref": "#/components/schemas/AbnormalHr"
+          },
+          "baselineBands": {
+            "$ref": "#/components/schemas/RecoveryBaselineBands"
+          },
+          "alertHistory": {
+            "$ref": "#/components/schemas/BaselineAlertHistory"
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series",
+          "alerts",
+          "abnormalHr"
+        ],
+        "additionalProperties": false
+      },
+      "AbnormalHr": {
+        "type": "object",
+        "properties": {
+          "thresholdBpm": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "bpm": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "at",
+                "bpm"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "thresholdBpm",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "RecoveryBaselineBands": {
+        "type": "object",
+        "properties": {
+          "hrv": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "restingHr": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "respiration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MetricBaseline"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "hrv",
+          "restingHr",
+          "respiration"
+        ],
+        "additionalProperties": false
+      },
+      "BaselineAlertHistory": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BaselineAlertEvent"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "note",
+          "events"
+        ],
+        "additionalProperties": false
+      },
+      "BaselineAlertEvent": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "illness",
+              "hrv_low_streak",
+              "rhr_high_streak",
+              "resp_high"
+            ]
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ms",
+                  "bpm",
+                  "brpm"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "baseline": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "signCount": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 4
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "series",
+          "unit",
+          "baseline",
+          "date",
+          "title",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "StressScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "stress"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          },
+          "stressDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StressDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "energyDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyDay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bodyBatteryEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BodyBatteryEvent"
+            }
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series",
+          "stressDay",
+          "energyDay",
+          "bodyBatteryEvents"
+        ],
+        "additionalProperties": false
+      },
+      "StressDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "avg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sleepAvg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StressBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durations": {
+            "$ref": "#/components/schemas/StressDurations"
+          },
+          "coveragePct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "lowWear": {
+            "type": "boolean"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "series": {
+            "$ref": "#/components/schemas/StressSeries"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DerivedGap"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "avg",
+          "max",
+          "sleepAvg",
+          "band",
+          "durations",
+          "coveragePct",
+          "lowWear",
+          "calibration",
+          "series",
+          "gaps",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "StressDurations": {
+        "type": "object",
+        "properties": {
+          "rest": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "low": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "medium": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "high": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "activity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unmeasured": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "rest",
+          "low",
+          "medium",
+          "high",
+          "activity",
+          "unmeasured"
+        ],
+        "additionalProperties": false
+      },
+      "StressSeries": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -1440,
+              "maximum": 2880
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "DerivedGap": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "activity",
+              "unmeasured",
+              "sleep"
+            ]
+          },
+          "startMin": {
+            "type": "integer",
+            "minimum": -1440,
+            "maximum": 2880
+          },
+          "endMin": {
+            "type": "integer",
+            "minimum": -1440,
+            "maximum": 2880
+          }
+        },
+        "required": [
+          "kind",
+          "startMin",
+          "endMin"
+        ],
+        "additionalProperties": false
+      },
+      "EnergyDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "atWake": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "atBed": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 5,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "charged": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drained": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/EnergyCalibration"
+          },
+          "series": {
+            "$ref": "#/components/schemas/EnergySeries"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DerivedGap"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "atWake",
+          "atBed",
+          "min",
+          "current",
+          "charged",
+          "drained",
+          "band",
+          "calibration",
+          "series",
+          "gaps",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EnergySeries": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": -1440,
+              "maximum": 2880
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 5,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "BodyBatteryEvent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "durationMin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "impact": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "type",
+          "startAt",
+          "durationMin",
+          "impact"
+        ],
+        "additionalProperties": false
+      },
+      "FitnessScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "fitness"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          },
+          "hrZoneFloors": {
+            "anyOf": [
+              {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fitnessAgeComponents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FitnessAgeComponents"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series",
+          "hrZoneFloors",
+          "fitnessAgeComponents"
+        ],
+        "additionalProperties": false
+      },
+      "FitnessAgeComponents": {
+        "type": "object",
+        "properties": {
+          "bmi": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "restingHr": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vigorousDaysAvg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vigorousMinutesAvg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bmi",
+          "restingHr",
+          "vigorousDaysAvg",
+          "vigorousMinutesAvg"
+        ],
+        "additionalProperties": false
+      },
+      "BodyScreenResponse": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "const": "body"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/ScoreCalibration"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricSeries"
+            }
+          }
+        },
+        "required": [
+          "screen",
+          "date",
+          "timezone",
+          "calibration",
+          "updatedAt",
+          "metrics",
+          "series"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityDetail": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isPr": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            }
+          },
+          "splitSummaries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivitySplitSummary"
+            }
+          },
+          "hrZones": {
+            "anyOf": [
+              {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ZoneTime"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "powerZones": {
+            "anyOf": [
+              {
+                "minItems": 5,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ZoneTime"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bestSplits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BestSplit"
+            }
+          },
+          "strengthSets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrengthSet"
+            }
+          },
+          "planSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanStep"
+            }
+          },
+          "route": {
+            "$ref": "#/components/schemas/ActivityRoute"
+          }
+        },
+        "required": [
+          "activityId",
+          "type",
+          "name",
+          "startAt",
+          "date",
+          "timezone",
+          "isPr",
+          "metrics",
+          "splitSummaries",
+          "hrZones",
+          "powerZones",
+          "bestSplits",
+          "strengthSets",
+          "planSteps",
+          "route"
+        ],
+        "additionalProperties": false
+      },
+      "ActivitySplitSummary": {
+        "type": "object",
+        "properties": {
+          "splitType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "noOfSplits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "durationMin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "movingMin": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "distanceM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgSpeedMps": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxSpeedMps": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgHr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxHr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgPowerW": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avgCadence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elevationGainM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elevationLossM": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "splitType",
+          "noOfSplits",
+          "durationMin",
+          "movingMin",
+          "distanceM",
+          "avgSpeedMps",
+          "maxSpeedMps",
+          "avgHr",
+          "maxHr",
+          "avgPowerW",
+          "avgCadence",
+          "elevationGainM",
+          "elevationLossM",
+          "kcal"
+        ],
+        "additionalProperties": false
+      },
+      "BestSplit": {
+        "type": "object",
+        "properties": {
+          "distanceM": {
+            "type": "number",
+            "enum": [
+              1000,
+              1609,
+              5000,
+              10000,
+              21098
+            ]
+          },
+          "durationSec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "distanceM",
+          "durationSec"
+        ],
+        "additionalProperties": false
+      },
+      "StrengthSet": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subCategory": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "reps": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "maxWeightKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "volumeKg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "subCategory",
+          "sets",
+          "reps",
+          "maxWeightKg",
+          "volumeKg"
+        ],
+        "additionalProperties": false
+      },
+      "PlanStep": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "durationMin": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "order",
+          "type",
+          "durationMin",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityRoute": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unsupported"
+          }
+        },
+        "required": [
+          "status"
         ],
         "additionalProperties": false
       }

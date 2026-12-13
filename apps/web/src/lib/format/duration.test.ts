@@ -21,3 +21,11 @@ describe("formatDuration (đầu vào là phút)", () => {
     it.todo("NaN, Infinity, null hoặc undefined hiển thị '—'");
   });
 });
+
+describe("formatDurationDelta (chênh thời lượng, đầu vào là phút)", () => {
+  it.todo("12 phút hiển thị '+12p'");
+  it.todo("-65 phút hiển thị '−1g05p' với dấu trừ U+2212");
+  it.todo("làm tròn về 0: 0,4 và -0,4 đều hiển thị '0p', không có dấu");
+  it.todo("-42 phút hiển thị '−42p' (chênh giấc ngủ so với nền)");
+  it.todo("NaN, Infinity, null hoặc undefined hiển thị '—'");
+});

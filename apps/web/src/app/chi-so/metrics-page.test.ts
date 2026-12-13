@@ -4,27 +4,25 @@ import { describe, expect, it } from "vitest";
 import { DateStepper } from "@/components/today/date-stepper";
 import MetricsPage from "./page";
 
+/** Mọi `href` trong cây phần tử React của trang (trang là server component bất đồng bộ, nên không render ra HTML được trong test). */
+function hrefsOf(node: unknown, out: string[] = []): string[] {
+  if (Array.isArray(node)) node.forEach((child) => hrefsOf(child, out));
+  else if (node !== null && typeof node === "object" && "props" in node) {
+    const props = (node as { props: Record<string, unknown> }).props;
+    if (typeof props.href === "string") out.push(props.href);
+    hrefsOf(props.children, out);
+  }
+  return out;
+}
+
 describe("trang Chỉ số", () => {
-  const html = renderToStaticMarkup(createElement(MetricsPage));
-
-  it("Căng thẳng là liên kết tới /chi-so/cang-thang, không còn nằm trong mục Sắp có", () => {
-    expect(html).toContain('href="/chi-so/cang-thang"');
-    const stressRow = html.slice(html.indexOf("Căng thẳng") - 400, html.indexOf("Căng thẳng") + 200);
-    expect(stressRow).toContain("<a ");
-    // Hai mục còn chờ vẫn là "Sắp có"; "Mức gắng sức" đã thành "Tập luyện".
-    expect(html.match(/Sắp có/g)).toHaveLength(2);
-    expect(html).not.toContain("Mức gắng sức");
-  });
-
-  it("Tập luyện là liên kết tới /chi-so/tap-luyen", () => {
-    expect(html).toContain('href="/chi-so/tap-luyen"');
-    const row = html.slice(html.indexOf("Tập luyện") - 400, html.indexOf("Tập luyện") + 200);
-    expect(row).toContain("<a ");
-    expect(row).not.toContain("Sắp có");
-  });
-
-  it("Giấc ngủ vẫn là liên kết", () => {
-    expect(html).toContain('href="/chi-so/giac-ngu"');
+  it("mục Tập luyện trỏ /chi-so/tap-luyen; bảy mục chi tiết, Căng thẳng là màn /chi-so/stress", async () => {
+    const tree = await MetricsPage({ searchParams: Promise.resolve({}) } as Parameters<typeof MetricsPage>[0]);
+    const hrefs = hrefsOf(tree);
+    expect(hrefs).toContain("/chi-so/tap-luyen");
+    expect(hrefs.filter((h) => h.startsWith("/chi-so/stress"))).toHaveLength(1);
+    expect(hrefs.some((h) => h.startsWith("/chi-so/giac-ngu"))).toBe(true);
+    expect(hrefs.some((h) => h.includes("cang-thang"))).toBe(false);
   });
 });
 
@@ -35,7 +33,7 @@ describe("DateStepper dùng cho trang khác Hôm nay", () => {
         date: "2026-12-05",
         today: "2026-12-13",
         headingId: "tieu-de-ngay",
-        hrefFor: (d: string) => `/chi-so/cang-thang?ngay=${d}`,
+        hrefFor: (d: string) => `/chi-so/tap-luyen?ngay=${d}`,
         heading: "h2",
         ...props,
       }),
@@ -43,8 +41,8 @@ describe("DateStepper dùng cho trang khác Hôm nay", () => {
 
   it("liên kết ngày trước và ngày sau theo hrefFor, nhãn là h2 khi màn đã có h1", () => {
     const html = render();
-    expect(html).toContain('href="/chi-so/cang-thang?ngay=2026-12-04"');
-    expect(html).toContain('href="/chi-so/cang-thang?ngay=2026-12-06"');
+    expect(html).toContain('href="/chi-so/tap-luyen?ngay=2026-12-04"');
+    expect(html).toContain('href="/chi-so/tap-luyen?ngay=2026-12-06"');
     expect(html).toContain("<h2");
     expect(html).not.toContain("<h1");
     expect(html).toContain("Thứ Bảy, 05/12");

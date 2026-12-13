@@ -35,10 +35,10 @@ describe("MetricGrid: chín ô", () => {
     expect(html.indexOf("col-span-2")).toBeLessThan(html.indexOf(">VO2 max<"));
   });
 
-  it("ba ô đo trong ngày có số của fixture: stress 28 Cân bằng, calo 2.410 kèm Vận động 640 kcal, nhịp tim 48–156", () => {
+  it("ba ô đo trong ngày có số của fixture: Căng thẳng 28 (dải Thấp), calo 2.410 kèm Vận động 640 kcal, nhịp tim 48–156", () => {
     const html = render(todayReadyFixture);
     expect(html).toContain(">28<");
-    expect(html).toContain("Cân bằng");
+    expect(html).toContain(">Thấp<");
     expect(html).toContain(">2.410<");
     expect(html).toContain("Vận động 640 kcal");
     expect(html).toContain(">48–156<");

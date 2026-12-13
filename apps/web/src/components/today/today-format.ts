@@ -1,4 +1,5 @@
 import type { MetricTile, TodayActivity } from "@kinetiq/contracts";
+import { stressBandLabel } from "@/lib/metrics";
 import { EMPTY_VALUE, MINUS_SIGN, formatDelta, formatDuration, formatNumber, formatRange, formatTime } from "@/lib/format";
 
 /*
@@ -19,20 +20,6 @@ export const METRIC_LABELS: Record<MetricKey, string> = {
   vo2max: "VO2 max",
   fitness_age: "Tuổi thể lực",
 };
-
-/** Nhãn mức stress của Garmin sang tiếng Việt; hậu tố `_awake` (mức xếp khi chỉ có dữ liệu lúc thức) bỏ đi. */
-const STRESS_QUALIFIER_LABELS: Record<string, string> = {
-  calm: "Thư giãn",
-  balanced: "Cân bằng",
-  stressful: "Căng thẳng",
-  very_stressful: "Rất căng thẳng",
-};
-
-/** Nhãn mức stress tiếng Việt; mã lạ hoặc `null` thì `null` (không đoán nhãn). */
-export function stressQualifierLabel(qualifier: string | null): string | null {
-  if (qualifier === null) return null;
-  return STRESS_QUALIFIER_LABELS[qualifier.replace(/_awake$/, "")] ?? null;
-}
 
 /** Đơn vị hiển thị cạnh số; thời lượng ngủ đã mang đơn vị trong chuỗi `7g12p` nên không có. */
 const METRIC_UNIT_LABELS: Record<MetricTile["unit"], string | undefined> = {
@@ -103,7 +90,7 @@ export function describeMetricTile(tile: MetricTile): MetricTileDisplay {
           ? tile.secondaryValue === null
             ? null
             : `Vận động ${formatNumber(tile.secondaryValue)} kcal`
-          : stressQualifierLabel(tile.qualifier);
+          : tile.qualifier === null ? null : stressBandLabel(tile.qualifier);
     return { label, value, unit, delta: null, detail };
   }
   const value = tile.value === null ? null : tile.unit === "min" ? formatDuration(tile.value) : formatNumber(tile.value);

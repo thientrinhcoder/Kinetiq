@@ -1,16 +1,30 @@
 import {
+  ActivityDetailSchema,
   ConnectionCheckResultSchema,
+  CreateLabResultsRequestSchema,
+  ExtractLabResultsResponseSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
   ReadinessDaySchema,
+  METRIC_SCREEN_RESPONSE_SCHEMAS,
+  MetricCatalogResponseSchema,
+  LabExtractStatusResponseSchema,
+  LabResultListResponseSchema,
+  LabResultSchema,
+  ProfileSchema,
   ScoreDaySchema,
+  type ExtractLabResultsResponse,
   SourceConnectionSchema,
-  StressDaySchema,
   SyncRequestSchema,
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
   TrainingStatusDaySchema,
+  TrendResponseSchema,
+  type MetricScreen,
+  type MetricScreenResponseMap,
+  UpdateLabResultRequestSchema,
+  UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import type { Schema } from "./schema";
 
@@ -74,13 +88,6 @@ export const endpoints = {
       path: `/api/scores/${encodeURIComponent(date)}`,
       response: ScoreDaySchema,
     }),
-  /** Căng thẳng một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập, kèm số Garmin để đối chiếu. */
-  stressDay: (date: string) =>
-    defineEndpoint({
-      method: "GET",
-      path: `/api/stress/${encodeURIComponent(date)}`,
-      response: StressDaySchema,
-    }),
   /** Trạng thái tập luyện một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
   trainingStatusDay: (date: string) =>
     defineEndpoint({
@@ -97,6 +104,78 @@ export const endpoints = {
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),
+  /** Danh mục chỉ số: tên tiếng Việt, đơn vị, nguồn, màn, mức hỗ trợ, định dạng của mọi mã. */
+  metricsCatalog: defineEndpoint({
+    method: "GET",
+    path: "/api/metrics/catalog",
+    response: MetricCatalogResponseSchema,
+  }),
+  /** Một màn của tab Chỉ số (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam); phản hồi theo đúng màn. */
+  metricsScreen: <S extends MetricScreen>(screen: S): Endpoint<never, MetricScreenResponseMap[S]> =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/metrics/${encodeURIComponent(screen)}`,
+      // TypeScript không nối được kiểu của bảng tra theo tham số generic `S`; bảng
+      // `METRIC_SCREEN_RESPONSE_SCHEMAS` ghép mỗi màn với đúng schema của nó nên ép kiểu này an toàn.
+      response: METRIC_SCREEN_RESPONSE_SCHEMAS[screen] as Schema<MetricScreenResponseMap[S]>,
+    }),
+  /** Xu hướng một chỉ số (`?metric=&range=7|30|90&end=YYYY-MM-DD`). */
+  metricsTrend: defineEndpoint({ method: "GET", path: "/api/metrics/trend", response: TrendResponseSchema }),
+  /** Chi tiết một hoạt động theo `activityId`; không có toạ độ. */
+  activityDetail: (activityId: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/activities/${encodeURIComponent(activityId)}`,
+      response: ActivityDetailSchema,
+    }),
+  /** Hồ sơ sức khoẻ của người đang đăng nhập; chưa lưu lần nào thì trả mặc định (mọi trường trống). */
+  profile: defineEndpoint({ method: "GET", path: "/api/me/profile", response: ProfileSchema }),
+  /** Chỉ gửi trường đã đổi; trả hồ sơ sau khi lưu. 503 khi chưa xếp được việc tính lại điểm. */
+  updateProfile: defineEndpoint({
+    method: "PUT",
+    path: "/api/me/profile",
+    request: UpdateProfileRequestSchema,
+    response: ProfileSchema,
+  }),
+  /** Kết quả xét nghiệm của người đang đăng nhập, ngày khám mới nhất trước; chưa có thì `results: []`. */
+  labResults: defineEndpoint({ method: "GET", path: "/api/me/lab-results", response: LabResultListResponseSchema }),
+  /** Thêm nhiều dòng của một lần khám trong một giao dịch (201); trả các dòng vừa lưu. */
+  createLabResults: defineEndpoint({
+    method: "POST",
+    path: "/api/me/lab-results",
+    request: CreateLabResultsRequestSchema,
+    response: LabResultListResponseSchema,
+  }),
+  /** Chỉ gửi trường đã đổi; `source` không đổi được. 404 khi dòng không phải của người đang đăng nhập. */
+  updateLabResult: (id: string) =>
+    defineEndpoint({
+      method: "PATCH",
+      path: `/api/me/lab-results/${encodeURIComponent(id)}`,
+      request: UpdateLabResultRequestSchema,
+      response: LabResultSchema,
+    }),
+  /** Xoá một dòng (204, không có thân). */
+  deleteLabResult: (id: string) =>
+    defineEndpoint({
+      method: "DELETE",
+      path: `/api/me/lab-results/${encodeURIComponent(id)}`,
+      response: NoContentSchema,
+    }),
+  /** Đọc phiếu khám có bật không (có khoá Claude API) và số lượt còn lại hôm nay; không tính lượt. */
+  labExtractStatus: defineEndpoint({
+    method: "GET",
+    path: "/api/me/lab-results/extract/status",
+    response: LabExtractStatusResponseSchema,
+  }),
+  /**
+   * Đọc một phiếu khám (multipart: tệp ở trường `file`, `consent` = `"true"`; dựng bằng `buildLabExtractForm`).
+   * Trả 200, không lưu gì. Lượt tính ngay khi API nhận tệp hợp lệ, huỷ giữa chừng không được hoàn.
+   */
+  extractLabResults: defineEndpoint<ExtractLabResultsResponse, FormData>({
+    method: "POST",
+    path: "/api/me/lab-results/extract",
+    response: ExtractLabResultsResponseSchema,
+  }),
   // Kết nối Garmin của người đang đăng nhập. Key chỉ đi theo chiều gửi (PUT), không bao giờ trả về.
   garminConnection: defineEndpoint({
     method: "GET",

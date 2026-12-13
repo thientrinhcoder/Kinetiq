@@ -74,10 +74,10 @@ export function calibrationFor(rows: ReadonlyArray<Pick<ScoreRow, "kind" | "conf
 }
 
 /**
- * Các loại điểm có endpoint riêng (`GET /api/stress/:date`, `GET /api/training-status/:date`, `GET /api/readiness/:date`) nên không nằm trong
+ * Các loại điểm có endpoint riêng (`GET /api/training-status/:date`, `GET /api/readiness/:date`) nên không nằm trong
  * `ScoreDay` và không quyết định phiên bản công thức của màn Hôm nay.
  */
-const OWN_ENDPOINT_KINDS: readonly string[] = ["stress", "training_status", "readiness"];
+const OWN_ENDPOINT_KINDS: readonly string[] = ["training_status", "readiness"];
 export const inScoreDay = (row: { kind: string }): boolean => !OWN_ENDPOINT_KINDS.includes(row.kind);
 
 type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;

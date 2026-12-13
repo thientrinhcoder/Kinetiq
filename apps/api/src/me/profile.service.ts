@@ -5,6 +5,7 @@ import { profiles } from "@kinetiq/db";
 import { eq } from "drizzle-orm";
 import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
+import { profileValidationException } from "./profile-body.pipe.js";
 import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 
 /** Số ngày gần nhất tính lại khi hồ sơ đổi (cùng cửa sổ nền 28 ngày của công thức điểm). */
@@ -24,15 +25,32 @@ export function recentVietnamDays(count: number = PROFILE_RECOMPUTE_DAYS, now: D
 }
 
 /** Hồ sơ khi người dùng chưa lưu lần nào; công thức điểm khi đó dùng mặc định của Spec §11. */
-export const DEFAULT_PROFILE: Profile = { birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null };
+export const DEFAULT_PROFILE: Profile = {
+  birthYear: null,
+  sex: "unspecified",
+  sleepNeedBaseMin: null,
+  weightKg: null,
+  heightCm: null,
+  smokingStatus: "unspecified",
+  smokingQuitYear: null,
+};
 
-type ProfileRow = Pick<typeof profiles.$inferSelect, "birthYear" | "sex" | "sleepNeedBaseMin" | "weightKg">;
+/** Trường hồ sơ đi vào công thức điểm; đổi chiều cao hay hút thuốc thì điểm không đổi nên không tính lại. */
+const SCORE_INPUT_FIELDS = ["birthYear", "sex", "sleepNeedBaseMin", "weightKg"] as const;
+
+type ProfileRow = Pick<
+  typeof profiles.$inferSelect,
+  "birthYear" | "sex" | "sleepNeedBaseMin" | "weightKg" | "heightCm" | "smokingStatus" | "smokingQuitYear"
+>;
 
 const columns = {
   birthYear: profiles.birthYear,
   sex: profiles.sex,
   sleepNeedBaseMin: profiles.sleepNeedBaseMin,
   weightKg: profiles.weightKg,
+  heightCm: profiles.heightCm,
+  smokingStatus: profiles.smokingStatus,
+  smokingQuitYear: profiles.smokingQuitYear,
 };
 
 /**
@@ -57,19 +75,26 @@ export class ProfileService {
 
   /**
    * Upsert: chưa có dòng thì tạo với mặc định cho trường không gửi; đã có thì chỉ đổi trường có trong
-   * thân (gửi `null` là xoá giá trị). Trong cùng giao dịch xếp job `recompute-scores` cho 28 ngày gần nhất
-   * để điểm khớp hồ sơ mới. Xếp job lỗi thì huỷ giao dịch và trả 503 `SERVICE_UNAVAILABLE`: hồ sơ không bao
-   * giờ đổi mà điểm không được tính lại. Trả hồ sơ sau khi lưu.
+   * thân (gửi `null` là xoá giá trị). Hồ sơ sau khi gộp được kiểm lại theo hợp đồng (ví dụ năm bỏ thuốc
+   * chỉ đi với `former`) và sai thì 400 `VALIDATION_FAILED`. Khi thân đổi năm sinh, giới tính, nhu cầu ngủ
+   * hoặc cân nặng, trong cùng giao dịch xếp job `recompute-scores` cho 28 ngày gần nhất để điểm khớp hồ sơ
+   * mới; đổi riêng chiều cao hay hút thuốc thì không xếp job vì hai trường chưa vào công thức nào. Xếp job
+   * lỗi thì huỷ giao dịch và trả 503 `SERVICE_UNAVAILABLE`: hồ sơ không bao giờ đổi mà điểm không được tính
+   * lại. Trả hồ sơ sau khi lưu.
    */
   async update(session: UserContextSession, changes: UpdateProfileRequest): Promise<Profile> {
+    const affectsScores = SCORE_INPUT_FIELDS.some((field) => changes[field] !== undefined);
     const [row] = await this.userContext.run(session, async (tx) => {
+      const [current] = await tx.select(columns).from(profiles).where(eq(profiles.userId, session.user.id)).limit(1);
+      const merged = ProfileSchema.safeParse({ ...(current ?? DEFAULT_PROFILE), ...changes });
+      if (!merged.success) throw profileValidationException(merged.error.issues);
       const rows = await tx
         .insert(profiles)
         .values({ userId: session.user.id, ...DEFAULT_PROFILE, ...changes })
         .onConflictDoUpdate({ target: profiles.userId, set: { ...changes, updatedAt: new Date() } })
         .returning(columns);
       // Xếp job trước khi giao dịch commit: lỗi ở đây làm rollback lần ghi hồ sơ.
-      if (rows.length > 0) await this.enqueueRecompute(session.user.id);
+      if (affectsScores && rows.length > 0) await this.enqueueRecompute(session.user.id);
       return rows;
     });
     if (!row) throw new Error("ProfileService: upsert không trả về dòng nào");

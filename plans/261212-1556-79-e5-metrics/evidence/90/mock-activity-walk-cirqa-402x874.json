@@ -1,0 +1,66 @@
+{
+ "key": "activity-walk-cirqa",
+ "story": "90",
+ "cases": [
+  "MT-90-14",
+  "MT-92-08"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/hoat-dong/act-20261201-0705",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Đi bộ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 178,
+  "slots": [
+   "back",
+   "title",
+   "summary",
+   "zones",
+   "route",
+   "power-zones",
+   "splits",
+   "details",
+   "best-splits",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoat-dong/act-20261201-0705",
+ "verdict": "Đạt",
+ "evidence": "evidence/90/MT-90-14-402x874.png"
+}

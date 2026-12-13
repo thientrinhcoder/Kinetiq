@@ -74,6 +74,14 @@ Worker gọi Garmin Personal API thật (`GARMIN_PERSONAL_API_BASE_URL` để tr
 `KINETIQ_ENCRYPTION_KEY` để mã hoá và giải mã key Garmin người dùng dán vào; **đừng xoá hay đổi khoá này
 trong `.env`**, nếu không mọi key đã lưu thành vô dụng và người dùng phải dán lại.
 
+**Khoá Claude API (đọc phiếu khám).** Chỉ `kinetiq-api` nhận `ANTHROPIC_API_KEY`; web và worker không có. Khoá do
+Admin tự cấp và tự ghi vào `/opt/kinetiq/.env`, `deploy-remote.sh` không sinh và không ghi đè nó. Chưa có khoá thì
+API vẫn chạy: `POST /api/me/lab-results/extract` trả `503 FEATURE_DISABLED`, `GET /api/me/lab-results/extract/status`
+trả `enabled: false` và màn hình ẩn nút chụp phiếu; nhập tay vẫn dùng được. Hai biến tuỳ chọn `LAB_EXTRACT_MODEL`
+(mặc định `claude-sonnet-5-5`) và `LAB_EXTRACT_DAILY_LIMIT` (mặc định và tối đa 10 lượt mỗi người mỗi ngày giờ
+Việt Nam) đặt cùng chỗ khi cần đổi. Phiếu khám chỉ nằm trong bộ nhớ của API trong lúc đọc: không ghi đĩa,
+không ghi log; chỉ bộ đếm lượt (`lab_extract_usage`) được lưu.
+
 ## Dựng lần đầu
 
 Làm theo thứ tự; bước 1 là điều kiện của mọi bước sau.
@@ -121,12 +129,29 @@ dc ps
 dc logs --follow kinetiq-api  # hoặc kinetiq-web, kinetiq-worker, postgres
 ```
 
+**Bật hoặc đổi khoá Claude API.** Ghi dòng khoá vào `.env` rồi tạo lại đúng container API (không in khoá ra
+terminal chung, không dán vào chat hay lịch sử lệnh dùng chung):
+
+```bash
+cd /opt/kinetiq
+read -rs -p 'ANTHROPIC_API_KEY: ' key; echo
+grep -q '^ANTHROPIC_API_KEY=' .env \
+  && sed -i "s|^ANTHROPIC_API_KEY=.*|ANTHROPIC_API_KEY=${key}|" .env \
+  || printf 'ANTHROPIC_API_KEY=%s\n' "$key" >> .env
+unset key
+dc up --detach kinetiq-api
+curl -s -o /dev/null -w '%{http_code}\n' https://kinetiq.rikkaus.capital/api/health   # 200
+```
+
+Kiểm: đăng nhập, gọi `GET /api/me/lab-results/extract/status`, kết quả phải có `"enabled": true`. Gỡ khoá thì xoá
+dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api`.
+
 **Rollback API hoặc web.** Image cũ vẫn còn trên VPS (`docker images --digests | grep kinetiq`). Sửa digest
 trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi
 lược đồ, hoặc khôi phục snapshot.
 
-**Đừng rollback riêng API hay web về image cũ khi DB đã có dòng điểm từ 1.3.0 trở lên** (Căng thẳng, Trạng thái tập
-luyện, Sẵn sàng tập). `ScoreKindSchema` của API cũ không nhận `stress`, `training_status`, `readiness`: ngày chỉ có dòng
+**Đừng rollback riêng API hay web về image cũ khi DB đã có dòng điểm từ 1.3.0 trở lên** (Trạng thái tập
+luyện, Sẵn sàng tập). `ScoreKindSchema` của API cũ không nhận `training_status`, `readiness`: ngày chỉ có dòng
 1.3.0+ (mọi ngày đồng bộ sau lần deploy đó) làm `/api/today` và `/api/scores` trả 500. Web cũ cũng không đọc được
 `TodayResponse` mới (enum ô chỉ số và `facts` đã đổi), nên API và web luôn đi cùng nhau. Rollback qua mốc này phải đổi cả
 cụm (api, web, worker) kèm khôi phục DB từ bản sao lưu hoặc snapshot trước migration; chỉ đổi digest là không đủ.
@@ -140,11 +165,11 @@ lại điểm: lúc khởi động, worker xếp job tính lại lịch sử cho
 `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js`. Thêm `-- --force` để tính lại cả người
 đã có điểm ở phiên bản hiện hành.
 
-**Deploy lần đầu có Căng thẳng, Trạng thái tập luyện, Sẵn sàng tập (`algo_version` 1.6.0).** Migration chạy tự động ở bước 5
+**Deploy lần đầu có Trạng thái tập luyện, Sẵn sàng tập (và Căng thẳng, Năng lượng tính lại ở `derived_days`) (`algo_version` 1.7.0).** Migration chạy tự động ở bước 5
 của job deploy, nhưng các cột mới (`activities.training_load`, `daily_metrics.hrv_status`, cột stress, calo và mục tiêu của
-`daily_metrics`, bảng `daily_vo2max`, `daily_fitness_age`) null với dữ liệu đã đồng bộ trước đó. Worker khởi động ngay sau
-migration và tính lại lịch sử 1.6.0 trên dữ liệu thiếu đó (tải buổi rơi về TRIMP, HRV Status và VO2 max coi như không rõ),
-rồi lần khởi động sau bỏ qua vì người đã có điểm 1.6.0. Vì vậy sau deploy phải chuẩn hoá lại và lấp dữ liệu, theo thứ tự:
+`daily_metrics`, bảng `fitness_metrics`) null với dữ liệu đã đồng bộ trước đó. Worker khởi động ngay sau
+migration và tính lại lịch sử 1.7.0 trên dữ liệu thiếu đó (tải buổi rơi về TRIMP, HRV Status và VO2 max coi như không rõ),
+rồi lần khởi động sau bỏ qua vì người đã có điểm 1.7.0. Vì vậy sau deploy phải chuẩn hoá lại và lấp dữ liệu, theo thứ tự:
 
 1. Lấy người dùng và khoảng ngày có bản thô (bằng `postgres`, bỏ qua RLS):
 
@@ -153,7 +178,7 @@ rồi lần khởi động sau bỏ qua vì người đã có điểm 1.6.0. Vì
      "select user_id, min(window_start) as tu, max(window_end) as den from raw_payloads where source = 'garmin' group by user_id"
    ```
 
-2. Chuẩn hoá lại từng người trên toàn khoảng đó. Lệnh tự xếp job tính lại lịch sử 1.6.0 có `force` từ `--from` tới ngày dữ
+2. Chuẩn hoá lại từng người trên toàn khoảng đó. Lệnh tự xếp job tính lại lịch sử 1.7.0 có `force` từ `--from` tới ngày dữ
    liệu muộn nhất (mỗi lượt có mã riêng nên không bị coi là trùng lượt khởi động của worker); worker đang chạy sẽ ghi đè
    điểm tạm:
 
@@ -172,6 +197,10 @@ rồi lần khởi động sau bỏ qua vì người đã có điểm 1.6.0. Vì
 
    Ngày xa hơn 30 ngày không có VO2 max cho tới khi đồng bộ định kỳ thu được số mới; nhãn Trạng thái tập luyện ở đó dùng
    "không rõ" cho thành phần này. Garmin giới hạn tần suất theo key: kéo lần lượt từng người, không song song.
+   Sẵn sàng tập đọc Căng thẳng của ngày hôm trước từ `derived_days`, nên Căng thẳng phải có trước điểm này. Khi chạy tay
+   thì tính Căng thẳng trước rồi mới tính lại điểm:
+   `dc exec kinetiq-worker node dist/scripts/derived-recompute.js --user <user_id> --from <tu>`, rồi
+   `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js --force`.
 4. Kiểm: `dc logs kinetiq-worker | grep recompute-history` thấy các lô xong, rồi mở màn Hôm nay của một người và xem điểm
    Trạng thái tập luyện không còn cờ `trimp_fallback_used` ở ngày có buổi tập.
 

@@ -1,0 +1,57 @@
+{
+ "key": "sleep-reduced-motion",
+ "story": "86",
+ "cases": [
+  "MT-86-21"
+ ],
+ "size": "402x874",
+ "url": "/chi-so/giac-ngu?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Giấc ngủ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 184,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "summary",
+   "stages",
+   "tonight",
+   "naps",
+   "trends",
+   "range",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": true
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/giac-ngu?ngay=2026-12-01",
+ "verdict": "Đạt",
+ "evidence": "evidence/86/MT-86-21-402x874.png"
+}

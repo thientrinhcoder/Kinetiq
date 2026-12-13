@@ -1,0 +1,9 @@
+$ jq ".paths | to_entries[] | select(.key|startswith(\"/api/me/lab-results\")) | {path:.key, methods:(.value|keys)}"
+{"path":"/api/me/lab-results","methods":["get","post"]}
+{"path":"/api/me/lab-results/extract","methods":["post"]}
+{"path":"/api/me/lab-results/extract/status","methods":["get"]}
+{"path":"/api/me/lab-results/{id}","methods":["delete","patch"]}
+$ jq ".components.schemas | keys" (lọc Lab*)
+["CreateLabResultItem","CreateLabResultsRequest","ExtractLabResultsResponse","ExtractedLabItem","LabAnalyte","LabExtractConfidence","LabExtractStatusResponse","LabResult","LabResultListResponse","LabResultSource","UpdateLabResultRequest"]
+$ jq ".components.schemas.LabAnalyte.enum | length, ."
+"13 mã: glucose_fasting,hba1c,cholesterol_total,ldl_c,hdl_c,triglycerides,bp_systolic,bp_diastolic,uric_acid,creatinine,alt,ast,other"

@@ -1,0 +1,222 @@
+{
+  "ma_ca": "MT-83-17",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/sleep?date=2026-12-13",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 1,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "date",
+              "message": "Không xem được ngày trong tương lai."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/sleep?date=2026-02-30",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 2,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "date",
+              "message": "Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/sleep?date=",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 3,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "date",
+              "message": "Ngày phải có dạng YYYY-MM-DD và là ngày có thật, ví dụ 2026-12-01."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/vitals",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 3,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "screen",
+              "message": "Màn phải là một trong: sleep, strain, recovery, stress, fitness, body."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=abc&range=7",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "metric",
+              "message": "Mã chỉ số không có trong danh mục."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=sleep.bedtime_recommended&range=7",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 2,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "metric",
+              "message": "Chỉ số này không có biểu đồ xu hướng."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=hrv.night_avg&range=14",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 1,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "range",
+              "message": "Khoảng xu hướng phải là 7, 30 hoặc 90 ngày."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?range=7",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 2,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "metric",
+              "message": "Thiếu mã chỉ số (metric)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=hrv.night_avg&range=7&end=2026-12-13",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 400,
+      "thoi_gian_ms": 1,
+      "body_nhan": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "end",
+              "message": "Không xem được ngày trong tương lai."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (9/9 kiểm tra)."
+}

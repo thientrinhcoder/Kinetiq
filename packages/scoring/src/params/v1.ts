@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.6.0";
+export const ALGO_VERSION = "1.7.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -91,34 +91,6 @@ export const STRAIN = {
   scale: { a: 6.5, c: 25, max: 21 },
   /** Bài không tạ: khối lượng = lần × hệ số × cân nặng cơ thể. */
   bodyweightFactor: 0.5,
-} as const;
-
-/**
- * Căng thẳng (Spec §16). Khối này độc lập với `STRAIN`: không dùng chung hằng số nào và không suy ra từ nhau.
- *
- * `motionReserve` (0,30) là ngưỡng loại mẫu "vận động" của Căng thẳng và Năng lượng. Căng thẳng đo căng thẳng
- * tinh thần lúc không vận động nên chỉ cần loại khi cường độ đã rõ là vận động; Strain tính cả vận động sinh
- * hoạt nên có ngưỡng TRIMP thấp hơn (`STRAIN.trimpMinReserve`, 0,20). Đổi một ngưỡng không được kéo theo ngưỡng kia.
- */
-export const STRESS = {
-  /** Làm mượt: trung vị mẫu nhịp tim trong ±số phút này quanh t (tối đa 5 mẫu 2 phút). */
-  smoothHalfWidthMinutes: 5,
-  /** Mỗi mẫu nhịp tim đại diện cho số phút này khi cộng thời gian dải. */
-  sampleMinutes: 2,
-  /** S(t) = 100 × clamp((x − reserveFloor) / (reserveCeil − reserveFloor), 0, 1). */
-  reserveFloor: 0.04,
-  reserveCeil: 0.26,
-  /** Mẫu có x ≥ ngưỡng này xếp "vận động", không tính stress. */
-  motionReserve: 0.3,
-  /** Loại thêm số phút sau khi một hoạt động kết thúc. */
-  postActivityMinutes: 30,
-  /** Cận trên (gồm cả cận) của dải Nghỉ · Thấp · Vừa; trên nữa là Cao. */
-  bandMax: { rest: 25, low: 50, medium: 75 },
-  /** Chuỗi S(t) để vẽ lấy mẫu theo ô thời gian này. */
-  seriesMinutes: 10,
-  /** `stress.max`: trung bình trượt dài từng này phút, cần ít nhất từng này mẫu được tính trong cửa sổ. */
-  maxWindowMinutes: 30,
-  maxWindowMinSamples: 8,
 } as const;
 
 /** Strain mục tiêu (Spec §6.5). */
@@ -225,6 +197,60 @@ export const ALERTS = {
   rhrVeryHigh: { deltaBpm: 10, days: 3 },
   /** `spo2_low`: SpO2 khi ngủ < 90% trong 2 đêm liên tiếp, khuyên đi khám. */
   spo2Low: { belowPct: 90, nights: 2 },
+} as const;
+
+/** Dải nền và lịch sử cảnh báo lệch nền theo khoảng ngày (Spec §2.2, §9) cho màn Hồi phục. */
+export const BASELINE_DEVIATION = {
+  /** Khoảng ngày dài nhất một lần tính, tính cả hai đầu. */
+  maxRangeDays: 90,
+} as const;
+
+/**
+ * Căng thẳng (Spec §16), bước 2 phút. Ngưỡng vận động từng trùng ngưỡng TRIMP (§6.2) và nay tạm giữ 0,30 riêng (xem
+ * `activityMinReserve`). Ngưỡng dải 25 · 50 · 75 nằm ở `stressBandOf` của `@kinetiq/contracts`.
+ */
+export const STRESS = {
+  stepMinutes: 2,
+  /** hr_s(t) = trung vị các mẫu trong 5 bước quanh t (10 phút). */
+  smoothingSteps: 5,
+  /** S = 100 × clamp((x − x0) / (x1 − x0), 0, 1). */
+  x0: 0.04,
+  x1: 0.26,
+  /**
+   * x ≥ ngưỡng này là "vận động", không tính Căng thẳng. Tạm giữ 0,30 dù ngưỡng TRIMP của Strain đã hạ
+   * xuống 0,20 từ 1.2.0 (Spec §16.1, §17.1): mẫu x trong [0,20; 0,30) vừa vào Strain vừa vào Căng thẳng.
+   */
+  activityMinReserve: 0.3,
+  /** Loại mẫu trong hoạt động và tới hết số phút này sau khi hoạt động kết thúc (tính cả phút cuối). */
+  postActivityMinutes: 30,
+  /** `stress.max` là trung bình trượt lớn nhất trên cửa sổ này. */
+  maxWindowMinutes: 30,
+} as const;
+
+/** Năng lượng (Spec §17), cùng bước 2 phút với Căng thẳng; đơn vị điểm/giờ. */
+export const ENERGY = {
+  /** nạp_ngủ = (80 / nhu cầu ngủ giờ) × (0,5 + 0,5 × R/100). */
+  sleepChargeForFullNeed: 80,
+  sleepChargeRecoveryBase: 0.5,
+  /** R khi chưa có Hồi phục hoặc giấc ngủ chính không hợp lệ. */
+  defaultRecovery: 50,
+  napFactor: 0.5,
+  /** Nghỉ: S ở dải Nghỉ liên tục ít nhất `restMinMinutes` phút thì nạp 1,5 điểm/giờ. */
+  restChargePerHour: 1.5,
+  restMinMinutes: 20,
+  /** Rút: d0 nền, d1 theo S/100, d2 theo x. */
+  drainBasePerHour: 2.0,
+  drainStressPerHour: 4.0,
+  drainActivityPerHour: 20,
+  floor: 5,
+  ceiling: 100,
+  /** Ngày đầu có dữ liệu và sau khi đặt lại. */
+  initial: 50,
+  calibrationDays: 3,
+  /** Không có mẫu nhịp tim quá số phút này liên tục thì đặt lại E = 50 và hiệu chỉnh lại. */
+  resetGapMinutes: 24 * 60,
+  /** `energy.series` lấy mẫu mỗi số phút này. */
+  seriesEveryMinutes: 10,
 } as const;
 
 /** Sai số cho phép khi so test vector (Spec §13). */

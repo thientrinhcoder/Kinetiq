@@ -1,0 +1,240 @@
+{
+  "ma_ca": "MT-83-13",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=hrv.night_avg&range=30",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 6,
+      "body_nhan": {
+        "metric": "hrv.night_avg",
+        "range": 30,
+        "end": "2026-12-12",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-11-13",
+            "value": 52.8
+          },
+          {
+            "date": "2026-11-14",
+            "value": 55.6
+          },
+          {
+            "date": "2026-11-15",
+            "value": 50.5
+          },
+          {
+            "date": "2026-11-16",
+            "value": 51.7
+          },
+          {
+            "date": "2026-11-17",
+            "value": 48.7
+          },
+          {
+            "date": "2026-11-18",
+            "value": 46.8
+          },
+          {
+            "date": "2026-11-19",
+            "value": 50.3
+          },
+          {
+            "date": "2026-11-20",
+            "value": 53.7
+          },
+          {
+            "date": "2026-11-21",
+            "value": 48.5
+          },
+          {
+            "date": "2026-11-22",
+            "value": 50.5
+          },
+          {
+            "date": "2026-11-23",
+            "value": 59.4
+          },
+          {
+            "date": "2026-11-24",
+            "value": 53
+          },
+          {
+            "date": "2026-11-25",
+            "value": 51.1
+          },
+          {
+            "date": "2026-11-26",
+            "value": 49.8
+          },
+          {
+            "date": "2026-11-27",
+            "value": 57.2
+          },
+          {
+            "date": "2026-11-28",
+            "value": 53.4
+          },
+          {
+            "date": "2026-11-29",
+            "value": 55.8
+          },
+          {
+            "date": "2026-11-30",
+            "value": 55.7
+          },
+          {
+            "date": "2026-12-01",
+            "value": 54.9
+          },
+          {
+            "date": "2026-12-02",
+            "value": 55.8
+          },
+          {
+            "date": "2026-12-03",
+            "value": 60.8
+          },
+          {
+            "date": "2026-12-04",
+            "value": 61.4
+          },
+          {
+            "date": "2026-12-05",
+            "value": 59.7
+          },
+          {
+            "date": "2026-12-06",
+            "value": 55.9
+          },
+          {
+            "date": "2026-12-07",
+            "value": 65
+          },
+          {
+            "date": "2026-12-08",
+            "value": 58.2
+          },
+          {
+            "date": "2026-12-09",
+            "value": 60.5
+          },
+          {
+            "date": "2026-12-10",
+            "value": 61.8
+          },
+          {
+            "date": "2026-12-11",
+            "value": 60.5
+          },
+          {
+            "date": "2026-12-12",
+            "value": 61.1
+          }
+        ],
+        "baseline": {
+          "mean": 55.65,
+          "sd": 6.5,
+          "low": 49.53,
+          "high": 62.53
+        },
+        "cycle": [
+          {
+            "start": "2026-11-13",
+            "end": "2026-11-16",
+            "phase": "ovulation"
+          },
+          {
+            "start": "2026-11-17",
+            "end": "2026-11-27",
+            "phase": "luteal"
+          },
+          {
+            "start": "2026-11-28",
+            "end": "2026-12-02",
+            "phase": "menstrual"
+          },
+          {
+            "start": "2026-12-03",
+            "end": "2026-12-08",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-12-09",
+            "end": "2026-12-12",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/metrics/trend?metric=sleep.start&range=7",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 200,
+      "thoi_gian_ms": 3,
+      "body_nhan": {
+        "metric": "sleep.start",
+        "range": 7,
+        "end": "2026-12-12",
+        "status": "ok",
+        "points": [
+          {
+            "date": "2026-12-06",
+            "value": -96
+          },
+          {
+            "date": "2026-12-07",
+            "value": -38
+          },
+          {
+            "date": "2026-12-08",
+            "value": -122
+          },
+          {
+            "date": "2026-12-09",
+            "value": -27
+          },
+          {
+            "date": "2026-12-10",
+            "value": -46
+          },
+          {
+            "date": "2026-12-11",
+            "value": -22
+          },
+          {
+            "date": "2026-12-12",
+            "value": -25
+          }
+        ],
+        "baseline": null,
+        "cycle": [
+          {
+            "start": "2026-12-06",
+            "end": "2026-12-08",
+            "phase": "follicular"
+          },
+          {
+            "start": "2026-12-09",
+            "end": "2026-12-12",
+            "phase": "ovulation"
+          }
+        ]
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (2/2 kiểm tra)."
+}

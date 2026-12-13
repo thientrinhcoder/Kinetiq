@@ -1,0 +1,23 @@
+### POST thân null
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: null
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ."}}
+HTTP 400
+
+### POST thân []
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: []
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"","message":"Thân yêu cầu phải là một đối tượng JSON."}]}}
+HTTP 400
+
+### POST thân "abc"
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: "abc"
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ."}}
+HTTP 400
+
+
+## So sánh: cùng thân trên PUT /api/me/profile (cũng không tới pipe)
+### PUT profile thân null
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: null
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ."}}
+HTTP 400
+
+## Ghi chú: body-parser JSON của Express (strict) từ chối null và "abc" trước pipe, ApiExceptionFilter trả câu chung không có details. [] tới được pipe nên có câu đúng.

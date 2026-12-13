@@ -1,0 +1,18 @@
+### Lan PUT heightCm 172
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":172}
+{"birthYear":1988,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":172,"smokingStatus":"former","smokingQuitYear":2026}
+HTTP 200
+
+### Minh Anh PUT
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: B.jar [redacted]) body: {"heightCm":181,"smokingStatus":"current"}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":68,"heightCm":181,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+### Lan GET
+$ curl -X GET http://localhost:4953/api/me/profile (cookie: A.jar [redacted])
+{"birthYear":1988,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":172,"smokingStatus":"former","smokingQuitYear":2026}
+HTTP 200
+
+-- select user_id, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id in ('<LAN_ID>','<ANH_ID>') order by user_id
+<ANH_ID>|181|current||2026-12-13 03:42:28.343+00
+<LAN_ID>|172|former|2026|2026-12-13 03:42:28.329+00

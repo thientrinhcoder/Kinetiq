@@ -7,3 +7,7 @@ export * from "./sync.js";
 export * from "./sources.js";
 export * from "./today.js";
 export * from "./scores.js";
+export * from "./derived.js";
+export * from "./metrics.js";
+export * from "./activity-detail.js";
+export * from "./lab-results.js";

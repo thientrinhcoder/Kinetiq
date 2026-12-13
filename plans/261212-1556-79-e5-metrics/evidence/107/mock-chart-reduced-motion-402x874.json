@@ -1,0 +1,42 @@
+{
+ "key": "chart-reduced-motion",
+ "story": "107",
+ "cases": [
+  "MT-107-05"
+ ],
+ "size": "402x874",
+ "url": "/thu-bieu-do",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thư viện biểu đồ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 166,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 13,
+  "reducedMotionMatches": true
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 26
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/thu-bieu-do",
+ "verdict": "Đạt"
+}

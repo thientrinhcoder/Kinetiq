@@ -1,17 +1,42 @@
-import type { NormalizedActivity, NormalizedDailyMetric, NormalizedGarminData, NormalizedVo2Max } from "@kinetiq/sources";
+import type {
+  NormalizedActivity,
+  NormalizedActivityDetail,
+  NormalizedDailyMetric,
+  NormalizedFitnessMetric,
+  NormalizedGarminData,
+} from "@kinetiq/sources";
 import { describe, expect, it } from "vitest";
 import { changedPhysiologicalDays } from "./changed-days.js";
 
-const empty: NormalizedGarminData = { dailyMetrics: [], sleeps: [], hrSamples: [], activities: [], vo2Max: [], fitnessAge: [] };
+const empty: NormalizedGarminData = {
+  dailyMetrics: [],
+  sleeps: [],
+  hrSamples: [],
+  activities: [],
+  daySeries: [],
+  activityDetails: [],
+  fitnessMetrics: [],
+  bodyMeasurements: [],
+  cycleDays: [],
+};
 
-const vo2 = (metricDate: string, value: number): NormalizedVo2Max => ({
+const emptyRows = { dailyMetrics: [], sleeps: [], hrSamples: [], activities: [], daySeries: [], activityDetails: [], fitnessMetrics: [], bodyMeasurements: [], cycleDays: [] };
+
+const vo2 = (metricDate: string, value: number): NormalizedFitnessMetric => ({
   metricDate,
   rawPayloadId: "raw",
-  vo2MaxPrecise: value,
-  vo2MaxValue: Math.round(value),
+  vo2max: value,
+  vo2maxCycling: null,
+  fitnessAge: null,
+  fitnessAgePrevious: null,
+  chronologicalAge: null,
+  fitnessAgeBmi: null,
+  fitnessAgeRhrBpm: null,
+  vigorousDaysAvg: null,
+  vigorousMinutesAvg: null,
 });
 
-const activity = (trainingLoad: number | null): NormalizedActivity => ({
+const activity = (): NormalizedActivity => ({
   sourceActivityId: "a-1",
   rawPayloadId: "raw",
   activityType: "running",
@@ -26,8 +51,11 @@ const activity = (trainingLoad: number | null): NormalizedActivity => ({
   hrZone3Seconds: null,
   hrZone4Seconds: null,
   hrZone5Seconds: null,
-  trainingLoad,
 });
+
+/** Chi tiết buổi tập mang Training Load của Garmin (`vendor_load`). */
+const detail = (vendorLoad: number | null, startAt = new Date("2026-12-01T01:00:00Z")): NormalizedActivityDetail =>
+  ({ sourceActivityId: "a-1", rawPayloadId: "raw", startAt, vendorLoad }) as NormalizedActivityDetail;
 
 const metric = (metricDate: string, hrvStatus: string | null): NormalizedDailyMetric =>
   ({ metricDate, rawPayloadId: "raw", hrvNightAvgMs: 48, hrvStatus }) as NormalizedDailyMetric;
@@ -39,21 +67,21 @@ const days = (from: string, count: number): string[] =>
 
 describe("changedPhysiologicalDays: ngày Trạng thái tập luyện phải tính lại", () => {
   it("lần đo VO2 max mới đánh dấu ngày đo và các ngày sau, không quá ngày through", () => {
-    const out = changedPhysiologicalDays({ before: empty, after: { ...empty, vo2Max: [vo2("2026-12-08", 53.1)] }, through: "2026-12-13" });
+    const out = changedPhysiologicalDays({ before: empty, after: { ...empty, fitnessMetrics: [vo2("2026-12-08", 53.1)] }, through: "2026-12-13" });
     expect(out).toEqual(days("2026-12-08", 6));
   });
 
   it("lần đo VO2 max cũ 40 ngày vẫn đánh dấu mọi ngày tới through (nhãn phát lại 14 ngày cộng cửa sổ 28 ngày)", () => {
-    const out = changedPhysiologicalDays({ before: empty, after: { ...empty, vo2Max: [vo2("2026-10-01", 51.7)] }, through: "2026-12-13" });
+    const out = changedPhysiologicalDays({ before: empty, after: { ...empty, fitnessMetrics: [vo2("2026-10-01", 51.7)] }, through: "2026-12-13" });
     expect(out).toEqual(days("2026-10-01", 74));
     expect(out).toContain("2026-11-10");
   });
 
   it("buổi tải đổi ở hôm nay − 30 vẫn đánh dấu hôm nay − 2 (mãn tính EWMA không có cửa sổ)", () => {
-    const session = (trainingLoad: number | null) => ({ ...activity(trainingLoad), startAt: new Date("2026-11-13T01:00:00Z") });
+    const session = (vendorLoad: number | null) => detail(vendorLoad, new Date("2026-11-13T01:00:00Z"));
     const out = changedPhysiologicalDays({
-      before: { ...empty, activities: [session(null)] },
-      after: { ...empty, activities: [session(150)] },
+      before: { ...empty, activityDetails: [session(null)] },
+      after: { ...empty, activityDetails: [session(150)] },
       through: "2026-12-13",
     });
     expect(out).toContain("2026-12-11");
@@ -73,7 +101,7 @@ describe("changedPhysiologicalDays: ngày Trạng thái tập luyện phải tí
     const out = changedPhysiologicalDays({
       before: empty,
       after: empty,
-      removed: { dailyMetrics: [], sleeps: [], hrSamples: [{ ts: new Date("2026-12-01T05:00:00Z") }], activities: [] },
+      removed: { ...emptyRows, hrSamples: [{ ts: new Date("2026-12-01T05:00:00Z") }] },
       through: "2026-12-05",
     });
     expect(out).toEqual(days("2026-12-01", 5));
@@ -82,14 +110,14 @@ describe("changedPhysiologicalDays: ngày Trạng thái tập luyện phải tí
   it("lần đo đã có và không đổi nội dung thì không đánh dấu; đổi giá trị thì đánh dấu", () => {
     const row = vo2("2026-12-08", 53.1);
     const same = changedPhysiologicalDays({
-      before: { ...empty, vo2Max: [row] },
-      after: { ...empty, vo2Max: [{ ...row, rawPayloadId: "raw-khac" }] },
+      before: { ...empty, fitnessMetrics: [row] },
+      after: { ...empty, fitnessMetrics: [{ ...row, rawPayloadId: "raw-khac" }] },
       through: "2026-12-13",
     });
     expect(same).toEqual([]);
     const changed = changedPhysiologicalDays({
-      before: { ...empty, vo2Max: [row] },
-      after: { ...empty, vo2Max: [vo2("2026-12-08", 53.4)] },
+      before: { ...empty, fitnessMetrics: [row] },
+      after: { ...empty, fitnessMetrics: [vo2("2026-12-08", 53.4)] },
       through: "2026-12-13",
     });
     expect(changed).toEqual(days("2026-12-08", 6));
@@ -99,16 +127,16 @@ describe("changedPhysiologicalDays: ngày Trạng thái tập luyện phải tí
     const out = changedPhysiologicalDays({
       before: empty,
       after: empty,
-      removed: { dailyMetrics: [], sleeps: [], hrSamples: [], activities: [], vo2Max: [{ metricDate: "2026-12-10" }] },
+      removed: { ...emptyRows, fitnessMetrics: [{ metricDate: "2026-12-10" }] },
       through: "2026-12-13",
     });
     expect(out).toEqual(days("2026-12-10", 4));
   });
 
-  it("Training Load của buổi đổi đánh dấu ngày buổi tập và các ngày sau", () => {
+  it("Training Load (`vendor_load`) của buổi đổi đánh dấu ngày buổi tập và các ngày sau", () => {
     const out = changedPhysiologicalDays({
-      before: { ...empty, activities: [activity(null)] },
-      after: { ...empty, activities: [activity(81.2)] },
+      before: { ...empty, activities: [activity()], activityDetails: [detail(null)] },
+      after: { ...empty, activities: [activity()], activityDetails: [detail(81.2)] },
       through: "2026-12-05",
     });
     expect(out).toEqual(days("2026-12-01", 5));

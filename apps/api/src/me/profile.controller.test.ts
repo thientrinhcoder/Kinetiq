@@ -39,3 +39,16 @@ describe("cân nặng trong hồ sơ", () => {
   it.todo("lỗi: weightKg 29.9 hoặc 250.1 thì 400 VALIDATION_FAILED, details[0] { path: \"weightKg\", message: câu nhắc 30 đến 250 kg }");
   it.todo("lỗi: weightKg \"68\" (chuỗi) hoặc true thì 400 VALIDATION_FAILED với path weightKg và không đổi dòng profiles");
 });
+
+describe("chiều cao và hút thuốc trong hồ sơ", () => {
+  it.todo("Nguyễn Minh Anh gửi PUT { heightCm: 172, smokingStatus: \"former\", smokingQuitYear: 2019 } thì 200 trả đủ ba trường; GET sau đó trả đúng như vậy");
+  it.todo("chưa có dòng hồ sơ thì GET trả heightCm null, smokingStatus \"unspecified\", smokingQuitYear null");
+  it.todo("đổi riêng heightCm hoặc smokingStatus thì không xếp job recompute-scores nào trong pgboss.job");
+  it.todo("đổi weightKg cùng heightCm trong một thân thì xếp đúng một job recompute-scores");
+  it.todo("gửi { smokingStatus: \"current\" } khi đang \"former\" kèm năm bỏ thuốc 2019 thì 400 ở smokingQuitYear; gửi kèm { smokingQuitYear: null } thì 200");
+  it.todo("biên: heightCm 100 và 230 được nhận; năm bỏ thuốc bằng năm sinh được nhận");
+  it.todo("lỗi: thân chỉ có { smokingQuitYear: 2019 } khi hồ sơ đang \"never\" thì 400 VALIDATION_FAILED, details[0] path smokingQuitYear \"Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc\"");
+  it.todo("lỗi: { birthYear: 2020 } khi hồ sơ đang có smokingQuitYear 2019 thì 400 \"Năm bỏ thuốc không được trước năm sinh\" và dòng profiles giữ nguyên");
+  it.todo("lỗi: heightCm 99.9, 230.1 hoặc \"172\" thì 400 với câu nhắc 100 đến 230 cm; smokingStatus \"quit\" thì 400 liệt kê bốn giá trị");
+  it.todo("lỗi: dòng profiles bị sửa tay thành smoking_status ngoài danh sách thì DB từ chối bằng CHECK profiles_smoking_status_check");
+});

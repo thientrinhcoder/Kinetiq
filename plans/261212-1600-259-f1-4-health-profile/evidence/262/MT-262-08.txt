@@ -1,0 +1,33 @@
+### PUT {"smokingStatus":"never"}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"never"}
+{"birthYear":1990,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":168,"smokingStatus":"never","smokingQuitYear":null}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1990|female|450|70|168|never||2026-12-13 03:42:15.098+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+5
+### PUT {"smokingQuitYear":2019}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingQuitYear":2019}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"smokingQuitYear","message":"Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc"}]}}
+HTTP 400
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1990|female|450|70|168|never||2026-12-13 03:42:15.098+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+5
+
+## Bổ sung (ca bắt buộc phase 4): smokingQuitYear kèm current
+-- select smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+former|2026|2026-12-13 03:42:28.462+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+6
+### PUT {current, 2019}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"current","smokingQuitYear":2019}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"smokingQuitYear","message":"Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc"}]}}
+HTTP 400
+
+-- select smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+former|2026|2026-12-13 03:42:28.462+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+6

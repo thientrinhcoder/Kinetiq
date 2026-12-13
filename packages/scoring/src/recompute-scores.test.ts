@@ -169,34 +169,18 @@ describe("recomputeScores", () => {
   it.todo("lỗi: algoVersion rỗng hoặc toàn khoảng trắng ném RangeError, không gọi load");
 
   describe("căng thẳng hôm qua của Sẵn sàng tập", () => {
-    /** Căng thẳng ngày `date` từ mẫu nhịp tim 64 trong cửa sổ 06:30–22:30 của `dataset()`. */
-    const stressRow = (date: string) => {
-      const start = at(date, "06:30");
-      return {
-        date,
-        window: { start, end: at(date, "22:30") },
-        samples: Array.from({ length: 480 }, (_, i) => ({ ts: new Date(start.getTime() + i * 2 * 60_000), bpm: 64 })),
-        sleepWindows: [],
-        mainSleep: null,
-        activities: [],
-      };
-    };
-    /** Điểm đã lưu của 20 ngày tới 2026-12-08, thiếu 2026-12-09. */
+    /** `stress.avg` của `derived_days` cho 20 ngày tới 2026-12-08, thiếu 2026-12-09. */
     const stored = Array.from({ length: 20 }, (_, i) => ({ date: shift("2026-12-08", i - 19), avg: 20 + (i % 4), coverage: 1 }));
     const stressPart = (rows: readonly ScoreRow[], date: string) => {
       const row = rows.find((r) => r.scoreDate === date && r.kind === "readiness");
       return (row?.components as { parts: { key: string }[] } | undefined)?.parts.some((p) => p.key === "stress");
     };
 
-    it("dùng điểm căng thẳng vừa tính của ngày trước trong cùng lần chạy khi chưa có bản đã lưu", async () => {
-      const both = memoryDeps({ stressHistory: stored, stressDays: [stressRow("2026-12-09"), stressRow("2026-12-10")] });
-      await recomputeScores({ userId: "u-lan", dates: ["2026-12-09", "2026-12-10"] }, both.deps);
-      expect(stressPart(both.saves[0]!.rows, "2026-12-09")).toBe(true);
-      expect(stressPart(both.saves[0]!.rows, "2026-12-10")).toBe(true);
-
-      const alone = memoryDeps({ stressHistory: stored, stressDays: [stressRow("2026-12-10")] });
-      await recomputeScores({ userId: "u-lan", dates: ["2026-12-10"] }, alone.deps);
-      expect(stressPart(alone.saves[0]!.rows, "2026-12-10")).toBe(false);
+    it("dùng `stress.avg` đã lưu của ngày hôm qua; thiếu hôm qua thì bỏ thành phần căng thẳng", async () => {
+      const { deps, saves } = memoryDeps({ stressHistory: stored });
+      await recomputeScores({ userId: "u-lan", dates: ["2026-12-09", "2026-12-10"] }, deps);
+      expect(stressPart(saves[0]!.rows, "2026-12-09")).toBe(true);
+      expect(stressPart(saves[0]!.rows, "2026-12-10")).toBe(false);
     });
   });
 });

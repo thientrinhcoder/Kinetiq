@@ -1,0 +1,7 @@
+### ảnh JPEG 1,4 MB hợp lệ, consent=true
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"FEATURE_DISABLED","message":"Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được."}}
+HTTP 503
+
+-- select * from lab_extract_usage
+(rỗng = không có dòng)

@@ -1,4 +1,4 @@
-import { BASELINE_DAYS_REQUIRED, METRIC_TILE_KEYS, type MetricTile, type MetricTileKey } from "@kinetiq/contracts";
+import { BASELINE_DAYS_REQUIRED, METRIC_TILE_KEYS, type MetricTile, type MetricTileKey, type StressDay } from "@kinetiq/contracts";
 import { DATA_WINDOW_DAYS } from "../scores/score-day.js";
 import { shiftDate } from "./today-date.js";
 
@@ -8,9 +8,6 @@ export interface DailyMetricRow {
   hrvNightMs: number | null;
   restingHrBpm: number | null;
   steps: number | null;
-  /** Stress trung bình ngày 0–100 và nhãn mức của Garmin (`daily-summaries: stress.avgLevel`, `stress.qualifier`). */
-  stressAvg: number | null;
-  stressQualifier: string | null;
   /** Calo tiêu hao cả ngày và phần vận động, kcal. */
   caloriesTotal: number | null;
   caloriesActive: number | null;
@@ -40,7 +37,7 @@ export interface Vo2MaxReading {
 export interface FitnessAgeReading {
   date: string;
   fitnessAge: number;
-  chronologicalAge: number;
+  chronologicalAge: number | null;
 }
 
 /** Hai số thể lực không theo ngày: số gần nhất đã có, không phải số của đúng ngày xem. */
@@ -97,7 +94,7 @@ const asOfDateOf = (readingDate: string, viewDate: string): string | null => (re
 
 /**
  * Chín ô chỉ số của ngày `date` theo thứ tự `METRIC_TILE_KEYS`. Bốn ô đầu kèm chênh so với trung bình 28 ngày
- * trước. Ba ô tiếp (Căng thẳng, Calo, Nhịp tim trong ngày) chỉ là số đo của ngày, không so với nền: ngày đang diễn
+ * trước. Ba ô tiếp (Căng thẳng, Calo, Nhịp tim trong ngày; Căng thẳng là số `avg` đã lưu ở `derived_days`) chỉ là số đo của ngày, không so với nền: ngày đang diễn
  * ra mới có một phần calo nên so với các ngày đủ sẽ lệch, và khoảng nhịp tim không có một nền đơn giản. Hai ô cuối
  * (VO2 max, Tuổi thể lực) là số Garmin tính lại thưa theo ngày nên lấy số gần nhất và ghi ngày của nó khi khác ngày
  * xem; không so với nền và không có chênh lệch.
@@ -107,6 +104,7 @@ export function buildMetricTiles(
   metrics: readonly DailyMetricRow[],
   sleeps: readonly SleepRow[],
   fitness: FitnessReadings = { vo2Max: null, fitnessAge: null },
+  stress: StressDay | null = null,
 ): MetricTile[] {
   const series: Record<BaselineKey, Map<string, number | null>> = {
     hrv_night: new Map(metrics.map((m) => [m.date, m.hrvNightMs])),
@@ -130,7 +128,6 @@ export function buildMetricTiles(
   });
 
   const day = metrics.find((m) => m.date === date);
-  const stress = reading(day?.stressAvg);
   const minHr = reading(day?.minHrBpm);
   const maxHr = reading(day?.maxHrBpm);
   // Khoảng nhịp tim chỉ hiện khi có đủ hai đầu và đúng thứ tự.
@@ -138,12 +135,12 @@ export function buildMetricTiles(
   const extraTiles: MetricTile[] = [
     {
       key: "stress",
-      value: stress,
+      value: stress === null || stress.avg === null ? null : Math.round(stress.avg),
       unit: UNITS.stress,
       deltaFromBaseline: null,
       secondaryValue: null,
-      // `unknown` là nhãn Garmin dùng khi không đủ dữ liệu để xếp mức.
-      qualifier: stress === null || !day?.stressQualifier || day.stressQualifier === "unknown" ? null : day.stressQualifier,
+      // Dải Căng thẳng của Kinetiq (`rest`, `low`, `medium`, `high`); không có số thì không có dải.
+      qualifier: stress === null || stress.avg === null ? null : stress.band,
       asOfDate: null,
     },
     {

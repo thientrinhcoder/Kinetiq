@@ -26,3 +26,14 @@ describe("createApiDataSource Garmin", () => {
   it.todo("401 từ mọi hàm Garmin ném ApiClientError kind unauthorized; 500 ném kind http");
   it.todo("mất mạng khi PUT ném ApiClientError kind network; key không bị ghi vào thông điệp lỗi");
 });
+
+describe("createApiDataSource Chỉ số", () => {
+  it.todo("getMetricsCatalog gọi GET /api/metrics/catalog, trả MetricCatalogResponse");
+  it.todo("getMetricsScreen('sleep', { date }) gọi GET /api/metrics/sleep?date=2026-12-01, kiểu trả là SleepScreenResponse");
+  it.todo("getMetricsScreen bỏ trống date thì không gửi query date");
+  it.todo("getMetricTrend gửi metric, range dạng chuỗi '30' và end khi có; bỏ end khi không truyền");
+  it.todo("getActivityDetail gọi GET /api/activities/<id> với id đã mã hoá");
+  it.todo("phản hồi màn lệch hợp đồng (thiếu mã, mã unsupported có số) ném ApiClientError kind contract");
+  it.todo("phản hồi chi tiết hoạt động có khoá toạ độ ném ApiClientError kind contract");
+  it.todo("404 từ getActivityDetail ném ApiClientError kind http status 404");
+});

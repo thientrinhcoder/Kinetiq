@@ -1,0 +1,16 @@
+{
+  "description": "Garmin trả 204 cho chu kỳ, tuổi thể lực, SpO2 của ngày không đo: adapter không lưu bản thô, nên không có dòng ở bảng nào và không có số 0 nào",
+  "options": {},
+  "rawPayloads": [],
+  "expected": {
+    "dailyMetrics": [],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [],
+    "activityDetails": [],
+    "fitnessMetrics": [],
+    "bodyMeasurements": [],
+    "cycleDays": []
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "ma_ca": "MT-83-19",
+  "lan_goi": [
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/seed-7-2026-12-12",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 404,
+      "thoi_gian_ms": 29,
+      "body_nhan": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy hoạt động này."
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/24762965968",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 404,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy hoạt động này."
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "url": "http://localhost:4960/api/activities/25003648031",
+      "headers": {
+        "Origin": "http://localhost:4962",
+        "Accept": "application/json",
+        "Cookie": "[đã che]"
+      },
+      "body_gui": null,
+      "status": 404,
+      "thoi_gian_ms": 4,
+      "body_nhan": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Không tìm thấy hoạt động này."
+        }
+      }
+    }
+  ],
+  "ghi_chu_qa": "Kết quả QA: ĐẠT (3/3). isolation:check chạy riêng, xem evidence/83/MT-83-19-isolation.txt."
+}

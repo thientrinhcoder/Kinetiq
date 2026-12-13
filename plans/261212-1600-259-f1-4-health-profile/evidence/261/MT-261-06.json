@@ -1,0 +1,16 @@
+{
+  "cachLam": "route Playwright: trễ 2,5 s cho GET /api/me/profile; rồi chặn (connectionrefused) để giả lập API dừng; bỏ chặn rồi bấm Thử lại",
+  "loading": {
+    "h2": "Hồ sơ sức khoẻ",
+    "busy": true,
+    "srText": true,
+    "skeletons": 0
+  },
+  "err": {
+    "alertText": "Không tải được hồ sơ sức khoẻ\n\nMáy chủ Kinetiq chưa phản hồi. Dữ liệu của bạn vẫn an toàn, hãy thử lại sau ít phút.\n\nThử lại",
+    "retry": true,
+    "editHidden": true,
+    "labRow": true
+  },
+  "rowsAfter": 6
+}

@@ -2,10 +2,10 @@
 // hồ sơ đổi). Phần thuần: kiểm đầu vào, gọi `deps.load` một lần cho mọi ngày, `scoreDay` từng ngày theo
 // thứ tự tăng dần, rồi `deps.save` một lần. Đọc, ghi DB do lớp gọi (worker) cung cấp qua `deps`.
 //
-// Tất định: cùng dữ liệu đọc được (kể cả `stress.avg` đã lưu của các ngày trước) cho cùng các dòng ghi.
+// Tất định: cùng dữ liệu đọc được (kể cả `stress.avg` của `derived_days` ở các ngày trước) cho cùng các dòng ghi.
 // `scoreDay` đọc dữ liệu thô tới 112 ngày trước D cho chuỗi tải của Strain và Trạng thái tập luyện (thêm nền 28 ngày
 // phía trước, VO2 max từ 40 ngày trước), nên khoảng đọc của `deps.load` phải phủ chừng đó, không chỉ vài chục ngày.
-// Ngoại lệ duy nhất không đọc từ dữ liệu thô là `stress.avg` của các ngày trước (`stressHistory`).
+// Ngoại lệ duy nhất không đọc từ dữ liệu thô là `stress.avg` của các ngày trước (`stressHistory`, đọc từ `derived_days`).
 import { ALGO_VERSION } from "./params/v1.js";
 import { scoreDay, type ScoreDataset, type ScoreDayRecord } from "./score-day.js";
 
@@ -65,7 +65,7 @@ export interface RecomputeScoresDeps {
   /**
    * Đọc dữ liệu của người đó đủ cho `scoreDay` mọi ngày trong `dates` (tăng dần, không trùng): dữ liệu thô từ
    * 112 ngày (cộng nền 28 ngày) trước ngày nhỏ nhất tới ngày lớn nhất + 1, VO2 max từ 40 ngày trước.
-   * `stressHistory` là điểm `stress` đã lưu ở đúng `algoVersion` này (29 ngày trước ngày nhỏ nhất tới ngày lớn nhất).
+   * `stressHistory` là `stress.avg` của `derived_days` ở đúng `algoVersion` này (29 ngày trước ngày nhỏ nhất tới ngày lớn nhất).
    */
   load(userId: string, dates: readonly string[], algoVersion: string): Promise<ScoreDataset>;
   /** Ghi các dòng của mọi ngày trong `scope.dates` trong một transaction. */
@@ -110,16 +110,9 @@ export async function recomputeScores(
   const dates = [...new Set(input.dates)].sort();
   const dataset = await deps.load(input.userId, dates, algoVersion);
 
-  // Các ngày tính theo thứ tự tăng dần; căng thẳng vừa tính của ngày trước vào nền căng thẳng của ngày sau trong
-  // cùng lần chạy, kể cả khi dòng đã lưu còn là bản cũ.
-  const stressHistory = new Map((dataset.stressHistory ?? []).map((h) => [h.date, h]));
   const rows: ScoreRow[] = [];
   for (const date of dates) {
-    const { records } = scoreDay({ ...dataset, stressHistory: [...stressHistory.values()], date });
-    const stress = records.find((r) => r.kind === "stress");
-    if (stress) stressHistory.set(date, { date, avg: stress.value, coverage: stress.components.coverage });
-    else stressHistory.delete(date);
-    for (const record of records) {
+    for (const record of scoreDay({ ...dataset, date }).records) {
       rows.push({
         userId: input.userId,
         scoreDate: date,

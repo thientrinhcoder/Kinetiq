@@ -1,0 +1,4 @@
+# Gửi qua web http://localhost:4952/api (rewrite tới API 4951, không khoá Claude), phiên qa-ho-so-moi (cookie đã che)
+POST /api/me/lab-results/extract file+consent=true -> 503 {"error":{"code":"FEATURE_DISABLED","message":"Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được."}}
+POST /api/me/lab-results/extract file, thiếu consent -> 400 {"error":{"code":"VALIDATION_FAILED","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp.","details":[{"path":"consent","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp."}]}}
+GET /api/me/lab-results/extract/status -> {"enabled":false,"dailyLimit":10,"remainingToday":10}

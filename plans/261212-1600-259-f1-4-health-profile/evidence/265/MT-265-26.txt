@@ -1,0 +1,4 @@
+Người dùng B (qa-ho-so-day) mở /toi/xet-nghiem/2898b3c7-3afb-4401-89bc-7f41c21113a3 (dòng của A).
+Trạng thái API phía trình duyệt: []
+Màn hình: Kinetiq / Kết quả xét nghiệm / Sửa kết quả / Không tìm thấy kết quả này / Kết quả có thể đã bị xoá trên máy khác. / Về Kết quả xét nghiệm / Hôm nay / Chỉ số / Trợ lý / Nhật ký / Tôi
+Dòng của A trong danh sách của B: 0

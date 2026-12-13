@@ -1,0 +1,46 @@
+{
+ "key": "thu-bieu-do-slider-keys",
+ "story": "107",
+ "cases": [
+  "MT-107-18"
+ ],
+ "size": "402x874",
+ "url": "/thu-bieu-do",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Thư viện biểu đồ"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 166,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 55,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "home": "Thứ Hai, 02/11: 52 mili giây, giảm 2 so với nền",
+  "end": "Thứ Ba, 01/12: 58 mili giây, tăng 4 so với nền"
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 26
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/thu-bieu-do",
+ "verdict": "Đạt"
+}

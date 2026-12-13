@@ -1,0 +1,42 @@
+$ jq ".paths[\"/api/me/lab-results/extract\"].post | {requestBody, responses: (.responses|keys)}"
+{
+  "requestBody": {
+    "required": true,
+    "content": {
+      "multipart/form-data": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "format": "binary",
+              "description": "Ảnh JPEG, PNG, WebP hoặc PDF"
+            },
+            "consent": {
+              "type": "string",
+              "const": "true"
+            }
+          },
+          "required": [
+            "file",
+            "consent"
+          ]
+        }
+      }
+    }
+  },
+  "responses": [
+    "200",
+    "400",
+    "401",
+    "403",
+    "429",
+    "503"
+  ]
+}
+$ jq ".paths[\"/api/me/lab-results/extract/status\"].get.responses[\"200\"]"
+{"description":"Trạng thái tính năng","content":{"application/json":{"schema":{"$ref":"#/components/schemas/LabExtractStatusResponse"}}}}
+$ jq ".components.schemas.ErrorCode.enum"
+["VALIDATION_FAILED","UNAUTHORIZED","FORBIDDEN","NOT_FOUND","RATE_LIMITED","SOURCE_NOT_CONNECTED","SERVICE_UNAVAILABLE","FEATURE_DISABLED","INTERNAL"]
+$ jq ".paths[\"/api/me/lab-results/extract\"].post.responses[\"200\"].content"
+{"application/json":{"schema":{"$ref":"#/components/schemas/ExtractLabResultsResponse"}}}

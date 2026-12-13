@@ -103,43 +103,50 @@
     {
       "idx": 14,
       "version": "7",
-      "when": 1797132383992,
-      "tag": "0014_stress_durations_training_load_vo2max",
+      "when": 1797069385483,
+      "tag": "0014_metric_detail_tables",
       "breakpoints": true
     },
     {
       "idx": 15,
       "version": "7",
-      "when": 1797133148468,
-      "tag": "0015_daily_calories_intensity_goal",
+      "when": 1797071773577,
+      "tag": "0015_derived_days",
       "breakpoints": true
     },
     {
       "idx": 16,
       "version": "7",
-      "when": 1797134141310,
-      "tag": "0016_daily_fitness_age",
+      "when": 1797072952004,
+      "tag": "0016_day_series_nap_kind",
       "breakpoints": true
     },
     {
       "idx": 17,
       "version": "7",
-      "when": 1797143661163,
-      "tag": "0017_scores_stress_kind",
+      "when": 1797128222918,
+      "tag": "0017_profiles_height_smoking",
       "breakpoints": true
     },
     {
       "idx": 18,
       "version": "7",
-      "when": 1797145139706,
-      "tag": "0018_scores_training_status_kind_hrv_status",
+      "when": 1797128357377,
+      "tag": "0018_lab_results",
       "breakpoints": true
     },
     {
       "idx": 19,
       "version": "7",
-      "when": 1797146769102,
-      "tag": "0019_scores_readiness_kind",
+      "when": 1797130059836,
+      "tag": "0019_lab_extract_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797154020836,
+      "tag": "0020_scores_training_status_readiness_kinds",
       "breakpoints": true
     }
   ]

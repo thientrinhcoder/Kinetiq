@@ -1,0 +1,50 @@
+{
+  "visits": [
+    {
+      "h2": "05/12/2026",
+      "head": "05/12/2026 | Bệnh viện Đại học Y Dược TP.HCM · 4 chỉ số",
+      "rows": [
+        {
+          "text": "Cholesterol toàn phần | Tham chiếu ≤ 5,2 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 5,2 mmol/L | Ngoài khoảng tham chiếu | 5,8 mmol/L",
+          "href": "/toi/xet-nghiem/46545dda-8c83-48e7-aa95-2c58a842a408",
+          "flag": true,
+          "flagIcon": true,
+          "h": 90,
+          "name": "Cholesterol toàn phầnTham chiếu ≤ 5,2 mmol/LTham chiếu nhỏ hơn hoặc bằng 5,2 mmol/LNgoài khoảng tham chiếu5,8 mmol/L"
+        },
+        {
+          "text": "LDL-C | Tham chiếu ≤ 3,4 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 3,4 mmol/L | Ngoài khoảng tham chiếu | 3,6 mmol/L",
+          "href": "/toi/xet-nghiem/91aa0bc7-6262-4bba-a472-a5ddaa071f66",
+          "flag": true,
+          "flagIcon": true,
+          "h": 90,
+          "name": "LDL-CTham chiếu ≤ 3,4 mmol/LTham chiếu nhỏ hơn hoặc bằng 3,4 mmol/LNgoài khoảng tham chiếu3,6 mmol/L"
+        },
+        {
+          "text": "Huyết áp tâm thu | Phiếu không ghi khoảng tham chiếu | 128 mmHg",
+          "href": "/toi/xet-nghiem/2898b3c7-3afb-4401-89bc-7f41c21113a3",
+          "flag": false,
+          "flagIcon": false,
+          "h": 80,
+          "name": "Huyết áp tâm thuPhiếu không ghi khoảng tham chiếu128 mmHg"
+        },
+        {
+          "text": "Vitamin D (25-OH) | Tham chiếu 30–100 ng/mL | Tham chiếu từ 30 đến 100 ng/mL | Ngoài khoảng tham chiếu | 24 ng/mL",
+          "href": "/toi/xet-nghiem/b0ec0056-fce1-4e71-b199-dbab306728e3",
+          "flag": true,
+          "flagIcon": true,
+          "h": 90,
+          "name": "Vitamin D (25-OH)Tham chiếu 30–100 ng/mLTham chiếu từ 30 đến 100 ng/mLNgoài khoảng tham chiếu24 ng/mL"
+        }
+      ]
+    }
+  ],
+  "care": {
+    "text": "Nên liên hệ cơ sở y tế | Có 3 kết quả nằm ngoài khoảng tham chiếu in trên phiếu. Điều này chưa có nghĩa là bạn có bệnh. Hãy hỏi bác sĩ hoặc nơi đã làm xét nghiệm để được giải thích.",
+    "role": null,
+    "tag": "SECTION",
+    "h2": "Nên liên hệ cơ sở y tế",
+    "icon": true,
+    "buttons": 0
+  }
+}

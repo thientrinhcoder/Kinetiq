@@ -16,4 +16,5 @@ describe("resolveMockScenario", () => {
   it.todo("mảng giá trị query lấy phần tử đầu");
   it.todo("nhận bốn kịch bản Garmin: garmin-not-connected, garmin-backfilling, garmin-needs-reauth, garmin-invalid");
   it.todo("kịch bản Garmin không đổi dữ liệu Hôm nay: getToday vẫn trả todayReadyFixture");
+  it.todo("nhận hai kịch bản tab Chỉ số: no-data, cirqa-only");
 });

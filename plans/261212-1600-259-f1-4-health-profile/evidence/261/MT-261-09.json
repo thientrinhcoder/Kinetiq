@@ -1,0 +1,9 @@
+{
+  "hiddenWhenCurrent": true,
+  "valueWhenBack": "2019",
+  "focusedInput": false,
+  "below": {
+    "radioBottom": 482,
+    "inputTop": 507
+  }
+}

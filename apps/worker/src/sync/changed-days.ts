@@ -3,12 +3,14 @@
 // nhau thành ngày sinh lý nó thuộc về. Ngày sinh lý D là `[giờ dậy D, giờ dậy D + 1)`, thiếu giấc ngủ
 // chính thì mốc 04:00 giờ Việt Nam (`physiologicalDayWindow`). Cửa sổ Strain của D cắt ở giờ đi ngủ
 // đêm D (`sleep_start` của bản ngày D + 1, `strainDayWindow`), nên bản giấc ngủ ngày D đổi giờ dậy
-// hoặc giờ đi ngủ đều đánh dấu thêm D − 1.
+// hoặc giờ đi ngủ đều đánh dấu thêm D − 1. Bảng theo ngày lịch (`day_series`, `fitness_metrics`,
+// `body_measurements`, `cycle_days`) đánh dấu đúng ngày của dòng; chi tiết buổi tập theo ngày sinh lý
+// của giờ bắt đầu buổi.
 // Các điểm đọc theo chuỗi thì ảnh hưởng của ngày d không có hạn: tải một buổi (EWMA mãn tính, chuỗi TRIMP 112 ngày
 // của ACWR Strain), mẫu nhịp tim (TRIMP của ngày d), một lần đo VO2 max (xu hướng 28 ngày, nhãn phát lại 14 ngày) hay
 // HRV Status của d đều còn nằm trong điểm của mọi ngày sau d. Các thay đổi đó nên đánh dấu mọi ngày từ d tới `through`
 // (thường là hôm nay), không cắt ở số ngày cố định.
-// Sẵn sàng tập của ngày d + 1 đọc căng thẳng, Hồi phục và buổi tập của ngày d, nên mọi ngày đổi còn đánh dấu thêm ngày sau nó
+// Sẵn sàng tập của ngày d + 1 đọc Căng thẳng, Hồi phục và buổi tập của ngày d, nên mọi ngày đổi còn đánh dấu thêm ngày sau nó
 // (tới `through`).
 import {
   physiologicalDayWindow,
@@ -22,7 +24,11 @@ export interface DayRows {
   sleeps: readonly { sleepDate: string; sleepEnd: Date }[];
   hrSamples: readonly { ts: Date }[];
   activities: readonly { startAt: Date; durationSeconds: number }[];
-  vo2Max?: readonly { metricDate: string }[];
+  daySeries: readonly { metricDate: string }[];
+  activityDetails: readonly { startAt: Date }[];
+  fitnessMetrics: readonly { metricDate: string }[];
+  bodyMeasurements: readonly { measureDate: string }[];
+  cycleDays: readonly { cycleDate: string }[];
 }
 
 export interface ChangedDaysInput {
@@ -110,6 +116,38 @@ function addDaysOf(out: Set<string>, rows: DayRows, wakeOf: WakeOf, wakeShifted:
   }
   for (const r of rows.hrSamples) out.add(physiologicalDateOf(r.ts, wakeOf));
   for (const r of rows.activities) for (const d of physiologicalDatesOfSpan(r.startAt, r.durationSeconds, wakeOf)) out.add(d);
+  for (const r of rows.daySeries) out.add(r.metricDate);
+  for (const r of rows.activityDetails) out.add(physiologicalDateOf(r.startAt, wakeOf));
+  for (const r of rows.fitnessMetrics) out.add(r.metricDate);
+  for (const r of rows.bodyMeasurements) out.add(r.measureDate);
+  for (const r of rows.cycleDays) out.add(r.cycleDate);
+}
+
+/** Dòng khác nhau giữa `before` và `after` ở mọi bảng, theo khoá chống trùng. */
+function diffAll(before: NormalizedGarminData, after: NormalizedGarminData): { before: DayRows; after: DayRows } {
+  const parts = {
+    dailyMetrics: diffByKey(before.dailyMetrics, after.dailyMetrics, (r) => r.metricDate),
+    sleeps: diffByKey(before.sleeps, after.sleeps, (r) => r.sleepDate),
+    hrSamples: diffByKey(before.hrSamples, after.hrSamples, (r) => String(r.ts.getTime())),
+    activities: diffByKey(before.activities, after.activities, (r) => r.sourceActivityId),
+    daySeries: diffByKey(before.daySeries, after.daySeries, (r) => `${r.metricDate}|${r.kind}`),
+    activityDetails: diffByKey(before.activityDetails, after.activityDetails, (r) => r.sourceActivityId),
+    fitnessMetrics: diffByKey(before.fitnessMetrics, after.fitnessMetrics, (r) => r.metricDate),
+    bodyMeasurements: diffByKey(before.bodyMeasurements, after.bodyMeasurements, (r) => r.measureDate),
+    cycleDays: diffByKey(before.cycleDays, after.cycleDays, (r) => r.cycleDate),
+  };
+  const side = (k: "before" | "after"): DayRows => ({
+    dailyMetrics: parts.dailyMetrics[k],
+    sleeps: parts.sleeps[k],
+    hrSamples: parts.hrSamples[k],
+    activities: parts.activities[k],
+    daySeries: parts.daySeries[k],
+    activityDetails: parts.activityDetails[k],
+    fitnessMetrics: parts.fitnessMetrics[k],
+    bodyMeasurements: parts.bodyMeasurements[k],
+    cycleDays: parts.cycleDays[k],
+  });
+  return { before: side("before"), after: side("after") };
 }
 
 /**
@@ -117,10 +155,7 @@ function addDaysOf(out: Set<string>, rows: DayRows, wakeOf: WakeOf, wakeShifted:
  * `after`, hoặc có dòng bị xoá. Rỗng khi hai bên giống hệt và không xoá dòng nào.
  */
 export function changedPhysiologicalDays({ before, after, removed, through }: ChangedDaysInput): string[] {
-  const daily = diffByKey(before.dailyMetrics, after.dailyMetrics, (r) => r.metricDate);
-  const sleep = diffByKey(before.sleeps, after.sleeps, (r) => r.sleepDate);
-  const hr = diffByKey(before.hrSamples, after.hrSamples, (r) => String(r.ts.getTime()));
-  const act = diffByKey(before.activities, after.activities, (r) => r.sourceActivityId);
+  const diff = diffAll(before, after);
 
   const wakeBefore = wakeLookup(before.sleeps);
   const wakeAfter = wakeLookup(after.sleeps);
@@ -133,8 +168,8 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
     bedtimeBefore(date)?.getTime() !== bedtimeAfter(date)?.getTime();
 
   const out = new Set<string>();
-  addDaysOf(out, { dailyMetrics: daily.before, sleeps: sleep.before, hrSamples: hr.before, activities: act.before }, wakeBefore, wakeShifted);
-  addDaysOf(out, { dailyMetrics: daily.after, sleeps: sleep.after, hrSamples: hr.after, activities: act.after }, wakeAfter, wakeShifted);
+  addDaysOf(out, diff.before, wakeBefore, wakeShifted);
+  addDaysOf(out, diff.after, wakeAfter, wakeShifted);
   // Dòng bị xoá luôn dời ranh giới nếu là giấc ngủ: không còn giờ dậy đó.
   if (removed) addDaysOf(out, removed, wakeAfter, () => true);
 
@@ -143,16 +178,24 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
       const next = shiftDate(d, 1);
       if (next <= through) out.add(next);
     }
-    // Ngày mà thay đổi lan về sau qua chuỗi: tải buổi, mẫu nhịp tim, VO2 max, HRV Status.
+    // Ngày mà thay đổi lan về sau qua chuỗi: tải buổi (`activity_details.vendor_load` cũng đổi `activityDetails`),
+    // mẫu nhịp tim, VO2 max, HRV Status.
     const seeds = new Set<string>();
-    for (const a of [...act.before, ...act.after, ...(removed?.activities ?? [])]) {
+    for (const a of [...diff.before.activities, ...diff.after.activities, ...(removed?.activities ?? [])]) {
       for (const d of physiologicalDatesOfSpan(a.startAt, a.durationSeconds, wakeAfter)) seeds.add(d);
     }
-    for (const h of [...hr.before, ...hr.after, ...(removed?.hrSamples ?? [])]) {
+    for (const a of [...diff.before.activityDetails, ...diff.after.activityDetails, ...(removed?.activityDetails ?? [])]) {
+      seeds.add(physiologicalDateOf(a.startAt, wakeAfter));
+    }
+    for (const h of [...diff.before.hrSamples, ...diff.after.hrSamples, ...(removed?.hrSamples ?? [])]) {
       seeds.add(physiologicalDateOf(h.ts, wakeAfter));
     }
-    const vo2 = diffByKey(before.vo2Max, after.vo2Max, (r) => r.metricDate);
-    for (const r of [...vo2.before, ...vo2.after, ...(removed?.vo2Max ?? [])]) seeds.add(r.metricDate);
+    const vo2 = diffByKey(
+      before.fitnessMetrics.map((r) => ({ metricDate: r.metricDate, vo2max: r.vo2max })),
+      after.fitnessMetrics.map((r) => ({ metricDate: r.metricDate, vo2max: r.vo2max })),
+      (r) => r.metricDate,
+    );
+    for (const r of [...vo2.before, ...vo2.after, ...(removed?.fitnessMetrics ?? [])]) seeds.add(r.metricDate);
     const hrv = diffByKey(
       before.dailyMetrics.map((r) => ({ metricDate: r.metricDate, hrvStatus: r.hrvStatus })),
       after.dailyMetrics.map((r) => ({ metricDate: r.metricDate, hrvStatus: r.hrvStatus })),

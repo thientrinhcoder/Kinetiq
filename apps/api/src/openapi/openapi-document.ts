@@ -1,28 +1,39 @@
 import {
   AcceptInviteRequestSchema,
+  ActivityDetailSchema,
   AcceptInviteResponseSchema,
   ApiErrorSchema,
   AuthApiErrorSchema,
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
   CreateMemberResponseSchema,
+  ExtractLabResultsResponseSchema,
   HealthResponseSchema,
   IssueInviteResponseSchema,
+  LabExtractStatusResponseSchema,
+  LabResultListResponseSchema,
+  LabResultSchema,
   ListMembersResponseSchema,
   MeResponseSchema,
+  METRIC_SCREENS,
+  MetricCatalogResponseSchema,
+  MetricScreenResponseSchema,
   ProfileSchema,
   ReadinessDaySchema,
   ScoreDaySchema,
   SourceConnectionSchema,
-  StressDaySchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
   TrainingStatusDaySchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  TREND_RANGES,
+  TrendResponseSchema,
+  UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
@@ -139,6 +150,104 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "403": passwordChangeRequired,
             "429": rateLimited,
             "503": errorResponse("SERVICE_UNAVAILABLE: chưa xếp được job tính lại điểm; hồ sơ không đổi, thử lại sau"),
+          },
+        },
+      },
+      "/api/me/lab-results": {
+        get: {
+          operationId: "listLabResults",
+          summary: "Kết quả xét nghiệm của chính mình, mới nhất trước (ngày khám giảm dần); outOfRange tính lúc đọc",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Danh sách kết quả; chưa có thì mảng rỗng", ...json(LabResultListResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+        post: {
+          operationId: "createLabResults",
+          summary: "Thêm nhiều dòng của một lần khám trong một giao dịch (tối đa 40 dòng); một dòng sai thì không dòng nào được lưu",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(CreateLabResultsRequestSchema) },
+          responses: {
+            "201": { description: "Các dòng đã lưu", ...json(LabResultListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: câu tiếng Việt theo từng trường, lỗi ở dòng nào thì có tiền tố \"Dòng N:\""),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/lab-results/extract": {
+        post: {
+          operationId: "extractLabResults",
+          summary:
+            "Đọc phiếu khám (ảnh JPEG, PNG, WebP tối đa 5 MB hoặc PDF tối đa 10 MB và 10 trang) bằng Claude; không lưu gì, tính một lượt trong ngày giờ Việt Nam",
+          description:
+            "Multipart: tệp ở trường `file`, trường `consent` phải là `true`. Lượt được tính ngay khi nhận tệp hợp lệ, trước khi gọi Claude; huỷ hay ngắt kết nối không hoàn lượt, Claude lỗi thì hoàn.",
+          security: sessionSecurity,
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: z.object({
+                  file: z.string().meta({ format: "binary", description: "Ảnh JPEG, PNG, WebP hoặc PDF" }),
+                  consent: z.literal("true"),
+                }),
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Các dòng đọc được kèm số lượt còn lại hôm nay", ...json(ExtractLabResultsResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thiếu đồng ý hoặc tệp, sai định dạng, quá giới hạn, hoặc Claude không đọc được tệp; câu tiếng Việt"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": errorResponse("RATE_LIMITED: hết lượt đọc phiếu trong ngày (hoặc quá nhiều yêu cầu mỗi phút, kèm Retry-After)"),
+            "503": errorResponse("FEATURE_DISABLED (chưa có khoá Claude API) hoặc SERVICE_UNAVAILABLE (Claude lỗi, quá 30 giây hoặc trả kết quả không dùng được; lượt được hoàn)"),
+          },
+        },
+      },
+      "/api/me/lab-results/extract/status": {
+        get: {
+          operationId: "getLabExtractStatus",
+          summary: "Đọc phiếu khám có bật không và còn bao nhiêu lượt hôm nay; không tính lượt",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Trạng thái tính năng", ...json(LabExtractStatusResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/lab-results/{id}": {
+        patch: {
+          operationId: "updateLabResult",
+          summary: "Sửa một dòng kết quả của chính mình; gửi trường nào đổi trường đó, source không đổi được",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string() }) },
+          requestBody: { required: true, ...json(UpdateLabResultRequestSchema) },
+          responses: {
+            "200": { description: "Dòng sau khi sửa", ...json(LabResultSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thân rỗng, trường ngoài miền giá trị hoặc dòng sau khi gộp vi phạm ràng buộc"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)"),
+            "429": rateLimited,
+          },
+        },
+        delete: {
+          operationId: "deleteLabResult",
+          summary: "Xoá một dòng kết quả của chính mình",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string() }) },
+          responses: {
+            "204": { description: "Đã xoá" },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)"),
+            "429": rateLimited,
           },
         },
       },
@@ -317,26 +426,6 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
-      "/api/stress/{date}": {
-        get: {
-          operationId: "getStressDay",
-          summary:
-            "Căng thẳng của chính mình trong một ngày: điểm trung bình, dải, chuỗi 10 phút, thời gian theo dải, stress khi ngủ và cờ chất lượng (Kinetiq ước tính từ nhịp tim), kèm số stress Garmin để đối chiếu",
-          security: sessionSecurity,
-          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-05" }) }) },
-          responses: {
-            "200": {
-              description:
-                "Căng thẳng của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null; garmin có trường null khi Garmin chưa trả",
-              ...json(StressDaySchema),
-            },
-            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
-            "401": unauthenticated,
-            "403": passwordChangeRequired,
-            "429": rateLimited,
-          },
-        },
-      },
       "/api/training-status/{date}": {
         get: {
           operationId: "getTrainingStatusDay",
@@ -400,6 +489,83 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "400": errorResponse("VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)"),
             "401": unauthenticated,
             "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/catalog": {
+        get: {
+          operationId: "getMetricCatalog",
+          summary: "Danh mục chỉ số dùng chung cho giao diện và trợ lý: mã, tên tiếng Việt, đơn vị, nguồn, màn, mức hỗ trợ, có xu hướng hay không",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Danh mục chỉ số", ...json(MetricCatalogResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/trend": {
+        get: {
+          operationId: "getMetricTrend",
+          summary: "Xu hướng 7, 30 hoặc 90 ngày của một chỉ số của chính mình; ngày thiếu là null, kèm mức nền và lớp chu kỳ khi có",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              metric: z.string().meta({ description: "Mã chỉ số trong danh mục, có trend = true", example: "hrv.night_avg" }),
+              range: z.enum(TREND_RANGES.map(String) as [string, ...string[]]).meta({ description: "Số ngày", example: "30" }),
+              end: z
+                .string()
+                .optional()
+                .meta({ description: "Ngày cuối YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-12" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Chuỗi điểm theo ngày, cũ trước; status ok, no_data hoặc unsupported", ...json(TrendResponseSchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED: metric thiếu, không có trong danh mục hoặc không có xu hướng; range không phải 7/30/90; end sai dạng hoặc ở tương lai",
+            ),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/metrics/{screen}": {
+        get: {
+          operationId: "getMetricScreen",
+          summary: "Một màn Chỉ số của chính mình cho một ngày: mọi mã của màn có mặt kèm status ok, no_data hoặc unsupported",
+          security: sessionSecurity,
+          requestParams: {
+            path: z.object({ screen: z.enum(METRIC_SCREENS).meta({ description: "Tên màn", example: "recovery" }) }),
+            query: z.object({
+              date: z
+                .string()
+                .optional()
+                .meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-12" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Phản hồi của màn, phân biệt theo trường screen", ...json(MetricScreenResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: screen lạ (details.path = screen) hoặc date sai dạng, ở tương lai (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/activities/{id}": {
+        get: {
+          operationId: "getActivityDetail",
+          summary: "Chi tiết một hoạt động của chính mình: chỉ số buổi tập, tổng đoạn, vùng nhịp tim và công suất; không có đường chạy",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string().meta({ description: "Mã hoạt động Garmin", example: "25073232194" }) }) },
+          responses: {
+            "200": { description: "Chi tiết hoạt động", ...json(ActivityDetailSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không tồn tại, sai định dạng hoặc của người khác"),
             "429": rateLimited,
           },
         },

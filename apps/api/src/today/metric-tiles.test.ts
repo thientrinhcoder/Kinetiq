@@ -1,4 +1,4 @@
-import { METRIC_TILE_KEYS } from "@kinetiq/contracts";
+import { METRIC_TILE_KEYS, stressBandOf, type StressDay } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { buildMetricTiles, type DailyMetricRow } from "./metric-tiles.js";
 import { shiftDate } from "./today-date.js";
@@ -27,8 +27,6 @@ function metricRow(patch: Partial<DailyMetricRow> = {}): DailyMetricRow {
     hrvNightMs: null,
     restingHrBpm: null,
     steps: null,
-    stressAvg: null,
-    stressQualifier: null,
     caloriesTotal: null,
     caloriesActive: null,
     minHrBpm: null,
@@ -40,7 +38,11 @@ function metricRow(patch: Partial<DailyMetricRow> = {}): DailyMetricRow {
   };
 }
 
-const tile = (rows: DailyMetricRow[], key: string) => buildMetricTiles("2026-12-11", rows, []).find((t) => t.key === key)!;
+/** Căng thẳng đã lưu ở `derived_days`; chỉ `avg` và `band` mà ô chỉ số dùng. */
+const stressDay = (avg: number | null): StressDay => ({ avg, band: avg === null ? null : stressBandOf(avg) }) as StressDay;
+
+const tile = (rows: DailyMetricRow[], key: string, stress: StressDay | null = null) =>
+  buildMetricTiles("2026-12-11", rows, [], undefined, stress).find((t) => t.key === key)!;
 
 describe("buildMetricTiles: Căng thẳng, Calo, Nhịp tim trong ngày", () => {
   it("đủ chín ô theo thứ tự METRIC_TILE_KEYS, ba ô đo trong ngày không có chênh so với nền", () => {
@@ -50,17 +52,17 @@ describe("buildMetricTiles: Căng thẳng, Calo, Nhịp tim trong ngày", () => 
     for (const key of ["stress", "calories", "heart_rate"]) expect(tile([metricRow()], key).deltaFromBaseline).toBeNull();
   });
 
-  it("số thật 11/12/2026: stress 16 chưa xếp mức, calo 803 (vận động 12), nhịp tim 49–75", () => {
-    const rows = [
-      metricRow({ stressAvg: 16, stressQualifier: "unknown", caloriesTotal: 803, caloriesActive: 12, minHrBpm: 49, maxHrBpm: 75 }),
-    ];
-    expect(tile(rows, "stress")).toMatchObject({ value: 16, unit: "level", qualifier: null });
+  it("số thật 11/12/2026: Căng thẳng 16 (dải Nghỉ), calo 803 (vận động 12), nhịp tim 49–75", () => {
+    const rows = [metricRow({ caloriesTotal: 803, caloriesActive: 12, minHrBpm: 49, maxHrBpm: 75 })];
+    expect(tile(rows, "stress", stressDay(15.6))).toMatchObject({ value: 16, unit: "level", qualifier: "rest" });
     expect(tile(rows, "calories")).toMatchObject({ value: 803, unit: "kcal", secondaryValue: 12 });
     expect(tile(rows, "heart_rate")).toMatchObject({ value: 49, unit: "bpm", secondaryValue: 75 });
   });
 
-  it("giữ nhãn mức stress của Garmin khi đã xếp mức", () => {
-    expect(tile([metricRow({ stressAvg: 39, stressQualifier: "stressful" })], "stress").qualifier).toBe("stressful");
+  it("ô Căng thẳng mang dải của Kinetiq: 39 là dải Thấp, 62 là Vừa, 80 là Cao", () => {
+    expect(tile([metricRow()], "stress", stressDay(39)).qualifier).toBe("low");
+    expect(tile([metricRow()], "stress", stressDay(62)).qualifier).toBe("medium");
+    expect(tile([metricRow()], "stress", stressDay(80)).qualifier).toBe("high");
   });
 
   it("ngày không có dòng, hoặc số đo vắng hay âm: value null, không thành 0", () => {
@@ -68,15 +70,15 @@ describe("buildMetricTiles: Căng thẳng, Calo, Nhịp tim trong ngày", () => 
     for (const key of ["stress", "calories", "heart_rate"]) {
       expect(empty.find((t) => t.key === key)).toMatchObject({ value: null, secondaryValue: null, qualifier: null });
     }
-    const negative = [metricRow({ stressAvg: -1, stressQualifier: "balanced", caloriesTotal: -1, caloriesActive: 5, minHrBpm: -1, maxHrBpm: 80 })];
-    expect(tile(negative, "stress")).toMatchObject({ value: null, qualifier: null });
+    const negative = [metricRow({ caloriesTotal: -1, caloriesActive: 5, minHrBpm: -1, maxHrBpm: 80 })];
+    expect(tile(negative, "stress", stressDay(null))).toMatchObject({ value: null, qualifier: null });
     expect(tile(negative, "calories")).toMatchObject({ value: null, secondaryValue: null });
     expect(tile(negative, "heart_rate")).toMatchObject({ value: null, secondaryValue: null });
   });
 
-  it("stress 0 và calo vận động 0 là số đo thật, giữ 0", () => {
-    const rows = [metricRow({ stressAvg: 0, caloriesTotal: 1800, caloriesActive: 0 })];
-    expect(tile(rows, "stress").value).toBe(0);
+  it("Căng thẳng 0 và calo vận động 0 là số đo thật, giữ 0", () => {
+    const rows = [metricRow({ caloriesTotal: 1800, caloriesActive: 0 })];
+    expect(tile(rows, "stress", stressDay(0)).value).toBe(0);
     expect(tile(rows, "calories")).toMatchObject({ value: 1800, secondaryValue: 0 });
   });
 

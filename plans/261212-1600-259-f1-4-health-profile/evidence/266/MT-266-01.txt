@@ -1,0 +1,11 @@
+Chế độ không khoá: apps/api/.env không có ANTHROPIC_API_KEY (grep -c ANTHROPIC_API_KEY apps/api/.env = 0)
+### GET extract/status
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":false,"dailyLimit":10,"remainingToday":10}
+HTTP 200
+
+### GET /health (API vẫn chạy)
+$ curl -X GET http://localhost:4953/api/health (cookie: -.jar [redacted])
+{"status":"ok","service":"kinetiq-api","version":"0.0.0","time":"2026-12-13T03:45:50.101Z","uptimeSec":334}
+HTTP 200
+

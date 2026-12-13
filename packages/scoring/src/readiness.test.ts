@@ -6,7 +6,7 @@ import {
   recoveryTime,
   recoveryTimeScore,
   sleepDebtScore,
-  stressScore,
+  stressZScore,
   type RecoverySession,
 } from "./readiness.js";
 
@@ -93,9 +93,9 @@ describe("điểm từng thành phần (Spec §20.2)", () => {
   });
 
   it("căng thẳng: 100 × Φ(−z); z = −0,5 cho 69,146", () => {
-    expect(stressScore(-0.5)).toBeCloseTo(69.146, 2);
-    expect(stressScore(0)).toBeCloseTo(50, 5);
-    expect(stressScore(3)).toBeLessThan(0.2);
+    expect(stressZScore(-0.5)).toBeCloseTo(69.146, 2);
+    expect(stressZScore(0)).toBeCloseTo(50, 5);
+    expect(stressZScore(3)).toBeLessThan(0.2);
   });
 
   it("dải theo điểm đã làm tròn: 79,5 làm tròn thành 80", () => {

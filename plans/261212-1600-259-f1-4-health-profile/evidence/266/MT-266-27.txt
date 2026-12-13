@@ -1,0 +1,15 @@
+Hoãn: chưa có khoá (chưa có lượt đọc thật nào). Phần kiểm được với các lượt đã gửi (không khoá và khoá giả):
+$ grep -cE '6,1|5,8|Glucose|HbA1c|photo-1mb|photo-5mb|p10.pdf|objstm3|note.jpg|(^|[^a-zA-Zà-ỹ])sai([^a-zA-Zà-ỹ]|$)|sk-ant' api-nokey.log api.log
+api-nokey.log:0
+api.log:0
+$ grep LabExtract api.log  (dạng dòng log)
+[Nest] 60209  - 12/13/2026, 10:46:44 AM     LOG [RoutesResolver] LabExtractController {/api/me/lab-results/extract}: +0ms
+[Nest] 60209  - 12/13/2026, 10:48:46 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<ANH_ID> size=1455903B ms=851 kind=unavailable upstream=401
+[Nest] 60209  - 12/13/2026, 10:48:59 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=365 kind=unavailable upstream=401
+[Nest] 60209  - 12/13/2026, 10:49:00 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=282 kind=unavailable upstream=401
+[Nest] 60209  - 12/13/2026, 10:49:12 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=386 kind=unavailable upstream=401
+[Nest] 60209  - 12/13/2026, 10:49:12 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=438 kind=unavailable upstream=401
+$ lsof -p <pid API 60209> | grep -iE '\.(jpe?g|png|webp|pdf|heic)|/tmp|/var/folders'
+node    60209 thientrinhmacmini    1w      REG               1,14     14649            98221376 /private/tmp/claude-501/s/257245154436/scratchpad/qaapi/api.log
+node    60209 thientrinhmacmini    2w      REG               1,14     14649            98221376 /private/tmp/claude-501/s/257245154436/scratchpad/qaapi/api.log
+(số dòng: 0)

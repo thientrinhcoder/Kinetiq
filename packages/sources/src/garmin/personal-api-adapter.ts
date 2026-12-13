@@ -2,6 +2,10 @@
 // - Đổi key lấy token: POST <token path>, header `Authorization: ApiKey <key>`, thân phản hồi là JWT.
 // - Token sống 24 giờ, không có refresh: cache trong bộ nhớ theo băm SHA-256 của key tới gần hạn.
 // - Giãn cách ≥ 2 giây giữa hai lời gọi của cùng một key (kể cả lời gọi đổi token).
+// - Bản thô của buổi tập (`activities-search`, `activity-detail`) bị bỏ mọi trường toạ độ, địa danh,
+//   đường chạy và ảnh đính kèm trước khi trả cho code gọi: Kinetiq không lưu toạ độ ở bất kỳ bảng nào.
+// - Lỗi riêng của chi tiết một buổi tập (403, 5xx, hết giờ chờ) chỉ bỏ qua buổi đó; lỗi key, 429 và nhiều
+//   lỗi liên tiếp (nguồn đang sập) vẫn dừng cả lần kéo.
 // - Key và token không bao giờ nằm trong message, log hay stack: lỗi chỉ mang mã và lời cố định,
 //   không gắn lỗi gốc (`cause`) vì lỗi mạng có thể chứa chi tiết yêu cầu.
 // Lõi adapter không đọc biến môi trường; chỉ `createGarminPersonalApiAdapterFromEnv` đọc.
@@ -9,6 +13,7 @@ import { createHash } from "node:crypto";
 import type {
   ConnectionCheckOutcome,
   FetchWindow,
+  FetchWindowOptions,
   HealthSource,
   RawSourcePayload,
   SourceCredentials,
@@ -18,11 +23,14 @@ import { RATE_LIMIT_DEFAULT_WAIT_SEC, SourceError } from "../health-source.js";
 import {
   ACTIVITY_MAX_PAGES,
   ACTIVITY_PAGE_SIZE,
+  activityDetailEndpoint,
   GARMIN_DEFAULT_BASE_URL,
   GARMIN_TOKEN_PATH,
   GARMIN_WINDOW_ENDPOINTS,
+  SAMPLE_MAX_STEPS,
   type GarminEndpoint,
 } from "./endpoints.js";
+import { activitySourceId, activityStartAt, activityWindowDate } from "./normalize.js";
 
 export const GARMIN_SOURCE = "garmin";
 export const GARMIN_BASE_URL_ENV = "GARMIN_PERSONAL_API_BASE_URL";
@@ -34,6 +42,14 @@ const TOKEN_FALLBACK_TTL_MS = 24 * 60 * 60 * 1000;
 /** Bỏ token sớm hơn hạn một chút để không gọi bằng token vừa hết hạn. */
 const TOKEN_EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 60_000;
+/**
+ * Số lời gọi chi tiết buổi tập lỗi nguồn liên tiếp (5xx, mạng, hết giờ) coi như nguồn đang sập: ngừng kéo chi
+ * tiết các buổi còn lại để không tốn mỗi buổi một lần chờ hết giờ; payload đã kéo vẫn được trả về.
+ */
+export const ACTIVITY_DETAIL_MAX_CONSECUTIVE_FAILURES = 3;
+
+/** Kết quả riêng của một phần tử (4xx, JSON hỏng) khi gọi với `itemScoped`: bỏ phần tử, không phải nguồn sập. */
+const ITEM_UNUSABLE = Symbol("garmin-item-unusable");
 /** Khoảng ngày tối đa một lần `fetchWindow` (endpoint khoảng của Garmin nhận tới 30 ngày). */
 export const GARMIN_MAX_WINDOW_DAYS = 30;
 
@@ -140,6 +156,45 @@ function jwtExpiryMs(token: string): number | undefined {
   }
 }
 
+/**
+ * Khoá toạ độ, địa danh, đường chạy và ảnh trong JSON buổi tập của Garmin (`startLatitude`, `locationName`,
+ * `activityImages` có `latitude` và link ảnh có thể mang EXIF vị trí, …). Chốt sản phẩm: không lưu toạ độ,
+ * không vẽ đường chạy.
+ */
+export const LOCATION_KEYS: ReadonlySet<string> = new Set([
+  "startLatitude",
+  "startLongitude",
+  "endLatitude",
+  "endLongitude",
+  "latitude",
+  "longitude",
+  "locationName",
+  "geoPolylineDTO",
+  "polyline",
+  "activityImages",
+]);
+
+/** Bản sao của `value` đã bỏ mọi khoá trong `LOCATION_KEYS` ở mọi tầng; không đổi đầu vào. */
+export function stripLocationFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripLocationFields);
+  if (value === null || typeof value !== "object") return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    if (!LOCATION_KEYS.has(key)) out[key] = stripLocationFields(child);
+  }
+  return out;
+}
+
+/** Chia `[start, end]` thành các cửa sổ liền nhau, mỗi cửa sổ không quá `maxDays` ngày. */
+export function splitWindow(start: string, end: string, maxDays: number): Array<{ from: string; to: string }> {
+  const out: Array<{ from: string; to: string }> = [];
+  for (let from = start; from <= end; from = addDays(from, maxDays)) {
+    const to = addDays(from, maxDays - 1);
+    out.push({ from, to: to < end ? to : end });
+  }
+  return out;
+}
+
 const isEmptyPayload = (v: unknown): boolean =>
   v === null ||
   v === undefined ||
@@ -229,12 +284,16 @@ export class GarminPersonalApiAdapter implements HealthSource {
     }
   }
 
-  async fetchWindow(credentials: SourceCredentials, window: FetchWindow): Promise<RawSourcePayload[]> {
+  async fetchWindow(
+    credentials: SourceCredentials,
+    window: FetchWindow,
+    options: FetchWindowOptions = {},
+  ): Promise<RawSourcePayload[]> {
     assertWindow(window);
     const out: RawSourcePayload[] = [];
     for (const endpoint of GARMIN_WINDOW_ENDPOINTS) {
       try {
-        out.push(...(await this.fetchEndpoint(credentials, endpoint, window)));
+        out.push(...(await this.fetchEndpoint(credentials, endpoint, window, out, options)));
       } catch (err) {
         // Endpoint phụ lỗi phía Garmin thì bỏ qua; lỗi khoá và giới hạn tần suất vẫn dừng cả lần kéo.
         const skippable = endpoint.optional === true && err instanceof SourceError && err.code === "UPSTREAM_UNAVAILABLE";
@@ -246,20 +305,90 @@ export class GarminPersonalApiAdapter implements HealthSource {
     return out;
   }
 
+  /** `fetched`: payload đã kéo trước endpoint này trong cùng lần (chi tiết buổi tập đọc kết quả tìm hoạt động). */
   private async fetchEndpoint(
     credentials: SourceCredentials,
     endpoint: GarminEndpoint,
     { from, to }: FetchWindow,
+    fetched: readonly RawSourcePayload[],
+    options: FetchWindowOptions,
   ): Promise<RawSourcePayload[]> {
     const { key, shape } = endpoint;
-    // Endpoint theo khoảng luôn trả một payload, kể cả rỗng (204 thành mảng rỗng): payload này thay
-    // bản cũ của cùng cửa sổ, nên phần tử đã biến mất khỏi Garmin (buổi tập bị xoá, kể cả buổi cuối
-    // cùng của cửa sổ) cũng biến mất khi chuẩn hoá. Endpoint theo ngày vẫn bỏ ngày không có dữ liệu.
-    // Endpoint tĩnh (`heart-rate-zones`) gọi một lần cho cả lần kéo, không theo khoảng ngày.
+    // Endpoint theo khoảng luôn trả một payload mỗi cửa sổ, kể cả rỗng (204 thành mảng rỗng): payload này
+    // thay bản cũ của cùng cửa sổ, nên phần tử đã biến mất khỏi Garmin (buổi tập bị xoá, kể cả buổi cuối
+    // cùng của cửa sổ) cũng biến mất khi chuẩn hoá. Endpoint theo ngày, theo mẫu và chi tiết buổi tập
+    // bỏ phản hồi không có dữ liệu. Endpoint tĩnh (`heart-rate-zones`) gọi một lần cho cả lần kéo.
     switch (shape.kind) {
       case "range": {
-        const payload = (await this.getJson(credentials, shape.build(from, to))) ?? [];
-        return [{ endpoint: key, windowStart: from, windowEnd: to, payload }];
+        const windows = shape.maxDays ? splitWindow(from, to, shape.maxDays) : [{ from, to }];
+        const out: RawSourcePayload[] = [];
+        for (const w of windows) {
+          const payload = (await this.getJson(credentials, shape.build(w.from, w.to))) ?? [];
+          out.push({ endpoint: key, windowStart: w.from, windowEnd: w.to, payload });
+        }
+        return out;
+      }
+      case "sample": {
+        // 204 (ví dụ chu kỳ với tài khoản không theo dõi) là không có dữ liệu, không phải lỗi.
+        const out: RawSourcePayload[] = [];
+        let date = to;
+        for (let step = 0; step < SAMPLE_MAX_STEPS; step++) {
+          const payload = await this.getJson(credentials, shape.build(date));
+          if (isEmptyPayload(payload)) break;
+          const covered = shape.coveredFrom ? shape.coveredFrom(payload) : null;
+          const windowStart = covered !== null && covered > from && covered <= date ? covered : from;
+          out.push({ endpoint: key, windowStart, windowEnd: date, payload });
+          if (windowStart === from) break;
+          date = addDays(windowStart, -1);
+        }
+        return out;
+      }
+      case "per-activity": {
+        const known = options.knownActivityDetailIds ?? new Set<string>();
+        const out: RawSourcePayload[] = [];
+        const candidates: Array<{ id: string; day: string }> = [];
+        for (const item of fetched.filter((p) => p.endpoint === "activities-search").flatMap((p) => p.payload as unknown[])) {
+          const id = activitySourceId(item);
+          const startAt = activityStartAt(item);
+          if (!id || !/^\d+$/.test(id) || !startAt || known.has(id)) continue;
+          candidates.push({ id, day: activityWindowDate(item, startAt) });
+        }
+        const skip = (activityId: string) => options.onActivityDetailSkipped?.({ activityId, errorCode: "UPSTREAM_UNAVAILABLE" });
+        let consecutiveFailures = 0;
+        for (const [index, { id, day }] of candidates.entries()) {
+          let payload: unknown;
+          try {
+            // 404: buổi tập vừa bị xoá trên Garmin giữa hai lời gọi; bỏ qua, lần sau tìm hoạt động sẽ không còn nó.
+            payload = await this.getJson(credentials, shape.build(id), { notFoundAsEmpty: true, itemScoped: true });
+          } catch (err) {
+            // Lỗi key và 429 dừng cả lần kéo như mọi endpoint khác. Lỗi nguồn (5xx, mạng, hết giờ) của buổi này:
+            // bỏ qua, không có bản thô nên lần sau kéo lại; đủ số lần liên tiếp thì nguồn đang sập, ngừng kéo
+            // chi tiết các buổi còn lại nhưng vẫn trả mọi payload đã kéo của lần này.
+            if (!(err instanceof SourceError) || err.code !== "UPSTREAM_UNAVAILABLE") throw err;
+            skip(id);
+            consecutiveFailures += 1;
+            if (consecutiveFailures >= ACTIVITY_DETAIL_MAX_CONSECUTIVE_FAILURES) {
+              const remaining = candidates.slice(index + 1);
+              for (const rest of remaining) skip(rest.id);
+              console.warn(
+                `[garmin] chi tiết buổi tập: ${consecutiveFailures} lỗi liên tiếp, ngừng kéo chi tiết ${remaining.length} buổi còn lại của lần này`,
+              );
+              break;
+            }
+            continue;
+          }
+          if (payload === ITEM_UNUSABLE) {
+            // Garmin trả lời nhưng buổi này không dùng được (4xx như 403 buổi riêng tư, JSON hỏng): lỗi riêng
+            // của buổi, không phải nguồn sập nên không tính vào số lỗi liên tiếp.
+            skip(id);
+            consecutiveFailures = 0;
+            continue;
+          }
+          consecutiveFailures = 0;
+          if (isEmptyPayload(payload)) continue;
+          out.push({ endpoint: activityDetailEndpoint(id), windowStart: day, windowEnd: day, payload: stripLocationFields(payload) });
+        }
+        return out;
       }
       case "per-day": {
         const out: RawSourcePayload[] = [];
@@ -268,10 +397,6 @@ export class GarminPersonalApiAdapter implements HealthSource {
           if (!isEmptyPayload(payload)) out.push({ endpoint: key, windowStart: day, windowEnd: day, payload });
         }
         return out;
-      }
-      case "end-day": {
-        const payload = await this.getJson(credentials, shape.build(to));
-        return isEmptyPayload(payload) ? [] : [{ endpoint: key, windowStart: to, windowEnd: to, payload }];
       }
       case "static": {
         // Không theo ngày: gọi đúng một lần, gắn với ngày giờ Việt Nam lúc kéo. Rỗng (204, `[]`) thì bỏ,
@@ -292,13 +417,20 @@ export class GarminPersonalApiAdapter implements HealthSource {
           items.push(...body);
           if (body.length < ACTIVITY_PAGE_SIZE) break;
         }
-        return [{ endpoint: key, windowStart: from, windowEnd: to, payload: items }];
+        return [{ endpoint: key, windowStart: from, windowEnd: to, payload: stripLocationFields(items) }];
       }
     }
   }
 
-  /** GET một endpoint dữ liệu. 401 thì đổi token mới một lần rồi gọi lại. */
-  private async getJson(credentials: SourceCredentials, path: string): Promise<unknown> {
+  /**
+   * GET một endpoint dữ liệu. 401 thì đổi token mới một lần rồi gọi lại. `notFoundAsEmpty`: 404 là không có
+   * dữ liệu (trả null) thay vì lỗi nguồn.
+   */
+  private async getJson(
+    credentials: SourceCredentials,
+    path: string,
+    { notFoundAsEmpty = false, itemScoped = false }: { notFoundAsEmpty?: boolean; itemScoped?: boolean } = {},
+  ): Promise<unknown> {
     for (let attempt = 0; attempt < 2; attempt++) {
       const token = await this.tokenFor(credentials);
       const res = await this.send(credentials.apiKey, path, {
@@ -310,11 +442,15 @@ export class GarminPersonalApiAdapter implements HealthSource {
         if (attempt === 0) continue;
         throw this.keyRejected(credentials);
       }
+      if (notFoundAsEmpty && res.status === 404) return null;
+      // `itemScoped`: 4xx còn lại (trừ 429) và JSON hỏng là lỗi riêng của phần tử, trả `ITEM_UNUSABLE`.
+      if (itemScoped && res.status >= 400 && res.status < 500 && res.status !== 429) return ITEM_UNUSABLE;
       this.throwForStatus(res);
       if (res.status === 204 || res.text.trim() === "") return null;
       try {
         return JSON.parse(res.text) as unknown;
       } catch {
+        if (itemScoped) return ITEM_UNUSABLE;
         throw garminError("UPSTREAM_UNAVAILABLE");
       }
     }

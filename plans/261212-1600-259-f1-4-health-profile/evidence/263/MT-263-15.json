@@ -1,0 +1,25 @@
+{
+  "cachLam": "PUT trực tiếp {birthYear: 2020} khi hồ sơ đang Đã bỏ 2019 để lấy phản hồi 400 thật; giao diện tự chặn trường hợp này nên phát lại phản hồi đó cho PUT {birthYear: 1990} bằng route Playwright",
+  "apiStatus": 400,
+  "apiBody": {
+    "error": {
+      "code": "VALIDATION_FAILED",
+      "message": "Dữ liệu gửi lên không hợp lệ.",
+      "details": [
+        {
+          "path": "smokingQuitYear",
+          "message": "Năm bỏ thuốc không được trước năm sinh"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "summary": "Có 1 ô cần sửa. Hồ sơ của bạn chưa thay đổi.\n\nNăm bỏ thuốc",
+    "focused": true,
+    "quitInvalid": "true",
+    "quitMsg": [
+      "Năm bỏ thuốc không được trước năm sinh",
+      "Không bắt buộc. Kinetiq lưu năm bỏ thuốc nên không phải sửa lại mỗi năm."
+    ]
+  }
+}

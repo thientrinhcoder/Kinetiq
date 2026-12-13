@@ -1,0 +1,11 @@
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+0
+### PUT weightKg 68.5
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"weightKg":68.5}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":68.5,"heightCm":175,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+1
+-- select data, created_on from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>' order by created_on desc limit 1
+{"dates": ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"], "userId": "<LAN_ID>"}|2026-12-13 03:42:04.826124+00

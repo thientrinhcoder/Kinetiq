@@ -23,3 +23,22 @@ describe("seed:days: sinh dữ liệu", () => {
   it.todo("chạy lại cùng tham số ghi đè dòng cũ, không tạo dòng trùng");
   it.todo("lỗi: email không tồn tại thì dừng, không ghi gì; lỗi giữa chừng thì rollback cả transaction");
 });
+
+describe("seed:days: chỉ số mở rộng", () => {
+  it.todo("thêm chỉ số mở rộng không đổi daily_metrics, sleeps, hr_samples, activities cũ của cùng seed");
+  it.todo("mỗi ngày có cột mở rộng daily_metrics (tầng, calo, nước, stress theo mức, Body Battery, SpO2, nhu cầu ngủ) và sleeps");
+  it.todo("mỗi ngày có day_series hrv, spo2 trong giấc ngủ và body_battery 15 phút một điểm, phút tính từ 00:00 giờ Việt Nam");
+  it.todo("mỗi buổi tập có đúng một activity_details; chạy có running dynamics, đạp xe có công suất, tập tạ có strength_sets");
+  it.todo("VO2 max sau buổi chạy hay đạp xe, tuổi thể lực mỗi bảy ngày, cân nặng mỗi ba ngày tính bằng kg");
+  it.todo("cycle_days liên tục với chu kỳ 28 ngày từ 03/10/2026, giai đoạn hợp CHECK của bảng");
+  it.todo("điểm Body Battery, lần cân sau thời điểm hiện tại bị bỏ khi end là hôm nay");
+});
+
+describe("seed:days: giấc ngủ trưa, vùng nhịp tim và bản thô tách buổi tập", () => {
+  it.todo("khoảng 30% số ngày có đúng một giấc ngủ trưa từ 13:00 tới 14:30 giờ Việt Nam, kéo dài 20 đến 40 phút");
+  it.todo("sleeps.nap_seconds bằng tổng các giấc của ngày và bằng 0 khi ngày không có giấc ngủ trưa nào");
+  it.todo("day_series loại nap chỉ ghi giấc đã kết thúc trước thời điểm hiện tại; không có giấc thì không ghi dòng");
+  it.todo("mỗi buổi tập có vùng nhịp tim 1 đến 5 khớp tổng thời lượng và các vùng của chuỗi hoạt động");
+  it.todo("mỗi buổi tập có một raw_payloads kiểu activity-detail với splitSummaries gồm dòng INTERVAL_ACTIVE và dòng theo loại đoạn");
+  it.todo("chạy lại cùng seed và end ghi đè đúng raw_payloads cũ, id không đổi, activity_details trỏ đúng bản thô");
+  it.todo("hai người dùng cùng seed và cùng ngày có hai raw_payloads khác id, không đụng khoá chính");});

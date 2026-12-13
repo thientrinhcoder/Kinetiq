@@ -1,0 +1,20 @@
+{
+  "firstOptionAt1958": "Mặc định theo tuổi (7g00p)",
+  "puts": [
+    {
+      "birthYear": 1958,
+      "sleepNeedBaseMin": 480
+    },
+    {
+      "sleepNeedBaseMin": null
+    }
+  ],
+  "cardAfter8g": [
+    "8g00p",
+    "Bạn tự chỉnh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ."
+  ],
+  "cardAfterDefault": [
+    "7g00p",
+    "Mặc định theo tuổi. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ."
+  ]
+}

@@ -1,13 +1,51 @@
-// Chuẩn hoá payload thô của Garmin Personal API thành dòng của sáu bảng `daily_metrics`, `sleeps`,
-// `hr_samples`, `activities`, `daily_vo2max` (theo khoảng ngày), `daily_fitness_age` (ngày cuối cửa sổ), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
-// không theo ngày). Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
-// cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
-// quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
+// Chuẩn hoá payload thô của Garmin Personal API thành dòng của chín bảng theo khoảng ngày
+// (`daily_metrics`, `sleeps`, `hr_samples`, `activities`, `day_series`, `activity_details`,
+// `fitness_metrics`, `body_measurements`, `cycle_days`) và dòng `source_hr_profiles`
+// (`normalizeGarminHrProfile`, không theo ngày). Hàm thuần: không đọc đồng hồ, không đọc môi trường,
+// không gọi mạng; cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads`
+// cho kết quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
 // docs/health-metrics-formula-spec.md. Không gán 0 cho trường vắng: thiếu là `null` (hoặc không có dòng).
+// Không đọc toạ độ, địa danh hay đường chạy của buổi tập (chốt sản phẩm: không lưu toạ độ).
 // Gộp hai thiết bị cùng tài khoản: nhóm Garmin đã gộp (giấc ngủ chính, HRV, nhịp nghỉ, bước chân, Body
 // Battery) lấy nguyên; mẫu nhịp tim gộp theo `ts` bằng `mergeHrSamples`; mọi `activityId` đều lưu,
 // bản ghi chính chọn lúc đọc (`selectPrimaryActivities` trong merge-devices.ts).
+import { activityIdOfDetailEndpoint } from "./endpoints.js";
 import { mergeHrSamples, type HrSampleCandidate } from "./merge-devices.js";
+import { buildActivityDetail } from "./normalize-activity-detail.js";
+import { bodyMeasurementOf, cycleDaysOf, descriptorIndex, napIntervals, seriesPoints, weightDays } from "./normalize-body.js";
+import {
+  asRecord,
+  cmp,
+  dateStr,
+  first,
+  int,
+  list,
+  msToSeconds,
+  nonNeg,
+  nonNegInt,
+  num,
+  parseGarminInstant,
+  pick,
+  str,
+  vietnamDateOf,
+  vietnamDayBounds,
+  type DateRange,
+} from "./normalize-helpers.js";
+import type {
+  BodyBatteryEvent,
+  DaySeriesKind,
+  NormalizedActivity,
+  NormalizedBodyMeasurement,
+  NormalizedCycleDay,
+  NormalizedDailyMetric,
+  NormalizedDaySeries,
+  NormalizedFitnessMetric,
+  NormalizedGarminData,
+  NormalizedSleep,
+} from "./normalize-types.js";
+
+export * from "./normalize-types.js";
+export { parseGarminInstant, vietnamDateOf, vietnamDayBounds, type DateRange } from "./normalize-helpers.js";
 
 /** Một dòng `raw_payloads` đã lưu (chỉ các cột cần cho chuẩn hoá). */
 export interface GarminRawPayloadRow {
@@ -22,204 +60,13 @@ export interface GarminRawPayloadRow {
   fetchedAt: Date | string;
 }
 
-export interface NormalizedDailyMetric {
-  metricDate: string;
-  rawPayloadId: string;
-  hrvNightAvgMs: number | null;
-  /** HRV Status của Garmin cho đêm ngủ (`hrvSummary.status`), viết hoa: `BALANCED`, `UNBALANCED`, `LOW`, `POOR`. */
-  hrvStatus: string | null;
-  restingHrBpm: number | null;
-  minHrBpm: number | null;
-  maxHrBpm: number | null;
-  steps: number | null;
-  intensityMinutesModerate: number | null;
-  intensityMinutesVigorous: number | null;
-  stressAvg: number | null;
-  bodyBatteryMax: number | null;
-  bodyBatteryMin: number | null;
-  bodyBatteryLatest: number | null;
-  napSeconds: number | null;
-  /** Stress cao nhất ngày (0–100); ngoài khoảng thì null. */
-  stressMaxLevel: number | null;
-  /** Thời gian theo mức stress của Garmin, giây (nguồn trả mili giây). */
-  stressRestSeconds: number | null;
-  stressLowSeconds: number | null;
-  stressMediumSeconds: number | null;
-  stressHighSeconds: number | null;
-  stressActivitySeconds: number | null;
-  stressUncategorizedSeconds: number | null;
-  stressQualifier: string | null;
-  /** Calo tiêu hao cả ngày, tổng, vận động và nghỉ (kcal); âm thì null. */
-  caloriesTotal: number | null;
-  caloriesActive: number | null;
-  caloriesResting: number | null;
-  /** Mục tiêu phút cường độ của tuần theo Garmin (phút, quy đổi vừa + 2 × mạnh); không dương thì null. */
-  intensityMinutesGoal: number | null;
-}
-
-export interface NormalizedSleep {
-  sleepDate: string;
-  rawPayloadId: string;
-  sleepStart: Date;
-  sleepEnd: Date;
-  asleepSeconds: number;
-  deepSeconds: number | null;
-  lightSeconds: number | null;
-  remSeconds: number | null;
-  awakeSeconds: number | null;
-  awakeCount: number | null;
-  avgRespirationBrpm: number | null;
-  avgSpo2Pct: number | null;
-  napSeconds: number | null;
-  vendorScore: number | null;
-}
-
-export interface NormalizedHrSample {
-  ts: Date;
-  bpm: number;
-  rawPayloadId: string;
-}
-
-export interface NormalizedActivity {
-  sourceActivityId: string;
-  rawPayloadId: string;
-  activityType: string;
-  name: string | null;
-  startAt: Date;
-  durationSeconds: number;
-  distanceM: number | null;
-  avgHrBpm: number | null;
-  maxHrBpm: number | null;
-  hrZone1Seconds: number | null;
-  hrZone2Seconds: number | null;
-  hrZone3Seconds: number | null;
-  hrZone4Seconds: number | null;
-  hrZone5Seconds: number | null;
-  /** `activityTrainingLoad` của Garmin; âm thì null. */
-  trainingLoad: number | null;
-}
-
-export interface NormalizedVo2Max {
-  metricDate: string;
-  rawPayloadId: string;
-  vo2MaxPrecise: number | null;
-  vo2MaxValue: number | null;
-}
-
-export interface NormalizedFitnessAge {
-  metricDate: string;
-  rawPayloadId: string;
-  fitnessAge: number;
-  chronologicalAge: number;
-  previousFitnessAge: number | null;
-  /** Ngày Garmin tính số này (`lastUpdated`). */
-  sourceUpdatedDate: string | null;
-}
-
-export interface NormalizedGarminData {
-  dailyMetrics: NormalizedDailyMetric[];
-  sleeps: NormalizedSleep[];
-  hrSamples: NormalizedHrSample[];
-  activities: NormalizedActivity[];
-  vo2Max: NormalizedVo2Max[];
-  fitnessAge: NormalizedFitnessAge[];
-}
-
-/** Khoảng ngày lịch giờ Việt Nam `YYYY-MM-DD`, gồm hai đầu. */
-export interface DateRange {
-  from: string;
-  to: string;
-}
-
 export interface NormalizeOptions {
   /**
-   * Chỉ giữ dòng thuộc khoảng: `metric_date`, `sleep_date` trong khoảng; `hr_samples.ts`,
-   * `activities.start_at` có ngày lịch giờ Việt Nam trong khoảng. Bỏ trống: giữ mọi dòng.
+   * Chỉ giữ dòng thuộc khoảng: cột ngày (`metric_date`, `sleep_date`, `measure_date`, `cycle_date`) trong
+   * khoảng; `hr_samples.ts`, `start_at` của buổi tập có ngày lịch giờ Việt Nam trong khoảng. Bỏ trống:
+   * giữ mọi dòng.
    */
   range?: DateRange;
-}
-
-/** Giờ Việt Nam: UTC+7, không có giờ mùa hè. */
-const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
-
-/** Ngày lịch giờ Việt Nam (`YYYY-MM-DD`) của một thời điểm. */
-export function vietnamDateOf(instant: Date): string {
-  return new Date(instant.getTime() + VN_OFFSET_MS).toISOString().slice(0, 10);
-}
-
-/** `[00:00 ngày from, 00:00 ngày sau to)` giờ Việt Nam, dạng UTC. */
-export function vietnamDayBounds(range: DateRange): { start: Date; end: Date } {
-  const start = new Date(Date.parse(`${range.from}T00:00:00Z`) - VN_OFFSET_MS);
-  const end = new Date(Date.parse(`${range.to}T00:00:00Z`) + 24 * 60 * 60 * 1000 - VN_OFFSET_MS);
-  return { start, end };
-}
-
-/**
- * Thời điểm Garmin: số mili giây epoch, hoặc chuỗi `*GMT` không có hậu tố múi giờ
- * (`2026-11-10T23:10:15.0`, `2026-11-14 02:56:26`) hiểu là UTC. Sai hình thức thì `null`.
- */
-export function parseGarminInstant(value: unknown): Date | null {
-  if (typeof value === "number") return Number.isFinite(value) ? new Date(value) : null;
-  if (typeof value !== "string") return null;
-  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/.exec(value.trim());
-  if (!m) return null;
-  const ms = Date.parse(`${m[1]}T${m[2]}${m[3] ?? ""}${m[4] ?? "Z"}`);
-  return Number.isNaN(ms) ? null : new Date(ms);
-}
-
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
-function pick(value: unknown, ...path: string[]): unknown {
-  let cur: unknown = value;
-  for (const key of path) {
-    const rec = asRecord(cur);
-    if (!rec) return undefined;
-    cur = rec[key];
-  }
-  return cur;
-}
-
-/** Số hữu hạn hoặc `null`; không bao giờ đổi trường vắng thành 0. */
-function num(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-
-/** Như `num` nhưng làm tròn cho cột `integer` (Garmin có lúc trả `131.0`). */
-function int(value: unknown): number | null {
-  const n = num(value);
-  return n === null ? null : Math.round(n);
-}
-
-function str(value: unknown): string | null {
-  return typeof value === "string" && value.trim() !== "" ? value : null;
-}
-
-const nonNegative = (n: number | null): number | null => (n !== null && n >= 0 ? n : null);
-const positive = (n: number | null): number | null => (n !== null && n > 0 ? n : null);
-
-/** Tuổi (năm) trong khoảng của CHECK bảng `daily_fitness_age`, làm tròn một chữ số thập phân; ngoài khoảng thì null. */
-const ageYears = (n: number | null): number | null => (n !== null && n > 0 && n <= 120 ? Math.round(n * 10) / 10 : null);
-
-/** Mili giây Garmin sang giây nguyên; âm hoặc vắng thì null. */
-function secondsFromMillis(value: unknown): number | null {
-  const n = num(value);
-  return n !== null && n >= 0 ? Math.round(n / 1000) : null;
-}
-
-/** Số nguyên trong `[min, max]`, ngoài khoảng hoặc vắng thì null. */
-function intIn(value: unknown, min: number, max: number): number | null {
-  const n = int(value);
-  return n !== null && n >= min && n <= max ? n : null;
-}
-
-function dateStr(value: unknown): string | null {
-  return typeof value === "string" && DATE_RE.test(value) ? value : null;
 }
 
 const fetchedMs = (row: GarminRawPayloadRow): number =>
@@ -235,36 +82,80 @@ function compareRows(a: GarminRawPayloadRow, b: GarminRawPayloadRow): number {
   );
 }
 
-function cmp(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
+// --- gộp đóng góp của nhiều endpoint vào một dòng theo ngày --------------------------------------
+
+type FieldValue = number | string | BodyBatteryEvent[] | null;
+
+interface Contribution<F extends string> {
+  endpoint: string;
+  rawPayloadId: string;
+  fields: Partial<Record<F, FieldValue>>;
+}
+
+interface MergeRule<F extends string> {
+  fields: readonly F[];
+  /** Endpoint được chọn làm `raw_payload_id` khi nhiều endpoint cùng góp, ưu tiên trước. */
+  ownerPriority: readonly string[];
+  /** Trường có nhiều nguồn: lấy giá trị khác null đầu tiên theo thứ tự endpoint. */
+  fieldPriority: Partial<Record<F, readonly string[]>>;
+}
+
+/**
+ * Gộp các đóng góp (đã sắp theo thời gian kéo) của một ngày: trường có thứ tự ưu tiên lấy giá trị khác
+ * null đầu tiên; trường một nguồn lấy đóng góp sau cùng có khoá đó. Mọi trường null thì `null`.
+ */
+function mergeContributions<F extends string>(
+  rule: MergeRule<F>,
+  contributions: readonly Contribution<F>[],
+): { values: Record<F, FieldValue>; rawPayloadId: string } | null {
+  const values = {} as Record<F, FieldValue>;
+  let hasValue = false;
+  for (const field of rule.fields) {
+    const order = rule.fieldPriority[field];
+    let value: FieldValue = null;
+    if (order) {
+      for (const endpoint of order) {
+        const latest = contributions.filter((c) => c.endpoint === endpoint && c.fields[field] !== undefined).at(-1);
+        const v = latest?.fields[field] ?? null;
+        if (v !== null) {
+          value = v;
+          break;
+        }
+      }
+    } else {
+      value = contributions.filter((c) => c.fields[field] !== undefined).at(-1)?.fields[field] ?? null;
+    }
+    values[field] = value;
+    if (value !== null) hasValue = true;
+  }
+  if (!hasValue) return null;
+  const rank = (endpoint: string) => {
+    const i = rule.ownerPriority.indexOf(endpoint);
+    return i === -1 ? rule.ownerPriority.length : i;
+  };
+  const owner = [...contributions].sort((a, b) => rank(a.endpoint) - rank(b.endpoint));
+  // Trong endpoint ưu tiên nhất, lấy payload kéo sau cùng (sort ổn định giữ thứ tự thời gian).
+  const best = owner.filter((c) => c.endpoint === owner[0]!.endpoint).at(-1)!;
+  return { values, rawPayloadId: best.rawPayloadId };
+}
+
+class ContributionsByDate<F extends string> {
+  readonly byDate = new Map<string, Contribution<F>[]>();
+
+  add(date: string | null, c: Contribution<F>): void {
+    if (!date) return;
+    const list = this.byDate.get(date) ?? [];
+    list.push(c);
+    this.byDate.set(date, list);
+  }
 }
 
 // --- daily_metrics -----------------------------------------------------------------------------
 
 type DailyField = Exclude<keyof NormalizedDailyMetric, "metricDate" | "rawPayloadId">;
 
-/** Endpoint nào được chọn làm `raw_payload_id` của dòng ngày khi nhiều endpoint cùng góp. */
-const DAILY_ENDPOINT_PRIORITY = ["daily-summaries", "heart-rate-daily", "hrv-daily", "sleep-daily"];
-
-interface DailyContribution {
-  endpoint: string;
-  rawPayloadId: string;
-  fields: Partial<Record<DailyField, number | string | null>>;
-}
-
-/**
- * Nguồn của từng trường theo thứ tự ưu tiên: nhịp tim lấy `heart-rate-daily` trước, thiếu thì
- * `daily-summaries` (cùng số ở 30/30 ngày spike); còn lại mỗi trường chỉ có một endpoint.
- */
-const FIELD_ENDPOINT_PRIORITY: Partial<Record<DailyField, string[]>> = {
-  restingHrBpm: ["heart-rate-daily", "daily-summaries"],
-  minHrBpm: ["heart-rate-daily", "daily-summaries"],
-  maxHrBpm: ["heart-rate-daily", "daily-summaries"],
-};
-
-const DAILY_FIELDS: DailyField[] = [
+const DAILY_FIELDS = [
   "hrvNightAvgMs",
-  "hrvStatus",
   "restingHrBpm",
   "minHrBpm",
   "maxHrBpm",
@@ -276,7 +167,17 @@ const DAILY_FIELDS: DailyField[] = [
   "bodyBatteryMin",
   "bodyBatteryLatest",
   "napSeconds",
-  "stressMaxLevel",
+  "stepsGoal",
+  "distanceM",
+  "floorsUp",
+  "floorsDown",
+  "kcalActive",
+  "kcalResting",
+  "kcalTotal",
+  "intensityMinutesGoal",
+  "waterMl",
+  "waterGoalMl",
+  "stressMax",
   "stressRestSeconds",
   "stressLowSeconds",
   "stressMediumSeconds",
@@ -284,11 +185,64 @@ const DAILY_FIELDS: DailyField[] = [
   "stressActivitySeconds",
   "stressUncategorizedSeconds",
   "stressQualifier",
-  "caloriesTotal",
-  "caloriesActive",
-  "caloriesResting",
-  "intensityMinutesGoal",
-];
+  "bodyBatteryCharged",
+  "bodyBatteryDrained",
+  "bodyBatteryEvents",
+  "respAvgBrpm",
+  "respMinBrpm",
+  "respMaxBrpm",
+  "restingHr7dBpm",
+  "abnormalHrThresholdBpm",
+  "hrvNight5minHighMs",
+  "hrvWeeklyAvgMs",
+  "hrvBaselineLowUpperMs",
+  "hrvBaselineBalancedLowMs",
+  "hrvBaselineBalancedUpperMs",
+  "hrvStatus",
+  "spo2AvgPct",
+  "spo2MinPct",
+  "spo2LatestPct",
+  "spo2SleepAvgPct",
+  "spo2Avg7dPct",
+  "sleepNeedBaselineMin",
+  "sleepNeedActualMin",
+  "sleepNeedNextMin",
+  "bedtimeWindowStartMin",
+  "bedtimeWindowEndMin",
+  "circadianWindowStartMin",
+  "circadianWindowMidpointMin",
+  "circadianWindowEndMin",
+  "circadianLastMidpointMin",
+  "circadianStatus",
+] as const satisfies readonly DailyField[];
+
+const SUMMARY_THEN_STRESS = ["daily-summaries", "daily-stress"] as const;
+const SUMMARY_THEN_BODY_BATTERY = ["daily-summaries", "body-battery"] as const;
+const SPO2_THEN_SUMMARY = ["spo2-daily", "daily-summaries"] as const;
+
+const DAILY_RULE: MergeRule<DailyField> = {
+  fields: DAILY_FIELDS,
+  ownerPriority: ["daily-summaries", "heart-rate-daily", "hrv-daily", "sleep-daily", "spo2-daily", "daily-stress", "body-battery"],
+  // Nhịp tim lấy `heart-rate-daily` trước (cùng số với `daily-summaries` ở 30/30 ngày spike); stress
+  // `daily-summaries` trước rồi `daily-stress`; Body Battery nạp/tiêu `daily-summaries` trước rồi
+  // `body-battery`; SpO2 ngày `spo2-daily` trước rồi `daily-summaries.pulseOx`.
+  fieldPriority: {
+    restingHrBpm: ["heart-rate-daily", "daily-summaries"],
+    minHrBpm: ["heart-rate-daily", "daily-summaries"],
+    maxHrBpm: ["heart-rate-daily", "daily-summaries"],
+    stressAvg: SUMMARY_THEN_STRESS,
+    stressRestSeconds: SUMMARY_THEN_STRESS,
+    stressLowSeconds: SUMMARY_THEN_STRESS,
+    stressMediumSeconds: SUMMARY_THEN_STRESS,
+    stressHighSeconds: SUMMARY_THEN_STRESS,
+    bodyBatteryCharged: SUMMARY_THEN_BODY_BATTERY,
+    bodyBatteryDrained: SUMMARY_THEN_BODY_BATTERY,
+    bodyBatteryEvents: SUMMARY_THEN_BODY_BATTERY,
+    spo2AvgPct: SPO2_THEN_SUMMARY,
+    spo2MinPct: SPO2_THEN_SUMMARY,
+    spo2LatestPct: SPO2_THEN_SUMMARY,
+  },
+};
 
 function dailySummaryItems(payload: unknown): unknown[] {
   const data = pick(payload, "data");
@@ -296,43 +250,105 @@ function dailySummaryItems(payload: unknown): unknown[] {
   return Array.isArray(payload) ? payload : [];
 }
 
-function mergeDaily(date: string, contributions: DailyContribution[]): NormalizedDailyMetric | null {
-  const row = { metricDate: date } as NormalizedDailyMetric;
-  let hasValue = false;
-  for (const field of DAILY_FIELDS) {
-    const order = FIELD_ENDPOINT_PRIORITY[field];
-    let value: number | string | null = null;
-    if (order) {
-      for (const endpoint of order) {
-        // Đóng góp đã sắp theo thời gian kéo; trong cùng endpoint, bản sau thắng.
-        const latest = contributions.filter((c) => c.endpoint === endpoint && c.fields[field] !== undefined).at(-1);
-        const v = latest?.fields[field] ?? null;
-        if (v !== null) {
-          value = v;
-          break;
-        }
-      }
-    } else {
-      const latest = contributions.filter((c) => c.fields[field] !== undefined).at(-1);
-      value = latest?.fields[field] ?? null;
-    }
-    (row as unknown as Record<DailyField, number | string | null>)[field] = value;
-    if (value !== null) hasValue = true;
+/** Sự kiện Body Battery; `null` khi payload không có mảng sự kiện (khác với mảng rỗng: ngày không có sự kiện). */
+function bodyBatteryEvents(events: unknown, durationKey: string): BodyBatteryEvent[] | null {
+  if (!Array.isArray(events)) return null;
+  const out: BodyBatteryEvent[] = [];
+  for (const e of events) {
+    const type = str(pick(e, "eventType"));
+    const startAt = parseGarminInstant(pick(e, "eventStartTimeGmt"));
+    if (!type || !startAt) continue;
+    out.push({
+      type,
+      startAt: startAt.toISOString(),
+      durationSec: msToSeconds(pick(e, durationKey)),
+      impact: int(pick(e, "bodyBatteryImpact")),
+    });
   }
-  if (!hasValue) return null;
-  const owner = [...contributions].sort(
-    (a, b) => DAILY_ENDPOINT_PRIORITY.indexOf(a.endpoint) - DAILY_ENDPOINT_PRIORITY.indexOf(b.endpoint),
-  );
-  // Trong endpoint ưu tiên nhất, lấy payload kéo sau cùng (sort ổn định giữ thứ tự thời gian).
-  const best = owner.filter((c) => c.endpoint === owner[0]!.endpoint).at(-1)!;
-  row.rawPayloadId = best.rawPayloadId;
-  return row;
+  return out.sort((a, b) => cmp(a.startAt, b.startAt) || cmp(a.type, b.type));
+}
+
+function dailySummaryFields(item: unknown): Partial<Record<DailyField, FieldValue>> {
+  const stress = (key: string) => msToSeconds(pick(item, "stress", key));
+  return {
+    restingHrBpm: int(pick(item, "heartRate", "restingValue")),
+    minHrBpm: int(pick(item, "heartRate", "minValue")),
+    maxHrBpm: int(pick(item, "heartRate", "maxValue")),
+    steps: int(pick(item, "movement", "steps", "value")),
+    stepsGoal: int(pick(item, "movement", "steps", "goal")),
+    distanceM: num(pick(item, "movement", "steps", "distanceInMeters")),
+    floorsUp: num(pick(item, "movement", "floorsAscended", "value")),
+    floorsDown: num(pick(item, "movement", "floorsDescended", "value")),
+    kcalActive: int(pick(item, "calories", "burnedActive")),
+    kcalResting: int(pick(item, "calories", "burnedResting")),
+    kcalTotal: int(pick(item, "calories", "burnedTotal")),
+    intensityMinutesModerate: int(pick(item, "intensityMinutes", "moderate")),
+    intensityMinutesVigorous: int(pick(item, "intensityMinutes", "vigorous")),
+    intensityMinutesGoal: int(pick(item, "intensityMinutes", "goal")),
+    waterMl: int(pick(item, "hydration", "consumedInMl")),
+    waterGoalMl: int(pick(item, "hydration", "goalInMl")),
+    stressAvg: nonNegInt(pick(item, "stress", "avgLevel")),
+    stressMax: nonNegInt(pick(item, "stress", "maxLevel")),
+    stressRestSeconds: stress("restDurationInMillis"),
+    stressLowSeconds: stress("lowStressDurationInMillis"),
+    stressMediumSeconds: stress("mediumStressDurationInMillis"),
+    stressHighSeconds: stress("highStressDurationInMillis"),
+    stressActivitySeconds: stress("activityDurationInMillis"),
+    stressUncategorizedSeconds: stress("uncategorizedDurationInMillis"),
+    stressQualifier: str(pick(item, "stress", "qualifier")),
+    bodyBatteryMax: int(pick(item, "bodyBattery", "maxValue")),
+    bodyBatteryMin: int(pick(item, "bodyBattery", "minValue")),
+    bodyBatteryLatest: int(pick(item, "bodyBattery", "latestValue")),
+    bodyBatteryCharged: int(pick(item, "bodyBattery", "chargedValue")),
+    bodyBatteryDrained: int(pick(item, "bodyBattery", "drainedValue")),
+    bodyBatteryEvents: bodyBatteryEvents(pick(item, "bodyBattery", "activityEvents"), "durationInMillis"),
+    respAvgBrpm: nonNeg(pick(item, "respiration", "avgValue")),
+    respMinBrpm: nonNeg(pick(item, "respiration", "minValue")),
+    respMaxBrpm: nonNeg(pick(item, "respiration", "maxValue")),
+    spo2AvgPct: nonNeg(pick(item, "pulseOx", "avgValue")),
+    spo2MinPct: nonNeg(pick(item, "pulseOx", "minValue")),
+    spo2LatestPct: nonNeg(pick(item, "pulseOx", "latestValue")),
+  };
+}
+
+// --- fitness_metrics ----------------------------------------------------------------------------
+
+type FitnessField = Exclude<keyof NormalizedFitnessMetric, "metricDate" | "rawPayloadId">;
+
+const FITNESS_RULE: MergeRule<FitnessField> = {
+  fields: [
+    "vo2max",
+    "vo2maxCycling",
+    "fitnessAge",
+    "fitnessAgePrevious",
+    "chronologicalAge",
+    "fitnessAgeBmi",
+    "fitnessAgeRhrBpm",
+    "vigorousDaysAvg",
+    "vigorousMinutesAvg",
+  ],
+  ownerPriority: ["vo2max", "fitness-age"],
+  fieldPriority: {},
+};
+
+/** VO2 max chính xác (`vo2MaxPreciseValue`), thiếu thì số làm tròn (`vo2MaxValue`); ≤ 0 là không có. */
+function vo2maxOf(entry: unknown): number | null {
+  const v = first(num(pick(entry, "vo2MaxPreciseValue")), num(pick(entry, "vo2MaxValue")));
+  return v !== null && v > 0 ? v : null;
 }
 
 // --- payload theo khoảng ------------------------------------------------------------------------
 
 /** Endpoint một payload phủ nhiều ngày: payload kéo sau là bản đầy đủ của mọi ngày trong cửa sổ của nó. */
-const WINDOW_ENDPOINTS = new Set(["daily-summaries", "activities-search", "vo2max"]);
+const WINDOW_ENDPOINTS = new Set([
+  "daily-summaries",
+  "daily-stress",
+  "body-battery",
+  "sleep-summaries",
+  "activities-search",
+  "vo2max",
+  "weight",
+]);
 
 /**
  * Phần tử ngày `date` của payload theo khoảng ở `rows[index]` đã bị thay: một payload cùng endpoint kéo
@@ -349,8 +365,21 @@ function supersededLater(rows: readonly GarminRawPayloadRow[], index: number, da
   return false;
 }
 
+// --- buổi tập -----------------------------------------------------------------------------------
+
+/** `activityId` dạng chuỗi; số không an toàn hay vắng thì `null`. */
+export function activitySourceId(item: unknown): string | null {
+  const idValue = pick(item, "activityId");
+  return typeof idValue === "number" && Number.isSafeInteger(idValue) ? String(idValue) : str(idValue);
+}
+
+/** Giờ bắt đầu buổi tập: `startTimeGMT`, thiếu thì `beginTimestamp` mili giây. */
+export function activityStartAt(item: unknown): Date | null {
+  return parseGarminInstant(pick(item, "startTimeGMT")) ?? parseGarminInstant(pick(item, "beginTimestamp"));
+}
+
 /** Ngày Garmin dùng để lọc buổi tập theo khoảng: ngày của `startTimeLocal`, thiếu thì ngày Việt Nam của giờ bắt đầu. */
-function activityWindowDate(item: unknown, startAt: Date): string {
+export function activityWindowDate(item: unknown, startAt: Date): string {
   const local = pick(item, "startTimeLocal");
   return (typeof local === "string" ? dateStr(local.slice(0, 10)) : null) ?? vietnamDateOf(startAt);
 }
@@ -360,104 +389,155 @@ function activityWindowDate(item: unknown, startAt: Date): string {
 /**
  * Chuẩn hoá các dòng `raw_payloads` của Garmin. Endpoint lạ bị bỏ qua; payload sai hình thức thì
  * phần sai bị bỏ, không ném lỗi. Đầu ra sắp theo khoá chống trùng của từng bảng. Với payload theo
- * khoảng (`daily-summaries`, `activities-search`), mỗi ngày lấy từ payload kéo sau cùng có cửa sổ chứa
- * ngày đó: phần tử đã biến mất khỏi nguồn không được payload cũ chồng ngày đưa trở lại.
+ * khoảng (`WINDOW_ENDPOINTS`), mỗi ngày lấy từ payload kéo sau cùng có cửa sổ chứa ngày đó: phần tử đã
+ * biến mất khỏi nguồn không được payload cũ chồng ngày đưa trở lại.
  */
 export function normalizeGarmin(
   rawPayloads: readonly GarminRawPayloadRow[],
   options: NormalizeOptions = {},
 ): NormalizedGarminData {
   const rows = [...rawPayloads].sort(compareRows);
-  const daily = new Map<string, DailyContribution[]>();
+  const daily = new ContributionsByDate<DailyField>();
+  const fitness = new ContributionsByDate<FitnessField>();
   const sleeps = new Map<string, NormalizedSleep>();
   // Theo thứ tự payload cũ trước; `mergeHrSamples` giữ mẫu đến sau cho mỗi `ts`.
   const hrCandidates: Array<HrSampleCandidate & { rawPayloadId: string }> = [];
   const activities = new Map<string, NormalizedActivity>();
-  const vo2Max = new Map<string, NormalizedVo2Max>();
-  const fitnessAge = new Map<string, NormalizedFitnessAge>();
+  const activitySearchItems = new Map<string, { item: unknown; rawPayloadId: string }>();
+  const activityDetailPayloads = new Map<string, { payload: unknown; rawPayloadId: string }>();
+  const series = new Map<string, NormalizedDaySeries>();
+  const bodies = new Map<string, NormalizedBodyMeasurement>();
+  const cycles = new Map<string, NormalizedCycleDay>();
 
-  const contribute = (date: string | null, c: DailyContribution) => {
-    if (!date) return;
-    const list = daily.get(date) ?? [];
-    list.push(c);
-    daily.set(date, list);
+  const putSeries = (metricDate: string | null, kind: DaySeriesKind, rawPayloadId: string, points: NormalizedDaySeries["points"]) => {
+    if (!metricDate || points.length === 0) return;
+    series.set(`${metricDate}|${kind}`, { metricDate, kind, rawPayloadId, points });
   };
 
   for (const [index, row] of rows.entries()) {
     const p = row.payload;
     const superseded = (date: string | null) => WINDOW_ENDPOINTS.has(row.endpoint) && supersededLater(rows, index, date);
+    const contribute = (date: string | null, fields: Partial<Record<DailyField, FieldValue>>) =>
+      daily.add(date, { endpoint: row.endpoint, rawPayloadId: row.id, fields });
+
+    const detailId = activityIdOfDetailEndpoint(row.endpoint);
+    if (detailId) {
+      if (asRecord(p)) activityDetailPayloads.set(detailId, { payload: p, rawPayloadId: row.id });
+      continue;
+    }
+
     switch (row.endpoint) {
       case "daily-summaries":
         for (const item of dailySummaryItems(p)) {
           const calendarDate = dateStr(pick(item, "calendarDate"));
           if (superseded(calendarDate)) continue;
+          contribute(calendarDate, dailySummaryFields(item));
+        }
+        break;
+
+      case "daily-stress":
+        // Thời lượng của `stats/stress` tính bằng giây.
+        for (const item of list(p)) {
+          const calendarDate = dateStr(pick(item, "calendarDate"));
+          if (superseded(calendarDate)) continue;
+          const seconds = (key: string) => nonNegInt(pick(item, "values", key));
           contribute(calendarDate, {
-            endpoint: row.endpoint,
-            rawPayloadId: row.id,
-            fields: {
-              restingHrBpm: int(pick(item, "heartRate", "restingValue")),
-              minHrBpm: int(pick(item, "heartRate", "minValue")),
-              maxHrBpm: int(pick(item, "heartRate", "maxValue")),
-              steps: int(pick(item, "movement", "steps", "value")),
-              intensityMinutesModerate: int(pick(item, "intensityMinutes", "moderate")),
-              intensityMinutesVigorous: int(pick(item, "intensityMinutes", "vigorous")),
-              stressAvg: int(pick(item, "stress", "avgLevel")),
-              stressMaxLevel: intIn(pick(item, "stress", "maxLevel"), 0, 100),
-              stressRestSeconds: secondsFromMillis(pick(item, "stress", "restDurationInMillis")),
-              stressLowSeconds: secondsFromMillis(pick(item, "stress", "lowStressDurationInMillis")),
-              stressMediumSeconds: secondsFromMillis(pick(item, "stress", "mediumStressDurationInMillis")),
-              stressHighSeconds: secondsFromMillis(pick(item, "stress", "highStressDurationInMillis")),
-              stressActivitySeconds: secondsFromMillis(pick(item, "stress", "activityDurationInMillis")),
-              stressUncategorizedSeconds: secondsFromMillis(pick(item, "stress", "uncategorizedDurationInMillis")),
-              stressQualifier: str(pick(item, "stress", "qualifier")),
-              caloriesTotal: nonNegative(int(pick(item, "calories", "burnedTotal"))),
-              caloriesActive: nonNegative(int(pick(item, "calories", "burnedActive"))),
-              caloriesResting: nonNegative(int(pick(item, "calories", "burnedResting"))),
-              intensityMinutesGoal: positive(int(pick(item, "intensityMinutes", "goal"))),
-              bodyBatteryMax: int(pick(item, "bodyBattery", "maxValue")),
-              bodyBatteryMin: int(pick(item, "bodyBattery", "minValue")),
-              bodyBatteryLatest: int(pick(item, "bodyBattery", "latestValue")),
-            },
+            stressAvg: nonNegInt(pick(item, "values", "overallStressLevel")),
+            stressRestSeconds: seconds("restStressDuration"),
+            stressLowSeconds: seconds("lowStressDuration"),
+            stressMediumSeconds: seconds("mediumStressDuration"),
+            stressHighSeconds: seconds("highStressDuration"),
           });
         }
         break;
 
-      case "heart-rate-daily": {
-        contribute(dateStr(pick(p, "calendarDate")) ?? row.windowStart, {
-          endpoint: row.endpoint,
-          rawPayloadId: row.id,
-          fields: {
-            restingHrBpm: int(pick(p, "restingHeartRate")),
-            minHrBpm: int(pick(p, "minHeartRate")),
-            maxHrBpm: int(pick(p, "maxHeartRate")),
-          },
-        });
-        const values = pick(p, "heartRateValues");
-        if (Array.isArray(values)) {
-          for (const sample of values) {
-            if (!Array.isArray(sample)) continue;
-            const ts = parseGarminInstant(sample[0]);
-            if (!ts) continue;
-            hrCandidates.push({ ts, bpm: int(sample[1]), rawPayloadId: row.id });
+      case "body-battery":
+        for (const item of list(p)) {
+          const date = dateStr(pick(item, "date"));
+          if (superseded(date)) continue;
+          contribute(date, {
+            bodyBatteryCharged: int(pick(item, "charged")),
+            bodyBatteryDrained: int(pick(item, "drained")),
+            bodyBatteryEvents: bodyBatteryEvents(pick(item, "bodyBatteryActivityEvent"), "durationInMilliseconds"),
+          });
+          const descriptors = pick(item, "bodyBatteryValueDescriptorDTOList");
+          if (date) {
+            putSeries(
+              date,
+              "body_battery",
+              row.id,
+              seriesPoints(
+                date,
+                list(item, "bodyBatteryValuesArray"),
+                descriptorIndex(descriptors, "timestamp", 0),
+                descriptorIndex(descriptors, "bodyBatteryLevel", 1),
+                false,
+              ),
+            );
           }
         }
+        break;
+
+      case "heart-rate-daily": {
+        const date = dateStr(pick(p, "calendarDate")) ?? row.windowStart;
+        contribute(date, {
+          restingHrBpm: int(pick(p, "restingHeartRate")),
+          minHrBpm: int(pick(p, "minHeartRate")),
+          maxHrBpm: int(pick(p, "maxHeartRate")),
+          restingHr7dBpm: int(pick(p, "lastSevenDaysAvgRestingHeartRate")),
+          abnormalHrThresholdBpm: int(pick(p, "abnormalHrThresholdValue")),
+        });
+        for (const sample of list(p, "heartRateValues")) {
+          if (!Array.isArray(sample)) continue;
+          const ts = parseGarminInstant(sample[0]);
+          if (!ts) continue;
+          hrCandidates.push({ ts, bpm: int(sample[1]), rawPayloadId: row.id });
+        }
+        putSeries(date, "hr_abnormal", row.id, seriesPoints(date, list(p, "abnormalHRValuesArray"), 0, 1, false));
         break;
       }
 
       case "hrv-daily": {
         // HRV đêm gắn vào ngày thức dậy của giấc ngủ chính (cùng cách tính `sleep_date`).
         const wake = parseGarminInstant(pick(p, "sleepEndTimestampGMT"));
-        const date = wake
-          ? vietnamDateOf(wake)
-          : (dateStr(pick(p, "hrvSummary", "calendarDate")) ?? row.windowStart);
+        const date = wake ? vietnamDateOf(wake) : (dateStr(pick(p, "hrvSummary", "calendarDate")) ?? row.windowStart);
+        const summary = (key: string) => num(pick(p, "hrvSummary", key));
         contribute(date, {
-          endpoint: row.endpoint,
-          rawPayloadId: row.id,
-          fields: {
-            hrvNightAvgMs: num(pick(p, "hrvSummary", "lastNightAvg")),
-            hrvStatus: str(pick(p, "hrvSummary", "status"))?.trim().toUpperCase() ?? null,
-          },
+          hrvNightAvgMs: summary("lastNightAvg"),
+          hrvNight5minHighMs: summary("lastNight5MinHigh"),
+          hrvWeeklyAvgMs: summary("weeklyAvg"),
+          hrvBaselineLowUpperMs: num(pick(p, "hrvSummary", "baseline", "lowUpper")),
+          hrvBaselineBalancedLowMs: num(pick(p, "hrvSummary", "baseline", "balancedLow")),
+          hrvBaselineBalancedUpperMs: num(pick(p, "hrvSummary", "baseline", "balancedUpper")),
+          hrvStatus: str(pick(p, "hrvSummary", "status")),
         });
+        const readings = list(p, "hrvReadings").map((r) => [pick(r, "readingTimeGMT"), pick(r, "hrvValue")]);
+        putSeries(date, "hrv", row.id, seriesPoints(date, readings, 0, 1, false));
+        break;
+      }
+
+      case "spo2-daily": {
+        const date = dateStr(pick(p, "calendarDate")) ?? row.windowStart;
+        contribute(date, {
+          spo2AvgPct: nonNeg(pick(p, "averageSpO2")),
+          spo2MinPct: nonNeg(pick(p, "lowestSpO2")),
+          spo2LatestPct: nonNeg(pick(p, "latestSpO2")),
+          spo2SleepAvgPct: nonNeg(pick(p, "avgSleepSpO2")),
+          spo2Avg7dPct: nonNeg(pick(p, "lastSevenDaysAvgSpO2")),
+        });
+        const descriptors = pick(p, "spO2HourlyAveragesDescriptorList");
+        putSeries(
+          date,
+          "spo2",
+          row.id,
+          seriesPoints(
+            date,
+            list(p, "spO2HourlyAverages"),
+            descriptorIndex(descriptors, "timestamp", 0),
+            descriptorIndex(descriptors, "spo2Level", 1),
+            false,
+          ),
+        );
         break;
       }
 
@@ -484,26 +564,55 @@ export function normalizeGarmin(
             avgSpo2Pct: num(pick(p, "averageSpO2Value")),
             napSeconds: nap !== null && nap >= 0 ? nap : null,
             vendorScore: int(pick(p, "sleepScores", "overall", "value")),
-          });
-        } else if (nap !== null && nap >= 0) {
-          // Ngày không có giấc ngủ chính: ngủ trưa lưu ở `daily_metrics.nap_seconds`.
-          contribute(dateStr(pick(p, "calendarDate")) ?? row.windowStart, {
-            endpoint: row.endpoint,
-            rawPayloadId: row.id,
-            fields: { napSeconds: nap },
+            unmeasurableSeconds: int(pick(p, "unmeasurableSleepSeconds")),
+            avgHrBpm: nonNeg(pick(p, "avgHeartRate")),
+            minRespirationBrpm: nonNeg(pick(p, "lowestRespirationValue")),
+            maxRespirationBrpm: nonNeg(pick(p, "highestRespirationValue")),
+            minSpo2Pct: nonNeg(pick(p, "lowestSpO2Value")),
+            maxSpo2Pct: nonNeg(pick(p, "highestSpO2Value")),
+            spo2AvgHrBpm: nonNeg(pick(p, "averageSpO2HRSleep")),
+            avgStress: nonNeg(pick(p, "avgSleepStress")),
+            deepPct: nonNeg(pick(p, "sleepScores", "deepPercentage", "value")),
+            lightPct: nonNeg(pick(p, "sleepScores", "lightPercentage", "value")),
+            remPct: nonNeg(pick(p, "sleepScores", "remPercentage", "value")),
           });
         }
+        // Nhu cầu ngủ và nhịp sinh học có cả ở ngày không có giấc ngủ chính: lưu theo `calendarDate`.
+        // Ngủ trưa của ngày không có giấc ngủ chính lưu ở `daily_metrics.nap_seconds`.
+        contribute(dateStr(pick(p, "calendarDate")) ?? row.windowStart, {
+          napSeconds: !hasMainSleep && nap !== null && nap >= 0 ? nap : null,
+          sleepNeedBaselineMin: int(pick(p, "sleepNeed", "baseline")),
+          sleepNeedActualMin: int(pick(p, "sleepNeed", "actual")),
+          sleepNeedNextMin: int(pick(p, "nextSleepNeed", "actual")),
+          bedtimeWindowStartMin: int(pick(p, "sleepNeed", "recommendedBedtimeStartMins")),
+          bedtimeWindowEndMin: int(pick(p, "sleepNeed", "recommendedBedtimeEndMins")),
+          circadianWindowStartMin: int(pick(p, "sleepAlignment", "optimalSleepWindowStartMins")),
+          circadianWindowMidpointMin: int(pick(p, "sleepAlignment", "optimalSleepWindowMidpointMins")),
+          circadianWindowEndMin: int(pick(p, "sleepAlignment", "optimalSleepWindowEndMins")),
+          circadianLastMidpointMin: int(pick(p, "sleepAlignment", "lastSleepMidpointMins")),
+          circadianStatus: str(pick(p, "sleepAlignment", "status")),
+        });
         break;
       }
 
+      case "sleep-summaries":
+        // Chỉ lấy từng giấc ngủ trưa; mọi trường khác đã có ở `sleep-daily`. Ngày không có giấc ngủ chính thì
+        // phần tử không có `calendarDate`, ngày nằm ở `dailyNapDTOS[].calendarDate` (spike 14/11/2026). Ngày
+        // không còn giấc trưa ở payload kéo sau thì mất chuỗi của ngày đó.
+        for (const item of list(p)) {
+          const naps = list(item, "dailyNapDTOS");
+          const calendarDate = first(dateStr(pick(item, "calendarDate")), ...naps.map((n) => dateStr(pick(n, "calendarDate"))));
+          if (!calendarDate || superseded(calendarDate)) continue;
+          const intervals = napIntervals(calendarDate, naps);
+          if (intervals.length > 0) putSeries(calendarDate, "nap", row.id, intervals);
+          else series.delete(`${calendarDate}|nap`);
+        }
+        break;
+
       case "activities-search": {
-        const list = Array.isArray(p) ? p : [];
-        for (const item of list) {
-          const idValue = pick(item, "activityId");
-          const sourceActivityId =
-            typeof idValue === "number" && Number.isSafeInteger(idValue) ? String(idValue) : str(idValue);
-          const startAt =
-            parseGarminInstant(pick(item, "startTimeGMT")) ?? parseGarminInstant(pick(item, "beginTimestamp"));
+        for (const item of list(p)) {
+          const sourceActivityId = activitySourceId(item);
+          const startAt = activityStartAt(item);
           const duration = num(pick(item, "duration"));
           if (!sourceActivityId || !startAt || duration === null || duration < 0) continue;
           if (superseded(activityWindowDate(item, startAt))) continue;
@@ -522,44 +631,56 @@ export function normalizeGarmin(
             hrZone3Seconds: num(pick(item, "hrTimeInZone_3")),
             hrZone4Seconds: num(pick(item, "hrTimeInZone_4")),
             hrZone5Seconds: num(pick(item, "hrTimeInZone_5")),
-            trainingLoad: nonNegative(num(pick(item, "activityTrainingLoad"))),
+          });
+          activitySearchItems.set(sourceActivityId, { item, rawPayloadId: row.id });
+        }
+        break;
+      }
+
+      case "vo2max":
+        for (const item of list(p)) {
+          const date = first(dateStr(pick(item, "generic", "calendarDate")), dateStr(pick(item, "cycling", "calendarDate")));
+          if (superseded(date)) continue;
+          fitness.add(date, {
+            endpoint: row.endpoint,
+            rawPayloadId: row.id,
+            fields: { vo2max: vo2maxOf(pick(item, "generic")), vo2maxCycling: vo2maxOf(pick(item, "cycling")) },
           });
         }
         break;
-      }
 
-      case "vo2max": {
-        // Mỗi phần tử `{ generic: { calendarDate, vo2MaxPreciseValue, vo2MaxValue, … }, cycling }`; chỉ đọc `generic`.
-        for (const item of Array.isArray(p) ? p : []) {
-          const metricDate = dateStr(pick(item, "generic", "calendarDate"));
-          if (!metricDate || superseded(metricDate)) continue;
-          const vo2MaxPrecise = positive(num(pick(item, "generic", "vo2MaxPreciseValue")));
-          const vo2MaxValue = positive(int(pick(item, "generic", "vo2MaxValue")));
-          if (vo2MaxPrecise === null && vo2MaxValue === null) continue;
-          vo2Max.set(metricDate, { metricDate, rawPayloadId: row.id, vo2MaxPrecise, vo2MaxValue });
-        }
-        break;
-      }
-
-      case "fitness-age": {
-        // Một payload cho ngày cuối cửa sổ: `{ fitnessAge, chronologicalAge, previousFitnessAge, lastUpdated }`.
-        // Thiếu tuổi thể lực hoặc tuổi thật thì không có dòng; ngoài khoảng của CHECK bảng thì bỏ.
-        const metricDate = row.windowStart === row.windowEnd ? dateStr(row.windowEnd) : null;
-        const fitness = ageYears(num(pick(p, "fitnessAge")));
-        const chronological = int(pick(p, "chronologicalAge"));
-        if (!metricDate || fitness === null || chronological === null || chronological < 1 || chronological > 120) break;
-        const previous = ageYears(num(pick(p, "previousFitnessAge")));
-        const updated = pick(p, "lastUpdated");
-        fitnessAge.set(metricDate, {
-          metricDate,
+      case "fitness-age":
+        // Trạng thái tại ngày cuối của lần kéo (ngày đã hỏi Garmin).
+        fitness.add(row.windowEnd, {
+          endpoint: row.endpoint,
           rawPayloadId: row.id,
-          fitnessAge: fitness,
-          chronologicalAge: chronological,
-          previousFitnessAge: previous,
-          sourceUpdatedDate: typeof updated === "string" ? dateStr(updated.slice(0, 10)) : null,
+          fields: {
+            fitnessAge: nonNeg(pick(p, "fitnessAge")),
+            fitnessAgePrevious: nonNeg(pick(p, "previousFitnessAge")),
+            chronologicalAge: nonNegInt(pick(p, "chronologicalAge")),
+            fitnessAgeBmi: nonNeg(pick(p, "components", "bmi", "value")),
+            fitnessAgeRhrBpm: nonNegInt(pick(p, "components", "rhr", "value")),
+            vigorousDaysAvg: nonNeg(pick(p, "components", "vigorousDaysAvg", "value")),
+            vigorousMinutesAvg: nonNeg(pick(p, "components", "vigorousMinutesAvg", "value")),
+          },
         });
         break;
-      }
+
+      case "weight":
+        for (const { date, item } of weightDays(p)) {
+          if (!date || superseded(date)) continue;
+          const measurement = bodyMeasurementOf(date, item, row.id);
+          if (measurement) bodies.set(date, measurement);
+          else bodies.delete(date);
+        }
+        break;
+
+      case "menstrual-summary":
+        // Payload chỉ quyết định các ngày trong cửa sổ của nó (đồng bộ và chuẩn hoá lại cho cùng kết quả).
+        for (const day of cycleDaysOf(p, row.id)) {
+          if (day.cycleDate >= row.windowStart && day.cycleDate <= row.windowEnd) cycles.set(day.cycleDate, day);
+        }
+        break;
 
       default:
         break;
@@ -570,27 +691,48 @@ export function normalizeGarmin(
   const inDateRange = (d: string) => !range || (d >= range.from && d <= range.to);
   const bounds = range ? vietnamDayBounds(range) : null;
   const inInstantRange = (t: Date) => !bounds || (t >= bounds.start && t < bounds.end);
+  const byDate = <T>(rows: Iterable<T>, key: (r: T) => string) =>
+    [...rows].filter((r) => inDateRange(key(r))).sort((a, b) => cmp(key(a), key(b)));
 
   const dailyMetrics: NormalizedDailyMetric[] = [];
-  for (const date of [...daily.keys()].sort()) {
+  for (const date of [...daily.byDate.keys()].sort()) {
     if (!inDateRange(date)) continue;
-    const merged = mergeDaily(date, daily.get(date)!);
-    if (merged) dailyMetrics.push(merged);
+    const merged = mergeContributions(DAILY_RULE, daily.byDate.get(date)!);
+    if (merged) dailyMetrics.push({ metricDate: date, rawPayloadId: merged.rawPayloadId, ...merged.values } as NormalizedDailyMetric);
   }
+  const fitnessMetrics: NormalizedFitnessMetric[] = [];
+  for (const date of [...fitness.byDate.keys()].sort()) {
+    if (!inDateRange(date)) continue;
+    const merged = mergeContributions(FITNESS_RULE, fitness.byDate.get(date)!);
+    if (merged) fitnessMetrics.push({ metricDate: date, rawPayloadId: merged.rawPayloadId, ...merged.values } as NormalizedFitnessMetric);
+  }
+
+  const keptActivities = [...activities.values()]
+    .filter((a) => inInstantRange(a.startAt))
+    .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId));
 
   return {
     dailyMetrics,
-    sleeps: [...sleeps.values()].filter((s) => inDateRange(s.sleepDate)).sort((a, b) => cmp(a.sleepDate, b.sleepDate)),
+    sleeps: byDate(sleeps.values(), (s) => s.sleepDate),
     hrSamples: mergeHrSamples(hrCandidates)
       .filter((s) => inInstantRange(s.ts))
-      .map((s): NormalizedHrSample => ({ ts: s.ts, bpm: s.bpm, rawPayloadId: s.rawPayloadId })),
-    activities: [...activities.values()]
-      .filter((a) => inInstantRange(a.startAt))
-      .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
-    vo2Max: [...vo2Max.values()].filter((v) => inDateRange(v.metricDate)).sort((a, b) => cmp(a.metricDate, b.metricDate)),
-    fitnessAge: [...fitnessAge.values()]
-      .filter((v) => inDateRange(v.metricDate))
-      .sort((a, b) => cmp(a.metricDate, b.metricDate)),
+      .map((s) => ({ ts: s.ts, bpm: s.bpm, rawPayloadId: s.rawPayloadId })),
+    activities: keptActivities,
+    daySeries: [...series.values()]
+      .filter((s) => inDateRange(s.metricDate))
+      .sort((a, b) => cmp(a.metricDate, b.metricDate) || cmp(a.kind, b.kind)),
+    // Chi tiết chỉ cho buổi tập còn trong kết quả (buổi bị xoá khỏi nguồn mất cả chi tiết).
+    activityDetails: keptActivities.map((a) =>
+      buildActivityDetail({
+        sourceActivityId: a.sourceActivityId,
+        startAt: a.startAt,
+        search: activitySearchItems.get(a.sourceActivityId)!,
+        detail: activityDetailPayloads.get(a.sourceActivityId) ?? null,
+      }),
+    ),
+    fitnessMetrics,
+    bodyMeasurements: byDate(bodies.values(), (b) => b.measureDate),
+    cycleDays: byDate(cycles.values(), (c) => c.cycleDate),
   };
 }
 
@@ -621,6 +763,8 @@ export interface NormalizedHrProfile {
   zone3FloorBpm: number | null;
   zone4FloorBpm: number | null;
   zone5FloorBpm: number | null;
+  /** Cách Garmin chia vùng (`trainingMethod`), nhãn thô. */
+  trainingMethod: string | null;
 }
 
 /** Số nguyên trong `[min, max]`, ngoài khoảng hoặc vắng thì `null`. */
@@ -670,5 +814,6 @@ export function normalizeGarminHrProfile(rawPayloads: readonly GarminRawPayloadR
     zone3FloorBpm: floor(2),
     zone4FloorBpm: floor(3),
     zone5FloorBpm: floor(4),
+    trainingMethod: str(set.trainingMethod),
   };
 }

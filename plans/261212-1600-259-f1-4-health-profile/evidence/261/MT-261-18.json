@@ -1,0 +1,33 @@
+{
+  "h1": "Kết quả xét nghiệm",
+  "intro": "Kết quả xét nghiệm\n\nTheo dõi số trên phiếu khám của bạn. Kinetiq không chẩn đoán và không dùng các số này để tính điểm.",
+  "actions": [
+    "Nhập tay"
+  ],
+  "care": "Nên liên hệ cơ sở y tế | Có 3 kết quả nằm ngoài khoảng tham chiếu in trên phiếu. Điều này chưa có nghĩa là bạn có bệnh. Hãy hỏi bác sĩ hoặc nơi đã làm xét nghiệm để được giải thích.",
+  "visits": [
+    {
+      "h2": "05/12/2026",
+      "head": "05/12/2026 | Bệnh viện Đại học Y Dược TP.HCM · 9 chỉ số",
+      "rows": [
+        "Glucose lúc đói | Tham chiếu 3,9–6,4 mmol/L | Tham chiếu từ 3,9 đến 6,4 mmol/L | 5,8 mmol/L",
+        "HbA1c | Tham chiếu 4–6 % | Tham chiếu từ 4 đến 6 % | 5,6 %",
+        "Cholesterol toàn phần | Tham chiếu ≤ 5,2 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 5,2 mmol/L | Ngoài khoảng tham chiếu | 5,8 mmol/L",
+        "LDL-C | Tham chiếu ≤ 3,4 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 3,4 mmol/L | 3,1 mmol/L",
+        "HDL-C | Tham chiếu ≥ 1,03 mmol/L | Tham chiếu lớn hơn hoặc bằng 1,03 mmol/L | 1,24 mmol/L",
+        "Triglycerid | Tham chiếu ≤ 1,7 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 1,7 mmol/L | Ngoài khoảng tham chiếu | 1,9 mmol/L",
+        "Huyết áp tâm thu | Phiếu không ghi khoảng tham chiếu | 128 mmHg",
+        "Acid uric | Tham chiếu 202–416 µmol/L | Tham chiếu từ 202 đến 416 µmol/L | 412 µmol/L",
+        "ALT (GPT) | Tham chiếu ≤ 40 U/L | Tham chiếu nhỏ hơn hoặc bằng 40 U/L | 32 U/L"
+      ]
+    },
+    {
+      "h2": "14/06/2026",
+      "head": "14/06/2026 | Phòng khám Đa khoa Hoà Hảo · 2 chỉ số",
+      "rows": [
+        "Glucose lúc đói | Tham chiếu 3,9–6,4 mmol/L | Tham chiếu từ 3,9 đến 6,4 mmol/L | 5,6 mmol/L",
+        "Vitamin D (25-OH) | Tham chiếu 30–100 ng/mL | Tham chiếu từ 30 đến 100 ng/mL | Ngoài khoảng tham chiếu | 24 ng/mL"
+      ]
+    }
+  ]
+}

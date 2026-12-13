@@ -48,3 +48,10 @@ describe("OpenAPI: điểm", () => {
   it.todo("components.schemas có ScoreDay, RecoveryScoreDetail, SleepScoreDetail, StrainScoreDetail, ScoreCalibration, ScoreFlag");
   it.todo("biên: không xuất schema lưu Stored…Components (chỉ dùng nội bộ giữa worker và API)");
 });
+
+describe("OpenAPI: kết quả xét nghiệm", () => {
+  it.todo("có GET, POST /api/me/lab-results và PATCH, DELETE /api/me/lab-results/{id}, đều yêu cầu phiên");
+  it.todo("GET trả 200 LabResultListResponse; POST nhận CreateLabResultsRequest và trả 201 LabResultListResponse");
+  it.todo("PATCH nhận UpdateLabResultRequest, trả 200 LabResult; PATCH và DELETE khai báo 404 ApiError; DELETE trả 204");
+  it.todo("components.schemas có LabResult, LabAnalyte với đủ 13 mã, LabResultSource, CreateLabResultItem");
+});

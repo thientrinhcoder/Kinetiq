@@ -1,6 +1,6 @@
 {
-  "id": "ab105471-4f8a-452f-9f63-e29c519f7dcc",
-  "prevId": "6c7e956b-5145-4609-b222-6fc4c891f4db",
+  "id": "2a7a04d1-6dac-4009-bc67-0044a32d0bb0",
+  "prevId": "8dfa2e0e-e9b3-4ca6-8a3e-122e78c1876e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -859,12 +859,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "training_load": {
-          "name": "training_load",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -954,10 +948,764 @@
         "activities_duration_check": {
           "name": "activities_duration_check",
           "value": "\"activities\".\"duration_seconds\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.activity_details": {
+      "name": "activity_details",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
-        "activities_training_load_check": {
-          "name": "activities_training_load_check",
-          "value": "\"activities\".\"training_load\" is null or \"activities\".\"training_load\" >= 0"
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'garmin'"
+        },
+        "source_activity_id": {
+          "name": "source_activity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw_payload_id": {
+          "name": "raw_payload_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_at": {
+          "name": "start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detail_fetched": {
+          "name": "detail_fetched",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_pr": {
+          "name": "is_pr",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lap_count": {
+          "name": "lap_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moving_seconds": {
+          "name": "moving_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "elapsed_seconds": {
+          "name": "elapsed_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "speed_avg_mps": {
+          "name": "speed_avg_mps",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "speed_max_mps": {
+          "name": "speed_max_mps",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gap_mps": {
+          "name": "gap_mps",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_min_bpm": {
+          "name": "hr_min_bpm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_avg_w": {
+          "name": "power_avg_w",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_max_w": {
+          "name": "power_max_w",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_norm_w": {
+          "name": "power_norm_w",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_zone_1_seconds": {
+          "name": "power_zone_1_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_zone_2_seconds": {
+          "name": "power_zone_2_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_zone_3_seconds": {
+          "name": "power_zone_3_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_zone_4_seconds": {
+          "name": "power_zone_4_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "power_zone_5_seconds": {
+          "name": "power_zone_5_seconds",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cadence_avg_spm": {
+          "name": "cadence_avg_spm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cadence_max_spm": {
+          "name": "cadence_max_spm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ground_contact_ms": {
+          "name": "ground_contact_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vertical_oscillation_cm": {
+          "name": "vertical_oscillation_cm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vertical_ratio_pct": {
+          "name": "vertical_ratio_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stride_length_cm": {
+          "name": "stride_length_cm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "elevation_gain_m": {
+          "name": "elevation_gain_m",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "elevation_loss_m": {
+          "name": "elevation_loss_m",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "elevation_min_m": {
+          "name": "elevation_min_m",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "elevation_max_m": {
+          "name": "elevation_max_m",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "te_aerobic": {
+          "name": "te_aerobic",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "te_anaerobic": {
+          "name": "te_anaerobic",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "te_label": {
+          "name": "te_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vendor_load": {
+          "name": "vendor_load",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal": {
+          "name": "kcal",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal_bmr": {
+          "name": "kcal_bmr",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "intensity_minutes_moderate": {
+          "name": "intensity_minutes_moderate",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "intensity_minutes_vigorous": {
+          "name": "intensity_minutes_vigorous",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body_battery_delta": {
+          "name": "body_battery_delta",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "water_loss_ml": {
+          "name": "water_loss_ml",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stamina_begin_pct": {
+          "name": "stamina_begin_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stamina_end_pct": {
+          "name": "stamina_end_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stamina_min_pct": {
+          "name": "stamina_min_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "impact_load": {
+          "name": "impact_load",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "temp_avg_c": {
+          "name": "temp_avg_c",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "temp_min_c": {
+          "name": "temp_min_c",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "temp_max_c": {
+          "name": "temp_max_c",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recovery_hr_bpm": {
+          "name": "recovery_hr_bpm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rpe": {
+          "name": "rpe",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "feel": {
+          "name": "feel",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compliance_pct": {
+          "name": "compliance_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total_sets": {
+          "name": "total_sets",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total_reps": {
+          "name": "total_reps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "splits": {
+          "name": "splits",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "best_splits": {
+          "name": "best_splits",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "strength_sets": {
+          "name": "strength_sets",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "activity_details_user_id_user_id_fk": {
+          "name": "activity_details_user_id_user_id_fk",
+          "tableFrom": "activity_details",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "activity_details_activity_fk": {
+          "name": "activity_details_activity_fk",
+          "tableFrom": "activity_details",
+          "tableTo": "activities",
+          "columnsFrom": [
+            "user_id",
+            "source",
+            "source_activity_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "source",
+            "source_activity_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "activity_details_raw_payload_fk": {
+          "name": "activity_details_raw_payload_fk",
+          "tableFrom": "activity_details",
+          "tableTo": "raw_payloads",
+          "columnsFrom": [
+            "user_id",
+            "raw_payload_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "activity_details_natural_key": {
+          "name": "activity_details_natural_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "source",
+            "source_activity_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "activity_details_source_check": {
+          "name": "activity_details_source_check",
+          "value": "\"activity_details\".\"source\" in ('garmin')"
+        },
+        "activity_details_lists_check": {
+          "name": "activity_details_lists_check",
+          "value": "jsonb_typeof(\"activity_details\".\"splits\") = 'array' and jsonb_typeof(\"activity_details\".\"best_splits\") = 'array' and jsonb_typeof(\"activity_details\".\"strength_sets\") = 'array'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.body_measurements": {
+      "name": "body_measurements",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'garmin'"
+        },
+        "measure_date": {
+          "name": "measure_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw_payload_id": {
+          "name": "raw_payload_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "measured_at": {
+          "name": "measured_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_kg": {
+          "name": "weight_kg",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bmi": {
+          "name": "bmi",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body_fat_pct": {
+          "name": "body_fat_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body_water_pct": {
+          "name": "body_water_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bone_mass_kg": {
+          "name": "bone_mass_kg",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "muscle_mass_kg": {
+          "name": "muscle_mass_kg",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visceral_fat": {
+          "name": "visceral_fat",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metabolic_age": {
+          "name": "metabolic_age",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physique_rating": {
+          "name": "physique_rating",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "body_measurements_user_id_user_id_fk": {
+          "name": "body_measurements_user_id_user_id_fk",
+          "tableFrom": "body_measurements",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "body_measurements_raw_payload_fk": {
+          "name": "body_measurements_raw_payload_fk",
+          "tableFrom": "body_measurements",
+          "tableTo": "raw_payloads",
+          "columnsFrom": [
+            "user_id",
+            "raw_payload_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "body_measurements_natural_key": {
+          "name": "body_measurements_natural_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "source",
+            "measure_date"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "body_measurements_source_check": {
+          "name": "body_measurements_source_check",
+          "value": "\"body_measurements\".\"source\" in ('garmin')"
+        },
+        "body_measurements_weight_check": {
+          "name": "body_measurements_weight_check",
+          "value": "\"body_measurements\".\"weight_kg\" is null or \"body_measurements\".\"weight_kg\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cycle_days": {
+      "name": "cycle_days",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'garmin'"
+        },
+        "cycle_date": {
+          "name": "cycle_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw_payload_id": {
+          "name": "raw_payload_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phase": {
+          "name": "phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "day_in_cycle": {
+          "name": "day_in_cycle",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cycle_start": {
+          "name": "cycle_start",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "predicted": {
+          "name": "predicted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cycle_days_user_id_user_id_fk": {
+          "name": "cycle_days_user_id_user_id_fk",
+          "tableFrom": "cycle_days",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cycle_days_raw_payload_fk": {
+          "name": "cycle_days_raw_payload_fk",
+          "tableFrom": "cycle_days",
+          "tableTo": "raw_payloads",
+          "columnsFrom": [
+            "user_id",
+            "raw_payload_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "cycle_days_natural_key": {
+          "name": "cycle_days_natural_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "source",
+            "cycle_date"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "cycle_days_source_check": {
+          "name": "cycle_days_source_check",
+          "value": "\"cycle_days\".\"source\" in ('garmin')"
+        },
+        "cycle_days_phase_check": {
+          "name": "cycle_days_phase_check",
+          "value": "\"cycle_days\".\"phase\" in ('menstrual', 'follicular', 'ovulation', 'luteal')"
+        },
+        "cycle_days_day_in_cycle_check": {
+          "name": "cycle_days_day_in_cycle_check",
+          "value": "\"cycle_days\".\"day_in_cycle\" >= 1"
+        },
+        "cycle_days_start_check": {
+          "name": "cycle_days_start_check",
+          "value": "\"cycle_days\".\"cycle_start\" <= \"cycle_days\".\"cycle_date\""
         }
       },
       "isRLSEnabled": false
@@ -1070,8 +1818,68 @@
           "primaryKey": false,
           "notNull": false
         },
-        "stress_max_level": {
-          "name": "stress_max_level",
+        "steps_goal": {
+          "name": "steps_goal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "distance_m": {
+          "name": "distance_m",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "floors_up": {
+          "name": "floors_up",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "floors_down": {
+          "name": "floors_down",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal_active": {
+          "name": "kcal_active",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal_resting": {
+          "name": "kcal_resting",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kcal_total": {
+          "name": "kcal_total",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "intensity_minutes_goal": {
+          "name": "intensity_minutes_goal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "water_ml": {
+          "name": "water_ml",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "water_goal_ml": {
+          "name": "water_goal_ml",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stress_max": {
+          "name": "stress_max",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
@@ -1118,27 +1926,177 @@
           "primaryKey": false,
           "notNull": false
         },
-        "calories_total": {
-          "name": "calories_total",
+        "body_battery_charged": {
+          "name": "body_battery_charged",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "calories_active": {
-          "name": "calories_active",
+        "body_battery_drained": {
+          "name": "body_battery_drained",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "calories_resting": {
-          "name": "calories_resting",
+        "body_battery_events": {
+          "name": "body_battery_events",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resp_avg_brpm": {
+          "name": "resp_avg_brpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resp_min_brpm": {
+          "name": "resp_min_brpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resp_max_brpm": {
+          "name": "resp_max_brpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resting_hr_7d_bpm": {
+          "name": "resting_hr_7d_bpm",
           "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "intensity_minutes_goal": {
-          "name": "intensity_minutes_goal",
+        "abnormal_hr_threshold_bpm": {
+          "name": "abnormal_hr_threshold_bpm",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_night_5min_high_ms": {
+          "name": "hrv_night_5min_high_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_weekly_avg_ms": {
+          "name": "hrv_weekly_avg_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_baseline_low_upper_ms": {
+          "name": "hrv_baseline_low_upper_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_baseline_balanced_low_ms": {
+          "name": "hrv_baseline_balanced_low_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_baseline_balanced_upper_ms": {
+          "name": "hrv_baseline_balanced_upper_ms",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hrv_status": {
+          "name": "hrv_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_avg_pct": {
+          "name": "spo2_avg_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_min_pct": {
+          "name": "spo2_min_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_latest_pct": {
+          "name": "spo2_latest_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_sleep_avg_pct": {
+          "name": "spo2_sleep_avg_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_avg_7d_pct": {
+          "name": "spo2_avg_7d_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sleep_need_baseline_min": {
+          "name": "sleep_need_baseline_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sleep_need_actual_min": {
+          "name": "sleep_need_actual_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sleep_need_next_min": {
+          "name": "sleep_need_next_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bedtime_window_start_min": {
+          "name": "bedtime_window_start_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bedtime_window_end_min": {
+          "name": "bedtime_window_end_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "circadian_window_start_min": {
+          "name": "circadian_window_start_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "circadian_window_midpoint_min": {
+          "name": "circadian_window_midpoint_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "circadian_window_end_min": {
+          "name": "circadian_window_end_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "circadian_last_midpoint_min": {
+          "name": "circadian_last_midpoint_min",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "circadian_status": {
+          "name": "circadian_status",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -1209,28 +2167,257 @@
         "daily_metrics_nap_seconds_check": {
           "name": "daily_metrics_nap_seconds_check",
           "value": "\"daily_metrics\".\"nap_seconds\" is null or \"daily_metrics\".\"nap_seconds\" >= 0"
-        },
-        "daily_metrics_stress_max_level_check": {
-          "name": "daily_metrics_stress_max_level_check",
-          "value": "\"daily_metrics\".\"stress_max_level\" is null or \"daily_metrics\".\"stress_max_level\" between 0 and 100"
-        },
-        "daily_metrics_calories_check": {
-          "name": "daily_metrics_calories_check",
-          "value": "(\"daily_metrics\".\"calories_total\" is null or \"daily_metrics\".\"calories_total\" >= 0) and (\"daily_metrics\".\"calories_active\" is null or \"daily_metrics\".\"calories_active\" >= 0) and (\"daily_metrics\".\"calories_resting\" is null or \"daily_metrics\".\"calories_resting\" >= 0)"
-        },
-        "daily_metrics_intensity_minutes_goal_check": {
-          "name": "daily_metrics_intensity_minutes_goal_check",
-          "value": "\"daily_metrics\".\"intensity_minutes_goal\" is null or \"daily_metrics\".\"intensity_minutes_goal\" > 0"
-        },
-        "daily_metrics_stress_seconds_check": {
-          "name": "daily_metrics_stress_seconds_check",
-          "value": "(\"daily_metrics\".\"stress_rest_seconds\" is null or \"daily_metrics\".\"stress_rest_seconds\" >= 0) and (\"daily_metrics\".\"stress_low_seconds\" is null or \"daily_metrics\".\"stress_low_seconds\" >= 0) and (\"daily_metrics\".\"stress_medium_seconds\" is null or \"daily_metrics\".\"stress_medium_seconds\" >= 0) and (\"daily_metrics\".\"stress_high_seconds\" is null or \"daily_metrics\".\"stress_high_seconds\" >= 0) and (\"daily_metrics\".\"stress_activity_seconds\" is null or \"daily_metrics\".\"stress_activity_seconds\" >= 0) and (\"daily_metrics\".\"stress_uncategorized_seconds\" is null or \"daily_metrics\".\"stress_uncategorized_seconds\" >= 0)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.daily_vo2max": {
-      "name": "daily_vo2max",
+    "public.day_series": {
+      "name": "day_series",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'garmin'"
+        },
+        "metric_date": {
+          "name": "metric_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "raw_payload_id": {
+          "name": "raw_payload_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "points": {
+          "name": "points",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "day_series_user_id_user_id_fk": {
+          "name": "day_series_user_id_user_id_fk",
+          "tableFrom": "day_series",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "day_series_raw_payload_fk": {
+          "name": "day_series_raw_payload_fk",
+          "tableFrom": "day_series",
+          "tableTo": "raw_payloads",
+          "columnsFrom": [
+            "user_id",
+            "raw_payload_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "day_series_natural_key": {
+          "name": "day_series_natural_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "source",
+            "metric_date",
+            "kind"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "day_series_source_check": {
+          "name": "day_series_source_check",
+          "value": "\"day_series\".\"source\" in ('garmin')"
+        },
+        "day_series_kind_check": {
+          "name": "day_series_kind_check",
+          "value": "\"day_series\".\"kind\" in ('hrv', 'body_battery', 'spo2', 'hr_abnormal')"
+        },
+        "day_series_points_check": {
+          "name": "day_series_points_check",
+          "value": "jsonb_typeof(\"day_series\".\"points\") = 'array'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.derived_days": {
+      "name": "derived_days",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metric_date": {
+          "name": "metric_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "algo_version": {
+          "name": "algo_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "summary": {
+          "name": "summary",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "series": {
+          "name": "series",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calibration": {
+          "name": "calibration",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "carry": {
+          "name": "carry",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "computed_at": {
+          "name": "computed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "derived_days_user_id_user_id_fk": {
+          "name": "derived_days_user_id_user_id_fk",
+          "tableFrom": "derived_days",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "derived_days_natural_key": {
+          "name": "derived_days_natural_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "metric_date",
+            "kind",
+            "algo_version"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "derived_days_kind_check": {
+          "name": "derived_days_kind_check",
+          "value": "\"derived_days\".\"kind\" in ('stress', 'energy')"
+        },
+        "derived_days_summary_check": {
+          "name": "derived_days_summary_check",
+          "value": "jsonb_typeof(\"derived_days\".\"summary\") = 'object'"
+        },
+        "derived_days_series_check": {
+          "name": "derived_days_series_check",
+          "value": "jsonb_typeof(\"derived_days\".\"series\") = 'array'"
+        },
+        "derived_days_calibration_check": {
+          "name": "derived_days_calibration_check",
+          "value": "jsonb_typeof(\"derived_days\".\"calibration\") = 'object'"
+        },
+        "derived_days_carry_check": {
+          "name": "derived_days_carry_check",
+          "value": "(\"derived_days\".\"kind\" = 'energy' and jsonb_typeof(\"derived_days\".\"carry\") = 'object') or (\"derived_days\".\"kind\" = 'stress' and \"derived_days\".\"carry\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.fitness_metrics": {
+      "name": "fitness_metrics",
       "schema": "",
       "columns": {
         "id": {
@@ -1265,15 +2452,57 @@
           "primaryKey": false,
           "notNull": false
         },
-        "vo2max_precise": {
-          "name": "vo2max_precise",
+        "vo2max": {
+          "name": "vo2max",
           "type": "real",
           "primaryKey": false,
           "notNull": false
         },
-        "vo2max_value": {
-          "name": "vo2max_value",
+        "vo2max_cycling": {
+          "name": "vo2max_cycling",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fitness_age": {
+          "name": "fitness_age",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fitness_age_previous": {
+          "name": "fitness_age_previous",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "chronological_age": {
+          "name": "chronological_age",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fitness_age_bmi": {
+          "name": "fitness_age_bmi",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fitness_age_rhr_bpm": {
+          "name": "fitness_age_rhr_bpm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vigorous_days_avg": {
+          "name": "vigorous_days_avg",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vigorous_minutes_avg": {
+          "name": "vigorous_minutes_avg",
+          "type": "real",
           "primaryKey": false,
           "notNull": false
         },
@@ -1294,9 +2523,9 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "daily_vo2max_user_id_user_id_fk": {
-          "name": "daily_vo2max_user_id_user_id_fk",
-          "tableFrom": "daily_vo2max",
+        "fitness_metrics_user_id_user_id_fk": {
+          "name": "fitness_metrics_user_id_user_id_fk",
+          "tableFrom": "fitness_metrics",
           "tableTo": "user",
           "columnsFrom": [
             "user_id"
@@ -1307,9 +2536,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "daily_vo2max_raw_payload_fk": {
-          "name": "daily_vo2max_raw_payload_fk",
-          "tableFrom": "daily_vo2max",
+        "fitness_metrics_raw_payload_fk": {
+          "name": "fitness_metrics_raw_payload_fk",
+          "tableFrom": "fitness_metrics",
           "tableTo": "raw_payloads",
           "columnsFrom": [
             "user_id",
@@ -1325,8 +2554,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "daily_vo2max_natural_key": {
-          "name": "daily_vo2max_natural_key",
+        "fitness_metrics_natural_key": {
+          "name": "fitness_metrics_natural_key",
           "nullsNotDistinct": false,
           "columns": [
             "user_id",
@@ -1337,21 +2566,9 @@
       },
       "policies": {},
       "checkConstraints": {
-        "daily_vo2max_source_check": {
-          "name": "daily_vo2max_source_check",
-          "value": "\"daily_vo2max\".\"source\" in ('garmin')"
-        },
-        "daily_vo2max_precise_check": {
-          "name": "daily_vo2max_precise_check",
-          "value": "\"daily_vo2max\".\"vo2max_precise\" is null or \"daily_vo2max\".\"vo2max_precise\" > 0"
-        },
-        "daily_vo2max_value_check": {
-          "name": "daily_vo2max_value_check",
-          "value": "\"daily_vo2max\".\"vo2max_value\" is null or \"daily_vo2max\".\"vo2max_value\" > 0"
-        },
-        "daily_vo2max_has_value_check": {
-          "name": "daily_vo2max_has_value_check",
-          "value": "\"daily_vo2max\".\"vo2max_precise\" is not null or \"daily_vo2max\".\"vo2max_value\" is not null"
+        "fitness_metrics_source_check": {
+          "name": "fitness_metrics_source_check",
+          "value": "\"fitness_metrics\".\"source\" in ('garmin')"
         }
       },
       "isRLSEnabled": false
@@ -2139,6 +3356,72 @@
           "primaryKey": false,
           "notNull": false
         },
+        "unmeasurable_seconds": {
+          "name": "unmeasurable_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avg_hr_bpm": {
+          "name": "avg_hr_bpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_respiration_brpm": {
+          "name": "min_respiration_brpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_respiration_brpm": {
+          "name": "max_respiration_brpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_spo2_pct": {
+          "name": "min_spo2_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_spo2_pct": {
+          "name": "max_spo2_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_avg_hr_bpm": {
+          "name": "spo2_avg_hr_bpm",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avg_stress": {
+          "name": "avg_stress",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deep_pct": {
+          "name": "deep_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "light_pct": {
+          "name": "light_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rem_pct": {
+          "name": "rem_pct",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -2390,6 +3673,12 @@
         "zone5_floor_bpm": {
           "name": "zone5_floor_bpm",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "training_method": {
+          "name": "training_method",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PasskeyAdminBanner } from "@/components/auth/passkey-admin-banner";
 import { ActivityList } from "@/components/today/activity-list";
 import { DateStepper } from "@/components/today/date-stepper";
+import { EnergyCard } from "@/components/today/energy-card";
 import { JournalButton } from "@/components/today/journal-button";
 import { MetricGrid } from "@/components/today/metric-grid";
 import { RecommendationCard } from "@/components/today/recommendation-card";
@@ -79,6 +80,7 @@ async function TodayDay({ date, today, scenario }: TodayDayProps) {
       <PasskeyAdminBanner />
       <ScoreRow date={date} today={data} />
       <RecommendationCard data={data} heading={recommendationHeading(date, today)} />
+      <EnergyCard energy={data.kinetiqEnergy} date={date} today={today} />
       <MetricGrid metrics={data.metrics} calibration={data.calibration} />
       <ActivityList activities={data.activities} isToday={date === today} />
       <JournalButton />

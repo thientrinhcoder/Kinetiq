@@ -1,0 +1,15 @@
+daily_metrics|30|30|30|30|30|30|30|30|30|14|14|30|30|30|30|30|30|30|29|30|30|24|30|30|30|28|28|28|20|30|30|30|30|24|30
+sleeps|24|24|24|24|24|20|20|20|24|24|24|24
+day_series|body_battery|30|4|6
+day_series|hr_abnormal|1|2|2
+day_series|hrv|24|61|108
+day_series|nap|10|1|2
+day_series|spo2|28|1|8
+activity_details|18|18|18|12|18|6|6|6|6|6|9|18|18|18|18|6|6|1|2|6|6|2
+fitness_metrics|5|4|0|1|1|1|1|1|1
+body_measurements|10|10|10|10|10|10|0|10|t
+cycle_days|menstrual|5|1|5
+cycle_days|follicular|6|6|11
+cycle_days|ovulation|8|12|17
+cycle_days|luteal|11|18|28
+source_hr_profiles|t

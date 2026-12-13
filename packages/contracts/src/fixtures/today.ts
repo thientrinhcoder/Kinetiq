@@ -1,5 +1,6 @@
 import { DEFAULT_TIMEZONE } from "../common.js";
 import { TodayResponseSchema } from "../today.js";
+import { energyCalibrationForDay } from "../derived.js";
 
 /** Người dùng đã đủ 14 ngày nền, ngủ khá, hồi phục vùng xanh, có hai hoạt động và khuyến nghị đầy đủ. */
 export const todayReadyFixture = TodayResponseSchema.parse({
@@ -18,7 +19,7 @@ export const todayReadyFixture = TodayResponseSchema.parse({
     { key: "resting_hr", value: 54, unit: "bpm", deltaFromBaseline: -2, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "sleep_duration", value: 432, unit: "min", deltaFromBaseline: 18, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "steps", value: 8432, unit: "steps", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
-    { key: "stress", value: 28, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "balanced", asOfDate: null },
+    { key: "stress", value: 28, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "low", asOfDate: null },
     { key: "calories", value: 2410, unit: "kcal", deltaFromBaseline: null, secondaryValue: 640, qualifier: null, asOfDate: null },
     { key: "heart_rate", value: 48, unit: "bpm", deltaFromBaseline: null, secondaryValue: 156, qualifier: null, asOfDate: null },
     { key: "vo2max", value: 52.4, unit: "ml_kg_min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: "2026-11-28" },
@@ -94,7 +95,7 @@ export const todayLearningFixture = TodayResponseSchema.parse({
     { key: "resting_hr", value: 63, unit: "bpm", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "sleep_duration", value: 365, unit: "min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "steps", value: 5210, unit: "steps", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
-    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "stressful", asOfDate: null },
+    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "low", asOfDate: null },
     { key: "calories", value: 2180, unit: "kcal", deltaFromBaseline: null, secondaryValue: 410, qualifier: null, asOfDate: null },
     { key: "heart_rate", value: 51, unit: "bpm", deltaFromBaseline: null, secondaryValue: 132, qualifier: null, asOfDate: null },
     { key: "vo2max", value: null, unit: "ml_kg_min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
@@ -153,7 +154,7 @@ export const todayProvisionalFixture = TodayResponseSchema.parse({
     { key: "resting_hr", value: 58, unit: "bpm", deltaFromBaseline: 1, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "sleep_duration", value: 402, unit: "min", deltaFromBaseline: -12, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "steps", value: 6718, unit: "steps", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
-    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "stressful", asOfDate: null },
+    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "low", asOfDate: null },
     { key: "calories", value: 2180, unit: "kcal", deltaFromBaseline: null, secondaryValue: 410, qualifier: null, asOfDate: null },
     { key: "heart_rate", value: 51, unit: "bpm", deltaFromBaseline: null, secondaryValue: 132, qualifier: null, asOfDate: null },
     { key: "vo2max", value: 51.9, unit: "ml_kg_min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
@@ -215,7 +216,7 @@ export const todayAlertFixture = TodayResponseSchema.parse({
     { key: "resting_hr", value: 56, unit: "bpm", deltaFromBaseline: 3, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "sleep_duration", value: 389, unit: "min", deltaFromBaseline: -25, secondaryValue: null, qualifier: null, asOfDate: null },
     { key: "steps", value: 7104, unit: "steps", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
-    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "stressful", asOfDate: null },
+    { key: "stress", value: 41, unit: "level", deltaFromBaseline: null, secondaryValue: null, qualifier: "low", asOfDate: null },
     { key: "calories", value: 2180, unit: "kcal", deltaFromBaseline: null, secondaryValue: 410, qualifier: null, asOfDate: null },
     { key: "heart_rate", value: 51, unit: "bpm", deltaFromBaseline: null, secondaryValue: 132, qualifier: null, asOfDate: null },
     { key: "vo2max", value: 51.9, unit: "ml_kg_min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null },
@@ -251,4 +252,44 @@ export const todayAlertFixture = TodayResponseSchema.parse({
   },
   activities: [],
   updatedAt: "2026-12-01T08:20:00+07:00",
+});
+
+/**
+ * Như `todayReadyFixture`, kèm thẻ Năng lượng Kinetiq (`kinetiqEnergy`) và Căng thẳng hôm qua 34 (Thấp). Năng lượng theo test vector
+ * Spec §17.3 tới 16:12: ngủ từ 23:00 đêm qua nạp 63,9 (dậy 94), thức 10 giờ tiêu 36,0 còn 58 (Ổn); cùng cửa
+ * sổ và cùng số với `energyDayTestVectorFixture` tại thời điểm đó.
+ */
+export const todayEnergyFixture = TodayResponseSchema.parse({
+  ...todayReadyFixture,
+  updatedAt: "2026-12-01T16:12:00+07:00",
+  kinetiqEnergy: {
+    atWake: 93.9,
+    current: 57.9,
+    band: "ok",
+    charged: 63.9,
+    drained: 36,
+    calibration: energyCalibrationForDay(22),
+    vendorBodyBattery: 61,
+    updatedAt: "2026-12-01T16:12:00+07:00",
+  },
+  stressYesterday: { avg: 34.2, band: "low", lowWear: false },
+});
+
+/**
+ * Người mới, ngày đầu có dữ liệu: Năng lượng `Đang hiệu chỉnh` (đã trọn 0/3 ngày), khởi tạo E = 50 lúc
+ * mẫu đầu tiên 07:15 nên chưa nạp, chưa tiêu; chưa có Căng thẳng hôm qua.
+ */
+export const todayEnergyCalibratingFixture = TodayResponseSchema.parse({
+  ...todayLearningFixture,
+  kinetiqEnergy: {
+    atWake: null,
+    current: 50,
+    band: "low",
+    charged: 0,
+    drained: 0,
+    calibration: energyCalibrationForDay(1),
+    vendorBodyBattery: null,
+    updatedAt: "2026-12-01T07:15:00+07:00",
+  },
+  stressYesterday: null,
 });

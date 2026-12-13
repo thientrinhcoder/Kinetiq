@@ -1,0 +1,79 @@
+{
+  "description": "Chu kỳ 28 ngày bắt đầu 03/10/2026, hành kinh 5 ngày, cửa sổ thụ thai từ ngày 12 dài 6 ngày; payload chỉ quyết định các ngày trong cửa sổ của nó",
+  "options": {
+    "range": {
+      "from": "2026-10-14",
+      "to": "2026-10-18"
+    }
+  },
+  "rawPayloads": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "endpoint": "menstrual-summary",
+      "windowStart": "2026-10-03",
+      "windowEnd": "2026-10-30",
+      "payload": {
+        "periodStartDate": "2026-10-03",
+        "cycleLength": 28,
+        "periodLength": 5,
+        "fertileWindowStart": 12,
+        "lengthOfFertileWindow": 6,
+        "dayInCycle": 28,
+        "isPredictedCycle": false
+      },
+      "fetchedAt": "2026-11-10T21:00:00.000Z"
+    }
+  ],
+  "expected": {
+    "dailyMetrics": [],
+    "sleeps": [],
+    "hrSamples": [],
+    "activities": [],
+    "daySeries": [],
+    "activityDetails": [],
+    "fitnessMetrics": [],
+    "bodyMeasurements": [],
+    "cycleDays": [
+      {
+        "cycleDate": "2026-10-14",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "phase": "ovulation",
+        "dayInCycle": 12,
+        "cycleStart": "2026-10-03",
+        "predicted": false
+      },
+      {
+        "cycleDate": "2026-10-15",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "phase": "ovulation",
+        "dayInCycle": 13,
+        "cycleStart": "2026-10-03",
+        "predicted": false
+      },
+      {
+        "cycleDate": "2026-10-16",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "phase": "ovulation",
+        "dayInCycle": 14,
+        "cycleStart": "2026-10-03",
+        "predicted": false
+      },
+      {
+        "cycleDate": "2026-10-17",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "phase": "ovulation",
+        "dayInCycle": 15,
+        "cycleStart": "2026-10-03",
+        "predicted": false
+      },
+      {
+        "cycleDate": "2026-10-18",
+        "rawPayloadId": "00000000-0000-4000-8000-000000000001",
+        "phase": "ovulation",
+        "dayInCycle": 16,
+        "cycleStart": "2026-10-03",
+        "predicted": false
+      }
+    ]
+  }
+}

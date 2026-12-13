@@ -1,0 +1,64 @@
+{
+ "key": "lifestyle-full",
+ "story": "102",
+ "cases": [
+  "MT-102-01",
+  "MT-102-02",
+  "MT-102-03",
+  "MT-102-05",
+  "MT-102-07",
+  "MT-102-08",
+  "MT-104-02"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/sinh-hoat?ngay=2026-12-01",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Sinh hoạt và cơ thể"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 181,
+  "slots": [
+   "back",
+   "title",
+   "date-stepper",
+   "range",
+   "activity",
+   "body",
+   "cycle-phase",
+   "body-composition",
+   "water",
+   "unsupported"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [
+  "8.432 bước",
+  "8,9 km",
+  "Calo nghỉ 1.620 kcal"
+ ],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 28
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/sinh-hoat?ngay=2026-12-01",
+ "verdict": "Lỗi",
+ "evidence": "evidence/102/MT-102-02-430x932.png"
+}

@@ -1,6 +1,7 @@
 // Lệnh `pnpm --filter @kinetiq/worker renormalize -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD [--compare]`:
-// xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn. `--compare` in
-// băm nội dung sáu bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau thì mã thoát 1.
+// xoá dòng chuẩn hoá của khoảng rồi chuẩn hoá lại từ `raw_payloads`, không gọi nguồn (lấp lịch sử cho bảng,
+// cột mới). `--compare` in băm nội dung chín bảng (bỏ id, created_at, updated_at) trước và sau; khác nhau
+// thì mã thoát 1.
 // Chuẩn hoá lại đổi dữ liệu nền của điểm (tải buổi, HRV Status, VO2 max, calo, stress…), nên xong thì xếp
 // tính lại điểm lịch sử từ `--from` tới ngày dữ liệu muộn nhất (cần worker đang chạy để tính); `--no-recompute`
 // bỏ bước này khi muốn chuẩn hoá nhiều khoảng rồi tự chạy `scores:recompute-all -- --force` một lần.
@@ -8,7 +9,7 @@ import { createDatabase } from "@kinetiq/db";
 import { resolveHistoryAlgoVersion } from "../scores/history-algo-version.js";
 import { startHistoryRecompute } from "../scores/history-recompute.js";
 import { renormalize } from "../sync/renormalize.js";
-import { NORMALIZED_TABLES } from "../sync/normalized-store.js";
+import { NORMALIZED_TABLES, type NormalizedCounts, type NormalizedTable } from "../sync/normalized-store.js";
 import { parseCommonArgs, requireDatabaseUrl } from "./cli-args.js";
 import { withSenderBoss } from "./sender-boss.js";
 
@@ -22,13 +23,16 @@ async function main(): Promise<number> {
   try {
     console.log(`Chuẩn hoá lại ${args.userId} (${args.source}) từ ${args.from} tới ${args.to}…`);
     const result = await renormalize(db, { ...args });
-    const counts = (c: typeof result.deleted) => ({
+    const counts = (c: NormalizedCounts): Record<NormalizedTable, number> => ({
       daily_metrics: c.dailyMetrics,
       sleeps: c.sleeps,
       hr_samples: c.hrSamples,
       activities: c.activities,
-      daily_vo2max: c.vo2Max,
-      daily_fitness_age: c.fitnessAge,
+      day_series: c.daySeries,
+      activity_details: c.activityDetails,
+      fitness_metrics: c.fitnessMetrics,
+      body_measurements: c.bodyMeasurements,
+      cycle_days: c.cycleDays,
     });
     const deleted = counts(result.deleted);
     const written = counts(result.written);
@@ -59,7 +63,7 @@ async function main(): Promise<number> {
         console.error(`KHÁC ở: ${result.differences.join(", ")}`);
         return 1;
       }
-      console.log("Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả sáu bảng.");
+      console.log(`Giống hệt: chuẩn hoá lại cho cùng nội dung ở cả ${NORMALIZED_TABLES.length} bảng.`);
     }
     if (!args.recompute) {
       console.log("Bỏ qua tính lại điểm (--no-recompute): chạy scores:recompute-all -- --force sau khi chuẩn hoá xong.");

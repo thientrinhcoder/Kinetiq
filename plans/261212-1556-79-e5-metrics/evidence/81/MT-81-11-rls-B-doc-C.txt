@@ -1,0 +1,15 @@
+BEGIN
+SET
+7H0baHoTQOqJDYyM7YbTBYwuD9Vn7Aqn|member
+B đọc của C|0|0|0|0|0|0
+UPDATE 0
+DELETE 0
+SAVEPOINT
+ROLLBACK
+ERROR:  new row violates row-level security policy for table "cycle_days"
+ROLLBACK
+BEGIN
+SET
+lonEB8yYsT9mV4NHLYejHNmdX4Pllc9J|member
+C đọc của C|93|18|5|10|30
+ROLLBACK

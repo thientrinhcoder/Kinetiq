@@ -95,9 +95,22 @@ export function intensityGoalItem(
   return `${lead}: thêm ${plan.sessions.count} buổi vùng 2 × ${plan.sessions.minutes} phút`;
 }
 
+/** §10.6: thở chậm, nghỉ khi Năng lượng thấp; câu đầu thay cho dải xanh khi Năng lượng 14:00 thấp. */
+export const STRESS_ENERGY_ITEMS = {
+  breathing: (clock: string) =>
+    `Thở chậm ${RECOMMEND.stress.minutes} phút, khoảng ${RECOMMEND.stress.breathsPerMin} nhịp/phút, lúc ${clock}`,
+  rest: (level: number) =>
+    `Năng lượng lúc 14:00 còn ${fmtInt(level)}: nghỉ ${RECOMMEND.energy.restMin}–${RECOMMEND.energy.restMax} phút`,
+  lowEnergyTraining: "Vùng 1–2 nhẹ, không tập cường độ cao hôm nay",
+  lowEnergyHeadline: "Năng lượng thấp: hôm nay tập nhẹ",
+};
+
 export const SKIPPED_REASONS = {
   recoveryZone: "Chưa có điểm Hồi phục",
   stressEnergy: "Chưa có điểm Căng thẳng và Năng lượng",
+  stressYesterday: "Chưa có Căng thẳng hôm qua",
+  stressBaseline: "Chưa đủ 7 ngày để có nền Căng thẳng",
+  energyAt1400: "Chưa có Năng lượng lúc 14:00",
   journalHabits: "Chưa có nhật ký",
   weight: "Chưa có cân nặng",
   bedtime: "Chưa có giờ nên đi ngủ",

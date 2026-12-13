@@ -1,0 +1,66 @@
+{
+ "key": "activity-strength",
+ "story": "92",
+ "cases": [
+  "MT-90-13",
+  "MT-92-06",
+  "MT-92-05"
+ ],
+ "size": "430x932",
+ "url": "/chi-so/hoat-dong/act-20261201-1745",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Tập sức mạnh"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 430,
+  "clientWidth": 430,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 175,
+  "slots": [
+   "back",
+   "title",
+   "summary",
+   "zones",
+   "route",
+   "splits",
+   "details",
+   "strength",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details",
+   "details"
+  ],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 1,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 29
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so/hoat-dong/act-20261201-1745",
+ "verdict": "Đạt",
+ "evidence": "evidence/92/MT-90-13-430x932.png"
+}

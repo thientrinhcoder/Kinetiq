@@ -1,0 +1,55 @@
+{
+ "key": "idx-menu",
+ "story": "chi-so-index",
+ "cases": [
+  "MT-IDX-01",
+  "MT-IDX-02",
+  "MT-IDX-04"
+ ],
+ "size": "402x874",
+ "url": "/chi-so?ngay=2026-12-01&khoang=7",
+ "mode": "mock",
+ "layout": {
+  "h1": [
+   "Chỉ số"
+  ],
+  "noHScroll": true,
+  "scrollWidth": 402,
+  "clientWidth": 402,
+  "overflowing": [],
+  "safeTopOk": true,
+  "firstTop": 122,
+  "slots": [],
+  "smallTargetCount": 0,
+  "smallTargets": [],
+  "unnamedInteractive": 0,
+  "animatedCount": 0,
+  "reducedMotionMatches": false
+ },
+ "rawCodes": [],
+ "decimalPointTokens": [],
+ "missingExpect": [],
+ "foundForbidden": [],
+ "extra": {
+  "hrefs": [
+   "/chi-so/giac-ngu?ngay=2026-12-01&khoang=7",
+   "/chi-so/strain?ngay=2026-12-01&khoang=7",
+   "/chi-so/hoi-phuc?ngay=2026-12-01&khoang=7",
+   "/chi-so/stress?ngay=2026-12-01&khoang=7",
+   "/chi-so/the-luc?ngay=2026-12-01&khoang=7",
+   "/chi-so/sinh-hoat?ngay=2026-12-01&khoang=7"
+  ]
+ },
+ "net": {
+  "externalCount": 0,
+  "external": [],
+  "coordRequests": 0,
+  "total": 41
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "finalUrl": "/chi-so?ngay=2026-12-01&khoang=7",
+ "verdict": "Đạt",
+ "evidence": "evidence/chi-so-index/MT-IDX-01-402x874.png"
+}

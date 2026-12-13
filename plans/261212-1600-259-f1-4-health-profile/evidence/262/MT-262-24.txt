@@ -1,0 +1,7 @@
+-- select smoking_status, smoking_quit_year from profiles where user_id='<LAN_ID>'
+former|2026
+-- update profiles set smoking_status = 'unspecified' where user_id='<LAN_ID>'
+ERROR:  new row for relation "profiles" violates check constraint "profiles_smoking_quit_year_former_check"
+DETAIL:  Failing row contains (<LAN_ID>, 1988, female, 450, 2026-12-13 03:42:04.435092+00, 2026-12-13 03:42:28.462+00, 70, 160, unspecified, 2026).
+-- select smoking_status, smoking_quit_year from profiles where user_id='<LAN_ID>'
+former|2026

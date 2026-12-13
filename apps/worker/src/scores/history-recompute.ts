@@ -3,8 +3,10 @@
 // đó; upsert theo khoá tự nhiên `(user, ngày, kind, algo_version)` nên chạy lại không sinh dòng trùng,
 // và dòng của phiên bản khác không bị đọc, sửa hay xoá nên API vẫn đọc được điểm cũ trong lúc chạy.
 import { listSyncTargets, type Database } from "@kinetiq/db";
+import { ALGO_VERSION } from "@kinetiq/scoring";
 import {
   assertRecomputeHistoryJob,
+  sendRecomputeDerived,
   sendRecomputeHistory,
   type JobSender,
   type RecomputeHistoryJob,
@@ -15,7 +17,16 @@ import { recomputeUserScores } from "./recompute-user-scores.js";
 
 export type RecomputeHistoryBatchResult =
   /** Đã tính lô; `nextJobId` là job lô kế tiếp (`null` khi hết lượt hoặc lô kế đã được xếp từ trước). */
-  | { status: "done"; days: number; savedRows: number; deletedRows: number; last: boolean; nextJobId: string | null }
+  | {
+      status: "done";
+      days: number;
+      savedRows: number;
+      deletedRows: number;
+      last: boolean;
+      nextJobId: string | null;
+      /** Job `recompute-derived` cả chuỗi xếp ở lô cuối; `null` khi chưa phải lô cuối hoặc đã xếp từ trước. */
+      derivedJobId: string | null;
+    }
   /** Job của phiên bản không còn là phiên bản worker này tính: bỏ qua, không ghi gì. */
   | { status: "stale"; jobVersion: string; currentVersion: string };
 
@@ -24,12 +35,14 @@ export type RecomputeHistoryBatchResult =
  * đúng lô này; lô kế chỉ được xếp sau khi lô này đã ghi xong, nên không có lô nào bị nhảy qua.
  * `currentVersion`: phiên bản worker đang tính (xem `resolveHistoryAlgoVersion`); job của phiên bản khác
  * (ví dụ job dev còn sót sau khi worker khởi động lại không có biến dev) bị bỏ qua để không ghi nhãn sai.
+ * Lô cuối xếp `recompute-derived` cả chuỗi (id cố định từ `jobId`) để Năng lượng lịch sử đọc Hồi phục của
+ * phiên bản mới; chỉ khi phiên bản là `ALGO_VERSION` (nhãn dev không phải bản `recompute-derived` đọc).
  */
 export async function processRecomputeHistoryJob(
   db: Database,
   boss: JobSender,
   data: unknown,
-  options: { currentVersion: string },
+  options: { currentVersion: string; jobId: string },
 ): Promise<RecomputeHistoryBatchResult> {
   assertRecomputeHistoryJob(data);
   if (data.algoVersion !== options.currentVersion) {
@@ -45,13 +58,18 @@ export async function processRecomputeHistoryJob(
   const nextJobId = batch.nextCursorDate && !result.userGone
     ? await sendRecomputeHistory(boss, { ...data, cursorDate: batch.nextCursorDate })
     : null;
+  const last = batch.nextCursorDate === null || result.userGone === true;
+  const derivedJobId = batch.nextCursorDate === null && !result.userGone && data.algoVersion === ALGO_VERSION
+    ? await sendRecomputeDerived(boss, { userId: data.userId, dates: batch.dates, full: true }, { afterJobId: options.jobId })
+    : null;
   return {
     status: "done",
     days: result.recomputedDays,
     savedRows: result.savedRows,
     deletedRows: result.deletedRows,
-    last: batch.nextCursorDate === null || result.userGone === true,
+    last,
     nextJobId,
+    derivedJobId,
   };
 }
 

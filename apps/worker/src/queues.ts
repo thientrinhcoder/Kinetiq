@@ -10,6 +10,8 @@ export const QUEUES = {
   syncSchedule: "sync-schedule",
   historyBackfill: "history-backfill",
   recomputeHistory: "recompute-history",
+  /** Căng thẳng và Năng lượng tự tính (`derived_days`); xếp sau `recompute-scores` vì Năng lượng đọc Hồi phục. */
+  recomputeDerived: "recompute-derived",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -76,12 +78,29 @@ export interface RecomputeHistoryJob {
   requestId?: string;
 }
 
+/**
+ * Job tính lại Căng thẳng và Năng lượng của một người, cùng các ngày sinh lý của job `recompute-scores`
+ * vừa xong: Căng thẳng tính lại các ngày đó (và ngày sau, phần đêm), Năng lượng tuần tự từ ngày sớm nhất
+ * tới hôm nay.
+ */
+export interface RecomputeDerivedJob {
+  userId: string;
+  /** Ngày `YYYY-MM-DD` (giờ Việt Nam), tăng dần, không trùng, ít nhất một ngày. */
+  dates: string[];
+  /**
+   * `true` khi job do lô cuối của `recompute-history` xếp: tính lại cả chuỗi từ ngày đầu có mẫu, bỏ qua số
+   * dư đã lưu, để Năng lượng lịch sử đọc Hồi phục và nhu cầu ngủ của phiên bản mới.
+   */
+  full?: boolean;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
   [QUEUES.syncSchedule]: SyncScheduleJob;
   [QUEUES.historyBackfill]: HistoryBackfillJob;
   [QUEUES.recomputeHistory]: RecomputeHistoryJob;
+  [QUEUES.recomputeDerived]: RecomputeDerivedJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -103,6 +122,10 @@ export const MANUAL_SYNC_PRIORITY = 10;
  *   lô>:<ngày cuối>` (xem `sendRecomputeHistory`). Một lô 14 ngày chạy vài chục giây; heartbeat 30 giây
  *   để worker bị giết thì đúng lô đó được thử lại sau khoảng một phút; thử lại 5 lần, lùi luỹ thừa từ 30
  *   giây, trần 10 phút. Upsert theo khoá tự nhiên nên chạy lại lô an toàn.
+ * - `recompute-derived`: policy `standard` (không bỏ job chờ: mỗi job mang ngày riêng), id cố định từ
+ *   `<user>:<id job recompute-scores>` (xem `sendRecomputeDerived`). Hai job của cùng người không chạy chồng
+ *   nhờ khoá giao dịch theo người dùng trong `recomputeUserDerived`; job sau chờ khoá rồi đọc số dư mới.
+ *   Thử lại 3 lần, lùi luỹ thừa từ 30 giây; ghi lại an toàn vì upsert theo khoá tự nhiên.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -148,6 +171,14 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     expireInSeconds: 1800,
     heartbeatSeconds: 30,
     deleteAfterSeconds: 30 * 24 * 3600,
+  },
+  [QUEUES.recomputeDerived]: {
+    policy: "standard",
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    deleteAfterSeconds: 7 * 24 * 3600,
   },
 };
 
@@ -346,4 +377,39 @@ export function assertRecomputeHistoryJob(data: unknown): asserts data is Recomp
 export async function sendRecomputeHistory(boss: JobSender, job: RecomputeHistoryJob): Promise<string | null> {
   const key = recomputeHistoryKey(job);
   return boss.send(QUEUES.recomputeHistory, job, { id: jobIdFromKey(QUEUES.recomputeHistory, key) });
+}
+
+/** Kiểm dữ liệu job `recompute-derived`; sai thì ném lỗi tiếng Việt. */
+export function assertRecomputeDerivedJob(data: unknown): asserts data is RecomputeDerivedJob {
+  const job = data as Partial<RecomputeDerivedJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) {
+    throw new TypeError("Job tính lại Căng thẳng và Năng lượng thiếu userId");
+  }
+  if (!Array.isArray(job.dates) || job.dates.length === 0) {
+    throw new TypeError("Job tính lại Căng thẳng và Năng lượng cần ít nhất một ngày");
+  }
+  for (const date of job.dates) {
+    if (!isCalendarDate(date)) {
+      throw new TypeError(`Ngày "${String(date)}" của job tính lại Căng thẳng và Năng lượng phải là ngày YYYY-MM-DD có thật`);
+    }
+  }
+  if (job.full !== undefined && typeof job.full !== "boolean") {
+    throw new TypeError("Cờ full của job tính lại Căng thẳng và Năng lượng phải là true hoặc false");
+  }
+}
+
+/**
+ * Xếp job `recompute-derived` sau một job điểm đã xong (`recompute-scores`, hoặc lô cuối của
+ * `recompute-history`), cùng người: `id = jobIdFromKey("recompute-derived", <user>:<id job điểm>)`, nên job
+ * điểm chạy lại (thử lại sau lỗi) không sinh job thứ hai, khi đó trả `null`.
+ */
+export async function sendRecomputeDerived(
+  boss: JobSender,
+  job: RecomputeDerivedJob,
+  options: { afterJobId: string },
+): Promise<string | null> {
+  assertRecomputeDerivedJob(job);
+  if (!options.afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
+  const key = `${job.userId}:${options.afterJobId}`;
+  return boss.send(QUEUES.recomputeDerived, job, { id: jobIdFromKey(QUEUES.recomputeDerived, key) });
 }

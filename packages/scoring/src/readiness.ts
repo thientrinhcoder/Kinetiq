@@ -55,7 +55,7 @@ export function recoveryTimeScore(hours: number): number {
 }
 
 /** Điểm căng thẳng hôm qua theo z so với nền 28 ngày: 100 × Φ(−z); thấp hơn nền thì cao hơn 50. */
-export function stressScore(z: number): number {
+export function stressZScore(z: number): number {
   return 100 * normalCdf(-z);
 }
 
@@ -193,7 +193,7 @@ export function computeReadiness(input: ReadinessInput): ReadinessResult {
     recovery_time: isNumber(input.recoveryHours)
       ? { value: input.recoveryHours, score: recoveryTimeScore(input.recoveryHours) }
       : null,
-    stress: isNumber(input.stressZ) ? { value: input.stressZ, score: stressScore(input.stressZ) } : null,
+    stress: isNumber(input.stressZ) ? { value: input.stressZ, score: stressZScore(input.stressZ) } : null,
   };
   const present = READINESS_KEYS.filter((k) => raw[k] !== null);
   const missing = READINESS_KEYS.filter((k) => raw[k] === null);

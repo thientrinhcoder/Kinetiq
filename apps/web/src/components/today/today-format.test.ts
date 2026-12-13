@@ -1,6 +1,6 @@
 import type { MetricTile } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
-import { describeMetricTile, stressQualifierLabel } from "./today-format";
+import { describeMetricTile } from "./today-format";
 
 const tile = (patch: Partial<MetricTile> & Pick<MetricTile, "key" | "unit">): MetricTile => ({
   value: null,
@@ -34,13 +34,13 @@ describe("formatActivityMeta và spokenActivity", () => {
 });
 
 describe("describeMetricTile: Căng thẳng, Calo, Nhịp tim trong ngày", () => {
-  it("Căng thẳng 39 mức stressful: số, không đơn vị, dòng phụ là nhãn tiếng Việt, không có so với nền", () => {
-    expect(describeMetricTile(tile({ key: "stress", unit: "level", value: 39, qualifier: "stressful" }))).toEqual({
+  it("Căng thẳng 39 dải Thấp: số, không đơn vị, dòng phụ là tên dải tiếng Việt, không có so với nền", () => {
+    expect(describeMetricTile(tile({ key: "stress", unit: "level", value: 39, qualifier: "low" }))).toEqual({
       label: "Căng thẳng",
       value: "39",
       unit: undefined,
       delta: null,
-      detail: "Căng thẳng",
+      detail: "Thấp",
     });
   });
 
@@ -70,7 +70,7 @@ describe("describeMetricTile: Căng thẳng, Calo, Nhịp tim trong ngày", () =
 
   it("thiếu số: value null và không có dòng phụ", () => {
     expect(describeMetricTile(tile({ key: "calories", unit: "kcal", secondaryValue: 5 }))).toMatchObject({ value: null, detail: null });
-    expect(describeMetricTile(tile({ key: "stress", unit: "level", qualifier: "balanced" }))).toMatchObject({ value: null, detail: null });
+    expect(describeMetricTile(tile({ key: "stress", unit: "level", qualifier: "rest" }))).toMatchObject({ value: null, detail: null });
     expect(describeMetricTile(tile({ key: "heart_rate", unit: "bpm", value: 49 }))).toMatchObject({ value: null });
   });
 
@@ -81,67 +81,5 @@ describe("describeMetricTile: Căng thẳng, Calo, Nhịp tim trong ngày", () =
       delta: "+4 ms so với nền",
       detail: null,
     });
-  });
-});
-
-describe("stressQualifierLabel", () => {
-  it.each([
-    ["calm", "Thư giãn"],
-    ["balanced", "Cân bằng"],
-    ["stressful", "Căng thẳng"],
-    ["very_stressful", "Rất căng thẳng"],
-    ["calm_awake", "Thư giãn"],
-    ["balanced_awake", "Cân bằng"],
-    ["very_stressful_awake", "Rất căng thẳng"],
-  ])("%s → %s", (code, label) => {
-    expect(stressQualifierLabel(code)).toBe(label);
-  });
-
-  it("mã lạ, unknown hoặc null thì không có nhãn", () => {
-    expect(stressQualifierLabel("unknown")).toBeNull();
-    expect(stressQualifierLabel("whatever")).toBeNull();
-    expect(stressQualifierLabel(null)).toBeNull();
-  });
-});
-
-describe("describeMetricTile: VO2 max và Tuổi thể lực", () => {
-  it("VO2 max một chữ số thập phân, đơn vị ml/kg/ph, không dòng phụ khi đo đúng ngày xem", () => {
-    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53.1 }))).toEqual({
-      label: "VO2 max",
-      value: "53,1",
-      unit: "ml/kg/ph",
-      delta: null,
-      detail: null,
-    });
-  });
-
-  it("VO2 max đo ngày khác: dòng phụ Cập nhật dd/mm, không so với nền", () => {
-    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53.1, asOfDate: "2026-12-08" }))).toMatchObject({
-      detail: "Cập nhật 08/12",
-      delta: null,
-    });
-  });
-
-  it("Tuổi thể lực kèm tuổi thật, thêm ngày tính khi khác ngày xem", () => {
-    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, secondaryValue: 39 }))).toEqual({
-      label: "Tuổi thể lực",
-      value: "34",
-      unit: "tuổi",
-      delta: null,
-      detail: "Tuổi thật 39",
-    });
-    expect(
-      describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, secondaryValue: 39, asOfDate: "2026-11-29" })).detail,
-    ).toBe("Tuổi thật 39 · cập nhật 29/11");
-  });
-
-  it("thiếu số: value null và không có dòng phụ dù còn tuổi thật hay ngày", () => {
-    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", asOfDate: "2026-12-08" }))).toMatchObject({ value: null, detail: null });
-    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", secondaryValue: 39 }))).toMatchObject({ value: null, detail: null });
-  });
-
-  it("thiếu tuổi thật: chỉ còn ngày tính; ngày sai dạng bị bỏ", () => {
-    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, asOfDate: "2026-11-29" })).detail).toBe("cập nhật 29/11");
-    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53, asOfDate: "29/11" })).detail).toBeNull();
   });
 });

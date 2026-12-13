@@ -1,0 +1,4 @@
+-- [postgres] insert into lab_extract_usage(user_id, day, count) values ('<LAN_ID>', '2026-12-13', -1)
+ERROR:  new row for relation "lab_extract_usage" violates check constraint "lab_extract_usage_count_check"
+DETAIL:  Failing row contains (<LAN_ID>, 2026-12-13, -1, 2026-12-13 03:46:17.565261+00).
+Chạy migrate hai lần không đổi gì: xem ../262/MT-262-25.txt

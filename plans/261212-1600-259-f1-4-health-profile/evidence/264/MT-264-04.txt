@@ -1,0 +1,5 @@
+### POST
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-06-03","source":"photo","items":[{"analyte":"glucose_fasting","value":5.4,"unit":"mmol/L","refLow":3.9,"refHigh":6.1}]}
+{"results":[{"analyte":"glucose_fasting","name":null,"value":5.4,"unit":"mmol/L","refLow":3.9,"refHigh":6.1,"refText":null,"id":"794a20c5-2980-4ca8-a09c-461a4801e553","measuredOn":"2026-06-03","labName":null,"source":"photo","outOfRange":false,"createdAt":"2026-12-13T03:43:28.691Z","updatedAt":"2026-12-13T03:43:28.691Z"}]}
+HTTP 201
+
