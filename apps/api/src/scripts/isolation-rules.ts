@@ -86,6 +86,16 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
     target: "scoreDate",
     note: "đường dẫn mang ngày B có điểm: A nhận learning của A, không thấy điểm, thành phần hay buổi tập của B",
   },
+  "GET /api/readiness/:date": {
+    access: "session",
+    target: "scoreDate",
+    note: "đường dẫn mang ngày B có điểm: A nhận Sẵn sàng tập của A, không thấy điểm, thành phần hay buổi tập của B",
+  },
+  "GET /api/training-status/:date": {
+    access: "session",
+    target: "scoreDate",
+    note: "đường dẫn mang ngày B có điểm: A nhận Trạng thái tập luyện của A, không thấy ACWR hay buổi tập của B",
+  },
 
   // Better Auth: không cần phiên.
   [`POST ${AUTH}/sign-in/email`]: { access: "public", note: "đăng nhập bằng mật khẩu" },

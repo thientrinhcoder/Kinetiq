@@ -123,6 +123,10 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
   // Số Căng thẳng và Năng lượng riêng của lượt chạy, bốn chữ số thập phân: Căng thẳng 31–36 và 41–46
   // (dải Thấp), Năng lượng lúc dậy 81–86 và lúc đi ngủ 13–18, không trùng số nào trong phản hồi của A.
   const randomLevel = (base: number): number => base + ((randomBytes(2).readUInt16BE() % 50_000) + 1) / 10_000;
+  // Sẵn sàng tập 51–56 và ACWR 1–6, bốn chữ số thập phân, riêng của lượt chạy: thấy số này trong
+  // GET /api/readiness/:date hay /api/training-status/:date của A là lộ.
+  const readinessValue = randomLevel(51);
+  const acwrValue = randomLevel(1);
   const stressAvg = randomLevel(31);
   const stressYesterdayAvg = randomLevel(41);
   const energyAtWake = randomLevel(81);
@@ -315,6 +319,51 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       confidence: "full",
       components: strainComponents,
     });
+    await tx.insert(scores).values({
+      userId: owner.id,
+      scoreDate: SCORE_DATE,
+      kind: "readiness",
+      value: readinessValue,
+      algoVersion: "1.1.0",
+      confidence: "full",
+      components: {
+        band: "ready",
+        parts: [
+          { key: "recovery", value: recoveryValue, score: recoveryValue, weight: 0.3, share: 0.4, contribution: 24.4 },
+          { key: "sleep_score", value: 85, score: 85, weight: 0.1, share: 0.1333, contribution: 11.333 },
+          { key: "sleep_debt", value: 33.5, score: 44.167, weight: 0.1, share: 0.1333, contribution: 5.889 },
+          { key: "recovery_time", value: 24, score: 50, weight: 0.25, share: 0.3333, contribution: 16.667 },
+        ],
+        missing: ["load", "stress"],
+        recoveryHours: 24,
+        recoverySessions: [],
+        wakeAt: "2026-12-07T23:00:00.000Z",
+        flags: ["readiness_uncalibrated"],
+      },
+    });
+    await tx.insert(scores).values({
+      userId: owner.id,
+      scoreDate: SCORE_DATE,
+      kind: "training_status",
+      value: acwrValue,
+      algoVersion: "1.1.0",
+      confidence: "full",
+      components: {
+        label: "productive",
+        rawLabel: "productive",
+        rule: 7,
+        acwr: acwrValue,
+        acuteLoad: 41.3,
+        chronicLoad: 39.3,
+        chainDays: 81,
+        validSessions14d: 4,
+        hrvStatus: "BALANCED",
+        hrvBad: false,
+        vo2: { trend: "unknown", delta: null, first: null, last: null },
+        sessions: [],
+        flags: [],
+      },
+    });
     await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
     await tx.insert(profiles).values({ userId: owner.id, birthYear: 1987, sex: "female", sleepNeedBaseMin: 495 });
     await tx.insert(sourceHrProfiles).values({
@@ -374,6 +423,8 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { label: "mã passkey", value: passkeyId },
       { label: "giờ kiểm tra kết nối Garmin của B", value: lastCheckedAt.toISOString() },
       { label: "điểm Hồi phục của B", value: String(recoveryValue) },
+      { label: "điểm Sẵn sàng tập của B", value: String(readinessValue) },
+      { label: "ACWR Trạng thái tập luyện của B", value: String(acwrValue) },
       { label: "Căng thẳng trung bình ngày xem của B", value: String(stressAvg) },
       { label: "Căng thẳng trung bình hôm qua của B", value: String(stressYesterdayAvg) },
       { label: "Năng lượng lúc dậy của B", value: String(energyAtWake) },
