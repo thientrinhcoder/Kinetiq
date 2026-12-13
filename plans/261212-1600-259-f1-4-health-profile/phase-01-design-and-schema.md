@@ -66,6 +66,6 @@ timestamps), chỉ mục `(user_id, measured_on desc)`, RLS theo đúng mẫu 00
 `outOfRange` tính khi đọc. Thêm 4 route vào `isolation-rules.ts` với ca: A không đọc, sửa, xoá được
 dòng của B (404, dấu băm của B không đổi). Cập nhật `docs/database-schema.md`.
 
-- [ ] Hai migration chạy lên và chạy lại trên database trống; `isolation:check` xanh
-- [ ] `it.todo` cho service, pipe, controller; `manual-tests/262-profile-height-smoking.md`,
+- [x] Hai migration chạy lên và chạy lại trên database trống; `isolation:check` xanh
+- [x] `it.todo` cho service, pipe, controller; `manual-tests/262-profile-height-smoking.md`,
   `manual-tests/264-lab-results-api.md`
