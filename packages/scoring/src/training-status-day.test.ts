@@ -72,7 +72,7 @@ function dataset(last: string, days: number, plan: (i: number) => Plan, vo2Max: 
   return {
     date: last,
     profile,
-    bodyWeightKg: null,
+    bodyWeights: [],
     sleeps: [],
     metrics,
     hrDays: dates.map((date, i) => hrDay(date, plan(i))),

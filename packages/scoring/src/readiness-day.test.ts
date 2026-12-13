@@ -41,7 +41,7 @@ function dataset(days: number, load: (i: number) => number | undefined, stressHi
   return {
     date: D,
     profile,
-    bodyWeightKg: null,
+    bodyWeights: [],
     sleeps: [],
     metrics: [],
     hrDays: dates.map((date, i) => hrDay(date, load(i))),

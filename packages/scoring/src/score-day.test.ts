@@ -94,7 +94,7 @@ function dataset(plan: Record<string, DayPlan> = {}, firstOffset = -34): ScoreDa
     }
     hrDays.push({ date, window: { start, end }, samples, activities: p.activities ?? [] });
   }
-  return { profile, bodyWeightKg: null, sleeps, metrics, hrDays, dailyMaxHr: [] };
+  return { profile, bodyWeights: [], sleeps, metrics, hrDays, dailyMaxHr: [] };
 }
 
 function activity(id: string, type: string, name: string, start: Date, minutes: number): ScoreDayActivity {

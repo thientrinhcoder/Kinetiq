@@ -8,7 +8,8 @@
 // của giờ bắt đầu buổi.
 // Các điểm đọc theo chuỗi thì ảnh hưởng của ngày d không có hạn: tải một buổi (EWMA mãn tính, chuỗi TRIMP 112 ngày
 // của ACWR Strain), mẫu nhịp tim (TRIMP của ngày d), một lần đo VO2 max (xu hướng 28 ngày, nhãn phát lại 14 ngày) hay
-// HRV Status của d đều còn nằm trong điểm của mọi ngày sau d. Các thay đổi đó nên đánh dấu mọi ngày từ d tới `through`
+// HRV Status của d đều còn nằm trong điểm của mọi ngày sau d. Một lần cân ở d là cân nặng của bài không tạ cho mọi
+// ngày sau d tới lần cân kế tiếp. Các thay đổi đó nên đánh dấu mọi ngày từ d tới `through`
 // (thường là hôm nay), không cắt ở số ngày cố định.
 // Sẵn sàng tập của ngày d + 1 đọc Căng thẳng, Hồi phục và buổi tập của ngày d, nên mọi ngày đổi còn đánh dấu thêm ngày sau nó
 // (tới `through`).
@@ -202,6 +203,12 @@ export function changedPhysiologicalDays({ before, after, removed, through }: Ch
       (r) => r.metricDate,
     );
     for (const r of [...hrv.before, ...hrv.after]) seeds.add(r.metricDate);
+    const weight = diffByKey(
+      before.bodyMeasurements.map((r) => ({ measureDate: r.measureDate, weightKg: r.weightKg })),
+      after.bodyMeasurements.map((r) => ({ measureDate: r.measureDate, weightKg: r.weightKg })),
+      (r) => r.measureDate,
+    );
+    for (const r of [...weight.before, ...weight.after, ...(removed?.bodyMeasurements ?? [])]) seeds.add(r.measureDate);
     for (const seed of seeds) {
       for (let d = seed; d <= through; d = shiftDate(d, 1)) out.add(d);
       out.add(seed);

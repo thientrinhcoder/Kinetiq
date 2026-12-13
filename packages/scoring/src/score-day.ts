@@ -24,7 +24,7 @@
 // `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
 // (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
-import { byDay, dateOf, dayNumber } from "./day-index.js";
+import { bodyWeightOnDay, byDay, dateOf, dayNumber, type BodyWeightPoint } from "./day-index.js";
 import { computeLoad } from "./load.js";
 import { buildStrainTrimpSeries } from "./strain-load-series.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
@@ -104,8 +104,11 @@ export interface ScoreDayMaxHr {
 /** Dữ liệu đã đọc của một người; nên phủ `[D − 31, D + 1]` của mọi ngày cần tính. */
 export interface ScoreDataset {
   profile: ProfileInput;
-  /** Cân nặng cho bài không tạ; chưa có nguồn thì `null`. */
-  bodyWeightKg: number | null;
+  /**
+   * Các lần cân cho bài không tạ (Garmin hoặc lần khám tự nhập), tăng dần theo ngày; mỗi ngày dùng lần cân mới
+   * nhất không sau ngày đó. Nên có cả lần cân sau cùng trước ngày đầu cần tính. Rỗng thì bỏ tải bài không tạ.
+   */
+  bodyWeights: readonly BodyWeightPoint[];
   sleeps: readonly ScoreDaySleepRow[];
   metrics: readonly ScoreDayMetricsRow[];
   hrDays: readonly ScoreDayHrRow[];
@@ -262,7 +265,7 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
       profile,
       hrRestBpm: computeBaseline(restingValues, dateOf(d), BASELINE.sigmaFloor.restingHr).mu,
       maxHr28dBpm: maxHr28d(d),
-      bodyWeightKg: input.bodyWeightKg,
+      bodyWeightKg: bodyWeightOnDay(input.bodyWeights, d),
     });
     strains.set(d, { result, hasData: day.samples.length > 0 || day.activities.length > 0 });
   }

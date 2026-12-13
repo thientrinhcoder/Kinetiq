@@ -16,6 +16,7 @@ import {
   fitnessMetrics,
   hrSamples,
   profiles,
+  readWeightSeries,
   scores,
   sleeps,
   withUserContext,
@@ -162,7 +163,7 @@ export async function loadScoreDataset(
     const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples | typeof fitnessMetrics) =>
       and(eq(t.userId, userId), eq(t.source, source));
     const [profile] = await tx
-      .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin, weightKg: profiles.weightKg })
+      .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin })
       .from(profiles)
       .where(eq(profiles.userId, userId));
     const sleepRows = await tx
@@ -215,7 +216,9 @@ export async function loadScoreDataset(
       avg: r.avg === null ? null : Number(r.avg),
       coverage: r.coveragePct === null ? 0 : Number(r.coveragePct) / 100,
     }));
-    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows };
+    // Cân nặng (Garmin hoặc lần khám tự nhập) cho bài không tạ từ ngày sớm nhất cần Strain.
+    const bodyWeights = await readWeightSeries(tx, userId, hrFrom < from ? hrFrom : from, to);
+    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows, bodyWeights };
   });
   const hrProfile = await readHrProfile(db, userId, source);
 
@@ -233,7 +236,7 @@ export async function loadScoreDataset(
   };
   return {
     profile,
-    bodyWeightKg: base.profile?.weightKg ?? null,
+    bodyWeights: base.bodyWeights,
     sleeps: base.sleepRows.map((s) => ({
       date: s.sleepDate,
       sleepStart: s.sleepStart,

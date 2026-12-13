@@ -59,7 +59,7 @@ function dataset(): ScoreDataset {
   }
   return {
     profile: { birthYear: 1990, sex: "female", sleepNeedBaseMin: null, hrMaxBpm: 188, hrZoneFloorsBpm: null },
-    bodyWeightKg: null,
+    bodyWeights: [],
     sleeps,
     metrics,
     hrDays,

@@ -4,7 +4,7 @@
 // TRIMP mỗi ngày là TRIMP cả ngày mà chính ngày đó có khi được tính ở ngày của nó (nền nhịp nghỉ và nhịp cao nhất
 // đầy đủ, không bị cắt theo cửa sổ 32 ngày của `scoreDay`), nên tính một ngày hay cả lịch sử cho cùng ACWR.
 // Dữ liệu cần phủ `[D − 112 − 28, D]`; lớp đọc của worker đã đọc tới đó cho Trạng thái tập luyện.
-import { byDay } from "./day-index.js";
+import { bodyWeightOnDay, byDay } from "./day-index.js";
 import { fullBaselineContext } from "./full-baseline.js";
 import { TRAINING_STATUS } from "./params/v1.js";
 import type { ScoreDayInput } from "./score-day.js";
@@ -32,7 +32,7 @@ export function buildStrainTrimpSeries(input: ScoreDayInput, today: number): num
             profile: input.profile,
             hrRestBpm: baseline.restingHrAt(d),
             maxHr28dBpm: baseline.maxHr28At(d),
-            bodyWeightKg: input.bodyWeightKg,
+            bodyWeightKg: bodyWeightOnDay(input.bodyWeights, d),
           }).trimp
         : 0,
     );
