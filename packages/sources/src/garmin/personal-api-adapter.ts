@@ -229,7 +229,13 @@ export class GarminPersonalApiAdapter implements HealthSource {
     assertWindow(window);
     const out: RawSourcePayload[] = [];
     for (const endpoint of GARMIN_WINDOW_ENDPOINTS) {
-      out.push(...(await this.fetchEndpoint(credentials, endpoint, window)));
+      try {
+        out.push(...(await this.fetchEndpoint(credentials, endpoint, window)));
+      } catch (err) {
+        // Endpoint phụ lỗi phía Garmin thì bỏ qua; lỗi khoá và giới hạn tần suất vẫn dừng cả lần kéo.
+        const skippable = endpoint.optional === true && err instanceof SourceError && err.code === "UPSTREAM_UNAVAILABLE";
+        if (!skippable) throw err;
+      }
     }
     return out;
   }
@@ -256,6 +262,10 @@ export class GarminPersonalApiAdapter implements HealthSource {
           if (!isEmptyPayload(payload)) out.push({ endpoint: key, windowStart: day, windowEnd: day, payload });
         }
         return out;
+      }
+      case "end-day": {
+        const payload = await this.getJson(credentials, shape.build(to));
+        return isEmptyPayload(payload) ? [] : [{ endpoint: key, windowStart: to, windowEnd: to, payload }];
       }
       case "static": {
         // Không theo ngày: gọi đúng một lần, gắn với ngày giờ Việt Nam lúc kéo. Rỗng (204, `[]`) thì bỏ,

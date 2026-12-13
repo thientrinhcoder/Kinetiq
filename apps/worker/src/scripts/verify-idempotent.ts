@@ -1,11 +1,12 @@
 // Lệnh `pnpm --filter @kinetiq/worker sync:verify-idempotent -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD`:
-// đồng bộ cùng cửa sổ hai lần (trigger `manual`) rồi in số dòng bảy bảng của người đó trước, sau lần 1,
-// sau lần 2. Đạt khi sáu bảng dữ liệu không đổi giữa hai lần, `sync_runs` tăng đúng một dòng mỗi lần, và
+// đồng bộ cùng cửa sổ hai lần (trigger `manual`) rồi in số dòng tám bảng của người đó trước, sau lần 1,
+// sau lần 2. Đạt khi bảy bảng dữ liệu không đổi giữa hai lần, `sync_runs` tăng đúng một dòng mỗi lần, và
 // bản thô trong cửa sổ giữ id và băm (chỉ `fetched_at` mới hơn). Không đạt thì mã thoát 1.
 import {
   activities,
   createDatabase,
   dailyMetrics,
+  dailyFitnessAge,
   dailyVo2max,
   hrSamples,
   rawPayloads,
@@ -31,6 +32,7 @@ const TABLES = {
   hr_samples: hrSamples,
   activities,
   daily_vo2max: dailyVo2max,
+  daily_fitness_age: dailyFitnessAge,
   sync_runs: syncRuns,
 } satisfies Record<string, PgTable & { userId: unknown; source: unknown }>;
 type TableName = keyof typeof TABLES;

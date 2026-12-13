@@ -1,4 +1,4 @@
-// Mười ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Mười bốn bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md, chỉ giữ trường cần cho ba điểm số và màn hình Hôm nay;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút).
@@ -520,6 +520,42 @@ function bpmBetween(column: PgColumn, range: { min: number; max: number }): SQL 
 }
 
 /**
+ * Tuổi thể lực theo ngày kéo (`fitness-age`: `fitnessAge`, `chronologicalAge`, `previousFitnessAge`): endpoint
+ * trả số mới nhất tính tới ngày hỏi, nên mỗi ngày đồng bộ giữ một dòng và `source_updated_date` là ngày Garmin
+ * tính số đó (`lastUpdated`).
+ */
+export const dailyFitnessAge = pgTable(
+  "daily_fitness_age",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    metricDate: date("metric_date", { mode: "string" }).notNull(),
+    rawPayloadId: rawPayloadId(),
+    /** `fitnessAge`, tuổi, một chữ số thập phân. */
+    fitnessAge: real("fitness_age").notNull(),
+    /** `chronologicalAge`, tuổi thật theo hồ sơ Garmin. */
+    chronologicalAge: integer("chronological_age").notNull(),
+    /** `previousFitnessAge`, tuổi thể lực của lần tính trước; null khi Garmin không trả. */
+    previousFitnessAge: real("previous_fitness_age"),
+    /** Ngày Garmin tính số này (`lastUpdated`); null khi nguồn không ghi. */
+    sourceUpdatedDate: date("source_updated_date", { mode: "string" }),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("daily_fitness_age_natural_key").on(t.userId, t.source, t.metricDate),
+    rawPayloadReference("daily_fitness_age_raw_payload_fk", t),
+    check("daily_fitness_age_source_check", oneOf(t.source, dataSources)),
+    check("daily_fitness_age_fitness_age_check", sql`${t.fitnessAge} > 0 and ${t.fitnessAge} <= 120`),
+    check("daily_fitness_age_chronological_age_check", sql`${t.chronologicalAge} between 1 and 120`),
+    check(
+      "daily_fitness_age_previous_check",
+      sql`${t.previousFitnessAge} is null or (${t.previousFitnessAge} > 0 and ${t.previousFitnessAge} <= 120)`,
+    ),
+  ],
+);
+
+/**
  * Hồ sơ nhịp tim người dùng đặt trên nguồn (Garmin `heart-rate-zones`, bộ `DEFAULT` hoặc bộ chung), mỗi
  * người một dòng cho mỗi nguồn, upsert mỗi lần đồng bộ. HRmax và mốc vùng là đầu vào Strain (Spec §6.1)
  * và vùng khuyến nghị (Spec §8); thiếu thì tầng tính điểm dùng mặc định. Mọi cột bpm cho phép null.
@@ -566,7 +602,7 @@ export const sourceHrProfiles = pgTable(
   ],
 );
 
-/** Mười ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Mười bốn bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -581,4 +617,5 @@ export const healthSchema = {
   profiles,
   sourceHrProfiles,
   dailyVo2max,
+  dailyFitnessAge,
 };

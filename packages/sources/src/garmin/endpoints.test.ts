@@ -31,3 +31,19 @@ describe("GARMIN_WINDOW_ENDPOINTS: vo2max", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 });
+
+describe("GARMIN_WINDOW_ENDPOINTS: fitness-age", () => {
+  const fitnessAge = GARMIN_WINDOW_ENDPOINTS.find((e) => e.key === "fitness-age");
+
+  it("là endpoint một lời gọi cho ngày cuối, đặt ngày vào đường dẫn, phục vụ daily_fitness_age và là endpoint phụ", () => {
+    expect(fitnessAge?.feeds).toEqual(["daily_fitness_age"]);
+    expect(fitnessAge?.optional).toBe(true);
+    expect(fitnessAge?.shape.kind).toBe("end-day");
+    if (fitnessAge?.shape.kind !== "end-day") return;
+    expect(fitnessAge.shape.build("2026-12-13")).toBe("/fitnessage-service/fitnessage/v2/2026-12-13");
+  });
+
+  it("chỉ fitness-age là endpoint phụ", () => {
+    expect(GARMIN_WINDOW_ENDPOINTS.filter((e) => e.optional).map((e) => e.key)).toEqual(["fitness-age"]);
+  });
+});

@@ -30,6 +30,25 @@ export interface SleepRow {
   respirationBrpm: number | null;
 }
 
+/** VO2 max gần nhất không muộn hơn ngày xem (`daily_vo2max`), ml/kg/phút; `date` là ngày Garmin ước lượng. */
+export interface Vo2MaxReading {
+  date: string;
+  value: number;
+}
+
+/** Tuổi thể lực gần nhất không muộn hơn ngày xem (`daily_fitness_age`); `date` là ngày Garmin tính số đó. */
+export interface FitnessAgeReading {
+  date: string;
+  fitnessAge: number;
+  chronologicalAge: number;
+}
+
+/** Hai số thể lực không theo ngày: số gần nhất đã có, không phải số của đúng ngày xem. */
+export interface FitnessReadings {
+  vo2Max: Vo2MaxReading | null;
+  fitnessAge: FitnessAgeReading | null;
+}
+
 /** Bốn ô có nền cá nhân để so (chênh `deltaFromBaseline`). */
 type BaselineKey = "hrv_night" | "resting_hr" | "sleep_duration" | "steps";
 
@@ -41,6 +60,8 @@ const UNITS: Record<MetricTileKey, MetricTile["unit"]> = {
   stress: "level",
   calories: "kcal",
   heart_rate: "bpm",
+  vo2max: "ml_kg_min",
+  fitness_age: "years",
 };
 
 /** Số chữ số thập phân khi hiển thị: HRV và nhịp tim một chữ số, thời gian ngủ (phút) và số bước là số nguyên. */
@@ -71,12 +92,22 @@ export function baselineMean(date: string, series: ReadonlyMap<string, number | 
 /** Số đo hợp lệ của Garmin: âm (Garmin dùng −1 cho "không có") hay vắng đều là chưa có số. */
 const reading = (value: number | null | undefined): number | null => (value === null || value === undefined || value < 0 ? null : value);
 
+/** Ngày của số đo khi khác ngày đang xem; `null` khi đúng ngày xem. */
+const asOfDateOf = (readingDate: string, viewDate: string): string | null => (readingDate === viewDate ? null : readingDate);
+
 /**
- * Bảy ô chỉ số của ngày `date` theo thứ tự `METRIC_TILE_KEYS`. Bốn ô đầu kèm chênh so với trung bình 28 ngày
- * trước. Ba ô sau (Căng thẳng, Calo, Nhịp tim trong ngày) chỉ là số đo của ngày, không so với nền: ngày đang diễn
- * ra mới có một phần calo nên so với các ngày đủ sẽ lệch, và khoảng nhịp tim không có một nền đơn giản.
+ * Chín ô chỉ số của ngày `date` theo thứ tự `METRIC_TILE_KEYS`. Bốn ô đầu kèm chênh so với trung bình 28 ngày
+ * trước. Ba ô tiếp (Căng thẳng, Calo, Nhịp tim trong ngày) chỉ là số đo của ngày, không so với nền: ngày đang diễn
+ * ra mới có một phần calo nên so với các ngày đủ sẽ lệch, và khoảng nhịp tim không có một nền đơn giản. Hai ô cuối
+ * (VO2 max, Tuổi thể lực) là số Garmin tính lại thưa theo ngày nên lấy số gần nhất và ghi ngày của nó khi khác ngày
+ * xem; không so với nền và không có chênh lệch.
  */
-export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[], sleeps: readonly SleepRow[]): MetricTile[] {
+export function buildMetricTiles(
+  date: string,
+  metrics: readonly DailyMetricRow[],
+  sleeps: readonly SleepRow[],
+  fitness: FitnessReadings = { vo2Max: null, fitnessAge: null },
+): MetricTile[] {
   const series: Record<BaselineKey, Map<string, number | null>> = {
     hrv_night: new Map(metrics.map((m) => [m.date, m.hrvNightMs])),
     resting_hr: new Map(metrics.map((m) => [m.date, m.restingHrBpm])),
@@ -94,6 +125,7 @@ export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[
       deltaFromBaseline: today === null || mean === null ? null : round(today - mean, digits),
       secondaryValue: null,
       qualifier: null,
+      asOfDate: null,
     };
   });
 
@@ -112,6 +144,7 @@ export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[
       secondaryValue: null,
       // `unknown` là nhãn Garmin dùng khi không đủ dữ liệu để xếp mức.
       qualifier: stress === null || !day?.stressQualifier || day.stressQualifier === "unknown" ? null : day.stressQualifier,
+      asOfDate: null,
     },
     {
       key: "calories",
@@ -120,6 +153,7 @@ export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[
       deltaFromBaseline: null,
       secondaryValue: reading(day?.caloriesTotal) === null ? null : reading(day?.caloriesActive),
       qualifier: null,
+      asOfDate: null,
     },
     {
       key: "heart_rate",
@@ -128,6 +162,25 @@ export function buildMetricTiles(date: string, metrics: readonly DailyMetricRow[
       deltaFromBaseline: null,
       secondaryValue: hasRange ? maxHr : null,
       qualifier: null,
+      asOfDate: null,
+    },
+    {
+      key: "vo2max",
+      value: fitness.vo2Max === null ? null : round(fitness.vo2Max.value, 1),
+      unit: UNITS.vo2max,
+      deltaFromBaseline: null,
+      secondaryValue: null,
+      qualifier: null,
+      asOfDate: fitness.vo2Max === null ? null : asOfDateOf(fitness.vo2Max.date, date),
+    },
+    {
+      key: "fitness_age",
+      value: fitness.fitnessAge === null ? null : Math.round(fitness.fitnessAge.fitnessAge),
+      unit: UNITS.fitness_age,
+      deltaFromBaseline: null,
+      secondaryValue: fitness.fitnessAge === null ? null : fitness.fitnessAge.chronologicalAge,
+      qualifier: null,
+      asOfDate: fitness.fitnessAge === null ? null : asOfDateOf(fitness.fitnessAge.date, date),
     },
   ];
   const byKey = new Map([...baselineTiles, ...extraTiles].map((tile) => [tile.key, tile]));

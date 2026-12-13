@@ -47,7 +47,7 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
 | 3 | Bốn vòng: Giấc ngủ, Hồi phục, Năng lượng, Strain | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
 | 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
-| 5 | Chỉ số chính, lưới hai cột bảy ô | `metrics` | `SectionHeader` + `MetricTile` ×7 | `fe-cards` |
+| 5 | Chỉ số chính, lưới hai cột chín ô | `metrics` | `SectionHeader` + `MetricTile` ×9 | `fe-cards` |
 | 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
 | 7 | Nút **Ghi nhật ký** | `journal` | `Link` tô `buttonVariants({ variant: "primary" })` | `fe-cards` |
 
@@ -290,7 +290,7 @@ hoặc `Đang tải dữ liệu ngày 09/12…`). Khung giữ đúng chiều cao
 | Hàng đồng bộ | `Skeleton` `w-32` bên trái, `Skeleton` `h-11 w-44 rounded-sm` bên phải |
 | Bốn vòng | Mỗi cột: `Skeleton shape="circle" className="size-20"`, dưới là hai `Skeleton` `h-4` (tên vòng `w-14`, nhãn dải `w-10`) |
 | Thẻ khuyến nghị | `Skeleton shape="block"` `h-40` |
-| Chỉ số | Lưới hai cột bảy `Skeleton shape="block"` (`h-24`), ô thứ bảy `col-span-2` |
+| Chỉ số | Lưới hai cột chín `Skeleton shape="block"` (`h-24`), ô thứ bảy `col-span-2` |
 | Hoạt động | `Skeleton shape="block"` `h-28` |
 
 Giảm chuyển động: `animate-skeleton` tự tắt, khối đứng yên màu `surface-raised`.
@@ -328,7 +328,7 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
 
 ## 6. Ô chỉ số và dòng hoạt động
 
-### 6.1 Chỉ số chính (lưới hai cột, bảy ô)
+### 6.1 Chỉ số chính (lưới hai cột, chín ô)
 
 `SectionHeader title="Chỉ số chính"` rồi `grid grid-cols-2 gap-3`, mỗi ô `MetricTile` có
 `href="/chi-so"`. Thứ tự theo `METRIC_TILE_KEYS`.
@@ -342,14 +342,22 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
 | `stress` | `Căng thẳng` | `formatNumber(39)` (stress trung bình ngày Garmin, 0–100) | (không) | không so với nền; dòng phụ là nhãn mức theo `qualifier` | `39` · `Căng thẳng` |
 | `calories` | `Calo` | `formatNumber(2410)` (tổng) | `kcal` | không so với nền; dòng phụ là calo vận động | `2.410 kcal` · `Vận động 640 kcal` |
 | `heart_rate` | `Nhịp tim trong ngày` | `formatRange(min, max)` (`value` = thấp nhất, `secondaryValue` = cao nhất) | `bpm` | không | `49–75 bpm` |
+| `vo2max` | `VO2 max` | `formatNumber(53.1, 1)` (số gần nhất không muộn hơn ngày xem) | `ml/kg/ph` | không so với nền; dòng phụ `Cập nhật dd/mm` khi ngày đo khác ngày xem (`asOfDate`) | `53,1 ml/kg/ph` · `Cập nhật 08/12` |
+| `fitness_age` | `Tuổi thể lực` | `formatNumber(34)` (làm tròn số nguyên) | `tuổi` | không so với nền; dòng phụ `Tuổi thật 39` (`secondaryValue`), thêm ` · cập nhật dd/mm` khi ngày Garmin tính khác ngày xem | `34 tuổi` · `Tuổi thật 39` |
 
-- **Bảy ô, ô cuối trải hai cột** (`col-span-2`) để số ô lẻ không để lại chỗ trống: hàng 1 HRV đêm, Nhịp tim nghỉ;
-  hàng 2 Thời lượng ngủ, Số bước; hàng 3 Căng thẳng, Calo; hàng 4 Nhịp tim trong ngày (370×78 ở 402; các ô đôi
-  179×98; đo không cuộn ngang ở 402 và 430).
-- Ba ô mới là số đo thẳng của Garmin trong ngày nên **không so với nền** (calo của ngày đang diễn ra mới có một
+- **Chín ô, chỉ ô Nhịp tim trong ngày trải hai cột** (`col-span-2`, đứng ở vị trí thứ bảy nên nếu không trải sẽ để
+  chỗ trống): hàng 1 HRV đêm, Nhịp tim nghỉ; hàng 2 Thời lượng ngủ, Số bước; hàng 3 Căng thẳng, Calo; hàng 4 Nhịp
+  tim trong ngày (370 px ở 402, 398 px ở 430); hàng 5 VO2 max, Tuổi thể lực. Ô đôi rộng 179 px ở 402 và 193 px ở 430;
+  đo không cuộn ngang ở cả hai cỡ (`scrollWidth` bằng `clientWidth` ở mọi ô).
+- Ba ô đo trong ngày là số đo thẳng của Garmin trong ngày nên **không so với nền** (calo của ngày đang diễn ra mới có một
   phần, nên so với ngày đủ sẽ lệch; khoảng nhịp tim không có nền đơn giản) và luôn ở trạng thái `full`, kể cả khi
   nền đang học. Nhãn mức stress: `calm` Thư giãn, `balanced` Cân bằng, `stressful` Căng thẳng, `very_stressful`
   Rất căng thẳng (hậu tố `_awake` bỏ đi); `unknown` hoặc mã lạ thì không có dòng phụ.
+- **VO2 max và Tuổi thể lực** là số Garmin tính lại thưa (VO2 max khoảng vài lần mỗi tháng; tuổi thể lực theo ngày
+  đồng bộ) nên lấy **số gần nhất không muộn hơn ngày xem**, không giới hạn độ cũ, và ghi ngày của số đó khi khác
+  ngày xem. Không có số nào trước ngày xem thì `—` kèm chữ ẩn. Cả hai luôn ở trạng thái `full`, không có chênh
+  lệch (Kinetiq không bịa delta). VO2 max hiện `vo2MaxPreciseValue` một chữ số thập phân, thiếu thì số nguyên của
+  Garmin. Bằng chứng: `plans/261213-1031-today-layout-and-recommendations/evidence/vo2-*.png`.
 - Dấu trừ là `−` (U+2212, `MINUS_SIGN`), không phải gạch nối.
 - `deltaFromBaseline = null` thì không có dòng so với nền. `value = null` thì `—` kèm chữ ẩn
   `Chưa có dữ liệu`.

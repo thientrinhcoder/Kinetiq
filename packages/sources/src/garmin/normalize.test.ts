@@ -332,3 +332,78 @@ describe("normalizeGarmin: VO2 max theo ngày", () => {
     expect(vo2Max.map((v) => v.metricDate)).toEqual(["2026-11-10"]);
   });
 });
+
+describe("normalizeGarmin: tuổi thể lực theo ngày kéo", () => {
+  const payload = (over: Record<string, unknown> = {}) => ({
+    chronologicalAge: 39,
+    fitnessAge: 33.881994966081095,
+    achievableFitnessAge: 33.61797198028732,
+    previousFitnessAge: 33.4,
+    components: { rhr: { value: 50, stale: false } },
+    lastUpdated: "2026-11-29T00:00:00.0",
+    ...over,
+  });
+  const fitnessRaw = (body: unknown, over: Partial<GarminRawPayloadRow> = {}) =>
+    raw({ endpoint: "fitness-age", windowStart: "2026-12-01", windowEnd: "2026-12-01", payload: body, ...over });
+
+  it("một dòng ở ngày cuối cửa sổ, tuổi thể lực làm tròn một chữ số, ngày tính lấy từ lastUpdated", () => {
+    const { fitnessAge } = normalizeGarmin([fitnessRaw(payload())]);
+    expect(fitnessAge).toEqual([
+      {
+        metricDate: "2026-12-01",
+        rawPayloadId: "fitness-age-2026-12-01",
+        fitnessAge: 33.9,
+        chronologicalAge: 39,
+        previousFitnessAge: 33.4,
+        sourceUpdatedDate: "2026-11-29",
+      },
+    ]);
+  });
+
+  it("thiếu previousFitnessAge và lastUpdated thì hai cột đó null, không gán 0", () => {
+    const { fitnessAge } = normalizeGarmin([
+      fitnessRaw(payload({ previousFitnessAge: undefined, lastUpdated: undefined })),
+    ]);
+    expect(fitnessAge[0]).toMatchObject({ previousFitnessAge: null, sourceUpdatedDate: null });
+  });
+
+  it("bỏ payload thiếu tuổi thể lực hay tuổi thật, hoặc tuổi ngoài khoảng hợp lý", () => {
+    const bodies = [
+      payload({ fitnessAge: undefined }),
+      payload({ chronologicalAge: undefined }),
+      payload({ fitnessAge: 0 }),
+      payload({ fitnessAge: 130 }),
+      payload({ chronologicalAge: 0 }),
+      null,
+      [],
+      "x",
+    ];
+    for (const body of bodies) expect(normalizeGarmin([fitnessRaw(body)]).fitnessAge).toEqual([]);
+  });
+
+  it("tuổi trước ngoài khoảng thành null nhưng dòng vẫn giữ", () => {
+    const { fitnessAge } = normalizeGarmin([fitnessRaw(payload({ previousFitnessAge: -1 }))]);
+    expect(fitnessAge[0]?.previousFitnessAge).toBeNull();
+  });
+
+  it("payload có cửa sổ nhiều ngày không sinh dòng vì không có ngày kéo xác định", () => {
+    expect(normalizeGarmin([fitnessRaw(payload(), { windowEnd: "2026-12-05" })]).fitnessAge).toEqual([]);
+  });
+
+  it("cùng ngày kéo hai lần: bản kéo sau thay bản trước; nhiều ngày sắp theo ngày", () => {
+    const { fitnessAge } = normalizeGarmin([
+      fitnessRaw(payload({ fitnessAge: 34 }), { id: "a", fetchedAt: "2026-12-01T01:00:00Z" }),
+      fitnessRaw(payload({ fitnessAge: 33 }), { id: "b", fetchedAt: "2026-12-01T02:00:00Z" }),
+      fitnessRaw(payload(), { id: "c", windowStart: "2026-11-30", windowEnd: "2026-11-30" }),
+    ]);
+    expect(fitnessAge.map((v) => [v.metricDate, v.rawPayloadId, v.fitnessAge])).toEqual([
+      ["2026-11-30", "c", 33.9],
+      ["2026-12-01", "b", 33],
+    ]);
+  });
+
+  it("range lọc theo metricDate", () => {
+    const { fitnessAge } = normalizeGarmin([fitnessRaw(payload())], { range: { from: "2026-12-02", to: "2026-12-10" } });
+    expect(fitnessAge).toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 // Endpoint Garmin Connect Personal API mà Kinetiq cần cho bảng chuẩn hoá.
 // Đường dẫn lấy từ tools/garmin-spike/garmin-endpoints.ts (đã chạy với Garmin thật, 14/11/2026);
-// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles`, `daily_vo2max`.
+// chỉ giữ nhóm phục vụ `daily_metrics`, `sleeps`, `hr_samples`, `activities`, `source_hr_profiles`, `daily_vo2max`, `daily_fitness_age`.
 
 export const GARMIN_DEFAULT_BASE_URL = "https://personal.connectapi.garmin.com";
 export const GARMIN_TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token";
@@ -17,7 +17,8 @@ export type GarminEndpointKey =
   | "heart-rate-daily"
   | "activities-search"
   | "heart-rate-zones"
-  | "vo2max";
+  | "vo2max"
+  | "fitness-age";
 
 export type GarminEndpointShape =
   /** Một lời gọi cho cả khoảng ngày. */
@@ -26,6 +27,11 @@ export type GarminEndpointShape =
   | { kind: "per-day"; build: (date: string) => string }
   /** Một lời gọi mỗi trang cho cả khoảng; các trang gộp thành một payload mảng. */
   | { kind: "paged-range"; build: (start: string, end: string, offset: number, limit: number) => string }
+  /**
+   * Một lời gọi cho ngày cuối của cửa sổ: endpoint trả số mới nhất tính tới ngày hỏi (`fitness-age`), nên gọi
+   * từng ngày chỉ lặp lại cùng một số. Payload mang ngày cuối làm cửa sổ.
+   */
+  | { kind: "end-day"; build: (date: string) => string }
   /**
    * Endpoint tĩnh, không theo ngày (cấu hình hiện tại của người dùng trên nguồn): một lời gọi mỗi lần
    * đồng bộ. Payload mang cửa sổ là ngày giờ Việt Nam lúc kéo, nên đồng bộ lại cùng ngày ghi đè đúng một
@@ -38,6 +44,11 @@ export interface GarminEndpoint {
   shape: GarminEndpointShape;
   /** Bảng chuẩn hoá dùng endpoint này (tài liệu cho luồng chuẩn hoá). */
   feeds: readonly string[];
+  /**
+   * Số phụ không ảnh hưởng điểm: Garmin lỗi 5xx hay hết giờ thì bỏ qua endpoint này (lần đồng bộ vẫn xong
+   * với các endpoint còn lại) thay vì làm hỏng cả lần kéo. Khoá sai, hết hạn hay 429 vẫn dừng như thường.
+   */
+  optional?: boolean;
 }
 
 export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
@@ -90,5 +101,13 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     key: "vo2max",
     feeds: ["daily_vo2max"],
     shape: { kind: "range", build: (s, e) => `/metrics-service/metrics/maxmet/daily/${s}/${e}` },
+  },
+  {
+    // Tuổi thể lực (`fitnessAge`, `chronologicalAge`, `previousFitnessAge`, `lastUpdated`): số mới nhất tính tới
+    // ngày hỏi, nên chỉ hỏi ngày cuối cửa sổ.
+    key: "fitness-age",
+    feeds: ["daily_fitness_age"],
+    optional: true,
+    shape: { kind: "end-day", build: (d) => `/fitnessage-service/fitnessage/v2/${d}` },
   },
 ];

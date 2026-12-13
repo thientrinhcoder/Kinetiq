@@ -43,10 +43,10 @@ function metricRow(patch: Partial<DailyMetricRow> = {}): DailyMetricRow {
 const tile = (rows: DailyMetricRow[], key: string) => buildMetricTiles("2026-12-11", rows, []).find((t) => t.key === key)!;
 
 describe("buildMetricTiles: Căng thẳng, Calo, Nhịp tim trong ngày", () => {
-  it("đủ bảy ô theo thứ tự METRIC_TILE_KEYS, ba ô mới không có chênh so với nền", () => {
+  it("đủ chín ô theo thứ tự METRIC_TILE_KEYS, ba ô đo trong ngày không có chênh so với nền", () => {
     const tiles = buildMetricTiles("2026-12-11", [metricRow()], []);
     expect(tiles.map((t) => t.key)).toEqual([...METRIC_TILE_KEYS]);
-    expect(tiles.map((t) => t.key).slice(4)).toEqual(["stress", "calories", "heart_rate"]);
+    expect(tiles.map((t) => t.key).slice(4)).toEqual(["stress", "calories", "heart_rate", "vo2max", "fitness_age"]);
     for (const key of ["stress", "calories", "heart_rate"]) expect(tile([metricRow()], key).deltaFromBaseline).toBeNull();
   });
 
@@ -93,5 +93,50 @@ describe("buildMetricTiles: Căng thẳng, Calo, Nhịp tim trong ngày", () => 
     const steps = buildMetricTiles("2026-12-10", rows, []).find((t) => t.key === "steps");
     expect(steps?.value).toBe(9000);
     expect(steps?.deltaFromBaseline).toBe(1000);
+  });
+});
+
+describe("buildMetricTiles: VO2 max và Tuổi thể lực", () => {
+  const fitnessTile = (fitness: Parameters<typeof buildMetricTiles>[3], key: "vo2max" | "fitness_age", date = "2026-12-11") =>
+    buildMetricTiles(date, [metricRow()], [], fitness).find((t) => t.key === key)!;
+
+  it("không có số nào: hai ô value null, không có ngày, không thành 0", () => {
+    const tiles = buildMetricTiles("2026-12-11", [metricRow()], []);
+    expect(tiles.find((t) => t.key === "vo2max")).toEqual({
+      key: "vo2max", value: null, unit: "ml_kg_min", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null,
+    });
+    expect(tiles.find((t) => t.key === "fitness_age")).toEqual({
+      key: "fitness_age", value: null, unit: "years", deltaFromBaseline: null, secondaryValue: null, qualifier: null, asOfDate: null,
+    });
+  });
+
+  it("VO2 max đo đúng ngày xem: có số, asOfDate null", () => {
+    const tile = fitnessTile({ vo2Max: { date: "2026-12-11", value: 53.1 }, fitnessAge: null }, "vo2max");
+    expect(tile).toMatchObject({ value: 53.1, unit: "ml_kg_min", asOfDate: null, deltaFromBaseline: null });
+  });
+
+  it("VO2 max đo trước ngày xem: giữ số và ghi ngày đo vào asOfDate", () => {
+    const tile = fitnessTile({ vo2Max: { date: "2026-12-08", value: 53.1 }, fitnessAge: null }, "vo2max");
+    expect(tile).toMatchObject({ value: 53.1, asOfDate: "2026-12-08" });
+  });
+
+  it("VO2 max làm tròn một chữ số", () => {
+    expect(fitnessTile({ vo2Max: { date: "2026-12-11", value: 51.7000007 }, fitnessAge: null }, "vo2max").value).toBe(51.7);
+  });
+
+  it("Tuổi thể lực làm tròn số nguyên, kèm tuổi thật ở secondaryValue và ngày Garmin tính", () => {
+    const tile = fitnessTile(
+      { vo2Max: null, fitnessAge: { date: "2026-11-29", fitnessAge: 33.9, chronologicalAge: 39 } },
+      "fitness_age",
+    );
+    expect(tile).toMatchObject({ value: 34, unit: "years", secondaryValue: 39, asOfDate: "2026-11-29", deltaFromBaseline: null });
+  });
+
+  it("Tuổi thể lực tính đúng ngày xem: asOfDate null", () => {
+    const tile = fitnessTile(
+      { vo2Max: null, fitnessAge: { date: "2026-12-11", fitnessAge: 33.5, chronologicalAge: 39 } },
+      "fitness_age",
+    );
+    expect(tile).toMatchObject({ value: 34, asOfDate: null });
   });
 });

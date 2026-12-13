@@ -28,7 +28,7 @@ async function main(): Promise<number> {
           `  xong khúc ${c.from}…${c.to}: ${c.daysLoaded}/${c.daysTotal} ngày; sync_runs ${c.runId}; ` +
             `raw ${c.counts.rawPayloads}, daily_metrics ${c.counts.dailyMetrics}, sleeps ${c.counts.sleeps}, ` +
             `hr_samples ${c.counts.hrSamples}, activities ${c.counts.activities}, ` +
-            `daily_vo2max ${c.counts.vo2Max}`,
+            `daily_vo2max ${c.counts.vo2Max}, daily_fitness_age ${c.counts.fitnessAge}`,
         ),
     }));
     const { state } = result;

@@ -131,7 +131,7 @@ export const GarminSleepScoreSchema = z
   });
 export type GarminSleepScore = z.infer<typeof GarminSleepScoreSchema>;
 
-/** Bảy ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
+/** Chín ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
 export const METRIC_TILE_KEYS = [
   "hrv_night",
   "resting_hr",
@@ -140,12 +140,19 @@ export const METRIC_TILE_KEYS = [
   "stress",
   "calories",
   "heart_rate",
+  "vo2max",
+  "fitness_age",
 ] as const;
 export const MetricTileKeySchema = z.enum(METRIC_TILE_KEYS).meta({ id: "MetricTileKey" });
 export type MetricTileKey = z.infer<typeof MetricTileKeySchema>;
 
-/** `level`: điểm Căng thẳng 0–100 của Garmin, không có đơn vị hiển thị. */
-export const MetricUnitSchema = z.enum(["ms", "bpm", "min", "steps", "kcal", "level"]).meta({ id: "MetricUnit" });
+/**
+ * `level`: điểm Căng thẳng 0–100 của Garmin, không có đơn vị hiển thị. `ml_kg_min`: VO2 max, ml/kg/phút.
+ * `years`: tuổi thể lực, năm.
+ */
+export const MetricUnitSchema = z
+  .enum(["ms", "bpm", "min", "steps", "kcal", "level", "ml_kg_min", "years"])
+  .meta({ id: "MetricUnit" });
 
 export const MetricTileSchema = z
   .object({
@@ -156,11 +163,17 @@ export const MetricTileSchema = z
     deltaFromBaseline: z.number().nullable(),
     /**
      * Số thứ hai của ô: `calories` là calo vận động (kcal), `heart_rate` là nhịp tim cao nhất trong ngày
-     * (`value` là thấp nhất); các ô khác `null`.
+     * (`value` là thấp nhất), `fitness_age` là tuổi thật (năm); các ô khác `null`.
      */
     secondaryValue: z.number().nonnegative().nullable(),
     /** Nhãn mức Garmin giữ nguyên chuỗi nguồn trả (`balanced`, `stressful`…): chỉ ô `stress`; ô khác `null`. */
     qualifier: z.string().min(1).nullable(),
+    /**
+     * Ngày của số đo khi khác ngày đang xem: chỉ ô `vo2max` (ngày Garmin ước lượng) và `fitness_age` (ngày
+     * Garmin tính); hai ô này lấy số gần nhất không muộn hơn ngày xem. `null` khi số đo là của đúng ngày xem
+     * và với mọi ô khác.
+     */
+    asOfDate: LocalDateSchema.nullable(),
   })
   .meta({ id: "MetricTile" });
 export type MetricTile = z.infer<typeof MetricTileSchema>;

@@ -1,6 +1,6 @@
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { activities, dailyMetrics, dailyVo2max, healthSchema } from "./health.js";
+import { activities, dailyFitnessAge, dailyMetrics, dailyVo2max, healthSchema } from "./health.js";
 
 describe("schema health: cột chung của mười hai bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -151,6 +151,28 @@ describe("schema health: cột stress, Training Load và daily_vo2max", () => {
         "daily_vo2max_has_value_check",
       ]),
     );
+  });
+
+  it("daily_fitness_age nằm trong healthSchema, khoá chống trùng theo người, nguồn, ngày, có CHECK tuổi hợp lý", () => {
+    expect(Object.values(healthSchema)).toContain(dailyFitnessAge);
+    const config = getTableConfig(dailyFitnessAge);
+    expect(config.name).toBe("daily_fitness_age");
+    expect(config.uniqueConstraints.map((u) => u.columns.map((c) => c.name))).toContainEqual([
+      "user_id",
+      "source",
+      "metric_date",
+    ]);
+    expect(checkNames(dailyFitnessAge)).toEqual(
+      expect.arrayContaining([
+        "daily_fitness_age_source_check",
+        "daily_fitness_age_fitness_age_check",
+        "daily_fitness_age_chronological_age_check",
+        "daily_fitness_age_previous_check",
+      ]),
+    );
+    const required = config.columns.filter((c) => c.notNull).map((c) => c.name);
+    expect(required).toEqual(expect.arrayContaining(["fitness_age", "chronological_age"]));
+    expect(required).not.toContain("previous_fitness_age");
   });
 
   it("daily_metrics có tám cột stress mới cho phép null kèm CHECK khoảng; activities có training_load", () => {

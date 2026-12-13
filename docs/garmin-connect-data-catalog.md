@@ -213,7 +213,15 @@ chỉ có phần tử ở ngày Garmin ước lượng lại, không phải mọ
 `calendarDate` một dòng ở `daily_vo2max` (`vo2max_precise`, `vo2max_value`); phần tử không có ngày, hoặc
 cả hai giá trị đều vắng hay không dương thì bỏ. Mọi lần đồng bộ cũng kéo `vo2max`, nên lịch sử VO2 max
 chỉ dài bằng các cửa sổ đã đồng bộ (nạp lịch sử lần đầu 28 ngày, `sync`/`backfill` mỗi lần tối đa 30 ngày).
-| `fitness.vendor_age` | Tuổi thể lực | năm | `fitness-age: fitnessAge`, `previousFitnessAge`, `chronologicalAge` | khi gọi |
+`fitness-age` (`/fitnessage-service/fitnessage/v2/{ngày}`) trả **số mới nhất tính tới ngày hỏi**, không phải
+số của riêng ngày đó (`lastUpdated` là ngày Garmin tính; hỏi 01/12 trả số tính 29/11). Vì vậy mỗi lần đồng bộ chỉ
+gọi **một lần cho ngày cuối cửa sổ** thay vì mỗi ngày một lần (30 lời gọi cho cùng một số), và lưu một dòng ở
+`daily_fitness_age` theo ngày đó (`fitness_age`, `chronological_age`, `previous_fitness_age`,
+`source_updated_date`). `fitnessAge` là số thực (ví dụ 33,88), `chronologicalAge` là số nguyên. Endpoint này
+đôi khi trả 504 phía Garmin: nó là endpoint phụ nên lỗi 5xx, hết giờ hay mạng chỉ bỏ endpoint này và lần đồng bộ
+vẫn xong với phần còn lại (khoá sai, hết hạn và 429 vẫn dừng như mọi endpoint).
+
+| `fitness.vendor_age` | Tuổi thể lực | năm | `fitness-age: fitnessAge`, `previousFitnessAge`, `chronologicalAge`, `lastUpdated` | mỗi ngày đồng bộ |
 | `fitness.vendor_age.components` | Thành phần: BMI, nhịp nghỉ, số ngày và phút vận động mạnh | — | `fitness-age: components.{bmi, rhr, vigorousDaysAvg, vigorousMinutesAvg}` | khi gọi |
 | `zones.hr_max`, `.hr_rest`, `.lthr` | Nhịp tối đa, nhịp nghỉ, nhịp ngưỡng lactate dùng cho vùng | nhịp/phút | `heart-rate-zones: [].{maxHeartRateUsed, restingHeartRateUsed, lactateThresholdHeartRateUsed}` | có |
 | `zones.floor[1..5]`, `.method` | Mốc dưới từng vùng, cách tính (theo ngưỡng lactate) | nhịp/phút | `heart-rate-zones: [].zone1Floor … zone5Floor`, `trainingMethod`, `sport` | có |

@@ -1,10 +1,11 @@
-// Đọc `raw_payloads` đã lưu, chuẩn hoá và ghi năm bảng chuẩn hoá cho một khoảng ngày. Mọi hàm chạy
+// Đọc `raw_payloads` đã lưu, chuẩn hoá và ghi sáu bảng chuẩn hoá cho một khoảng ngày. Mọi hàm chạy
 // trong transaction của `withUserContext` của chính người đang đồng bộ; RLS chặn mọi dòng của người
 // khác. Đồng bộ (`syncUser`) và chuẩn hoá lại (`renormalize`) dùng chung đường này nên cho cùng kết quả.
 // Hồ sơ nhịp tim (`source_hr_profiles`) không theo ngày: `replaceHrProfile` ghi, `readHrProfile` đọc.
 import {
   activities,
   dailyMetrics,
+  dailyFitnessAge,
   dailyVo2max,
   hrSamples,
   rawPayloads,
@@ -41,10 +42,11 @@ export interface NormalizedCounts {
   hrSamples: number;
   activities: number;
   vo2Max: number;
+  fitnessAge: number;
 }
 
 /** Năm bảng chuẩn hoá theo thứ tự in và băm. */
-export const NORMALIZED_TABLES = ["daily_metrics", "sleeps", "hr_samples", "activities", "daily_vo2max"] as const;
+export const NORMALIZED_TABLES = ["daily_metrics", "sleeps", "hr_samples", "activities", "daily_vo2max", "daily_fitness_age"] as const;
 export type NormalizedTable = (typeof NORMALIZED_TABLES)[number];
 
 const NORMALIZERS: Record<DataSource, (rows: GarminRawPayloadRow[], range: DateRange) => NormalizedGarminData> = {
@@ -113,6 +115,7 @@ export interface RemovedNormalizedRows {
   hrSamples: { ts: Date }[];
   activities: { startAt: Date; durationSeconds: number }[];
   vo2Max: { metricDate: string }[];
+  fitnessAge: { metricDate: string }[];
 }
 
 export interface ReplacedNormalizedRange {
@@ -197,12 +200,23 @@ async function upsertNormalized(
       });
   }
 
+  for (const part of chunks(data.fitnessAge)) {
+    await tx
+      .insert(dailyFitnessAge)
+      .values(part.map((r) => ({ ...owner, ...r })))
+      .onConflictDoUpdate({
+        target: [dailyFitnessAge.userId, dailyFitnessAge.source, dailyFitnessAge.metricDate],
+        set: excludedSet(dailyFitnessAge, ["id", "userId", "source", "metricDate", "createdAt"]),
+      });
+  }
+
   return {
     dailyMetrics: data.dailyMetrics.length,
     sleeps: data.sleeps.length,
     hrSamples: data.hrSamples.length,
     activities: data.activities.length,
     vo2Max: data.vo2Max.length,
+    fitnessAge: data.fitnessAge.length,
   };
 }
 
@@ -240,6 +254,12 @@ function rangeWhere(scope: UserSourceRange) {
       gte(dailyVo2max.metricDate, scope.from),
       lte(dailyVo2max.metricDate, scope.to),
     ),
+    daily_fitness_age: and(
+      eq(dailyFitnessAge.userId, scope.userId),
+      eq(dailyFitnessAge.source, scope.source),
+      gte(dailyFitnessAge.metricDate, scope.from),
+      lte(dailyFitnessAge.metricDate, scope.to),
+    ),
   } satisfies Record<NormalizedTable, SQL | undefined>;
 }
 
@@ -271,10 +291,14 @@ async function deleteStaleNormalized(tx: UserTransaction, scope: UserSourceRange
       .delete(dailyVo2max)
       .where(stale(dailyVo2max.updatedAt, where.daily_vo2max))
       .returning({ metricDate: dailyVo2max.metricDate }),
+    fitnessAge: await tx
+      .delete(dailyFitnessAge)
+      .where(stale(dailyFitnessAge.updatedAt, where.daily_fitness_age))
+      .returning({ metricDate: dailyFitnessAge.metricDate }),
   };
 }
 
-/** Xoá dòng chuẩn hoá của khoảng ở năm bảng (bản thô giữ nguyên). */
+/** Xoá dòng chuẩn hoá của khoảng ở sáu bảng (bản thô giữ nguyên). */
 export async function deleteNormalizedRange(tx: UserTransaction, scope: UserSourceRange): Promise<NormalizedCounts> {
   const where = rangeWhere(scope);
   const count = async (table: PgTable, cond: SQL | undefined) => (await tx.delete(table).where(cond)).rowCount ?? 0;
@@ -284,6 +308,7 @@ export async function deleteNormalizedRange(tx: UserTransaction, scope: UserSour
     hrSamples: await count(hrSamples, where.hr_samples),
     activities: await count(activities, where.activities),
     vo2Max: await count(dailyVo2max, where.daily_vo2max),
+    fitnessAge: await count(dailyFitnessAge, where.daily_fitness_age),
   };
 }
 
@@ -301,7 +326,7 @@ function contentColumns(table: PgTable): Record<string, PgColumn> {
   );
 }
 
-/** Băm nội dung năm bảng trong khoảng; giống nhau nghĩa là dữ liệu chuẩn hoá giống hệt. */
+/** Băm nội dung sáu bảng trong khoảng; giống nhau nghĩa là dữ liệu chuẩn hoá giống hệt. */
 export async function digestNormalizedRange(
   tx: UserTransaction,
   scope: UserSourceRange,
@@ -331,6 +356,13 @@ export async function digestNormalizedRange(
         .from(dailyVo2max)
         .where(where.daily_vo2max)
         .orderBy(asc(dailyVo2max.metricDate)),
+    ),
+    daily_fitness_age: digest(
+      await tx
+        .select(contentColumns(dailyFitnessAge))
+        .from(dailyFitnessAge)
+        .where(where.daily_fitness_age)
+        .orderBy(asc(dailyFitnessAge.metricDate)),
     ),
   };
 }

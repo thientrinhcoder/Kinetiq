@@ -1,5 +1,5 @@
-// Chuẩn hoá payload thô của Garmin Personal API thành dòng của năm bảng `daily_metrics`, `sleeps`,
-// `hr_samples`, `activities`, `daily_vo2max` (theo khoảng ngày), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
+// Chuẩn hoá payload thô của Garmin Personal API thành dòng của sáu bảng `daily_metrics`, `sleeps`,
+// `hr_samples`, `activities`, `daily_vo2max` (theo khoảng ngày), `daily_fitness_age` (ngày cuối cửa sổ), và dòng `source_hr_profiles` (`normalizeGarminHrProfile`,
 // không theo ngày). Hàm thuần: không đọc đồng hồ, không đọc môi trường, không gọi mạng;
 // cùng đầu vào cho cùng đầu ra (thứ tự dòng ổn định), nên chuẩn hoá lại từ `raw_payloads` cho kết
 // quả giống hệt. Quy tắc: docs/garmin-multi-device-rules.md, docs/database-schema.md, mục 2.1 của
@@ -104,12 +104,23 @@ export interface NormalizedVo2Max {
   vo2MaxValue: number | null;
 }
 
+export interface NormalizedFitnessAge {
+  metricDate: string;
+  rawPayloadId: string;
+  fitnessAge: number;
+  chronologicalAge: number;
+  previousFitnessAge: number | null;
+  /** Ngày Garmin tính số này (`lastUpdated`). */
+  sourceUpdatedDate: string | null;
+}
+
 export interface NormalizedGarminData {
   dailyMetrics: NormalizedDailyMetric[];
   sleeps: NormalizedSleep[];
   hrSamples: NormalizedHrSample[];
   activities: NormalizedActivity[];
   vo2Max: NormalizedVo2Max[];
+  fitnessAge: NormalizedFitnessAge[];
 }
 
 /** Khoảng ngày lịch giờ Việt Nam `YYYY-MM-DD`, gồm hai đầu. */
@@ -189,6 +200,9 @@ function str(value: unknown): string | null {
 
 const nonNegative = (n: number | null): number | null => (n !== null && n >= 0 ? n : null);
 const positive = (n: number | null): number | null => (n !== null && n > 0 ? n : null);
+
+/** Tuổi (năm) trong khoảng của CHECK bảng `daily_fitness_age`, làm tròn một chữ số thập phân; ngoài khoảng thì null. */
+const ageYears = (n: number | null): number | null => (n !== null && n > 0 && n <= 120 ? Math.round(n * 10) / 10 : null);
 
 /** Mili giây Garmin sang giây nguyên; âm hoặc vắng thì null. */
 function secondsFromMillis(value: unknown): number | null {
@@ -357,6 +371,7 @@ export function normalizeGarmin(
   const hrCandidates: Array<HrSampleCandidate & { rawPayloadId: string }> = [];
   const activities = new Map<string, NormalizedActivity>();
   const vo2Max = new Map<string, NormalizedVo2Max>();
+  const fitnessAge = new Map<string, NormalizedFitnessAge>();
 
   const contribute = (date: string | null, c: DailyContribution) => {
     if (!date) return;
@@ -520,6 +535,26 @@ export function normalizeGarmin(
         break;
       }
 
+      case "fitness-age": {
+        // Một payload cho ngày cuối cửa sổ: `{ fitnessAge, chronologicalAge, previousFitnessAge, lastUpdated }`.
+        // Thiếu tuổi thể lực hoặc tuổi thật thì không có dòng; ngoài khoảng của CHECK bảng thì bỏ.
+        const metricDate = row.windowStart === row.windowEnd ? dateStr(row.windowEnd) : null;
+        const fitness = ageYears(num(pick(p, "fitnessAge")));
+        const chronological = int(pick(p, "chronologicalAge"));
+        if (!metricDate || fitness === null || chronological === null || chronological < 1 || chronological > 120) break;
+        const previous = ageYears(num(pick(p, "previousFitnessAge")));
+        const updated = pick(p, "lastUpdated");
+        fitnessAge.set(metricDate, {
+          metricDate,
+          rawPayloadId: row.id,
+          fitnessAge: fitness,
+          chronologicalAge: chronological,
+          previousFitnessAge: previous,
+          sourceUpdatedDate: typeof updated === "string" ? dateStr(updated.slice(0, 10)) : null,
+        });
+        break;
+      }
+
       default:
         break;
     }
@@ -547,6 +582,9 @@ export function normalizeGarmin(
       .filter((a) => inInstantRange(a.startAt))
       .sort((a, b) => a.startAt.getTime() - b.startAt.getTime() || cmp(a.sourceActivityId, b.sourceActivityId)),
     vo2Max: [...vo2Max.values()].filter((v) => inDateRange(v.metricDate)).sort((a, b) => cmp(a.metricDate, b.metricDate)),
+    fitnessAge: [...fitnessAge.values()]
+      .filter((v) => inDateRange(v.metricDate))
+      .sort((a, b) => cmp(a.metricDate, b.metricDate)),
   };
 }
 

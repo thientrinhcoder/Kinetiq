@@ -16,6 +16,8 @@ export const METRIC_LABELS: Record<MetricKey, string> = {
   stress: "Căng thẳng",
   calories: "Calo",
   heart_rate: "Nhịp tim trong ngày",
+  vo2max: "VO2 max",
+  fitness_age: "Tuổi thể lực",
 };
 
 /** Nhãn mức stress của Garmin sang tiếng Việt; hậu tố `_awake` (mức xếp khi chỉ có dữ liệu lúc thức) bỏ đi. */
@@ -40,6 +42,8 @@ const METRIC_UNIT_LABELS: Record<MetricTile["unit"], string | undefined> = {
   steps: "bước",
   kcal: "kcal",
   level: undefined,
+  ml_kg_min: "ml/kg/ph",
+  years: "tuổi",
 };
 
 export const DELTA_SUFFIX = " so với nền";
@@ -63,6 +67,12 @@ export interface MetricTileDisplay {
   detail: string | null;
 }
 
+/** `2026-11-29` → `29/11`; chuỗi không đúng dạng ngày thì `null`. */
+function dayMonth(isoDate: string): string | null {
+  const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(isoDate);
+  return match ? `${match[2]}/${match[1]}` : null;
+}
+
 export function describeMetricTile(tile: MetricTile): MetricTileDisplay {
   const unit = METRIC_UNIT_LABELS[tile.unit];
   const label = METRIC_LABELS[tile.key];
@@ -70,6 +80,19 @@ export function describeMetricTile(tile: MetricTile): MetricTileDisplay {
     // Khoảng thấp nhất–cao nhất; thiếu một đầu thì cả ô là chưa có số.
     const hasRange = tile.value !== null && tile.secondaryValue !== null;
     return { label, value: hasRange ? formatRange(tile.value, tile.secondaryValue) : null, unit, delta: null, detail: null };
+  }
+  if (tile.key === "vo2max" || tile.key === "fitness_age") {
+    // Hai số Garmin tính lại thưa: số gần nhất kèm ngày của nó khi không phải ngày đang xem, không so với nền.
+    if (tile.value === null) return { label, value: null, unit, delta: null, detail: null };
+    const asOf = tile.asOfDate === null ? null : dayMonth(tile.asOfDate);
+    if (tile.key === "vo2max") {
+      return { label, value: formatNumber(tile.value, { fractionDigits: 1 }), unit, delta: null, detail: asOf === null ? null : `Cập nhật ${asOf}` };
+    }
+    const parts = [
+      tile.secondaryValue === null ? null : `Tuổi thật ${formatNumber(tile.secondaryValue)}`,
+      asOf === null ? null : `cập nhật ${asOf}`,
+    ].filter((part): part is string => part !== null);
+    return { label, value: formatNumber(tile.value), unit, delta: null, detail: parts.length === 0 ? null : parts.join(" · ") };
   }
   if (tile.key === "calories" || tile.key === "stress") {
     const value = tile.value === null ? null : formatNumber(tile.value);

@@ -7,6 +7,7 @@ const tile = (patch: Partial<MetricTile> & Pick<MetricTile, "key" | "unit">): Me
   deltaFromBaseline: null,
   secondaryValue: null,
   qualifier: null,
+  asOfDate: null,
   ...patch,
 });
 
@@ -100,5 +101,47 @@ describe("stressQualifierLabel", () => {
     expect(stressQualifierLabel("unknown")).toBeNull();
     expect(stressQualifierLabel("whatever")).toBeNull();
     expect(stressQualifierLabel(null)).toBeNull();
+  });
+});
+
+describe("describeMetricTile: VO2 max và Tuổi thể lực", () => {
+  it("VO2 max một chữ số thập phân, đơn vị ml/kg/ph, không dòng phụ khi đo đúng ngày xem", () => {
+    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53.1 }))).toEqual({
+      label: "VO2 max",
+      value: "53,1",
+      unit: "ml/kg/ph",
+      delta: null,
+      detail: null,
+    });
+  });
+
+  it("VO2 max đo ngày khác: dòng phụ Cập nhật dd/mm, không so với nền", () => {
+    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53.1, asOfDate: "2026-12-08" }))).toMatchObject({
+      detail: "Cập nhật 08/12",
+      delta: null,
+    });
+  });
+
+  it("Tuổi thể lực kèm tuổi thật, thêm ngày tính khi khác ngày xem", () => {
+    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, secondaryValue: 39 }))).toEqual({
+      label: "Tuổi thể lực",
+      value: "34",
+      unit: "tuổi",
+      delta: null,
+      detail: "Tuổi thật 39",
+    });
+    expect(
+      describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, secondaryValue: 39, asOfDate: "2026-11-29" })).detail,
+    ).toBe("Tuổi thật 39 · cập nhật 29/11");
+  });
+
+  it("thiếu số: value null và không có dòng phụ dù còn tuổi thật hay ngày", () => {
+    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", asOfDate: "2026-12-08" }))).toMatchObject({ value: null, detail: null });
+    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", secondaryValue: 39 }))).toMatchObject({ value: null, detail: null });
+  });
+
+  it("thiếu tuổi thật: chỉ còn ngày tính; ngày sai dạng bị bỏ", () => {
+    expect(describeMetricTile(tile({ key: "fitness_age", unit: "years", value: 34, asOfDate: "2026-11-29" })).detail).toBe("cập nhật 29/11");
+    expect(describeMetricTile(tile({ key: "vo2max", unit: "ml_kg_min", value: 53, asOfDate: "29/11" })).detail).toBeNull();
   });
 });

@@ -41,6 +41,7 @@ async function main(): Promise<number> {
       hr_samples: result.counts.hrSamples,
       activities: result.counts.activities,
       daily_vo2max: result.counts.vo2Max,
+      daily_fitness_age: result.counts.fitnessAge,
       source_hr_profiles: result.counts.sourceHrProfiles,
     });
     console.log(

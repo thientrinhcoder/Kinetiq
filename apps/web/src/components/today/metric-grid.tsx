@@ -13,19 +13,25 @@ export interface MetricGridProps {
   className?: string;
 }
 
-/** `learning` khi nền đang học; còn lại `full` (chip tạm tính chỉ nằm ở vòng điểm, không lặp ở bảy chỗ). */
+/** `learning` khi nền đang học; còn lại `full` (chip tạm tính chỉ nằm ở vòng điểm, không lặp ở chín chỗ). */
 function tileState(calibration: TodayResponse["calibration"]): ScoreState {
   if (calibration.stage !== "learning") return { kind: "full" };
   const { collected, required } = dayProgress(calibration);
   return { kind: "learning", daysCollected: collected, daysRequired: required };
 }
 
-/** Bốn ô đầu so với nền cá nhân nên theo trạng thái hiệu chỉnh; ba ô sau là số đo thẳng của Garmin trong ngày. */
+/** Bốn ô đầu so với nền cá nhân nên theo trạng thái hiệu chỉnh; năm ô sau là số đo thẳng của Garmin (ba ô trong ngày, hai ô thể lực gần nhất). */
 const BASELINE_TILES: ReadonlySet<string> = new Set(["hrv_night", "resting_hr", "sleep_duration", "steps"]);
 
 /**
- * Lưới hai cột, bảy ô theo `METRIC_TILE_KEYS`. Số ô lẻ nên ô cuối (Nhịp tim trong ngày) trải hai cột để
- * lưới không để một ô trống bên cạnh. Bề rộng mỗi ô khoảng 179px ở 402px, ô cuối khoảng 370px.
+ * Ô trải cả hàng: khoảng nhịp tim (`48–156 bpm`) dài hơn số đơn, và đứng ở vị trí lẻ (thứ bảy) nên nếu không
+ * trải thì lưới để trống một ô bên cạnh; hai ô thể lực sau nó vào cùng một hàng.
+ */
+const FULL_WIDTH_TILES: ReadonlySet<string> = new Set(["heart_rate"]);
+
+/**
+ * Lưới hai cột, chín ô theo `METRIC_TILE_KEYS`: bốn ô so nền, ba ô đo trong ngày, rồi VO2 max và Tuổi thể lực
+ * ghép một hàng. Bề rộng mỗi ô khoảng 179px ở 402px, ô trải cả hàng khoảng 370px.
  */
 export function MetricGrid({ metrics, calibration, className }: MetricGridProps) {
   const baselineState = tileState(calibration);
@@ -35,9 +41,9 @@ export function MetricGrid({ metrics, calibration, className }: MetricGridProps)
     <section data-slot="metrics" aria-labelledby={TITLE_ID} className={cn("flex min-w-0 flex-col gap-3", className)}>
       <SectionHeader title="Chỉ số chính" titleId={TITLE_ID} />
       <div className="grid grid-cols-2 gap-3">
-        {ordered.map((tile, index) => {
+        {ordered.map((tile) => {
           const display = describeMetricTile(tile);
-          const spansRow = ordered.length % 2 === 1 && index === ordered.length - 1;
+          const spansRow = FULL_WIDTH_TILES.has(tile.key);
           return (
             <MetricTile
               key={tile.key}
