@@ -39,6 +39,8 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
   "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },
   "DELETE /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B: phải 404, dòng B còn nguyên" },
+  "GET /api/me/lab-results/extract/status": { access: "session", note: "tính năng bật hay tắt và lượt còn lại của chính mình; không nhận mã từ ngoài" },
+  "POST /api/me/lab-results/extract": { access: "session", note: "thân JSON mang userId của B, không có tệp và đồng ý nên 400; không tính lượt, dòng và bộ đếm của B còn nguyên" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/admin/users/:id/invite": { access: "admin", note: "Admin cấp link mời mới cho B (quy tắc 9)" },

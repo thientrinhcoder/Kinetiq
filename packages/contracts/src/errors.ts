@@ -11,6 +11,8 @@ export const ERROR_CODES = [
   "SOURCE_NOT_CONNECTED",
   /** Phụ thuộc nội bộ (hàng đợi job) tạm không dùng được, thao tác chưa có hiệu lực; HTTP 503. */
   "SERVICE_UNAVAILABLE",
+  /** Tính năng đã tắt trên máy chủ này (ví dụ đọc phiếu khám khi chưa có khoá Claude API); HTTP 503. */
+  "FEATURE_DISABLED",
   "INTERNAL",
 ] as const;
 

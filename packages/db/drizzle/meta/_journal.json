@@ -113,6 +113,13 @@
       "when": 1797128357377,
       "tag": "0015_lab_results",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797130059836,
+      "tag": "0016_lab_extract_usage",
+      "breakpoints": true
     }
   ]
 }

@@ -42,10 +42,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Mười ba bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Mười bốn bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười ba bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz`. RLS bật và ép (`FORCE`) trên đúng mười bốn bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -63,6 +63,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `profiles` | Hồ sơ: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng, chiều cao, hút thuốc | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
 | `lab_results` | Kết quả xét nghiệm người dùng nhập tay hoặc đọc từ ảnh phiếu khám, mỗi dòng một chỉ số | khoá chính `id` (không có khoá tự nhiên: cùng chỉ số, cùng ngày được phép lặp) |
+| `lab_extract_usage` | Bộ đếm lượt đọc phiếu khám bằng Claude của một người trong một ngày giờ Việt Nam | khoá chính `(user_id, day)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -157,6 +158,12 @@ bắt buộc với `other`); `value real` (nguyên đơn vị đã nhập, khôn
 lưu mà tính lúc đọc từ `value`, `ref_low`, `ref_high`. Ràng buộc đơn vị theo chỉ số và tên bắt buộc của `other` nằm ở
 hợp đồng (`LabResultSchema`) và API kiểm trên dòng sau khi gộp, không ở CHECK. `/api/me/lab-results` luôn lọc theo
 phiên; dòng của người khác trả 404. Kết quả xét nghiệm không vào công thức điểm nào.
+
+**`lab_extract_usage`**: `user_id`, `day date` (ngày giờ `Asia/Ho_Chi_Minh` lúc API nhận tệp), `count integer` (CHECK
+`>= 0`), `updated_at`. Chỉ là bộ đếm: không lưu tệp, tên tệp hay kết quả đọc. `POST /api/me/lab-results/extract` tăng
+`count` bằng một câu lệnh `insert … on conflict (user_id, day) do update set count = count + 1 where count < giới hạn`
+nên đúng khi nhiều instance cùng chạy; không có dòng được trả về nghĩa là đã hết lượt. Lượt không hoàn lại. Mỗi
+người mỗi ngày dùng tối đa một dòng, nên bảng không cần dọn.
 
 **`source_hr_profiles`**: `source`; `hr_max_used_bpm` (CHECK 100–240), `hr_rest_used_bpm` (25–120),
 `lthr_bpm` (80–240), `zone1_floor_bpm` … `zone5_floor_bpm` (mỗi mốc 30–240, hai mốc liền nhau cùng có
@@ -286,7 +293,9 @@ mười `history_backfills`;
 làm y hệt cho bảng thứ mười một `profiles` (đọc: chủ dòng hoặc Admin, tức chủ gia đình; ghi: chỉ chủ
 dòng); [`0010_source_hr_profiles.sql`](../packages/db/drizzle/0010_source_hr_profiles.sql) làm y hệt cho
 bảng thứ mười hai `source_hr_profiles`; [`0015_lab_results.sql`](../packages/db/drizzle/0015_lab_results.sql) làm y hệt
-cho bảng thứ mười ba `lab_results`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+cho bảng thứ mười ba `lab_results`;
+[`0016_lab_extract_usage.sql`](../packages/db/drizzle/0016_lab_extract_usage.sql) làm y hệt cho bảng thứ mười
+bốn `lab_extract_usage`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -477,6 +486,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0013_profiles_weight_kg.sql` | Cột `profiles.weight_kg real` (null được) kèm CHECK 30–250; RLS của `profiles` giữ nguyên, không thêm policy |
 | `0014_profiles_height_smoking.sql` | Cột `profiles.height_cm` (CHECK 100–230), `smoking_status` (CHECK theo bốn giá trị, mặc định `unspecified`), `smoking_quit_year` (CHECK 1900 đến năm hiện tại và chỉ đi với `former`); RLS của `profiles` giữ nguyên |
 | `0015_lab_results.sql` | Bảng `lab_results` (kết quả xét nghiệm, CHECK `analyte` 13 mã và `source`, chỉ mục `(user_id, measured_on desc)`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0009 |
+| `0016_lab_extract_usage.sql` | Bảng `lab_extract_usage` (bộ đếm lượt đọc phiếu khám theo người theo ngày, khoá chính `(user_id, day)`, CHECK `count >= 0`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0015 |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

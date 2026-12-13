@@ -1,4 +1,4 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 13 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 14 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
@@ -8,6 +8,7 @@ import {
   healthSchema,
   historyBackfills,
   hrSamples,
+  labExtractUsage,
   labResults,
   notificationPrefs,
   passkey,
@@ -66,7 +67,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 13 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 14 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -258,6 +259,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       })
       .returning({ id: labResults.id }));
     ids.lab_results = lab.id;
+    await tx.insert(labExtractUsage).values({ userId: owner.id, day: SCORE_DATE, count: 3 });
     return ids;
   });
   return {
@@ -307,7 +309,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 13 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 14 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -346,7 +348,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "13 bảng của B": bTables,
+    "14 bảng của B": bTables,
   };
 }
 
