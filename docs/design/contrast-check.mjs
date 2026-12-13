@@ -22,9 +22,10 @@ const KIND = {
 };
 
 const NEUTRAL_BGS = ["bg", "surface", "surface-raised", "surface-pressed"];
+const ENERGY_BANDS = ["full", "ok", "low", "drained"];
 const SOFT = { good: "recovery-good-soft", fair: "recovery-fair-soft", low: "recovery-low-soft" };
 const STRESS_BAND_TOKENS = ["stress-rest", "stress-low", "stress-medium", "stress-high"];
-const ENERGY_BAND_TOKENS = ["energy-full", "energy-good", "energy-low", "energy-depleted"];
+const ENERGY_BAND_TOKENS = ENERGY_BANDS.map((band) => `energy-${band}`);
 const CHART_SERIES_TOKENS = [
   "text",
   "recovery-good",
@@ -64,12 +65,23 @@ function allowedPairs() {
   for (const metric of ["strain", "sleep", "stress"]) {
     onEachNeutral(metric, "text", "Nhãn và số của chỉ số");
   }
+  for (const band of ENERGY_BANDS) {
+    onEachNeutral(`energy-${band}`, "text", "Số, nhãn dải và đường Năng lượng, luôn kèm chữ hoặc biểu tượng pin");
+  }
   onEachNeutral("danger", "text", "Thông báo lỗi biểu mẫu");
   onEachNeutral("success", "text", "Thông báo thành công");
 
   pairs.push(["on-action", "action", "text", "Nút hành động chính"]);
 
-  for (const stroke of ["recovery-good", "recovery-fair", "recovery-low", "strain", "sleep", "stress"]) {
+  for (const stroke of [
+    "recovery-good",
+    "recovery-fair",
+    "recovery-low",
+    "strain",
+    "sleep",
+    "stress",
+    ...ENERGY_BAND_TOKENS,
+  ]) {
     pairs.push([stroke, "ring-track", "graphic", "Cung vòng điểm trên đường nền"]);
   }
   pairs.push(["text-subtle", "ring-track", "graphic", "Cung và thanh tiến độ khi đang học nền (chưa có điểm)"]);
@@ -78,8 +90,7 @@ function allowedPairs() {
   // Biểu đồ E5 (docs/design/charts.md). Dải Căng thẳng và Năng lượng dùng làm cả chữ (số, nhãn dải
   // trong chú giải và chip) lẫn nét (cột, đường), nên đo ở ngưỡng chữ thường, cao hơn ngưỡng nét.
   for (const band of STRESS_BAND_TOKENS) onEachNeutral(band, "text", "Số, nhãn dải và cột Căng thẳng");
-  for (const band of ENERGY_BAND_TOKENS) onEachNeutral(band, "text", "Số, nhãn dải và đường Năng lượng");
-  for (const band of [...STRESS_BAND_TOKENS, ...ENERGY_BAND_TOKENS]) {
+  for (const band of STRESS_BAND_TOKENS) {
     pairs.push([band, "ring-track", "graphic", "Cung vòng nhỏ, thanh thời gian theo dải trên đường nền"]);
   }
   onEachNeutral("activity", "graphic", "Khoảng Vận động trên trục 24 giờ: nền gạch chéo, ô chú giải");
@@ -193,7 +204,19 @@ function renderReport(rows) {
     "| Strain 14,0–17,9 | `--color-strain` | Cao | ba vạch sóng |",
     "| Strain 10,0–13,9 | `--color-strain` | Vừa | hai vạch sóng |",
     "| Strain 6,0–9,9 | `--color-strain` | Nhẹ | một vạch sóng |",
-    "| Strain 0,0–5,9 | `--color-strain` | Ít vận động | chấm, không vạch |",
+    "| Strain 0,0–5,9 | `--color-strain` | Ít vận động | vòng tròn nét đứt |",
+    "",
+    "## Dải Năng lượng không chỉ dựa vào màu",
+    "",
+    "Mỗi dải có token riêng (`--color-energy-*`), nhãn chữ và biểu tượng pin. Quy tắc đầy đủ:",
+    "[`energy-ring.md`](energy-ring.md).",
+    "",
+    "| Số hiển thị | Token | Chữ đi kèm | Biểu tượng |",
+    "|---|---|---|---|",
+    "| 76–100 | `--color-energy-full` | Dồi dào | pin đầy |",
+    "| 51–75 | `--color-energy-ok` | Ổn | pin nửa |",
+    "| 26–50 | `--color-energy-low` | Đang cạn | pin yếu |",
+    "| 0–25 | `--color-energy-drained` | Cần nghỉ | pin kèm dấu cảnh báo |",
     "",
     "## Dải Căng thẳng và Năng lượng không chỉ dựa vào màu",
     "",
@@ -210,9 +233,9 @@ function renderReport(rows) {
     "| Mẫu vận động | `--color-activity` | Vận động | gạch chéo trên nền đặc cùng màu viền |",
     "| Không có nhịp tim | `--color-unmeasured` | Không đo | chỉ gạch chéo, không nền |",
     "| Năng lượng 76–100 | `--color-energy-full` | Dồi dào | đường liền |",
-    "| Năng lượng 51–75 | `--color-energy-good` | Ổn | đường liền |",
+    "| Năng lượng 51–75 | `--color-energy-ok` | Ổn | đường liền |",
     "| Năng lượng 26–50 | `--color-energy-low` | Đang cạn | đường liền |",
-    "| Năng lượng 5–25 | `--color-energy-depleted` | Cần nghỉ | đường liền |",
+    "| Năng lượng 0–25 (Kinetiq 5–25) | `--color-energy-drained` | Cần nghỉ | đường liền |",
     "| Dải nền cá nhân μ±σ | `--color-chart-baseline` | Nền của bạn 49–60 ms | nền đặc, mép nét đứt `text-subtle` |",
     "",
     "## Bảng cặp màu",

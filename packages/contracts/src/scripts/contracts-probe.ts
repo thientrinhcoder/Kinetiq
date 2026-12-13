@@ -147,7 +147,7 @@ check("test vector §17.3: chuỗi từ phút −60 (đi ngủ đêm trước) t
   return s[0]![0] === -60 && s[s.length - 1]![0] === 1380 && energyDayTestVectorFixture.charged === 65.1;
 });
 check("Hôm nay 16:12 nạp 63,9 (giấc đêm qua) và tiêu 36,0 khớp chuỗi cùng cửa sổ", () => {
-  const e = todayEnergyFixture.energy!;
+  const e = todayEnergyFixture.kinetiqEnergy!;
   const at = (m: number) => energyDayTestVectorFixture.series.find((p) => p[0] === m)?.[1];
   return e.charged === 63.9 && e.drained === 36 && at(-60) === 30 && e.atWake === 93.9 && e.updatedAt.endsWith("16:12:00+07:00");
 });

@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.1.0";
+export const ALGO_VERSION = "1.2.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -83,7 +83,7 @@ export const SLEEP = {
 export const STRAIN = {
   /** HRmax = intercept − slope × tuổi (Tanaka 2001). */
   hrMaxFormula: { intercept: 208, slope: 0.7 },
-  trimpMinReserve: 0.3,
+  trimpMinReserve: 0.2,
   trimpFactor: 0.64,
   trimpB: { male: 1.92, female: 1.67, unspecified: 1.8 },
   maxSampleGapMinutes: 5,
@@ -147,8 +147,8 @@ export const BASELINE_DEVIATION = {
 } as const;
 
 /**
- * Căng thẳng (Spec §16), bước 2 phút. Ngưỡng vận động dùng chung ngưỡng TRIMP (§6.2) để một mẫu hoặc vào
- * Strain, hoặc vào Căng thẳng. Ngưỡng dải 25 · 50 · 75 nằm ở `stressBandOf` của `@kinetiq/contracts`.
+ * Căng thẳng (Spec §16), bước 2 phút. Ngưỡng vận động từng trùng ngưỡng TRIMP (§6.2) và nay tạm giữ 0,30 riêng (xem
+ * `activityMinReserve`). Ngưỡng dải 25 · 50 · 75 nằm ở `stressBandOf` của `@kinetiq/contracts`.
  */
 export const STRESS = {
   stepMinutes: 2,
@@ -157,8 +157,11 @@ export const STRESS = {
   /** S = 100 × clamp((x − x0) / (x1 − x0), 0, 1). */
   x0: 0.04,
   x1: 0.26,
-  /** x ≥ ngưỡng này là "vận động", không tính Căng thẳng. */
-  activityMinReserve: STRAIN.trimpMinReserve,
+  /**
+   * x ≥ ngưỡng này là "vận động", không tính Căng thẳng. Tạm giữ 0,30 dù ngưỡng TRIMP của Strain đã hạ
+   * xuống 0,20 từ 1.2.0 (Spec §16.1, §17.1): mẫu x trong [0,20; 0,30) vừa vào Strain vừa vào Căng thẳng.
+   */
+  activityMinReserve: 0.3,
   /** Loại mẫu trong hoạt động và tới hết số phút này sau khi hoạt động kết thúc (tính cả phút cuối). */
   postActivityMinutes: 30,
   /** `stress.max` là trung bình trượt lớn nhất trên cửa sổ này. */

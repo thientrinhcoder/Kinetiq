@@ -87,9 +87,9 @@ export const STRESS_BAND_LABELS_VI = {
 /** Nhãn dải Năng lượng theo PO (Spec §17.2), khoá trùng `ENERGY_BANDS`. */
 export const ENERGY_BAND_LABELS_VI = {
   full: { label: "Dồi dào", range: "76–100" },
-  good: { label: "Ổn", range: "51–75" },
+  ok: { label: "Ổn", range: "51–75" },
   low: { label: "Đang cạn", range: "26–50" },
-  depleted: { label: "Cần nghỉ", range: "5–25" },
+  drained: { label: "Cần nghỉ", range: "5–25" },
 } as const satisfies Record<EnergyBand, { label: string; range: string }>;
 
 /** Hai khoảng không tính Căng thẳng trên trục 24 giờ, khoá trùng `StressDurations`. */

@@ -80,7 +80,7 @@ async function TodayDay({ date, today, scenario }: TodayDayProps) {
       <PasskeyAdminBanner />
       <ScoreRow date={date} today={data} />
       <RecommendationCard data={data} heading={recommendationHeading(date, today)} />
-      <EnergyCard energy={data.energy} date={date} today={today} />
+      <EnergyCard energy={data.kinetiqEnergy} date={date} today={today} />
       <MetricGrid metrics={data.metrics} calibration={data.calibration} />
       <ActivityList activities={data.activities} isToday={date === today} />
       <JournalButton />

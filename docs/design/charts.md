@@ -52,7 +52,7 @@ Màu nét lấy theo ý nghĩa, không trang trí; mọi cặp có trong [`contr
 | `sleep.*`, `nap.*` | `sleep` | |
 | `strain.day`, `load.*`, `hr.*` trên màn Strain, vùng nhịp tim | `strain` | |
 | `stress.self_avg` (cột) và chuỗi Căng thẳng | `stress-rest`, `stress-low`, `stress-medium`, `stress-high` theo `stressBandOf()` | Mục 5.3 |
-| `energy.self_*` (cột) và chuỗi Năng lượng | `energy-full`, `energy-good`, `energy-low`, `energy-depleted` theo `energyBandOf()` | Mục 5.4 |
+| `energy.self_*` (cột) và chuỗi Năng lượng | `energy-full`, `energy-ok`, `energy-low`, `energy-drained` theo `energyBandOf()` | Mục 5.4 |
 | `stress.avg`, `energy.vendor_*` (số Garmin để đối chiếu) | `text-subtle` | Phụ, nét đứt khi vẽ chồng |
 | Chỉ số sinh lý khác (HRV, nhịp nghỉ, nhịp thở, SpO2, VO2 max, cân nặng, bước, calo…) | `text` | Trung tính: không gợi tốt hay xấu |
 | Dải nền cá nhân μ±σ | nền `chart-baseline`, mép nét đứt `text-subtle` | Mục 4.4 |
@@ -426,7 +426,7 @@ trăm thời gian thức. Không đo từ 10:00 tới 18:30.`
 
 | Phần | Đặc tả |
 |---|---|
-| Dấu | Đường 2px theo `series` (10 phút), tô từng đoạn theo dải của điểm đầu đoạn: `energy-full`, `energy-good`, `energy-low`, `energy-depleted` |
+| Dấu | Đường 2px theo `series` (10 phút), tô từng đoạn theo dải của điểm đầu đoạn: `energy-full`, `energy-ok`, `energy-low`, `energy-drained` |
 | Khoảng ngủ | Đường **vẫn vẽ** (đang nạp); dải trạng thái hiện Ngủ |
 | Body Battery (Garmin) | Khi `energy.vendor_series` có điểm: đường 1,5px `text-subtle` nét đứt `2 3`, sau đường Năng lượng; chú giải `Body Battery (Garmin), để đối chiếu` |
 | Dòng đọc số | Mặc định: `29` + chip `Đang cạn`, phụ `Lúc dậy 94 · nạp 65 · tiêu 66`. Khi chọn: `41 · Đang cạn`, `14:20` (thêm `· ước tính` trong khoảng Không đo) |
@@ -590,10 +590,10 @@ Token mới trong `apps/web/src/styles/tokens.css`; tên hậu tố trùng khoá
 | `stress-high` | `#f5743a` | Căng thẳng Cao 76–100 | 5,24:1 | 5,29:1 |
 | `activity` | `#c7ced8` | Vận động (gạch) | — (chỉ nét, 9,33:1) | 9,41:1 |
 | `unmeasured` | `#727c8b` | Không đo (gạch), vạch ngày thiếu | — (chỉ nét, 3,50:1) | 3,53:1 |
-| `energy-full` | `#3fd3e0` | Năng lượng Dồi dào 76–100 | 8,17:1 | 8,25:1 |
-| `energy-good` | `#93e0dc` | Năng lượng Ổn 51–75 | 9,81:1 | 9,90:1 |
-| `energy-low` | `#e6c27a` | Năng lượng Đang cạn 26–50 | 8,70:1 | 8,78:1 |
-| `energy-depleted` | `#f08c78` | Năng lượng Cần nghỉ 5–25 | 6,14:1 | 6,20:1 |
+| `energy-full` | `#2fa84f` | Năng lượng Dồi dào 76–100 | 4,81:1 | 4,85:1 |
+| `energy-ok` | `#22c7bd` | Năng lượng Ổn 51–75 | 7,02:1 | 7,08:1 |
+| `energy-low` | `#ff8a2b` | Năng lượng Đang cạn 26–50 | 6,28:1 | 6,34:1 |
+| `energy-drained` | `#ff5a5a` | Năng lượng Cần nghỉ 0–25 (Kinetiq 5–25) | 4,83:1 | 4,87:1 |
 | `chart-baseline` | `#1e2833` | Nền dải μ±σ (trang trí) | — | — |
 
 Số đo đủ ở [`contrast-report.md`](contrast-report.md) (`node docs/design/contrast-check.mjs --write`):

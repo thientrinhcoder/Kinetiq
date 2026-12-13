@@ -23,7 +23,7 @@ Nguyên tắc:
 | `--duration-ring` | 1100ms | Vòng điểm chạy tới giá trị |
 | `--duration-skeleton` | 1400ms | Một nhịp khung xương |
 | `--duration-spin` | 900ms | Một vòng biểu tượng đồng bộ |
-| `--stagger-ring` | 120ms | Trễ giữa ba vòng điểm |
+| `--stagger-ring` | 120ms | Trễ giữa bốn vòng |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Đổi trạng thái tại chỗ |
 | `--ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Phần tử đi vào |
 | `--ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Phần tử rời đi (ngắn hơn lúc vào) |
@@ -35,7 +35,7 @@ Nguyên tắc:
 
 | Chuyển động | Lớp / keyframe | Bình thường | Bản `prefers-reduced-motion: reduce` |
 |---|---|---|---|
-| Vòng điểm chạy | `animate-ring-fill` / `ring-fill` | Cung chạy từ 0 tới điểm trong 1100ms, ba vòng lệch nhau 120ms | Tắt (`none`), vòng hiện ngay giá trị cuối |
+| Vòng điểm chạy | `animate-ring-fill` / `ring-fill` | Cung chạy từ 0 tới điểm trong 1100ms, bốn vòng lệch nhau 120ms | Tắt (`none`), vòng hiện ngay giá trị cuối |
 | Số giữa vòng | (JS, luồng FE) | Đếm từ 0 lên cùng nhịp vòng | Hiện ngay số cuối |
 | Khung xương đang tải | `animate-skeleton` / `skeleton-pulse` | Độ đục 1 → 0,55 → 1, lặp 1400ms | Tắt, khối tĩnh màu `surface-raised` |
 | Chuyển trang | `animate-page-enter` / `page-enter` | Mờ dần và trượt lên 8px, 240ms | Chỉ mờ dần 160ms |

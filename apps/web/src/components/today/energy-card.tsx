@@ -10,7 +10,7 @@ import { energyBandLabel } from "@/lib/metrics/labels";
 import { screenHref } from "@/lib/metrics/screen-params";
 
 /*
- * Thẻ Năng lượng trên màn Hôm nay (docs/design/today-screen.md mục 10): vòng, ba số, Body Battery của Garmin
+ * Thẻ `Năng lượng (Kinetiq)` trên màn Hôm nay (docs/design/today-screen.md mục 10): vòng, ba số, Body Battery của Garmin
  * để đối chiếu và mốc cập nhật. Cả thẻ là một liên kết tới phần Năng lượng của màn Stress và năng lượng,
  * giữ `?ngay=` của ngày đang xem.
  */
@@ -23,12 +23,14 @@ export function energyCardHref(date: string, today: string): string {
   return `${screenHref(ENERGY_SECTION_PATH, { date, today })}${ENERGY_SECTION_HASH}`;
 }
 const HEADING_ID = "nang-luong-tieu-de";
+/** Tiêu đề phân biệt với vòng Năng lượng (Body Battery của Garmin) ở hàng vòng phía trên. */
+const CARD_TITLE = "Năng lượng (Kinetiq)";
 const EMPTY_TITLE = "Chưa có Năng lượng";
 const NEED_HEART_RATE = "Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng.";
 const EMPTY_HINT = `${NEED_HEART_RATE} Đeo đồng hồ và đồng bộ Garmin.`;
 
 export interface EnergyCardProps {
-  /** `GET /api/today` → `energy`; vắng (API cũ) hoặc `null` (chưa có nhịp tim) hiện trạng thái `Chưa có Năng lượng`. */
+  /** `GET /api/today` → `kinetiqEnergy`; vắng (API cũ) hoặc `null` (chưa có nhịp tim) hiện trạng thái `Chưa có Năng lượng`. */
   energy: TodayEnergy | null | undefined;
   /** Ngày đang xem `YYYY-MM-DD`. */
   date: string;
@@ -50,11 +52,11 @@ function spokenClock(iso: string): string | null {
   return minute === 0 ? `${hour} giờ` : `${hour} giờ ${minute}`;
 }
 
-/** Câu đọc của liên kết (today-screen.md mục 10.4); bắt đầu bằng chữ nhìn thấy `Năng lượng`. */
+/** Câu đọc của liên kết (today-screen.md mục 10.4); bắt đầu bằng tiêu đề nhìn thấy `Năng lượng (Kinetiq)`. */
 export function describeEnergyCard(energy: TodayEnergy | null | undefined, date: string, today: string): string {
-  if (!energy) return `Năng lượng: chưa có dữ liệu. ${NEED_HEART_RATE} Xem chi tiết Năng lượng.`;
+  if (!energy) return `${CARD_TITLE}: chưa có dữ liệu. ${NEED_HEART_RATE} Xem chi tiết Năng lượng.`;
   const level = formatNumber(energy.current);
-  const sentences = [`Năng lượng ${level} trên 100, mức ${energyBandLabel(energyBandOf(energy.current))}.`];
+  const sentences = [`${CARD_TITLE} ${level} trên 100, mức ${energyBandLabel(energyBandOf(energy.current))}.`];
   if (energy.calibration.stage === "calibrating") {
     const { day, required } = energyCalibrationProgress(energy.calibration);
     sentences.push(`Đang hiệu chỉnh, ngày ${day} trên ${required}.`);
@@ -101,7 +103,7 @@ export function EnergyCard({ energy, date, today }: EnergyCardProps) {
   return (
     <section data-slot="energy-card" aria-labelledby={HEADING_ID} className="min-w-0">
       <h2 id={HEADING_ID} className="sr-only">
-        Năng lượng
+        {CARD_TITLE}
       </h2>
       <Link
         href={energyCardHref(date, today)}
@@ -111,7 +113,7 @@ export function EnergyCard({ energy, date, today }: EnergyCardProps) {
       >
         <div aria-hidden="true" className="flex min-w-0 flex-col gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <MiniRing kind="energy" value={energy?.current ?? null} calibration={energy?.calibration} order={3} flat className="flex-1" />
+            <MiniRing kind="energy" name={CARD_TITLE} value={energy?.current ?? null} calibration={energy?.calibration} order={3} flat className="flex-1" />
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-text-subtle" />
           </div>
           {energy ? (

@@ -11,9 +11,11 @@ dùng trong `/thu-diem`).
    hiện `67` nên phải xanh; không bao giờ có số `67` màu vàng.
 2. **Màu không bao giờ là tín hiệu duy nhất.** Mỗi dải có nhãn chữ và biểu tượng riêng. Người mù
    màu đỏ–xanh lục vẫn phân biệt được "Hồi phục tốt" với "Cần nghỉ ngơi" qua chữ và hình.
-3. **Màu đỏ, vàng, xanh lá chỉ dành cho Hồi phục.** Giấc ngủ giữ màu tím, Strain giữ màu xanh
-   dương ở mọi dải (nguyên tắc 3 của [design guidelines](../design-guidelines.md)). Strain cao
-   không phải là xấu, nên không tô đỏ.
+3. **Màu đỏ, vàng, xanh lá của ba điểm chỉ dành cho Hồi phục.** Giấc ngủ giữ màu tím, Strain giữ màu
+   xanh dương ở mọi dải (nguyên tắc 3 của [design guidelines](../design-guidelines.md)). Strain cao
+   không phải là xấu, nên không tô đỏ. Ngoại lệ có chủ đích: vòng Năng lượng (Body Battery) có bốn
+   token riêng `energy-full`, `energy-ok`, `energy-low`, `energy-drained` (xanh lá đậm, xanh ngọc, cam,
+   đỏ), không mượn `recovery-*`; xem [`energy-ring.md`](energy-ring.md).
 
 ## 2. Bảng dải
 
@@ -47,7 +49,7 @@ dùng chung `RECOVERY_LEVELS` của `RecoveryBadge`.
 | 14,0–17,9 | `high` | Cao | `strain` | ba vạch (`SignalHigh`) | 15,6 |
 | 10,0–13,9 | `moderate` | Vừa | `strain` | hai vạch (`SignalMedium`) | 11,1 |
 | 6,0–9,9 | `light` | Nhẹ | `strain` | một vạch (`SignalLow`) | 7,1 |
-| 0,0–5,9 | `rest` | Ít vận động | `strain` | chỉ chấm (`SignalZero`) | 3,1 |
+| 0,0–5,9 | `rest` | Ít vận động | `strain` | vòng tròn nét đứt (`CircleDashed`) | 3,1 |
 
 Bảng §6.3 chỉ cho giá trị mẫu của từng mức, không cho ranh giới. Ranh giới ở số nguyên 6, 10, 14,
 18 (`STRAIN_LEVEL_MIN`) để mỗi giá trị mẫu nằm giữa một mức và người dùng dễ nhớ; 10 cũng là mốc
@@ -96,8 +98,8 @@ khi máy chủ xếp dải trên số chưa làm tròn.
 
 ## 5. Tương phản
 
-Không cần token màu mới: mọi cặp đã có trong [contrast-report.md](contrast-report.md) (chạy
-`node docs/design/contrast-check.mjs`, 68/68 cặp đạt).
+Ba điểm này không cần token màu mới: mọi cặp đã có trong [contrast-report.md](contrast-report.md) (chạy
+`node docs/design/contrast-check.mjs`, 89/89 cặp đạt, gồm cả bốn token Năng lượng).
 
 | Dùng cho | Cặp | Tỉ lệ thấp nhất | Ngưỡng |
 |---|---|---|---|

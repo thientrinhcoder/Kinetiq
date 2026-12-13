@@ -108,18 +108,22 @@ export const StressDaySchema = z
   .meta({ id: "StressDay" });
 export type StressDay = z.infer<typeof StressDaySchema>;
 
-/** Dải Năng lượng: `full` Dồi dào 76–100, `good` Ổn 51–75, `low` Đang cạn 26–50, `depleted` Cần nghỉ 5–25. */
-export const ENERGY_BANDS = ["full", "good", "low", "depleted"] as const;
+/**
+ * Bốn dải Năng lượng theo Spec §17.2: `full` Dồi dào 76–100, `ok` Ổn 51–75, `low` Đang cạn 26–50,
+ * `drained` Cần nghỉ 0–25. Năng lượng Kinetiq chặn dưới ở 5 (công thức §17.1) nên dải `drained` của
+ * nó chỉ gặp 5–25; Body Battery của Garmin có thể xuống 0.
+ */
+export const ENERGY_BANDS = ["full", "ok", "low", "drained"] as const;
 export const EnergyBandSchema = z.enum(ENERGY_BANDS).meta({ id: "EnergyBand" });
 export type EnergyBand = z.infer<typeof EnergyBandSchema>;
 
-/** Dải của một mức Năng lượng, xếp trên số đã làm tròn. */
+/** Dải của một mức Năng lượng 0–100, xếp trên số đã làm tròn. */
 export function energyBandOf(level: number): EnergyBand {
   const e = Math.round(level);
   if (e >= 76) return "full";
-  if (e >= 51) return "good";
+  if (e >= 51) return "ok";
   if (e >= 26) return "low";
-  return "depleted";
+  return "drained";
 }
 
 /**

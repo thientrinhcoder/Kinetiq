@@ -12,6 +12,7 @@ export const todayReadyFixture = TodayResponseSchema.parse({
     sleep: { value: 84, flags: [] },
     strain: { value: 12.4, flags: [] },
   },
+  energy: { value: 68, max: 91, min: 24, band: "ok", source: "garmin", asOf: "2026-12-01T14:02:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 58, unit: "ms", deltaFromBaseline: 4 },
     { key: "resting_hr", value: 54, unit: "bpm", deltaFromBaseline: -2 },
@@ -81,6 +82,7 @@ export const todayLearningFixture = TodayResponseSchema.parse({
     sleep: { value: 68, flags: [] },
     strain: { value: 8.7, flags: [] },
   },
+  energy: { value: null, max: null, min: null, band: null, source: "garmin", asOf: null, final: false },
   metrics: [
     { key: "hrv_night", value: 41, unit: "ms", deltaFromBaseline: null },
     { key: "resting_hr", value: 63, unit: "bpm", deltaFromBaseline: null },
@@ -134,6 +136,7 @@ export const todayProvisionalFixture = TodayResponseSchema.parse({
     sleep: { value: 76, flags: [] },
     strain: { value: 9.3, flags: [] },
   },
+  energy: { value: 38, max: 74, min: 31, band: "low", source: "garmin", asOf: "2026-12-01T13:40:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 47, unit: "ms", deltaFromBaseline: -3 },
     { key: "resting_hr", value: 58, unit: "bpm", deltaFromBaseline: 1 },
@@ -191,6 +194,7 @@ export const todayAlertFixture = TodayResponseSchema.parse({
     sleep: { value: 71, flags: [] },
     strain: { value: 6.8, flags: [] },
   },
+  energy: { value: 19, max: 52, min: 19, band: "drained", source: "garmin", asOf: "2026-12-01T08:20:00+07:00", final: false },
   metrics: [
     { key: "hrv_night", value: 49, unit: "ms", deltaFromBaseline: -9 },
     { key: "resting_hr", value: 56, unit: "bpm", deltaFromBaseline: 3 },
@@ -231,17 +235,17 @@ export const todayAlertFixture = TodayResponseSchema.parse({
 });
 
 /**
- * Như `todayReadyFixture`, kèm thẻ Năng lượng và Căng thẳng hôm qua 34 (Thấp). Năng lượng theo test vector
+ * Như `todayReadyFixture`, kèm thẻ Năng lượng Kinetiq (`kinetiqEnergy`) và Căng thẳng hôm qua 34 (Thấp). Năng lượng theo test vector
  * Spec §17.3 tới 16:12: ngủ từ 23:00 đêm qua nạp 63,9 (dậy 94), thức 10 giờ tiêu 36,0 còn 58 (Ổn); cùng cửa
  * sổ và cùng số với `energyDayTestVectorFixture` tại thời điểm đó.
  */
 export const todayEnergyFixture = TodayResponseSchema.parse({
   ...todayReadyFixture,
   updatedAt: "2026-12-01T16:12:00+07:00",
-  energy: {
+  kinetiqEnergy: {
     atWake: 93.9,
     current: 57.9,
-    band: "good",
+    band: "ok",
     charged: 63.9,
     drained: 36,
     calibration: energyCalibrationForDay(22),
@@ -257,7 +261,7 @@ export const todayEnergyFixture = TodayResponseSchema.parse({
  */
 export const todayEnergyCalibratingFixture = TodayResponseSchema.parse({
   ...todayLearningFixture,
-  energy: {
+  kinetiqEnergy: {
     atWake: null,
     current: 50,
     band: "low",

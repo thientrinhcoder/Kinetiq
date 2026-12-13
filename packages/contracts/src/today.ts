@@ -54,6 +54,35 @@ export const TodayScoresSchema = z
   .meta({ id: "TodayScores" });
 export type TodayScores = z.infer<typeof TodayScoresSchema>;
 
+/**
+ * Năng lượng của ngày (giai đoạn 1: Body Battery của Garmin). `value` là mức mới nhất lúc `asOf`;
+ * `max`/`min` là cao nhất/thấp nhất trong ngày. Ràng buộc: `band` khớp `value` theo §17.2; `value`
+ * null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00
+ * ngày kế tiếp giờ Việt Nam), nên `value` là mức cuối ngày.
+ */
+export const EnergySchema = z
+  .object({
+    value: score100.nullable(),
+    max: score100.nullable(),
+    min: score100.nullable(),
+    band: EnergyBandSchema.nullable(),
+    source: z.literal("garmin"),
+    /** Thời điểm dữ liệu của chính dòng ngày này, hiển thị "Garmin · 14:02"; `null` khi chưa có số. */
+    asOf: IsoDateTimeSchema.nullable(),
+    /** Dữ liệu được lấy sau khi ngày đã đóng: số là mức cuối ngày, hiển thị "Cuối ngày". */
+    final: z.boolean(),
+  })
+  .refine((e) => (e.value === null ? e.band === null : e.band === energyBandOf(e.value)), {
+    message: "band phải khớp ngưỡng của value (null khi value null)",
+    path: ["band"],
+  })
+  .meta({
+    id: "Energy",
+    description:
+      "Năng lượng của ngày (Body Battery Garmin). `band` khớp `value` theo §17.2; `value` null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00 ngày kế tiếp giờ Việt Nam).",
+  });
+export type Energy = z.infer<typeof EnergySchema>;
+
 /** Bốn ô chỉ số của màn Hôm nay, theo thứ tự hiển thị. */
 export const METRIC_TILE_KEYS = ["hrv_night", "resting_hr", "sleep_duration", "steps"] as const;
 export const MetricTileKeySchema = z.enum(METRIC_TILE_KEYS).meta({ id: "MetricTileKey" });
@@ -264,7 +293,7 @@ export type TodayStressYesterday = z.infer<typeof TodayStressYesterdaySchema>;
 
 /**
  * Dữ kiện Căng thẳng và Năng lượng của một ngày cho công cụ đọc của trợ lý (`getStressEnergy(date)`): chỉ
- * số, không có lời văn. Các phần cùng nguồn và cùng số với `TodayResponse.energy`, `stressYesterday` và
+ * số, không có lời văn. Các phần cùng nguồn và cùng số với `TodayResponse.kinetiqEnergy`, `stressYesterday` và
  * `recommendation.facts.stress`, `energy`; trợ lý (E8) tự viết lời, không đổi số. Mọi số Căng thẳng là
  * `Ước tính từ nhịp tim`, không phải số đo của Garmin.
  */
@@ -290,6 +319,8 @@ export const TodayResponseSchema = z
     timezone: z.string().min(1),
     algoVersion: z.string().min(1),
     scores: TodayScoresSchema,
+    /** Vòng Năng lượng: Body Battery của Garmin (giai đoạn 1). */
+    energy: EnergySchema,
     metrics: z
       .array(MetricTileSchema)
       .length(METRIC_TILE_KEYS.length)
@@ -305,8 +336,8 @@ export const TodayResponseSchema = z
     ),
     /** Thời điểm dữ liệu được cập nhật gần nhất, hiển thị "Cập nhật lúc 14:02". */
     updatedAt: IsoDateTimeSchema,
-    /** Năng lượng tự tính; vắng ở API cũ, `null` khi chưa tính được. */
-    energy: TodayEnergySchema.nullable().optional(),
+    /** Năng lượng Kinetiq tự tính (thẻ `Năng lượng (Kinetiq)`); vắng ở API cũ, `null` khi chưa tính được. */
+    kinetiqEnergy: TodayEnergySchema.nullable().optional(),
     /** Căng thẳng trung bình hôm qua; vắng ở API cũ, `null` khi hôm qua không có mẫu nào được tính. */
     stressYesterday: TodayStressYesterdaySchema.nullable().optional(),
   })

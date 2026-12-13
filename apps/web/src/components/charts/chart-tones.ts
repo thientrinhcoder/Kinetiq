@@ -47,13 +47,13 @@ export const CHART_TONE_CLASSES: Record<ChartTone, ToneClasses> = {
   "stress-medium": { fill: "fill-stress-medium", stroke: "stroke-stress-medium", bg: "bg-stress-medium", text: "text-stress-medium" },
   "stress-high": { fill: "fill-stress-high", stroke: "stroke-stress-high", bg: "bg-stress-high", text: "text-stress-high" },
   "energy-full": { fill: "fill-energy-full", stroke: "stroke-energy-full", bg: "bg-energy-full", text: "text-energy-full" },
-  "energy-good": { fill: "fill-energy-good", stroke: "stroke-energy-good", bg: "bg-energy-good", text: "text-energy-good" },
+  "energy-ok": { fill: "fill-energy-ok", stroke: "stroke-energy-ok", bg: "bg-energy-ok", text: "text-energy-ok" },
   "energy-low": { fill: "fill-energy-low", stroke: "stroke-energy-low", bg: "bg-energy-low", text: "text-energy-low" },
-  "energy-depleted": {
-    fill: "fill-energy-depleted",
-    stroke: "stroke-energy-depleted",
-    bg: "bg-energy-depleted",
-    text: "text-energy-depleted",
+  "energy-drained": {
+    fill: "fill-energy-drained",
+    stroke: "stroke-energy-drained",
+    bg: "bg-energy-drained",
+    text: "text-energy-drained",
   },
 };
 

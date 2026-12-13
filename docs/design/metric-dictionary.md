@@ -66,9 +66,9 @@ Garmin: `translateLabel` của `apps/web/src/lib/metrics/labels.ts`.
 | Căng thẳng | `activity` | mẫu có x ≥ 0,30 hoặc trong hoạt động | Vận động | `--color-activity` |
 | Căng thẳng | `unmeasured` | không có mẫu nhịp tim | Không đo | `--color-unmeasured` |
 | Năng lượng | `full` | 76–100 | Dồi dào | `--color-energy-full` |
-| Năng lượng | `good` | 51–75 | Ổn | `--color-energy-good` |
+| Năng lượng | `ok` | 51–75 | Ổn | `--color-energy-ok` |
 | Năng lượng | `low` | 26–50 | Đang cạn | `--color-energy-low` |
-| Năng lượng | `depleted` | 5–25 | Cần nghỉ | `--color-energy-depleted` |
+| Năng lượng | `drained` | 5–25 | Cần nghỉ | `--color-energy-drained` |
 
 ## 4. Danh mục theo màn
 

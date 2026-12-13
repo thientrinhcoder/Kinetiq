@@ -3,7 +3,7 @@
 Đặc tả màn `/chi-so/stress` (tab **Chỉ số** → **Stress và năng lượng**): Căng thẳng tự tính trong 24 giờ,
 số của Garmin để đối chiếu, Năng lượng tự tính, Body Battery (Garmin) để đối chiếu, xu hướng 7/30/90 của
 mọi chỉ số có xu hướng. Màn chỉ chọn thành phần và chỉ số; hình vẽ, kích thước, trạng thái của từng biểu đồ
-nằm ở [`charts.md`](charts.md) và không lặp lại ở đây. Thẻ Năng lượng trên màn Hôm nay nằm ở
+nằm ở [`charts.md`](charts.md) và không lặp lại ở đây. Thẻ `Năng lượng (Kinetiq)` trên màn Hôm nay nằm ở
 [`today-screen.md`](today-screen.md) mục 10.
 
 | Nội dung | Nguồn |
@@ -94,7 +94,7 @@ Ba màn của tệp này (`metrics-stress-energy.md`, [`metrics-fitness.md`](met
 | 6 | Xu hướng | `trends` | `SectionHeader` h2 + bộ chọn khoảng + 6 `TrendChart` | 8 |
 
 Hai mục `section` bọc khối 1–2 (`aria-labelledby` trỏ `h2` của khối 1) và khối 3–5 (trỏ `h2` của khối 3),
-để trình đọc màn hình nhảy theo tiêu đề: `Căng thẳng` → `Năng lượng` → `Xu hướng`. Thẻ Năng lượng trên Hôm
+để trình đọc màn hình nhảy theo tiêu đề: `Căng thẳng` → `Năng lượng` → `Xu hướng`. Thẻ `Năng lượng (Kinetiq)` trên Hôm
 nay liên kết tới `/chi-so/stress#nang-luong`; khi mở bằng neo, trang cuộn tới khối 3 với
 `scroll-margin-top: var(--header-total)` để tiêu đề không nằm dưới đầu trang.
 
