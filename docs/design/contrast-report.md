@@ -57,7 +57,7 @@ màu luôn đi kèm chữ. Vận động và Không đo dùng thêm mẫu gạch
 | Năng lượng 51–75 | `--color-energy-good` | Ổn | đường liền |
 | Năng lượng 26–50 | `--color-energy-low` | Đang cạn | đường liền |
 | Năng lượng 5–25 | `--color-energy-depleted` | Cần nghỉ | đường liền |
-| Dải nền cá nhân μ±σ | `--color-chart-baseline` | Nền của bạn 48–60 ms | nền đặc, mép nét đứt `text-subtle` |
+| Dải nền cá nhân μ±σ | `--color-chart-baseline` | Nền của bạn 49–60 ms | nền đặc, mép nét đứt `text-subtle` |
 
 ## Bảng cặp màu
 

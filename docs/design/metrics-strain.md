@@ -57,8 +57,10 @@ Trong sơ đồ, `[F]` là biểu tượng `Footprints`, `[D]` là `Dumbbell` (t
 | 4 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` có `href` (mục 1.2) | Trường `activities` (`TodayActivity`) |
 | 5 | Vùng nhịp tim | `zones` | **Thanh vùng nhịp tim** (charts §7), `data-chart="hr-zones"` | Trường `hrZones`; mốc từ `hrZoneFloors` (màn `fitness`) |
 | 6 | Nhịp tim trong ngày | `heart-rate` | **Đường cong trong ngày 24 giờ** biến thể `hr.series` (charts §5.5) | `hr.series`, `hr.min`, `hr.max` |
-| 7 | Tải luyện tập | `load` | `SectionHeader` + `ListGroup` (mục 1.4) | `load.acute`, `load.chronic`, `load.acwr`, `fitness.training_status`, `load.vendor_acute`, `load.vendor_ratio` |
+| 7 | Tải luyện tập | `load` (chứa `details`) | `SectionHeader` + `ListGroup` (mục 1.4), dựng bằng khung nhóm chi tiết dùng chung nên có `section data-slot="details"` lồng trong `load` | `load.acute`, `load.chronic`, `load.acwr`, `fitness.training_status`, `load.vendor_acute`, `load.vendor_ratio` |
 | 8 | Xu hướng | `trends` | **Bộ chọn khoảng** + bốn **Biểu đồ xu hướng** (mục 1.5) | `strain.day`, `load.acute`, `load.acwr`, `activity_day.intensity_min.vigorous` |
+
+Thứ tự `data-slot` đọc từ trên xuống trên màn thật: `back`, `title`, `summary`, `activities`, `zones`, `heart-rate`, `load`, `details` (lồng trong `load`, là mục Tải luyện tập), `trends`. `details` không phải khối riêng.
 
 ### 1.1 Thẻ tóm tắt
 

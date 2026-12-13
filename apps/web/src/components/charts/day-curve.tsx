@@ -13,8 +13,8 @@ import {
   chartIds,
   type ChartHeadingLevel,
 } from "./chart-frame";
-import { DAY_SVG, dayBodyHeight, type MinuteRange, type MinuteWindow } from "./chart-geometry";
-import { DayCurveFigure, type DayCurveData } from "./day-curve-figure";
+import { DAY_SVG, dayBodyHeight, formatDayMonth, type MinuteRange, type MinuteWindow } from "./chart-geometry";
+import { DayCurveFigure, type DayCurveData, type DayCurveEmptyMessage, type DayCurveReadoutStats } from "./day-curve-figure";
 
 /*
  * Đường cong trong ngày 24 giờ (docs/design/charts.md §5): Căng thẳng theo khối 10 phút, Năng lượng theo
@@ -47,6 +47,10 @@ interface DayCurveCommon {
   demoSelected?: number;
   /** Chữ cuối thẻ, dưới chú giải, cùng nền và đệm với thẻ (câu giải thích, dòng độ phủ, giờ cập nhật). */
   footer?: ReactNode;
+  /** Ghi đè câu thẻ trống; mặc định theo chỉ số (`EMPTY_MESSAGES`, docs/design/charts.md §5.6). */
+  emptyMessage?: DayCurveEmptyMessage;
+  /** Trung bình và thấp nhất của ngày (chỉ số tổng hợp của màn) cho dòng đọc số mặc định của chuỗi `series`. */
+  readoutStats?: DayCurveReadoutStats;
 }
 
 export type DayCurveProps = DayCurveCommon &
@@ -66,6 +70,31 @@ export type DayCurveProps = DayCurveCommon &
         window?: MinuteWindow;
       }
   );
+
+const GARMIN_HINT = "Đeo đồng hồ và đồng bộ Garmin";
+
+/** Câu thẻ trống riêng từng chuỗi (docs/design/metrics-strain.md, metrics-recovery.md mục 4). */
+const EMPTY_MESSAGES: Partial<Record<MetricCode, DayCurveEmptyMessage>> = {
+  "hr.series": { title: "Chưa có dữ liệu nhịp tim ngày này", hint: `${GARMIN_HINT} để xem nhịp tim trong ngày.` },
+  "hrv.night_series": { title: "Chưa có HRV trong đêm", hint: "Đeo đồng hồ khi ngủ rồi đồng bộ Garmin." },
+  "spo2.hourly": { title: "Chưa có SpO2 theo giờ ngày này", hint: "Bật đo SpO2 trên đồng hồ để xem theo giờ." },
+};
+
+function emptyMessageOf(props: DayCurveProps, title: string): DayCurveEmptyMessage {
+  if (props.emptyMessage) return props.emptyMessage;
+  const isToday = props.date === props.today;
+  const when = isToday ? "hôm nay" : `ngày ${formatDayMonth(props.date)}`;
+  if (props.kind === "energy") {
+    return {
+      title: `Chưa có Năng lượng ${when}`,
+      hint: `Kinetiq cần nhịp tim từ đồng hồ để tính Năng lượng. ${GARMIN_HINT}.`,
+    };
+  }
+  if (props.kind === "series") {
+    return EMPTY_MESSAGES[props.code] ?? { title: `Chưa có dữ liệu ${when}`, hint: `${GARMIN_HINT} để xem ${title.toLowerCase()}.` };
+  }
+  return { title: `Chưa có dữ liệu ${when}`, hint: `${GARMIN_HINT} để xem ${title} trong ngày.` };
+}
 
 const DEFAULT_TITLES = { stress: "Căng thẳng", energy: "Năng lượng" } as const;
 
@@ -171,6 +200,8 @@ export function DayCurve(props: DayCurveProps) {
       activities={props.activities ? [...props.activities] : []}
       demoSelected={props.demoSelected}
       footer={props.footer}
+      emptyMessage={emptyMessageOf(props, title)}
+      readoutStats={props.readoutStats}
     />
   );
 }

@@ -1,6 +1,7 @@
 import type { RecoveryScreenResponse } from "@kinetiq/contracts";
 import { DayCurve } from "@/components/charts/day-curve";
 import { SectionHeader } from "@/components/ui/section-header";
+import { numberOf } from "@/lib/metrics/metric-display";
 import { nightWindow } from "./recovery-model";
 
 const HEADING_ID = "dem-qua-tieu-de";
@@ -35,8 +36,17 @@ export function RecoveryNight({ screen, date, today, nowMinute }: RecoveryNightP
           date={date}
           today={today}
           nowMinute={nowMinute}
+          readoutStats={{ avg: numberOf(screen.metrics, "hrv.night_avg"), min: null }}
         />
-        <DayCurve kind="series" code="spo2.hourly" series={spo2} date={date} today={today} nowMinute={nowMinute} />
+        <DayCurve
+          kind="series"
+          code="spo2.hourly"
+          series={spo2}
+          date={date}
+          today={today}
+          nowMinute={nowMinute}
+          readoutStats={{ avg: numberOf(screen.metrics, "spo2.day_avg"), min: numberOf(screen.metrics, "spo2.day_min") }}
+        />
       </div>
     </section>
   );
