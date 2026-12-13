@@ -13,5 +13,7 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     connectGarmin: (request) => client.call(endpoints.garminConnect, { body: request }),
     checkGarminConnection: () => client.call(endpoints.garminCheck),
     disconnectGarmin: () => client.call(endpoints.garminDisconnect),
+    getProfile: () => client.call(endpoints.profile),
+    updateProfile: (request) => client.call(endpoints.updateProfile, { body: request }),
   };
 }
