@@ -45,8 +45,9 @@ export interface GarminEndpoint {
   /** Bảng chuẩn hoá dùng endpoint này (tài liệu cho luồng chuẩn hoá). */
   feeds: readonly string[];
   /**
-   * Số phụ không ảnh hưởng điểm: Garmin lỗi 5xx hay hết giờ thì bỏ qua endpoint này (lần đồng bộ vẫn xong
-   * với các endpoint còn lại) thay vì làm hỏng cả lần kéo. Khoá sai, hết hạn hay 429 vẫn dừng như thường.
+   * Số phụ, thiếu một lần thì lần đồng bộ sau kéo lại: Garmin lỗi 5xx hay hết giờ thì bỏ qua endpoint này
+   * (ghi một cảnh báo; lần đồng bộ vẫn xong với các endpoint còn lại) thay vì làm hỏng cả lần kéo. Khoá sai,
+   * hết hạn hay 429 vẫn dừng như thường.
    */
   optional?: boolean;
 }
@@ -100,6 +101,7 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     // VO2 max: chỉ có dòng ở ngày Garmin ước lượng lại (`[].generic.{calendarDate, vo2MaxPreciseValue, vo2MaxValue}`).
     key: "vo2max",
     feeds: ["daily_vo2max"],
+    optional: true,
     shape: { kind: "range", build: (s, e) => `/metrics-service/metrics/maxmet/daily/${s}/${e}` },
   },
   {

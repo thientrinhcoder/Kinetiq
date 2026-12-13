@@ -43,7 +43,7 @@ describe("GARMIN_WINDOW_ENDPOINTS: fitness-age", () => {
     expect(fitnessAge.shape.build("2026-12-13")).toBe("/fitnessage-service/fitnessage/v2/2026-12-13");
   });
 
-  it("chỉ fitness-age là endpoint phụ", () => {
-    expect(GARMIN_WINDOW_ENDPOINTS.filter((e) => e.optional).map((e) => e.key)).toEqual(["fitness-age"]);
+  it("chỉ vo2max và fitness-age là endpoint phụ", () => {
+    expect(GARMIN_WINDOW_ENDPOINTS.filter((e) => e.optional).map((e) => e.key)).toEqual(["vo2max", "fitness-age"]);
   });
 });
