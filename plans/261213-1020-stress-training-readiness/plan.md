@@ -73,3 +73,15 @@ chỉnh), §16 (Căng thẳng), [plan Strain và vòng Năng lượng](../261212
 
 Sau phase 00, người điều phối trình chủ dự án các ngưỡng §16 đề xuất (kèm số backtest), bộ luật Trạng thái
 tập luyện và trọng số Sẵn sàng tập. Phase 02 chỉ bắt đầu khi chủ dự án đồng ý.
+
+## Quyết định sau phase 00 (13/12/2026)
+
+| Câu | Chủ dự án chọn |
+|---|---|
+| Nguồn tải Trạng thái tập luyện | Training Load Garmin từng buổi; buổi không có số dùng TRIMP buổi |
+| Số ngày giữ nhãn trước khi đổi | 2 ngày |
+| Thời gian hồi phục | Theo tải buổi (0,4 giờ/điểm, tối đa 72 giờ/buổi) |
+| Bỏ Peaking/Strained; 4 dải 80/60/40; trọng số A; v1 không loại ngủ trưa | Người điều phối chọn mặc định theo đề xuất |
+| Ngưỡng vận động của Căng thẳng | Chờ chủ dự án (đã hỏi lại về ý nghĩa căng thẳng tinh thần) |
+
+Trước phase 03: điều tra ACWR tính lại lệch `scores.components.load.acwr` tới 0,144 từ 20/10/2026.
