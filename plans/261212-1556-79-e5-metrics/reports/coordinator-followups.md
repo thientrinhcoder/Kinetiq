@@ -80,4 +80,5 @@ Mỗi dòng: nguồn, việc, ai làm, trạng thái.
 | qa-ui | Commit evidence ghi dòng đồng tác giả theo model thật đã chạy luồng QA | giữ nguyên (đúng sự thật) | Đã chốt |
 
 | qa-api | D1–D5: D1, D2 đúng thiết kế; D3 lưu ý vận hành; D4 kết luận nhầm (evidence có `series`); D5 sửa tài liệu ca | điều phối | Đã xong |
-| qa-api | Ca API chưa chạy (phần lớn MT-81, 224-03/07/08, 231S-05…09, 232-01/02/04/05/06, 233-09) | để sau E5 cùng 61 ca chế độ API của QA giao diện | Để sau E5 (chủ dự án chọn 13/12/2026) |
+| qa-api | Ca API chưa chạy (phần lớn MT-81, 224-03/07/08, 231S-05…09, 232-01/02/04/05/06, 233-09) | để sau E5 cùng 61 ca chế độ API của QA giao diện | Để sau E5 (chủ dự án chọn 13/12/2026) || giao | PR #270 mở vào `main` (13/12/2026), đã merge `main` mới nhất; bình luận 36 story, đóng 29 (Đạt, Đạt có điều kiện), để mở #81, #99, #104, #108, #224, #231, #232; bình luận tổng kết ở #79 | chủ dự án cho phép 13/12/2026 | Đã xong |
+| giao | Fixture Hôm nay: Body Battery 68 ở vòng, 61 ở dòng phụ thẻ Kinetiq (hai fixture khác nhau) | sửa fixture khi làm tiếp | Mở |
