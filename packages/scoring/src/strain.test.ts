@@ -47,7 +47,7 @@ const bedtime = new Date("2026-12-11T22:30:00+07:00");
 const dayMinutes = (bedtime.getTime() - wake.getTime()) / MIN; // 990
 
 /**
- * Cả ngày đeo 1 phút/mẫu: nghỉ nhịp 60 (x = 0,046 < 0,30, không cộng), chạy 45 phút nhịp 150 từ 07:00,
+ * Cả ngày đeo 1 phút/mẫu: nghỉ nhịp 60 (x = 0,046 < 0,20, không cộng), chạy 45 phút nhịp 150 từ 07:00,
  * đi bộ 60 phút nhịp 97 từ 17:00 (nếu `withWalk`).
  */
 function vectorDay(withWalk: boolean): DayStrainInput {
@@ -142,9 +142,22 @@ describe("TRIMP Spec §6.2, tính tay", () => {
     expect(trimp(samples, params)).toBeCloseTo(5 * perMin, 2);
   });
 
-  it("bỏ mẫu x < 0,30 và mẫu ngoài 30–230; mẫu cuối không cộng", () => {
+  it("ngưỡng x = 0,20: mẫu ở x = 0,19 cho 0, mẫu ở x = 0,20 được tính", () => {
+    const below = [
+      { ts: new Date(wake.getTime()), bpm: 78.7 }, // x = 24,7 / 130 = 0,19
+      { ts: new Date(wake.getTime() + MIN), bpm: 60 },
+    ];
+    const at = [
+      { ts: new Date(wake.getTime()), bpm: 80 }, // x = 26 / 130 = 0,20
+      { ts: new Date(wake.getTime() + MIN), bpm: 60 },
+    ];
+    expect(trimp(below, params)).toBe(0);
+    expect(trimp(at, params)).toBeCloseTo(0.2 * 0.64 * Math.exp(1.92 * 0.2), 9);
+  });
+
+  it("bỏ mẫu x < 0,20 và mẫu ngoài 30–230; mẫu cuối không cộng", () => {
     const samples = [
-      { ts: new Date(wake.getTime()), bpm: 80 }, // x = 0,2 < 0,30
+      { ts: new Date(wake.getTime()), bpm: 78 }, // x = 0,185 < 0,20
       { ts: new Date(wake.getTime() + MIN), bpm: 250 }, // ngoài 30–230, bỏ
       { ts: new Date(wake.getTime() + 2 * MIN), bpm: 150 }, // cuối dãy, không có mẫu kế
     ];

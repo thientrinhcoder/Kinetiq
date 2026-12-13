@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.1.0";
+export const ALGO_VERSION = "1.2.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -83,7 +83,7 @@ export const SLEEP = {
 export const STRAIN = {
   /** HRmax = intercept − slope × tuổi (Tanaka 2001). */
   hrMaxFormula: { intercept: 208, slope: 0.7 },
-  trimpMinReserve: 0.3,
+  trimpMinReserve: 0.2,
   trimpFactor: 0.64,
   trimpB: { male: 1.92, female: 1.67, unspecified: 1.8 },
   maxSampleGapMinutes: 5,

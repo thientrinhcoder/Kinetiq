@@ -14,7 +14,7 @@
   --duration-skeleton: 1400ms; /* một nhịp khung xương */
   --duration-spin: 900ms; /* một vòng biểu tượng đồng bộ */
 
-  /* Khoảng trễ giữa ba vòng điểm trên màn Hôm nay */
+  /* Khoảng trễ giữa bốn vòng trên màn Hôm nay */
   --stagger-ring: 120ms;
 
   --press-scale: 0.97;

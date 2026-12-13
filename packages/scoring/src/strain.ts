@@ -75,7 +75,7 @@ export function heartRateReserve(bpm: number, { hrRestBpm, hrMaxBpm }: HrReserve
   return Math.min(1, Math.max(0, (bpm - hrRestBpm) / reserve));
 }
 
-/** TRIMP một phút ở cường độ x (Spec §6.2): x × 0,64 × e^(b × x); x < 0,30 cho 0. */
+/** TRIMP một phút ở cường độ x (Spec §6.2): x × 0,64 × e^(b × x); x < 0,20 cho 0. */
 export function trimpPerMinute(x: number, sex: Sex): number {
   if (!(x >= STRAIN.trimpMinReserve)) return 0;
   return x * STRAIN.trimpFactor * Math.exp(STRAIN.trimpB[sex] * x);
@@ -90,7 +90,7 @@ function validSamples(samples: readonly HrSample[]): HrSample[] {
 }
 
 /**
- * TRIMP Banister (Spec §6.2) = Σ Δtᵢ × xᵢ × 0,64 × e^(b × xᵢ) với mọi mẫu có xᵢ ≥ 0,30.
+ * TRIMP Banister (Spec §6.2) = Σ Δtᵢ × xᵢ × 0,64 × e^(b × xᵢ) với mọi mẫu có xᵢ ≥ 0,20.
  *
  * - Bỏ mẫu ngoài 30–230 bpm trước, rồi sắp theo thời điểm.
  * - Δtᵢ = phút tới mẫu kế trong toàn chuỗi, tối đa 5 phút; mẫu cuối chuỗi không cộng (cùng quy ước

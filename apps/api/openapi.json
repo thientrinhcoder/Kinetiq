@@ -2785,6 +2785,9 @@
           "scores": {
             "$ref": "#/components/schemas/TodayScores"
           },
+          "energy": {
+            "$ref": "#/components/schemas/Energy"
+          },
           "metrics": {
             "minItems": 4,
             "maxItems": 4,
@@ -2816,6 +2819,7 @@
           "timezone",
           "algoVersion",
           "scores",
+          "energy",
           "metrics",
           "calibration",
           "recommendation",
@@ -2938,6 +2942,96 @@
           "flags"
         ],
         "additionalProperties": false
+      },
+      "Energy": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EnergyBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "const": "garmin"
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "final": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value",
+          "max",
+          "min",
+          "band",
+          "source",
+          "asOf",
+          "final"
+        ],
+        "additionalProperties": false,
+        "description": "Năng lượng của ngày (Body Battery Garmin). `band` khớp `value` theo §17.2; `value` null thì `band` và `asOf` null; `final` nghĩa là dữ liệu được lấy sau khi ngày đã đóng (từ 00:00 ngày kế tiếp giờ Việt Nam)."
+      },
+      "EnergyBand": {
+        "type": "string",
+        "enum": [
+          "full",
+          "ok",
+          "low",
+          "drained"
+        ]
       },
       "MetricTile": {
         "type": "object",
