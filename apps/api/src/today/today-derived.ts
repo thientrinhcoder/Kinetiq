@@ -25,6 +25,8 @@ export interface StressEnergySummary {
   energyDay: RecommendEnergyDay | null;
   energy: TodayEnergy | null;
   stressYesterday: TodayStressYesterday | null;
+  /** Căng thẳng của chính ngày xem (ô chỉ số Căng thẳng); `null` khi chưa tính. */
+  stressToday: StressDay | null;
 }
 
 /** Căng thẳng trung bình của ngày hôm trước; `null` khi hôm trước không có mẫu nào được tính. */
@@ -82,5 +84,6 @@ export async function readStressEnergy(
     energyDay: energyDay === null ? null : { date: energyDay.date, series: energyDay.series },
     energy: buildTodayEnergy(date, todayInVietnam(now), energyDay, vendorBodyBattery),
     stressYesterday: buildStressYesterday(derived.get(shiftDate(date, -1))?.stress ?? null),
+    stressToday: derived.get(date)?.stress ?? null,
   };
 }

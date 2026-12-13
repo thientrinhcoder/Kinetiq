@@ -59,7 +59,7 @@ export type SourceErrorCodeValue = (typeof sourceErrorCodes)[number];
 export const historyBackfillStatuses = ["pending", "running", "done", "failed"] as const;
 export type HistoryBackfillStatusValue = (typeof historyBackfillStatuses)[number];
 
-export const scoreKinds = ["recovery", "sleep", "strain"] as const;
+export const scoreKinds = ["recovery", "sleep", "strain", "training_status", "readiness"] as const;
 export type ScoreKind = (typeof scoreKinds)[number];
 
 /** `provisional`: nền có 7–13 ngày ("Tạm tính"); `full`: từ 14 ngày. Dưới 7 ngày thì không có điểm. */

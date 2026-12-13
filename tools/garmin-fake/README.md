@@ -32,7 +32,7 @@ Adapter trỏ vào đây bằng `GARMIN_PERSONAL_API_BASE_URL=http://127.0.0.1:4
 `POST /personalapitoken-service/personal-api/personal-api-key/token` (header `Authorization: ApiKey <key>`,
 trả token dạng JWT có `exp`), và với `Authorization: Bearer <token>`: `dailysummaries`,
 `dailySleepSummariesByDate`, `bodyBattery/reports/daily`, `hrv/daily/{s}/{e}` (lọc theo ngày trong
-khoảng); `dailySleep`, `dailyHeartRate`, `hrv/{ngày}` (theo ngày, 204 khi không có); tìm hoạt động
+khoảng); `dailySleep`, `dailyHeartRate`, `hrv/{ngày}`, `fitnessage/v2/{ngày}` (theo ngày, 204 khi không có); tìm hoạt động
 (phân trang `start`/`limit`); chi tiết hoạt động; `biometric-service/heartRateZones/v2` (tĩnh, không
 theo ngày: phát lại `heart-rate-zones/static.json`, 204 khi không có). Endpoint khác trả 404.
 

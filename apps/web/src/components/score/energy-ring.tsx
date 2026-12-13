@@ -1,12 +1,13 @@
 import type { Energy } from "@kinetiq/contracts";
 import { createElement } from "react";
 import { cn } from "@/lib/utils";
-import { ENERGY_BAND_ICONS, ENERGY_COLOR_CLASSES, energyAriaLabel, energyBand, energyCaption, formatEnergy, roundEnergy } from "./energy-bands";
+import { ENERGY_BAND_ICONS, ENERGY_COLOR_CLASSES, energyAriaLabel, energyBand, formatEnergy, roundEnergy } from "./energy-bands";
 import { RingFace } from "./score-ring";
 
 /*
  * Vòng Năng lượng (Body Battery của Garmin), chỉ trình bày. Cùng hình học và chuyển động với `ScoreRing`
- * (qua `RingFace`), thang 0–100, không có trạng thái hiệu chỉnh. Mô tả: docs/design/energy-ring.md.
+ * (qua `RingFace`), thang 0–100, không có trạng thái hiệu chỉnh. Dưới vòng chỉ có tên và nhãn dải; thời điểm lấy
+ * số nằm trong `aria-label`. Mô tả: docs/design/energy-ring.md.
  */
 
 const SIZE = {
@@ -16,7 +17,7 @@ const SIZE = {
 
 export interface EnergyRingProps {
   energy: Energy;
-  /** Ngày của vòng (`YYYY-MM-DD`), để chữ phụ biết `asOf` có cùng ngày hay không. */
+  /** Ngày của vòng (`YYYY-MM-DD`), để lời đọc biết `asOf` có cùng ngày hay không. */
   date: string;
   size?: keyof typeof SIZE;
   /** Vị trí trong hàng vòng để lệch nhịp `--stagger-ring`. */
@@ -27,7 +28,6 @@ export interface EnergyRingProps {
 export function EnergyRing({ energy, date, size = "sm", order = 0, className }: EnergyRingProps) {
   const rounded = roundEnergy(energy.value);
   const band = energyBand(rounded);
-  const caption = energyCaption(energy, date);
   const sizes = SIZE[size];
   // createElement: biểu tượng tra theo dải lúc chạy, không khai báo thành phần mới trong lúc dựng.
   const icon = band
@@ -67,7 +67,6 @@ export function EnergyRing({ energy, date, size = "sm", order = 0, className }: 
           <span className="min-w-0">{band.label}</span>
         </span>
       ) : null}
-      {caption ? <span className="text-caption text-text-muted">{caption}</span> : null}
     </div>
   );
 }

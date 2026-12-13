@@ -24,7 +24,9 @@ và mọi cặp màu chữ–nền đã đo trong [`contrast-report.md`](contras
 `scores.strain`, công thức 1.2.0). Giấc ngủ là Sleep Score của Garmin (`TodayResponse.sleepScore`, từ
 `sleeps.vendor_score`), không phải `scores.sleep`; điểm Giấc ngủ của Kinetiq vẫn tính và vẫn dùng nội bộ
 cho Hồi phục, nhu cầu ngủ, giờ đi ngủ và luật khuyến nghị. Năng lượng là Body Battery của Garmin
-(`TodayResponse.energy`). Dưới mỗi vòng chỉ còn tên vòng, nhãn dải và (hai vòng Garmin) dòng nguồn; chip
+(`TodayResponse.energy`). Dưới mỗi vòng chỉ còn tên vòng và nhãn dải, **không còn dòng phụ** `Garmin`, `Garmin · 16:10`
+hay `Cuối ngày` (quyết định 13/12/2026; nguồn và giờ lấy số của Năng lượng nằm trong lời đọc); thứ tự vòng:
+Giấc ngủ, Hồi phục, Năng lượng, Strain; chip
 `Độ tin cậy thấp`, dòng lý do, `Tạm tính` và `Đang học x/14` không hiện ở bốn vòng, ngày chưa có số hiện
 `—`. Khối cảnh báo sắp ốm §9 trong thẻ khuyến nghị giữ nguyên. Vòng Giấc ngủ không phải liên kết để màn
 giải thích Kinetiq (`/diem/<ngày>/giac-ngu`) không hiện một con số khác bên cạnh số Garmin.
@@ -43,10 +45,10 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 |---|---|---|---|---|
 | 1 | Bộ chọn ngày, cũng là `h1` | `date-stepper` | `IconButton` hoặc `Link` tô như `IconButton` ×2, `h1` | `fe-rings` |
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
-| 3 | Bốn vòng: Hồi phục, Giấc ngủ, Strain, Năng lượng | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
+| 3 | Bốn vòng: Giấc ngủ, Hồi phục, Năng lượng, Strain | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
 | 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
 | 4a | Thẻ Năng lượng (Kinetiq, mục 10) | `energy` | `Link` tô `cardVariants({ interactive: true })` + vòng `sm` | `fe-stress-energy` |
-| 5 | Chỉ số chính 2×2 | `metrics` | `SectionHeader` + `MetricTile` ×4 | `fe-cards` |
+| 5 | Chỉ số chính, lưới hai cột chín ô | `metrics` | `SectionHeader` + `MetricTile` ×9 | `fe-cards` |
 | 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
 | 7 | Nút **Ghi nhật ký** | `journal` | `Link` tô `buttonVariants({ variant: "primary" })` | `fe-cards` |
 
@@ -63,7 +65,7 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
  ├──────────────────────────────────────┤ 114   main pt-2 = 8
  │ [‹]       Hôm nay, 11/12        [›]  │ 122   (1) h1 + 2 nút 44×44
  │ Cập nhật lúc 06:58  [⟳ Đồng bộ ngay] │ 178   (2) cao 44
- │ ( 72 )   ( 86 )   (12,8)   ( 68 )    │ 234   (3) bốn vòng sm 80
+ │ ( 84 )   ( 62 )   ( 84 )   (0,0)     │ 234   (3) bốn vòng sm 80
  │ Hồi phục Giấc ngủ Strain Năng lượng  │
  │ ✓Hồi phục tốt ✓Tối ưu ▂▄ Vừa  ✓Ổn    │       cột 86,5×154 (đo ở hôm nay)
  │ ┌──────────────────────────────────┐ │ 400   (4) thẻ khuyến nghị
@@ -95,7 +97,7 @@ mục 2 vì không xuất hiện với tài khoản thành viên trực tuyến.
 | (1) Bộ chọn ngày | 44 | `IconButton` `size-touch` (44), `icon-button.tsx`; `h1` `text-headline` dòng 24 nằm giữa |
 | (2) Hàng đồng bộ | 44 | `sync-button.tsx`: `Button size="sm"` = `h-touch` (`button-variants.ts`); cột trái 1–2 dòng `text-caption` 16 ≤ 44 |
 | (3) Vòng `sm` | 80 | `score-ring.tsx` `SIZE.sm.box = "size-20"` (20 × 4px); `garmin-sleep-ring.tsx`, `energy-ring.tsx` cùng cỡ |
-| (3) Hàng bốn vòng | 154 (mọi ngày), 170 (hôm nay, dòng nguồn Năng lượng xuống hai dòng) | Đo ở 402×874 sau khi bỏ chip và dòng trạng thái phụ; dưới mỗi vòng chỉ còn tên, nhãn dải và dòng nguồn Garmin, nên hàng không còn cao hơn theo Tạm tính, Đang học hay độ tin cậy thấp. Xem mục 2.2 và [`energy-ring.md`](energy-ring.md) mục 3 |
+| (3) Hàng bốn vòng | 146 (mọi ngày) | Đo ở 402×874 sau khi bỏ chip, dòng trạng thái phụ và dòng nguồn Garmin; dưới mỗi vòng chỉ còn tên, nhãn dải và dòng nguồn Garmin, nên hàng không còn cao hơn theo Tạm tính, Đang học hay độ tin cậy thấp. Xem mục 2.2 và [`energy-ring.md`](energy-ring.md) mục 3 |
 | (4) Đệm thẻ | 16 | `cardVariants` `p-4`; con cách nhau `gap-3` 12 |
 | (4) Hàng đầu thẻ | 24 | `RecoveryBadge size="sm"` `h-6` (`badge.tsx`); `h2` `text-footnote` dòng 18 |
 | (4) Headline | 24 | `text-headline` dòng 24, **một dòng** (giới hạn ở mục 3.3) |
@@ -113,19 +115,19 @@ Mốc cần nằm trên 776 là **đáy dòng đầu tiên của `items`** (gồ
 | Đỉnh vùng nội dung | 122 | 122 | 122 |
 | + bộ chọn ngày 44 + 12 | 178 | 178 | 178 |
 | + hàng đồng bộ 44 + 12 | 234 | 234 | 234 |
-| + hàng bốn vòng | 154 → 388 (đo) | 154 → 388 (đo) | 154 → 388 (đo) |
-| + 12 (đỉnh thẻ) | 400 (đo) | 400 (đo) | 400 (đo) |
-| + đệm thẻ 16 | 416 | 416 | 416 |
-| + khối cảnh báo §9 + 12 | — | — | 158 + 12 → 586 (đo: khối 158, đáy 574) |
-| + hàng đầu thẻ (badge) 24 + 12 | 452 | 452 | 622 |
-| + headline 24 + 12 | 488 | 488 | 658 |
-| + đoạn giải thích + dòng đầu `items` | 68 → **556** (đo) | 48 + 48 → **584** (đo) | 44 → **702** (đo) |
-| Còn trống tới 776 | 220 | 192 | 74 |
+| + hàng bốn vòng | 146 → 380 (đo) | 146 → 380 (đo) | 146 → 380 (đo) |
+| + 12 (đỉnh thẻ) | 392 (đo) | 392 (đo) | 392 (đo) |
+| + đệm thẻ 16 | 408 | 408 | 408 |
+| + khối cảnh báo §9 + 12 | — | — | 158 + 12 → 578 (tính từ số đo cũ trừ 8) |
+| + hàng đầu thẻ (badge) 24 + 12 | 444 | 444 | 614 |
+| + headline 24 + 12 | 480 | 480 | 650 |
+| + đoạn giải thích + dòng đầu `items` | 68 → **548** (đo) | 48 + 48 → **576** (tính) | 44 → **694** (tính) |
+| Còn trống tới 776 | 228 | 200 | 82 |
 
-Đo ngày 13/12/2026 ở 402×874 trên bản sao dữ liệu thật; ngày dùng và cách dựng ca xấu nhất ở
+Ca Đủ đo ngày 13/12/2026 ở 402×874 trên bản sao dữ liệu thật (11/12: đáy dòng đầu 548; 09/10, dải đỏ: 524; 430×932: 521; số đo ở `plans/261213-1031-today-layout-and-recommendations/evidence/measurements.json`), hai ca còn lại trừ 8 so với số đo ở lần trước khi bỏ dòng nguồn; ngày dùng và cách dựng ca xấu nhất ở
 [`energy-ring.md`](energy-ring.md) mục 3. Ghi chú từng cột:
 
-- **Hàng bốn vòng** luôn cao 154: dưới vòng chỉ còn tên vòng, nhãn dải và (vòng Garmin) một dòng nguồn.
+- **Hàng bốn vòng** luôn cao 146: dưới vòng chỉ còn tên vòng và nhãn dải (nhãn dài như "Hồi phục vừa" xuống hai dòng).
   Chip `Tạm tính`, `Đang học cơ thể bạn (5/14 ngày)`, `Độ tin cậy thấp` và dòng lý do đã bỏ khỏi bốn
   vòng (quyết định 13/12/2026, xem [`score-states.md`](score-states.md)), nên các ca Tạm tính, Đang học
   và xấu nhất không còn làm hàng cao thêm 20, 44 và 72 như trước.
@@ -176,7 +178,7 @@ còn 281; ca xấu nhất kết thúc ở 663, còn 171.
 │      Strain mục tiêu 8,0–11,0                                    │   dòng Strain mục tiêu
 │ [H] Giãn cơ 15 phút trong ngày.                                 │ kind=recovery
 │ [N] Nên đi ngủ lúc 22:30 để đủ 7g50p.                           │ kind=sleep
-│ [D] Uống khoảng 2.550 ml nước · Hạn cà phê 14:30 · Hạn ăn tối   │ kind=nutrition
+│ [D] Uống khoảng 2.550 ml nước                                    │ kind=nutrition
 │      19:30                                                       │
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -212,6 +214,7 @@ Badge lấy dải từ điểm (giống vòng Hồi phục) để thẻ và vòn
 |---|---|---|
 | `headline` | Nguyên văn | Tối đa 36 ký tự (một dòng `text-headline` trong 338px). Ví dụ `Hồi phục vừa: tập nhẹ vùng 2` (28) |
 | `items[].text` | Nguyên văn | Tối đa 70 ký tự cho dòng đầu (hai dòng `text-body` trong 294px). Dòng sau không giới hạn cứng nhưng nên dưới 90 |
+| dòng mục tiêu phút cường độ (`kind: "training"`, sau dòng tập luyện chính) | Nguyên văn, ví dụ `Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút` (luật ở spec §10.5; dải đỏ, ốm, cảnh báo: `…; hôm nay chưa nên bù cường độ`; đã đạt thì không có dòng) | Dòng sau nên dưới 90 ký tự; câu dài hơn xuống ba dòng ở 402 (ảnh `hoi-phuc-thap-09-10`) |
 | `targetStrain = { min, max }` | `Strain mục tiêu 13,5–16,5` (`formatRange(min, max, undefined, { fractionDigits: 1 })`) | — |
 | `targetStrain = { min: null, max }` | `Strain tối đa 10,0` | — |
 | `targetStrain = null` hoặc không có dòng `training` | Không hiện dòng Strain mục tiêu | — |
@@ -226,7 +229,7 @@ Biểu tượng theo `kind` (bộ `lucide-react`, bộ biểu tượng duy nhấ
 | `training` | `Dumbbell` | `Tập luyện:` | `Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng.` |
 | `recovery` | `BatteryCharging` | `Hồi phục:` | `Giãn cơ 15 phút trong ngày.` |
 | `sleep` | `BedDouble` | `Giấc ngủ:` | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` |
-| `nutrition` | `Utensils` | `Dinh dưỡng:` | `Uống khoảng 2.550 ml nước · Hạn cà phê 14:45 · Hạn ăn tối 19:45` |
+| `nutrition` | `Utensils` | `Dinh dưỡng:` | `Uống khoảng 2.550 ml nước` |
 
 Không dùng `Activity` (đã là biểu tượng tab Chỉ số), `House`, `NotebookPen` (tab Nhật ký) hay biểu tượng
 dải điểm (`CircleCheck`, `CircleMinus`, `TriangleAlert`) cho dòng để tránh trùng nghĩa. Bốn biểu tượng
@@ -266,7 +269,7 @@ Thứ tự chọn theo `design-guidelines.md` §5: ngoại tuyến (banner, vẫ
 
 | Trạng thái | Khi nào (API) | Bốn vòng | Thẻ khuyến nghị | Ô chỉ số | Hoạt động |
 |---|---|---|---|---|---|
-| Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, nhãn dải; Giấc ngủ và Năng lượng thêm dòng nguồn `Garmin` | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
+| Đầy đủ | `calibration.stage = "full"`, `recommendation.status = "ready"` | Số, nhãn dải | Badge dải, headline, 3–4 dòng | Số + `+4 ms so với nền` | Danh sách |
 | Tạm tính | `stage = "provisional"` (9/14) | Như đầy đủ: không chip `Tạm tính` (đã bỏ khỏi bốn vòng) | Như đầy đủ | Như đầy đủ, không chip | Danh sách |
 | Đang học | `stage = "learning"` (5/14) | Hồi phục: `—`, không cung, không chip; Giấc ngủ (Garmin), Strain có điểm | Badge `Đang học 5/14 ngày`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Kinetiq cần 14 đêm có HRV để biết nền của bạn, còn 9 đêm nữa. Trong lúc chờ, cứ tập và ngủ như thường.` rồi các dòng `items` nếu luật vẫn chạy (ngủ, dinh dưỡng) | `MetricTile` `state = learning`: số đo nếu có, thanh tiến độ 5/14 thay dòng so với nền | Danh sách |
 | `insufficient_data` ngoài giai đoạn học | `status = "insufficient_data"`, Hồi phục `value = null` có cờ `missing_hrv` | Hồi phục `—`, không nêu lý do (lý do nằm ở thẻ khuyến nghị và màn giải thích điểm) | Badge `Chưa có Hồi phục`, headline `Chưa đủ dữ liệu để gợi ý`, mô tả `Đêm qua thiếu HRV nên chưa tính được Hồi phục. Đeo đồng hồ khi ngủ để có gợi ý sáng mai.` rồi `items` nếu có | Ô HRV `—` (đọc "Chưa có dữ liệu") | Danh sách |
@@ -290,7 +293,7 @@ hoặc `Đang tải dữ liệu ngày 09/12…`). Khung giữ đúng chiều cao
 | Hàng đồng bộ | `Skeleton` `w-32` bên trái, `Skeleton` `h-11 w-44 rounded-sm` bên phải |
 | Bốn vòng | Mỗi cột: `Skeleton shape="circle" className="size-20"`, dưới là hai `Skeleton` `h-4` (tên vòng `w-14`, nhãn dải `w-10`) |
 | Thẻ khuyến nghị | `Skeleton shape="block"` `h-40` |
-| Chỉ số | Lưới 2×2 `Skeleton shape="block"` (`h-24`) |
+| Chỉ số | Lưới hai cột chín `Skeleton shape="block"` (`h-24`), ô thứ bảy `col-span-2` |
 | Hoạt động | `Skeleton shape="block"` `h-28` |
 
 Giảm chuyển động: `animate-skeleton` tự tắt, khối đứng yên màu `surface-raised`.
@@ -328,7 +331,7 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
 
 ## 6. Ô chỉ số và dòng hoạt động
 
-### 6.1 Chỉ số chính (lưới 2×2)
+### 6.1 Chỉ số chính (lưới hai cột, chín ô)
 
 `SectionHeader title="Chỉ số chính"` rồi `grid grid-cols-2 gap-3`, mỗi ô `MetricTile` có
 `href="/chi-so"`. Thứ tự theo `METRIC_TILE_KEYS`.
@@ -339,7 +342,26 @@ Lưu ý lịch: 11/12/2026 là **Thứ Sáu**, nên 09/12/2026 là Thứ Tư và
 | `resting_hr` | `Nhịp tim nghỉ` | `formatNumber(52)` | `bpm` | `formatDelta(-3, "bpm")` + ` so với nền` | `52 bpm` · `−3 bpm so với nền` |
 | `sleep_duration` | `Thời lượng ngủ` | `formatDuration(432)` | (không) | thời lượng có dấu: `+12p`, `−1g05p` + ` so với nền` | `7g12p` · `+12p so với nền` |
 | `steps` | `Số bước` | `formatNumber(8432)` | `bước` | `formatDelta(1204, "bước")` + ` so với nền` | `8.432 bước` · `+1.204 bước so với nền` |
+| `stress` | `Căng thẳng` | `formatNumber(39)` (stress trung bình ngày tự tính, 0–100) | (không) | không so với nền; dòng phụ là nhãn dải `band` | `39` · `Căng thẳng` |
+| `calories` | `Calo` | `formatNumber(2410)` (tổng) | `kcal` | không so với nền; dòng phụ là calo vận động | `2.410 kcal` · `Vận động 640 kcal` |
+| `heart_rate` | `Nhịp tim trong ngày` | `formatRange(min, max)` (`value` = thấp nhất, `secondaryValue` = cao nhất) | `bpm` | không | `49–75 bpm` |
+| `vo2max` | `VO2 max` | `formatNumber(53.1, 1)` (số gần nhất không muộn hơn ngày xem) | `ml/kg/ph` | không so với nền; dòng phụ `Cập nhật dd/mm` khi ngày đo khác ngày xem (`asOfDate`) | `53,1 ml/kg/ph` · `Cập nhật 08/12` |
+| `fitness_age` | `Tuổi thể lực` | `formatNumber(34)` (làm tròn số nguyên) | `tuổi` | không so với nền; dòng phụ `Tuổi thật 39` (`secondaryValue`), thêm ` · cập nhật dd/mm` khi ngày Garmin tính khác ngày xem | `34 tuổi` · `Tuổi thật 39` |
 
+- **Chín ô, chỉ ô Nhịp tim trong ngày trải hai cột** (`col-span-2`, đứng ở vị trí thứ bảy nên nếu không trải sẽ để
+  chỗ trống): hàng 1 HRV đêm, Nhịp tim nghỉ; hàng 2 Thời lượng ngủ, Số bước; hàng 3 Căng thẳng, Calo; hàng 4 Nhịp
+  tim trong ngày (370 px ở 402, 398 px ở 430); hàng 5 VO2 max, Tuổi thể lực. Ô đôi rộng 179 px ở 402 và 193 px ở 430;
+  đo không cuộn ngang ở cả hai cỡ (`scrollWidth` bằng `clientWidth` ở mọi ô).
+- Ba ô đo trong ngày là số đo thẳng của Garmin trong ngày nên **không so với nền** (calo của ngày đang diễn ra mới có một
+  phần, nên so với ngày đủ sẽ lệch; khoảng nhịp tim không có nền đơn giản) và luôn ở trạng thái `full`, kể cả khi
+  nền đang học. Ô Căng thẳng đọc Căng thẳng
+  tự tính (`derived_days`, `StressDay.avg`) của đúng ngày xem, cùng nguồn với màn `/chi-so/stress`; dòng phụ là dải
+  `rest` Nghỉ, `low` Thấp, `medium` Vừa, `high` Cao (`StressBand`); ngày chưa có dòng thì `—` và không có dòng phụ.
+- **VO2 max và Tuổi thể lực** là số Garmin tính lại thưa (VO2 max khoảng vài lần mỗi tháng; tuổi thể lực theo ngày
+  đồng bộ) nên lấy **số gần nhất không muộn hơn ngày xem**, không giới hạn độ cũ, và ghi ngày của số đó khi khác
+  ngày xem. Không có số nào trước ngày xem thì `—` kèm chữ ẩn. Cả hai luôn ở trạng thái `full`, không có chênh
+  lệch (Kinetiq không bịa delta). VO2 max hiện `vo2MaxPreciseValue` một chữ số thập phân, thiếu thì số nguyên của
+  Garmin. Bằng chứng: `plans/261213-1031-today-layout-and-recommendations/evidence/vo2-*.png`.
 - Dấu trừ là `−` (U+2212, `MINUS_SIGN`), không phải gạch nối.
 - `deltaFromBaseline = null` thì không có dòng so với nền. `value = null` thì `—` kèm chữ ẩn
   `Chưa có dữ liệu`.
@@ -443,7 +465,7 @@ Một người dùng, hôm nay Thứ Sáu 11/12/2026, đồng bộ lúc 06:58.
 | Hồi phục, Giấc ngủ (Garmin), Strain | `72` Hồi phục tốt · `84` Tốt · `12,8` Vừa | `52` Hồi phục vừa · `48` Kém · `6,3` Nhẹ |
 | headline | `Hồi phục tốt: được tập chất lượng` | `HRV thấp 3 ngày: ưu tiên giãn cơ` |
 | Dòng đầu, Strain mục tiêu | `Chạy bộ vùng 4–5 hoặc tập sức mạnh nặng.` · `13,5–16,5` | `Vùng 2 trong 30–45 phút, không tập cường độ cao.` · `8,0–11,0` |
-| Giấc ngủ, dinh dưỡng | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` · `Uống khoảng 2.550 ml nước · Hạn cà phê 14:45 · Hạn ăn tối 19:45` | `Nên đi ngủ lúc 22:30 để đủ 8g05p.` · `… Hạn cà phê 14:30 · Hạn ăn tối 19:30` |
+| Giấc ngủ, dinh dưỡng | `Nên đi ngủ lúc 22:45 để đủ 7g50p.` · `Uống khoảng 2.550 ml nước` | `Nên đi ngủ lúc 22:30 để đủ 8g05p.` · `Uống khoảng 2.450 ml nước` |
 | Ô chỉ số | `58 ms` (+4) · `52 bpm` (−3) · `7g12p` (+12p) · `8.432 bước` (+1.204) | `49 ms` (−12) · `57 bpm` (+5) · `6g48p` (−12p) · `5.120 bước` |
 | Hoạt động | `Chạy bộ · 06:10 · 45p · Strain 11,4`; `Đi bộ · 18:30 · 32p · Strain 4,2` | `Đi bộ · 07:05 · 28p · Strain 3,9` |
 

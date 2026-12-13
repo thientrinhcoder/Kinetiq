@@ -61,6 +61,8 @@ export interface GarminPersonalApiAdapterOptions {
   fetch?: typeof globalThis.fetch;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
+  /** Nhận cảnh báo khi bỏ qua một endpoint phụ lỗi; mặc định `console.warn`. Không bao giờ mang key hay URL. */
+  warn?: (message: string) => void;
 }
 
 // ---------- lời lỗi tiếng Việt ----------
@@ -256,6 +258,7 @@ export class GarminPersonalApiAdapter implements HealthSource {
   private readonly fetchImpl: typeof globalThis.fetch;
   private readonly now: () => number;
   private readonly pacer: KeyPacer;
+  private readonly warn: (message: string) => void;
   private readonly tokens = new Map<string, CachedToken>();
 
   constructor(options: GarminPersonalApiAdapterOptions = {}) {
@@ -263,6 +266,7 @@ export class GarminPersonalApiAdapter implements HealthSource {
     this.requestTimeoutMs = options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
     this.fetchImpl = options.fetch ?? globalThis.fetch;
     this.now = options.now ?? Date.now;
+    this.warn = options.warn ?? ((message) => console.warn(message));
     this.pacer = new KeyPacer(
       options.minIntervalMs ?? GARMIN_MIN_INTERVAL_MS,
       this.now,
@@ -288,7 +292,15 @@ export class GarminPersonalApiAdapter implements HealthSource {
     assertWindow(window);
     const out: RawSourcePayload[] = [];
     for (const endpoint of GARMIN_WINDOW_ENDPOINTS) {
-      out.push(...(await this.fetchEndpoint(credentials, endpoint, window, out, options)));
+      try {
+        out.push(...(await this.fetchEndpoint(credentials, endpoint, window, out, options)));
+      } catch (err) {
+        // Endpoint phụ lỗi phía Garmin thì bỏ qua; lỗi khoá và giới hạn tần suất vẫn dừng cả lần kéo.
+        const skippable = endpoint.optional === true && err instanceof SourceError && err.code === "UPSTREAM_UNAVAILABLE";
+        if (!skippable) throw err;
+        // Chỉ tên endpoint và mã lỗi: không URL, không key, để thấy endpoint hỏng kéo dài mà không lộ gì.
+        this.warn(`[garmin] bỏ qua endpoint phụ "${endpoint.key}" (${err.code}); dữ liệu của nó giữ nguyên số cũ`);
+      }
     }
     return out;
   }

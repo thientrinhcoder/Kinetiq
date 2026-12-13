@@ -8,10 +8,10 @@ const render = (today: Parameters<typeof ScoreRow>[0]["today"]) =>
   renderToStaticMarkup(createElement(ScoreRow, { date: today.date, today }));
 
 describe("hàng bốn vòng", () => {
-  it("một hàng bốn cột: Hồi phục, Giấc ngủ, Strain, Năng lượng", () => {
+  it("một hàng bốn cột: Giấc ngủ, Hồi phục, Năng lượng, Strain", () => {
     const html = render(todayReadyFixture);
     expect(html).toContain("grid-cols-4");
-    const order = ["recovery", "sleep", "strain", "energy"].map((kind) => html.indexOf(`data-score="${kind}"`));
+    const order = ["sleep", "recovery", "energy", "strain"].map((kind) => html.indexOf(`data-score="${kind}"`));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
@@ -25,7 +25,7 @@ describe("hàng bốn vòng", () => {
     expect(html).not.toMatch(/<a [^>]*>(?:(?!<\/a>).)*data-score="(?:energy|sleep)"/s);
   });
 
-  it("vòng Giấc ngủ hiện Sleep Score Garmin của fixture (84, Tốt, dòng nguồn Garmin), không phải điểm Kinetiq", () => {
+  it("vòng Giấc ngủ hiện Sleep Score Garmin của fixture (Tốt), không phải điểm Kinetiq", () => {
     const html = render({
       ...todayReadyFixture,
       scores: { ...todayReadyFixture.scores, sleep: { value: 71, flags: [] } },
@@ -63,10 +63,25 @@ describe("hàng bốn vòng", () => {
     expect(html).toContain("Hồi phục: chưa có điểm");
   });
 
-  it("hiện Năng lượng 68, Garmin · 14:02 từ fixture", () => {
+  it("hiện Năng lượng 68, mức Ổn; giờ lấy số chỉ nằm trong lời đọc", () => {
     const html = render(todayReadyFixture);
-    expect(html).toContain("Garmin · 14:02");
     expect(html).toContain("Ổn");
+    expect(html).toContain("Năng lượng 68 phần trăm, mức Ổn, Garmin lúc 14:02");
+  });
+
+  it("mỗi khung chỉ còn vòng, tên vòng và nhãn dải: không có dòng phụ text-caption text-text-muted nào", () => {
+    for (const today of [todayReadyFixture, todayProvisionalFixture, { ...todayReadyFixture, energy: { ...todayReadyFixture.energy, final: true } }]) {
+      const html = render(today);
+      expect(html).not.toContain("text-caption text-text-muted");
+      expect(html).not.toMatch(/>Garmin</);
+      expect(html).not.toContain("Cuối ngày");
+      expect(html).not.toContain("Garmin ·");
+    }
+  });
+
+  it("ngày đã đóng: lời đọc của Năng lượng nói mức cuối ngày", () => {
+    const html = render({ ...todayReadyFixture, energy: { ...todayReadyFixture.energy, final: true } });
+    expect(html).toContain("mức cuối ngày");
   });
 
   it("ngày Garmin chưa chấm điểm ngủ: vòng Giấc ngủ hiện — còn ba vòng kia giữ nguyên", () => {

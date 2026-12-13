@@ -47,11 +47,6 @@ export function formatGarminSleep(value: number | null | undefined): string {
   return rounded === null ? EMPTY_VALUE : formatNumber(rounded);
 }
 
-/** Dòng nguồn dưới nhãn dải: `Garmin`; chưa có số thì `null`. Điểm ngủ chốt sau khi dậy nên không có giờ. */
-export function garminSleepCaption(sleep: GarminSleepScore): string | null {
-  return roundGarminSleep(sleep.value) === null ? null : "Garmin";
-}
-
 /** Lời cho trình đọc màn hình: `Giấc ngủ 84 phần trăm, mức Tốt, Garmin`; chưa có số `Giấc ngủ: chưa có dữ liệu`. */
 export function garminSleepAriaLabel(sleep: GarminSleepScore): string {
   const info = garminSleepBand(sleep.value);

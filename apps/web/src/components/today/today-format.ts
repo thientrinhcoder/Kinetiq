@@ -1,5 +1,6 @@
 import type { MetricTile, TodayActivity } from "@kinetiq/contracts";
-import { EMPTY_VALUE, MINUS_SIGN, formatDelta, formatDuration, formatNumber, formatTime } from "@/lib/format";
+import { stressBandLabel } from "@/lib/metrics";
+import { EMPTY_VALUE, MINUS_SIGN, formatDelta, formatDuration, formatNumber, formatRange, formatTime } from "@/lib/format";
 
 /*
  * Định dạng riêng cho màn Hôm nay (docs/design/today-screen.md mục 6): ô chỉ số và dòng hoạt động.
@@ -13,6 +14,11 @@ export const METRIC_LABELS: Record<MetricKey, string> = {
   resting_hr: "Nhịp tim nghỉ",
   sleep_duration: "Thời lượng ngủ",
   steps: "Số bước",
+  stress: "Căng thẳng",
+  calories: "Calo",
+  heart_rate: "Nhịp tim trong ngày",
+  vo2max: "VO2 max",
+  fitness_age: "Tuổi thể lực",
 };
 
 /** Đơn vị hiển thị cạnh số; thời lượng ngủ đã mang đơn vị trong chuỗi `7g12p` nên không có. */
@@ -21,6 +27,10 @@ const METRIC_UNIT_LABELS: Record<MetricTile["unit"], string | undefined> = {
   bpm: "bpm",
   min: undefined,
   steps: "bước",
+  kcal: "kcal",
+  level: undefined,
+  ml_kg_min: "ml/kg/ph",
+  years: "tuổi",
 };
 
 export const DELTA_SUFFIX = " so với nền";
@@ -40,17 +50,56 @@ export interface MetricTileDisplay {
   unit?: string;
   /** `null` khi chưa có nền hoặc chưa có số đo. */
   delta: string | null;
+  /** Dòng phụ của ô không so với nền: mức stress `Cân bằng`, `Vận động 640 kcal`; `null` khi không có. */
+  detail: string | null;
+}
+
+/** `2026-11-29` → `29/11`; chuỗi không đúng dạng ngày thì `null`. */
+function dayMonth(isoDate: string): string | null {
+  const match = /^\d{4}-(\d{2})-(\d{2})$/.exec(isoDate);
+  return match ? `${match[2]}/${match[1]}` : null;
 }
 
 export function describeMetricTile(tile: MetricTile): MetricTileDisplay {
   const unit = METRIC_UNIT_LABELS[tile.unit];
+  const label = METRIC_LABELS[tile.key];
+  if (tile.key === "heart_rate") {
+    // Khoảng thấp nhất–cao nhất; thiếu một đầu thì cả ô là chưa có số.
+    const hasRange = tile.value !== null && tile.secondaryValue !== null;
+    return { label, value: hasRange ? formatRange(tile.value, tile.secondaryValue) : null, unit, delta: null, detail: null };
+  }
+  if (tile.key === "vo2max" || tile.key === "fitness_age") {
+    // Hai số Garmin tính lại thưa: số gần nhất kèm ngày của nó khi không phải ngày đang xem, không so với nền.
+    if (tile.value === null) return { label, value: null, unit, delta: null, detail: null };
+    const asOf = tile.asOfDate === null ? null : dayMonth(tile.asOfDate);
+    if (tile.key === "vo2max") {
+      return { label, value: formatNumber(tile.value, { fractionDigits: 1 }), unit, delta: null, detail: asOf === null ? null : `Cập nhật ${asOf}` };
+    }
+    const parts = [
+      tile.secondaryValue === null ? null : `Tuổi thật ${formatNumber(tile.secondaryValue)}`,
+      asOf === null ? null : `cập nhật ${asOf}`,
+    ].filter((part): part is string => part !== null);
+    return { label, value: formatNumber(tile.value), unit, delta: null, detail: parts.length === 0 ? null : parts.join(" · ") };
+  }
+  if (tile.key === "calories" || tile.key === "stress") {
+    const value = tile.value === null ? null : formatNumber(tile.value);
+    const detail =
+      tile.value === null
+        ? null
+        : tile.key === "calories"
+          ? tile.secondaryValue === null
+            ? null
+            : `Vận động ${formatNumber(tile.secondaryValue)} kcal`
+          : tile.qualifier === null ? null : stressBandLabel(tile.qualifier);
+    return { label, value, unit, delta: null, detail };
+  }
   const value = tile.value === null ? null : tile.unit === "min" ? formatDuration(tile.value) : formatNumber(tile.value);
   let delta: string | null = null;
   if (tile.value !== null && tile.deltaFromBaseline !== null) {
     const body = tile.unit === "min" ? formatDurationDelta(tile.deltaFromBaseline) : formatDelta(tile.deltaFromBaseline, unit);
     delta = `${body}${DELTA_SUFFIX}`;
   }
-  return { label: METRIC_LABELS[tile.key], value, unit, delta };
+  return { label, value, unit, delta, detail: null };
 }
 
 /** Thời lượng đọc thành lời: 45 → `45 phút`, 65 → `1 giờ 5 phút`, 120 → `2 giờ`. */

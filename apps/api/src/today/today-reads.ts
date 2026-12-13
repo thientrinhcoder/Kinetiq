@@ -1,9 +1,9 @@
-import { activities, dailyMetrics, profiles, rawPayloads, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import { activities, dailyMetrics, fitnessMetrics, profiles, rawPayloads, scores, sleeps, type UserTransaction } from "@kinetiq/db";
 import { vietnamDayBounds } from "@kinetiq/sources";
-import { and, asc, between, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
 import type { BodyBatteryRow } from "./energy.js";
 import type { ActivityRow } from "./today-activities.js";
-import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
+import type { DailyMetricRow, FitnessAgeReading, SleepRow, Vo2MaxReading } from "./metric-tiles.js";
 
 /*
  * Các truy vấn của tóm tắt ngày. Mọi truy vấn chạy trên `tx` của `withUserContext` (RLS) và lọc theo mã
@@ -47,6 +47,51 @@ export async function readStrainByDate(
   return out;
 }
 
+/** VO2 max Garmin gần nhất có ngày không muộn hơn `date` (`fitness_metrics.vo2max`); `null` khi chưa có lần ước lượng nào. */
+export async function readLatestVo2Max(tx: UserTransaction, userId: string, date: string): Promise<Vo2MaxReading | null> {
+  const [row] = await tx
+    .select({ date: fitnessMetrics.metricDate, value: fitnessMetrics.vo2max })
+    .from(fitnessMetrics)
+    .where(
+      and(
+        eq(fitnessMetrics.userId, userId),
+        eq(fitnessMetrics.source, "garmin"),
+        lte(fitnessMetrics.metricDate, date),
+        sql`${fitnessMetrics.vo2max} is not null`,
+      ),
+    )
+    .orderBy(desc(fitnessMetrics.metricDate))
+    .limit(1);
+  return row && row.value !== null ? { date: row.date, value: row.value } : null;
+}
+
+/** Tuổi thể lực Garmin gần nhất có ngày kéo không muộn hơn `date` (`fitness_metrics.fitness_age`). */
+export async function readLatestFitnessAge(
+  tx: UserTransaction,
+  userId: string,
+  date: string,
+): Promise<FitnessAgeReading | null> {
+  const [row] = await tx
+    .select({
+      date: fitnessMetrics.metricDate,
+      fitnessAge: fitnessMetrics.fitnessAge,
+      chronologicalAge: fitnessMetrics.chronologicalAge,
+    })
+    .from(fitnessMetrics)
+    .where(
+      and(
+        eq(fitnessMetrics.userId, userId),
+        eq(fitnessMetrics.source, "garmin"),
+        lte(fitnessMetrics.metricDate, date),
+        sql`${fitnessMetrics.fitnessAge} is not null`,
+      ),
+    )
+    .orderBy(desc(fitnessMetrics.metricDate))
+    .limit(1);
+  if (!row || row.fitnessAge === null) return null;
+  return { date: row.date, fitnessAge: row.fitnessAge, chronologicalAge: row.chronologicalAge };
+}
+
 export function readDailyMetrics(tx: UserTransaction, userId: string, from: string, to: string): Promise<DailyMetricRow[]> {
   return tx
     .select({
@@ -54,6 +99,15 @@ export function readDailyMetrics(tx: UserTransaction, userId: string, from: stri
       hrvNightMs: dailyMetrics.hrvNightAvgMs,
       restingHrBpm: dailyMetrics.restingHrBpm,
       steps: dailyMetrics.steps,
+      stressAvg: dailyMetrics.stressAvg,
+      stressQualifier: dailyMetrics.stressQualifier,
+      caloriesTotal: dailyMetrics.kcalTotal,
+      caloriesActive: dailyMetrics.kcalActive,
+      minHrBpm: dailyMetrics.minHrBpm,
+      maxHrBpm: dailyMetrics.maxHrBpm,
+      intensityMinutesModerate: dailyMetrics.intensityMinutesModerate,
+      intensityMinutesVigorous: dailyMetrics.intensityMinutesVigorous,
+      intensityMinutesGoal: dailyMetrics.intensityMinutesGoal,
     })
     .from(dailyMetrics)
     .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, from, to)));

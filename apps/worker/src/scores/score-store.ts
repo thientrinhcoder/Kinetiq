@@ -5,8 +5,15 @@
 // - HRmax, vùng nhịp tim: `readHrProfile` (`source_hr_profiles`); năm sinh, giới tính, nền ngủ: `profiles`.
 // - Nhịp cao nhất theo ngày lịch từ `hr_samples` (dự phòng HRmax 28 ngày).
 // - Cân nặng chưa có nguồn: `null`.
+// - Sẵn sàng tập (Spec §20) đọc Căng thẳng (`stress.avg`, độ phủ) của 29 ngày trước ngày nhỏ nhất từ `derived_days`, cho
+//   Căng thẳng hôm qua và nền 28 ngày của nó (ưu tiên đúng `algo_version` đang ghi, thiếu thì phiên bản mới nhất có
+//   dòng); chuỗi tải và buổi tập lấy từ cửa sổ của Trạng thái tập luyện.
+// - Trạng thái tập luyện (Spec §19) đọc xa hơn: cửa sổ Strain từng ngày tới 112 ngày trước, nền nhịp nghỉ và nhịp cao nhất
+//   tới 28 ngày trước đó (cho TRIMP dự phòng), HRV Status ở `daily_metrics`, VO2 max ở `fitness_metrics`, Training Load của buổi ở `activity_details.vendor_load`.
 import {
+  activityDetails,
   dailyMetrics,
+  fitnessMetrics,
   hrSamples,
   profiles,
   scores,
@@ -16,7 +23,10 @@ import {
   type DataSource,
 } from "@kinetiq/db";
 import {
+  ALGO_VERSION,
   SCORE_DAY_LOOKBACK_DAYS,
+  TRAINING_STATUS,
+  BASELINE,
   type ProfileInput,
   type SaveScoresScope,
   type ScoreDataset,
@@ -26,7 +36,7 @@ import {
   type Sex,
 } from "@kinetiq/scoring";
 import { vietnamDayBounds } from "@kinetiq/sources";
-import { and, between, eq, gte, inArray, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, between, eq, gte, inArray, isNotNull, lt, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { readHrProfile } from "../sync/normalized-store.js";
 import { readStrainInput, type StrainInputReport } from "../sync/strain-input.js";
 
@@ -48,9 +58,37 @@ export function scoreDataRange(dates: readonly string[]): { from: string; to: st
   return { from: shiftDate(sorted[0]!, -SCORE_DAY_LOOKBACK_DAYS), to: shiftDate(sorted.at(-1)!, 1) };
 }
 
+/**
+ * Khoảng ngày đọc điểm `stress` đã lưu cho Sẵn sàng tập của `dates`: nền 28 ngày của hôm qua (ngày nhỏ nhất − 1) đi
+ * ngược 28 ngày, tới ngày lớn nhất (các ngày trong `dates` được tính lại nên điểm mới đè điểm cũ khi chạy).
+ */
+export function stressHistoryRange(dates: readonly string[]): { from: string; to: string } {
+  if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
+  const sorted = [...dates].sort();
+  return { from: shiftDate(sorted[0]!, -(BASELINE.windowDays + 1)), to: sorted.at(-1)! };
+}
+
+/**
+ * Khoảng đọc thêm cho Trạng thái tập luyện của `dates`: cửa sổ Strain từ `hrFrom`, số đo ngày và nhịp cao nhất từ
+ * `baselineFrom` (28 ngày trước `hrFrom`, đủ nền nhịp nghỉ), VO2 max từ `vo2From` (cửa sổ 28 ngày của ngày xa nhất
+ * trong 14 ngày phát lại nhãn).
+ */
+export function trainingDataRange(dates: readonly string[]): { hrFrom: string; baselineFrom: string; vo2From: string } {
+  if (dates.length === 0) throw new RangeError("Cần ít nhất một ngày để đọc dữ liệu tính điểm.");
+  const first = [...dates].sort()[0]!;
+  return {
+    hrFrom: shiftDate(first, -TRAINING_STATUS.lookbackDays),
+    baselineFrom: shiftDate(first, -TRAINING_STATUS.lookbackDays - BASELINE.windowDays),
+    vo2From: shiftDate(first, -(TRAINING_STATUS.replayDays - 1 + TRAINING_STATUS.vo2.windowDays - 1)),
+  };
+}
+
 type ActivityRow = StrainInputReport["input"]["activities"][number]["activity"];
 
-function toActivity(row: ActivityRow): ScoreDayActivity {
+/** Training Load của Garmin theo mã buổi tập (`activity_details.vendor_load`); buổi không có thì vắng. */
+export type ActivityLoads = ReadonlyMap<string, number>;
+
+function toActivity(row: ActivityRow, loads: ActivityLoads): ScoreDayActivity {
   const zones = [row.hrZone1Seconds, row.hrZone2Seconds, row.hrZone3Seconds, row.hrZone4Seconds, row.hrZone5Seconds];
   return {
     // Mã phía nguồn ổn định qua các lần đồng bộ (id dòng có thể đổi khi chuẩn hoá lại).
@@ -63,22 +101,49 @@ function toActivity(row: ActivityRow): ScoreDayActivity {
     hrZoneSec: zones.every((z) => z === null) ? null : [zones[0] ?? 0, zones[1] ?? 0, zones[2] ?? 0, zones[3] ?? 0, zones[4] ?? 0],
     // Chưa chuẩn hoá hiệp tập sức mạnh: tải cơ bắp 0.
     strengthSets: [],
+    trainingLoad: loads.get(row.sourceActivityId) ?? null,
   };
 }
 
 /** Cửa sổ Strain, mẫu đã gộp và buổi tập chính của một ngày từ `readStrainInput`. */
-export function toHrDay(report: StrainInputReport): ScoreDayHrRow {
+export function toHrDay(report: StrainInputReport, loads: ActivityLoads = new Map()): ScoreDayHrRow {
   const { input } = report;
   return {
     date: report.date,
     window: report.window,
     samples: input.source === "hr_samples" ? input.samples.map((s) => ({ ts: s.ts, bpm: s.bpm })) : [],
-    activities: input.activities.filter((a) => a.isPrimary).map((a) => toActivity(a.activity)),
+    activities: input.activities.filter((a) => a.isPrimary).map((a) => toActivity(a.activity, loads)),
+    otherActivities: input.activities.filter((a) => !a.isPrimary).map((a) => toActivity(a.activity, loads)),
   };
 }
 
+/** Training Load Garmin tính cho từng buổi (`activity_details.vendor_load`) trong khoảng `bounds`, theo mã buổi tập. */
+async function readActivityLoads(
+  db: Database,
+  userId: string,
+  source: DataSource,
+  bounds: { start: Date; end: Date },
+): Promise<ActivityLoads> {
+  const rows = await withUserContext(db, { userId, role: MEMBER }, (tx) =>
+    tx
+      .select({ id: activityDetails.sourceActivityId, load: activityDetails.vendorLoad })
+      .from(activityDetails)
+      .where(
+        and(
+          eq(activityDetails.userId, userId),
+          eq(activityDetails.source, source),
+          gte(activityDetails.startAt, bounds.start),
+          lt(activityDetails.startAt, bounds.end),
+          isNotNull(activityDetails.vendorLoad),
+        ),
+      ),
+  );
+  return new Map(rows.flatMap((r) => (r.load !== null && r.load >= 0 ? [[r.id, r.load] as const] : [])));
+}
+
 /**
- * Đọc dữ liệu một người cho `recomputeScores`: phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]` của `dates`.
+ * Đọc dữ liệu một người cho `recomputeScores`: phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]` của `dates` cho bốn điểm đầu,
+ * và rộng hơn (xem `trainingDataRange`) cho Trạng thái tập luyện.
  * Cửa sổ Strain đọc cho từng ngày tới ngày lớn nhất.
  */
 export async function loadScoreDataset(
@@ -86,11 +151,15 @@ export async function loadScoreDataset(
   userId: string,
   dates: readonly string[],
   source: DataSource = "garmin",
+  algoVersion: string = ALGO_VERSION,
 ): Promise<ScoreDataset> {
-  const { from, to } = scoreDataRange(dates);
+  const { to } = scoreDataRange(dates);
+  const stressRange = stressHistoryRange(dates);
+  const { hrFrom, baselineFrom, vo2From } = trainingDataRange(dates);
+  const from = baselineFrom;
   const bounds = vietnamDayBounds({ from, to });
   const base = await withUserContext(db, { userId, role: MEMBER }, async (tx) => {
-    const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples) =>
+    const owner = (t: typeof sleeps | typeof dailyMetrics | typeof hrSamples | typeof fitnessMetrics) =>
       and(eq(t.userId, userId), eq(t.source, source));
     const [profile] = await tx
       .select({ birthYear: profiles.birthYear, sex: profiles.sex, sleepNeedBaseMin: profiles.sleepNeedBaseMin, weightKg: profiles.weightKg })
@@ -107,6 +176,7 @@ export async function loadScoreDataset(
         hrvNightMs: dailyMetrics.hrvNightAvgMs,
         restingHrBpm: dailyMetrics.restingHrBpm,
         napSeconds: dailyMetrics.napSeconds,
+        hrvStatus: dailyMetrics.hrvStatus,
       })
       .from(dailyMetrics)
       .where(and(owner(dailyMetrics), between(dailyMetrics.metricDate, from, to)))
@@ -125,16 +195,36 @@ export async function loadScoreDataset(
       )
       .groupBy(localDate)
       .orderBy(localDate);
-    return { profile, sleepRows, metricRows, maxRows };
+    const vo2Rows = await tx
+      .select({ date: fitnessMetrics.metricDate, value: fitnessMetrics.vo2max })
+      .from(fitnessMetrics)
+      .where(and(owner(fitnessMetrics), between(fitnessMetrics.metricDate, vo2From, to), isNotNull(fitnessMetrics.vo2max)))
+      .orderBy(fitnessMetrics.metricDate);
+    // Căng thẳng do luồng `derived` tính: mỗi ngày lấy dòng đúng `algoVersion`, thiếu thì phiên bản mới nhất có dòng.
+    const stressResult = await tx.execute<{ date: string; avg: number | null; coveragePct: number | null }>(sql`
+      select distinct on (metric_date)
+        to_char(metric_date, 'YYYY-MM-DD') as date,
+        (summary ->> 'avg')::float8 as avg,
+        (summary ->> 'coveragePct')::float8 as "coveragePct"
+      from derived_days
+      where user_id = ${userId} and kind = 'stress'
+        and metric_date between ${stressRange.from}::date and ${stressRange.to}::date
+      order by metric_date, (algo_version = ${algoVersion}) desc, string_to_array(algo_version, '.')::int[] desc`);
+    const stressRows = stressResult.rows.map((r) => ({
+      date: r.date,
+      avg: r.avg === null ? null : Number(r.avg),
+      coverage: r.coveragePct === null ? 0 : Number(r.coveragePct) / 100,
+    }));
+    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows };
   });
   const hrProfile = await readHrProfile(db, userId, source);
 
+  const loads = await readActivityLoads(db, userId, source, vietnamDayBounds({ from: hrFrom, to }));
   const hrDays: ScoreDayHrRow[] = [];
   const last = [...dates].sort().at(-1)!;
-  for (let date = from; date <= last; date = shiftDate(date, 1)) {
-    hrDays.push(toHrDay(await readStrainInput(db, { userId, source, date })));
+  for (let date = hrFrom; date <= last; date = shiftDate(date, 1)) {
+    hrDays.push(toHrDay(await readStrainInput(db, { userId, source, date }), loads));
   }
-
   const profile: ProfileInput = {
     birthYear: base.profile?.birthYear ?? null,
     sex: (base.profile?.sex as Sex | undefined) ?? "unspecified",
@@ -166,9 +256,12 @@ export async function loadScoreDataset(
       hrvNightMs: m.hrvNightMs,
       restingHrBpm: m.restingHrBpm,
       napMin: minutes(m.napSeconds),
+      hrvStatus: m.hrvStatus,
     })),
     hrDays,
     dailyMaxHr: base.maxRows,
+    stressHistory: base.stressRows,
+    vo2Max: base.vo2Rows.flatMap((r) => (r.value === null ? [] : [{ date: r.date, value: r.value }])),
   };
 }
 

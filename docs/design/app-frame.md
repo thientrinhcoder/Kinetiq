@@ -52,7 +52,7 @@ Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-head
 
 - Thang 4px (`--spacing: 0.25rem`). Khoảng giữa các thẻ 12px (`gap-3`), đệm trong thẻ 16px (`p-4`).
 - Lưới nội dung 4 cột, rãnh 12px, trong bề rộng 370 pt (402 − 2×16). Bốn vòng chiếm 4 ô
-  bằng nhau (mỗi ô khoảng 86 pt), thẻ "Chỉ số chính" chia 2×2.
+  bằng nhau (mỗi ô khoảng 86 pt), thẻ "Chỉ số chính" chia hai cột, bảy ô, ô cuối trải hai cột.
 - Thẻ: `bg-surface rounded-lg`, phần tử nổi trong thẻ: `bg-surface-raised`.
 - Mọi thành phần co theo chiều rộng (`min-w-0`, không đặt chiều rộng cố định lớn hơn 370 pt),
   nên 402 và 430 đều không cuộn ngang.
@@ -68,16 +68,16 @@ Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-head
    │16│                                     │16│  --gutter
    │  │  Cập nhật lúc 14:02 [⟳ Đồng bộ ngay]│  │  nút đồng bộ, cao 44 (sync-button.md)
    │  │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐│  │
-   │  │  │  72  │ │  86  │ │ 11,4 │ │  68  ││  │  bốn vòng
-   │  │  │Hồi   │ │Giấc  │ │Strain│ │Năng  ││  │
-   │  │  │phục  │ │ngủ   │ │      │ │lượng ││  │  trạng thái có chữ + biểu tượng
+   │  │  │  86  │ │  72  │ │  68  │ │ 11,4 ││  │  bốn vòng
+   │  │  │Giấc  │ │Hồi   │ │Năng  │ │Strain││  │
+   │  │  │ngủ   │ │phục  │ │lượng │ │      ││  │  trạng thái có chữ + biểu tượng
    │  │  └──────┘ └──────┘ └──────┘ └──────┘│  │
    │  │  ┌───────────────────────────────────┐  │
    │  │  │ Khuyến nghị hôm nay               │  │
    │  │  │ Chạy nhẹ 45 phút, strain 12–14    │  │  vùng nội dung cuộn
    │  │  └───────────────────────────────────┘  │
    │  │  ┌────────────────┐┌────────────────┐   │
-   │  │  │ HRV     58 ms  ││ Nhịp nghỉ  52  │   │  Chỉ số chính 2×2
+   │  │  │ HRV     58 ms  ││ Nhịp nghỉ  52  │   │  Chỉ số chính, 2 cột
    │  │  └────────────────┘└────────────────┘   │
    │  │           … cuộn tiếp …                 │
 776├──────────────────────────────────────────┤

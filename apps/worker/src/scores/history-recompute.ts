@@ -4,6 +4,7 @@
 // và dòng của phiên bản khác không bị đọc, sửa hay xoá nên API vẫn đọc được điểm cũ trong lúc chạy.
 import { listSyncTargets, type Database } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
+import { recomputeUserStress } from "../derived/recompute-user-derived.js";
 import {
   assertRecomputeHistoryJob,
   sendRecomputeDerived,
@@ -49,11 +50,16 @@ export async function processRecomputeHistoryJob(
     return { status: "stale", jobVersion: data.algoVersion, currentVersion: options.currentVersion };
   }
   const batch = historyBatch(data.cursorDate, data.toDate);
-  const result = await recomputeUserScores(
-    db,
-    { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
-    { log: () => undefined },
-  );
+  // Căng thẳng của lô (và ngày sau) trước điểm: Sẵn sàng tập đọc Căng thẳng D − 1, và các lô chạy lần lượt nên
+  // nền 28 ngày trước lô đã có từ các lô trước.
+  const stress = await recomputeUserStress(db, { userId: data.userId, dates: batch.dates });
+  const result = stress.userGone
+    ? { recomputedDays: 0, savedRows: 0, deletedRows: 0, userGone: true as const }
+    : await recomputeUserScores(
+        db,
+        { userId: data.userId, dates: batch.dates, algoVersion: data.algoVersion },
+        { log: () => undefined },
+      );
   // Người dùng đã bị xoá thì dừng chuỗi lô, không xếp lô kế tiếp.
   const nextJobId = batch.nextCursorDate && !result.userGone
     ? await sendRecomputeHistory(boss, { ...data, cursorDate: batch.nextCursorDate })
@@ -81,14 +87,16 @@ export type StartHistoryRecomputeOutcome =
   | { userId: string; action: "failed"; message: string };
 
 /**
- * Bắt đầu tính lại lịch sử cho một người: từ ngày có dữ liệu sớm nhất tới ngày muộn nhất, ở
- * `algoVersion`. Người chưa có ngày dữ liệu nào thì bỏ qua; người đã có điểm ở phiên bản đó cũng bỏ
- * qua trừ khi `force` (tính lại toàn bộ, vẫn an toàn vì upsert).
+ * Bắt đầu tính lại lịch sử cho một người: từ ngày có dữ liệu sớm nhất (hoặc `from` nếu muộn hơn) tới
+ * ngày muộn nhất, ở `algoVersion`. Người chưa có ngày dữ liệu nào thì bỏ qua; người đã có điểm ở phiên
+ * bản đó cũng bỏ qua trừ khi `force` (tính lại, vẫn an toàn vì upsert). Lượt `force` mang `requestId`
+ * (mặc định là thời điểm xếp) nên không bị khoá chống trùng của lượt cùng khoảng ngày đã chạy trước đó chặn.
+ * `from` dùng khi chỉ các ngày từ đó trở đi có dữ liệu chuẩn hoá đổi (điểm các ngày trước không đổi).
  */
 export async function startHistoryRecompute(
   db: Database,
   boss: JobSender,
-  options: { userId: string; algoVersion: string; force?: boolean },
+  options: { userId: string; algoVersion: string; force?: boolean; from?: string; requestId?: string },
 ): Promise<StartHistoryRecomputeOutcome> {
   const { userId, algoVersion } = options;
   const range = await readDataDayRange(db, userId, "garmin");
@@ -96,10 +104,19 @@ export async function startHistoryRecompute(
   if (!options.force && (await countScoresAtVersion(db, userId, algoVersion)) > 0) {
     return { userId, action: "skipped", reason: "has-scores" };
   }
-  const job: RecomputeHistoryJob = { userId, algoVersion, cursorDate: range.from, toDate: range.to };
+  const cursorDate = options.from && options.from > range.from ? options.from : range.from;
+  if (cursorDate > range.to) return { userId, action: "skipped", reason: "no-data-days" };
+  const requestId = options.requestId ?? (options.force ? new Date().toISOString() : undefined);
+  const job: RecomputeHistoryJob = {
+    userId,
+    algoVersion,
+    cursorDate,
+    toDate: range.to,
+    ...(requestId ? { requestId } : {}),
+  };
   const jobId = await sendRecomputeHistory(boss, job);
-  if (!jobId) return { userId, action: "exists", from: range.from, to: range.to };
-  return { userId, action: "started", from: range.from, to: range.to, batches: historyBatchCount(range.from, range.to), jobId };
+  if (!jobId) return { userId, action: "exists", from: cursorDate, to: range.to };
+  return { userId, action: "started", from: cursorDate, to: range.to, batches: historyBatchCount(cursorDate, range.to), jobId };
 }
 
 /**

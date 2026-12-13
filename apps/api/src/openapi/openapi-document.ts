@@ -22,11 +22,13 @@ import {
   MetricCatalogResponseSchema,
   MetricScreenResponseSchema,
   ProfileSchema,
+  ReadinessDaySchema,
   ScoreDaySchema,
   SourceConnectionSchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
+  TrainingStatusDaySchema,
   SyncStatusSchema,
   TodayResponseSchema,
   TREND_RANGES,
@@ -416,6 +418,46 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
               description:
                 "Điểm của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có điểm: calibration.stage = learning, ba điểm null, daysCollected là số ngày có dữ liệu trong 28 ngày trước (tối đa 14)",
               ...json(ScoreDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/training-status/{date}": {
+        get: {
+          operationId: "getTrainingStatusDay",
+          summary:
+            "Trạng thái tập luyện của chính mình trong một ngày: nhãn hiển thị và nhãn thô, ACWR, tải 7 và 28 ngày, nguồn tải từng buổi, xu hướng VO2 max, HRV Status (Kinetiq ước tính từ tải tập, VO2 max và HRV)",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-08" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Trạng thái tập luyện của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null",
+              ...json(TrainingStatusDaySchema),
+            },
+            "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/readiness/{date}": {
+        get: {
+          operationId: "getReadinessDay",
+          summary:
+            "Sẵn sàng tập của chính mình trong một ngày: điểm 0–100, dải, các thành phần đóng góp kèm trọng số đã chia lại, giờ hồi phục còn lại lúc thức dậy và các buổi tập còn hồi phục (Kinetiq ước tính, luôn kèm nhãn Tạm tính cho tới khi đủ dữ liệu cảm nhận năng lượng)",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ date: z.string().meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-08" }) }) },
+          responses: {
+            "200": {
+              description:
+                "Sẵn sàng tập của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm (thiếu Hồi phục hoặc dưới 4 thành phần): kinetiq = null",
+              ...json(ReadinessDaySchema),
             },
             "400": errorResponse("VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)"),
             "401": unauthenticated,

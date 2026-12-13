@@ -63,7 +63,7 @@ function dayMonth(dateKey: string): string {
   return `${day}/${month}`;
 }
 
-/** Thời điểm dữ liệu của chữ phụ: `14:02` khi cùng ngày với `date`, khác ngày thì `16:19, 11/12`. */
+/** Thời điểm dữ liệu cho lời đọc: `14:02` khi cùng ngày với `date`, khác ngày thì `16:19, 11/12`. */
 function asOfParts(energy: Energy, date: string): { time: string; day: string | null } | null {
   if (energy.asOf === null) return null;
   const at = new Date(energy.asOf);
@@ -71,19 +71,6 @@ function asOfParts(energy: Energy, date: string): { time: string; day: string | 
   if (time === EMPTY_VALUE) return null;
   const key = toVnDateKey(at);
   return { time, day: key === date ? null : dayMonth(key) };
-}
-
-/**
- * Chữ phụ dưới nhãn dải cho ngày `date` (`YYYY-MM-DD`): dữ liệu lấy sau khi ngày đóng `Cuối ngày`;
- * ngày của `asOf` (giờ Việt Nam) trùng `date` thì `Garmin · 14:02`, khác ngày thì
- * `Garmin · 16:19, 11/12`; thiếu giờ thì `Garmin`; chưa có số thì `null`.
- */
-export function energyCaption(energy: Energy, date: string): string | null {
-  if (roundEnergy(energy.value) === null) return null;
-  if (energy.final) return "Cuối ngày";
-  const parts = asOfParts(energy, date);
-  if (parts === null) return "Garmin";
-  return parts.day === null ? `Garmin · ${parts.time}` : `Garmin · ${parts.time}, ${parts.day}`;
 }
 
 /**

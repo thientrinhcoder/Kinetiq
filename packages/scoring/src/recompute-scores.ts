@@ -2,8 +2,10 @@
 // hồ sơ đổi). Phần thuần: kiểm đầu vào, gọi `deps.load` một lần cho mọi ngày, `scoreDay` từng ngày theo
 // thứ tự tăng dần, rồi `deps.save` một lần. Đọc, ghi DB do lớp gọi (worker) cung cấp qua `deps`.
 //
-// Tất định: cùng dữ liệu đọc được cho cùng các dòng ghi, vì `scoreDay` chỉ dùng dữ liệu trong
-// `[D − 31, D + 1]` và không đọc điểm đã lưu.
+// Tất định: cùng dữ liệu đọc được (kể cả `stress.avg` của `derived_days` ở các ngày trước) cho cùng các dòng ghi.
+// `scoreDay` đọc dữ liệu thô tới 112 ngày trước D cho chuỗi tải của Strain và Trạng thái tập luyện (thêm nền 28 ngày
+// phía trước, VO2 max từ 40 ngày trước), nên khoảng đọc của `deps.load` phải phủ chừng đó, không chỉ vài chục ngày.
+// Ngoại lệ duy nhất không đọc từ dữ liệu thô là `stress.avg` của các ngày trước (`stressHistory`, đọc từ `derived_days`).
 import { ALGO_VERSION } from "./params/v1.js";
 import { scoreDay, type ScoreDataset, type ScoreDayRecord } from "./score-day.js";
 
@@ -60,8 +62,12 @@ export interface RecomputeScoresLogEntry {
 }
 
 export interface RecomputeScoresDeps {
-  /** Đọc dữ liệu của người đó phủ `[ngày nhỏ nhất − 31, ngày lớn nhất + 1]`. `dates` tăng dần, không trùng. */
-  load(userId: string, dates: readonly string[]): Promise<ScoreDataset>;
+  /**
+   * Đọc dữ liệu của người đó đủ cho `scoreDay` mọi ngày trong `dates` (tăng dần, không trùng): dữ liệu thô từ
+   * 112 ngày (cộng nền 28 ngày) trước ngày nhỏ nhất tới ngày lớn nhất + 1, VO2 max từ 40 ngày trước.
+   * `stressHistory` là `stress.avg` của `derived_days` ở đúng `algoVersion` này (29 ngày trước ngày nhỏ nhất tới ngày lớn nhất).
+   */
+  load(userId: string, dates: readonly string[], algoVersion: string): Promise<ScoreDataset>;
   /** Ghi các dòng của mọi ngày trong `scope.dates` trong một transaction. */
   save(rows: readonly ScoreRow[], scope: SaveScoresScope): Promise<void>;
   /** Mặc định: một dòng JSON ra stdout. */
@@ -102,7 +108,7 @@ export async function recomputeScores(
   const algoVersion = input.algoVersion ?? ALGO_VERSION;
   if (!algoVersion.trim()) throw new RangeError("Tính lại điểm cần algoVersion không rỗng.");
   const dates = [...new Set(input.dates)].sort();
-  const dataset = await deps.load(input.userId, dates);
+  const dataset = await deps.load(input.userId, dates, algoVersion);
 
   const rows: ScoreRow[] = [];
   for (const date of dates) {

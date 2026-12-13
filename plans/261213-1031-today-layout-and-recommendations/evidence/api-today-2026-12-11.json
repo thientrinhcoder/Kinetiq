@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-11",
+  "metrics": [
+    {
+      "key": "hrv_night",
+      "value": 55,
+      "unit": "ms",
+      "deltaFromBaseline": 2.8,
+      "secondaryValue": null,
+      "qualifier": null
+    },
+    {
+      "key": "resting_hr",
+      "value": 50,
+      "unit": "bpm",
+      "deltaFromBaseline": -1.6,
+      "secondaryValue": null,
+      "qualifier": null
+    },
+    {
+      "key": "sleep_duration",
+      "value": 432,
+      "unit": "min",
+      "deltaFromBaseline": 23,
+      "secondaryValue": null,
+      "qualifier": null
+    },
+    {
+      "key": "steps",
+      "value": 468,
+      "unit": "steps",
+      "deltaFromBaseline": -4716,
+      "secondaryValue": null,
+      "qualifier": null
+    },
+    {
+      "key": "stress",
+      "value": 16,
+      "unit": "level",
+      "deltaFromBaseline": null,
+      "secondaryValue": null,
+      "qualifier": null
+    },
+    {
+      "key": "calories",
+      "value": 803,
+      "unit": "kcal",
+      "deltaFromBaseline": null,
+      "secondaryValue": 12,
+      "qualifier": null
+    },
+    {
+      "key": "heart_rate",
+      "value": 49,
+      "unit": "bpm",
+      "deltaFromBaseline": null,
+      "secondaryValue": 75,
+      "qualifier": null
+    }
+  ],
+  "recommendation": {
+    "status": "ready",
+    "driver": "recovery_yellow",
+    "headline": "Hồi phục vừa: tập nhẹ vùng 2",
+    "items": [
+      {
+        "kind": "training",
+        "text": "Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ"
+      },
+      {
+        "kind": "training",
+        "text": "Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút"
+      },
+      {
+        "kind": "sleep",
+        "text": "Đi ngủ lúc 21:37 để đủ 8g08p"
+      },
+      {
+        "kind": "sleep",
+        "text": "Nợ ngủ 2g03p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+      },
+      {
+        "kind": "sleep",
+        "text": "Độ đều giấc ngủ 36/100, lệch trung bình khoảng 58 phút: giữ giờ dậy cố định"
+      }
+    ],
+    "targetStrain": {
+      "min": 10,
+      "max": 13
+    },
+    "facts": {
+      "recoveryZone": "yellow",
+      "recoveryScore": 62,
+      "alerts": [],
+      "acwr": 0.7159988442422168,
+      "loadBand": "decreasing",
+      "highStrainStreakDays": 0,
+      "sleepDebtMin": 122.70161670575244,
+      "sleepConsistency": 35.656258283127926,
+      "bedtime": "21:37",
+      "intensityWeek": {
+        "weekStart": "2026-12-07",
+        "goalMin": 300,
+        "doneMin": 144,
+        "remainingMin": 156
+      },
+      "waterMl": null,
+      "topSport28d": "boxing",
+      "skipped": [
+        {
+          "rule": "water",
+          "reason": "Chưa có cân nặng"
+        },
+        {
+          "rule": "stress_energy",
+          "reason": "Chưa có điểm Căng thẳng và Năng lượng"
+        },
+        {
+          "rule": "journal_habits",
+          "reason": "Chưa có nhật ký"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+Nạp thêm dữ liệu: thời gian theo mức stress, Training Load từng buổi, VO2 max
+Ngày chạy: 13/12/2026 (giờ Asia/Saigon). Database: kinetiq_e3_real (container kinetiq-postgres, cổng 5433).
+Người dùng: spike-owner (nguồn garmin).
+
+Sao lưu trước khi áp migration
+  pg_dump -Fc kinetiq_e3_real -> kinetiq_e3_real-261213-before-ingest.dump, 874840 byte.
+
+Migration
+  0014_stress_durations_training_load_vo2max.sql (pnpm migrate ở packages/db, KINETIQ_DATABASE_OWNER_URL trỏ
+  kinetiq_e3_real). drizzle.__drizzle_migrations: 14 -> 15 dòng. Database kinetiq (dev) không bị chạm.
+  pnpm --filter @kinetiq/db rls:check: "RLS phủ đủ 13 bảng cá nhân"; daily_vo2max có ENABLE + FORCE và đủ bốn
+  policy (select, insert, update, delete).
+
+Nạp lại từ raw_payloads (pnpm --filter @kinetiq/worker renormalize -- --user spike-owner
+--from 2026-09-19 --to 2026-12-13 --compare)
+  bảng            đã xoá  đã ghi  băm trước/sau
+  daily_metrics   84      84      KHÁC (thêm cột stress mới, đúng kỳ vọng)
+  sleeps          76      76      giống hệt
+  hr_samples      53043   53043   giống hệt
+  activities      45      45      KHÁC (thêm training_load, đúng kỳ vọng)
+  daily_vo2max    0       0       giống hệt (chưa có dữ liệu, xem dưới)
+  Lệnh thoát mã 1 vì --compare báo hai bảng đổi nội dung; chỉ hai bảng có cột mới đổi, ba bảng còn lại
+  giống hệt.
+
+Số dòng đã nạp (kiểm lại bằng SQL sau khi chuẩn hoá lại)
+  daily_metrics: 84 ngày (19/09/2026 - 11/12/2026), trong đó
+    có thời gian theo mức stress (stress_rest_seconds ...): 84/84 ngày
+    có stress_max_level: 84/84, có stress_qualifier: 84/84
+  activities: 45 buổi, có training_load: 45/45 (khoảng 0,0 - 188,1 điểm)
+  daily_vo2max: 0 dòng
+
+VO2 max: CHƯA NẠP (bị chặn)
+  Lệnh pnpm --filter @kinetiq/worker sync:once -- --user spike-owner --from 2026-11-14 --to 2026-12-13
+  thất bại trước khi gọi Garmin: sync_runs b7a5d426-8acb-40b7-b656-d9fe64faff5c ở trạng thái failed,
+  "Không giải mã được bí mật: sai khoá, sai AAD hoặc dữ liệu đã bị sửa". Key Garmin lưu trong
+  source_connections của kinetiq_e3_real không giải mã được bằng KINETIQ_ENCRYPTION_KEY trong
+  apps/api/.env của repo chính. Không có lời gọi nào tới Garmin, không có bản thô nào bị ghi thêm.
+  Không dùng đường vòng (không tự dán key, không dựng bản thô vo2max thủ công). Cần chủ dự án cung cấp
+  đúng KINETIQ_ENCRYPTION_KEY của database này hoặc nhập lại key Garmin cho spike-owner, rồi chạy lại lệnh
+  sync:once trên; chuẩn hoá và bảng daily_vo2max đã sẵn sàng nhận dữ liệu.
+  Dữ liệu spike cũ (data/spike/owner/vo2max, 4 lần cập nhật 17/10 - 07/11/2026) chỉ dùng để xác nhận
+  dạng payload, không nạp vào database.

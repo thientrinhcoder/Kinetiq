@@ -77,12 +77,22 @@ export const RECOVERY_ITEMS = {
   nap: `Ngủ trưa ${recovery.napMin} phút trước ${recovery.napBeforeHour}:00 để bù giấc ngủ`,
 };
 
-export function nutritionItem(parts: { caffeineCutoff: string | null; dinnerCutoff: string | null; waterMl: number | null }): string | null {
-  const out: string[] = [];
-  if (parts.caffeineCutoff !== null) out.push(`Hạn cà phê ${parts.caffeineCutoff}`);
-  if (parts.dinnerCutoff !== null) out.push(`Hạn ăn tối ${parts.dinnerCutoff}`);
-  if (parts.waterMl !== null) out.push(`Uống khoảng ${fmtInt(parts.waterMl)} ml nước`);
-  return out.length === 0 ? null : out.join(" · ");
+export const nutritionItem = (waterMl: number | null): string | null =>
+  waterMl === null ? null : `Uống khoảng ${fmtInt(waterMl)} ml nước`;
+
+/**
+ * Mục tiêu phút cường độ tuần của Garmin (§10.5). `sessions` là kế hoạch buổi vùng 2 bù phần thiếu, `null` khi
+ * không bù được trong số ngày còn lại; `holdBack` là hôm nay chưa nên bù cường độ (dải đỏ, ốm, cảnh báo, chuỗi Strain cao).
+ */
+export function intensityGoalItem(
+  remainingMin: number,
+  goalMin: number,
+  plan: { holdBack: true } | { holdBack: false; sessions: { count: number; minutes: number } | null },
+): string {
+  const lead = `Còn thiếu ${fmtInt(remainingMin)} phút cường độ để đạt ${fmtInt(goalMin)} phút tuần này`;
+  if (plan.holdBack) return `${lead}; hôm nay chưa nên bù cường độ`;
+  if (plan.sessions === null) return lead;
+  return `${lead}: thêm ${plan.sessions.count} buổi vùng 2 × ${plan.sessions.minutes} phút`;
 }
 
 /** §10.6: thở chậm, nghỉ khi Năng lượng thấp; câu đầu thay cho dải xanh khi Năng lượng 14:00 thấp. */
@@ -109,4 +119,5 @@ export const SKIPPED_REASONS = {
   load: "Chưa có tải 7/28 ngày",
   target: "Chưa có Strain mục tiêu",
   sleepScore: "Chưa có điểm Giấc ngủ",
+  intensityGoal: "Chưa có mục tiêu phút cường độ tuần của Garmin hoặc thiếu số phút của một ngày trong tuần",
 };

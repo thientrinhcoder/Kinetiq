@@ -2,6 +2,8 @@ import {
   StoredRecoveryComponentsSchema,
   StoredSleepComponentsSchema,
   StoredStrainComponentsSchema,
+  StoredReadinessComponentsSchema,
+  StoredTrainingStatusComponentsSchema,
 } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { computeLoad } from "./load.js";
@@ -125,7 +127,7 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
   const result = scoreDay({ ...dataset(vectorPlan), date: D });
 
   it("ghi đủ ba bản ghi Hồi phục, Giấc ngủ, Strain, nền 28 ngày nên confidence full", () => {
-    expect(result.records.map((r) => r.kind).sort()).toEqual(["recovery", "sleep", "strain"]);
+    expect(result.records.map((r) => r.kind).sort()).toEqual(["readiness", "recovery", "sleep", "strain", "training_status"]);
     for (const r of result.records) expect(r.confidence).toBe("full");
   });
 
@@ -150,9 +152,9 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
     expect(run.startAt).toBe("2026-12-11T00:00:00.000Z");
   });
 
-  it("tải 7/28 từ chuỗi TRIMP 32 ngày (D − 31 … D) và Strain mục tiêu từ Hồi phục và ACWR", () => {
+  it("tải 7/28 từ chuỗi TRIMP liền từ ngày có dữ liệu đầu tiên (D − 34 … D) và Strain mục tiêu từ Hồi phục và ACWR", () => {
     const strain = record(result.records, "strain")!;
-    const load = computeLoad([...Array<number>(31).fill(0), strain.components.trimp!])!;
+    const load = computeLoad([...Array<number>(34).fill(0), strain.components.trimp!])!;
     expect(strain.components.load).toEqual({
       acute: load.acute,
       chronic: load.chronic,
@@ -170,13 +172,18 @@ describe("scoreDay: test vector Spec §13 trên bộ dữ liệu 35 ngày", () =
       recovery: StoredRecoveryComponentsSchema.strict(),
       sleep: StoredSleepComponentsSchema.strict(),
       strain: StoredStrainComponentsSchema.strict(),
+      training_status: StoredTrainingStatusComponentsSchema.strict(),
+      readiness: StoredReadinessComponentsSchema.strict(),
     };
     for (const r of result.records) expect(() => shapes[r.kind].parse(r.components)).not.toThrow();
   });
 
   it("dữ liệu ngoài cửa sổ [D − 31, D + 1] không đổi kết quả", () => {
     const longer = scoreDay({ ...dataset(vectorPlan, -60), date: D });
-    expect(JSON.stringify(longer)).toBe(JSON.stringify(result));
+    // Trạng thái tập luyện đọc tới 112 ngày trước D nên không nằm trong phép so này; bộ dữ liệu này không có buổi tập
+    // nào trước D nên chuỗi tải của Strain cũng không đổi.
+    const withoutTraining = (r: typeof result) => JSON.stringify(r.records.filter((x) => x.kind !== "training_status"));
+    expect(withoutTraining(longer)).toBe(withoutTraining(result));
   });
 });
 
@@ -215,7 +222,7 @@ describe("scoreDay: giai đoạn hiệu chỉnh của nền HRV", () => {
 
   it("n = 6: không có bản ghi Hồi phục; Giấc ngủ và Strain vẫn ghi", () => {
     const kinds = scoreDay(withHrvNights(6)).records.map((r) => r.kind).sort();
-    expect(kinds).toEqual(["sleep", "strain"]);
+    expect(kinds).toEqual(["sleep", "strain", "training_status"]);
   });
 
   it("n = 6: Giấc ngủ và Strain có điểm nhưng confidence null (nền còn đang học)", () => {
@@ -248,4 +255,96 @@ describe("scoreDay: ca chưa có test chạy thật", () => {
   it.todo("hai dấu hiệu sắp ốm: Hồi phục trần 40, Strain mục tiêu trần 8");
   it.todo("ngủ trưa ngày D − 1 (sleeps.nap_seconds hoặc daily_metrics.nap_seconds) trừ vào nhu cầu đêm D");
   it.todo("ngày sai dạng (2026-02-30): ném RangeError tiếng Việt");
+});
+
+describe("scoreDay: Căng thẳng hôm qua của Sẵn sàng tập (Spec §20.2)", () => {
+  /** `stress.avg` của `derived_days` cho 20 ngày liền tới D − 1; ngày D − 1 thấp hẳn so với nền. */
+  const stressHistory = Array.from({ length: 20 }, (_, i) => ({
+    date: shift(D, i - 20),
+    avg: i === 19 ? 12 : 30 + (i % 4),
+    coverage: 1,
+  }));
+  const stressPart = (records: readonly ScoreDayRecord[]) =>
+    record(records, "readiness")?.components.parts.find((p) => p.key === "stress");
+
+  it("dùng stress.avg của D − 1 từ stressHistory làm thành phần căng thẳng", () => {
+    const part = stressPart(scoreDay({ ...dataset(), stressHistory, date: D }).records);
+    expect(part).toBeDefined();
+    expect(part!.value).toBeLessThan(-1);
+  });
+
+  it("không có stressHistory, hoặc thiếu ngày D − 1: bỏ thành phần căng thẳng, không ném lỗi", () => {
+    expect(stressPart(scoreDay({ ...dataset(), date: D }).records)).toBeUndefined();
+    const missingYesterday = stressHistory.filter((h) => h.date !== shift(D, -1));
+    expect(stressPart(scoreDay({ ...dataset(), stressHistory: missingYesterday, date: D }).records)).toBeUndefined();
+  });
+
+  it("không đổi Hồi phục, Giấc ngủ, Strain so với khi không có stressHistory", () => {
+    const pick = (records: readonly ScoreDayRecord[]) =>
+      JSON.stringify(records.filter((r) => r.kind === "recovery" || r.kind === "sleep" || r.kind === "strain"));
+    const without = scoreDay({ ...dataset(), date: D }).records;
+    const withIt = scoreDay({ ...dataset(), stressHistory, date: D }).records;
+    expect(pick(withIt)).toBe(pick(without));
+  });
+
+  it("stressHistory chỉ có các ngày cũ hơn D − 1 thì không tạo thành phần căng thẳng", () => {
+    const shifted = stressHistory.map((h) => ({ ...h, date: shift(h.date, -5) }));
+    expect(stressPart(scoreDay({ ...dataset(), stressHistory: shifted, date: D }).records)).toBeUndefined();
+  });
+});
+
+describe("scoreDay: ACWR của Strain từ chuỗi TRIMP liền (Spec §7)", () => {
+  // 200 ngày, buổi chạy có độ dài và nhịp khác nhau rải đều để TRIMP mỗi ngày khác nhau.
+  const plan: Record<string, DayPlan> = {};
+  for (let k = -199; k <= 0; k += 1) {
+    if (k % 3 === 0) plan[shift(D, k)] = { efforts: [[60, 20 + (k % 7 === 0 ? 40 : 10) + Math.abs(k % 5), 120 + Math.abs(k % 4) * 10]] };
+  }
+  const long = dataset(plan, -199);
+  const strainOf = (date: string, data: ScoreDataset = long) =>
+    record(scoreDay({ ...data, date }).records, "strain")!.components;
+
+  it("ACWR bằng chuỗi TRIMP cả ngày mà từng ngày đã lưu khi được tính ở ngày của nó, không lệch theo cửa sổ", () => {
+    const dates = Array.from({ length: 60 }, (_, i) => shift(D, i - 59));
+    const trimps = new Map<string, number>();
+    for (let k = -199; k <= -60; k += 1) trimps.set(shift(D, k), strainOf(shift(D, k)).trimp!);
+    for (const date of dates) trimps.set(date, strainOf(date).trimp!);
+    for (const date of dates) {
+      const chain: number[] = [];
+      for (let k = -112; k <= 0; k += 1) chain.push(trimps.get(shift(date, k)) ?? Number.NaN);
+      expect(chain.some(Number.isNaN)).toBe(false);
+      const independent = computeLoad(chain)!;
+      expect(strainOf(date).load!.acwr).toBeCloseTo(independent.acwr, 9);
+    }
+  });
+
+  it("tính một ngày trên dữ liệu đọc vừa đủ cho cùng ACWR như trên dữ liệu dài hơn", () => {
+    for (const k of [0, -1, -9, -20]) {
+      const date = shift(D, k);
+      const from = shift(date, -(112 + 28));
+      const within = <T extends { date: string }>(rows: readonly T[]) => rows.filter((r) => r.date >= from && r.date <= shift(date, 1));
+      const needed: ScoreDataset = {
+        ...long,
+        sleeps: within(long.sleeps),
+        metrics: within(long.metrics),
+        hrDays: within(long.hrDays),
+        dailyMaxHr: within(long.dailyMaxHr),
+      };
+      const exact = scoreDay({ ...needed, date });
+      const wide = scoreDay({ ...long, date });
+      expect(JSON.stringify(record(exact.records, "strain")!.components.load)).toBe(
+        JSON.stringify(record(wide.records, "strain")!.components.load),
+      );
+    }
+  });
+
+  it("không đổi điểm Strain, Hồi phục, Giấc ngủ so với khi chỉ có dữ liệu 32 ngày", () => {
+    const short = dataset(plan, -34);
+    const a = scoreDay({ ...short, date: D }).records.filter((r) => ["recovery", "sleep"].includes(r.kind));
+    const b = scoreDay({ ...long, date: D }).records.filter((r) => ["recovery", "sleep"].includes(r.kind));
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    const sa = strainOf(D, short);
+    const sb = strainOf(D);
+    expect(sb.trimp).toBe(sa.trimp);
+    expect(sb.components).toEqual(sa.components);
+  });
 });

@@ -1,4 +1,7 @@
-import { describe, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { getTableConfig } from "drizzle-orm/pg-core";
+import { describe, expect, it } from "vitest";
+import { dailyMetrics, scoreKinds, scores } from "./health.js";
 
 describe("schema health: cột chung của hai mươi bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -47,6 +50,29 @@ describe("schema health: daily_metrics", () => {
   it.todo("lỗi: nap_seconds âm bị ràng buộc daily_metrics_nap_seconds_check từ chối");
 });
 
+describe("schema health: daily_metrics, cột calo, mục tiêu phút cường độ và HRV Status", () => {
+  const columns = getTableConfig(dailyMetrics).columns;
+
+  it("có kcal_active, kcal_resting, kcal_total, intensity_minutes_goal và hrv_status, đều cho phép null", () => {
+    for (const name of ["kcal_active", "kcal_resting", "kcal_total", "intensity_minutes_goal", "hrv_status"]) {
+      const column = columns.find((c) => c.name === name);
+      expect(column, name).toBeDefined();
+      expect(column?.notNull, name).toBe(false);
+    }
+  });
+
+  it("calo và mục tiêu là integer, hrv_status là text", () => {
+    const typeOf = (name: string) => columns.find((c) => c.name === name)?.getSQLType();
+    expect(["kcal_active", "kcal_resting", "kcal_total", "intensity_minutes_goal"].map(typeOf)).toEqual([
+      "integer",
+      "integer",
+      "integer",
+      "integer",
+    ]);
+    expect(typeOf("hrv_status")).toBe("text");
+  });
+});
+
 describe("schema health: sleeps", () => {
   it.todo("khoá chống trùng (user_id, source, sleep_date): mỗi ngày một giấc ngủ chính");
   it.todo("sleep_start, sleep_end, asleep_seconds bắt buộc; các giai đoạn ngủ cho phép null");
@@ -69,7 +95,16 @@ describe("schema health: activities", () => {
 describe("schema health: scores", () => {
   it.todo("khoá chống trùng (user_id, score_date, kind, algo_version): tính lại thì ghi đè");
   it.todo("cùng ngày, cùng loại nhưng khác algo_version thì lưu song song hai dòng");
-  it.todo("kind chỉ nhận 'recovery', 'sleep', 'strain'; confidence chỉ nhận 'provisional', 'full'");
+  it("kind nhận đúng năm giá trị và migration 0020 đặt CHECK khớp tập đó", () => {
+    expect(scoreKinds).toEqual(["recovery", "sleep", "strain", "training_status", "readiness"]);
+    expect(getTableConfig(scores).checks.map((c) => c.name)).toContain("scores_kind_check");
+    const sql = readFileSync(new URL("../../drizzle/0020_scores_training_status_readiness_kinds.sql", import.meta.url), "utf8");
+    const check = sql.match(/ADD CONSTRAINT "scores_kind_check" CHECK \("scores"\."kind" in \(([^)]*)\)\)/);
+    expect(check).not.toBeNull();
+    const kinds = [...(check?.[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    expect(kinds).toEqual([...scoreKinds]);
+  });
+  it.todo("confidence chỉ nhận 'provisional', 'full'");
   it.todo("value đọc ra là number; recovery và sleep trong 0–100, strain trong 0–21");
   it.todo("lỗi: strain 21,5 hoặc recovery 101 bị ràng buộc CHECK từ chối");
   it.todo("components jsonb not null mặc định {}; dòng có trước migration 0009 nhận {}");

@@ -1,0 +1,114 @@
+Số ngày: 84 (2026-09-19 -> 2026-12-11); số buổi tập: 45; buổi có Training Load Garmin: 45; buổi tính được TRIMP: 44
+Tái tạo ACWR từ TRIMP cả ngày so với scores.components.load.acwr (trừ ngày đầu): khớp trong 0,01 tới trước 2026-10-21; lệch lớn nhất 0.144; số ngày lệch quá 0,01: 43/83. Nguyên nhân phần lệch về sau chưa điều tra; không ảnh hưởng spec vì bản cài đặt tính lại từ chuỗi tải.
+
+## Thang tải từng buổi
+
+Số buổi có cả hai: 44; Training Load Garmin trung vị 40.7 (min 0.0, max 188.1); TRIMP buổi trung vị 40.3 (min 0.0, max 231.5); tỷ số Garmin/TRIMP trung vị 1.00 (P25 0.60, P75 1.62)
+Spearman Training Load Garmin ↔ TRIMP từng buổi: 0.751
+
+| Loại buổi | Số buổi | Load Garmin trung vị | TRIMP buổi trung vị |
+|---|---|---|---|
+| badminton | 1 | 59.4 | 33.1 |
+| boxing | 9 | 80.8 | 67.6 |
+| elliptical | 1 | 11.3 | 10.4 |
+| hiit | 1 | 90.6 | 57.5 |
+| indoor_cardio | 2 | 42.1 | 25.8 |
+| running | 10 | 42.5 | 34.8 |
+| stop_watch | 8 | 3.6 | 6.3 |
+| strength_training | 7 | 31.9 | 41.0 |
+| trail_running | 4 | 38.1 | 167.7 |
+| treadmill_running | 1 | 19.4 | 9.9 |
+
+## ACWR theo nguồn tải (EWMA 7/28, sàn 10)
+
+Xét 56 ngày cuối (bỏ 28 ngày khởi động).
+
+| Nguồn | Tải ngày trung vị (ngày có tập) | ACWR trung vị | ACWR P10–P90 | thấp | tối ưu | cao | rất cao |
+|---|---|---|---|---|---|---|---|
+| Training Load Garmin từng buổi | 54.4 | 0.99 | 0.50–1.55 | 30% | 50% | 9% | 11% |
+| TRIMP từng buổi | 53.7 | 0.91 | 0.54–1.43 | 36% | 52% | 5% | 7% |
+| TRIMP cả ngày (§7 hiện tại) | 51.7 | 0.96 | 0.68–1.30 | 21% | 70% | 9% | 0% |
+
+Tương quan hạng của ACWR giữa các nguồn:
+
+| | Training Load Garmin từng buổi | TRIMP từng buổi | TRIMP cả ngày (§7 hiện tại) |
+|---|---|---|---|
+| Training Load Garmin từng buổi | 1.000 | 0.627 | 0.433 |
+| TRIMP từng buổi | 0.627 | 1.000 | 0.778 |
+| TRIMP cả ngày (§7 hiện tại) | 0.433 | 0.778 | 1.000 |
+
+Độ khớp nhãn dải ACWR (cùng ngày) giữa Garmin Load và TRIMP từng buổi / TRIMP cả ngày:
+  Garmin ↔ TRIMP từng buổi: 26/56 (46%)
+  Garmin ↔ TRIMP cả ngày (§7 hiện tại): 27/56 (48%)
+
+## Nhãn Trạng thái tập luyện theo bộ luật §19.2 (VO2 max chưa có nên coi là không rõ)
+
+HRV Status trong dữ liệu: {'BALANCED': 53, 'LOW': 8, 'UNBALANCED': 23}
+- Training Load Garmin từng buổi: Hiệu quả 15, Duy trì 12, Phục hồi 12, Quá tải 9, Giảm sút 5, Không hiệu quả 3; số lần đổi nhãn 32/55, trong đó nhấp nháy (đổi rồi quay lại ngay hôm sau) 2
+- TRIMP từng buổi: Phục hồi 17, Hiệu quả 12, Duy trì 12, Không hiệu quả 8, Quá tải 4, Giảm sút 3; số lần đổi nhãn 32/55, trong đó nhấp nháy (đổi rồi quay lại ngay hôm sau) 3
+- TRIMP cả ngày (§7 hiện tại): Hiệu quả 20, Duy trì 16, Phục hồi 12, Không hiệu quả 8; số lần đổi nhãn 32/55, trong đó nhấp nháy (đổi rồi quay lại ngay hôm sau) 14
+
+Làm ổn định nhãn: nhãn hiển thị chỉ đổi khi kết quả thô giống nhau liên tiếp k ngày (nhãn "Quá tải" cũng theo luật này).
+| Nguồn | k=1 | k=2 | k=3 | k=4 |
+|---|---|---|---|---|
+| Training Load Garmin từng buổi | 32 lần đổi/55 | 11 lần đổi/55 | 6 lần đổi/55 | 2 lần đổi/55 |
+| TRIMP từng buổi | 32 lần đổi/55 | 14 lần đổi/55 | 4 lần đổi/55 | 0 lần đổi/55 |
+| TRIMP cả ngày (§7 hiện tại) | 32 lần đổi/55 | 9 lần đổi/55 | 6 lần đổi/55 | 0 lần đổi/55 |
+
+Mười ngày cuối (nguồn Garmin Load): ngày, A, C, ACWR, HRV, buổi 14 ngày, nhãn
+  2026-12-02 A=13.2 C=26.1 ACWR=0.51 BALANCED 6 -> Phục hồi
+  2026-12-03 A=45.6 C=34.1 ACWR=1.34 BALANCED 6 -> Hiệu quả
+  2026-12-04 A=34.2 C=31.8 ACWR=1.08 BALANCED 6 -> Hiệu quả
+  2026-12-05 A=25.7 C=29.6 ACWR=0.87 BALANCED 5 -> Duy trì
+  2026-12-06 A=19.2 C=27.5 ACWR=0.70 BALANCED 4 -> Phục hồi
+  2026-12-07 A=61.4 C=38.6 ACWR=1.59 BALANCED 5 -> Quá tải
+  2026-12-08 A=61.1 C=40.1 ACWR=1.53 BALANCED 5 -> Quá tải
+  2026-12-09 A=45.9 C=37.3 ACWR=1.23 BALANCED 4 -> Hiệu quả
+  2026-12-10 A=34.4 C=34.8 ACWR=0.99 BALANCED 4 -> Duy trì
+  2026-12-11 A=25.8 C=32.4 ACWR=0.80 BALANCED 4 -> Phục hồi
+
+## Sẵn sàng tập §20 (nguồn tải: Training Load Garmin)
+
+### So sánh phương án thời gian hồi phục và trọng số
+
+| Thời gian hồi phục | Trọng số (R/ngủ/nợ/tải/hồi phục/stress) | n | Ngày hồi phục > 0 | Sẵn sàng trung vị (P25–P75) | Spearman ↔ Hồi phục | Spearman ↔ Body Battery | Dải Cao+ / Vừa / Thấp− |
+|---|---|---|---|---|---|---|---|
+| 4 giờ/điểm Strain buổi > 6 | A 30/10/10/15/25/10 | 69 | 7/84 | 70.0 (59.3–78.3) | 0.891 | 0.824 | 24 / 42 / 3 |
+| 4 giờ/điểm Strain buổi > 6 | B 25/10/10/15/30/10 | 69 | 7/84 | 71.6 (63.2–79.9) | 0.866 | 0.815 | 31 / 35 / 3 |
+| 0,4 giờ/điểm tải buổi | A 30/10/10/15/25/10 | 69 | 29/84 | 67.2 (52.9–77.8) | 0.793 | 0.772 | 23 / 37 / 9 |
+| 0,4 giờ/điểm tải buổi | B 25/10/10/15/30/10 | 69 | 29/84 | 68.8 (56.6–79.2) | 0.751 | 0.749 | 27 / 33 / 9 |
+
+### Phương án đề xuất (thời gian hồi phục theo tải, trọng số A)
+
+Ngày tính được: 69 (đủ cả 6 thành phần: 64). Sẵn sàng tập: trung vị 67.2, P25 52.9, P75 77.8, min 11.9, max 88.8
+Phân bố dải: Đỉnh cao 0 (0%), Cao 23 (33%), Vừa 37 (54%), Thấp 8 (12%), Rất thấp 1 (1%)
+Phân bố nếu dùng 4 dải 80/60/40: Rất sẵn sàng (≥ 80) 11 (16%), Sẵn sàng (60–79) 35 (51%), Vừa phải (40–59) 20 (29%), Nên nhẹ tay (< 40) 3 (4%)
+
+| Cặp so sánh | n | Spearman |
+|---|---|---|
+| Sẵn sàng tập ↔ Body Battery cao nhất ngày | 69 | 0.772 |
+| Hồi phục ↔ Body Battery cao nhất ngày | 69 | 0.821 |
+| Sẵn sàng tập ↔ Hồi phục | 69 | 0.793 |
+| Thành phần recovery ↔ Sẵn sàng tập | 69 | 0.793 |
+| Thành phần sleep ↔ Sẵn sàng tập | 69 | 0.462 |
+| Thành phần debt ↔ Sẵn sàng tập | 69 | 0.241 |
+| Thành phần load ↔ Sẵn sàng tập | 69 | 0.496 |
+| Thành phần recovery_time ↔ Sẵn sàng tập | 69 | 0.569 |
+| Thành phần stress ↔ Sẵn sàng tập | 64 | 0.592 |
+
+Thời gian hồi phục ước tính lúc thức dậy (giờ): P50 0, P75 6, P90 25, lớn nhất 61; ngày > 0: 29/84
+Ngày Hồi phục ≥ 67 nhưng Sẵn sàng < 60: 2; ngày Hồi phục < 50 nhưng Sẵn sàng ≥ 70: 3
+  2026-11-23 Hồi phục 67 Sẵn sàng 56 | recovery 67, sleep 70, debt 26, load 62, recovery_time 46, stress 59 | hồi phục còn 26h, ACWR 1.45
+  2026-12-09 Hồi phục 75 Sẵn sàng 49 | recovery 75, sleep 81, debt 6, load 47, recovery_time 9, stress 87 | hồi phục còn 44h, ACWR 1.53
+
+Mười ngày cuối: ngày, Hồi phục, Sẵn sàng, ACWR cuối ngày hôm trước, giờ hồi phục còn lại
+  2026-12-01 74 85 0.78 0h
+  2026-12-02 74 85 0.63 0h
+  2026-12-03 52 71 0.51 0h
+  2026-12-04 32 37 1.34 45h
+  2026-12-05 44 58 1.08 19h
+  2026-12-06 28 56 0.87 0h
+  2026-12-08 46 43 1.59 61h
+  2026-12-09 75 49 1.53 44h
+  2026-12-10 60 67 1.23 13h
+  2026-12-11 62 73 0.99 0h

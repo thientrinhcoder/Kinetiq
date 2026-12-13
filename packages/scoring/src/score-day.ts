@@ -7,11 +7,15 @@
 //   3. Chuỗi nhu cầu ngủ từ đêm D − 31 tới đêm D: nợ ngủ của mỗi đêm dùng nhu cầu và ngủ thực của 3 đêm
 //      trước nó, đêm đầu chuỗi không có nợ.
 //   4. Giấc ngủ D → 5. Hồi phục D (nhận `sleepPct`) → 6. Strain D và từng buổi →
-//   7. Tải 7/28 từ chuỗi TRIMP → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm).
+//   7. Tải 7/28 từ chuỗi TRIMP liền tới 112 ngày (`strain-load-series.ts`) → 8. Strain mục tiêu (Hồi phục, ACWR, dấu hiệu sắp ốm) →
+//   9. Trạng thái tập luyện D (chuỗi tải riêng tới 112 ngày trước D, xem `training-status-day.ts`).
+//   10. Sẵn sàng tập D (Hồi phục, Sleep Score, nợ ngủ, ACWR hôm trước, giờ hồi phục, Căng thẳng hôm qua của `derived_days`).
 //
-// Chỉ dùng dữ liệu trong `[D − 31, D + 1]`, nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
+// Hồi phục, Giấc ngủ, điểm Strain chỉ dùng dữ liệu trong `[D − 31, D + 1]`; chuỗi tải của Strain mục tiêu và
+// Trạng thái tập luyện đọc tới 112 ngày trước D (cộng 28 ngày cho nền nhịp nghỉ), nên cùng dữ liệu cho cùng kết quả dù lớp gọi đọc khoảng rộng
 // hơn (tính lại 1 ngày hay 28 ngày đều như nhau). Không dùng điểm đã lưu của ngày trước: nhu cầu ngủ các
-// đêm trước tính lại từ dữ liệu.
+// đêm trước tính lại từ dữ liệu. Ngoại lệ duy nhất là `stress.avg` của các ngày trước (`stressHistory`, đọc từ `derived_days`) cho Căng thẳng
+// hôm qua của Sẵn sàng tập: Căng thẳng do luồng `derived` tính, không tính lại trong điểm.
 //
 // Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
 // chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
@@ -20,11 +24,16 @@
 // `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
 // (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
+import { byDay, dateOf, dayNumber } from "./day-index.js";
 import { computeLoad } from "./load.js";
+import { buildStrainTrimpSeries } from "./strain-load-series.js";
 import { ALERTS, BASELINE } from "./params/v1.js";
 import { computeRecovery, illnessSignsForDay, type RecoveryBaselines } from "./recovery.js";
 import { bedtime, scoreSleep, sleepNeed, type NightTimes, type PreviousNightNeed, type SleepNeed } from "./sleep.js";
 import { computeDayStrain } from "./strain.js";
+import { scoreReadinessDay, type ScoreDayStressAvg, type StoredReadinessComponents } from "./readiness-day.js";
+import { scoreTrainingStatusDay, type StoredTrainingStatusComponents } from "./training-status-day.js";
+import type { Vo2MaxMeasure } from "./training-status.js";
 import { targetStrain } from "./target-strain.js";
 import type {
   ActivityInput,
@@ -44,8 +53,6 @@ import { validateDay, type DayValidationResult } from "./validate.js";
 
 /** Số ngày trước D mà điểm ngày D đọc tới: nền 28 ngày, nợ ngủ 3 đêm. */
 export const SCORE_DAY_LOOKBACK_DAYS = 31;
-
-const DAY_MS = 86_400_000;
 
 /** Giấc ngủ chính Garmin chọn của ngày (bản `sleeps` có `sleep_date = date`). */
 export interface ScoreDaySleepRow {
@@ -67,6 +74,8 @@ export interface ScoreDayMetricsRow {
   date: LocalDate;
   hrvNightMs: number | null;
   restingHrBpm: number | null;
+  /** HRV Status của nguồn cho đêm kết thúc ở ngày này (`BALANCED`, `UNBALANCED`, `LOW`, `POOR`); thiếu thì null. */
+  hrvStatus?: string | null;
   /** Phút ngủ trưa của ngày không có giấc ngủ chính (`daily_metrics.nap_seconds` / 60). */
   napMin: number | null;
 }
@@ -79,6 +88,11 @@ export interface ScoreDayActivity extends ActivityInput {
 /** Cửa sổ Strain `[dậy D, ngủ đêm D)`, mẫu nhịp tim đã gộp và buổi tập chính của ngày. */
 export interface ScoreDayHrRow extends DayHrInput {
   activities: readonly ScoreDayActivity[];
+  /**
+   * Buổi phụ của ngày: buổi chồng giờ với một buổi chính (bấm giờ thủ công chạy song song với buổi tập, bản ghi của
+   * thiết bị thứ hai). Không vào Strain; Trạng thái tập luyện cộng cả chúng vì Garmin tính Training Load riêng từng buổi.
+   */
+  otherActivities?: readonly ScoreDayActivity[];
 }
 
 /** Nhịp cao nhất (30–230) của các mẫu trong ngày lịch, cho dự phòng HRmax 28 ngày. */
@@ -96,6 +110,13 @@ export interface ScoreDataset {
   metrics: readonly ScoreDayMetricsRow[];
   hrDays: readonly ScoreDayHrRow[];
   dailyMaxHr: readonly ScoreDayMaxHr[];
+  /** Các lần đo VO2 max (ml/kg/phút) quanh ngày tính; thiếu thì xu hướng "không rõ". */
+  vo2Max?: readonly Vo2MaxMeasure[];
+  /**
+   * `stress.avg` của `derived_days` cho các ngày trước D (khoảng 29 ngày), cho căng thẳng hôm qua của Sẵn sàng tập. Thiếu hoặc
+   * không có ngày D − 1 thì bỏ thành phần đó. `recomputeScores` bổ sung điểm vừa tính của các ngày nhỏ hơn.
+   */
+  stressHistory?: readonly ScoreDayStressAvg[];
 }
 
 export interface ScoreDayInput extends ScoreDataset {
@@ -155,42 +176,25 @@ interface RecordBase {
 export type ScoreDayRecord =
   | (RecordBase & { kind: "recovery"; components: StoredRecoveryComponents })
   | (RecordBase & { kind: "sleep"; components: StoredSleepComponents })
-  | (RecordBase & { kind: "strain"; components: StoredStrainComponents });
+  | (RecordBase & { kind: "strain"; components: StoredStrainComponents })
+  | (RecordBase & { kind: "training_status"; components: StoredTrainingStatusComponents })
+  | (RecordBase & { kind: "readiness"; components: StoredReadinessComponents });
+
+export type { StoredReadinessComponents, StoredTrainingStatusComponents };
 
 export type ScoreKind = ScoreDayRecord["kind"];
 
 export interface ScoreDayResult {
   date: LocalDate;
-  /** Tối đa ba bản ghi, thứ tự `recovery`, `sleep`, `strain`. */
+  /** Tối đa năm bản ghi, thứ tự `recovery`, `sleep`, `strain`, `training_status`, `readiness`. */
   records: ScoreDayRecord[];
 }
-
-/** Số ngày từ 1970-01-01; ném `RangeError` tiếng Việt khi sai dạng hoặc không có thật. */
-function dayNumber(date: LocalDate): number {
-  const ms = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
-  if (Number.isNaN(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
-    throw new RangeError(`Ngày tính điểm "${date}" phải có dạng YYYY-MM-DD và là ngày có thật.`);
-  }
-  return ms / DAY_MS;
-}
-
-const dateOf = (day: number): LocalDate => new Date(day * DAY_MS).toISOString().slice(0, 10);
 
 const confidenceOf = (flags: readonly ScoreFlag[]): ScoreConfidence =>
   flags.includes("provisional") ? "provisional" : "full";
 
 /** Lý do Hồi phục không tính được mà người dùng cần thấy (Spec §3.1); có một trong ba thì ghi dòng null. */
 const UNSCORED_FLAGS: readonly ScoreFlag[] = ["missing_hrv", "main_sleep_too_short", "no_main_sleep"];
-
-/** Bảng theo ngày, chỉ giữ ngày trong `[lo, hi]` (số ngày); cùng ngày giữ bản sau. */
-function byDay<T extends { date: LocalDate }>(rows: readonly T[], lo: number, hi: number): Map<number, T> {
-  const out = new Map<number, T>();
-  for (const r of rows) {
-    const d = dayNumber(r.date);
-    if (d >= lo && d <= hi) out.set(d, r);
-  }
-  return out;
-}
 
 interface DayStrain {
   result: StrainResult;
@@ -358,15 +362,9 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const confidenceWhenScored = (flags: readonly ScoreFlag[]): ScoreConfidence | null =>
     hrvLearning ? null : confidenceOf(flags);
 
-  // 6. Strain D. 7. Tải từ chuỗi TRIMP, bắt đầu ở ngày đầu tiên có dữ liệu.
+  // 6. Strain D. 7. Tải từ chuỗi TRIMP liền tới 112 ngày (Spec §7), không dựng từ cửa sổ 32 ngày của các bước trên.
   const strainToday = strains.get(today);
-  const trimpSeries: number[] = [];
-  for (let d = lo; d <= today; d += 1) {
-    const s = strains.get(d);
-    if (trimpSeries.length === 0 && !s?.hasData) continue;
-    trimpSeries.push(s?.hasData ? s.result.trimp : 0);
-  }
-  const load = computeLoad(trimpSeries);
+  const load = computeLoad(buildStrainTrimpSeries(input, today));
 
   // 8. Strain mục tiêu.
   const target = targetStrain({
@@ -435,6 +433,22 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
         flags: result.flags,
       },
     });
+  }
+  // 9. Trạng thái tập luyện (Spec §19): chuỗi tải riêng, dài hơn cửa sổ của các điểm trên.
+  const training = scoreTrainingStatusDay(input, today);
+  if (training) {
+    records.push({ kind: "training_status", value: training.value, confidence: training.confidence, components: training.components });
+  }
+  // 10. Sẵn sàng tập (Spec §20): cần Hồi phục đã ghi, Sleep Score Garmin, nợ ngủ, chuỗi tải và Căng thẳng hôm qua của `derived_days`.
+  const readiness = scoreReadinessDay(input, today, {
+    recovery: recoveryWritten ? recovery.value : null,
+    recoveryProvisional: recovery.flags.includes("provisional"),
+    vendorSleepScore: mainSleep?.vendorSleepScore ?? null,
+    sleepDebtMin: sleep.value !== null ? sleep.needParts.debtMin : null,
+    wakeAt: mainSleep?.sleepEnd ?? null,
+  });
+  if (readiness) {
+    records.push({ kind: "readiness", value: readiness.value, confidence: readiness.confidence, components: readiness.components });
   }
   return { date: input.date, records };
 }

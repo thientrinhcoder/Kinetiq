@@ -1,0 +1,13 @@
+Ngày dùng được của backtest A0: n=72 (Spearman thức 0.765, 24g 0.891)
+Ngày của backtest có avg đã lưu: 72/72 (thiếu 0)
+Chênh |avg lưu - avg A0|: lớn nhất 1.255354, trung bình 0.017435
+Số ô (ngày x dải) lệch thời gian dải: 2
+Spearman avg A0 vs Garmin (thức): 0.7652
+Spearman avg ĐÃ LƯU vs Garmin (thức): 0.7650
+Garmin avg trung bình 32.2; Kinetiq lưu trung bình 41.8; MAE 10.3
+Dải cao: Kinetiq (cửa sổ thức) 7.2% ngày, Garmin 3.7% ngày; chênh có dấu +3.5, tuyệt đối 3.9 điểm %
+lệch 2026-11-05 18.9872 20.2426
+dải lệch 2026-11-05 rest 337 369
+dải lệch 2026-11-05 activity 206 174
+Bỏ 11/12 (chưa đủ dữ liệu lúc backtest): n=71; Spearman A0 0.7560; Spearman ĐÃ LƯU 0.7560
+n=71 dải cao: Kinetiq 7.3% Garmin 3.7% chênh +3.6 tuyệt đối 3.9

@@ -17,12 +17,13 @@ import { LoadingState } from "@/components/states/loading-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resolveMockScenario } from "@/lib/data-source";
 import { resolveScreenParams, screenHref, vnNow } from "@/lib/metrics";
+import { trainingDateHref } from "@/lib/training/training-route";
 
 export const metadata: Metadata = { title: "Chỉ số" };
 
 const PATHNAME = "/chi-so";
 
-/** Sáu màn chi tiết theo thứ tự của tab Chỉ số, mỗi màn kèm thẻ tóm tắt của ngày đang xem. */
+/** Sáu màn chi tiết theo thứ tự của tab Chỉ số, mỗi màn kèm thẻ tóm tắt của ngày đang xem; mục Tập luyện nằm cuối, trỏ `/chi-so/tap-luyen`. */
 const SCREENS: ReadonlyArray<{ slug: string; title: string; Summary: ComponentType<OverviewSummaryProps> }> = [
   { slug: "giac-ngu", title: "Giấc ngủ", Summary: SleepOverview },
   { slug: "strain", title: "Strain", Summary: StrainOverview },
@@ -81,6 +82,23 @@ export default async function MetricsPage({ searchParams }: PageProps<"/chi-so">
           </section>
         );
       })}
+      <section data-slot="overview-tap-luyen" aria-labelledby="chi-so-tap-luyen" className="flex min-w-0 flex-col gap-2">
+        <h2 id="chi-so-tap-luyen">
+          <Link
+            href={trainingDateHref(date, today)}
+            className="-mx-2 flex min-h-touch items-center justify-between gap-3 rounded-md px-2 active:bg-surface-pressed"
+          >
+            <span className="flex min-w-0 flex-col">
+              <span className="text-title-3 text-text">Tập luyện</span>
+              <span className="text-footnote text-text-muted">Sẵn sàng tập, trạng thái và tải tập</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-0.5 text-footnote text-text-muted">
+              Chi tiết
+              <ChevronRight aria-hidden="true" className="size-5" />
+            </span>
+          </Link>
+        </h2>
+      </section>
     </section>
   );
 }

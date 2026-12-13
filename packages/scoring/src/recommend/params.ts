@@ -14,7 +14,12 @@ export const RECOMMEND = {
   /** §10.4: giãn cơ khi `hrv_low_streak`; ngủ trưa khi dải đỏ do giấc ngủ. */
   recovery: { stretchMin: 15, napMin: 20, napBeforeHour: 15 },
   /** §10.5. */
-  nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600, caffeineHoursBeforeBed: 8, dinnerHoursBeforeBed: 3 },
+  nutrition: { waterMlPerKg: 30, waterMlPerExerciseHour: 600 },
+  /**
+   * §10.5 mục tiêu phút cường độ tuần: buổi bù vùng 2 dài tối đa `maxSessionMin` phút (không ngắn hơn
+   * `minSessionMin`), mỗi ngày còn lại của tuần (kể cả hôm nay) tối đa một buổi.
+   */
+  intensityGoal: { maxSessionMin: 60, minSessionMin: 20, roundToMin: 5 },
   /**
    * §10.6 Căng thẳng: bật khi hôm qua ≥ μ + `sigmas`·σ (nền 28 ngày §2.2) của Căng thẳng TB hoặc của tỷ lệ
    * dải Cao; thở chậm `minutes` phút, khoảng `breathsPerMin` nhịp/phút, vào khung 1 giờ có Căng thẳng TB

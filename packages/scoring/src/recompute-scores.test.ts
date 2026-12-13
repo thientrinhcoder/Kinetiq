@@ -76,14 +76,14 @@ function canonical(value: unknown): string {
   );
 }
 
-function memoryDeps() {
+function memoryDeps(extra: Partial<ScoreDataset> = {}) {
   const saves: { rows: readonly ScoreRow[]; scope: SaveScoresScope }[] = [];
   const logs: RecomputeScoresLogEntry[] = [];
-  const loads: { userId: string; dates: readonly string[] }[] = [];
+  const loads: { userId: string; dates: readonly string[]; algoVersion: string }[] = [];
   const deps: RecomputeScoresDeps = {
-    load: async (userId, dates) => {
-      loads.push({ userId, dates });
-      return dataset();
+    load: async (userId, dates, algoVersion) => {
+      loads.push({ userId, dates, algoVersion });
+      return { ...dataset(), ...extra };
     },
     save: async (rows, scope) => {
       saves.push({ rows, scope });
@@ -109,7 +109,7 @@ describe("recomputeScores", () => {
   it("đọc một lần cho mọi ngày, ghi đúng khoá (userId, ngày, kind, ALGO_VERSION), giữ số thực", async () => {
     const { deps, saves, loads } = memoryDeps();
     const result = await recomputeScores({ userId: "u-lan", dates: DATES }, deps);
-    expect(loads).toEqual([{ userId: "u-lan", dates: ["2026-12-09", "2026-12-10", "2026-12-11"] }]);
+    expect(loads).toEqual([{ userId: "u-lan", dates: ["2026-12-09", "2026-12-10", "2026-12-11"], algoVersion: ALGO_VERSION }]);
     expect(result).toEqual({ recomputedDays: 3, savedRows: saves[0]!.rows.length });
     const { rows, scope } = saves[0]!;
     expect(scope).toEqual({ userId: "u-lan", dates: ["2026-12-09", "2026-12-10", "2026-12-11"], algoVersion: ALGO_VERSION });
@@ -117,12 +117,18 @@ describe("recomputeScores", () => {
       "2026-12-09:recovery",
       "2026-12-09:sleep",
       "2026-12-09:strain",
+      "2026-12-09:training_status",
+      "2026-12-09:readiness",
       "2026-12-10:recovery",
       "2026-12-10:sleep",
       "2026-12-10:strain",
+      "2026-12-10:training_status",
+      "2026-12-10:readiness",
       "2026-12-11:recovery",
       "2026-12-11:sleep",
       "2026-12-11:strain",
+      "2026-12-11:training_status",
+      "2026-12-11:readiness",
     ]);
     for (const r of rows) {
       expect(r).toMatchObject({ userId: "u-lan", algoVersion: ALGO_VERSION, confidence: "full" });
@@ -139,7 +145,7 @@ describe("recomputeScores", () => {
         userId: "u-lan",
         dates: ["2026-12-11"],
         recomputedDays: 1,
-        savedRows: 3,
+        savedRows: 5,
         algoVersion: ALGO_VERSION,
       },
     ]);
@@ -161,4 +167,20 @@ describe("recomputeScores", () => {
   it.todo("không ghi log giá trị đo sức khoẻ, chỉ userId, ngày và số đếm");
   it.todo("input.algoVersion '1.1.1' gắn nhãn đó cho mọi dòng, scope và log; bỏ trống thì dùng ALGO_VERSION");
   it.todo("lỗi: algoVersion rỗng hoặc toàn khoảng trắng ném RangeError, không gọi load");
+
+  describe("căng thẳng hôm qua của Sẵn sàng tập", () => {
+    /** `stress.avg` của `derived_days` cho 20 ngày tới 2026-12-08, thiếu 2026-12-09. */
+    const stored = Array.from({ length: 20 }, (_, i) => ({ date: shift("2026-12-08", i - 19), avg: 20 + (i % 4), coverage: 1 }));
+    const stressPart = (rows: readonly ScoreRow[], date: string) => {
+      const row = rows.find((r) => r.scoreDate === date && r.kind === "readiness");
+      return (row?.components as { parts: { key: string }[] } | undefined)?.parts.some((p) => p.key === "stress");
+    };
+
+    it("dùng `stress.avg` đã lưu của ngày hôm qua; thiếu hôm qua thì bỏ thành phần căng thẳng", async () => {
+      const { deps, saves } = memoryDeps({ stressHistory: stored });
+      await recomputeScores({ userId: "u-lan", dates: ["2026-12-09", "2026-12-10"] }, deps);
+      expect(stressPart(saves[0]!.rows, "2026-12-09")).toBe(true);
+      expect(stressPart(saves[0]!.rows, "2026-12-10")).toBe(false);
+    });
+  });
 });

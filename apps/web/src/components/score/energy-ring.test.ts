@@ -31,13 +31,15 @@ describe("EnergyRing: màu cung và nhãn theo dải", () => {
 });
 
 describe("EnergyRing", () => {
-  it("hôm nay: số 84, cung xanh lá đậm, nhãn Dồi dào, Garmin · 14:02", () => {
+  it("hôm nay: số 84, cung xanh lá đậm, nhãn Dồi dào, giờ lấy số chỉ nằm trong lời đọc", () => {
     const html = render(base);
     expect(html).toContain(">84<");
     expect(html).toContain("stroke-energy-full");
     expect(html).toContain("Năng lượng");
     expect(html).toContain("Dồi dào");
-    expect(html).toContain("Garmin · 14:02");
+    expect(html).toContain("Garmin lúc 14:02");
+    expect(html).not.toContain("Garmin ·");
+    expect(html).not.toContain("text-caption text-text-muted");
     expect(html).toContain('data-state="full"');
   });
 
@@ -47,16 +49,19 @@ describe("EnergyRing", () => {
     expect(html).toContain(`--ring-offset:${circumference * 0.75}`);
   });
 
-  it("ngày đã qua: Cuối ngày thay cho giờ Garmin", () => {
+  it("ngày đã qua: không có dòng phụ, lời đọc nói mức cuối ngày", () => {
     const html = render({ ...base, value: 40, band: "low", final: true });
-    expect(html).toContain("Cuối ngày");
+    expect(html).toContain("mức cuối ngày");
+    expect(html).not.toContain(">Cuối ngày<");
     expect(html).not.toContain("Garmin ·");
     expect(html).toContain("stroke-energy-low");
     expect(html).toContain("Đang cạn");
   });
 
-  it("asOf khác ngày của vòng: Garmin · 16:19, 11/12", () => {
-    expect(render({ ...base, asOf: "2026-12-11T16:19:00+07:00" })).toContain("Garmin · 16:19, 11/12");
+  it("asOf khác ngày của vòng: lời đọc nêu cả ngày, không có dòng phụ", () => {
+    const html = render({ ...base, asOf: "2026-12-11T16:19:00+07:00" });
+    expect(html).toContain("Garmin lúc 16:19 ngày 11/12");
+    expect(html).not.toContain(">Garmin");
   });
 
   it("giá trị 0: không vẽ cung, dải Cần nghỉ", () => {
@@ -72,7 +77,7 @@ describe("EnergyRing", () => {
     expect(html).toContain("--ring-offset:0");
   });
 
-  it("thiếu số: hiện —, không cung, không nhãn dải, không chữ phụ", () => {
+  it("thiếu số: hiện —, không cung, không nhãn dải", () => {
     const html = render({ ...base, value: null, max: null, min: null, band: null, asOf: null });
     expect(html).toContain(">—<");
     expect(html).not.toContain("animate-ring-fill");

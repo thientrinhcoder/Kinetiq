@@ -1551,6 +1551,164 @@
         }
       }
     },
+    "/api/training-status/{date}": {
+      "get": {
+        "operationId": "getTrainingStatusDay",
+        "summary": "Trạng thái tập luyện của chính mình trong một ngày: nhãn hiển thị và nhãn thô, ACWR, tải 7 và 28 ngày, nguồn tải từng buổi, xu hướng VO2 max, HRV Status (Kinetiq ước tính từ tải tập, VO2 max và HRV)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-08"
+            },
+            "required": true,
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trạng thái tập luyện của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm: kinetiq = null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingStatusDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/readiness/{date}": {
+      "get": {
+        "operationId": "getReadinessDay",
+        "summary": "Sẵn sàng tập của chính mình trong một ngày: điểm 0–100, dải, các thành phần đóng góp kèm trọng số đã chia lại, giờ hồi phục còn lại lúc thức dậy và các buổi tập còn hồi phục (Kinetiq ước tính, luôn kèm nhãn Tạm tính cho tới khi đủ dữ liệu cảm nhận năng lượng)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-08"
+            },
+            "required": true,
+            "description": "Ngày YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sẵn sàng tập của ngày, algoVersion là phiên bản đã đọc. Ngày chưa có dòng điểm (thiếu Hồi phục hoặc dưới 4 thành phần): kinetiq = null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: date không có dạng YYYY-MM-DD hoặc không phải ngày có thật (details.path = date)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/today": {
       "get": {
         "operationId": "getToday",
@@ -4091,6 +4249,507 @@
           "too_fast"
         ]
       },
+      "TrainingStatusDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "kinetiq": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KinetiqTrainingStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "kinetiq"
+        ],
+        "additionalProperties": false
+      },
+      "KinetiqTrainingStatus": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "provisional",
+                  "full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "$ref": "#/components/schemas/TrainingStatusLabel"
+          },
+          "rawLabel": {
+            "$ref": "#/components/schemas/TrainingStatusLabel"
+          },
+          "rule": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "acwr": {
+            "type": "number",
+            "minimum": 0
+          },
+          "acuteLoad": {
+            "type": "number",
+            "minimum": 0
+          },
+          "chronicLoad": {
+            "type": "number",
+            "minimum": 0
+          },
+          "chainDays": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "validSessions14d": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hrvStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hrvBad": {
+            "type": "boolean"
+          },
+          "vo2": {
+            "type": "object",
+            "properties": {
+              "trend": {
+                "$ref": "#/components/schemas/Vo2Trend"
+              },
+              "delta": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "first": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Vo2MaxMeasure"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Vo2MaxMeasure"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "trend",
+              "delta",
+              "first",
+              "last"
+            ],
+            "additionalProperties": false
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingSession"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingStatusFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "confidence",
+          "label",
+          "rawLabel",
+          "rule",
+          "acwr",
+          "acuteLoad",
+          "chronicLoad",
+          "chainDays",
+          "validSessions14d",
+          "hrvStatus",
+          "hrvBad",
+          "vo2",
+          "sessions",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingStatusLabel": {
+        "type": "string",
+        "enum": [
+          "insufficient_data",
+          "overreaching",
+          "unproductive",
+          "detraining",
+          "recovery",
+          "maintaining",
+          "productive"
+        ]
+      },
+      "Vo2Trend": {
+        "type": "string",
+        "enum": [
+          "up",
+          "flat",
+          "down",
+          "unknown"
+        ]
+      },
+      "Vo2MaxMeasure": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/TrainingLoadSource"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "date",
+          "load",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingLoadSource": {
+        "type": "string",
+        "enum": [
+          "garmin",
+          "trimp",
+          "missing"
+        ]
+      },
+      "TrainingStatusFlag": {
+        "type": "string",
+        "enum": [
+          "session_load_missing",
+          "trimp_fallback_used"
+        ]
+      },
+      "ReadinessDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "kinetiq": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KinetiqReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "algoVersion",
+          "kinetiq"
+        ],
+        "additionalProperties": false
+      },
+      "KinetiqReadiness": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "provisional",
+                  "full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provisional": {
+            "type": "boolean"
+          },
+          "band": {
+            "$ref": "#/components/schemas/ReadinessBand"
+          },
+          "parts": {
+            "minItems": 4,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessPart"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessKey"
+            }
+          },
+          "recoveryHours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 96
+          },
+          "recoverySessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessRecoverySession"
+            }
+          },
+          "wakeAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadinessFlag"
+            }
+          }
+        },
+        "required": [
+          "value",
+          "confidence",
+          "provisional",
+          "band",
+          "parts",
+          "missing",
+          "recoveryHours",
+          "recoverySessions",
+          "wakeAt",
+          "flags"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessBand": {
+        "type": "string",
+        "enum": [
+          "very_ready",
+          "ready",
+          "moderate",
+          "low"
+        ]
+      },
+      "ReadinessPart": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ReadinessKey"
+          },
+          "value": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "share": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "contribution": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "score",
+          "weight",
+          "share",
+          "contribution"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessKey": {
+        "type": "string",
+        "enum": [
+          "recovery",
+          "sleep_score",
+          "sleep_debt",
+          "load",
+          "recovery_time",
+          "stress"
+        ]
+      },
+      "ReadinessRecoverySession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "load": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source": {
+            "$ref": "#/components/schemas/TrainingLoadSource"
+          },
+          "needHours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hoursSinceEnd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "remainingHours": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "name",
+          "endAt",
+          "load",
+          "source",
+          "needHours",
+          "hoursSinceEnd",
+          "remainingHours"
+        ],
+        "additionalProperties": false
+      },
+      "ReadinessFlag": {
+        "type": "string",
+        "enum": [
+          "readiness_uncalibrated",
+          "session_load_missing",
+          "trimp_fallback_used"
+        ]
+      },
       "TodayResponse": {
         "type": "object",
         "properties": {
@@ -4117,8 +4776,8 @@
             "$ref": "#/components/schemas/GarminSleepScore"
           },
           "metrics": {
-            "minItems": 4,
-            "maxItems": 4,
+            "minItems": 9,
+            "maxItems": 9,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MetricTile"
@@ -4454,13 +5113,49 @@
               "number",
               "null"
             ]
+          },
+          "secondaryValue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StressBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOfDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "key",
           "value",
           "unit",
-          "deltaFromBaseline"
+          "deltaFromBaseline",
+          "secondaryValue",
+          "qualifier",
+          "asOfDate"
         ],
         "additionalProperties": false
       },
@@ -4470,7 +5165,12 @@
           "hrv_night",
           "resting_hr",
           "sleep_duration",
-          "steps"
+          "steps",
+          "stress",
+          "calories",
+          "heart_rate",
+          "vo2max",
+          "fitness_age"
         ]
       },
       "MetricUnit": {
@@ -4479,7 +5179,20 @@
           "ms",
           "bpm",
           "min",
-          "steps"
+          "steps",
+          "kcal",
+          "level",
+          "ml_kg_min",
+          "years"
+        ]
+      },
+      "StressBand": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "low",
+          "medium",
+          "high"
         ]
       },
       "Recommendation": {
@@ -4676,22 +5389,10 @@
               }
             ]
           },
-          "caffeineCutoff": {
+          "intensityWeek": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "dinnerCutoff": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                "$ref": "#/components/schemas/IntensityWeek"
               },
               {
                 "type": "null"
@@ -4758,8 +5459,7 @@
           "sleepDebtMin",
           "sleepConsistency",
           "bedtime",
-          "caffeineCutoff",
-          "dinnerCutoff",
+          "intensityWeek",
           "waterMl",
           "topSport28d",
           "skipped"
@@ -4816,6 +5516,38 @@
           "series",
           "unit",
           "baseline"
+        ],
+        "additionalProperties": false
+      },
+      "IntensityWeek": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "goalMin": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "doneMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "remainingMin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "weekStart",
+          "goalMin",
+          "doneMin",
+          "remainingMin"
         ],
         "additionalProperties": false
       },
@@ -5088,15 +5820,6 @@
           "lowWear"
         ],
         "additionalProperties": false
-      },
-      "StressBand": {
-        "type": "string",
-        "enum": [
-          "rest",
-          "low",
-          "medium",
-          "high"
-        ]
       },
       "MetricCatalogResponse": {
         "type": "object",

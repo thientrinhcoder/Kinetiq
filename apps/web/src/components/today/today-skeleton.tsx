@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Khung xương các khối dưới bộ chọn ngày (docs/design/today-screen.md mục 4.1): hàng đồng bộ, bốn vòng (số, tên vòng, nhãn dải),
- * thẻ khuyến nghị, thẻ Năng lượng (Kinetiq), lưới 2×2 chỉ số, hoạt động. Mỗi khối giữ chiều cao thật để màn không nhảy khi dữ liệu về.
+ * thẻ khuyến nghị, thẻ Năng lượng (Kinetiq), lưới chỉ số hai cột chín ô (ô thứ bảy trải hai cột), hoạt động. Mỗi khối giữ chiều cao thật để màn không nhảy khi dữ liệu về.
  */
 export function TodayBlocksSkeleton() {
   return (
@@ -24,8 +24,8 @@ export function TodayBlocksSkeleton() {
       <Skeleton shape="block" className="h-40" />
       <Skeleton shape="block" className="h-42" />
       <div className="grid grid-cols-2 gap-3">
-        {[0, 1, 2, 3].map((tile) => (
-          <Skeleton key={tile} shape="block" className="h-24" />
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((tile) => (
+          <Skeleton key={tile} shape="block" className={tile === 6 ? "col-span-2 h-24" : "h-24"} />
         ))}
       </div>
       <Skeleton shape="block" className="h-28" />

@@ -2,7 +2,7 @@
 // Mọi hằng số của công thức nằm ở đây; đổi giá trị nào thì tăng ALGO_VERSION theo mục 12.1.
 
 /** Phiên bản công thức ghi vào mỗi dòng `scores` (Spec §12.1). */
-export const ALGO_VERSION = "1.2.0";
+export const ALGO_VERSION = "1.7.0";
 
 /** Nền cá nhân (Spec §2.2). */
 export const BASELINE = {
@@ -111,6 +111,65 @@ export const LOAD = {
   bands: { decreasingBelow: 0.8, optimalMax: 1.3, highMax: 1.5 },
   monotonyDays: 7,
   monotonyHigh: 2.0,
+} as const;
+
+/**
+ * Trạng thái tập luyện (Spec §19). Ngưỡng ACWR dùng chung sàn mãn tính với `LOAD.chronicFloor`; ngưỡng ở đây là
+ * của nhãn, tách khỏi dải tải của mục 7 (`LOAD.bands`).
+ */
+export const TRAINING_STATUS = {
+  /** Chuỗi tải không dài quá chừng này ngày trước D (phần dư khởi tạo EWMA 28 ngày còn dưới 0,3%). */
+  lookbackDays: 112,
+  /** Dưới chừng này ngày chuỗi: "Chưa đủ dữ liệu". */
+  minChainDays: 28,
+  /** Buổi hợp lệ khi tải ≥ chừng này; chỉ để đếm cho luật "chưa đủ dữ liệu". */
+  validSessionMinLoad: 10,
+  /** Cần ít nhất chừng này buổi hợp lệ trong `sessionWindowDays` ngày tới hết D. */
+  minValidSessions: 3,
+  sessionWindowDays: 14,
+  acwr: { detrainingBelow: 0.5, lowBelow: 0.8, maintainingBelow: 1.0, highAbove: 1.3, overreachingAbove: 1.5 },
+  /** HRV Status của Garmin coi là xấu. `UNBALANCED` trung tính. */
+  hrvBad: ["LOW", "POOR"],
+  vo2: { windowDays: 28, changeThreshold: 0.5, minSpanDays: 7 },
+  /** Số ngày liên tiếp cùng kết quả thô trước khi nhãn hiển thị đổi. */
+  confirmDays: 2,
+  /** Số ngày gần nhất phát lại quy tắc ổn định để nhãn một ngày không phụ thuộc điểm xuất phát. */
+  replayDays: 14,
+  /** Số ngày gần nhất liệt kê buổi tập kèm nguồn tải ở `components.sessions`. */
+  listedSessionDays: 7,
+} as const;
+
+/**
+ * Sẵn sàng tập (Spec §20). Trọng số và ngưỡng là lựa chọn của Kinetiq, chưa có số Training Readiness của Garmin để
+ * đối chiếu; nhãn "Tạm tính" giữ tới khi đủ `calibrationDays` ngày cảm nhận năng lượng 1–5.
+ */
+export const READINESS = {
+  /** Hồi phục · Sleep Score Garmin · nợ ngủ · tải ACWR · thời gian hồi phục · căng thẳng hôm qua. */
+  weights: { recovery: 0.3, sleepScore: 0.1, sleepDebt: 0.1, load: 0.15, recoveryTime: 0.25, stress: 0.1 },
+  /** Cần Hồi phục và ít nhất chừng này thành phần có dữ liệu. */
+  minComponents: 4,
+  /** Điểm tải: 100 tới `fullUntil`, 50 tại `halfAt`, 0 từ `zeroAt` (nội suy tuyến tính giữa các mốc). */
+  load: { fullUntil: 1.3, halfAt: 1.5, zeroAt: 2.0 },
+  /** Nợ ngủ (phút) ứng với điểm 0. */
+  sleepDebtMaxMin: 60,
+  /** Thời gian hồi phục (Spec §20.3). */
+  recoveryTime: {
+    hoursPerLoad: 0.4,
+    maxHoursPerSession: 72,
+    /** Buổi nặng nhất cộng đủ, các buổi còn lại cộng chừng này phần. */
+    extraSessionFactor: 0.5,
+    maxTotalHours: 96,
+    /** Từ chừng này giờ còn lại trở lên: điểm 0. */
+    zeroScoreAtHours: 48,
+    /** Chỉ xét buổi kết thúc trong chừng này ngày trước lúc thức dậy. */
+    lookbackDays: 5,
+  },
+  /** Sàn σ của nền căng thẳng ngày (điểm). */
+  stressSigmaFloor: 3,
+  /** Dải theo điểm đã làm tròn: ≥ 80 · 60–79 · 40–59 · < 40. */
+  bandMin: { veryReady: 80, ready: 60, moderate: 40 },
+  /** Số ngày cảm nhận năng lượng 1–5 để bỏ nhãn "Tạm tính". */
+  calibrationDays: 30,
 } as const;
 
 /** Vùng nhịp tim Karvonen (Spec §8), theo % dự trữ nhịp tim. */

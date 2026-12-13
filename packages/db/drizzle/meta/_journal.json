@@ -141,6 +141,13 @@
       "when": 1797130059836,
       "tag": "0019_lab_extract_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797154020836,
+      "tag": "0020_scores_training_status_readiness_kinds",
+      "breakpoints": true
     }
   ]
 }

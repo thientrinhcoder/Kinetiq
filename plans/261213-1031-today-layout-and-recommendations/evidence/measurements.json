@@ -1,0 +1,1414 @@
+[
+  {
+    "date": "2026-12-11",
+    "slug": "hom-nay-11-12",
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "recovery",
+        "x": 111,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "energy",
+        "x": 205,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "strain",
+        "x": 300,
+        "y": 234,
+        "w": 87,
+        "h": 130,
+        "bottom": 364
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm55ms+3 ms so với nền",
+        "x": 16,
+        "y": 864,
+        "w": 179,
+        "h": 98,
+        "bottom": 962
+      },
+      {
+        "text": "Nhịp tim nghỉ50bpm−2 bpm so với nền",
+        "x": 207,
+        "y": 864,
+        "w": 179,
+        "h": 98,
+        "bottom": 962
+      },
+      {
+        "text": "Thời lượng ngủ7g12p+23p so với nền",
+        "x": 16,
+        "y": 974,
+        "w": 179,
+        "h": 98,
+        "bottom": 1072
+      },
+      {
+        "text": "Số bước468bước−4.716 bước so với nền",
+        "x": 207,
+        "y": 974,
+        "w": 179,
+        "h": 98,
+        "bottom": 1072
+      },
+      {
+        "text": "Căng thẳng16",
+        "x": 16,
+        "y": 1084,
+        "w": 179,
+        "h": 98,
+        "bottom": 1182
+      },
+      {
+        "text": "Calo803kcalVận động 12 kcal",
+        "x": 207,
+        "y": 1084,
+        "w": 179,
+        "h": 98,
+        "bottom": 1182
+      },
+      {
+        "text": "Nhịp tim trong ngày49–75bpm",
+        "x": 16,
+        "y": 1194,
+        "w": 370,
+        "h": 78,
+        "bottom": 1272
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 10,0–13,0Strain mục tiêu từ 10,0 đến 13,0.",
+        "x": 32,
+        "y": 480,
+        "w": 338,
+        "h": 68,
+        "bottom": 548
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút",
+        "x": 32,
+        "y": 560,
+        "w": 338,
+        "h": 72,
+        "bottom": 632
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:37 để đủ 8g08p",
+        "x": 32,
+        "y": 644,
+        "w": 338,
+        "h": 32,
+        "bottom": 676
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 2g03p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 688,
+        "w": 338,
+        "h": 48,
+        "bottom": 736
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 36/100, lệch trung bình khoảng 58 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 748,
+        "w": 338,
+        "h": 48,
+        "bottom": 796
+      }
+    ],
+    "tabbarTop": 775
+  },
+  {
+    "date": "2026-12-10",
+    "slug": "hom-qua-10-12",
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "recovery",
+        "x": 111,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "energy",
+        "x": 205,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "strain",
+        "x": 300,
+        "y": 234,
+        "w": 87,
+        "h": 130,
+        "bottom": 364
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm56ms+4 ms so với nền",
+        "x": 16,
+        "y": 864,
+        "w": 179,
+        "h": 98,
+        "bottom": 962
+      },
+      {
+        "text": "Nhịp tim nghỉ52bpm0 bpm so với nền",
+        "x": 207,
+        "y": 864,
+        "w": 179,
+        "h": 98,
+        "bottom": 962
+      },
+      {
+        "text": "Thời lượng ngủ5g52p−58p so với nền",
+        "x": 16,
+        "y": 974,
+        "w": 179,
+        "h": 98,
+        "bottom": 1072
+      },
+      {
+        "text": "Số bước2.845bước−2.541 bước so với nền",
+        "x": 207,
+        "y": 974,
+        "w": 179,
+        "h": 98,
+        "bottom": 1072
+      },
+      {
+        "text": "Căng thẳng32Cân bằng",
+        "x": 16,
+        "y": 1084,
+        "w": 179,
+        "h": 98,
+        "bottom": 1182
+      },
+      {
+        "text": "Calo1.969kcalVận động 59 kcal",
+        "x": 207,
+        "y": 1084,
+        "w": 179,
+        "h": 98,
+        "bottom": 1182
+      },
+      {
+        "text": "Nhịp tim trong ngày51–98bpm",
+        "x": 16,
+        "y": 1194,
+        "w": 370,
+        "h": 78,
+        "bottom": 1272
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 9,7–12,7Strain mục tiêu từ 9,7 đến 12,7.",
+        "x": 32,
+        "y": 480,
+        "w": 338,
+        "h": 68,
+        "bottom": 548
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút",
+        "x": 32,
+        "y": 560,
+        "w": 338,
+        "h": 72,
+        "bottom": 632
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:59 để đủ 8g30p",
+        "x": 32,
+        "y": 644,
+        "w": 338,
+        "h": 32,
+        "bottom": 676
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 1g10p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 688,
+        "w": 338,
+        "h": 48,
+        "bottom": 736
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 65/100, lệch trung bình khoảng 31 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 748,
+        "w": 338,
+        "h": 48,
+        "bottom": 796
+      }
+    ],
+    "tabbarTop": 775
+  },
+  {
+    "date": "2026-09-28",
+    "slug": "ngay-dau-tuan-28-09",
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "recovery",
+        "x": 111,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "energy",
+        "x": 205,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "strain",
+        "x": 300,
+        "y": 234,
+        "w": 87,
+        "h": 130,
+        "bottom": 364
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm53ms",
+        "x": 16,
+        "y": 804,
+        "w": 179,
+        "h": 78,
+        "bottom": 882
+      },
+      {
+        "text": "Nhịp tim nghỉ48bpm",
+        "x": 207,
+        "y": 804,
+        "w": 179,
+        "h": 78,
+        "bottom": 882
+      },
+      {
+        "text": "Thời lượng ngủ6g48p",
+        "x": 16,
+        "y": 894,
+        "w": 179,
+        "h": 78,
+        "bottom": 972
+      },
+      {
+        "text": "Số bước4.668bước",
+        "x": 207,
+        "y": 894,
+        "w": 179,
+        "h": 78,
+        "bottom": 972
+      },
+      {
+        "text": "Căng thẳng32Cân bằng",
+        "x": 16,
+        "y": 984,
+        "w": 179,
+        "h": 98,
+        "bottom": 1082
+      },
+      {
+        "text": "Calo2.076kcalVận động 160 kcal",
+        "x": 207,
+        "y": 984,
+        "w": 179,
+        "h": 98,
+        "bottom": 1082
+      },
+      {
+        "text": "Nhịp tim trong ngày47–95bpm",
+        "x": 16,
+        "y": 1094,
+        "w": 370,
+        "h": 78,
+        "bottom": 1172
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 8,2–11,2Strain mục tiêu từ 8,2 đến 11,2.",
+        "x": 32,
+        "y": 480,
+        "w": 338,
+        "h": 68,
+        "bottom": 548
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 300 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút",
+        "x": 32,
+        "y": 560,
+        "w": 338,
+        "h": 72,
+        "bottom": 632
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 22:48 để đủ 7g43p",
+        "x": 32,
+        "y": 644,
+        "w": 338,
+        "h": 32,
+        "bottom": 676
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 69/100, lệch trung bình khoảng 28 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 688,
+        "w": 338,
+        "h": 48,
+        "bottom": 736
+      }
+    ],
+    "tabbarTop": 775
+  },
+  {
+    "date": "2026-10-09",
+    "slug": "hoi-phuc-thap-09-10",
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "recovery",
+        "x": 111,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "energy",
+        "x": 205,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "strain",
+        "x": 300,
+        "y": 234,
+        "w": 87,
+        "h": 130,
+        "bottom": 364
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm48ms−8 ms so với nền",
+        "x": 16,
+        "y": 780,
+        "w": 179,
+        "h": 98,
+        "bottom": 878
+      },
+      {
+        "text": "Nhịp tim nghỉ52bpm+2 bpm so với nền",
+        "x": 207,
+        "y": 780,
+        "w": 179,
+        "h": 98,
+        "bottom": 878
+      },
+      {
+        "text": "Thời lượng ngủ6g24p−51p so với nền",
+        "x": 16,
+        "y": 890,
+        "w": 179,
+        "h": 98,
+        "bottom": 988
+      },
+      {
+        "text": "Số bước2.389bước−3.538 bước so với nền",
+        "x": 207,
+        "y": 890,
+        "w": 179,
+        "h": 98,
+        "bottom": 988
+      },
+      {
+        "text": "Căng thẳng36Căng thẳng",
+        "x": 16,
+        "y": 1000,
+        "w": 179,
+        "h": 98,
+        "bottom": 1098
+      },
+      {
+        "text": "Calo1.992kcalVận động 76 kcal",
+        "x": 207,
+        "y": 1000,
+        "w": 179,
+        "h": 98,
+        "bottom": 1098
+      },
+      {
+        "text": "Nhịp tim trong ngày49–91bpm",
+        "x": 16,
+        "y": 1110,
+        "w": 370,
+        "h": 78,
+        "bottom": 1188
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Đi bộ 30 phút vùng 1, giãn cơ 15 phútStrain tối đa 5,3Strain tối đa 5,3.",
+        "x": 32,
+        "y": 480,
+        "w": 338,
+        "h": 44,
+        "bottom": 524
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 154 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ",
+        "x": 32,
+        "y": 536,
+        "w": 338,
+        "h": 72,
+        "bottom": 608
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 22:22 để đủ 8g19p",
+        "x": 32,
+        "y": 620,
+        "w": 338,
+        "h": 32,
+        "bottom": 652
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 1g39p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 664,
+        "w": 338,
+        "h": 48,
+        "bottom": 712
+      }
+    ],
+    "tabbarTop": 775
+  },
+  {
+    "date": "2026-10-11",
+    "slug": "thieu-14-phut-11-10",
+    "viewport": "402x874",
+    "scrollWidth": 402,
+    "clientWidth": 402,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "recovery",
+        "x": 111,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "energy",
+        "x": 205,
+        "y": 234,
+        "w": 87,
+        "h": 146,
+        "bottom": 380
+      },
+      {
+        "kind": "strain",
+        "x": 300,
+        "y": 234,
+        "w": 87,
+        "h": 130,
+        "bottom": 364
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm52ms−4 ms so với nền",
+        "x": 16,
+        "y": 780,
+        "w": 179,
+        "h": 98,
+        "bottom": 878
+      },
+      {
+        "text": "Nhịp tim nghỉ51bpm+1 bpm so với nền",
+        "x": 207,
+        "y": 780,
+        "w": 179,
+        "h": 98,
+        "bottom": 878
+      },
+      {
+        "text": "Thời lượng ngủ5g31p−1g42p so với nền",
+        "x": 16,
+        "y": 890,
+        "w": 179,
+        "h": 98,
+        "bottom": 988
+      },
+      {
+        "text": "Số bước12.708bước+6.837 bước so với nền",
+        "x": 207,
+        "y": 890,
+        "w": 179,
+        "h": 98,
+        "bottom": 988
+      },
+      {
+        "text": "Căng thẳng34Cân bằng",
+        "x": 16,
+        "y": 1000,
+        "w": 179,
+        "h": 98,
+        "bottom": 1098
+      },
+      {
+        "text": "Calo2.420kcalVận động 504 kcal",
+        "x": 207,
+        "y": 1000,
+        "w": 179,
+        "h": 98,
+        "bottom": 1098
+      },
+      {
+        "text": "Nhịp tim trong ngày49–141bpm",
+        "x": 16,
+        "y": 1110,
+        "w": 370,
+        "h": 78,
+        "bottom": 1188
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Đi bộ 30 phút vùng 1, giãn cơ 15 phútStrain tối đa 7,2Strain tối đa 7,2.",
+        "x": 32,
+        "y": 480,
+        "w": 338,
+        "h": 44,
+        "bottom": 524
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 14 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ",
+        "x": 32,
+        "y": 536,
+        "w": 338,
+        "h": 72,
+        "bottom": 608
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:39 để đủ 7g33p",
+        "x": 32,
+        "y": 620,
+        "w": 338,
+        "h": 32,
+        "bottom": 652
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 49/100, lệch trung bình khoảng 46 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 664,
+        "w": 338,
+        "h": 48,
+        "bottom": 712
+      }
+    ],
+    "tabbarTop": 775
+  },
+  {
+    "date": "2026-12-11",
+    "slug": "hom-nay-11-12",
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "recovery",
+        "x": 118,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "energy",
+        "x": 219,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "strain",
+        "x": 321,
+        "y": 231,
+        "w": 94,
+        "h": 130,
+        "bottom": 361
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm55ms+3 ms so với nền",
+        "x": 16,
+        "y": 837,
+        "w": 193,
+        "h": 98,
+        "bottom": 935
+      },
+      {
+        "text": "Nhịp tim nghỉ50bpm−2 bpm so với nền",
+        "x": 221,
+        "y": 837,
+        "w": 193,
+        "h": 98,
+        "bottom": 935
+      },
+      {
+        "text": "Thời lượng ngủ7g12p+23p so với nền",
+        "x": 16,
+        "y": 947,
+        "w": 193,
+        "h": 98,
+        "bottom": 1045
+      },
+      {
+        "text": "Số bước468bước−4.716 bước so với nền",
+        "x": 221,
+        "y": 947,
+        "w": 193,
+        "h": 98,
+        "bottom": 1045
+      },
+      {
+        "text": "Căng thẳng16",
+        "x": 16,
+        "y": 1057,
+        "w": 193,
+        "h": 98,
+        "bottom": 1155
+      },
+      {
+        "text": "Calo803kcalVận động 12 kcal",
+        "x": 221,
+        "y": 1057,
+        "w": 193,
+        "h": 98,
+        "bottom": 1155
+      },
+      {
+        "text": "Nhịp tim trong ngày49–75bpm",
+        "x": 16,
+        "y": 1167,
+        "w": 398,
+        "h": 78,
+        "bottom": 1245
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 10,0–13,0Strain mục tiêu từ 10,0 đến 13,0.",
+        "x": 32,
+        "y": 477,
+        "w": 366,
+        "h": 44,
+        "bottom": 521
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút",
+        "x": 32,
+        "y": 533,
+        "w": 366,
+        "h": 72,
+        "bottom": 605
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:37 để đủ 8g08p",
+        "x": 32,
+        "y": 617,
+        "w": 366,
+        "h": 32,
+        "bottom": 649
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 2g03p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 661,
+        "w": 366,
+        "h": 48,
+        "bottom": 709
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 36/100, lệch trung bình khoảng 58 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 721,
+        "w": 366,
+        "h": 48,
+        "bottom": 769
+      }
+    ],
+    "tabbarTop": 833
+  },
+  {
+    "date": "2026-12-10",
+    "slug": "hom-qua-10-12",
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "recovery",
+        "x": 118,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "energy",
+        "x": 219,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "strain",
+        "x": 321,
+        "y": 231,
+        "w": 94,
+        "h": 130,
+        "bottom": 361
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm56ms+4 ms so với nền",
+        "x": 16,
+        "y": 837,
+        "w": 193,
+        "h": 98,
+        "bottom": 935
+      },
+      {
+        "text": "Nhịp tim nghỉ52bpm0 bpm so với nền",
+        "x": 221,
+        "y": 837,
+        "w": 193,
+        "h": 98,
+        "bottom": 935
+      },
+      {
+        "text": "Thời lượng ngủ5g52p−58p so với nền",
+        "x": 16,
+        "y": 947,
+        "w": 193,
+        "h": 98,
+        "bottom": 1045
+      },
+      {
+        "text": "Số bước2.845bước−2.541 bước so với nền",
+        "x": 221,
+        "y": 947,
+        "w": 193,
+        "h": 98,
+        "bottom": 1045
+      },
+      {
+        "text": "Căng thẳng32Cân bằng",
+        "x": 16,
+        "y": 1057,
+        "w": 193,
+        "h": 98,
+        "bottom": 1155
+      },
+      {
+        "text": "Calo1.969kcalVận động 59 kcal",
+        "x": 221,
+        "y": 1057,
+        "w": 193,
+        "h": 98,
+        "bottom": 1155
+      },
+      {
+        "text": "Nhịp tim trong ngày51–98bpm",
+        "x": 16,
+        "y": 1167,
+        "w": 398,
+        "h": 78,
+        "bottom": 1245
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 9,7–12,7Strain mục tiêu từ 9,7 đến 12,7.",
+        "x": 32,
+        "y": 477,
+        "w": 366,
+        "h": 44,
+        "bottom": 521
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút",
+        "x": 32,
+        "y": 533,
+        "w": 366,
+        "h": 72,
+        "bottom": 605
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:59 để đủ 8g30p",
+        "x": 32,
+        "y": 617,
+        "w": 366,
+        "h": 32,
+        "bottom": 649
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 1g10p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 661,
+        "w": 366,
+        "h": 48,
+        "bottom": 709
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 65/100, lệch trung bình khoảng 31 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 721,
+        "w": 366,
+        "h": 48,
+        "bottom": 769
+      }
+    ],
+    "tabbarTop": 833
+  },
+  {
+    "date": "2026-09-28",
+    "slug": "ngay-dau-tuan-28-09",
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "recovery",
+        "x": 118,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "energy",
+        "x": 219,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "strain",
+        "x": 321,
+        "y": 231,
+        "w": 94,
+        "h": 130,
+        "bottom": 361
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm53ms",
+        "x": 16,
+        "y": 777,
+        "w": 193,
+        "h": 78,
+        "bottom": 855
+      },
+      {
+        "text": "Nhịp tim nghỉ48bpm",
+        "x": 221,
+        "y": 777,
+        "w": 193,
+        "h": 78,
+        "bottom": 855
+      },
+      {
+        "text": "Thời lượng ngủ6g48p",
+        "x": 16,
+        "y": 867,
+        "w": 193,
+        "h": 78,
+        "bottom": 945
+      },
+      {
+        "text": "Số bước4.668bước",
+        "x": 221,
+        "y": 867,
+        "w": 193,
+        "h": 78,
+        "bottom": 945
+      },
+      {
+        "text": "Căng thẳng32Cân bằng",
+        "x": 16,
+        "y": 957,
+        "w": 193,
+        "h": 98,
+        "bottom": 1055
+      },
+      {
+        "text": "Calo2.076kcalVận động 160 kcal",
+        "x": 221,
+        "y": 957,
+        "w": 193,
+        "h": 98,
+        "bottom": 1055
+      },
+      {
+        "text": "Nhịp tim trong ngày47–95bpm",
+        "x": 16,
+        "y": 1067,
+        "w": 398,
+        "h": 78,
+        "bottom": 1145
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Vùng 2, 30–45 phút, hoặc sức mạnh nhẹStrain mục tiêu 8,2–11,2Strain mục tiêu từ 8,2 đến 11,2.",
+        "x": 32,
+        "y": 477,
+        "w": 366,
+        "h": 44,
+        "bottom": 521
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 300 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút",
+        "x": 32,
+        "y": 533,
+        "w": 366,
+        "h": 72,
+        "bottom": 605
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 22:48 để đủ 7g43p",
+        "x": 32,
+        "y": 617,
+        "w": 366,
+        "h": 32,
+        "bottom": 649
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 69/100, lệch trung bình khoảng 28 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 661,
+        "w": 366,
+        "h": 48,
+        "bottom": 709
+      }
+    ],
+    "tabbarTop": 833
+  },
+  {
+    "date": "2026-10-09",
+    "slug": "hoi-phuc-thap-09-10",
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "recovery",
+        "x": 118,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "energy",
+        "x": 219,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "strain",
+        "x": 321,
+        "y": 231,
+        "w": 94,
+        "h": 130,
+        "bottom": 361
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm48ms−8 ms so với nền",
+        "x": 16,
+        "y": 777,
+        "w": 193,
+        "h": 98,
+        "bottom": 875
+      },
+      {
+        "text": "Nhịp tim nghỉ52bpm+2 bpm so với nền",
+        "x": 221,
+        "y": 777,
+        "w": 193,
+        "h": 98,
+        "bottom": 875
+      },
+      {
+        "text": "Thời lượng ngủ6g24p−51p so với nền",
+        "x": 16,
+        "y": 887,
+        "w": 193,
+        "h": 98,
+        "bottom": 985
+      },
+      {
+        "text": "Số bước2.389bước−3.538 bước so với nền",
+        "x": 221,
+        "y": 887,
+        "w": 193,
+        "h": 98,
+        "bottom": 985
+      },
+      {
+        "text": "Căng thẳng36Căng thẳng",
+        "x": 16,
+        "y": 997,
+        "w": 193,
+        "h": 98,
+        "bottom": 1095
+      },
+      {
+        "text": "Calo1.992kcalVận động 76 kcal",
+        "x": 221,
+        "y": 997,
+        "w": 193,
+        "h": 98,
+        "bottom": 1095
+      },
+      {
+        "text": "Nhịp tim trong ngày49–91bpm",
+        "x": 16,
+        "y": 1107,
+        "w": 398,
+        "h": 78,
+        "bottom": 1185
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Đi bộ 30 phút vùng 1, giãn cơ 15 phútStrain tối đa 5,3Strain tối đa 5,3.",
+        "x": 32,
+        "y": 477,
+        "w": 366,
+        "h": 44,
+        "bottom": 521
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 154 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ",
+        "x": 32,
+        "y": 533,
+        "w": 366,
+        "h": 72,
+        "bottom": 605
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 22:22 để đủ 8g19p",
+        "x": 32,
+        "y": 617,
+        "w": 366,
+        "h": 32,
+        "bottom": 649
+      },
+      {
+        "text": "Giấc ngủ: Nợ ngủ 1g39p: lên giường sớm hơn 30 phút trong 3 đêm tới",
+        "x": 32,
+        "y": 661,
+        "w": 366,
+        "h": 48,
+        "bottom": 709
+      }
+    ],
+    "tabbarTop": 833
+  },
+  {
+    "date": "2026-10-11",
+    "slug": "thieu-14-phut-11-10",
+    "viewport": "430x932",
+    "scrollWidth": 430,
+    "clientWidth": 430,
+    "overflowX": false,
+    "rings": [
+      {
+        "kind": "sleep",
+        "x": 16,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "recovery",
+        "x": 118,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "energy",
+        "x": 219,
+        "y": 231,
+        "w": 94,
+        "h": 146,
+        "bottom": 377
+      },
+      {
+        "kind": "strain",
+        "x": 321,
+        "y": 231,
+        "w": 94,
+        "h": 130,
+        "bottom": 361
+      }
+    ],
+    "ringExtraLines": [
+      "%"
+    ],
+    "tiles": [
+      {
+        "text": "HRV đêm52ms−4 ms so với nền",
+        "x": 16,
+        "y": 777,
+        "w": 193,
+        "h": 98,
+        "bottom": 875
+      },
+      {
+        "text": "Nhịp tim nghỉ51bpm+1 bpm so với nền",
+        "x": 221,
+        "y": 777,
+        "w": 193,
+        "h": 98,
+        "bottom": 875
+      },
+      {
+        "text": "Thời lượng ngủ5g31p−1g42p so với nền",
+        "x": 16,
+        "y": 887,
+        "w": 193,
+        "h": 98,
+        "bottom": 985
+      },
+      {
+        "text": "Số bước12.708bước+6.837 bước so với nền",
+        "x": 221,
+        "y": 887,
+        "w": 193,
+        "h": 98,
+        "bottom": 985
+      },
+      {
+        "text": "Căng thẳng34Cân bằng",
+        "x": 16,
+        "y": 997,
+        "w": 193,
+        "h": 98,
+        "bottom": 1095
+      },
+      {
+        "text": "Calo2.420kcalVận động 504 kcal",
+        "x": 221,
+        "y": 997,
+        "w": 193,
+        "h": 98,
+        "bottom": 1095
+      },
+      {
+        "text": "Nhịp tim trong ngày49–141bpm",
+        "x": 16,
+        "y": 1107,
+        "w": 398,
+        "h": 78,
+        "bottom": 1185
+      }
+    ],
+    "items": [
+      {
+        "text": "Tập luyện: Đi bộ 30 phút vùng 1, giãn cơ 15 phútStrain tối đa 7,2Strain tối đa 7,2.",
+        "x": 32,
+        "y": 477,
+        "w": 366,
+        "h": 44,
+        "bottom": 521
+      },
+      {
+        "text": "Tập luyện: Còn thiếu 14 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ",
+        "x": 32,
+        "y": 533,
+        "w": 366,
+        "h": 72,
+        "bottom": 605
+      },
+      {
+        "text": "Giấc ngủ: Đi ngủ lúc 21:39 để đủ 7g33p",
+        "x": 32,
+        "y": 617,
+        "w": 366,
+        "h": 32,
+        "bottom": 649
+      },
+      {
+        "text": "Giấc ngủ: Độ đều giấc ngủ 49/100, lệch trung bình khoảng 46 phút: giữ giờ dậy cố định",
+        "x": 32,
+        "y": 661,
+        "w": 366,
+        "h": 48,
+        "bottom": 709
+      }
+    ],
+    "tabbarTop": 833
+  }
+]

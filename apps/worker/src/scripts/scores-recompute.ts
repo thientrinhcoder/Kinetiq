@@ -1,8 +1,10 @@
 // Lệnh `pnpm --filter @kinetiq/worker scores:recompute -- --user <id> --from YYYY-MM-DD --to YYYY-MM-DD`:
 // tính lại điểm một người cho mọi ngày trong `[from, to]` ngay trong tiến trình (không qua hàng đợi), ghi
-// bảng `scores` với `algo_version` hiện hành, in số ngày, số dòng ghi và xoá. Mã thoát 1 khi lỗi.
+// bảng `scores` với `algo_version` hiện hành, in số ngày, số dòng ghi và xoá. Căng thẳng của các ngày đó được
+// tính lại trước (Sẵn sàng tập đọc Căng thẳng hôm qua). Mã thoát 1 khi lỗi.
 import { createDatabase } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
+import { recomputeUserStress } from "../derived/recompute-user-derived.js";
 import { recomputeUserScores } from "../scores/recompute-user-scores.js";
 import { parseCommonArgs, requireDatabaseUrl } from "./cli-args.js";
 
@@ -28,6 +30,7 @@ async function main(): Promise<number> {
   const { db, pool } = createDatabase(requireDatabaseUrl());
   try {
     console.log(`Tính lại điểm ${args.userId} từ ${args.from} tới ${args.to} (${dates.length} ngày), algo_version ${ALGO_VERSION}…`);
+    await recomputeUserStress(db, { userId: args.userId, dates }, { source: args.source });
     const result = await recomputeUserScores(db, { userId: args.userId, dates }, { source: args.source, log: () => undefined });
     console.table({
       ngay_tinh_lai: result.recomputedDays,

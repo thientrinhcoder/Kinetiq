@@ -73,6 +73,13 @@ export function calibrationFor(rows: ReadonlyArray<Pick<ScoreRow, "kind" | "conf
   };
 }
 
+/**
+ * Các loại điểm có endpoint riêng (`GET /api/training-status/:date`, `GET /api/readiness/:date`) nên không nằm trong
+ * `ScoreDay` và không quyết định phiên bản công thức của màn Hôm nay.
+ */
+const OWN_ENDPOINT_KINDS: readonly string[] = ["training_status", "readiness"];
+export const inScoreDay = (row: { kind: string }): boolean => !OWN_ENDPOINT_KINDS.includes(row.kind);
+
 type SelectedRow = Pick<typeof scores.$inferSelect, "kind" | "value" | "confidence" | "algoVersion" | "components">;
 
 /** `kind`, `confidence` là text có CHECK ở database; kiểm lại theo hợp đồng trước khi ghép. `confidence` null là hợp lệ. */
@@ -88,7 +95,8 @@ export function toScoreRow(row: SelectedRow): ScoreRow {
  * `ScoreDay` của `date` từ mọi dòng `scores` của ngày đó (mọi phiên bản công thức): đọc phiên bản
  * hiện hành nếu có, không thì phiên bản mới nhất, rồi ghép cùng `calibrationFor`. Dòng lệch hợp đồng ném lỗi.
  */
-export function scoreDayFromStoredRows(date: string, rows: readonly SelectedRow[], daysWithData: number): ScoreDay {
+export function scoreDayFromStoredRows(date: string, allRows: readonly SelectedRow[], daysWithData: number): ScoreDay {
+  const rows = allRows.filter(inScoreDay);
   const version = pickAlgoVersion(new Set(rows.map((row) => row.algoVersion)), ALGO_VERSION);
   const chosen: ScoreRow[] = rows.filter((row) => row.algoVersion === version).map(toScoreRow);
   return scoreDayFromRows(date, chosen, calibrationFor(chosen, daysWithData), ALGO_VERSION);

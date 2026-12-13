@@ -1,4 +1,28 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { computeDerived, shiftDate, vnMidnight, type DerivedDataset } from "./derived-compute.js";
+
+const MIN = 60_000;
+const D = "2026-12-10";
+
+/** Mẫu nhịp tim 62 mỗi 2 phút từ 04:00 ngày `first` tới 04:00 ngày `last + 1`, hồ sơ có HRmax và nhịp nghỉ, không giấc ngủ. */
+function dataset(first: string, last: string): DerivedDataset {
+  const samples: { ts: Date; bpm: number }[] = [];
+  const from = vnMidnight(first) + 4 * 60 * MIN;
+  const to = vnMidnight(shiftDate(last, 1)) + 4 * 60 * MIN;
+  for (let t = from; t <= to; t += 2 * MIN) samples.push({ ts: new Date(t), bpm: 62 });
+  return {
+    dataUntil: new Date(to + 60 * MIN),
+    profile: { birthYear: 1988, sleepNeedBaseMin: null, hrMaxBpm: 184, hrRestBpm: 55 },
+    sleeps: new Map(),
+    naps: [],
+    activities: [],
+    samples,
+    restingHr: [],
+    dailyMaxHr: new Map(),
+    recovery: new Map(),
+    sleepNeedMin: new Map(),
+  };
+}
 
 // Test case cho phần tính thuần của Căng thẳng và Năng lượng theo ngày. Thân test chưa viết; kiểm chứng
 // bằng manual test 224, 231 và lệnh `derived:recompute`.
@@ -22,6 +46,33 @@ describe("computeDerived: Căng thẳng", () => {
   it.todo("giấc ngủ trưa từ day_series kind nap được loại khỏi Căng thẳng lúc thức");
   it.todo("hoạt động kết thúc trong 30 phút trước đầu cửa sổ vẫn loại mẫu đầu cửa sổ");
   it.todo("đầu ra không qua StressDaySchema: không ghi ngày đó, ghi vào invalid kèm lỗi đầu tiên, các ngày khác vẫn ghi");
+});
+
+describe("computeDerived: chỉ Căng thẳng (stressOnly)", () => {
+  const first = shiftDate(D, -2);
+  const plan = { begin: first, today: shiftDate(D, 1), startCarry: null, stressDates: new Set([D]) };
+
+  it("chỉ ghi Căng thẳng của ngày trong stressDates, không tính Năng lượng", () => {
+    const out = computeDerived(dataset(first, shiftDate(D, 1)), { ...plan, stressOnly: true });
+    expect([...out.stress.keys()]).toEqual([D]);
+    expect(out.stress.get(D)).not.toBeNull();
+    expect(out.energy.size).toBe(0);
+    expect(out.invalid).toEqual([]);
+  });
+
+  it("Căng thẳng của ngày đó bằng bản tính cả Năng lượng: hai luồng cho cùng số", () => {
+    const data = dataset(first, shiftDate(D, 1));
+    const only = computeDerived(data, { ...plan, stressOnly: true }).stress.get(D);
+    const both = computeDerived(data, plan);
+    expect(both.energy.size).toBeGreaterThan(0);
+    expect(only).toEqual(both.stress.get(D));
+  });
+
+  it("ngày không có mẫu nhịp tim: null để xoá dòng cũ, không ghi 0", () => {
+    const empty = { ...dataset(first, shiftDate(D, 1)), samples: [] };
+    const out = computeDerived(empty, { ...plan, stressOnly: true });
+    expect(out.stress.get(D)).toBeNull();
+  });
 });
 
 describe("computeDerived: Năng lượng tuần tự", () => {

@@ -1,0 +1,79 @@
+{
+    "date": "2026-12-08",
+    "algoVersion": "1.5.0",
+    "kinetiq": {
+        "value": 42.9275752938831,
+        "confidence": "full",
+        "provisional": true,
+        "band": "moderate",
+        "parts": [
+            {
+                "key": "recovery",
+                "value": 45.6420275435747,
+                "score": 45.6420275435747,
+                "weight": 0.3,
+                "share": 0.3,
+                "contribution": 13.69260826307241
+            },
+            {
+                "key": "sleep_score",
+                "value": 74,
+                "score": 74,
+                "weight": 0.1,
+                "share": 0.1,
+                "contribution": 7.4
+            },
+            {
+                "key": "sleep_debt",
+                "value": 21.3,
+                "score": 64.5,
+                "weight": 0.1,
+                "share": 0.1,
+                "contribution": 6.45
+            },
+            {
+                "key": "load",
+                "value": 1.592022105922161,
+                "score": 40.797789407783895,
+                "weight": 0.15,
+                "share": 0.15,
+                "contribution": 6.119668411167584
+            },
+            {
+                "key": "recovery_time",
+                "value": 61.22972222222222,
+                "score": 0,
+                "weight": 0.25,
+                "share": 0.25,
+                "contribution": 0
+            },
+            {
+                "key": "stress",
+                "value": -1.450424443821372,
+                "score": 92.65298619643113,
+                "weight": 0.1,
+                "share": 0.1,
+                "contribution": 9.265298619643113
+            }
+        ],
+        "missing": [],
+        "recoveryHours": 61.22972222222222,
+        "recoverySessions": [
+            {
+                "id": "25320512629",
+                "type": "boxing",
+                "name": "Boxing",
+                "endAt": "2026-12-07T12:29:31.000Z",
+                "load": 188.06723,
+                "source": "garmin",
+                "needHours": 72,
+                "hoursSinceEnd": 10.770277777777778,
+                "remainingHours": 61.22972222222222
+            }
+        ],
+        "wakeAt": "2026-12-07T23:15:44.000Z",
+        "flags": [
+            "readiness_uncalibrated"
+        ]
+    }
+}

@@ -67,6 +67,12 @@ export interface GarminEndpoint {
   shape: GarminEndpointShape;
   /** Bảng chuẩn hoá dùng endpoint này (tài liệu cho luồng chuẩn hoá). */
   feeds: readonly string[];
+  /**
+   * Số phụ, thiếu một lần thì lần đồng bộ sau kéo lại: Garmin lỗi 5xx hay hết giờ thì bỏ qua endpoint này
+   * (ghi một cảnh báo; lần đồng bộ vẫn xong với các endpoint còn lại) thay vì làm hỏng cả lần kéo. Khoá sai,
+   * hết hạn hay 429 vẫn dừng như thường.
+   */
+  optional?: boolean;
 }
 
 /** Số lời gọi tối đa của một endpoint `sample` có `coveredFrom` trong một lần kéo (30 ngày ≈ 2 chu kỳ). */
@@ -176,12 +182,14 @@ export const GARMIN_WINDOW_ENDPOINTS: readonly GarminEndpoint[] = [
     // VO2 max theo ngày cập nhật (`generic`, `cycling`).
     key: "vo2max",
     feeds: ["fitness_metrics"],
+    optional: true,
     shape: { kind: "range", build: (s, e) => `/metrics-service/metrics/maxmet/daily/${s}/${e}` },
   },
   {
     // Tuổi thể lực và thành phần tại ngày cuối của lần kéo.
     key: "fitness-age",
     feeds: ["fitness_metrics"],
+    optional: true,
     shape: { kind: "sample", build: (d) => `/fitnessage-service/fitnessage/v2/${d}` },
   },
   {

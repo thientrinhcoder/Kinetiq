@@ -1,8 +1,8 @@
 // Khuyến nghị trong ngày bằng luật cố định (Spec §10). Hàm thuần: cùng đầu vào cho cùng kết quả.
-// Phạm vi: §10.1 không có "khuyên đi khám" và hồ sơ trợ lý; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5; §10.6
-// thở chậm và Năng lượng 14:00 khi người gọi truyền Căng thẳng, Năng lượng tự tính (không truyền thì bỏ và
-// ghi `facts.skipped` như trước). §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`. Luật §10.6 không đổi
-// driver nên không đổi thứ tự ưu tiên §10.1; Năng lượng 14:00 thấp chỉ hạ dòng tập cường độ cao.
+// Phạm vi: §10.1 không có "khuyên đi khám" và hồ sơ trợ lý; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5 (nước và mục tiêu
+// phút cường độ tuần của Garmin); §10.6 thở chậm và Năng lượng 14:00 khi người gọi truyền Căng thẳng, Năng lượng tự
+// tính (không truyền thì bỏ và ghi `facts.skipped`). §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`. Luật §10.6
+// không đổi driver nên không đổi thứ tự ưu tiên §10.1; Năng lượng 14:00 thấp chỉ hạ dòng tập cường độ cao.
 // Thứ tự ưu tiên của driver: ốm → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
 // dải vàng → xanh với ACWR cao → xanh.
 import {
@@ -23,6 +23,7 @@ import {
   SLEEP_ITEMS,
   STRESS_ENERGY_ITEMS,
   TRAINING,
+  intensityGoalItem,
   nutritionItem,
 } from "./copy.js";
 import { RECOMMEND } from "./params.js";
@@ -50,6 +51,12 @@ function validate(input: RecommendInput): void {
     ["Số giờ vận động", input.exerciseHoursToday],
   ];
   for (const [name, v] of nonNeg) if (v !== null && !(Number.isFinite(v) && v >= 0)) bad(`${name} phải là số hữu hạn không âm, nhận ${v}.`);
+  const w = input.intensityWeek;
+  if (w !== null) {
+    if (!DATE.test(w.weekStart) || w.weekStart > input.date) bad(`Đầu tuần phải là ngày YYYY-MM-DD không sau ${input.date}, nhận ${w.weekStart}.`);
+    if (!(Number.isInteger(w.goalMin) && w.goalMin > 0)) bad(`Mục tiêu phút cường độ phải là số nguyên dương, nhận ${w.goalMin}.`);
+    if (!(Number.isInteger(w.doneMin) && w.doneMin >= 0)) bad(`Phút cường độ đã đạt phải là số nguyên không âm, nhận ${w.doneMin}.`);
+  }
   if (input.weightKg !== null && !(Number.isFinite(input.weightKg) && input.weightKg > 0)) {
     bad(`Cân nặng phải là số dương, nhận ${input.weightKg}.`);
   }
@@ -69,12 +76,34 @@ function highStrainStreak(strains: readonly (number | null)[]): number {
   return n;
 }
 
-/** `HH:mm` lùi `hours` giờ, quay vòng 24 giờ (giờ ngủ sau nửa đêm cho hạn cùng ngày dương lịch). */
-function clockMinus(clock: string, hours: number): string {
-  const [h, m] = clock.split(":").map(Number) as [number, number];
-  const total = (((h * 60 + m - hours * 60) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+/** Số ngày còn lại của tuần Thứ Hai–Chủ nhật tính từ `date` (kể cả `date`): Thứ Hai 7, Chủ nhật 1. */
+function daysLeftInWeek(date: string): number {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Chủ nhật
+  return weekday === 0 ? 1 : 8 - weekday;
 }
+
+/**
+ * Kế hoạch buổi vùng 2 bù `remainingMin` phút trong `daysLeft` ngày: ít buổi nhất mà mỗi buổi ≤ 60 phút, chia đều
+ * rồi làm tròn lên bội của 5 phút (không ngắn hơn 20 phút); `null` khi cần nhiều buổi hơn số ngày còn lại.
+ */
+export function intensityMakeUp(remainingMin: number, daysLeft: number): { count: number; minutes: number } | null {
+  const { maxSessionMin, minSessionMin, roundToMin } = RECOMMEND.intensityGoal;
+  const count = Math.ceil(remainingMin / maxSessionMin);
+  if (count > daysLeft) return null;
+  const minutes = Math.max(minSessionMin, Math.ceil(remainingMin / count / roundToMin) * roundToMin);
+  return { count, minutes };
+}
+
+/** Driver mà hôm nay không bù cường độ: ốm, cảnh báo §9, dải đỏ, ngày nhẹ sau chuỗi Strain cao. */
+const HOLD_BACK_DRIVERS: ReadonlySet<RecommendationDriver> = new Set([
+  "illness",
+  "hrv_low_streak",
+  "rhr_high_streak",
+  "resp_high",
+  "recovery_red",
+  "strain_streak",
+]);
 
 const round1 = (v: number): number => Math.min(21, Math.max(0, Math.round(v * 10) / 10));
 const usable = (s: BaselineStats): boolean => s.stage !== "learning" && s.mu !== null && s.sigma !== null;
@@ -126,8 +155,7 @@ export function recommend(input: RecommendInput): Recommendation {
     sleepDebtMin: input.sleepDebtMin,
     sleepConsistency: input.sleepConsistency,
     bedtime: input.bedtime,
-    caffeineCutoff: null,
-    dinnerCutoff: null,
+    intensityWeek: null,
     waterMl: null,
     topSport28d: input.topSport28d,
     skipped,
@@ -213,6 +241,27 @@ export function recommend(input: RecommendInput): Recommendation {
   const text = lowEnergyHighIntensity ? STRESS_ENERGY_ITEMS.lowEnergyTraining : trainingText();
   items.push({ kind: "training", text });
 
+  // §10.5 mục tiêu phút cường độ tuần: thấp hơn dải Hồi phục (§10.1 mục 6), nên ốm, cảnh báo, dải đỏ và chuỗi Strain
+  // cao chỉ báo phần thiếu chứ không gợi ý bù. Đã đạt mục tiêu thì không có dòng (khuyến nghị chỉ nêu việc cần làm).
+  let intensityWeek: RecommendationFacts["intensityWeek"] = null;
+  if (input.intensityWeek === null) skipped.push({ rule: "intensity_goal", reason: SKIPPED_REASONS.intensityGoal });
+  else {
+    const { weekStart, goalMin, doneMin } = input.intensityWeek;
+    const remainingMin = Math.max(0, goalMin - doneMin);
+    intensityWeek = { weekStart, goalMin, doneMin, remainingMin };
+    if (remainingMin > 0) {
+      const holdBack = HOLD_BACK_DRIVERS.has(driver);
+      items.push({
+        kind: "training",
+        text: intensityGoalItem(
+          remainingMin,
+          goalMin,
+          holdBack ? { holdBack: true } : { holdBack: false, sessions: intensityMakeUp(remainingMin, daysLeftInWeek(input.date)) },
+        ),
+      });
+    }
+  }
+
   // §10.3 giấc ngủ.
   if (input.bedtime !== null) items.push({ kind: "sleep", text: SLEEP_ITEMS.bedtime(input.bedtime, input.sleepNeedMin) });
   else skipped.push({ rule: "bedtime", reason: SKIPPED_REASONS.bedtime });
@@ -236,16 +285,14 @@ export function recommend(input: RecommendInput): Recommendation {
     else if (sleepWorst) items.push({ kind: "recovery", text: RECOVERY_ITEMS.nap });
   }
 
-  // §10.5 dinh dưỡng, nước.
+  // §10.5 dinh dưỡng: chỉ có nước.
   const nutrition = RECOMMEND.nutrition;
-  const caffeineCutoff = input.bedtime === null ? null : clockMinus(input.bedtime, nutrition.caffeineHoursBeforeBed);
-  const dinnerCutoff = input.bedtime === null ? null : clockMinus(input.bedtime, nutrition.dinnerHoursBeforeBed);
   const waterMl =
     input.weightKg === null
       ? null
       : Math.round(nutrition.waterMlPerKg * input.weightKg + nutrition.waterMlPerExerciseHour * input.exerciseHoursToday);
   if (input.weightKg === null) skipped.push({ rule: "water", reason: SKIPPED_REASONS.weight });
-  const nutritionText = nutritionItem({ caffeineCutoff, dinnerCutoff, waterMl });
+  const nutritionText = nutritionItem(waterMl);
   if (nutritionText !== null) items.push({ kind: "nutrition", text: nutritionText });
 
   // §10.6 Căng thẳng và Năng lượng tự tính; người gọi chưa truyền thì bỏ như trước E5.
@@ -271,8 +318,7 @@ export function recommend(input: RecommendInput): Recommendation {
   skipped.push({ rule: "journal_habits", reason: SKIPPED_REASONS.journalHabits });
 
   const facts = emptyFacts();
-  facts.caffeineCutoff = caffeineCutoff;
-  facts.dinnerCutoff = dinnerCutoff;
+  facts.intensityWeek = intensityWeek;
   facts.waterMl = waterMl;
   if (stressFacts !== undefined) facts.stress = stressFacts;
   if (energyFactsOut !== undefined) facts.energy = energyFactsOut;

@@ -58,7 +58,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `sleeps` | Giấc ngủ chính của đêm | `(user_id, source, sleep_date)` |
 | `hr_samples` | Chuỗi nhịp tim trong ngày | khoá chính `(user_id, source, ts)` |
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
-| `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
+| `scores` | Điểm Hồi phục, Giấc ngủ, Strain, Trạng thái tập luyện, Sẵn sàng tập | `(user_id, score_date, kind, algo_version)` |
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
 | `profiles` | Hồ sơ: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng, chiều cao, hút thuốc | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
@@ -156,8 +156,9 @@ của ngày); `vendor_score` (Sleep Score của Garmin, chỉ hiển thị). T�
 `start_at`; `duration_seconds`; `distance_m`; `avg_hr_bpm`, `max_hr_bpm`; `hr_zone_1_seconds` …
 `hr_zone_5_seconds` (Strain dự phòng). Index `(user_id, start_at)`.
 
-**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`); `value numeric` (Hồi phục, Giấc
-ngủ trong 0–100, Strain trong 0–21); `algo_version` (semver); `confidence` (`provisional` khi nền có
+**`scores`**: `score_date`; `kind` (`recovery`, `sleep`, `strain`, `training_status`, `readiness`); `value numeric` (Hồi phục, Giấc
+ngủ, Sẵn sàng tập trong 0–100, Strain trong 0–21, Trạng thái tập luyện là ACWR; Căng thẳng không nằm ở
+đây mà ở `derived_days`); `algo_version` (semver); `confidence` (`provisional` khi nền có
 7–13 ngày, `full` từ 14 ngày; dưới 7 ngày thì không có dòng điểm); `components jsonb not null`
 (mặc định `{}`): thành phần, trọng số và cờ chất lượng (`flags`) ghi cùng lúc với điểm để lời giải thích
 luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết định. Khác `algo_version` thì lưu song
@@ -609,6 +610,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0017_profiles_height_smoking.sql` | Cột `profiles.height_cm` (CHECK 100–230), `smoking_status` (CHECK theo bốn giá trị, mặc định `unspecified`), `smoking_quit_year` (CHECK 1900 đến năm hiện tại và chỉ đi với `former`); RLS của `profiles` giữ nguyên |
 | `0018_lab_results.sql` | Bảng `lab_results` (kết quả xét nghiệm, CHECK `analyte` 13 mã và `source`, chỉ mục `(user_id, measured_on desc)`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0009 |
 | `0019_lab_extract_usage.sql` | Bảng `lab_extract_usage` (bộ đếm lượt đọc phiếu khám theo người theo ngày, khoá chính `(user_id, day)`, CHECK `count >= 0`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0018 |
+| `0020_scores_training_status_readiness_kinds.sql` | `scores_kind_check` nhận thêm `training_status` và `readiness` (năm loại điểm); chỉ nới ràng buộc, không đụng dòng đã có. Lấp lịch sử: `scores:recompute` trên khoảng đã đồng bộ; lùi lại: xoá dòng hai loại mới rồi trả ràng buộc về ba loại |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

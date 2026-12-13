@@ -5,6 +5,7 @@ import {
   ExtractLabResultsResponseSchema,
   GarminConnectRequestSchema,
   HealthResponseSchema,
+  ReadinessDaySchema,
   METRIC_SCREEN_RESPONSE_SCHEMAS,
   MetricCatalogResponseSchema,
   LabExtractStatusResponseSchema,
@@ -18,6 +19,7 @@ import {
   SyncRunSchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  TrainingStatusDaySchema,
   TrendResponseSchema,
   type MetricScreen,
   type MetricScreenResponseMap,
@@ -85,6 +87,20 @@ export const endpoints = {
       method: "GET",
       path: `/api/scores/${encodeURIComponent(date)}`,
       response: ScoreDaySchema,
+    }),
+  /** Trạng thái tập luyện một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
+  trainingStatusDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/training-status/${encodeURIComponent(date)}`,
+      response: TrainingStatusDaySchema,
+    }),
+  /** Sẵn sàng tập một ngày (`YYYY-MM-DD`, giờ Việt Nam) của người đang đăng nhập. */
+  readinessDay: (date: string) =>
+    defineEndpoint({
+      method: "GET",
+      path: `/api/readiness/${encodeURIComponent(date)}`,
+      response: ReadinessDaySchema,
     }),
   /** Tóm tắt một ngày (`?date=YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam) của người đang đăng nhập. */
   today: defineEndpoint({ method: "GET", path: "/api/today", response: TodayResponseSchema }),

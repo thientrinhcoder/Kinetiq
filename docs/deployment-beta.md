@@ -150,6 +150,12 @@ dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api`.
 trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi
 lược đồ, hoặc khôi phục snapshot.
 
+**Đừng rollback riêng API hay web về image cũ khi DB đã có dòng điểm từ 1.3.0 trở lên** (Trạng thái tập
+luyện, Sẵn sàng tập). `ScoreKindSchema` của API cũ không nhận `training_status`, `readiness`: ngày chỉ có dòng
+1.3.0+ (mọi ngày đồng bộ sau lần deploy đó) làm `/api/today` và `/api/scores` trả 500. Web cũ cũng không đọc được
+`TodayResponse` mới (enum ô chỉ số và `facts` đã đổi), nên API và web luôn đi cùng nhau. Rollback qua mốc này phải đổi cả
+cụm (api, web, worker) kèm khôi phục DB từ bản sao lưu hoặc snapshot trước migration; chỉ đổi digest là không đủ.
+
 **Rollback cả commit.** `gh run rerun <run-id>` trên lượt chạy của commit đó; nó cài lại `compose.yaml` và
 site block của commit ấy.
 
@@ -158,6 +164,63 @@ lại điểm: lúc khởi động, worker xếp job tính lại lịch sử cho
 (`apps/worker/src/main.ts`). Trong lúc chờ, API trả phiên bản mới nhất đang có. Muốn xếp lại thủ công:
 `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js`. Thêm `-- --force` để tính lại cả người
 đã có điểm ở phiên bản hiện hành.
+
+**Deploy lần đầu có Trạng thái tập luyện, Sẵn sàng tập (và Căng thẳng, Năng lượng tính lại ở `derived_days`) (`algo_version` 1.7.0).** Migration chạy tự động ở bước 5
+của job deploy, nhưng các cột mới (`activities.training_load`, `daily_metrics.hrv_status`, cột stress, calo và mục tiêu của
+`daily_metrics`, bảng `fitness_metrics`) null với dữ liệu đã đồng bộ trước đó. Worker khởi động ngay sau
+migration và tính lại lịch sử 1.7.0 trên dữ liệu thiếu đó (tải buổi rơi về TRIMP, HRV Status và VO2 max coi như không rõ),
+rồi lần khởi động sau bỏ qua vì người đã có điểm 1.7.0. Vì vậy sau deploy phải chuẩn hoá lại và lấp dữ liệu, theo thứ tự:
+
+1. Lấy người dùng và khoảng ngày có bản thô (bằng `postgres`, bỏ qua RLS):
+
+   ```bash
+   dc exec -T postgres psql -U postgres -d kinetiq -c \
+     "select user_id, min(window_start) as tu, max(window_end) as den from raw_payloads where source = 'garmin' group by user_id"
+   ```
+
+2. Chuẩn hoá lại từng người trên toàn khoảng đó. Lệnh tự xếp job tính lại lịch sử 1.7.0 có `force` từ `--from` tới ngày dữ
+   liệu muộn nhất (mỗi lượt có mã riêng nên không bị coi là trùng lượt khởi động của worker); worker đang chạy sẽ ghi đè
+   điểm tạm:
+
+   ```bash
+   dc exec kinetiq-worker node dist/scripts/renormalize.js --user <user_id> --from <tu> --to <den>
+   ```
+
+   Chuẩn hoá nhiều khoảng cho một người thì thêm `--no-recompute`, rồi chạy một lần
+   `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js --force`.
+3. Lấp VO2 max và tuổi thể lực: hai nhóm này chưa có trong `raw_payloads` cũ, chỉ có khi kéo lại từ Garmin. Kéo 30 ngày
+   gần nhất (giới hạn của một lần kéo), từng người; mỗi ngày đổi được xếp tính lại tới hôm nay:
+
+   ```bash
+   dc exec kinetiq-worker node dist/scripts/sync-once.js --user <user_id> --from <hôm nay − 29> --to <hôm nay>
+   ```
+
+   Ngày xa hơn 30 ngày không có VO2 max cho tới khi đồng bộ định kỳ thu được số mới; nhãn Trạng thái tập luyện ở đó dùng
+   "không rõ" cho thành phần này. Garmin giới hạn tần suất theo key: kéo lần lượt từng người, không song song.
+   Không cần xếp thứ tự thủ công giữa Căng thẳng và điểm: Sẵn sàng tập đọc Căng thẳng của ngày hôm trước từ
+   `derived_days`, và worker tự tính Căng thẳng của đúng các ngày đó trước khi tính điểm (job `recompute-scores` và từng
+   lô `recompute-history`), còn Năng lượng, vốn đọc Hồi phục, tính sau điểm ở job `recompute-derived`. Chạy tay
+   `scores-recompute-all.js --force` hay `scores:recompute` đều đúng thứ tự đó; `derived-recompute.js` chỉ cần khi muốn
+   tính lại riêng Căng thẳng và Năng lượng.
+4. Kiểm: `dc logs kinetiq-worker | grep recompute-history` thấy các lô xong, rồi mở màn Hôm nay của một người và xem điểm
+   Trạng thái tập luyện không còn cờ `trimp_fallback_used` ở ngày có buổi tập.
+
+**Lưu ý khi chạy thử worker (đã gặp ở lần chạy thử).**
+
+- Tắt lịch đồng bộ Garmin: đặt `KINETIQ_WORKER_DISABLE_SCHEDULE=1` (hoặc `true`) trong môi trường của worker thử
+  (xem `apps/worker/.env.example`). Worker khi đó không đăng ký lịch `sync-schedule`, không chạy cron của pg-boss và
+  không nhận job nhịp, nên không tự gọi Garmin theo giờ; `sync-user` đẩy tay, các job tính lại vẫn chạy. Dòng log
+  khởi động ghi rõ lịch đã tắt. Bỏ biến này ở môi trường thật.
+- Worker chỉ tự xếp tính lại lịch sử khi người đó chưa có dòng điểm nào của phiên bản mới (`ALGO_VERSION`). Người đã có
+  điểm phiên bản đó, dù thiếu hay cũ, không được tự tính lại: dùng `renormalize.js` (tự xếp tính lại có `force`) hoặc
+  `scores-recompute-all.js --force`.
+- Job `recompute-scores` cũ còn treo trong hàng đợi sẽ chạy ngay khi worker khởi động, kể cả khi đang chạy thử trên
+  database có sẵn. Trước khi bật worker thử, kiểm hàng đợi (`select name, state, count(*) from pgboss.job group by 1, 2`)
+  và dọn job không mong muốn.
+- Kiểm chứng chuẩn hoá lại bằng cờ `--compare` của `renormalize.js`: lệnh in băm nội dung chín bảng chuẩn hoá trước và
+  sau khi chuẩn hoá lại. Băm giống nhau thì mã thoát 0 (chuẩn hoá lại tất định, không đổi gì); khác nhau thì mã thoát
+  1. Khác là đúng mong đợi ở lượt đầu lấp cột mới, nhưng chạy lại lần hai trên cùng khoảng mà vẫn khác là dấu hiệu
+  chuẩn hoá không tất định, cần điều tra trước khi tin điểm đã tính.
 
 **Sao lưu.** Lightsail chụp snapshot toàn đĩa mỗi ngày (cấu hình của Rikkaus), gồm cả volume Postgres của
 Kinetiq. Bản dump mang đi được:

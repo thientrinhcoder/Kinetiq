@@ -133,6 +133,11 @@ export interface DerivedPlan {
   startCarry: EnergyCarry | null;
   /** Ngày ghi lại Căng thẳng, trong `[begin, today]`. */
   stressDates: ReadonlySet<string>;
+  /**
+   * Chỉ tính Căng thẳng của `stressDates`, bỏ qua Năng lượng và chuỗi số dư (Căng thẳng không đọc điểm nên tính được
+   * trước `recompute-scores`; Năng lượng đọc Hồi phục nên phải tính sau).
+   */
+  stressOnly?: boolean;
 }
 
 export interface EnergyResult {
@@ -199,6 +204,7 @@ export function computeDerived(data: DerivedDataset, plan: DerivedPlan): Derived
   let lastHr: DerivedHrParams | null = null;
 
   for (const date of datesBetween(plan.begin, plan.today)) {
+    if (plan.stressOnly && !plan.stressDates.has(date)) continue;
     const { window, closed } = derivedWindow(date, data.sleeps, data.dataUntil);
     const from = lowerBound(data.samples, window.start.getTime() - SAMPLE_PAD_MS);
     const to = lowerBound(data.samples, window.end.getTime() + SAMPLE_PAD_MS);
@@ -266,6 +272,7 @@ export function computeDerived(data: DerivedDataset, plan: DerivedPlan): Derived
       }
     }
 
+    if (plan.stressOnly) continue;
     if (!chainOpen) {
       out.energy.set(date, null);
       continue;

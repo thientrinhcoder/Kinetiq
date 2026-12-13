@@ -8,6 +8,7 @@ import { createBoss } from "./boss.js";
 import { HANDLERS, type HandlerRegistration } from "./handlers/index.js";
 import { assertQueuesExist } from "./queues.js";
 import { resolveHistoryAlgoVersion } from "./scores/history-algo-version.js";
+import { bossOverridesFor, handlersFor, isScheduleDisabled } from "./schedule/schedule-switch.js";
 import { startPendingHistoryRecomputes } from "./scores/history-recompute.js";
 
 /** Thời gian chờ job đang chạy xong khi tắt; hết hạn thì job hết hạn theo `expireInSeconds` và chạy lại. */
@@ -24,8 +25,13 @@ export interface RunningWorker {
 export async function startWorker(
   connectionString: string,
   handlers: readonly HandlerRegistration[] = HANDLERS,
+  env: NodeJS.ProcessEnv = process.env,
 ): Promise<RunningWorker> {
-  const boss = createBoss(connectionString);
+  const scheduleDisabled = isScheduleDisabled(env);
+  if (scheduleDisabled) {
+    console.log("[worker] lịch đồng bộ đã tắt (KINETIQ_WORKER_DISABLE_SCHEDULE): không đăng ký lịch, không nhận job nhịp");
+  }
+  const boss = createBoss(connectionString, bossOverridesFor(scheduleDisabled));
   boss.on("error", (error) => console.error("[worker] pg-boss lỗi:", error.message));
   const database = createDatabase(connectionString);
   try {
@@ -38,7 +44,7 @@ export async function startWorker(
       throw error;
     });
     await assertQueuesExist(boss, handlers.map((h) => h.queue));
-    for (const handler of handlers) await handler.register({ boss, database });
+    for (const handler of handlersFor(handlers, scheduleDisabled)) await handler.register({ boss, database });
   } catch (error) {
     await boss.stop({ graceful: false }).catch(() => undefined);
     await database.pool.end().catch(() => undefined);
@@ -57,7 +63,7 @@ async function main(): Promise<void> {
   const url = process.env.KINETIQ_DATABASE_URL;
   if (!url?.trim()) throw new Error("Thiếu KINETIQ_DATABASE_URL (xem apps/worker/.env.example)");
   const worker = await startWorker(url);
-  console.log(`[worker] đã chạy, pid ${process.pid}, hàng đợi: ${HANDLERS.map((h) => h.queue).join(", ")}`);
+  console.log(`[worker] đã chạy, pid ${process.pid}, hàng đợi: ${handlersFor(HANDLERS, isScheduleDisabled()).map((h) => h.queue).join(", ")}`);
   for (const signal of ["SIGTERM", "SIGINT"] as const) {
     process.once(signal, () => {
       console.log(`[worker] nhận ${signal}, đang tắt êm`);

@@ -10,6 +10,8 @@ export * from "./sources.js";
 export * from "./score-common.js";
 export * from "./today.js";
 export * from "./scores.js";
+export * from "./training-status.js";
+export * from "./readiness.js";
 export * from "./metric-catalog.js";
 export * from "./derived.js";
 export * from "./metrics.js";
