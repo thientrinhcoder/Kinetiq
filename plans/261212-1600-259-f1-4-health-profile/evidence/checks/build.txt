@@ -1,0 +1,64 @@
+$ pnpm run build   # 10:39 13/12/2026, HEAD 6826e36
+$ pnpm -r build
+Scope: 9 of 10 workspace projects
+packages/contracts build$ tsc -p tsconfig.build.json && node dist/fixtures/index.js
+packages/db build$ tsc -p tsconfig.build.json
+packages/contracts build: Done
+packages/db build: Done
+packages/scoring build$ tsc -p tsconfig.build.json
+packages/sources build$ tsc -p tsconfig.build.json
+packages/sources build: Done
+packages/scoring build: Done
+apps/web build$ next build
+apps/worker build$ tsc -p tsconfig.build.json
+apps/web build: ▲ Next.js 16.4.6 (Turbopack)
+apps/web build: - Environments: .env.local
+apps/worker build: Done
+apps/web build: ✓ Running next.config.ts took 1357ms
+apps/web build:   Creating an optimized production build ...
+apps/web build: ✓ Compiled successfully in 2.3s
+apps/web build:   Running TypeScript ...
+apps/web build:   Finished TypeScript in 2.4s ...
+apps/web build:   Collecting page data using 9 workers ...
+apps/web build:   Generating static pages using 9 workers (0/27) ...
+apps/web build:   Generating static pages using 9 workers (6/27) 
+apps/web build:   Generating static pages using 9 workers (13/27) 
+apps/web build:   Generating static pages using 9 workers (20/27) 
+apps/web build: ✓ Generating static pages using 9 workers (27/27) in 284ms
+apps/web build:   Finalizing page optimization ...
+apps/web build: Route (app)
+apps/web build: ┌ ƒ /
+apps/web build: ├ ○ /_not-found
+apps/web build: ├ ○ /chi-so
+apps/web build: ├ ○ /chi-so/giac-ngu
+apps/web build: ├ ƒ /dang-nhap
+apps/web build: ├ ƒ /diem/[ngay]/[loai]
+apps/web build: ├ ○ /doi-mat-khau
+apps/web build: ├ ○ /manifest.webmanifest
+apps/web build: ├ ○ /moi
+apps/web build: ├ ○ /nhat-ky
+apps/web build: ├ ○ /offline
+apps/web build: ├ ○ /quan-tri
+apps/web build: ├ ○ /thu-dang-nhap
+apps/web build: ├ ○ /thu-diem
+apps/web build: ├ ○ /thu-diem-dai
+apps/web build: ├ ○ /thu-dong-bo
+apps/web build: ├ ○ /thu-garmin
+apps/web build: ├ ƒ /thu-hom-nay
+apps/web build: ├ ○ /thu-pwa
+apps/web build: ├ ○ /thu-quan-tri
+apps/web build: ├ ○ /thu-thanh-phan
+apps/web build: ├ ƒ /toi
+apps/web build: ├ ƒ /toi/garmin
+apps/web build: ├ ƒ /toi/ho-so
+apps/web build: ├ ƒ /toi/xet-nghiem
+apps/web build: ├ ƒ /toi/xet-nghiem/[id]
+apps/web build: ├ ƒ /toi/xet-nghiem/them
+apps/web build: └ ○ /tro-ly
+apps/web build: ○  (Static)   prerendered as static content
+apps/web build: ƒ  (Dynamic)  server-rendered on demand
+apps/web build: Done
+apps/api build$ tsc -p tsconfig.build.json && node dist/openapi/generate-openapi.js
+apps/api build: Đã ghi /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/openapi.json
+apps/api build: Done
+exit=0

@@ -1,0 +1,26 @@
+-- select count(*) from pg_namespace where nspname='pgboss' (chưa chạy queue:migrate)
+0
+(Dùng tài khoản Minh Anh để giữ Lan chưa có dòng profiles cho MT-262-02)
+### PUT heightCm 170
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: B.jar [redacted]) body: {"heightCm":170}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":170,"smokingStatus":"unspecified","smokingQuitYear":null}
+HTTP 200
+
+### PUT weightKg 68
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: B.jar [redacted]) body: {"weightKg":68}
+{"error":{"code":"SERVICE_UNAVAILABLE","message":"Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút."}}
+HTTP 503
+
+-- select height_cm, weight_kg, updated_at from profiles where user_id=<ANH_ID>
+170||2026-12-13 03:41:46.409554+00
+-- pnpm --filter @kinetiq/worker queue:migrate
+Đã tạo hàng đợi: sync-user, recompute-scores, sync-schedule, history-backfill, recompute-history
+Quyền: kinetiq_app có USAGE và DML trên mọi bảng, không CREATE, không sở hữu đối tượng nào
+### PUT weightKg 68 (sau queue:migrate)
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: B.jar [redacted]) body: {"weightKg":68}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":68,"heightCm":170,"smokingStatus":"unspecified","smokingQuitYear":null}
+HTTP 200
+
+-- select height_cm, weight_kg from profiles where user_id=<ANH_ID>; count job recompute-scores của Minh Anh
+170|68
+1

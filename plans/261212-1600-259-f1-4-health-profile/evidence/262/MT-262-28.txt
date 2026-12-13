@@ -1,0 +1,62 @@
+$ jq ".components.schemas.Profile.properties | {heightCm, smokingStatus, smokingQuitYear}" apps/api/openapi.json
+{
+  "heightCm": {
+    "anyOf": [
+      {
+        "type": "number",
+        "minimum": 100,
+        "maximum": 230
+      },
+      {
+        "type": "null"
+      }
+    ]
+  },
+  "smokingStatus": {
+    "$ref": "#/components/schemas/SmokingStatus"
+  },
+  "smokingQuitYear": {
+    "anyOf": [
+      {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 9007199254740991
+      },
+      {
+        "type": "null"
+      }
+    ]
+  }
+}
+$ jq ".components.schemas.UpdateProfileRequest.properties | {heightCm, smokingStatus, smokingQuitYear}" apps/api/openapi.json
+{
+  "heightCm": {
+    "anyOf": [
+      {
+        "type": "number",
+        "minimum": 100,
+        "maximum": 230
+      },
+      {
+        "type": "null"
+      }
+    ]
+  },
+  "smokingStatus": {
+    "$ref": "#/components/schemas/SmokingStatus"
+  },
+  "smokingQuitYear": {
+    "anyOf": [
+      {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 9007199254740991
+      },
+      {
+        "type": "null"
+      }
+    ]
+  }
+}
+$ jq .components.schemas.SmokingStatus apps/api/openapi.json
+{"type":"string","enum":["never","former","current","unspecified"]}

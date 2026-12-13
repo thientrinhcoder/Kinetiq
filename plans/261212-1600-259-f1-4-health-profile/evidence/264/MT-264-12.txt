@@ -1,0 +1,20 @@
+### measuredOn 05/12/2026
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"05/12/2026","source":"manual","items":[{"analyte":"hba1c","value":6.1,"unit":"%"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"measuredOn","message":"Ngày đo phải có dạng YYYY-MM-DD, ví dụ 2026-12-05."}]}}
+HTTP 400
+
+### source scan
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-12-05","source":"scan","items":[{"analyte":"hba1c","value":6.1,"unit":"%"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"source","message":"Nguồn chỉ nhận manual hoặc photo."}]}}
+HTTP 400
+
+### value chuỗi
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-12-05","source":"manual","items":[{"analyte":"hba1c","value":"6.1","unit":"%"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.0.value","message":"Dòng 1: Giá trị phải là một số."}]}}
+HTTP 400
+
+### analyte glucose
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-12-05","source":"manual","items":[{"analyte":"glucose","value":6.1,"unit":"mmol/L"}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.0.analyte","message":"Dòng 1: Chỉ số không nằm trong danh mục."}]}}
+HTTP 400
+

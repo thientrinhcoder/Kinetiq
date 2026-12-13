@@ -1,0 +1,23 @@
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+2
+### PUT {"birthYear":1990}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"birthYear":1990}
+{"birthYear":1990,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":70,"heightCm":168,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+3
+### PUT {"sex":"female"}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"sex":"female"}
+{"birthYear":1990,"sex":"female","sleepNeedBaseMin":null,"weightKg":70,"heightCm":168,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+4
+### PUT {"sleepNeedBaseMin":450}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"sleepNeedBaseMin":450}
+{"birthYear":1990,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":168,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+5

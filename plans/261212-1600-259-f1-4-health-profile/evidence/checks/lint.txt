@@ -1,0 +1,26 @@
+$ pnpm lint   # 10:47 13/12/2026, HEAD 6826e36
+$ pnpm -r lint
+Scope: 9 of 10 workspace projects
+packages/contracts lint$ eslint .
+packages/db lint$ eslint .
+tools/garmin-fake lint$ eslint .
+tools/garmin-spike lint$ eslint .
+tools/garmin-fake lint: Done
+tools/garmin-spike lint: Done
+packages/contracts lint: Done
+packages/db lint: Done
+packages/scoring lint$ eslint .
+packages/sources lint$ eslint .
+packages/sources lint: Done
+packages/scoring lint: Done
+apps/worker lint$ eslint .
+apps/web lint$ eslint .
+apps/worker lint: Done
+apps/web lint: /Volumes/MacMini_Data 3/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/web/src/components/garmin/garmin-key-form.tsx
+apps/web lint:   114:5  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+apps/web lint: ✖ 1 problem (0 errors, 1 warning)
+apps/web lint:   0 errors and 1 warning potentially fixable with the `--fix` option.
+apps/web lint: Done
+apps/api lint$ eslint .
+apps/api lint: Done
+exit=0

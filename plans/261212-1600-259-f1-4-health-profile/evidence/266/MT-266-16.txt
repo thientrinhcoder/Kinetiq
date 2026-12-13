@@ -1,0 +1,33 @@
+Chế độ khoá GIẢ (ANTHROPIC_API_KEY=sai, LAB_EXTRACT_DAILY_LIMIT=3): yêu cầu qua được bước tính lượt sẽ gọi Claude, nhận lỗi xác thực và trả 503 kèm hoàn lượt. Ca này chỉ kiểm phần đếm lượt, không cần Claude đọc thành công.
+-- select user_id, day, count from lab_extract_usage
+<LAN_ID>|2026-12-13|3
+### Minh Anh gửi ảnh hợp lệ khi Lan đã hết lượt
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: B.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"SERVICE_UNAVAILABLE","message":"Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay."}}
+HTTP 503
+
+-- select user_id, day, count from lab_extract_usage
+<LAN_ID>|2026-12-13|3
+<ANH_ID>|2026-12-13|0
+### Minh Anh GET status
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: B.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":3}
+HTTP 200
+
+-- log API mới:
+[Nest] 60209  - 12/13/2026, 10:48:46 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<ANH_ID> size=1455903B ms=851 kind=unavailable upstream=401
+[Nest] 60209  - 12/13/2026, 10:48:46 AM   ERROR [ApiExceptionFilter] ApiException: Api Exception
+    at LabExtractService.extract (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/lab-extract.service.js:81:19)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/node_modules/.pnpm/@nestjs+core@12.6.3_@nestjs+common@12.6.3_reflect-metadata@0.2.2_rxjs@7.8.2__@nestjs+pl_1156b16e735556f5212cc9ecf8eb2f44/node_modules/@nestjs/core/router/router-execution-context.js:88:48 {
+  response: {
+    error: {
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay.'
+    }
+  },
+  status: 503,
+  options: undefined,
+  cause: undefined,
+  errorCode: undefined
+}

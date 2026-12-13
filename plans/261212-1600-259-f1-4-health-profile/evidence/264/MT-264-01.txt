@@ -1,0 +1,5 @@
+### GET (Lan)
+$ curl -X GET http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted])
+{"results":[]}
+HTTP 200
+

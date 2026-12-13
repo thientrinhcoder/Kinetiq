@@ -1,0 +1,9 @@
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1988|female|450|70|230|former|2026|2026-12-13 03:42:15.804+00
+### PUT {"heightCm":null}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":null}
+{"birthYear":1988,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":null,"smokingStatus":"former","smokingQuitYear":2026}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1988|female|450|70||former|2026|2026-12-13 03:42:16.068+00

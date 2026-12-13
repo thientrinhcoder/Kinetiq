@@ -1,0 +1,18 @@
+### [không cookie] GET status
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: -.jar [redacted])
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+
+### [không cookie] POST extract
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+### [mật khẩu tạm] GET status
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: C.jar [redacted])
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+
+### [mật khẩu tạm] POST extract
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: C.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+

@@ -1,0 +1,14 @@
+-- [postgres] insert into lab_extract_usage(user_id, day, count) values ('<LAN_ID>','2026-12-10',2),('<ANH_ID>','2026-12-10',1)
+INSERT 0 2
+-- [postgres] select count(*) from lab_extract_usage
+2
+-- [kinetiq_app] select * from lab_extract_usage
+-- [kinetiq_app] select count(*) from lab_extract_usage
+0
+-- [kinetiq_app] begin; select set_config('app.user_id','<LAN_ID>',true), set_config('app.role','member',true); select user_id, day, count from lab_extract_usage; insert into lab_extract_usage(user_id, day, count) values ('<ANH_ID>','2026-12-11',1); rollback;
+BEGIN
+<LAN_ID>|member
+<LAN_ID>|2026-12-10|2
+ERROR:  new row violates row-level security policy for table "lab_extract_usage"
+-- [postgres] delete from lab_extract_usage where day='2026-12-10'
+DELETE 2

@@ -1,0 +1,6 @@
+-- insert into lab_results(user_id, measured_on, analyte, value, unit, source) values ('<LAN_ID>', '2026-12-05', 'glucose', 5, 'mmol/L', 'manual')
+ERROR:  new row for relation "lab_results" violates check constraint "lab_results_analyte_check"
+DETAIL:  Failing row contains (30935068-9e55-4c35-bd70-ca3ab09a7f5f, <LAN_ID>, 2026-12-05, glucose, null, 5, mmol/L, null, null, null, null, manual, 2026-12-13 03:44:34.23096+00, 2026-12-13 03:44:34.23096+00).
+-- insert into lab_results(user_id, measured_on, analyte, value, unit, source) values ('<LAN_ID>', '2026-12-05', 'glucose_fasting', 5, 'mmol/L', 'scan')
+ERROR:  new row for relation "lab_results" violates check constraint "lab_results_source_check"
+DETAIL:  Failing row contains (27058813-fc5c-4704-8e13-689cde5684a4, <LAN_ID>, 2026-12-05, glucose_fasting, null, 5, mmol/L, null, null, null, null, scan, 2026-12-13 03:44:34.27763+00, 2026-12-13 03:44:34.27763+00).

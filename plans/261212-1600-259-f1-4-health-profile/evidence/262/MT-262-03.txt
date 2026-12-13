@@ -1,0 +1,5 @@
+### GET
+$ curl -X GET http://localhost:4953/api/me/profile (cookie: A.jar [redacted])
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":172,"smokingStatus":"former","smokingQuitYear":2019}
+HTTP 200
+

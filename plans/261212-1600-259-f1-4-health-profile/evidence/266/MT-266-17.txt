@@ -1,0 +1,33 @@
+Chế độ khoá GIẢ (ANTHROPIC_API_KEY=sai, LAB_EXTRACT_DAILY_LIMIT=3): yêu cầu qua được bước tính lượt sẽ gọi Claude, nhận 401 và trả 503 kèm hoàn lượt. Kiểm bằng cách sửa day của dòng thành 2026-12-12 (không đổi giờ máy).
+-- update lab_extract_usage set count = 3 where user_id='<LAN_ID>' and day='2026-12-13'
+UPDATE 1
+### Lan gửi khi count hôm nay = 3
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+HTTP 429
+
+-- update lab_extract_usage set day = '2026-12-12' where user_id='<LAN_ID>' and day='2026-12-13'
+UPDATE 1
+-- select user_id, day, count from lab_extract_usage where user_id='<LAN_ID>' order by day
+<LAN_ID>|2026-12-12|3
+### GET status sau khi chuyển dòng sang 2026-12-12
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":3}
+HTTP 200
+
+### Lan gửi lại
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"SERVICE_UNAVAILABLE","message":"Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay."}}
+HTTP 503
+
+-- select user_id, day, count from lab_extract_usage where user_id='<LAN_ID>' order by day
+<LAN_ID>|2026-12-12|3
+<LAN_ID>|2026-12-13|0
+-- Biên 17:00 UTC: không đổi được giờ máy; hàm todayInVietnam (apps/api/src/today/today-date.ts):
+5:export function todayInVietnam(now: Date = new Date()): string {
+6-  return new Date(now.getTime() + VIETNAM_OFFSET_MS).toISOString().slice(0, 10);
+7-}
+8-
+9-/** Ngày `date` lùi hoặc tiến `days` ngày; `date` đã kiểm dạng `YYYY-MM-DD`. */
+10-export function shiftDate(date: string, days: number): string {
+11-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);

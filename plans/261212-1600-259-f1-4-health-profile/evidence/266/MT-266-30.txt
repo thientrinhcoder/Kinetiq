@@ -1,0 +1,14 @@
+API chạy với khoá GIẢ (ANTHROPIC_API_KEY=sai), giới hạn 3. Lượt của A được tính rồi hoàn vì Claude trả 401; kiểm rằng dòng của B không đổi và không có dòng nào mang user_id của B được tạo/tăng.
+-- select user_id, day, count, updated_at from lab_extract_usage order by user_id, day
+<ANH_ID>|2026-12-13|0|2026-12-13 03:48:46.323+00
+<LAN_ID>|2026-12-12|3|2026-12-13 03:48:59.852+00
+<LAN_ID>|2026-12-13|1|2026-12-13 03:49:12.247+00
+### A gửi ảnh kèm trường userId = <ANH_ID>
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true --form-string userId=<ANH_ID> 
+{"error":{"code":"SERVICE_UNAVAILABLE","message":"Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay."}}
+HTTP 503
+
+-- select user_id, day, count, updated_at from lab_extract_usage order by user_id, day
+<ANH_ID>|2026-12-13|0|2026-12-13 03:48:46.323+00
+<LAN_ID>|2026-12-12|3|2026-12-13 03:48:59.852+00
+<LAN_ID>|2026-12-13|1|2026-12-13 03:49:12.884+00

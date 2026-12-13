@@ -1,0 +1,22 @@
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+|unspecified|||172|former|2019|2026-12-13 03:42:04.435092+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+0
+### PUT heightCm 175
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":175}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":175,"smokingStatus":"former","smokingQuitYear":2019}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+|unspecified|||175|former|2019|2026-12-13 03:42:04.593+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+0
+### PUT smokingStatus current
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"current","smokingQuitYear":null}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":175,"smokingStatus":"current","smokingQuitYear":null}
+HTTP 200
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+|unspecified|||175|current||2026-12-13 03:42:04.694+00
+-- select count(*) from pgboss.job where name='recompute-scores' and data->>'userId'='<LAN_ID>'
+0

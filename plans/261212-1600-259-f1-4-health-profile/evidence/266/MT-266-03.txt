@@ -1,0 +1,15 @@
+### tệp văn bản đổi đuôi .jpg
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@note.jpg --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay.","details":[{"path":"file","message":"Kinetiq chỉ đọc ảnh JPEG, PNG, WebP hoặc tệp PDF. Hãy chọn tệp khác hoặc nhập tay."}]}}
+HTTP 400
+
+### ảnh, thiếu consent
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg 
+{"error":{"code":"VALIDATION_FAILED","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp.","details":[{"path":"consent","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp."}]}}
+HTTP 400
+
+### ảnh, consent=false
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=false 
+{"error":{"code":"VALIDATION_FAILED","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp.","details":[{"path":"consent","message":"Cần đồng ý gửi phiếu tới Claude API (Anthropic) để đọc số trước khi gửi tệp."}]}}
+HTTP 400
+

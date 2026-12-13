@@ -1,0 +1,23 @@
+Chế độ khoá GIẢ (ANTHROPIC_API_KEY=sai, LAB_EXTRACT_DAILY_LIMIT=3): yêu cầu qua được bước tính lượt sẽ gọi Claude, nhận 401 và trả 503 kèm hoàn lượt. Biến thể: kỳ vọng gốc '1 yêu cầu 200, 5 yêu cầu 429, count = 3' trở thành '1 yêu cầu qua bước tính lượt (503 vì khoá giả, lượt được hoàn), 5 yêu cầu 429'. Tính nguyên tử của bộ đếm vẫn được kiểm.
+-- update lab_extract_usage set count = 2 where user_id='<LAN_ID>' and day='2026-12-13'
+UPDATE 1
+-- select user_id, day, count from lab_extract_usage where user_id='<LAN_ID>'
+<LAN_ID>|2026-12-13|2
+$ seq 1 6 | xargs -P 6 -I{} curl -s -o r{}.json -w '{} %{http_code}\n' -b A.jar -F file=@photo-1mb.jpg --form-string consent=true http://localhost:4953/api/me/lab-results/extract
+1 429
+2 429
+3 429
+4 429
+5 503
+6 429
+1: {"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+2: {"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+3: {"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+4: {"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+5: {"error":{"code":"SERVICE_UNAVAILABLE","message":"Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay."}}
+6: {"error":{"code":"RATE_LIMITED","message":"Bạn đã dùng hết 3 lượt đọc phiếu hôm nay, hãy nhập tay hoặc thử lại ngày mai."}}
+-- select user_id, day, count from lab_extract_usage where user_id='<LAN_ID>'
+<LAN_ID>|2026-12-13|2
+-- log API mới:
+[Nest] 60209  - 12/13/2026, 10:48:59 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=365 kind=unavailable upstream=401
+    at LabExtractService.extract (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/lab-extract.service.js:81:19)

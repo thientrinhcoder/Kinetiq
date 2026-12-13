@@ -1,0 +1,24 @@
+$ pnpm typecheck   # 10:47 13/12/2026, HEAD 6826e36
+$ pnpm -r typecheck
+Scope: 9 of 10 workspace projects
+packages/contracts typecheck$ tsc --noEmit -p tsconfig.json
+packages/db typecheck$ tsc --noEmit -p tsconfig.json
+tools/garmin-fake typecheck$ tsc --noEmit -p tsconfig.json
+tools/garmin-spike typecheck$ tsc --noEmit
+tools/garmin-fake typecheck: Done
+packages/contracts typecheck: Done
+tools/garmin-spike typecheck: Done
+packages/db typecheck: Done
+packages/scoring typecheck$ tsc --noEmit -p tsconfig.json
+packages/sources typecheck$ tsc --noEmit -p tsconfig.json
+packages/sources typecheck: Done
+packages/scoring typecheck: Done
+apps/worker typecheck$ tsc --noEmit -p tsconfig.json
+apps/web typecheck$ next typegen && tsc --noEmit -p tsconfig.json
+apps/web typecheck: Generating route types...
+apps/web typecheck: ✓ Types generated successfully
+apps/worker typecheck: Done
+apps/web typecheck: Done
+apps/api typecheck$ tsc --noEmit -p tsconfig.json
+apps/api typecheck: Done
+exit=0

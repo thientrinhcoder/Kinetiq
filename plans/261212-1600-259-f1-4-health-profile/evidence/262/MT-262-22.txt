@@ -1,0 +1,14 @@
+-- insert into profiles(user_id, height_cm) values ('<C_ID>', 99.9)
+ERROR:  new row for relation "profiles" violates check constraint "profiles_height_cm_check"
+DETAIL:  Failing row contains (<C_ID>, null, unspecified, null, 2026-12-13 03:42:36.667112+00, 2026-12-13 03:42:36.667112+00, null, 99.9, unspecified, null).
+-- insert into profiles(user_id, height_cm) values ('<C_ID>', 230.1)
+ERROR:  new row for relation "profiles" violates check constraint "profiles_height_cm_check"
+DETAIL:  Failing row contains (<C_ID>, null, unspecified, null, 2026-12-13 03:42:36.716313+00, 2026-12-13 03:42:36.716313+00, null, 230.1, unspecified, null).
+-- begin; insert into profiles(user_id, height_cm) values ('<C_ID>', 100); rollback
+BEGIN
+INSERT 0 1
+ROLLBACK
+-- begin; insert into profiles(user_id, height_cm) values ('<C_ID>', 230); rollback
+BEGIN
+INSERT 0 1
+ROLLBACK

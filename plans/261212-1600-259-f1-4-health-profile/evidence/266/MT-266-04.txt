@@ -1,0 +1,18 @@
+Chế độ có khoá GIẢ: API chạy với ANTHROPIC_API_KEY=sai (chuỗi không hợp lệ, không phải khoá thật) và LAB_EXTRACT_DAILY_LIMIT=3 qua biến môi trường của tiến trình, không sửa .env. 'enabled' chỉ phản ánh có khoá cấu hình.
+### GET extract/status lần 1 (Lan)
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":3}
+HTTP 200
+
+### GET extract/status lần 2 (Lan)
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":3}
+HTTP 200
+
+### GET extract/status lần 3 (Lan)
+$ curl -X GET http://localhost:4953/api/me/lab-results/extract/status (cookie: A.jar [redacted])
+{"enabled":true,"dailyLimit":3,"remainingToday":3}
+HTTP 200
+
+-- lab_extract_usage:
+(rỗng)

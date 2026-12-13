@@ -1,0 +1,22 @@
+Chế độ không khoá. Kiểm tệp và đồng ý chạy trước kiểm tính năng, nên tệp hợp lệ đi tiếp tới bước tính năng và nhận 503 FEATURE_DISABLED (nghĩa là đã qua kiểm tệp); tệp sai nhận 400.
+### PDF 10 trang
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@p10.pdf --form-string consent=true 
+{"error":{"code":"FEATURE_DISABLED","message":"Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được."}}
+HTTP 503
+
+### PDF 11 trang
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@p11.pdf --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"PDF có hơn 10 trang. Hãy chọn tệp tối đa 10 trang hoặc nhập tay.","details":[{"path":"file","message":"PDF có hơn 10 trang. Hãy chọn tệp tối đa 10 trang hoặc nhập tay."}]}}
+HTTP 400
+
+### PDF 10 MB + 1 byte (10485761 byte, 1 trang)
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@big.pdf --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Tệp lớn hơn giới hạn. Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB.","details":[{"path":"file","message":"Tệp lớn hơn giới hạn. Ảnh tối đa 5 MB; PDF tối đa 10 trang và 10 MB."}]}}
+HTTP 400
+
+### PDF 3 trang nén trong object stream (/ObjStm FlateDecode)
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@objstm3.pdf --form-string consent=true 
+{"error":{"code":"FEATURE_DISABLED","message":"Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được."}}
+HTTP 503
+
+-- lab_extract_usage:

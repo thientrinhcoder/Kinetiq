@@ -1,0 +1,7 @@
+### PUT
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":172,"smokingStatus":"former","smokingQuitYear":2019}
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":172,"smokingStatus":"former","smokingQuitYear":2019}
+HTTP 200
+
+-- select height_cm, smoking_status, smoking_quit_year from profiles where user_id='<LAN_ID>'
+172|former|2019

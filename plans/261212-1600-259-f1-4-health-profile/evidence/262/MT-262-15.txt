@@ -1,0 +1,29 @@
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1988|female|450|70|230|former|2026|2026-12-13 03:42:15.804+00
+### PUT {"heightCm":99}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":99}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"heightCm","message":"Chiều cao phải từ 100 đến 230 cm."}]}}
+HTTP 400
+
+### PUT {"heightCm":231}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":231}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"heightCm","message":"Chiều cao phải từ 100 đến 230 cm."}]}}
+HTTP 400
+
+### PUT {"heightCm":99.9}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":99.9}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"heightCm","message":"Chiều cao phải từ 100 đến 230 cm."}]}}
+HTTP 400
+
+### PUT {"heightCm":230.1}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":230.1}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"heightCm","message":"Chiều cao phải từ 100 đến 230 cm."}]}}
+HTTP 400
+
+### PUT {"heightCm":"172"}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":"172"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"heightCm","message":"Chiều cao phải từ 100 đến 230 cm."}]}}
+HTTP 400
+
+-- select birth_year, sex, sleep_need_base_min, weight_kg, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id='<LAN_ID>'
+1988|female|450|70|230|former|2026|2026-12-13 03:42:15.804+00
