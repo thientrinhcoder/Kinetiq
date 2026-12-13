@@ -10,3 +10,4 @@ export * from "./sources.js";
 export * from "./score-common.js";
 export * from "./today.js";
 export * from "./scores.js";
+export * from "./lab-results.js";
