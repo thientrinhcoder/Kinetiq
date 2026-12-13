@@ -39,7 +39,7 @@ const kinetiq: KinetiqReadiness = {
 
 const day = (over: Partial<KinetiqReadiness> | null): ReadinessDay => ({
   date: "2026-12-08",
-  algoVersion: "1.5.0",
+  algoVersion: "1.6.0",
   kinetiq: over === null ? null : { ...kinetiq, ...over },
 });
 
@@ -62,8 +62,8 @@ describe("ReadinessCard", () => {
     const keys = [...html.matchAll(/data-slot="readiness-part" data-key="([a-z_]+)"/g)].map((m) => m[1]);
     expect(keys).toEqual(["recovery", "sleep_score", "sleep_debt", "load", "recovery_time", "stress"]);
     expect(html).toContain("Sleep Score Garmin");
-    expect(html).toContain("nợ 33,5 phút");
-    expect(html).toContain("ACWR 1,42");
+    expect(html).toContain("nợ 34p");
+    expect(html).toContain("ACWR 1,42 lúc thức dậy");
     expect(html).toContain("còn 24 giờ");
     expect(html).toContain("thấp hơn nền");
     expect(html).toContain("chiếm 30% điểm · góp 22,8");
@@ -141,6 +141,10 @@ describe("câu chữ Sẵn sàng tập", () => {
     expect(partDetail({ key: "recovery", value: 76 })).toBe("76%");
     expect(partDetail({ key: "sleep_score", value: 85 })).toBe("85 điểm");
     expect(partDetail({ key: "sleep_debt", value: 0 })).toBe("không nợ");
+    expect(partDetail({ key: "sleep_debt", value: 0.4 })).toBe("không nợ");
+    expect(partDetail({ key: "sleep_debt", value: 21.3 })).toBe("nợ 21p");
+    expect(partDetail({ key: "sleep_debt", value: 123 })).toBe("nợ 2g03p");
+    expect(partDetail({ key: "load", value: 1.59 })).toBe("ACWR 1,59 lúc thức dậy");
     expect(partDetail({ key: "recovery_time", value: 0 })).toBe("không còn giờ hồi phục");
     expect(partDetail({ key: "stress", value: 0.9 })).toBe("cao hơn nền");
     expect(partDetail({ key: "stress", value: 0.1 })).toBe("gần nền");

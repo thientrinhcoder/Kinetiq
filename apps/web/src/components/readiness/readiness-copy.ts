@@ -1,5 +1,5 @@
 import type { ReadinessBand, ReadinessKey, ReadinessPart } from "@kinetiq/contracts";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatDuration, formatNumber, formatPercent } from "@/lib/format";
 
 /*
  * Nhãn và câu chữ của thẻ Sẵn sàng tập (Spec §20.2, §20.4). Tên dải và nhãn lời khuyên trùng bảng 20.4; thứ tự và
@@ -65,7 +65,7 @@ export function recoveryHoursNote(hours: number): string {
     : `Còn khoảng ${formatHours(hours)} hồi phục từ các buổi tập gần đây, tính lúc thức dậy.`;
 }
 
-/** Mô tả giá trị gốc của một thành phần: `76%`, `85 điểm`, `33,5 phút`, `ACWR 1,42`, `còn 24 giờ`, `thấp hơn nền`. */
+/** Mô tả giá trị gốc của một thành phần: `76%`, `85 điểm`, `nợ 2g03p`, `ACWR 1,42 lúc thức dậy`, `còn 24 giờ`, `thấp hơn nền`. */
 export function partDetail(part: Pick<ReadinessPart, "key" | "value">): string {
   const { key, value } = part;
   switch (key) {
@@ -74,9 +74,10 @@ export function partDetail(part: Pick<ReadinessPart, "key" | "value">): string {
     case "sleep_score":
       return `${formatNumber(value)} điểm`;
     case "sleep_debt":
-      return value <= 0 ? "không nợ" : `nợ ${formatNumber(value, { fractionDigits: 1 })} phút`;
+      return Math.round(value) <= 0 ? "không nợ" : `nợ ${formatDuration(value)}`;
     case "load":
-      return `ACWR ${formatNumber(value, { fractionDigits: 2 })}`;
+      // Tính tới lúc thức dậy, trước buổi tập trong ngày, nên có thể thấp hơn ACWR cuối ngày của thẻ Trạng thái.
+      return `ACWR ${formatNumber(value, { fractionDigits: 2 })} lúc thức dậy`;
     case "recovery_time":
       return value <= 0 ? "không còn giờ hồi phục" : `còn ${formatHours(value)}`;
     case "stress":
