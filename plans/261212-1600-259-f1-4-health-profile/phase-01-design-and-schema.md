@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Thiết kế, migration hồ sơ và xét nghiệm"
-status: pending
+status: completed
 priority: P1
 effort: "2 luồng song song"
 dependencies: [0]

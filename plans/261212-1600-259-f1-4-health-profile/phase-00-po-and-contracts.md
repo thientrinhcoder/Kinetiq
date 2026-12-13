@@ -35,8 +35,8 @@ Phiên điều phối cắt `feat/f1.4-health-profile` từ `origin/main`.
 2. **Tệp nhận:** JPEG, PNG, WebP (sau thu nhỏ ở FE), PDF; đề xuất ảnh ≤ 5 MB, PDF ≤ 10 trang và ≤ 10 MB.
 3. **Lượt đọc:** đề xuất 10 lượt/người/ngày giờ Việt Nam.
 4. **Model:** đề xuất `claude-sonnet-5-5`. Phiên `be-extract` nạp skill `claude-api` trước khi viết code.
-5. **Câu đồng ý** (đã chốt): *"Ảnh phiếu được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại.
-   Kết quả chỉ để tham khảo, không phải chẩn đoán."*
+5. **Câu đồng ý** (đã chốt): *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc
+   số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* (đổi ngày 13/12/2026)
 
 - [x] `docs/lab-results-catalog.md` có bảng danh mục, quy đổi, giới hạn, câu đồng ý
 - [x] Bảng quyết định trong `plan.md` cập nhật theo câu trả lời

@@ -81,7 +81,11 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
 | Ảnh ≤ 5 MB; PDF ≤ 10 trang và ≤ 10 MB; 10 lượt/người/ngày giờ Việt Nam | Chủ dự án chốt ở #260 (12/12) |
 | Model `claude-sonnet-5-5`, đặt trong biến môi trường | Chủ dự án chốt ở #260 (12/12); đọc tốt bảng in tiếng Việt với chi phí vừa phải |
 | Khoá Claude API của beta do Admin (chủ dự án) cấp và tự ghi tay vào `/opt/kinetiq/.env` trên VPS; compose chỉ chuyển `ANTHROPIC_API_KEY` cho `kinetiq-api`; `deploy-remote.sh` không sinh và không ghi đè khoá này | Chủ dự án chốt 13/12/2026; khoá không đi qua git hay GitHub, giống các bí mật beta khác |
-| Câu đồng ý bản ngắn: *"Ảnh phiếu được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* | Chủ dự án chốt ở #260 (12/12); đủ bốn ý mà AC #260 yêu cầu |
+| Câu đồng ý: *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* | Chủ dự án chốt ở #260 (12/12), đổi "Ảnh phiếu" thành "Phiếu khám (ảnh hoặc PDF)" ngày 13/12 vì PDF cũng được nhận |
+| Huỷ khi đang đọc phiếu vẫn trừ lượt; API tính lượt ngay khi nhận tệp hợp lệ | Chủ dự án chốt 13/12; tệp đã tới Claude là đã tốn phí, chặn huỷ liên tục để vượt 10 lượt |
+| Thẻ "Nên liên hệ cơ sở y tế" chỉ xét kết quả mới nhất của từng chỉ số | Chủ dự án chốt 13/12; người có lịch sử dài không bị nhắc mãi vì một lần khám cũ |
+| Câu lỗi 400 hồ sơ là câu người dùng đọc được, nằm ở API; FE hiện nguyên câu cạnh ô | Chủ dự án chốt 13/12; một nguồn câu chữ cho web và app mobile sau này |
+| Sửa hồ sơ ở trang `/toi/ho-so`; nhu cầu ngủ là ô chọn 13 mức; token `attention` cho cờ ngoài khoảng | Đặc tả thiết kế `docs/design/health-profile.md` (13/12) |
 
 ## Quy ước kiểm thử và evidence
 
@@ -111,7 +115,7 @@ rồi mới mở đợt sau.
 | # | Phase | Status |
 |---|---|---|
 | 0 | [Chốt PO và hợp đồng](./phase-00-po-and-contracts.md) | Completed |
-| 1 | [Thiết kế, migration hồ sơ và xét nghiệm](./phase-01-design-and-schema.md) | Pending |
+| 1 | [Thiết kế, migration hồ sơ và xét nghiệm](./phase-01-design-and-schema.md) | Completed |
 | 2 | [Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu](./phase-02-profile-labs-extract.md) | Pending |
 | 3 | [Chụp phiếu, soát, lưu](./phase-03-photo-review.md) | Pending |
 | 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Pending |

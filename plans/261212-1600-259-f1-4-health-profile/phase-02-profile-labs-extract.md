@@ -9,6 +9,19 @@ dependencies: [1]
 
 # Phase 2: Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu
 
+## Quyết định chốt sau đợt 1 (13/12/2026)
+
+Đọc [đặc tả thiết kế](../../docs/design/health-profile.md) trước; đặc tả là nguồn câu chữ và bố cục, kể cả
+chỗ lệch nhỏ so với các mục dưới (trang `/toi/ho-so` thay sheet, ô chọn nhu cầu ngủ thay nút **Dùng mặc
+định**, token `attention`, các component đề xuất ở §9).
+
+- **`fe-profile`:** đổi hút thuốc khỏi `Đã bỏ` thì gửi kèm `smokingQuitYear: null` (API không tự xoá và trả
+  400 nếu thiếu). Lỗi 400 hiện nguyên `details[].message` của API cạnh ô theo `path`: API đã trả đúng câu
+  của đặc tả (`profileFieldMessages()`).
+- **`fe-labs`:** thẻ "Nên liên hệ cơ sở y tế" chỉ xét kết quả mới nhất của từng chỉ số (`other` theo tên).
+- **`be-extract`:** tính lượt ngay khi nhận tệp hợp lệ và trước khi gọi Claude; client huỷ hay ngắt kết
+  nối không hoàn lượt. Câu đồng ý là `LAB_EXTRACT_CONSENT_TEXT` ("Phiếu khám (ảnh hoặc PDF) …").
+
 ## `fe-profile` (#263)
 
 `apps/web/src/app/toi/health-profile-card.tsx` (server component đọc `GET /api/me/profile`, chuyển

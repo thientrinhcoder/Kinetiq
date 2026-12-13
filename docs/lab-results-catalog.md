@@ -1,7 +1,8 @@
 # Danh mục kết quả xét nghiệm
 
 Tài liệu này chốt danh mục chỉ số, đơn vị, giới hạn đọc phiếu khám và câu đồng ý của tính năng kết quả xét
-nghiệm (trang `/toi/xet-nghiem`, API `/api/me/lab-results`). Chủ dự án chốt ngày 12/12/2026. Hợp đồng mã
+nghiệm (trang `/toi/xet-nghiem`, API `/api/me/lab-results`). Chủ dự án chốt ngày 12/12/2026; câu đồng ý,
+quy tắc tính lượt khi huỷ và quy tắc thẻ "Nên liên hệ cơ sở y tế" chốt lại ngày 13/12/2026. Hợp đồng mã
 hoá các giá trị này ở `packages/contracts/src/lab-results.ts`; khi đổi tài liệu thì đổi cả hợp đồng.
 
 Kết quả xét nghiệm chỉ để người dùng theo dõi. Kết quả không vào công thức điểm nào
@@ -31,6 +32,8 @@ Quy tắc:
   Màn hình chỉ quy đổi khi cần hiển thị theo đơn vị khác.
 - Với chỉ số trong danh mục, đơn vị phải nằm trong cột "Đơn vị nhận". Riêng mục `other` bắt buộc có tên,
   đơn vị là chuỗi tự do và có thể để trống.
+- Thẻ "Nên liên hệ cơ sở y tế" chỉ xét kết quả mới nhất của từng chỉ số (với `other`: theo tên): thẻ hiện
+  khi ít nhất một kết quả mới nhất có cờ ngoài khoảng. Dòng cũ vẫn giữ cờ của nó.
 - Cờ "Ngoài khoảng tham chiếu" chỉ bật khi phiếu có khoảng tham chiếu dạng số và giá trị nằm ngoài khoảng
   đó. Phiếu không có khoảng tham chiếu thì cờ để `null`. Hệ thống không tự đặt khoảng chuẩn.
 
@@ -45,6 +48,9 @@ Quy tắc:
 | Lượt đọc | 10 lượt mỗi người mỗi ngày, tính theo ngày giờ Việt Nam (`Asia/Ho_Chi_Minh`) |
 | Model | `claude-sonnet-5-5`, đặt trong biến môi trường để đổi model mà không phải sửa code |
 
+Lượt được tính ngay khi API nhận một tệp hợp lệ và gửi tới Claude, kể cả khi người dùng bấm **Huỷ** hay
+đóng trang trong lúc đọc (tệp đã tới Claude và đã phát sinh chi phí).
+
 Khi vượt giới hạn, API trả `429 RATE_LIMITED` kèm câu: *"Bạn đã dùng hết 10 lượt đọc phiếu hôm nay, hãy
 nhập tay hoặc thử lại ngày mai."* Người dùng vẫn nhập tay được bất cứ lúc nào.
 
@@ -56,8 +62,8 @@ không ghi log. Kết quả đọc được không lưu vào database cho tới 
 Trước lần chọn tệp đầu tiên trong phiên, màn hình hiện câu sau. Người dùng phải bấm **Đồng ý** thì mới
 chọn tệp được:
 
-> Ảnh phiếu được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo,
-> không phải chẩn đoán.
+> Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết
+> quả chỉ để tham khảo, không phải chẩn đoán.
 
 Nút: **Đồng ý**, **Huỷ**. Request đọc phiếu gửi trường `consent: true`; API từ chối request thiếu trường
 này. Hệ thống không lưu trạng thái đồng ý vào database.

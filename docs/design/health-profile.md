@@ -330,7 +330,10 @@ Số hiển thị giữ số chữ số thập phân có ý nghĩa, tối đa 2,
 
 ### 5.3 Thẻ "Nên liên hệ cơ sở y tế"
 
-Một thẻ cho cả trang, đặt trên các lần khám, khi tổng số dòng `outOfRange = true` ≥ 1:
+Một thẻ cho cả trang, đặt trên các lần khám. Thẻ chỉ xét **kết quả mới nhất của từng chỉ số** (`other`
+theo tên): hiện khi ít nhất một kết quả mới nhất có `outOfRange = true`, và số đếm là số kết quả mới nhất
+như vậy. Ví dụ LDL-C 3,6 mmol/L ngày 18/06/2026 rồi 3,1 mmol/L ngày 05/12/2026 thì không tính; dòng
+18/06 vẫn giữ cờ của nó:
 
 ```text
  ┌────────────────────────────────────┐
@@ -551,10 +554,11 @@ giữ ảnh); đóng app là hỏi lại.
  ┌────────────────────────────────────┐  Card default
  │ [⎙] Đọc số từ phiếu khám           │  ScanText 24px, CardTitle as="h2"
  │                                    │
- │ Ảnh phiếu được gửi tới Claude API  │  text-body text-text: ĐÚNG câu đã chốt,
- │ (Anthropic) để đọc số và không được│  lấy từ LAB_EXTRACT_CONSENT_TEXT
- │ lưu lại. Kết quả chỉ để tham khảo, │
- │ không phải chẩn đoán.              │
+ │ Phiếu khám (ảnh hoặc PDF) được gửi │  text-body text-text: ĐÚNG câu đã chốt,
+ │ tới Claude API (Anthropic) để đọc  │  lấy từ LAB_EXTRACT_CONSENT_TEXT
+ │ số và không được lưu lại. Kết quả  │
+ │ chỉ để tham khảo, không phải chẩn  │
+ │ đoán.                              │
  │                                    │
  │ Nhận ảnh JPEG, PNG, WebP tối đa    │  text-footnote text-text-muted
  │ 5 MB, hoặc PDF tối đa 10 trang và  │
@@ -600,7 +604,9 @@ hơn 10 MB; ảnh vẫn lớn hơn 5 MB sau khi thu nhỏ. Lỗi ra bước E.
   `status` đọc lại một lần). Máy chủ cắt ở 30 giây và trả 503 (§8.6).
 - Không thanh tiến độ phần trăm (không biết tiến độ thật). Bản giảm chuyển động: vòng xoay đứng yên, chữ
   mang trạng thái.
-- **Huỷ** gọi `AbortController`, về bước B, dải `role="status"` "Đã huỷ đọc phiếu."
+- **Huỷ** gọi `AbortController`, về bước B, dải `role="status"` "Đã huỷ đọc phiếu. Lượt này vẫn được
+  tính, hôm nay bạn còn {n} lượt." ({n} lấy từ `remainingToday` của lần đọc trước trừ 1; chưa biết thì bỏ
+  vế sau). API tính lượt ngay khi nhận tệp hợp lệ.
 
 ### 8.5 Bước D: soát
 
@@ -702,21 +708,11 @@ Thêm vào checklist chung ở `design-guidelines.md` §7:
 - [ ] Không chữ tiếng Anh trên màn ngoài tên riêng và thuật ngữ đã chốt (Claude API, Anthropic, Garmin,
       Strain, HbA1c, LDL-C, HDL-C, ALT, AST, PDF, JPEG, PNG, WebP) và đơn vị.
 
-## 11. Câu hỏi mở cho chủ dự án
+## 11. Quyết định của chủ dự án (13/12/2026)
 
-1. **Chữ "Ảnh phiếu" trong câu đồng ý khi người dùng gửi PDF.** Câu đã chốt bắt đầu bằng "Ảnh phiếu
-   được gửi tới Claude API…", trong khi tính năng nhận cả PDF. Khuyến nghị của thiết kế: đổi thành
-   *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết
-   quả chỉ để tham khảo, không phải chẩn đoán."* để người gửi PDF không hiểu nhầm là PDF không thuộc phạm
-   vi đồng ý. Thiết kế **giữ nguyên câu đã chốt** cho tới khi chủ dự án quyết; đổi thì sửa
-   `LAB_EXTRACT_CONSENT_TEXT` và `lab-results-catalog.md` cùng lúc.
-2. **Câu lỗi 400 của hồ sơ.** `PROFILE_FIELD_MESSAGES` ở API có chữ `null`, `male`, `unspecified` (ví
-   dụ "Năm sinh phải là số nguyên từ 1900 đến năm hiện tại, hoặc null để xoá."). Phase 2 ghi FE hiện
-   `details[].message` cạnh ô. Thiết kế đề nghị FE hiện câu ở §4.2 theo `path` thay vì câu API, hoặc
-   `be-schema` đổi câu API cho thân thiện. Cần chốt một cách.
-3. **Bấm Huỷ khi đang đọc phiếu có trừ lượt không?** Request đã tới Claude thì có thể đã tốn chi phí.
-   Thiết kế không hứa gì về lượt khi huỷ; nếu API không trừ lượt khi client huỷ, có thể thêm câu "Lượt
-   này không bị trừ." vào dải "Đã huỷ đọc phiếu."
-4. **Thẻ "Nên liên hệ cơ sở y tế" đếm trên mọi lần khám.** Thiết kế đếm tất cả dòng ngoài khoảng, kể cả
-   lần khám cũ đã có lần khám mới hơn bình thường. Nếu muốn chỉ đếm lần khám gần nhất của từng chỉ số,
-   cần chốt quy tắc.
+1. **Câu đồng ý** đổi thành *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và
+   không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* (`LAB_EXTRACT_CONSENT_TEXT`).
+2. **Câu lỗi 400 của hồ sơ** sửa ở API (`profileFieldMessages()` trong `profile-body.pipe.ts`) đúng các câu
+   ở §4.2; FE hiện nguyên `details[].message` cạnh ô theo `path`.
+3. **Huỷ khi đang đọc vẫn trừ lượt**; dải huỷ nói rõ "Lượt này vẫn được tính".
+4. **Thẻ "Nên liên hệ cơ sở y tế"** chỉ xét kết quả mới nhất của từng chỉ số (§5.3).

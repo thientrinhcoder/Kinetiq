@@ -209,7 +209,7 @@ export const LAB_EXTRACT_LIMITS = {
 
 /** Câu người dùng phải đồng ý trước lần chọn phiếu đầu tiên của phiên. */
 export const LAB_EXTRACT_CONSENT_TEXT =
-  "Ảnh phiếu được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán.";
+  "Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán.";
 
 /**
  * Trường văn bản đi cùng tệp trong request multipart `POST /api/me/lab-results/extract` (tệp ở trường
