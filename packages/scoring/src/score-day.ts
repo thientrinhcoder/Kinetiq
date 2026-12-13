@@ -20,7 +20,7 @@
 // Quy tắc ghi: Hồi phục không tính được vì thiếu HRV, giấc ngủ chính dưới 3 giờ hoặc không có giấc ngủ
 // chính thì vẫn có bản ghi `recovery` với `value` và `confidence` null, lý do ở `components.flags`; nền HRV
 // n < 7 mà không có lý do nào trong ba lý do đó thì không có bản ghi `recovery`. Không có giấc ngủ chính
-// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`. Ngày không có mẫu nhịp tim trong cửa sổ Căng thẳng thì không có bản ghi `stress`.
+// thì không có bản ghi `sleep`; ngày không có mẫu nhịp tim lẫn buổi tập thì không có bản ghi `strain`. Ngày không có mẫu nhịp tim nào trong cửa sổ thức của Căng thẳng (mẫu giấc ngủ và lề đọc thêm không tính) thì không có bản ghi `stress`.
 // `confidence` là `provisional` khi điểm mang cờ `provisional` (nền 7–13), `null` khi nền HRV còn đang học
 // (n < 7, chỉ Giấc ngủ và Strain có điểm lúc đó), còn lại `full`.
 import { computeBaseline } from "./baseline.js";
@@ -116,6 +116,15 @@ export interface ScoreDayStressRow {
   sleepWindows: readonly { start: Date; end: Date }[];
   mainSleep: { start: Date; end: Date } | null;
   activities: readonly { start: Date; end: Date }[];
+}
+
+function hasSampleInWindow(row: ScoreDayStressRow): boolean {
+  const from = row.window.start.getTime();
+  const to = row.window.end.getTime();
+  return row.samples.some((sample) => {
+    const t = sample.ts.getTime();
+    return t >= from && t < to;
+  });
 }
 
 /** Dữ liệu đã đọc của một người; nên phủ `[D − 31, D + 1]` của mọi ngày cần tính. */
@@ -413,7 +422,8 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
 
   // 9. Căng thẳng D (Spec §16): cùng nền nhịp nghỉ và HRmax với Strain, ngưỡng vận động riêng.
   const stressRow = (input.stressDays ?? []).find((row) => row.date === input.date);
-  const stress = stressRow && stressRow.samples.length > 0 ? stressOfDay(stressRow) : null;
+  // Chỉ mẫu trong cửa sổ thức mới tính: mẫu giấc ngủ đêm trước và lề ±5 phút không đủ để có dòng.
+  const stress = stressRow && hasSampleInWindow(stressRow) ? stressOfDay(stressRow) : null;
   function stressOfDay(row: ScoreDayStressRow) {
     const rest = baselines.restingHr;
     const hrMax = resolveHrMax({ profile, date: input.date, maxHr28dBpm: maxHr28d(today) });

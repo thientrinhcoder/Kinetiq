@@ -308,6 +308,18 @@ describe("scoreDay: Căng thẳng (Spec §16)", () => {
     expect(withStress(empty).records.some((r) => r.kind === "stress")).toBe(false);
   });
 
+  it("chỉ có mẫu lúc ngủ và lề cửa sổ, không có mẫu nào trong cửa sổ thức: không ghi bản ghi stress", () => {
+    const row = stressRow(resting);
+    const { start, end } = row.window;
+    const onlySleep = { ...row, samples: row.samples.filter((s) => s.ts < start || s.ts >= end) };
+    expect(onlySleep.samples.length).toBeGreaterThan(0);
+    expect(onlySleep.samples.some((s) => s.ts.getTime() >= start.getTime() - 5 * MIN && s.ts < start)).toBe(true);
+    expect(withStress(onlySleep).records.some((r) => r.kind === "stress")).toBe(false);
+    // Một mẫu duy nhất trong cửa sổ là đủ để có dòng.
+    const one = { ...onlySleep, samples: [...onlySleep.samples, { ts: new Date(start.getTime() + 10 * MIN), bpm: 60 }] };
+    expect(withStress(one).records.some((r) => r.kind === "stress")).toBe(true);
+  });
+
   it("không đổi Hồi phục, Giấc ngủ, Strain so với khi không có Căng thẳng", () => {
     const without = scoreDay({ ...dataset(), date: D }).records;
     const withIt = withStress(stressRow(resting)).records.filter((r) => r.kind !== "stress");
