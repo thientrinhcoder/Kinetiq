@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  LAB_EXTRACT_FALLBACK_BETA,
   LAB_EXTRACT_SYSTEM_PROMPT,
   LAB_EXTRACT_TIMEOUT_MS,
   LabExtractClaudeReader,
@@ -12,12 +13,12 @@ import type { LabExtractConfig } from "./lab-extract.config.js";
 
 const config: LabExtractConfig = { apiKey: "khoa-gia", model: "claude-sonnet-5-5", dailyLimit: 10 };
 
-function toolUse(input: unknown) {
-  return { content: [{ type: "text", text: "ghi chú" }, { type: "tool_use", id: "t1", name: "ghi_ket_qua", input }] };
+function reply(output: unknown, stop_reason = "end_turn") {
+  return { stop_reason, content: [{ type: "thinking" }, { type: "text", text: JSON.stringify(output) }] };
 }
 
-function readerWith(create: ClaudeClient["messages"]["create"]) {
-  return new LabExtractClaudeReader({ messages: { create } }, config);
+function readerWith(create: ClaudeClient["beta"]["messages"]["create"]) {
+  return new LabExtractClaudeReader({ beta: { messages: { create } } }, config);
 }
 
 const HBA1C = {
@@ -33,8 +34,8 @@ const HBA1C = {
 };
 
 describe("LabExtractClaudeReader.read", () => {
-  it("gửi ảnh dạng base64, ép gọi công cụ, dùng model và hết giờ 30 giây từ cấu hình", async () => {
-    const create = vi.fn().mockResolvedValue(toolUse({ measuredOn: "2026-12-05", labName: "Bệnh viện Đa khoa Hà Đông", items: [HBA1C] }));
+  it("gửi ảnh dạng base64, xin JSON theo lược đồ, bật model dự phòng, dùng model và hết giờ 30 giây từ cấu hình", async () => {
+    const create = vi.fn().mockResolvedValue(reply({ measuredOn: "2026-12-05", labName: "Bệnh viện Đa khoa Hà Đông", items: [HBA1C] }));
     const result = await readerWith(create).read(Buffer.from("anh-phieu"), "image/jpeg");
 
     expect(result).toEqual({ measuredOn: "2026-12-05", labName: "Bệnh viện Đa khoa Hà Đông", items: [HBA1C] });
@@ -43,7 +44,12 @@ describe("LabExtractClaudeReader.read", () => {
     expect(LAB_EXTRACT_TIMEOUT_MS).toBe(30_000);
     expect(params.model).toBe("claude-sonnet-5-5");
     expect(params.system).toBe(LAB_EXTRACT_SYSTEM_PROMPT);
-    expect(params.tool_choice).toEqual({ type: "tool", name: "ghi_ket_qua" });
+    // Model này trả 400 khi ép gọi công cụ: không được gửi tool_choice hay tools.
+    expect(params.tool_choice).toBeUndefined();
+    expect(params.tools).toBeUndefined();
+    expect(params.betas).toEqual([LAB_EXTRACT_FALLBACK_BETA]);
+    expect(params.fallbacks).toBe("default");
+    expect(params.output_config).toMatchObject({ effort: "medium", format: { type: "json_schema" } });
     const content = (params.messages as Array<{ content: Array<Record<string, unknown>> }>)[0]?.content;
     expect(content?.[0]).toEqual({
       type: "image",
@@ -52,18 +58,19 @@ describe("LabExtractClaudeReader.read", () => {
   });
 
   it("gửi PDF dưới dạng khối document", async () => {
-    const create = vi.fn().mockResolvedValue(toolUse({ measuredOn: null, labName: null, items: [] }));
+    const create = vi.fn().mockResolvedValue(reply({ measuredOn: null, labName: null, items: [] }));
     await readerWith(create).read(Buffer.from("%PDF-1.4"), "application/pdf");
     const [params] = create.mock.calls[0] as [{ messages: Array<{ content: Array<{ type: string; source: { media_type: string } }> }> }];
     expect(params.messages[0]?.content[0]).toMatchObject({ type: "document", source: { type: "base64", media_type: "application/pdf" } });
   });
 
-  it("lược đồ công cụ liệt kê đủ 13 mã chỉ số và không có $schema", async () => {
-    const create = vi.fn().mockResolvedValue(toolUse({ measuredOn: null, labName: null, items: [] }));
+  it("lược đồ đầu ra liệt kê đủ 13 mã chỉ số, cấm thuộc tính lạ và không có $schema", async () => {
+    const create = vi.fn().mockResolvedValue(reply({ measuredOn: null, labName: null, items: [] }));
     await readerWith(create).read(Buffer.from("x"), "image/png");
-    const [params] = create.mock.calls[0] as [{ tools: Array<{ input_schema: Record<string, unknown> }> }];
-    const schema = JSON.stringify(params.tools[0]?.input_schema);
+    const [params] = create.mock.calls[0] as [{ output_config: { format: { schema: Record<string, unknown> } } }];
+    const schema = JSON.stringify(params.output_config.format.schema);
     expect(schema).not.toContain("$schema");
+    expect(params.output_config.format.schema.additionalProperties).toBe(false);
     for (const code of ["glucose_fasting", "hba1c", "ldl_c", "bp_systolic", "creatinine", "ast", "other"]) {
       expect(schema).toContain(`"${code}"`);
     }
@@ -78,9 +85,14 @@ describe("LabExtractClaudeReader.read", () => {
     }
   });
 
-  it("biên: phản hồi không có khối tool_use hoặc không phải { items } thì bad_output", async () => {
-    await expect(readerWith(vi.fn().mockResolvedValue({ content: [{ type: "text", text: "xin lỗi" }] })).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "bad_output" });
-    await expect(readerWith(vi.fn().mockResolvedValue(toolUse({ items: "không phải mảng" }))).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "bad_output" });
+  it("biên: phản hồi không phải JSON, bị cắt ở max_tokens hoặc không phải { items } thì bad_output", async () => {
+    await expect(readerWith(vi.fn().mockResolvedValue({ stop_reason: "end_turn", content: [{ type: "text", text: "xin lỗi" }] })).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "bad_output" });
+    await expect(readerWith(vi.fn().mockResolvedValue(reply({ measuredOn: null, labName: null, items: [] }, "max_tokens"))).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "bad_output" });
+    await expect(readerWith(vi.fn().mockResolvedValue(reply({ items: "không phải mảng" }))).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "bad_output" });
+  });
+
+  it("lỗi: cả model chính và model dự phòng đều từ chối thì unreadable", async () => {
+    await expect(readerWith(vi.fn().mockResolvedValue({ stop_reason: "refusal", content: [] })).read(Buffer.from("x"), "image/png")).rejects.toMatchObject({ kind: "unreadable" });
   });
 
   it.each([
