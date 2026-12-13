@@ -1,4 +1,5 @@
 // Lược đồ và truy cập cơ sở dữ liệu của Kinetiq.
+export * from "./body-measurements.js";
 export * from "./client.js";
 export * from "./history-backfills.js";
 export * from "./schema/auth.js";
