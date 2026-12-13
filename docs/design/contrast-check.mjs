@@ -62,6 +62,12 @@ function allowedPairs() {
     pairs.push(["on-status", status, "text", "Chữ tối trên khối màu trạng thái đặc"]);
   }
 
+  onEachNeutral("attention", "text", "Cờ cần chú ý hoặc cần soát, luôn kèm chữ và biểu tượng");
+  pairs.push(["attention", "attention-soft", "text", "Huy hiệu cần chú ý: chữ màu trên nền nhạt cùng tông"]);
+  pairs.push(["text", "attention-soft", "text", "Chữ chính trong thẻ cần soát"]);
+  pairs.push(["text-muted", "attention-soft", "text", "Chữ phụ trong thẻ cần soát"]);
+  pairs.push(["attention", "attention-soft", "graphic", "Viền 1px của thẻ dòng cần soát"]);
+
   for (const metric of ["strain", "sleep", "stress"]) {
     onEachNeutral(metric, "text", "Nhãn và số của chỉ số");
   }

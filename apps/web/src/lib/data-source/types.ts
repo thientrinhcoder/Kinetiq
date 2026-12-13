@@ -1,12 +1,17 @@
 import type {
   ActivityDetail,
   ConnectionCheckResult,
+  CreateLabResultsRequest,
+  ExtractLabResultsResponse,
   GarminConnectRequest,
   HealthResponse,
   MetricCatalogResponse,
   MetricCode,
   MetricScreen,
   MetricScreenResponseMap,
+  LabExtractStatusResponse,
+  LabResult,
+  Profile,
   SourceConnection,
   SyncRequest,
   SyncRun,
@@ -14,6 +19,8 @@ import type {
   TodayResponse,
   TrendRange,
   TrendResponse,
+  UpdateLabResultRequest,
+  UpdateProfileRequest,
 } from "@kinetiq/contracts";
 
 /** Tham số xu hướng; `end` dạng `YYYY-MM-DD`, bỏ trống là hôm nay giờ Việt Nam. */
@@ -56,4 +63,35 @@ export interface DataSource {
   getMetricTrend(query: MetricTrendQuery): Promise<TrendResponse>;
   /** Chi tiết một hoạt động (`GET /api/activities/:id`); không có thì ném `ApiClientError` 404. */
   getActivityDetail(activityId: string): Promise<ActivityDetail>;
+  /** Hồ sơ sức khoẻ của người đang đăng nhập (`GET /api/me/profile`); chưa lưu lần nào thì mọi trường trống. */
+  getProfile(): Promise<Profile>;
+  /**
+   * Lưu các trường đã đổi (`PUT /api/me/profile`) và trả hồ sơ sau khi lưu. Lỗi 400 mang `details[]` theo
+   * `path` với câu tiếng Việt hiển thị được; 503 nghĩa là hồ sơ chưa đổi.
+   */
+  updateProfile(request: UpdateProfileRequest): Promise<Profile>;
+  /** Kết quả xét nghiệm của người đang đăng nhập (`GET /api/me/lab-results`), ngày khám mới nhất trước. */
+  getLabResults(): Promise<LabResult[]>;
+  /**
+   * Thêm một lần khám nhiều dòng (`POST /api/me/lab-results`) và trả các dòng đã lưu. Lỗi 400 mang
+   * `details[]` có `path` dạng `items.2.value` và câu tiếng Việt hiển thị được; lỗi khác thì chưa lưu dòng nào.
+   */
+  createLabResults(request: CreateLabResultsRequest): Promise<LabResult[]>;
+  /** Sửa một dòng (`PATCH /api/me/lab-results/:id`), chỉ gửi trường đã đổi. 404 khi dòng không còn hoặc không phải của mình. */
+  updateLabResult(id: string, request: UpdateLabResultRequest): Promise<LabResult>;
+  /** Xoá một dòng (`DELETE /api/me/lab-results/:id`). 404 khi dòng không còn hoặc không phải của mình. */
+  deleteLabResult(id: string): Promise<void>;
+  /** Đọc phiếu khám có bật không và số lượt còn lại hôm nay (`GET /api/me/lab-results/extract/status`). */
+  getLabExtractStatus(): Promise<LabExtractStatusResponse>;
+  /**
+   * Gửi một phiếu khám để đọc số (`POST /api/me/lab-results/extract`, kèm đồng ý). Không lưu gì; lỗi 400, 429, 503
+   * mang câu tiếng Việt của API. `signal` huỷ yêu cầu (ném `AbortError`), lượt đã tính không được hoàn.
+   */
+  extractLabResults(upload: LabExtractUpload, options?: { signal?: AbortSignal }): Promise<ExtractLabResultsResponse>;
+}
+
+/** Tệp phiếu khám đã chuẩn bị ở trình duyệt (ảnh JPEG đã thu nhỏ, hoặc PDF nguyên tệp). */
+export interface LabExtractUpload {
+  file: Blob;
+  fileName: string;
 }

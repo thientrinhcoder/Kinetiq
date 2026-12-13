@@ -1,0 +1,10 @@
+-- [kinetiq_app] begin; select set_config('app.user_id','<ADMIN_ID>',true), set_config('app.role','admin',true); select user_id, count(*) from lab_results group by user_id; update lab_results set value = 1 where user_id = '<LAN_ID>'; delete from lab_results where user_id = '<LAN_ID>'; commit;
+BEGIN
+<ADMIN_ID>|admin
+<ANH_ID>|1
+<LAN_ID>|45
+UPDATE 0
+DELETE 0
+COMMIT
+-- select count(*) from lab_results where user_id='<LAN_ID>'
+45

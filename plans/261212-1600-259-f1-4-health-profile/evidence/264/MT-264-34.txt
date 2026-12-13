@@ -1,0 +1,10 @@
+(Dùng thành viên thử Đỗ Thị Xoá thay Lan để giữ Lan cho các ca 266; cùng đường cascade)
+HTTP 201
+-- insert into lab_results(user_id, measured_on, analyte, value, unit, source) values ('<XOA_ID>','2026-12-05','hba1c',6.1,'%','manual'),('<XOA_ID>','2026-12-05','ldl_c',130,'mg/dL','manual')
+INSERT 0 2
+-- select count(*) from lab_results where user_id='<XOA_ID>'
+2
+-- delete from "user" where id='<XOA_ID>'
+DELETE 1
+-- select count(*) from lab_results where user_id='<XOA_ID>'
+0

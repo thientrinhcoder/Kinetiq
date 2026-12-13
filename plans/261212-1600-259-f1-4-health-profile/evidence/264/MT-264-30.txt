@@ -1,0 +1,40 @@
+### [-] GET
+$ curl -X GET http://localhost:4953/api/me/lab-results (không cookie)
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+
+### [-] POST
+$ curl -X POST http://localhost:4953/api/me/lab-results (không cookie) body: {"measuredOn":"2026-12-05","source":"manual","items":[{"analyte":"hba1c","value":6.1,"unit":"%"}]}
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+
+### [-] PATCH
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/ab4451d7-9f85-41e0-93d0-713167b0b6d7 (không cookie) body: {"value":1}
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+
+### [-] DELETE
+$ curl -X DELETE http://localhost:4953/api/me/lab-results/ab4451d7-9f85-41e0-93d0-713167b0b6d7 (không cookie)
+{"error":{"code":"UNAUTHENTICATED","message":"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."}}
+HTTP 401
+
+### [C] GET
+$ curl -X GET http://localhost:4953/api/me/lab-results (cookie Lê Văn Tạm, must_change_password = true)
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+
+### [C] POST
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie Lê Văn Tạm, must_change_password = true) body: {"measuredOn":"2026-12-05","source":"manual","items":[{"analyte":"hba1c","value":6.1,"unit":"%"}]}
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+
+### [C] PATCH
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/ab4451d7-9f85-41e0-93d0-713167b0b6d7 (cookie Lê Văn Tạm, must_change_password = true) body: {"value":1}
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+
+### [C] DELETE
+$ curl -X DELETE http://localhost:4953/api/me/lab-results/ab4451d7-9f85-41e0-93d0-713167b0b6d7 (cookie Lê Văn Tạm, must_change_password = true)
+{"error":{"code":"PASSWORD_CHANGE_REQUIRED","message":"Bạn cần đặt mật khẩu mới trước khi tiếp tục."}}
+HTTP 403
+

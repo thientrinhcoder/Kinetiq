@@ -1,0 +1,12 @@
+### Lan GET: số dòng, mọi id thuộc Lan?
+{"n":45,"labs":[null,"Bệnh viện Đa khoa Hà Đông"]}
+### Minh Anh GET
+{"n":1,"ids":["ab4451d7-9f85-41e0-93d0-713167b0b6d7"]}
+### Admin GET
+{"results":[]}
+HTTP 200
+-- select user_id, count(*) from lab_results group by user_id order by 1
+<ANH_ID>|1
+<LAN_ID>|45
+### Lan GET có chứa id dòng của B hoặc 'Medlatec' không:
+0

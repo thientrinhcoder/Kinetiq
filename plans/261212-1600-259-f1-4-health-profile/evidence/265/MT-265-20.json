@@ -1,0 +1,38 @@
+{
+  "removeButtonsWithOneRow": 0,
+  "focusAfterAdd": {
+    "id": "lab-dong-2-analyte",
+    "label": "Chỉ số",
+    "legend": "Chỉ số 2"
+  },
+  "liveAfterAdd2": "Đã thêm chỉ số 2.",
+  "liveAfterAdd3": "Đã thêm chỉ số 3.",
+  "removeBtns": [
+    {
+      "name": "Bỏ chỉ số 1",
+      "w": 44,
+      "h": 44
+    },
+    {
+      "name": "Bỏ chỉ số 2, HbA1c",
+      "w": 44,
+      "h": 44
+    },
+    {
+      "name": "Bỏ chỉ số 3, Triglycerid",
+      "w": 44,
+      "h": 44
+    }
+  ],
+  "afterRemove": {
+    "legends": [
+      "Lần khám",
+      "Chỉ số 1",
+      "Chỉ số 2"
+    ],
+    "focus": "Chỉ số 2",
+    "focusTag": "P#lab-dong-3-tieu-de",
+    "save": "Lưu 2 kết quả"
+  },
+  "liveAfterRemove": "Đã bỏ chỉ số 2."
+}

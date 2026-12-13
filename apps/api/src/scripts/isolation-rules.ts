@@ -16,9 +16,17 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
  * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
  * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `metricScreen` gọi lần lượt từng màn
  * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
- * `activity` dùng mã hoạt động của B (tham số `:id`).
+ * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`).
  */
-export type RouteTarget = "user" | "passkey" | "syncRun" | "scoreDate" | "metricScreen" | "trend" | "activity";
+export type RouteTarget =
+  | "user"
+  | "passkey"
+  | "syncRun"
+  | "scoreDate"
+  | "metricScreen"
+  | "trend"
+  | "activity"
+  | "labResult";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -36,6 +44,12 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "POST /api/me/password": { access: "session", note: "đổi mật khẩu của chính mình" },
   "GET /api/me/profile": { access: "session", note: "hồ sơ của chính mình; A nhận mặc định của A, không thấy hồ sơ B" },
   "PUT /api/me/profile": { access: "session", note: "thân mang userId của B và không có trường hồ sơ nên 400; dòng hồ sơ B phải còn nguyên" },
+  "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
+  "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
+  "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },
+  "DELETE /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B: phải 404, dòng B còn nguyên" },
+  "GET /api/me/lab-results/extract/status": { access: "session", note: "tính năng bật hay tắt và lượt còn lại của chính mình; không nhận mã từ ngoài" },
+  "POST /api/me/lab-results/extract": { access: "session", note: "thân JSON mang userId của B, không có tệp và đồng ý nên 400; không tính lượt, dòng và bộ đếm của B còn nguyên" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/admin/users/:id/invite": { access: "admin", note: "Admin cấp link mời mới cho B (quy tắc 9)" },

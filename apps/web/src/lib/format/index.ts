@@ -25,6 +25,7 @@ export {
   type MetricDisplaySpec,
   type MetricParts,
 } from "./metric";
+export { formatLabValue, parseDecimalInput } from "./lab-number";
 export {
   formatDelta,
   formatNumber,

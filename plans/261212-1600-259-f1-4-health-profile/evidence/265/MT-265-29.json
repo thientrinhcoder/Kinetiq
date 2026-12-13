@@ -1,0 +1,66 @@
+{
+  "rows": [
+    {
+      "text": "Huyết áp tâm thu | Phiếu không ghi khoảng tham chiếu | 128 mmHg",
+      "srParts": [],
+      "hiddenParts": [],
+      "h": 80
+    },
+    {
+      "text": "Cholesterol toàn phần | Tham chiếu ≤ 5,2 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 5,2 mmol/L | Ngoài khoảng tham chiếu | 5,8 mmol/L",
+      "srParts": [
+        "Tham chiếu nhỏ hơn hoặc bằng 5,2 mmol/L"
+      ],
+      "hiddenParts": [
+        "Tham chiếu ≤ 5,2 mmol/L"
+      ],
+      "h": 90
+    },
+    {
+      "text": "LDL-C | Tham chiếu ≤ 3,4 mmol/L | Tham chiếu nhỏ hơn hoặc bằng 3,4 mmol/L | 3,1 mmol/L",
+      "srParts": [
+        "Tham chiếu nhỏ hơn hoặc bằng 3,4 mmol/L"
+      ],
+      "hiddenParts": [
+        "Tham chiếu ≤ 3,4 mmol/L"
+      ],
+      "h": 62
+    }
+  ],
+  "sectionsHaveH2": true,
+  "form": {
+    "legends": [
+      "Lần khám",
+      "Chỉ số 1",
+      "Chỉ số 2"
+    ],
+    "heights": [
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48
+    ],
+    "remove": [
+      [
+        44,
+        44
+      ],
+      [
+        44,
+        44
+      ]
+    ]
+  },
+  "dateError": {
+    "invalid": "true",
+    "msgs": [
+      "Chọn ngày làm xét nghiệm."
+    ]
+  },
+  "ghiChu": "VoiceOver không chạy được trong headless; kiểm phần chữ ẩn sr-only, aria-hidden, legend, aria-invalid/aria-describedby, cỡ vùng chạm"
+}

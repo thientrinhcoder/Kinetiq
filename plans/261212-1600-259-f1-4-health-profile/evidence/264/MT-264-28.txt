@@ -1,0 +1,15 @@
+ROW_LAN (ldl_c 2026-12-05 của Lan) = 3cd7cbe9-4dc5-4156-b18c-e28a7544c639
+-- select count(*), md5(string_agg(t::text, '|' order by id)) from lab_results t where user_id='<LAN_ID>'
+45|aad56ae1148a9c76f963900a017cac2b
+### Admin PATCH dòng của Lan
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/3cd7cbe9-4dc5-4156-b18c-e28a7544c639 (cookie: admin.jar [redacted]) body: {"value":1}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy kết quả xét nghiệm này."}}
+HTTP 404
+
+### Admin DELETE dòng của Lan
+$ curl -X DELETE http://localhost:4953/api/me/lab-results/3cd7cbe9-4dc5-4156-b18c-e28a7544c639 (cookie: admin.jar [redacted])
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy kết quả xét nghiệm này."}}
+HTTP 404
+
+-- select count(*), md5(string_agg(t::text, '|' order by id)) from lab_results t where user_id='<LAN_ID>'
+45|aad56ae1148a9c76f963900a017cac2b

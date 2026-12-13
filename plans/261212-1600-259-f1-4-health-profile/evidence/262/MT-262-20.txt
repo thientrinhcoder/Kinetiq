@@ -1,0 +1,11 @@
+-- select user_id, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id in ('<LAN_ID>','<ANH_ID>') order by user_id
+<ANH_ID>|181|current||2026-12-13 03:42:28.343+00
+<LAN_ID>|172|former|2026|2026-12-13 03:42:28.329+00
+### Lan PUT kèm userId của Minh Anh
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"heightCm":160,"userId":"<ANH_ID>"}
+{"birthYear":1988,"sex":"female","sleepNeedBaseMin":450,"weightKg":70,"heightCm":160,"smokingStatus":"former","smokingQuitYear":2026}
+HTTP 200
+
+-- select user_id, height_cm, smoking_status, smoking_quit_year, updated_at from profiles where user_id in ('<LAN_ID>','<ANH_ID>') order by user_id
+<ANH_ID>|181|current||2026-12-13 03:42:28.343+00
+<LAN_ID>|160|former|2026|2026-12-13 03:42:28.462+00

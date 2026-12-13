@@ -1,0 +1,7 @@
+### PATCH {"value":5.5,"source":"photo","userId":"<ANH_ID>"}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {"value":5.5,"source":"photo","userId":"<ANH_ID>"}
+{"analyte":"hba1c","name":null,"value":5.5,"unit":"%","refLow":null,"refHigh":5.7,"refText":null,"id":"9fb2aa9c-0849-4bfd-8817-01d02d10494b","measuredOn":"2026-12-05","labName":"Bệnh viện Đa khoa Hà Đông","source":"manual","outOfRange":false,"createdAt":"2026-12-13T03:43:28.615Z","updatedAt":"2026-12-13T03:44:07.877Z"}
+HTTP 200
+
+-- select id, measured_on, analyte, value, unit, ref_low, ref_high, source, user_id, created_at, updated_at from lab_results where id='9fb2aa9c-0849-4bfd-8817-01d02d10494b'
+9fb2aa9c-0849-4bfd-8817-01d02d10494b|2026-12-05|hba1c|5.5|%||5.7|manual|<LAN_ID>|2026-12-13 03:43:28.615+00|2026-12-13 03:44:07.877+00

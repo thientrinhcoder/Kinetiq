@@ -16,6 +16,7 @@
     "sources:connect-from-env": "pnpm --filter @kinetiq/contracts --filter @kinetiq/db --filter @kinetiq/sources --filter @kinetiq/scoring --filter @kinetiq/worker build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/connect-from-env.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@better-auth/passkey": "^1.7.29",
     "@kinetiq/contracts": "workspace:*",
     "@kinetiq/db": "workspace:*",

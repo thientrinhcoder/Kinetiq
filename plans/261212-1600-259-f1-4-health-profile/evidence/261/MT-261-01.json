@@ -1,0 +1,77 @@
+{
+  "sectionExists": true,
+  "h2": "Hồ sơ sức khoẻ",
+  "h1BeforeCard": true,
+  "headings": [
+    "Hồ sơ sức khoẻ",
+    "Hồ sơ và gia đình",
+    "Passkey"
+  ],
+  "rows": [
+    {
+      "label": "Năm sinh",
+      "value": "1988",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi.",
+      "bottom": 368,
+      "clipped": false
+    },
+    {
+      "label": "Giới tính",
+      "value": "Nam",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Dùng để tính Strain.",
+      "bottom": 439,
+      "clipped": false
+    },
+    {
+      "label": "Cân nặng",
+      "value": "68,5 kg",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Dùng để tính lượng nước gợi ý mỗi ngày.",
+      "bottom": 510,
+      "clipped": false
+    },
+    {
+      "label": "Chiều cao",
+      "value": "172 cm",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+      "bottom": 599,
+      "clipped": false
+    },
+    {
+      "label": "Nhu cầu ngủ",
+      "value": "7g30p",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Mặc định theo tuổi. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
+      "bottom": 688,
+      "clipped": false
+    },
+    {
+      "label": "Hút thuốc",
+      "value": "Đã bỏ từ 2019",
+      "valueClass": "font-numeric text-headline text-text tabular-nums",
+      "explanation": "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
+      "bottom": 776,
+      "clipped": false
+    }
+  ],
+  "lastRow": {
+    "text": "Kết quả xét nghiệm / Nhập tay hoặc chụp phiếu khám",
+    "href": "/toi/xet-nghiem",
+    "h": 62,
+    "hasArrow": true
+  },
+  "hint": null,
+  "hintIcon": false,
+  "emptyState": false,
+  "cardBottom": 839,
+  "nextHeadingTop": 867,
+  "edit": {
+    "h": 44,
+    "w": 76,
+    "name": "Sửa hồ sơ sức khoẻ"
+  },
+  "focusableInRows": 0
+}

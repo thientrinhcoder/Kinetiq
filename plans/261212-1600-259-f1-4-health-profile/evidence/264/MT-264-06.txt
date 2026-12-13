@@ -1,0 +1,7 @@
+-- select count(*) from lab_results where user_id='<LAN_ID>'
+4
+### POST 40 dòng (thân sinh bằng python: 40 dòng glucose_fasting 4.50..4.89 mmol/L, ngày 2026-11-20)
+HTTP 201
+số dòng ngày 2026-11-20 trong GET: 40
+-- select count(*) from lab_results where user_id='<LAN_ID>'
+44

@@ -3,6 +3,8 @@ import { resolveMockScenario } from "@/lib/data-source";
 import { GarminConnectionRow } from "./garmin-connection-row";
 import { scenarioQuery } from "./garmin/scenario-query";
 import { AdminLink } from "./admin-link";
+import { HealthProfileCard } from "./health-profile-card";
+import { readSavedProfileNotice } from "./health-profile-links";
 import { PasskeySection } from "./passkey-section";
 import { PasswordSections } from "./password-section";
 import { SignOutButton } from "./sign-out-button";
@@ -11,12 +13,15 @@ export const metadata: Metadata = { title: "Tôi" };
 
 export default async function ProfilePage({ searchParams }: PageProps<"/toi">) {
   // `?kich-ban=` chọn kết nối Garmin mẫu ở chế độ mock; chế độ api bỏ qua tham số này.
-  const raw = (await searchParams)["kich-ban"];
+  const params = await searchParams;
+  const raw = params["kich-ban"];
+  const scenario = resolveMockScenario(raw);
   return (
     <section aria-labelledby="tieu-de-toi" className="flex flex-col gap-3">
       <h1 id="tieu-de-toi" className="text-title-2">
         Tôi
       </h1>
+      <HealthProfileCard scenario={scenario} savedNotice={readSavedProfileNotice(params)} />
       <section aria-labelledby="tieu-de-ho-so" className="overflow-hidden rounded-lg bg-surface">
         <div className="p-4 pb-3">
           <h2 id="tieu-de-ho-so" className="text-headline">
@@ -29,7 +34,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/toi">) {
         </div>
         <ul aria-label="Hồ sơ và gia đình" className="border-t border-border">
           <li>
-            <GarminConnectionRow scenario={resolveMockScenario(raw)} href={`/toi/garmin${scenarioQuery(raw)}`} />
+            <GarminConnectionRow scenario={scenario} href={`/toi/garmin${scenarioQuery(raw)}`} />
           </li>
         </ul>
       </section>

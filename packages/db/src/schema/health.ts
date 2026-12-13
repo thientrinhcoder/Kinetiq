@@ -1,4 +1,4 @@
-// Mười tám bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Hai mươi bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
@@ -75,6 +75,35 @@ export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
 
 /** Cân nặng người dùng nhập, kg; trùng `WEIGHT_KG_RANGE` của contracts. */
 export const weightKgRange = { min: 30, max: 250 } as const;
+
+/** Chiều cao người dùng nhập, cm; trùng `HEIGHT_CM_RANGE` của contracts. */
+export const heightCmRange = { min: 100, max: 230 } as const;
+
+/** Tình trạng hút thuốc trong hồ sơ; trùng `SmokingStatus` của `@kinetiq/contracts`. */
+export const smokingStatuses = ["never", "former", "current", "unspecified"] as const;
+export type SmokingStatusValue = (typeof smokingStatuses)[number];
+
+/** Mã chỉ số xét nghiệm trong danh mục; trùng `LabAnalyte` của `@kinetiq/contracts`. */
+export const labAnalytes = [
+  "glucose_fasting",
+  "hba1c",
+  "cholesterol_total",
+  "ldl_c",
+  "hdl_c",
+  "triglycerides",
+  "bp_systolic",
+  "bp_diastolic",
+  "uric_acid",
+  "creatinine",
+  "alt",
+  "ast",
+  "other",
+] as const;
+export type LabAnalyteValue = (typeof labAnalytes)[number];
+
+/** Cách một kết quả xét nghiệm vào hệ thống; trùng `LabResultSource` của `@kinetiq/contracts`. */
+export const labResultSources = ["manual", "photo"] as const;
+export type LabResultSourceValue = (typeof labResultSources)[number];
 
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
@@ -492,6 +521,11 @@ export const profiles = pgTable(
     sleepNeedBaseMin: integer("sleep_need_base_min"),
     /** Cân nặng (kg), null khi chưa nhập; là đầu vào tải sức mạnh của Strain. */
     weightKg: real("weight_kg"),
+    /** Chiều cao (cm), null khi chưa nhập; chưa vào công thức điểm nào. */
+    heightCm: real("height_cm"),
+    smokingStatus: text("smoking_status").notNull().default("unspecified"),
+    /** Năm bỏ thuốc; chỉ có khi `smoking_status = 'former'`. Lưu năm để khỏi phải sửa theo thời gian. */
+    smokingQuitYear: integer("smoking_quit_year"),
     ...timestamps(),
   },
   (t) => [
@@ -507,6 +541,19 @@ export const profiles = pgTable(
     check(
       "profiles_weight_kg_check",
       sql`${t.weightKg} between ${sql.raw(String(weightKgRange.min))} and ${sql.raw(String(weightKgRange.max))}`,
+    ),
+    check(
+      "profiles_height_cm_check",
+      sql`${t.heightCm} between ${sql.raw(String(heightCmRange.min))} and ${sql.raw(String(heightCmRange.max))}`,
+    ),
+    check("profiles_smoking_status_check", oneOf(t.smokingStatus, smokingStatuses)),
+    check(
+      "profiles_smoking_quit_year_check",
+      sql`${t.smokingQuitYear} between 1900 and extract(year from (now() at time zone 'Asia/Ho_Chi_Minh'))::int`,
+    ),
+    check(
+      "profiles_smoking_quit_year_former_check",
+      sql`${t.smokingQuitYear} is null or ${t.smokingStatus} = 'former'`,
     ),
   ],
 );
@@ -883,7 +930,55 @@ export const derivedDays = pgTable(
   ],
 );
 
-/** Mười tám bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/**
+ * Kết quả xét nghiệm của người dùng, mỗi dòng một chỉ số của một lần khám. Giá trị lưu nguyên đơn vị người dùng
+ * nhập (không quy đổi); `ref_low`, `ref_high`, `ref_text` là khoảng tham chiếu in trên phiếu, hệ thống không tự
+ * đặt khoảng chuẩn. Không lưu ảnh phiếu; `source = 'photo'` chỉ ghi lại rằng số được đọc từ ảnh.
+ */
+export const labResults = pgTable(
+  "lab_results",
+  {
+    id: id(),
+    userId: userId(),
+    measuredOn: date("measured_on", { mode: "string" }).notNull(),
+    analyte: text("analyte").notNull(),
+    /** Tên chỉ số; bắt buộc với `other`, null với các chỉ số trong danh mục (tên lấy từ danh mục). */
+    name: text("name"),
+    value: real("value").notNull(),
+    unit: text("unit").notNull(),
+    refLow: real("ref_low"),
+    refHigh: real("ref_high"),
+    refText: text("ref_text"),
+    labName: text("lab_name"),
+    source: text("source").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    index("lab_results_user_measured_idx").on(t.userId, t.measuredOn.desc()),
+    check("lab_results_analyte_check", oneOf(t.analyte, labAnalytes)),
+    check("lab_results_source_check", oneOf(t.source, labResultSources)),
+  ],
+);
+
+/**
+ * Số lượt đọc phiếu khám bằng Claude mà một người đã dùng trong một ngày giờ Việt Nam (`day`). Chỉ là bộ đếm:
+ * không lưu tệp, tên tệp hay kết quả đọc. API tăng `count` bằng một câu lệnh nguyên tử nên đúng khi nhiều
+ * instance cùng chạy.
+ */
+export const labExtractUsage = pgTable(
+  "lab_extract_usage",
+  {
+    userId: userId(),
+    day: date("day", { mode: "string" }).notNull(),
+    count: integer("count").notNull().default(0),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "lab_extract_usage_pkey", columns: [t.userId, t.day] }),
+    check("lab_extract_usage_count_check", sql`${t.count} >= 0`),
+  ],
+);
+/** Hai mươi bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -903,4 +998,6 @@ export const healthSchema = {
   bodyMeasurements,
   cycleDays,
   derivedDays,
+  labResults,
+  labExtractUsage,
 };

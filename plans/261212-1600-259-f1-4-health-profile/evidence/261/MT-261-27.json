@@ -1,0 +1,11 @@
+{
+  "sheet": {
+    "modal": "true",
+    "focus": "Xoá kết quả Glucose lúc đói ngày 05/12/2026?",
+    "text": "Xoá kết quả Glucose lúc đói ngày 05/12/2026?\n\nKết quả đã xoá không khôi phục được.\n\nXoá kết quả\nGiữ lại",
+    "dangerCls": "relative inline-flex min-w-touch shrink-0 items-center justify-center whitespace-nowrap border font-semibold select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 disabled:cursor-not-allowed disabled:border-border disabled:bg-surface-raised disabled:text-text-subtle aria-busy:cursor-progress outline-offset-2 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-focus data-[demo-state=focus]:outline-2 data-[demo-state=focus]:outline-solid data-[demo-state=focus]:outline-focus transition-[scale,background-color,color,border-color] duration-(--duration-instant) ease-standard motion-reduce:transition-none active:scale-(--press-scale) data-[demo-state=pressed]:scale-(--press-scale) disabled:active:scale-100 border-danger bg-recovery-low-soft text-danger active:bg-surface-pressed data-[demo-state=pressed]:bg-surface-pressed h-12 gap-2 rounded-md px-5 text-body [&_svg:not([class*='size-'])]:size-5 w-full",
+    "inertBehind": true
+  },
+  "focusAfterEsc": "Xoá kết quả này",
+  "notice": "Đã xoá kết quả Glucose lúc đói ngày 05/12/2026."
+}

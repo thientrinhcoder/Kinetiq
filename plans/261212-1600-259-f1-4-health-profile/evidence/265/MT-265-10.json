@@ -1,0 +1,42 @@
+{
+  "href": "/toi/xet-nghiem/91aa0bc7-6262-4bba-a472-a5ddaa071f66",
+  "prefilled": [
+    [
+      "Ngày đo (bắt buộc)",
+      "2026-12-05"
+    ],
+    [
+      "Nơi khám",
+      "Bệnh viện Đại học Y Dược TP.HCM"
+    ],
+    [
+      "Chỉ số",
+      "ldl_c"
+    ],
+    [
+      "Giá trị (bắt buộc)",
+      "3,6"
+    ],
+    [
+      "Đơn vị",
+      "mmol/L"
+    ],
+    [
+      "Từ",
+      ""
+    ],
+    [
+      "Đến",
+      "3,4"
+    ]
+  ],
+  "patch": {
+    "method": "PATCH",
+    "url": "/api/me/lab-results/91aa0bc7-6262-4bba-a472-a5ddaa071f66",
+    "body": {
+      "value": 3.1
+    },
+    "status": 200
+  },
+  "notice": "Đã lưu thay đổi cho LDL-C."
+}

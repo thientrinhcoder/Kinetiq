@@ -20,7 +20,7 @@ export function getDataSource(options: GetDataSourceOptions = {}): DataSource {
   return DATA_SOURCE_KIND === "mock" ? createMockDataSource(options) : createApiDataSource();
 }
 
-export { createApiDataSource } from "./api";
+export { buildLabExtractForm, createApiDataSource } from "./api";
 export {
   DATA_SOURCE_KINDS,
   MOCK_SCENARIOS,
@@ -35,10 +35,12 @@ export {
   MOCK_GARMIN_BACKFILL_STEP_MS,
   MOCK_GARMIN_CHECK_MS,
   MOCK_GARMIN_KEY_PREFIXES,
+  MOCK_LAB_EXTRACT_MS,
+  MOCK_LAB_EXTRACT_REMAINING,
   MOCK_RETRY_AFTER_SEC,
   MOCK_SYNC_COOLDOWN_ELAPSED_SEC,
   MOCK_SYNC_QUEUED_MS,
   MOCK_SYNC_RUN_MS,
   type MockDataSourceOptions,
 } from "./mock";
-export type { DataSource, MetricTrendQuery } from "./types";
+export type { DataSource, LabExtractUpload, MetricTrendQuery } from "./types";

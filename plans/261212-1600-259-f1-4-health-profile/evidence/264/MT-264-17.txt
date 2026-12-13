@@ -1,0 +1,5 @@
+### PATCH {"analyte":"other"}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {"analyte":"other"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"name","message":"Cần nhập tên chỉ số"}]}}
+HTTP 400
+

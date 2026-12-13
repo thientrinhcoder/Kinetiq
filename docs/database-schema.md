@@ -42,10 +42,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Mười tám bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Hai mươi bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz` (riêng `derived_days` chỉ có `computed_at`). RLS bật và ép (`FORCE`) trên đúng mười tám bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz` (riêng `derived_days` chỉ có `computed_at`). RLS bật và ép (`FORCE`) trên đúng hai mươi bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -60,7 +60,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
 | `scores` | Điểm Hồi phục, Giấc ngủ, Strain | `(user_id, score_date, kind, algo_version)` |
 | `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
-| `profiles` | Hồ sơ cho công thức điểm: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng | khoá chính `user_id` |
+| `profiles` | Hồ sơ: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng, chiều cao, hút thuốc | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
 | `day_series` | Chuỗi trong ngày (HRV đêm, Body Battery, SpO2, nhịp bất thường, giấc ngủ trưa) | `(user_id, source, metric_date, kind)` |
 | `activity_details` | Chi tiết một buổi tập: lap, Training Effect, tải, công suất, guồng chân, running dynamics, hiệp tạ | `(user_id, source, source_activity_id)` |
@@ -68,6 +68,8 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `body_measurements` | Lần cân sau cùng của ngày và thành phần cơ thể | `(user_id, source, measure_date)` |
 | `cycle_days` | Ngày trong chu kỳ kinh nguyệt và giai đoạn | `(user_id, source, cycle_date)` |
 | `derived_days` | Căng thẳng và Năng lượng tự tính theo ngày (chuỗi 2 phút, tổng hợp, hiệu chỉnh, số dư Năng lượng) | `(user_id, metric_date, kind, algo_version)` |
+| `lab_results` | Kết quả xét nghiệm người dùng nhập tay hoặc đọc từ ảnh phiếu khám, mỗi dòng một chỉ số | khoá chính `id` (không có khoá tự nhiên: cùng chỉ số, cùng ngày được phép lặp) |
+| `lab_extract_usage` | Bộ đếm lượt đọc phiếu khám bằng Claude của một người trong một ngày giờ Việt Nam | khoá chính `(user_id, day)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -168,10 +170,31 @@ song.
 giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,
 mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút);
 `weight_kg real` (null được, CHECK 30–250 kg, đầu vào tải sức mạnh của Strain; null thì Strain bỏ hiệp không tạ khỏi tải cơ bắp, cờ
-`bodyweight_sets_skipped`). Chưa có dòng thì `GET /api/me/profile` trả mặc định
-`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null }`;
-`PUT` upsert trong `withUserContext` của chính người gọi và xếp tính lại 28 ngày gần nhất (kể cả khi chỉ
-đổi cân nặng). Chính sách RLS của `profiles` lọc theo dòng nên phủ cả cột này.
+`bodyweight_sets_skipped`); `height_cm real` (null được, CHECK 100–230 cm); `smoking_status` (`never`,
+`former`, `current`, `unspecified`, mặc định `unspecified`); `smoking_quit_year integer` (null được, CHECK `1900`
+đến năm hiện tại giờ Asia/Ho_Chi_Minh, và CHECK chỉ có giá trị khi `smoking_status = 'former'`). Chiều cao và hút
+thuốc chưa vào công thức điểm nào. Chưa có dòng thì `GET /api/me/profile` trả mặc định
+`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, weightKg: null, heightCm: null, smokingStatus: "unspecified", smokingQuitYear: null }`;
+`PUT` upsert trong `withUserContext` của chính người gọi, kiểm lại hồ sơ sau khi gộp (năm bỏ thuốc chỉ đi với
+`former` và không trước năm sinh, sai thì 400), và chỉ xếp tính lại 28 ngày gần nhất khi thân có `birthYear`,
+`sex`, `sleepNeedBaseMin` hoặc `weightKg`. Chính sách RLS của `profiles` lọc theo dòng nên phủ cả các cột này.
+
+**`lab_results`**: `id uuid`; `measured_on date` (ngày khám); `analyte` (CHECK 13 mã của
+[danh mục xét nghiệm](./lab-results-catalog.md): `glucose_fasting`, `hba1c`, `cholesterol_total`, `ldl_c`, `hdl_c`,
+`triglycerides`, `bp_systolic`, `bp_diastolic`, `uric_acid`, `creatinine`, `alt`, `ast`, `other`); `name` (null được;
+bắt buộc với `other`); `value real` (nguyên đơn vị đã nhập, không quy đổi); `unit text` (rỗng được với `other`);
+`ref_low`, `ref_high real` và `ref_text` (khoảng tham chiếu in trên phiếu, null khi phiếu không có); `lab_name`
+(nơi khám, null được); `source` (CHECK `manual` hoặc `photo`; `photo` chỉ ghi lại số được đọc từ ảnh, không lưu
+ảnh). Chỉ mục `lab_results_user_measured_idx` trên `(user_id, measured_on desc)`. Cờ "ngoài khoảng tham chiếu" không
+lưu mà tính lúc đọc từ `value`, `ref_low`, `ref_high`. Ràng buộc đơn vị theo chỉ số và tên bắt buộc của `other` nằm ở
+hợp đồng (`LabResultSchema`) và API kiểm trên dòng sau khi gộp, không ở CHECK. `/api/me/lab-results` luôn lọc theo
+phiên; dòng của người khác trả 404. Kết quả xét nghiệm không vào công thức điểm nào.
+
+**`lab_extract_usage`**: `user_id`, `day date` (ngày giờ `Asia/Ho_Chi_Minh` lúc API nhận tệp), `count integer` (CHECK
+`>= 0`), `updated_at`. Chỉ là bộ đếm: không lưu tệp, tên tệp hay kết quả đọc. `POST /api/me/lab-results/extract` tăng
+`count` bằng một câu lệnh `insert … on conflict (user_id, day) do update set count = count + 1 where count < giới hạn`
+nên đúng khi nhiều instance cùng chạy; không có dòng được trả về nghĩa là đã hết lượt. Lượt không hoàn lại. Mỗi
+người mỗi ngày dùng tối đa một dòng, nên bảng không cần dọn.
 
 **`source_hr_profiles`**: `source`; `hr_max_used_bpm` (CHECK 100–240), `hr_rest_used_bpm` (25–120),
 `lthr_bpm` (80–240), `zone1_floor_bpm` … `zone5_floor_bpm` (mỗi mốc 30–240, hai mốc liền nhau cùng có
@@ -385,7 +408,13 @@ mười `history_backfills`;
 [`0009_profiles_and_score_components.sql`](../packages/db/drizzle/0009_profiles_and_score_components.sql)
 làm y hệt cho bảng thứ mười một `profiles` (đọc: chủ dòng hoặc Admin, tức chủ gia đình; ghi: chỉ chủ
 dòng); [`0010_source_hr_profiles.sql`](../packages/db/drizzle/0010_source_hr_profiles.sql) làm y hệt cho
-bảng thứ mười hai `source_hr_profiles`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+bảng thứ mười hai `source_hr_profiles`;
+[`0014_metric_detail_tables.sql`](../packages/db/drizzle/0014_metric_detail_tables.sql) và
+[`0015_derived_days.sql`](../packages/db/drizzle/0015_derived_days.sql) làm y hệt cho sáu bảng `day_series`,
+`activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days`, `derived_days`;
+[`0018_lab_results.sql`](../packages/db/drizzle/0018_lab_results.sql) làm y hệt cho bảng thứ mười chín
+`lab_results`; [`0019_lab_extract_usage.sql`](../packages/db/drizzle/0019_lab_extract_usage.sql) làm y hệt
+cho bảng thứ hai mươi `lab_extract_usage`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -577,6 +606,9 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0014_metric_detail_tables.sql` | Cột chỉ số mở rộng của `daily_metrics`, `sleeps`, `source_hr_profiles.training_method`; năm bảng `day_series`, `activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days` kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003. Lấp lịch sử: `renormalize` trên khoảng đã đồng bộ (không gọi nguồn) |
 | `0015_derived_days.sql` | Bảng `derived_days` (Căng thẳng, Năng lượng tự tính theo ngày; khoá `(user_id, metric_date, kind, algo_version)`; CHECK `kind`, dạng jsonb, `carry` theo loại) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003. Lấp dữ liệu: `derived:recompute` (tính lại từ dữ liệu đã có, không gọi nguồn); lùi lại: drop bảng |
 | `0016_day_series_nap_kind.sql` | CHECK `day_series_kind_check` nhận thêm `nap` (giấc ngủ trưa từ `sleep-summaries`); không đổi dữ liệu, RLS giữ nguyên. Giấc trưa của khoảng đã đồng bộ cần đồng bộ lại (bản thô `sleep-summaries` chưa từng được kéo) |
+| `0017_profiles_height_smoking.sql` | Cột `profiles.height_cm` (CHECK 100–230), `smoking_status` (CHECK theo bốn giá trị, mặc định `unspecified`), `smoking_quit_year` (CHECK 1900 đến năm hiện tại và chỉ đi với `former`); RLS của `profiles` giữ nguyên |
+| `0018_lab_results.sql` | Bảng `lab_results` (kết quả xét nghiệm, CHECK `analyte` 13 mã và `source`, chỉ mục `(user_id, measured_on desc)`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0009 |
+| `0019_lab_extract_usage.sql` | Bảng `lab_extract_usage` (bộ đếm lượt đọc phiếu khám theo người theo ngày, khoá chính `(user_id, day)`, CHECK `count >= 0`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0018 |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

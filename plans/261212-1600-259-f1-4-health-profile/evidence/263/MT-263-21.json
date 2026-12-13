@@ -1,0 +1,49 @@
+{
+  "dl": {
+    "tag": "DL",
+    "pairs": 6
+  },
+  "focusRingOnEdit": {
+    "outline": "solid 2px"
+  },
+  "tabAfterEdit": "Kết quả xét nghiệm",
+  "radios": [
+    {
+      "name": "gioi-tinh",
+      "h": 48
+    },
+    {
+      "name": "gioi-tinh",
+      "h": 48
+    },
+    {
+      "name": "gioi-tinh",
+      "h": 48
+    },
+    {
+      "name": "hut-thuoc",
+      "h": 48
+    },
+    {
+      "name": "hut-thuoc",
+      "h": 48
+    },
+    {
+      "name": "hut-thuoc",
+      "h": 48
+    },
+    {
+      "name": "hut-thuoc",
+      "h": 48
+    }
+  ],
+  "errorField": {
+    "invalid": "true",
+    "describedby": "nam-sinh-loi nam-sinh-goi-y",
+    "texts": [
+      "Năm sinh phải từ 1900 đến 2026.",
+      "Dùng cho nhu cầu ngủ mặc định và nhịp tim tối đa khi Garmin không gửi."
+    ]
+  },
+  "ghiChu": "VoiceOver không chạy được trong môi trường headless; kiểm cấu trúc DOM thay thế"
+}

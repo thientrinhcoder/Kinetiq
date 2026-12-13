@@ -15,3 +15,4 @@ export * from "./derived.js";
 export * from "./metrics.js";
 export * from "./activity-detail.js";
 export * from "./metric-builders.js";
+export * from "./lab-results.js";

@@ -1,0 +1,24 @@
+{
+  "emptyLeave": "/toi/xet-nghiem",
+  "back": {
+    "sheet": "Bỏ các kết quả chưa lưu? | Những số bạn vừa nhập sẽ mất. | Bỏ kết quả | Tiếp tục nhập",
+    "stay": "/toi/xet-nghiem/them",
+    "kept": "Bệnh viện Chợ Rẫy",
+    "after": "/toi/xet-nghiem"
+  },
+  "huy": {
+    "sheet": "Bỏ các kết quả chưa lưu? | Những số bạn vừa nhập sẽ mất. | Bỏ kết quả | Tiếp tục nhập",
+    "stay": "/toi/xet-nghiem/them",
+    "kept": "Bệnh viện Chợ Rẫy",
+    "after": "/toi/xet-nghiem"
+  },
+  "nav": {
+    "sheet": "Bỏ các kết quả chưa lưu? | Những số bạn vừa nhập sẽ mất. | Bỏ kết quả | Tiếp tục nhập",
+    "stay": "/toi/xet-nghiem/them",
+    "kept": "Bệnh viện Chợ Rẫy",
+    "after": "/"
+  },
+  "beforeunload": [
+    "beforeunload"
+  ]
+}

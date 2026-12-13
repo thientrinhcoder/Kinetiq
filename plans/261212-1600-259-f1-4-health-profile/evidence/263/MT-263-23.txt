@@ -1,0 +1,25 @@
+# Lưu năm sinh, chờ worker, xem lại cờ default_profile_used (người dùng A, database kinetiq_f14_qa)
+$ psql -c "select score_date, kind, components->'flags', to_char(updated_at at time zone 'Asia/Ho_Chi_Minh','HH24:MI:SS') from scores where user_id='yjWG8XX4fgADvynFsd6g2Q38Vy9jAKFi' and score_date >= '2026-12-11' order by 1,2"  -- trước khi lưu
+2026-12-11|recovery|[]|10:43:10
+2026-12-11|sleep|["default_profile_used"]|10:43:10
+2026-12-11|strain|["default_profile_used"]|10:43:10
+2026-12-12|recovery|[]|10:43:10
+2026-12-12|sleep|["default_profile_used"]|10:43:10
+2026-12-12|strain|["default_profile_used"]|10:43:10
+2026-12-13|recovery|[]|10:43:10
+2026-12-13|sleep|["default_profile_used"]|10:43:10
+2026-12-13|strain|["default_profile_used", "low_wear_coverage"]|10:43:10
+Chi tiết điểm 13/12 trước khi lưu, có câu "Chưa có hồ sơ, đang dùng tuổi và nhu cầu ngủ mặc định": {"giac-ngu":true,"strain":true}
+Lưu năm sinh 1988 lúc 10:48:48; dải trên /toi: "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút."
+[năm sinh] job recompute-scores: completed|1
+$ psql -c "select score_date, kind, components->'flags', to_char(updated_at at time zone 'Asia/Ho_Chi_Minh','HH24:MI:SS') from scores where user_id='yjWG8XX4fgADvynFsd6g2Q38Vy9jAKFi' and score_date >= '2026-12-11' order by 1,2"  -- sau khi worker chạy
+2026-12-11|recovery|[]|10:48:50
+2026-12-11|sleep|[]|10:48:50
+2026-12-11|strain|[]|10:48:50
+2026-12-12|recovery|[]|10:48:50
+2026-12-12|sleep|[]|10:48:50
+2026-12-12|strain|[]|10:48:50
+2026-12-13|recovery|[]|10:48:50
+2026-12-13|sleep|[]|10:48:50
+2026-12-13|strain|["low_wear_coverage"]|10:48:50
+Chi tiết điểm 13/12 sau khi worker chạy, có câu "Chưa có hồ sơ, đang dùng tuổi và nhu cầu ngủ mặc định": {"giac-ngu":false,"strain":false}

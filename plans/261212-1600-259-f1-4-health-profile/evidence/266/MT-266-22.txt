@@ -1,0 +1,12 @@
+Chế độ không khoá. Kiểm tệp và đồng ý chạy trước kiểm tính năng, nên tệp hợp lệ đi tiếp tới bước tính năng và nhận 503 FEATURE_DISABLED (nghĩa là đã qua kiểm tệp); tệp sai nhận 400.
+### ảnh đúng 5 MB (5242880 byte)
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-5mb.jpg --form-string consent=true 
+{"error":{"code":"FEATURE_DISABLED","message":"Tính năng đọc phiếu khám chưa được bật trên Kinetiq này. Bạn vẫn nhập tay được."}}
+HTTP 503
+
+### ảnh 5 MB + 1 byte (5242881 byte)
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-5mb1.jpg --form-string consent=true 
+{"error":{"code":"VALIDATION_FAILED","message":"Ảnh lớn hơn 5 MB. Hãy chụp lại hoặc chọn ảnh nhỏ hơn, hoặc nhập tay.","details":[{"path":"file","message":"Ảnh lớn hơn 5 MB. Hãy chụp lại hoặc chọn ảnh nhỏ hơn, hoặc nhập tay."}]}}
+HTTP 400
+
+-- lab_extract_usage:

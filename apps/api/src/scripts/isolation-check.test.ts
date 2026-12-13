@@ -12,7 +12,7 @@ describe("isolation:check — dựng dữ liệu", () => {
   it.todo("thành viên A và B vào bằng link mời qua POST /api/auth/invite/accept và được gắn passkey giả, nên không bị chặn PASSKEY_REQUIRED khi bị chấm");
   it.todo("A tự thu hồi phiên giữa chừng thì C cấp link mới và A vào lại, các lượt sau vẫn chấm bằng phiên sống");
   it.todo("lỗi: POST /api/admin/users không trả 201 kèm invite.url hoặc mở link không trả 200 thì dừng với thông báo nêu mã trạng thái");
-  it.todo("chèn một dòng của B vào đủ 18 bảng cá nhân (kể cả profiles, source_hr_profiles) bằng withUserContext của B, kèm dấu dữ liệu riêng của lượt chạy");
+  it.todo("chèn một dòng của B vào đủ 20 bảng cá nhân (kể cả profiles, source_hr_profiles, lab_results, lab_extract_usage) bằng withUserContext của B, kèm dấu dữ liệu riêng của lượt chạy");
   it.todo("biên: chạy lại liên tiếp không lỗi trùng email vì email ngẫu nhiên và tài khoản thử cũ được dọn trước");
   it.todo("mật khẩu thử sinh ngẫu nhiên, không xuất hiện trong stdout hay tệp JSON");
 });
@@ -21,11 +21,11 @@ describe("isolation:check — liệt kê và gọi route", () => {
   it.todo("liệt kê route từ router Express của app Nest; /api/auth/*splat được mở rộng thành từng endpoint của Better Auth");
   it.todo("mỗi route được gọi hai lần: bearer của A và không phiên, tham số đường dẫn thay bằng mã của B");
   it.todo("thân yêu cầu nhắm vào B (id, userId, email, token phiên của B, mật khẩu mới, role admin)");
-  it.todo("sau mỗi lượt gọi so trạng thái B (user, mật khẩu băm, passkey, phiên, 18 bảng) với trước đó; đổi thì lượt đó trượt");
+  it.todo("sau mỗi lượt gọi so trạng thái B (user, mật khẩu băm, passkey, phiên, 20 bảng) với trước đó; đổi thì lượt đó trượt");
   it.todo("A bị thu hồi phiên bởi route của chính A (sign-out, revoke-sessions) thì đăng nhập lại trước lượt kế tiếp");
   it.todo("lỗi: A bị nâng thành admin sau một lượt gọi thì lượt đó trượt");
   it.todo("GET /api/sources/garmin của A trả not_connected, không chứa giờ kiểm tra hay trạng thái needs_reauth của B");
-  it.todo("DELETE /api/sources/garmin của A trả 204 mà dòng source_connections của B còn nguyên (dấu băm 18 bảng không đổi)");
+  it.todo("DELETE /api/sources/garmin của A trả 204 mà dòng source_connections của B còn nguyên (dấu băm 20 bảng không đổi)");
   it.todo("PUT /api/sources/garmin với thân nhắm vào B (không có apiKey) trả 400, không tạo hay sửa kết nối của B");
   it.todo("POST /api/sources/garmin/check của A (chưa kết nối) trả 404, không gọi nguồn bằng key của B");
   it.todo("khách gọi bốn route /api/sources/garmin nhận 401");
@@ -40,7 +40,7 @@ describe("isolation:check — kết quả và dọn dẹp", () => {
   it.todo("mọi lượt đạt thì in bảng kết quả, dòng tổng kết và thoát mã 0");
   it.todo("lỗi: có lượt trượt thì thoát mã 1, bảng ghi TRƯỢT kèm lý do");
   it.todo("lỗi: có route chưa phân loại thì ghi \"chưa phân loại\" và thoát mã 1");
-  it.todo("luôn xoá A, B, C (cascade dữ liệu 18 bảng) và đóng app kể cả khi lượt chạy lỗi giữa chừng");
+  it.todo("luôn xoá A, B, C (cascade dữ liệu 20 bảng) và đóng app kể cả khi lượt chạy lỗi giữa chừng");
 });
 
 describe("isolation:check: hồ sơ", () => {

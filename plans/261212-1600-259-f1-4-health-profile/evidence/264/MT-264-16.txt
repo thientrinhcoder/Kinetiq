@@ -1,0 +1,5 @@
+### PATCH {"refLow":null,"refHigh":null}
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/9fb2aa9c-0849-4bfd-8817-01d02d10494b (cookie: A.jar [redacted]) body: {"refLow":null,"refHigh":null}
+{"analyte":"hba1c","name":null,"value":5.5,"unit":"%","refLow":null,"refHigh":null,"refText":null,"id":"9fb2aa9c-0849-4bfd-8817-01d02d10494b","measuredOn":"2026-12-05","labName":"Bệnh viện Đa khoa Hà Đông","source":"manual","outOfRange":null,"createdAt":"2026-12-13T03:43:28.615Z","updatedAt":"2026-12-13T03:44:07.621Z"}
+HTTP 200
+

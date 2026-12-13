@@ -7,10 +7,15 @@ import {
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
   CreateMemberResponseSchema,
+  ExtractLabResultsResponseSchema,
   HealthResponseSchema,
   IssueInviteResponseSchema,
+  LabExtractStatusResponseSchema,
+  LabResultListResponseSchema,
+  LabResultSchema,
   ListMembersResponseSchema,
   MeResponseSchema,
   METRIC_SCREENS,
@@ -26,6 +31,7 @@ import {
   TodayResponseSchema,
   TREND_RANGES,
   TrendResponseSchema,
+  UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
@@ -142,6 +148,104 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "403": passwordChangeRequired,
             "429": rateLimited,
             "503": errorResponse("SERVICE_UNAVAILABLE: chưa xếp được job tính lại điểm; hồ sơ không đổi, thử lại sau"),
+          },
+        },
+      },
+      "/api/me/lab-results": {
+        get: {
+          operationId: "listLabResults",
+          summary: "Kết quả xét nghiệm của chính mình, mới nhất trước (ngày khám giảm dần); outOfRange tính lúc đọc",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Danh sách kết quả; chưa có thì mảng rỗng", ...json(LabResultListResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+        post: {
+          operationId: "createLabResults",
+          summary: "Thêm nhiều dòng của một lần khám trong một giao dịch (tối đa 40 dòng); một dòng sai thì không dòng nào được lưu",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(CreateLabResultsRequestSchema) },
+          responses: {
+            "201": { description: "Các dòng đã lưu", ...json(LabResultListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: câu tiếng Việt theo từng trường, lỗi ở dòng nào thì có tiền tố \"Dòng N:\""),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/lab-results/extract": {
+        post: {
+          operationId: "extractLabResults",
+          summary:
+            "Đọc phiếu khám (ảnh JPEG, PNG, WebP tối đa 5 MB hoặc PDF tối đa 10 MB và 10 trang) bằng Claude; không lưu gì, tính một lượt trong ngày giờ Việt Nam",
+          description:
+            "Multipart: tệp ở trường `file`, trường `consent` phải là `true`. Lượt được tính ngay khi nhận tệp hợp lệ, trước khi gọi Claude; huỷ hay ngắt kết nối không hoàn lượt, Claude lỗi thì hoàn.",
+          security: sessionSecurity,
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: z.object({
+                  file: z.string().meta({ format: "binary", description: "Ảnh JPEG, PNG, WebP hoặc PDF" }),
+                  consent: z.literal("true"),
+                }),
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Các dòng đọc được kèm số lượt còn lại hôm nay", ...json(ExtractLabResultsResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thiếu đồng ý hoặc tệp, sai định dạng, quá giới hạn, hoặc Claude không đọc được tệp; câu tiếng Việt"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": errorResponse("RATE_LIMITED: hết lượt đọc phiếu trong ngày (hoặc quá nhiều yêu cầu mỗi phút, kèm Retry-After)"),
+            "503": errorResponse("FEATURE_DISABLED (chưa có khoá Claude API) hoặc SERVICE_UNAVAILABLE (Claude lỗi, quá 30 giây hoặc trả kết quả không dùng được; lượt được hoàn)"),
+          },
+        },
+      },
+      "/api/me/lab-results/extract/status": {
+        get: {
+          operationId: "getLabExtractStatus",
+          summary: "Đọc phiếu khám có bật không và còn bao nhiêu lượt hôm nay; không tính lượt",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Trạng thái tính năng", ...json(LabExtractStatusResponseSchema) },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/lab-results/{id}": {
+        patch: {
+          operationId: "updateLabResult",
+          summary: "Sửa một dòng kết quả của chính mình; gửi trường nào đổi trường đó, source không đổi được",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string() }) },
+          requestBody: { required: true, ...json(UpdateLabResultRequestSchema) },
+          responses: {
+            "200": { description: "Dòng sau khi sửa", ...json(LabResultSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thân rỗng, trường ngoài miền giá trị hoặc dòng sau khi gộp vi phạm ràng buộc"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)"),
+            "429": rateLimited,
+          },
+        },
+        delete: {
+          operationId: "deleteLabResult",
+          summary: "Xoá một dòng kết quả của chính mình",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string() }) },
+          responses: {
+            "204": { description: "Đã xoá" },
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": errorResponse("NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)"),
+            "429": rateLimited,
           },
         },
       },

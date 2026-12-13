@@ -43,6 +43,13 @@ export const MOCK_SCENARIOS = [
   "cirqa-only",
   // Màn Stress: ngày Căng thẳng thiếu dữ liệu đeo (phủ 48% giờ thức, tháo đồng hồ 10:00–18:30).
   "stress-low-wear",
+  // Đọc phiếu khám (các kịch bản khác coi như đã bật, còn 8/10 lượt, đọc ra `extractLabResultsFixture`):
+  // tắt (chưa có khoá Claude), hết lượt (429), dịch vụ tạm lỗi (503), không đọc được (400), đọc ra 0 dòng.
+  "lab-extract-off",
+  "lab-extract-quota",
+  "lab-extract-down",
+  "lab-extract-unreadable",
+  "lab-extract-empty",
 ] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
 

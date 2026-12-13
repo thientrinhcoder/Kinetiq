@@ -1,0 +1,4 @@
+$ docker exec kinetiq-postgres psql -U postgres -d kinetiq_f14_qa -c "update profiles set sleep_need_base_min = 455 where user_id = 'uNmzQOehiNzw3teqcsMpXBOXsMZtcXJj'"
+UPDATE 1
+Lựa chọn của select Nhu cầu ngủ: ["Mặc định theo tuổi (7g30p)","6g30p","6g45p","7g00p","7g15p","7g30p","7g35p (đang dùng)","7g45p","8g00p","8g15p","8g30p","8g45p","9g00p","9g15p","9g30p"]
+Đang chọn: 7g35p (đang dùng)

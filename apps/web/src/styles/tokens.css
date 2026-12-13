@@ -43,6 +43,10 @@
   --color-recovery-low-soft: #2f1716;
   --color-on-status: #0a0c0f;
 
+  /* Cần chú ý hoặc cần soát: cùng mã màu với recovery-fair nhưng giữ nghĩa riêng, để recovery-* chỉ nói về hồi phục */
+  --color-attention: #f4c24d;
+  --color-attention-soft: #2b2413;
+
   /* Ngữ nghĩa chỉ số */
   --color-strain: #4fa8ff;
   --color-sleep: #a68cff;

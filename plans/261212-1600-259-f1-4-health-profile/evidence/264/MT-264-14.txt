@@ -1,0 +1,9 @@
+### POST kèm userId của B
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-11-22","source":"manual","userId":"<ANH_ID>","items":[{"analyte":"hba1c","value":5.6,"unit":"%"}]}
+{"results":[{"analyte":"hba1c","name":null,"value":5.6,"unit":"%","refLow":null,"refHigh":null,"refText":null,"id":"1d047f26-cab8-40e7-900e-26d2d4977098","measuredOn":"2026-11-22","labName":null,"source":"manual","outOfRange":null,"createdAt":"2026-12-13T03:43:43.557Z","updatedAt":"2026-12-13T03:43:43.557Z"}]}
+HTTP 201
+
+-- select user_id, count(*) from lab_results where measured_on='2026-11-22' group by user_id
+<LAN_ID>|1
+-- select count(*) from lab_results where user_id='<ANH_ID>'
+0

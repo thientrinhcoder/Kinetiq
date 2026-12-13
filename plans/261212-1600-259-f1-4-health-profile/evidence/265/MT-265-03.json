@@ -1,0 +1,52 @@
+{
+  "post": {
+    "method": "POST",
+    "url": "/api/me/lab-results",
+    "body": {
+      "measuredOn": "2026-12-05",
+      "labName": "Bệnh viện Đại học Y Dược TP.HCM",
+      "source": "manual",
+      "items": [
+        {
+          "analyte": "cholesterol_total",
+          "name": null,
+          "value": 5.8,
+          "unit": "mmol/L",
+          "refLow": null,
+          "refHigh": 5.2,
+          "refText": null
+        },
+        {
+          "analyte": "ldl_c",
+          "name": null,
+          "value": 3.6,
+          "unit": "mmol/L",
+          "refLow": null,
+          "refHigh": 3.4,
+          "refText": null
+        },
+        {
+          "analyte": "bp_systolic",
+          "name": null,
+          "value": 128,
+          "unit": "mmHg",
+          "refLow": null,
+          "refHigh": null,
+          "refText": null
+        },
+        {
+          "analyte": "other",
+          "name": "Vitamin D (25-OH)",
+          "value": 24,
+          "unit": "ng/mL",
+          "refLow": 30,
+          "refHigh": 100,
+          "refText": null
+        }
+      ]
+    },
+    "status": 201
+  },
+  "notice": "Đã lưu 4 kết quả của lần khám 05/12/2026.",
+  "urlAfter": "/toi/xet-nghiem"
+}

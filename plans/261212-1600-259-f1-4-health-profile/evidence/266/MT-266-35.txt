@@ -1,0 +1,9 @@
+API vừa khởi động lại lúc 10:46:51 (bộ đếm throttle trong bộ nhớ trống). Lần chạy đầu trước đó cho 429 từ yêu cầu 37 vì cùng phút đã có khoảng 24 yêu cầu extract khác từ các ca 266-02..34, khớp giới hạn 60/phút/IP/route.
+Minh Anh gửi 62 yêu cầu liên tiếp (tệp văn bản đổi đuôi .jpg, consent=true)
+$ for i in $(seq 1 62); do curl -s -o /dev/null -w '%{http_code}' -b B.jar -F file=@note.jpg --form-string consent=true http://localhost:4953/api/me/lab-results/extract; done
+60 yêu cầu -> HTTP 400
+2 yêu cầu -> HTTP 429
+yêu cầu 60: 60 400 {"error":{"code":"VALIDATION_FAILED","message":"Kinetiq chỉ đọc ảnh JPEG,
+yêu cầu 61: 61 429 {"error":{"code":"RATE_LIMITED","message":"Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút."}}
+-- lab_extract_usage của Minh Anh (lượt đọc phiếu không bị tính):
+0

@@ -1,7 +1,7 @@
 ---
 title: "F1.4: Hồ sơ sức khoẻ và kết quả xét nghiệm"
 description: "Thẻ Hồ sơ sức khoẻ trên /toi (6 trường), chiều cao và hút thuốc trong profiles, bảng lab_results có RLS, nhập xét nghiệm bằng tay hoặc bằng ảnh phiếu khám do Claude đọc, người dùng soát rồi mới lưu, không giữ ảnh."
-status: pending
+status: in-progress
 priority: P1
 effort: "5 đợt agent"
 issue: 259
@@ -61,8 +61,10 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
     `pnpm --filter @kinetiq/api isolation:check` xanh.
   - Mỗi story có `it.todo` tiếng Việt (ca thường, biên, lỗi) cạnh code; test sẵn có vẫn xanh.
   - AC 8 story chứng minh bằng kịch bản manual test do agent QA chạy, evidence ở [evidence/](./evidence/).
-  - Đọc phiếu được thử trên ít nhất 3 phiếu thật đã che thông tin cá nhân (một ảnh chụp, một ảnh chụp
-    nghiêng hoặc mờ, một PDF), ghi tỉ lệ dòng đọc đúng.
+  - Đọc phiếu bằng Claude là tính năng phụ (chủ dự án chốt 13/12/2026): code, test tự động và ca không cần
+    khoá (thiếu đồng ý, tệp sai, quá lượt, tính năng tắt, nút chụp ẩn) phải xong; thử trên phiếu thật và
+    đo tỉ lệ dòng đọc đúng **không chặn** Feature hoàn thành, làm sau khi chủ dự án cấp khoá và phiếu mẫu.
+    Thiếu khoá hay phiếu thì bỏ qua các ca đó, không hỏi lại.
 
 ## Quyết định thiết kế (12/12/2026)
 
@@ -77,7 +79,16 @@ Quyết định gốc: [báo cáo brainstorm 12/12/2026](../reports/brainstorm-2
 | API đọc phiếu không ghi DB; lưu đi qua `POST /api/me/lab-results` | Một đường ghi duy nhất, bước soát bắt buộc |
 | FE thu nhỏ ảnh (cạnh dài ≤ 2.000 px, JPEG) trước khi gửi; HEIC đổi sang JPEG | Claude nhận JPEG, PNG, WebP, GIF và PDF; giảm dung lượng gửi |
 | Giá trị lưu nguyên đơn vị người dùng nhập; quy đổi mmol/L ↔ mg/dL ở `packages/contracts` | Không mất số gốc trên phiếu |
-| Model, giới hạn tệp, số lượt/ngày, danh mục: PO chốt ở #260 (phase 0) | Mặc định đề xuất: `claude-sonnet-5-5`, ảnh ≤ 5 MB, PDF ≤ 10 trang, 10 lượt/người/ngày |
+| Danh mục bản đầu 13 mã: 8 mã bắt buộc của #260, thêm `uric_acid`, `creatinine`, `alt`, `ast`, và `other` | Chủ dự án chốt ở #260 (12/12); acid uric, creatinin, ALT, AST có trên hầu hết phiếu khám tổng quát. Chi tiết ở [lab-results-catalog](../../docs/lab-results-catalog.md) |
+| Ảnh ≤ 5 MB; PDF ≤ 10 trang và ≤ 10 MB; 10 lượt/người/ngày giờ Việt Nam | Chủ dự án chốt ở #260 (12/12) |
+| Model `claude-sonnet-5-5`, đặt trong biến môi trường | Chủ dự án chốt ở #260 (12/12); đọc tốt bảng in tiếng Việt với chi phí vừa phải |
+| Đọc phiếu bằng Claude là phụ; nhập tay, hồ sơ, danh sách xét nghiệm là chính. Chưa có khoá hay phiếu thật thì bỏ qua ca thử thật, không chặn tiến độ | Chủ dự án chốt 13/12/2026 |
+| Khoá Claude API của beta do Admin (chủ dự án) cấp và tự ghi tay vào `/opt/kinetiq/.env` trên VPS; compose chỉ chuyển `ANTHROPIC_API_KEY` cho `kinetiq-api`; `deploy-remote.sh` không sinh và không ghi đè khoá này | Chủ dự án chốt 13/12/2026; khoá không đi qua git hay GitHub, giống các bí mật beta khác |
+| Câu đồng ý: *"Phiếu khám (ảnh hoặc PDF) được gửi tới Claude API (Anthropic) để đọc số và không được lưu lại. Kết quả chỉ để tham khảo, không phải chẩn đoán."* | Chủ dự án chốt ở #260 (12/12), đổi "Ảnh phiếu" thành "Phiếu khám (ảnh hoặc PDF)" ngày 13/12 vì PDF cũng được nhận |
+| Huỷ khi đang đọc phiếu vẫn trừ lượt; API tính lượt ngay khi nhận tệp hợp lệ | Chủ dự án chốt 13/12; tệp đã tới Claude là đã tốn phí, chặn huỷ liên tục để vượt 10 lượt |
+| Thẻ "Nên liên hệ cơ sở y tế" chỉ xét kết quả mới nhất của từng chỉ số | Chủ dự án chốt 13/12; người có lịch sử dài không bị nhắc mãi vì một lần khám cũ |
+| Câu lỗi 400 hồ sơ là câu người dùng đọc được, nằm ở API; FE hiện nguyên câu cạnh ô | Chủ dự án chốt 13/12; một nguồn câu chữ cho web và app mobile sau này |
+| Sửa hồ sơ ở trang `/toi/ho-so`; nhu cầu ngủ là ô chọn 13 mức; token `attention` cho cờ ngoài khoảng | Đặc tả thiết kế `docs/design/health-profile.md` (13/12) |
 
 ## Quy ước kiểm thử và evidence
 
@@ -90,9 +101,9 @@ nhân, số điện thoại; không commit ảnh phiếu gốc.
 
 | Đợt | Luồng (worktree, nhánh) | Story | Phụ thuộc | Database, cổng |
 |---|---|---|---|---|
-| 0 | điều phối, `feat/f1.4-health-profile` | #260, hợp đồng `scores.ts` và `lab-results.ts` | — | — |
+| 0 | điều phối, `feat/f1.4-health-profile` | #260, hợp đồng `lab-results.ts` | — | — |
 | 1 | `ds-profile`, `feat/f14-ds-profile` | #261 | #260 | web 4931 |
-| 1 | `be-schema`, `feat/f14-be-schema` | #262 rồi #264 (hai migration nối tiếp trong một luồng) | hợp đồng | `kinetiq_f14_schema`, api 4921 |
+| 1 | `be-schema`, `feat/f14-be-schema` | #262 (áp patch hợp đồng hồ sơ) rồi #264 (hai migration nối tiếp trong một luồng) | hợp đồng | `kinetiq_f14_schema`, api 4921 |
 | 2 | `fe-profile`, `feat/f14-fe-profile` | #263 | #261, #262 | `kinetiq_f14_feprofile`, api 4922, web 4932 |
 | 2 | `fe-labs`, `feat/f14-fe-labs` | #265 | #261, #264 | `kinetiq_f14_felabs`, api 4923, web 4933 |
 | 2 | `be-extract`, `feat/f14-be-extract` | #266 | #260, #264 | `kinetiq_f14_extract`, api 4924 |
@@ -106,21 +117,22 @@ rồi mới mở đợt sau.
 
 | # | Phase | Status |
 |---|---|---|
-| 0 | [Chốt PO và hợp đồng](./phase-00-po-and-contracts.md) | Pending |
-| 1 | [Thiết kế, migration hồ sơ và xét nghiệm](./phase-01-design-and-schema.md) | Pending |
-| 2 | [Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu](./phase-02-profile-labs-extract.md) | Pending |
-| 3 | [Chụp phiếu, soát, lưu](./phase-03-photo-review.md) | Pending |
-| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | Pending |
+| 0 | [Chốt PO và hợp đồng](./phase-00-po-and-contracts.md) | Completed |
+| 1 | [Thiết kế, migration hồ sơ và xét nghiệm](./phase-01-design-and-schema.md) | Completed |
+| 2 | [Thẻ hồ sơ, trang xét nghiệm, API đọc phiếu](./phase-02-profile-labs-extract.md) | Completed |
+| 3 | [Chụp phiếu, soát, lưu](./phase-03-photo-review.md) | Completed |
+| 4 | [Manual test và evidence](./phase-04-manual-test-and-evidence.md) | In progress: còn đánh dấu AC trên GitHub |
 
 ## Sở hữu tệp dùng chung
 
 | Tệp | Ai được sửa |
 |---|---|
-| `packages/contracts/src/scores.ts` (`Profile`), `lab-results.ts`, `index.ts` | đợt 0; sau đó chỉ thêm, ghi trong báo cáo luồng |
+| `packages/contracts/src/lab-results.ts`, `index.ts` | đợt 0; sau đó chỉ thêm, ghi trong báo cáo luồng |
+| `packages/contracts/src/scores.ts` (`Profile`) | `be-schema`, áp [profile-contract.patch](./profile-contract.patch) cùng migration 0014 |
 | `packages/db/drizzle/*`, `schema/health.ts`, `docs/database-schema.md` | `be-schema` |
 | `apps/api/src/me/*` | `be-schema` (hồ sơ, `lab-results.*`); `be-extract` chỉ thêm `lab-extract.*` |
 | `apps/api/src/scripts/isolation-rules.ts` | `be-schema`, `be-extract` mỗi luồng thêm đúng dòng route của mình |
-| `apps/api/package.json`, `.env.example`, `docs/deployment-beta.md` | `be-extract` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`) |
+| `apps/api/package.json`, `.env.example`, `docs/deployment-beta.md`, `infra/beta/compose.yaml` | `be-extract` (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`) |
 | `apps/web/src/app/toi/page.tsx` | `fe-profile` thêm thẻ hồ sơ và một dòng liên kết tới `/toi/xet-nghiem` |
 | `apps/web/src/app/toi/xet-nghiem/*` | `fe-labs`; `fe-photo` chỉ thêm `photo-*.tsx` và nút |
 | `apps/web/src/lib/api/endpoints.ts` | mỗi luồng FE thêm endpoint của mình |
@@ -138,10 +150,8 @@ rồi mới mở đợt sau.
 | Hai migration song song đụng `drizzle/meta/_journal.json` | Một luồng `be-schema` làm cả 0014 và 0015 nối tiếp |
 | Người dùng hiểu cờ "ngoài khoảng tham chiếu" là chẩn đoán | Câu chữ PO chốt ở #260, DS kiểm ở #261 |
 
-## Câu hỏi còn mở (phase 0 phải hỏi chủ dự án)
+## Câu hỏi còn mở
 
-- Câu đồng ý gửi phiếu tới Claude API (#260, liên quan #140).
-- Danh mục chỉ số bản đầu, giới hạn tệp và lượt đọc, model (#260).
-- Khoá Claude API cho môi trường beta: ai cấp, đặt ở đâu trên Lightsail.
+Không còn.
 
 <!-- slug: f1-4-health-profile -->

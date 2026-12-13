@@ -1,0 +1,9 @@
+-- trước: select count(*) from profiles where user_id = <LAN_ID>
+0
+### GET /api/me/profile (Lan)
+$ curl -X GET http://localhost:4953/api/me/profile (cookie: A.jar [redacted])
+{"birthYear":null,"sex":"unspecified","sleepNeedBaseMin":null,"weightKg":null,"heightCm":null,"smokingStatus":"unspecified","smokingQuitYear":null}
+HTTP 200
+
+-- sau: select count(*) from profiles where user_id = <LAN_ID>
+0

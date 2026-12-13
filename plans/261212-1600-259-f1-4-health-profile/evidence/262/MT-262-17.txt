@@ -1,0 +1,5 @@
+### PUT {"smokingStatus":"quit"}
+$ curl -X PUT http://localhost:4953/api/me/profile (cookie: A.jar [redacted]) body: {"smokingStatus":"quit"}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"smokingStatus","message":"Hãy chọn Chưa từng hút, Đã bỏ, Đang hút hoặc Chưa trả lời."}]}}
+HTTP 400
+

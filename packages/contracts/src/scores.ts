@@ -25,24 +25,59 @@ const BirthYearSchema = z
   .min(1900)
   .refine((year) => year <= currentYearInVietnam(), { message: "Năm sinh không được ở tương lai" });
 
-export const ProfileSchema = z
-  .object({
-    birthYear: BirthYearSchema.nullable(),
-    sex: SexSchema,
-    sleepNeedBaseMin: z
-      .number()
-      .int()
-      .min(SLEEP_NEED_BASE_RANGE.min)
-      .max(SLEEP_NEED_BASE_RANGE.max)
-      .nullable(),
-    weightKg: z.number().min(WEIGHT_KG_RANGE.min).max(WEIGHT_KG_RANGE.max).nullable(),
-  })
-  .meta({ id: "Profile" });
+const QuitYearSchema = z
+  .number()
+  .int()
+  .min(1900)
+  .refine((year) => year <= currentYearInVietnam(), { message: "Năm bỏ thuốc không được ở tương lai" });
+
+/** Chiều cao người dùng nhập, cm. Chưa vào công thức điểm nào (Spec §15.2). */
+export const HEIGHT_CM_RANGE = { min: 100, max: 230 } as const;
+
+/** Tình trạng hút thuốc. `former` có thể kèm năm bỏ thuốc. Chưa vào công thức điểm nào (Spec §15.2). */
+export const SmokingStatusSchema = z.enum(["never", "former", "current", "unspecified"]).meta({ id: "SmokingStatus" });
+export type SmokingStatus = z.infer<typeof SmokingStatusSchema>;
+
+const ProfileFieldsSchema = z.object({
+  birthYear: BirthYearSchema.nullable(),
+  sex: SexSchema,
+  sleepNeedBaseMin: z
+    .number()
+    .int()
+    .min(SLEEP_NEED_BASE_RANGE.min)
+    .max(SLEEP_NEED_BASE_RANGE.max)
+    .nullable(),
+  weightKg: z.number().min(WEIGHT_KG_RANGE.min).max(WEIGHT_KG_RANGE.max).nullable(),
+  heightCm: z.number().min(HEIGHT_CM_RANGE.min).max(HEIGHT_CM_RANGE.max).nullable(),
+  smokingStatus: SmokingStatusSchema,
+  /** Năm bỏ thuốc (lưu năm, không lưu "số năm đã bỏ" để khỏi phải sửa theo thời gian). */
+  smokingQuitYear: QuitYearSchema.nullable(),
+});
+
+type SmokingFields = { birthYear?: number | null; smokingStatus?: SmokingStatus; smokingQuitYear?: number | null };
+
+/**
+ * Năm bỏ thuốc chỉ đi với `former` và không sớm hơn năm sinh. Với thân cập nhật, chỉ kiểm các trường có
+ * trong cùng thân: API kiểm lại trên hồ sơ sau khi gộp.
+ */
+function checkSmoking(body: SmokingFields, ctx: z.RefinementCtx): void {
+  const quitYear = body.smokingQuitYear;
+  if (quitYear === undefined || quitYear === null) return;
+  if (body.smokingStatus !== undefined && body.smokingStatus !== "former") {
+    ctx.addIssue({ code: "custom", path: ["smokingQuitYear"], message: "Năm bỏ thuốc chỉ dùng khi đã bỏ thuốc" });
+  }
+  if (typeof body.birthYear === "number" && quitYear < body.birthYear) {
+    ctx.addIssue({ code: "custom", path: ["smokingQuitYear"], message: "Năm bỏ thuốc không được trước năm sinh" });
+  }
+}
+
+export const ProfileSchema = ProfileFieldsSchema.superRefine(checkSmoking).meta({ id: "Profile" });
 export type Profile = z.infer<typeof ProfileSchema>;
 
 /** Body của `PUT /api/me/profile`: gửi trường nào cập nhật trường đó. */
-export const UpdateProfileRequestSchema = ProfileSchema.partial()
+export const UpdateProfileRequestSchema = ProfileFieldsSchema.partial()
   .refine((body) => Object.keys(body).length > 0, { message: "Cần ít nhất một trường để cập nhật" })
+  .superRefine(checkSmoking)
   .meta({ id: "UpdateProfileRequest" });
 export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
 

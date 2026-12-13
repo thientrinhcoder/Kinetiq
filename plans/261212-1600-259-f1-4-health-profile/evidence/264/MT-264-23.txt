@@ -1,0 +1,9 @@
+-- select count(*), md5(string_agg(t::text, '|' order by id)) from lab_results t where user_id='<ANH_ID>'
+1|47c62880c9eba0a6d2f8cfa4b71f37ee
+### Lan PATCH dòng của B
+$ curl -X PATCH http://localhost:4953/api/me/lab-results/ab4451d7-9f85-41e0-93d0-713167b0b6d7 (cookie: A.jar [redacted]) body: {"value":1}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy kết quả xét nghiệm này."}}
+HTTP 404
+
+-- select count(*), md5(string_agg(t::text, '|' order by id)) from lab_results t where user_id='<ANH_ID>'
+1|47c62880c9eba0a6d2f8cfa4b71f37ee

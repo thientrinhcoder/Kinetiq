@@ -1,0 +1,17 @@
+API chạy với ANTHROPIC_API_KEY=sai (khoá sai), LAB_EXTRACT_DAILY_LIMIT=3.
+-- update lab_extract_usage set count = 1 where user_id='<LAN_ID>' and day='2026-12-13'
+UPDATE 1
+-- select day, count from lab_extract_usage where user_id='<LAN_ID>' and day='2026-12-13'
+2026-12-13|1
+### Lan gửi ảnh hợp lệ
+$ curl -X POST http://localhost:4953/api/me/lab-results/extract (cookie: A.jar [redacted]) -F file=@photo-1mb.jpg --form-string consent=true 
+{"error":{"code":"SERVICE_UNAVAILABLE","message":"Dịch vụ đọc phiếu đang tạm lỗi. Lượt này không bị trừ. Hãy thử lại sau ít phút hoặc nhập tay."}}
+HTTP 503
+
+-- select day, count from lab_extract_usage where user_id='<LAN_ID>' and day='2026-12-13'
+2026-12-13|1
+-- log API mới (dòng LabExtractService):
+[Nest] 60209  - 12/13/2026, 10:49:12 AM    WARN [LabExtractService] Đọc phiếu lỗi: user=<LAN_ID> size=1455903B ms=386 kind=unavailable upstream=401
+    at LabExtractService.extract (file:///Volumes/MacMini_Data%203/Projects/PetProjects/HealthCare/.claude/worktrees/elastic-haslett-230c54/.worktrees/qa-api/apps/api/dist/me/lab-extract.service.js:81:19)
+-- grep khoá trong toàn bộ log: grep -cE '(^|[^a-zA-Zà-ỹ])sai([^a-zA-Zà-ỹ]|$)|x-api-key|ANTHROPIC_API_KEY|sk-ant' api.log
+0

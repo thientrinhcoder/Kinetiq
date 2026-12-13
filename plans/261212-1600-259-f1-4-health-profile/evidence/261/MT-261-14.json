@@ -1,0 +1,10 @@
+{
+  "puts": [
+    {
+      "smokingStatus": "never",
+      "smokingQuitYear": null
+    }
+  ],
+  "strip": "Đã lưu hồ sơ sức khoẻ.",
+  "row": "Chưa từng hút"
+}

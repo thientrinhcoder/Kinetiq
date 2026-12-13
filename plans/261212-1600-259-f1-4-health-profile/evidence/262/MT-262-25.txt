@@ -1,0 +1,30 @@
+## Phần 1: database trống kinetiq_f14_qaapi vừa db:setup, chạy migrate hai lần (10:39 13/12/2026)
+$ pnpm --filter @kinetiq/db migrate  # lần 1
+Using 'pg' driver for database querying
+[⣷] applying migrations...[✓] migrations applied successfully!$ pnpm --filter @kinetiq/db migrate  # lần 2
+Using 'pg' driver for database querying
+[⣷] applying migrations...[✓] migrations applied successfully!
+## Phần 2: lần chạy thêm không đổi gì (so số migration đã áp và md5 schema, bỏ dòng \restrict ngẫu nhiên của pg_dump)
+-- trước: count(*), max(id) from drizzle.__drizzle_migrations
+17|17
+md5 schema: 1b793ff967c741a62257d26756923651
+[⣷] applying migrations...[✓] migrations applied successfully!-- sau:
+17|17
+md5 schema: 1b793ff967c741a62257d26756923651
+
+## Phần 3: dòng profiles có sẵn trước 0014 nhận smoking_status = 'unspecified'
+-- Database tạm kinetiq_f14_qaapi_mig: áp 0000..0013 bằng psql
+-- insert user + profiles (trước 0014)
+INSERT 0 1
+u-old|1975
+INSERT 0 1
+-- áp 0014_profiles_height_smoking.sql
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+-- select user_id, birth_year, height_cm, smoking_status, smoking_quit_year from profiles
+u-old|1975||unspecified|

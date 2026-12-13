@@ -1,0 +1,21 @@
+# Seed dữ liệu QA giao diện, 13/12/2026, database kinetiq_f14_qa, API cổng 4951
+
+POST /api/admin/users {name:"Nguyễn Minh An", email:"qa-ho-so-trong@kinetiq.local"} -> 201, id yjWG8XX4fgADvynFsd6g2Q38Vy9jAKFi
+POST /api/admin/users {name:"Trần Thu Hà", email:"qa-ho-so-day@kinetiq.local"} -> 201, id jHedBFf6Ii9crcztWly85opErPC4NeFc
+INSERT INTO passkey (... user_id ...) cho hai thành viên: passkey giả như seedPasskey của isolation-fixtures, để qua cổng PASSKEY_REQUIRED
+PUT /api/me/profile {"birthYear":1988,"sex":"male","weightKg":68.5,"heightCm":172,"sleepNeedBaseMin":null,"smokingStatus":"former","smokingQuitYear":2019} -> 200
+POST /api/me/lab-results (phiên qa-ho-so-day, cookie đã che) {"measuredOn":"2026-12-05","labName":"Bệnh viện Đại học Y Dược TP.HCM","source":"manual","items":[{"analyte":"glucose_fasting","value":5.8,"unit":"mmol/L","refLow":3.9,"refHigh":6.4},{"analyte":"hba1c","value":5.6,"unit":"%","refLow":4,"refHigh":6},{"analyte":"cholesterol_total","value":5.8,"unit":"mmol/L","refLow":null,"refHigh":5.2},{"analyte":"ldl_c","value":3.1,"unit":"mmol/L","refLow":null,"refHigh":3.4},{"analyte":"hdl_c","value":1.24,"unit":"mmol/L","refLow":1.03,"refHigh":null},{"analyte":"triglycerides","value":1.9,"unit":"mmol/L","refLow":null,"refHigh":1.7},{"analyte":"uric_acid","value":412,"unit":"µmol/L","refLow":202,"refHigh":416},{"analyte":"alt","value":32,"unit":"U/L","refLow":null,"refHigh":40},{"analyte":"bp_systolic","value":128,"unit":"mmHg"}]}
+  -> 201, 9 dòng
+POST /api/me/lab-results (phiên qa-ho-so-day, cookie đã che) {"measuredOn":"2026-06-14","labName":"Phòng khám Đa khoa Hoà Hảo","source":"manual","items":[{"analyte":"glucose_fasting","value":5.6,"unit":"mmol/L","refLow":3.9,"refHigh":6.4},{"analyte":"other","name":"Vitamin D (25-OH)","value":24,"unit":"ng/mL","refLow":30,"refHigh":100}]}
+  -> 201, 2 dòng
+GET /api/me/lab-results -> 200, 11 dòng, ngoài khoảng: cholesterol_total, triglycerides, Vitamin D (25-OH)
+- Thêm thành viên "Lê Hoàng Nam" qa-ho-so-moi@kinetiq.local (id uNmzQOehiNzw3teqcsMpXBOXsMZtcXJj) cùng passkey giả, hồ sơ mặc định, dùng cho các ca lưu hồ sơ của #263.
+- `pnpm --filter @kinetiq/db seed:days -- --email qa-ho-so-trong@kinetiq.local --days 28 --seed 7 --end 2026-12-13` (người dùng A, hồ sơ trống):
+    Tính lại điểm yjWG8XX4fgADvynFsd6g2Q38Vy9jAKFi từ 2026-11-16 tới 2026-12-13 (28 ngày), algo_version 1.1.0…
+    ┌───────────────┬────────┐
+    │ (index)       │ Values │
+    ├───────────────┼────────┤
+    │ ngay_tinh_lai │ 28     │
+    │ dong_ghi      │ 77     │
+    │ dong_xoa      │ 0      │
+    └───────────────┴────────┘

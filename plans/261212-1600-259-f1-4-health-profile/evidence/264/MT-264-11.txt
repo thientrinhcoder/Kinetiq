@@ -1,0 +1,5 @@
+### POST refLow > refHigh
+$ curl -X POST http://localhost:4953/api/me/lab-results (cookie: A.jar [redacted]) body: {"measuredOn":"2026-11-21","source":"manual","items":[{"analyte":"hba1c","value":6.1,"unit":"%","refLow":6,"refHigh":5}]}
+{"error":{"code":"VALIDATION_FAILED","message":"Dữ liệu gửi lên không hợp lệ.","details":[{"path":"items.0.refHigh","message":"Dòng 1: Cận trên phải lớn hơn hoặc bằng cận dưới"}]}}
+HTTP 400
+
