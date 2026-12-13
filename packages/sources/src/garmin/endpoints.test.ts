@@ -40,4 +40,20 @@ describe("GARMIN_WINDOW_ENDPOINTS: endpoint phụ", () => {
     const keys = GARMIN_WINDOW_ENDPOINTS.map((e) => e.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
+
+  it("vo2max là endpoint khoảng ngày đặt ngày đầu rồi ngày cuối vào đường dẫn, phục vụ fitness_metrics", () => {
+    const vo2max = GARMIN_WINDOW_ENDPOINTS.find((e) => e.key === "vo2max");
+    expect(vo2max?.feeds).toEqual(["fitness_metrics"]);
+    expect(vo2max?.shape.kind).toBe("range");
+    if (vo2max?.shape.kind !== "range") return;
+    expect(vo2max.shape.build("2026-11-01", "2026-11-14")).toBe("/metrics-service/metrics/maxmet/daily/2026-11-01/2026-11-14");
+  });
+
+  it("fitness-age là endpoint một lời gọi cho ngày cuối, đặt ngày vào đường dẫn, phục vụ fitness_metrics", () => {
+    const fitnessAge = GARMIN_WINDOW_ENDPOINTS.find((e) => e.key === "fitness-age");
+    expect(fitnessAge?.feeds).toEqual(["fitness_metrics"]);
+    expect(fitnessAge?.shape.kind).toBe("sample");
+    if (fitnessAge?.shape.kind !== "sample") return;
+    expect(fitnessAge.shape.build("2026-12-13")).toBe("/fitnessage-service/fitnessage/v2/2026-12-13");
+  });
 });

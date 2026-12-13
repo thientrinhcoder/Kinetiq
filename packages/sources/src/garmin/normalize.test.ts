@@ -1,4 +1,15 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { normalizeGarmin, type GarminRawPayloadRow } from "./normalize.js";
+
+function raw(partial: Partial<GarminRawPayloadRow> & Pick<GarminRawPayloadRow, "endpoint" | "payload">): GarminRawPayloadRow {
+  return {
+    id: partial.id ?? `${partial.endpoint}-${partial.windowStart ?? "2026-11-10"}`,
+    windowStart: "2026-11-10",
+    windowEnd: "2026-11-12",
+    fetchedAt: "2026-11-13T00:00:00Z",
+    ...partial,
+  };
+}
 
 describe("normalizeGarmin: tất định", () => {
   it.todo("cùng mảng raw_payloads cho cùng đầu ra, kể cả khi đảo thứ tự phần tử đầu vào");
@@ -181,10 +192,242 @@ describe("normalizeGarmin: activity_details", () => {
 });
 
 describe("normalizeGarmin: fitness_metrics", () => {
-  it.todo("VO2 max lấy vo2MaxPreciseValue, thiếu thì vo2MaxValue; cycling lưu vo2max_cycling");
-  it.todo("VO2 max 0 hoặc âm là không có: ngày chỉ có VO2 max 0 không sinh dòng");
-  it.todo("tuổi thể lực gắn ngày cuối của lần kéo (windowEnd), gộp với VO2 max cùng ngày thành một dòng");
-  it.todo("thành phần tuổi thể lực components.bmi, rhr, vigorousDaysAvg, vigorousMinutesAvg lưu đúng cột");
+  const entry = (calendarDate: string, precise: unknown, value: unknown, cycling: unknown = null) => ({
+    generic: { calendarDate, vo2MaxPreciseValue: precise, vo2MaxValue: value, sport: "RUNNING", subSport: "GENERIC" },
+    cycling,
+  });
+  const fitnessAgeBody = (over: Record<string, unknown> = {}) => ({
+    chronologicalAge: 39,
+    fitnessAge: 33.881994966081095,
+    achievableFitnessAge: 33.61797198028732,
+    previousFitnessAge: 33.4,
+    components: { bmi: { value: 23.4 }, rhr: { value: 50 }, vigorousDaysAvg: { value: 3.5 }, vigorousMinutesAvg: { value: 140 } },
+    lastUpdated: "2026-11-29T00:00:00.0",
+    ...over,
+  });
+  const fitnessRaw = (body: unknown, over: Partial<GarminRawPayloadRow> = {}) =>
+    raw({ endpoint: "fitness-age", windowStart: "2026-12-01", windowEnd: "2026-12-01", payload: body, ...over });
+
+  it("VO2 max lấy vo2MaxPreciseValue, thiếu thì vo2MaxValue; cycling lưu vo2max_cycling", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      raw({
+        endpoint: "vo2max",
+        payload: [
+          entry("2026-11-10", 50.8, 51, { calendarDate: "2026-11-10", vo2MaxPreciseValue: 47.2 }),
+          entry("2026-11-11", undefined, 52),
+        ],
+      }),
+    ]);
+    expect(fitnessMetrics.map((m) => [m.metricDate, m.vo2max, m.vo2maxCycling])).toEqual([
+      ["2026-11-10", 50.8, 47.2],
+      ["2026-11-11", 52, null],
+    ]);
+  });
+
+  it("VO2 max 0 hoặc âm là không có: ngày chỉ có VO2 max 0 không sinh dòng", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      raw({ endpoint: "vo2max", payload: [entry("2026-11-10", 0, 0), entry("2026-11-11", -3, null), entry("2026-11-12", null, null)] }),
+    ]);
+    expect(fitnessMetrics).toEqual([]);
+  });
+
+  it("bỏ phần tử thiếu ngày; payload không phải mảng không sinh dòng, không ném lỗi", () => {
+    expect(normalizeGarmin([raw({ endpoint: "vo2max", payload: [{ cycling: null }] })]).fitnessMetrics).toEqual([]);
+    expect(normalizeGarmin([raw({ endpoint: "vo2max", payload: { generic: {} } })]).fitnessMetrics).toEqual([]);
+    expect(normalizeGarmin([raw({ endpoint: "vo2max", payload: null })]).fitnessMetrics).toEqual([]);
+  });
+
+  it("VO2 max kéo sau phủ ngày đó thay bản cũ; ngày ngoài cửa sổ của bản sau vẫn giữ", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      raw({
+        id: "old",
+        endpoint: "vo2max",
+        windowStart: "2026-11-01",
+        windowEnd: "2026-11-10",
+        fetchedAt: "2026-11-10T00:00:00Z",
+        payload: [entry("2026-11-02", 50, 50), entry("2026-11-09", 51, 51)],
+      }),
+      raw({
+        id: "new",
+        endpoint: "vo2max",
+        windowStart: "2026-11-05",
+        windowEnd: "2026-11-14",
+        fetchedAt: "2026-11-14T00:00:00Z",
+        payload: [entry("2026-11-12", 52, 52)],
+      }),
+    ]);
+    expect(fitnessMetrics.map((v) => [v.metricDate, v.rawPayloadId])).toEqual([
+      ["2026-11-02", "old"],
+      ["2026-11-12", "new"],
+    ]);
+  });
+
+  it("tuổi thể lực gắn ngày cuối của lần kéo (windowEnd), lưu nguyên số thực và các thành phần", () => {
+    const { fitnessMetrics } = normalizeGarmin([fitnessRaw(fitnessAgeBody())]);
+    expect(fitnessMetrics).toHaveLength(1);
+    expect(fitnessMetrics[0]).toMatchObject({
+      metricDate: "2026-12-01",
+      rawPayloadId: "fitness-age-2026-12-01",
+      fitnessAge: 33.881994966081095,
+      fitnessAgePrevious: 33.4,
+      chronologicalAge: 39,
+      fitnessAgeBmi: 23.4,
+      fitnessAgeRhrBpm: 50,
+      vigorousDaysAvg: 3.5,
+      vigorousMinutesAvg: 140,
+    });
+  });
+
+  it("thiếu previousFitnessAge và các thành phần thì cột đó null, không gán 0", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      fitnessRaw(fitnessAgeBody({ previousFitnessAge: undefined, components: undefined })),
+    ]);
+    expect(fitnessMetrics[0]).toMatchObject({
+      fitnessAgePrevious: null,
+      fitnessAgeBmi: null,
+      fitnessAgeRhrBpm: null,
+      vigorousDaysAvg: null,
+    });
+  });
+
+  it("tuổi thể lực âm là không có; payload không phải object không sinh dòng", () => {
+    const negative = fitnessAgeBody({ fitnessAge: -1, chronologicalAge: -2, previousFitnessAge: -1, components: undefined });
+    expect(normalizeGarmin([fitnessRaw(negative)]).fitnessMetrics).toEqual([]);
+    for (const body of [null, [], "x"]) expect(normalizeGarmin([fitnessRaw(body)]).fitnessMetrics).toEqual([]);
+  });
+
+  it("payload fitness-age cửa sổ nhiều ngày chỉ sinh dòng ở ngày cuối cửa sổ", () => {
+    const { fitnessMetrics } = normalizeGarmin([fitnessRaw(fitnessAgeBody(), { windowStart: "2026-12-01", windowEnd: "2026-12-05" })]);
+    expect(fitnessMetrics.map((m) => m.metricDate)).toEqual(["2026-12-05"]);
+  });
+
+  it("tuổi thể lực gộp với VO2 max cùng ngày thành một dòng", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      raw({ endpoint: "vo2max", payload: [entry("2026-12-01", 50.8, 51)] }),
+      fitnessRaw(fitnessAgeBody()),
+    ]);
+    expect(fitnessMetrics).toHaveLength(1);
+    expect(fitnessMetrics[0]).toMatchObject({ metricDate: "2026-12-01", vo2max: 50.8, chronologicalAge: 39 });
+  });
+
+  it("cùng ngày kéo hai lần: bản kéo sau thắng; nhiều ngày sắp theo ngày", () => {
+    const { fitnessMetrics } = normalizeGarmin([
+      fitnessRaw(fitnessAgeBody({ fitnessAge: 34 }), { id: "a", fetchedAt: "2026-12-01T01:00:00Z" }),
+      fitnessRaw(fitnessAgeBody({ fitnessAge: 33 }), { id: "b", fetchedAt: "2026-12-01T02:00:00Z" }),
+      fitnessRaw(fitnessAgeBody({ fitnessAge: 35 }), { id: "c", windowStart: "2026-11-30", windowEnd: "2026-11-30" }),
+    ]);
+    expect(fitnessMetrics.map((v) => [v.metricDate, v.rawPayloadId, v.fitnessAge])).toEqual([
+      ["2026-11-30", "c", 35],
+      ["2026-12-01", "b", 33],
+    ]);
+  });
+
+  it("range lọc theo metricDate", () => {
+    const { fitnessMetrics } = normalizeGarmin(
+      [raw({ endpoint: "vo2max", payload: [entry("2026-11-09", 50, 50), entry("2026-11-10", 51, 51)] }), fitnessRaw(fitnessAgeBody())],
+      { range: { from: "2026-11-10", to: "2026-11-10" } },
+    );
+    expect(fitnessMetrics.map((v) => v.metricDate)).toEqual(["2026-11-10"]);
+  });
+});
+
+describe("normalizeGarmin: calo và mục tiêu phút cường độ", () => {
+  const day = (extra: Record<string, unknown>) => ({ calendarDate: "2026-12-11", ...extra });
+  const run = (item: Record<string, unknown>) =>
+    normalizeGarmin([raw({ endpoint: "daily-summaries", payload: { data: [item] } })]).dailyMetrics;
+
+  it("lấy tổng, vận động, nghỉ và mục tiêu tuần từ daily-summaries", () => {
+    const [row] = run(
+      day({
+        calories: { burnedTotal: 2005, burnedActive: 95, burnedResting: 1910 },
+        intensityMinutes: { goal: 300, moderate: 30, vigorous: 43 },
+      }),
+    );
+    expect(row).toMatchObject({
+      kcalTotal: 2005,
+      kcalActive: 95,
+      kcalResting: 1910,
+      intensityMinutesGoal: 300,
+      intensityMinutesModerate: 30,
+      intensityMinutesVigorous: 43,
+    });
+  });
+
+  it("làm tròn số thực, giữ 0 là giá trị của nguồn", () => {
+    const [row] = run(day({ calories: { burnedTotal: 2005.4, burnedActive: 0, burnedResting: 1910 }, intensityMinutes: { goal: 150.0 } }));
+    expect(row).toMatchObject({ kcalTotal: 2005, kcalActive: 0, intensityMinutesGoal: 150 });
+  });
+
+  it("trường vắng hoặc sai kiểu thành null, không thành 0", () => {
+    const [row] = run(day({ steps: { value: 1 }, calories: { burnedActive: "abc" }, intensityMinutes: { moderate: 5 } }));
+    expect(row?.kcalTotal).toBeNull();
+    expect(row?.kcalActive).toBeNull();
+    expect(row?.kcalResting).toBeNull();
+    expect(row?.intensityMinutesGoal).toBeNull();
+    expect(row?.intensityMinutesModerate).toBe(5);
+  });
+
+  it("payload daily-summaries kéo sau thắng cho ngày chung", () => {
+    const { dailyMetrics } = normalizeGarmin([
+      raw({ id: "old", endpoint: "daily-summaries", payload: { data: [day({ calories: { burnedTotal: 1800 } })] }, fetchedAt: "2026-12-11T00:00:00Z" }),
+      raw({ id: "new", endpoint: "daily-summaries", payload: { data: [day({ calories: { burnedTotal: 2100 } })] }, fetchedAt: "2026-12-12T00:00:00Z" }),
+    ]);
+    expect(dailyMetrics).toHaveLength(1);
+    expect(dailyMetrics[0]).toMatchObject({ kcalTotal: 2100, rawPayloadId: "new" });
+  });
+});
+
+describe("normalizeGarmin: Training Load từng buổi", () => {
+  const activity = (activityId: number, load: unknown) => ({
+    activityId,
+    startTimeGMT: "2026-11-10 02:56:26",
+    startTimeLocal: "2026-11-10 09:56:26",
+    duration: 3600,
+    activityTrainingLoad: load,
+  });
+  const loads = (items: unknown[]) =>
+    normalizeGarmin([raw({ endpoint: "activities-search", payload: items })]).activityDetails.map((d) => d.vendorLoad);
+
+  it("lưu activityTrainingLoad nguyên giá trị vào vendorLoad của activity_details", () => {
+    expect(loads([activity(1, 88.89472961425781)])).toEqual([88.89472961425781]);
+  });
+
+  it("vắng hoặc sai kiểu thì null", () => {
+    expect(loads([activity(1, undefined), activity(2, "9")])).toEqual([null, null]);
+  });
+
+  it("Training Load 0 giữ 0", () => {
+    expect(loads([activity(1, 0)])).toEqual([0]);
+  });
+
+  it("bản chi tiết (summaryDTO) thắng phần tử tìm", () => {
+    const { activityDetails } = normalizeGarmin([
+      raw({ endpoint: "activities-search", payload: [activity(1, 80)] }),
+      raw({ id: "d1", endpoint: "activity-detail:1", payload: { summaryDTO: { activityTrainingLoad: 91.5 } } }),
+    ]);
+    expect(activityDetails[0]?.vendorLoad).toBe(91.5);
+  });
+});
+
+describe("normalizeGarmin: HRV Status", () => {
+  const night = (status: unknown) => ({
+    sleepEndTimestampGMT: Date.parse("2026-11-10T23:00:00Z"),
+    hrvSummary: { calendarDate: "2026-11-11", lastNightAvg: 48, status },
+  });
+
+  it("lưu HRV Status vào ngày thức dậy giờ Việt Nam cùng HRV đêm", () => {
+    const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "hrv-daily", payload: night("BALANCED") })]);
+    expect(dailyMetrics).toHaveLength(1);
+    expect(dailyMetrics[0]).toMatchObject({ metricDate: "2026-11-11", hrvNightAvgMs: 48, hrvStatus: "BALANCED" });
+  });
+
+  it("trạng thái vắng, rỗng hoặc không phải chuỗi thành null, không thành chuỗi giả", () => {
+    for (const status of [undefined, "  ", 3]) {
+      const { dailyMetrics } = normalizeGarmin([raw({ endpoint: "hrv-daily", payload: night(status) })]);
+      expect(dailyMetrics[0]?.hrvStatus).toBeNull();
+      expect(dailyMetrics[0]?.hrvNightAvgMs).toBe(48);
+    }
+  });
 });
 
 describe("normalizeGarmin: body_measurements", () => {

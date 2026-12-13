@@ -257,6 +257,42 @@ describe("scoreDay: ca chưa có test chạy thật", () => {
   it.todo("ngày sai dạng (2026-02-30): ném RangeError tiếng Việt");
 });
 
+describe("scoreDay: Căng thẳng hôm qua của Sẵn sàng tập (Spec §20.2)", () => {
+  /** `stress.avg` của `derived_days` cho 20 ngày liền tới D − 1; ngày D − 1 thấp hẳn so với nền. */
+  const stressHistory = Array.from({ length: 20 }, (_, i) => ({
+    date: shift(D, i - 20),
+    avg: i === 19 ? 12 : 30 + (i % 4),
+    coverage: 1,
+  }));
+  const stressPart = (records: readonly ScoreDayRecord[]) =>
+    record(records, "readiness")?.components.parts.find((p) => p.key === "stress");
+
+  it("dùng stress.avg của D − 1 từ stressHistory làm thành phần căng thẳng", () => {
+    const part = stressPart(scoreDay({ ...dataset(), stressHistory, date: D }).records);
+    expect(part).toBeDefined();
+    expect(part!.value).toBeLessThan(-1);
+  });
+
+  it("không có stressHistory, hoặc thiếu ngày D − 1: bỏ thành phần căng thẳng, không ném lỗi", () => {
+    expect(stressPart(scoreDay({ ...dataset(), date: D }).records)).toBeUndefined();
+    const missingYesterday = stressHistory.filter((h) => h.date !== shift(D, -1));
+    expect(stressPart(scoreDay({ ...dataset(), stressHistory: missingYesterday, date: D }).records)).toBeUndefined();
+  });
+
+  it("không đổi Hồi phục, Giấc ngủ, Strain so với khi không có stressHistory", () => {
+    const pick = (records: readonly ScoreDayRecord[]) =>
+      JSON.stringify(records.filter((r) => r.kind === "recovery" || r.kind === "sleep" || r.kind === "strain"));
+    const without = scoreDay({ ...dataset(), date: D }).records;
+    const withIt = scoreDay({ ...dataset(), stressHistory, date: D }).records;
+    expect(pick(withIt)).toBe(pick(without));
+  });
+
+  it("stressHistory chỉ có các ngày cũ hơn D − 1 thì không tạo thành phần căng thẳng", () => {
+    const shifted = stressHistory.map((h) => ({ ...h, date: shift(h.date, -5) }));
+    expect(stressPart(scoreDay({ ...dataset(), stressHistory: shifted, date: D }).records)).toBeUndefined();
+  });
+});
+
 describe("scoreDay: ACWR của Strain từ chuỗi TRIMP liền (Spec §7)", () => {
   // 200 ngày, buổi chạy có độ dài và nhịp khác nhau rải đều để TRIMP mỗi ngày khác nhau.
   const plan: Record<string, DayPlan> = {};
