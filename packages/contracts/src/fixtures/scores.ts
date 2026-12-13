@@ -2,7 +2,15 @@ import { ProfileSchema, ScoreDaySchema, type ScoreDay, type ScoreKind, type Scor
 
 // Số liệu theo test vector Spec §13 (nam, 38 tuổi, HRmax 184, nền nhịp nghỉ 54, nền HRV 58 ms).
 
-export const profileFixture = ProfileSchema.parse({ birthYear: 1988, sex: "male", sleepNeedBaseMin: null, weightKg: null });
+export const profileFixture = ProfileSchema.parse({
+  birthYear: 1988,
+  sex: "male",
+  sleepNeedBaseMin: null,
+  weightKg: null,
+  heightCm: 168,
+  smokingStatus: "former",
+  smokingQuitYear: 2019,
+});
 
 const sleepTestVector = {
   value: 86.4,

@@ -1345,6 +1345,33 @@
                 "type": "null"
               }
             ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 230
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smokingStatus": {
+            "$ref": "#/components/schemas/SmokingStatus"
+          },
+          "smokingQuitYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1353,6 +1380,15 @@
         "enum": [
           "male",
           "female",
+          "unspecified"
+        ]
+      },
+      "SmokingStatus": {
+        "type": "string",
+        "enum": [
+          "never",
+          "former",
+          "current",
           "unspecified"
         ]
       },
@@ -1676,13 +1712,43 @@
                 "type": "null"
               }
             ]
+          },
+          "heightCm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 100,
+                "maximum": 230
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "smokingStatus": {
+            "$ref": "#/components/schemas/SmokingStatus"
+          },
+          "smokingQuitYear": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1900,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "birthYear",
           "sex",
           "sleepNeedBaseMin",
-          "weightKg"
+          "weightKg",
+          "heightCm",
+          "smokingStatus",
+          "smokingQuitYear"
         ],
         "additionalProperties": false
       },

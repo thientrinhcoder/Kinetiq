@@ -75,6 +75,13 @@ export const sleepNeedBaseRange = { min: 390, max: 570 } as const;
 /** Cân nặng người dùng nhập, kg; trùng `WEIGHT_KG_RANGE` của contracts. */
 export const weightKgRange = { min: 30, max: 250 } as const;
 
+/** Chiều cao người dùng nhập, cm; trùng `HEIGHT_CM_RANGE` của contracts. */
+export const heightCmRange = { min: 100, max: 230 } as const;
+
+/** Tình trạng hút thuốc trong hồ sơ; trùng `SmokingStatus` của `@kinetiq/contracts`. */
+export const smokingStatuses = ["never", "former", "current", "unspecified"] as const;
+export type SmokingStatusValue = (typeof smokingStatuses)[number];
+
 /** `<cột> in ('a', 'b')` cho ràng buộc CHECK; giá trị là hằng trong mã nên ghép chuỗi an toàn. */
 function oneOf(column: PgColumn, values: readonly string[]): SQL {
   return sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
@@ -417,6 +424,11 @@ export const profiles = pgTable(
     sleepNeedBaseMin: integer("sleep_need_base_min"),
     /** Cân nặng (kg), null khi chưa nhập; là đầu vào tải sức mạnh của Strain. */
     weightKg: real("weight_kg"),
+    /** Chiều cao (cm), null khi chưa nhập; chưa vào công thức điểm nào. */
+    heightCm: real("height_cm"),
+    smokingStatus: text("smoking_status").notNull().default("unspecified"),
+    /** Năm bỏ thuốc; chỉ có khi `smoking_status = 'former'`. Lưu năm để khỏi phải sửa theo thời gian. */
+    smokingQuitYear: integer("smoking_quit_year"),
     ...timestamps(),
   },
   (t) => [
@@ -432,6 +444,19 @@ export const profiles = pgTable(
     check(
       "profiles_weight_kg_check",
       sql`${t.weightKg} between ${sql.raw(String(weightKgRange.min))} and ${sql.raw(String(weightKgRange.max))}`,
+    ),
+    check(
+      "profiles_height_cm_check",
+      sql`${t.heightCm} between ${sql.raw(String(heightCmRange.min))} and ${sql.raw(String(heightCmRange.max))}`,
+    ),
+    check("profiles_smoking_status_check", oneOf(t.smokingStatus, smokingStatuses)),
+    check(
+      "profiles_smoking_quit_year_check",
+      sql`${t.smokingQuitYear} between 1900 and extract(year from (now() at time zone 'Asia/Ho_Chi_Minh'))::int`,
+    ),
+    check(
+      "profiles_smoking_quit_year_former_check",
+      sql`${t.smokingQuitYear} is null or ${t.smokingStatus} = 'former'`,
     ),
   ],
 );
