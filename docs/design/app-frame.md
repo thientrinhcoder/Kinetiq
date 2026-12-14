@@ -48,6 +48,11 @@ Tương ứng trong Tailwind: `min-h-touch`, `min-w-touch`, `px-gutter`, `h-head
    `text-footnote`; mục đang chọn dùng màu `text` và `aria-current="page"`, mục khác dùng
    `text-muted`. Nhãn luôn hiện, không chỉ dựa vào màu hay biểu tượng.
 
+4. **Lời nhắc nhật ký** (`JournalPromptHost`, gắn trong `layout.tsx` sau `AuthGate`): tấm trượt đáy `z-50` phủ
+   lên cả thanh đáy, mở trên màn đang xem khi tới giờ nhắc (mặc định 22:00) hoặc buổi sáng khi hôm qua chưa ghi.
+   Không mở trên `/nhat-ky`. Mục **Nhật ký** của thanh đáy dẫn tới `/nhat-ky`; danh mục mục ghi nằm ở
+   `/toi/nhat-ky`, vào từ dòng **Danh mục nhật ký** ở màn Tôi. Chi tiết ở [`journal-screen.md`](journal-screen.md).
+
 ## Lưới và khoảng cách
 
 - Thang 4px (`--spacing: 0.25rem`). Khoảng giữa các thẻ 12px (`gap-3`), đệm trong thẻ 16px (`p-4`).

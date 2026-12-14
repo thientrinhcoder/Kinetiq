@@ -14,6 +14,7 @@ trỏ tới nguồn chi tiết thay vì chép lại:
 | Hướng dẫn "Thêm vào MH chính" | [`docs/design/add-to-home-screen-guide.md`](design/add-to-home-screen-guide.md) |
 | Dải điểm Hồi phục, Giấc ngủ, Strain: màu, nhãn, làm tròn | [`docs/design/score-bands.md`](design/score-bands.md), trang thử `/thu-diem-dai` |
 | Nút "Đồng bộ ngay" | [`docs/design/sync-button.md`](design/sync-button.md), trang thử `/thu-dong-bo` |
+| Nhật ký: danh mục, form cuối ngày, điền bù, lịch sử | [`docs/design/journal-screen.md`](design/journal-screen.md) |
 | Bộ định dạng số, ngày, thời lượng | `apps/web/src/lib/format/` (import `@/lib/format`) |
 | Thành phần cơ bản | `apps/web/src/components/ui/` |
 | Bốn trạng thái dữ liệu | `apps/web/src/components/states/` |
@@ -444,116 +445,95 @@ thành phần.
 
 ### Ví dụ hoàn chỉnh: màn Nhật ký
 
-`apps/web/src/app/nhat-ky/page.tsx`
+Đặc tả đầy đủ (form tối, điền bù, danh mục, lịch sử) ở [`journal-screen.md`](design/journal-screen.md).
+Ví dụ này chỉ cho thấy cách ghép trang theo các bước trên.
+
+`apps/web/src/app/nhat-ky/page.tsx`: server component, một `h1`, lối sang danh mục, phần tương tác tách ra.
 
 ```tsx
-import { HeartPulse, Moon, NotebookPen } from "lucide-react";
+import { ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, OfflineState } from "@/components/states";
-import { RecoveryBadge, getRecoveryLevel } from "@/components/ui/badge";
+import { JournalPanel } from "@/components/journal/journal-panel";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { Card, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListGroup, ListRow } from "@/components/ui/list-row";
-import { SectionHeader } from "@/components/ui/section-header";
-import { formatDate, formatDuration, formatTime, formatWeekday, formatWithUnit } from "@/lib/format";
-import { JournalRetry } from "./journal-retry";
 
 export const metadata: Metadata = { title: "Nhật ký" };
 
-type Entry = { id: string; at: Date; recovery: number; sleepMinutes: number; hrv: number };
-
-export default async function JournalPage() {
-  const { entries, offline, savedAt, failed } = await loadJournal(); // hàm dữ liệu của luồng FE
-
+export default async function JournalPage({ searchParams }: PageProps<"/nhat-ky">) {
+  const params = await searchParams;
+  // `?ngay=YYYY-MM-DD` mở một ngày trong lịch sử; ngày sai dạng, tương lai hay quá 60 ngày thì panel bỏ qua.
+  const requested = typeof params.ngay === "string" ? params.ngay : undefined;
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <h1 className="text-title-2 text-text">Nhật ký</h1>
-      {offline ? <OfflineState layout="banner" savedAt={savedAt} /> : null}
-
-      <section aria-labelledby="tuan-nay" className="flex min-w-0 flex-col gap-3">
-        <SectionHeader
-          titleId="tuan-nay"
-          title="Tuần này"
-          description="Từ Thứ Hai"
-          action={
-            <Link href="/nhat-ky/moi" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-              <NotebookPen /> Ghi mới
-            </Link>
-          }
-        />
-        {failed ? (
-          <JournalRetry />
-        ) : entries.length === 0 ? (
-          <EmptyState
-            headingLevel={3}
-            title="Chưa có ghi chép tuần này"
-            description="Ghi lại giấc ngủ, cà phê hay buổi tập để Kinetiq hiểu cơ thể bạn hơn."
-          />
-        ) : (
-          entries.map((entry) => (
-            <Card key={entry.id}>
-              <CardHeader>
-                <CardTitle>
-                  {formatWeekday(entry.at)}, {formatDate(entry.at)}
-                </CardTitle>
-                <RecoveryBadge level={getRecoveryLevel(entry.recovery)} size="sm" />
-              </CardHeader>
-              <ListGroup className="-mx-4 rounded-none bg-transparent">
-                <li><ListRow icon={<Moon />} title="Giấc ngủ" value={formatDuration(entry.sleepMinutes)} /></li>
-                <li><ListRow icon={<HeartPulse />} title="HRV" value={formatWithUnit(entry.hrv, "ms")} /></li>
-              </ListGroup>
-              <CardFooter>Ghi lúc {formatTime(entry.at)}</CardFooter>
-            </Card>
-          ))
-        )}
-      </section>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-title-2 text-text">Nhật ký</h1>
+        <Link href="/toi/nhat-ky" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <ListChecks /> Danh mục
+        </Link>
+      </div>
+      <JournalPanel requestedDate={requested} />
     </div>
   );
 }
 ```
 
-`apps/web/src/app/nhat-ky/journal-retry.tsx`
+Trong `JournalPanel` (`"use client"`), chọn trạng thái theo mục 5 rồi ghép thẻ điền bù, form và lịch sử. Phần lịch sử
+dùng nguyên bộ cơ bản:
 
 ```tsx
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { ErrorState } from "@/components/states";
-
-export function JournalRetry() {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  return (
-    <ErrorState
-      headingLevel={3}
-      title="Không tải được nhật ký"
-      retrying={pending}
-      onRetry={() => startTransition(() => router.refresh())}
-    />
-  );
-}
+<section aria-labelledby="lich-su" className="flex min-w-0 flex-col gap-3">
+  <SectionHeader titleId="lich-su" title="14 ngày gần nhất" description="Chạm để xem, sửa" />
+  {historyFailed ? (
+    <ErrorState headingLevel={3} title="Không tải được lịch sử nhật ký" onRetry={reloadHistory} />
+  ) : (
+    <ListGroup label="14 ngày gần nhất">
+      {days.map((day) => (
+        <li key={day.date}>
+          <ListRow
+            href={`/nhat-ky?ngay=${day.date}`}
+            title={`${formatWeekday(day.at)}, ${formatDayMonth(day.at)}`}
+            description={day.status === "filled" ? summarizeEntries(day, items) : undefined}
+            value={day.status === "filled" ? `${day.entries.length} mục` : undefined}
+            trailing={
+              day.status === "skipped" ? (
+                <Badge tone="neutral" size="sm" icon={<CircleMinus />}>Đã bỏ qua</Badge>
+              ) : day.status === "empty" ? (
+                <span className="text-footnote text-text-subtle">Chưa ghi</span>
+              ) : undefined
+            }
+          />
+        </li>
+      ))}
+    </ListGroup>
+  )}
+</section>
 ```
 
-Đang tải: tạo `apps/web/src/app/nhat-ky/loading.tsx` trả `LoadingState` với khung xương giống thẻ:
+`formatDayMonth` (`14/12`) và `summarizeEntries` ("Kẽm 15 mg, Cà phê 2 tách và 3 mục khác") là hàm thuần của luồng
+FE trong `components/journal/*-logic.ts`, có test cạnh tệp; số và đơn vị bên trong vẫn đi qua `@/lib/format`.
+
+Đang tải: `apps/web/src/app/nhat-ky/loading.tsx` trả `LoadingState` có khung xương giống form:
 
 ```tsx
 import { LoadingState } from "@/components/states";
-import { Card } from "@/components/ui/card";
-import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
     <LoadingState title="Đang tải nhật ký…">
-      <Card>
-        <Skeleton shape="title" />
-        <SkeletonText lines={2} />
-      </Card>
+      <Skeleton shape="title" />
+      <div className="flex flex-col gap-px overflow-hidden rounded-lg">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} shape="block" className="h-13 rounded-none" />
+        ))}
+      </div>
     </LoadingState>
   );
 }
 ```
+
+Thành phần riêng của màn (công tắc, ô tích, thang 1–5, ô số trong hàng) dựng trong `components/journal/` theo
+bước 4; số đo và lớp ở [`journal-screen.md`](design/journal-screen.md) mục 2.2.
 
 ## 10. Không làm
 
