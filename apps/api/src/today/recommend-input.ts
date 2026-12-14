@@ -33,6 +33,11 @@ export interface RecommendSources {
   stressDays: readonly RecommendStressDay[];
   /** Năng lượng tự tính của `date`, cho luật 14:00 §10.6; `null` khi chưa tính. */
   energyToday: RecommendEnergyDay | null;
+  /**
+   * Ngày có mục nhật ký "Ốm / mệt" trong 28 ngày trước `date` và chính `date`. Ngày ốm không vào nền (như lần tính điểm);
+   * `date` ốm thì Strain mục tiêu trần 8. Thiếu thì coi như không có ngày ốm nào.
+   */
+  sickDates?: ReadonlySet<string>;
 }
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
@@ -59,6 +64,7 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
         hrvNightMs: metric?.hrvNightMs ?? null,
         restingHrBpm: metric?.restingHrBpm ?? null,
         respirationBrpm: sleep?.respirationBrpm ?? null,
+        sick: src.sickDates?.has(day) === true,
       }),
     );
   }
@@ -82,10 +88,12 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
   const hasSleep = sleep.value !== null;
   const load = strain.load === null ? null : { acwr: strain.load.acwr, band: strain.load.band };
 
-  // Ngày chưa có điểm Strain thì dòng `scores` không mang Strain mục tiêu; tính lại bằng cùng hàm thuần.
+  // Ngày chưa có điểm Strain thì dòng `scores` không mang Strain mục tiêu; tính lại bằng cùng hàm thuần. Ngày ghi ốm cũng
+  // tính lại: dòng `scores` có thể được ghi trước khi người dùng ghi nhật ký, chưa kịp tính lại điểm.
+  const sickJournal = src.sickDates?.has(date) === true;
   let target = strain.target;
-  if (target === null && recovery.value !== null) {
-    const t = targetStrain({ recovery: recovery.value, acwr: load?.acwr ?? null, sickJournal: false, illnessSigns });
+  if ((target === null || sickJournal) && recovery.value !== null) {
+    const t = targetStrain({ recovery: recovery.value, acwr: load?.acwr ?? null, sickJournal, illnessSigns });
     if (t) target = { min: t.range.min, max: t.range.max, cap: t.cap };
   }
 
