@@ -381,7 +381,7 @@ nay chính xác hơn. Mất chưa tới 30 giây."`, `closeLabel="Để sau"`.
 2. Ba nút `mt-5 flex flex-col gap-2`, mỗi nút `w-full`:
    - **Điền ngay** `primary` — thân tấm đổi sang form ngày 13/12 (tiêu đề "Nhật ký ngày 13/12/2026"), focus vào tiêu đề;
    - **Dùng lại như ngày 12/12 (6 mục)** `secondary` — form ngày 13/12 điền sẵn từ `suggestion` (gồm liều), khối báo
-     mục 4.2. Số trong ngoặc là số entry `suggestion` trả về, tức đúng số mục sẽ được chép; số này có thể nhỏ hơn số
+     mục 4.2. `suggestion` không chép mục Ốm / mệt (ốm không phải thói quen lặp lại). Số trong ngoặc là số entry `suggestion` trả về, tức đúng số mục sẽ được chép; số này có thể nhỏ hơn số
      mục ở lịch sử vì API bỏ entry của mục đã tắt, đã lưu trữ hay không chép lại (như Ốm / mệt);
    - **Bỏ qua ngày này** `ghost` — `POST skip`, đóng tấm.
 3. Không có ngày đã điền (404): ẩn khối 1 và nút giữa; còn hai nút.
