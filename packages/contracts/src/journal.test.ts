@@ -6,6 +6,7 @@ import {
   JournalSettingsSchema,
   JournalUnitSchema,
   PutJournalDayRequestSchema,
+  PutJournalSettingsRequestSchema,
   ReorderJournalItemsRequestSchema,
   UpdateJournalItemRequestSchema,
 } from "./journal.js";
@@ -50,6 +51,13 @@ describe("CreateJournalItemRequestSchema", () => {
     for (const defaultAmount of [0, -5, 100_001]) {
       expect(CreateJournalItemRequestSchema.safeParse({ name: "Sắt", category: "supplement", kind: "dose", defaultAmount, unit: "mg" }).success).toBe(false);
     }
+  });
+
+  it("liều nhỏ hơn 0,01 hoặc lẻ quá hai chữ số thập phân bị chặn; 0,01 và 12,5 được nhận", () => {
+    const body = (defaultAmount: number) => ({ name: "Sắt", category: "supplement", kind: "dose", defaultAmount, unit: "mg" });
+    for (const amount of [0.001, 0.004, 1.234]) expect(CreateJournalItemRequestSchema.safeParse(body(amount)).success).toBe(false);
+    for (const amount of [0.01, 12.5, 33.33, 100_000]) expect(CreateJournalItemRequestSchema.safeParse(body(amount)).success).toBe(true);
+    expect(UpdateJournalItemRequestSchema.safeParse({ defaultAmount: 0.001 }).success).toBe(false);
   });
 
   it("không nhận trường lạ như key (chỉ mục có sẵn mới có key)", () => {
@@ -97,6 +105,13 @@ describe("PutJournalDayRequestSchema", () => {
     }
   });
 
+  it("liều trong entry nhỏ hơn 0,01 hoặc lẻ quá hai chữ số thập phân bị chặn", () => {
+    for (const amount of [0.001, 0.004, 1.234]) {
+      expect(PutJournalDayRequestSchema.safeParse({ entries: [{ itemId: ZINC, amount }] }).success).toBe(false);
+    }
+    expect(PutJournalDayRequestSchema.safeParse({ entries: [{ itemId: ZINC, amount: 1.23 }] }).success).toBe(true);
+  });
+
   it("ghi chú dài hơn 500 ký tự bị chặn", () => {
     expect(PutJournalDayRequestSchema.safeParse({ entries: [{ itemId: ZINC, text: "ă".repeat(501) }] }).success).toBe(false);
   });
@@ -110,6 +125,25 @@ describe("JournalSettingsSchema", () => {
     expect(JournalSettingsSchema.safeParse({ reminderTime: "21:30", autoPrompt: false }).success).toBe(true);
     expect(JournalSettingsSchema.safeParse({ reminderTime: "24:00", autoPrompt: true }).success).toBe(false);
     expect(JournalSettingsSchema.safeParse({ reminderTime: "9:30", autoPrompt: true }).success).toBe(false);
+  });
+});
+
+describe("PutJournalSettingsRequestSchema", () => {
+  it("giờ nhắc chỉ nhận 18:00–23:30, bước 15 phút", () => {
+    for (const reminderTime of ["18:00", "21:45", "22:00", "23:30"]) {
+      expect(PutJournalSettingsRequestSchema.safeParse({ reminderTime, autoPrompt: true }).success).toBe(true);
+    }
+    for (const reminderTime of ["05:00", "01:00", "17:45", "23:45", "22:10", "24:00"]) {
+      expect(PutJournalSettingsRequestSchema.safeParse({ reminderTime, autoPrompt: true }).success).toBe(false);
+    }
+  });
+
+  it("schema đọc vẫn nhận giờ đã lưu ngoài khoảng chọn để không lỗi khi đọc", () => {
+    expect(JournalSettingsSchema.safeParse({ reminderTime: "05:00", autoPrompt: true }).success).toBe(true);
+  });
+
+  it("không nhận trường lạ", () => {
+    expect(PutJournalSettingsRequestSchema.safeParse({ reminderTime: "22:00", autoPrompt: true, userId: "u-b" }).success).toBe(false);
   });
 });
 

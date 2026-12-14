@@ -2,6 +2,7 @@ import { HttpStatus, type PipeTransform } from "@nestjs/common";
 import {
   CreateJournalItemRequestSchema,
   JOURNAL_LIMITS,
+  JOURNAL_REMINDER_TIME_MESSAGE,
   LocalDateSchema,
   PutJournalDayRequestSchema,
   PutJournalSettingsRequestSchema,
@@ -15,7 +16,9 @@ import { shiftDate } from "../today/today-date.js";
 /** Lịch sử nhật ký đọc tối đa bao nhiêu ngày một lần (gồm hai đầu). */
 export const JOURNAL_RANGE_DAYS_MAX = 62;
 
-const amountRange = `lớn hơn 0 và không quá ${JOURNAL_LIMITS.amountMax.toLocaleString("vi-VN")}`;
+const amountRange =
+  `từ ${JOURNAL_LIMITS.amountMin.toLocaleString("vi-VN")} đến ${JOURNAL_LIMITS.amountMax.toLocaleString("vi-VN")}, ` +
+  "tối đa hai chữ số thập phân";
 
 /** Câu tiếng Việt cho từng trường của thân các route `/api/me/journal`. */
 export const JOURNAL_FIELD_MESSAGES: Readonly<Record<string, string>> = {
@@ -32,7 +35,7 @@ export const JOURNAL_FIELD_MESSAGES: Readonly<Record<string, string>> = {
   value: `Thang điểm phải là số nguyên từ ${JOURNAL_LIMITS.scaleMin} đến ${JOURNAL_LIMITS.scaleMax}.`,
   text: `Ghi chú phải có từ 1 đến ${JOURNAL_LIMITS.noteMax} ký tự.`,
   entries: `Danh sách mục đã ghi phải là mảng, tối đa ${JOURNAL_LIMITS.itemsMax} mục.`,
-  reminderTime: "Giờ nhắc phải có dạng HH:MM, từ 00:00 tới 23:59.",
+  reminderTime: JOURNAL_REMINDER_TIME_MESSAGE,
   autoPrompt: "Tự hiện form phải là true hoặc false.",
 };
 
@@ -52,8 +55,10 @@ export function journalBadRequest(details: Array<{ path: string; message: string
  * ràng buộc chéo của hợp đồng (`custom`) giữ nguyên câu của hợp đồng.
  */
 export function journalValidationException(issues: readonly z.core.$ZodIssue[]): ApiException {
+  const seen = new Set<string>();
   return journalBadRequest(
-    issues.flatMap((issue) => {
+    issues
+      .flatMap((issue) => {
       const prefix = issue.path[0] === "entries" && typeof issue.path[1] === "number" ? `Mục thứ ${issue.path[1] + 1}: ` : "";
       const base = issue.path.map(String);
       if (issue.code === "unrecognized_keys") {
@@ -65,7 +70,14 @@ export function journalValidationException(issues: readonly z.core.$ZodIssue[]):
           ? issue.message
           : (JOURNAL_FIELD_MESSAGES[field] ?? (issue.path.length === 0 ? JOURNAL_NOT_OBJECT_MESSAGE : issue.message));
       return [{ path: base.join("."), message: `${prefix}${message}` }];
-    }),
+      })
+      // Một giá trị vi phạm nhiều kiểm tra cùng trường (ví dụ 0,001 vừa nhỏ hơn 0,01 vừa lẻ quá hai chữ số) chỉ báo một câu.
+      .filter((detail) => {
+        const key = `${detail.path}\u0000${detail.message}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
   );
 }
 
