@@ -32,6 +32,11 @@ export interface RecommendInput {
   recentReadings: readonly RecommendDailyReading[];
   /** Ngày đang xét có từ 2 dấu hiệu sắp ốm trở lên (`illnessSignsForDay`). */
   illnessSigns: boolean;
+  /**
+   * Nhật ký của ngày đang xét có mục "Ốm / mệt". Cùng mức ưu tiên với dấu hiệu sắp ốm (§10.1 mục 2): driver `illness`,
+   * nghỉ hoàn toàn, Strain mục tiêu ≤ 8 (§10.2). Vắng thì coi như không ghi ốm.
+   */
+  sickJournal?: boolean;
 
   /** Strain của 7 ngày gần nhất, cũ trước, ngày đang xét ở cuối; `null` khi ngày đó chưa có điểm. */
   strainLast7Days: readonly (number | null)[];

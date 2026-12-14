@@ -83,6 +83,12 @@ describe("buildRecommendInput: ngày ốm theo nhật ký", () => {
     expect(target!.max).toBeGreaterThan(8);
   });
 
+  it("ngày xem ghi Ốm / mệt: sickJournal true cho recommend(); ngày ốm khác thì false", () => {
+    expect(buildRecommendInput({ ...sources(), sickDates: new Set([DATE]) }).sickJournal).toBe(true);
+    expect(buildRecommendInput({ ...sources(), sickDates: new Set(["2026-12-10"]) }).sickJournal).toBe(false);
+    expect(buildRecommendInput(sources()).sickJournal).toBe(false);
+  });
+
   it("ngày xem ghi Ốm / mệt: Strain mục tiêu trần 8, cận trên không vượt 8", () => {
     const { target } = buildRecommendInput({ ...sources(), sickDates: new Set([DATE]) });
     expect(target!.cap).toBe(8);

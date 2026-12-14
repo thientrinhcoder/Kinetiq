@@ -3,7 +3,7 @@
 // phút cường độ tuần của Garmin); §10.6 thở chậm và Năng lượng 14:00 khi người gọi truyền Căng thẳng, Năng lượng tự
 // tính (không truyền thì bỏ và ghi `facts.skipped`). §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`. Luật §10.6
 // không đổi driver nên không đổi thứ tự ưu tiên §10.1; Năng lượng 14:00 thấp chỉ hạ dòng tập cường độ cao.
-// Thứ tự ưu tiên của driver: ốm → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
+// Thứ tự ưu tiên của driver: ốm (nhật ký "Ốm / mệt" hoặc dấu hiệu sắp ốm) → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
 // dải vàng → xanh với ACWR cao → xanh.
 import {
   recoveryZoneOf,
@@ -18,6 +18,7 @@ import { BASELINE, RECOVERY } from "../params/v1.js";
 import type { BaselineStats } from "../types.js";
 import {
   HEADLINES,
+  JOURNAL_SICK_HEADLINE,
   RECOVERY_ITEMS,
   SKIPPED_REASONS,
   SLEEP_ITEMS,
@@ -183,7 +184,8 @@ export function recommend(input: RecommendInput): Recommendation {
   const has = (code: RecommendationAlert["code"]) => alerts.find((a) => a.code === code);
   const highLoad = input.load !== null && input.load.acwr > RECOMMEND.acwrHigh;
   let driver: RecommendationDriver;
-  if (has("illness")) driver = "illness";
+  const sickJournal = input.sickJournal === true;
+  if (sickJournal || has("illness")) driver = "illness";
   else if (has("hrv_low_streak")) driver = "hrv_low_streak";
   else if (has("rhr_high_streak")) driver = "rhr_high_streak";
   else if (has("resp_high")) driver = "resp_high";
@@ -322,6 +324,10 @@ export function recommend(input: RecommendInput): Recommendation {
   facts.waterMl = waterMl;
   if (stressFacts !== undefined) facts.stress = stressFacts;
   if (energyFactsOut !== undefined) facts.energy = energyFactsOut;
-  const headline = lowEnergyHighIntensity ? STRESS_ENERGY_ITEMS.lowEnergyHeadline : HEADLINES[driver];
+  const headline = lowEnergyHighIntensity
+    ? STRESS_ENERGY_ITEMS.lowEnergyHeadline
+    : sickJournal
+      ? JOURNAL_SICK_HEADLINE
+      : HEADLINES[driver];
   return { status: "ready", driver, headline, items, targetStrain: target, facts };
 }

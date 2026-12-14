@@ -108,6 +108,7 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
       return { date: day, hrvMs: v.hrvNightMs, restingHrBpm: v.restingHrBpm, respirationBrpm: v.respirationBrpm };
     }),
     illnessSigns,
+    sickJournal,
     strainLast7Days: lastDays(date, 7).map((day) => {
       if (day === date) return strain.value === null ? null : round1(strain.value);
       const stored = src.previousStrain.get(day);
