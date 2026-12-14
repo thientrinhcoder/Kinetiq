@@ -38,22 +38,25 @@ Cà phê 1 tách, Rượu bia, Giãn cơ, Ốm / mệt, Năng lượng, Nước)
 | 22:00–23:59 | Hôm nay `empty`, `autoPrompt` bật | Tấm form "Nhật ký tối nay · 14/12/2026" |
 | 00:00–03:59 | Hôm qua `empty`, `autoPrompt` bật | Tấm form "Nhật ký tối qua · 13/12/2026" |
 | 04:00–21:59 | Hôm qua `empty` (chưa điền, chưa bỏ qua) | Tấm điền bù "Bạn chưa ghi nhật ký ngày 13/12" |
-| Bất kỳ | Khoá `kinetiq:journal-prompt:<kind>:<date>` đã có trong `localStorage` | Không hiện |
+| Bất kỳ | Khoá `kinetiq:journal-prompt:<userId>:<kind>:<date>` đã có trong `localStorage` | Không hiện |
 
 - Host **không** mở tấm khi đường dẫn bắt đầu bằng `/nhat-ky` (trang đã có form và thẻ điền bù trong trang),
   hoặc khi danh mục không có mục nào bật.
 - Đóng tấm bằng ×, chạm nền mờ, `Esc` hay vuốt xuống, hoặc đi theo liên kết trong tấm: ghi khoá
-  `localStorage`, không hỏi lại ngày đó trên máy đó. Ngày vẫn `empty`, nên sáng hôm sau vẫn có điền bù.
+  `localStorage`, không hỏi lại ngày đó trên máy đó với người đó (khoá gắn id người dùng, máy dùng chung không ảnh
+  hưởng nhau). Ngày vẫn `empty`, nên sáng hôm sau vẫn có điền bù. Khi host gắn, khoá cũ hơn 7 ngày bị xoá.
+- Host dựng lại toàn bộ state khi người dùng đổi, phiên hết hạn hay đăng xuất: không bao giờ hiện danh mục hay ngày
+  của phiên trước.
 - **Bỏ qua** gọi `POST /me/journal/days/:date/skip`: ngày thành `skipped`, không hỏi lại ở mọi máy.
 
 ```text
 22:10 mở app ─► tấm form tối ─┬─ Lưu nhật ký ──► PUT ngày ─► đóng tấm, thông báo "Đã lưu nhật ký 14/12/2026"
                               ├─ Bỏ qua ───────► POST skip ─► đóng tấm
                               └─ × / vuốt ─────► khoá localStorage ─► sáng mai có thẻ điền bù
-07:40 mở app ─► tấm điền bù ─┬─ Điền ngay ──────────────► tấm đổi sang form ngày 13/12 (trống)
-                             ├─ Dùng lại như ngày 12/12 ► GET suggestion ─► form ngày 13/12 điền sẵn, chưa lưu
-                             ├─ Bỏ qua ngày này ────────► POST skip ─► đóng tấm
-                             └─ × / vuốt ───────────────► khoá localStorage
+07:40 mở app ─► tấm điền bù ─┬─ Điền ngay ───────────────────────► tấm đổi sang form ngày 13/12 (trống)
+                             ├─ Dùng lại như ngày 12/12 (6 mục) ► GET suggestion ─► form ngày 13/12 điền sẵn, chưa lưu
+                             ├─ Bỏ qua ngày này ─────────────────► POST skip ─► đóng tấm
+                             └─ × / vuốt ────────────────────────► khoá localStorage
 ```
 
 ## 2. Thành phần
@@ -243,7 +246,7 @@ mục và form nhật ký. Các ngày đã ghi vẫn giữ trong lịch sử.", 
 
 | Hàng | Tiêu đề | Mô tả | Điều khiển |
 |---|---|---|---|
-| 1 | `<label for>` Giờ nhắc nhật ký | "Từ giờ này tới 03:59 sáng hôm sau, mở Kinetiq sẽ thấy form nếu chưa ghi." | `<input type="time" step="60">` trong hộp `h-11 w-24 rounded-sm border border-border-strong bg-surface`, chữ `font-numeric text-headline` `22:00`; iOS mở bánh xe giờ |
+| 1 | `<label for>` Giờ nhắc nhật ký | "Từ giờ này tới 03:59 sáng hôm sau, mở Kinetiq sẽ thấy form nếu chưa ghi." | `<select>` các mốc 15 phút từ 18:00 tới 23:30, chính ô chọn mang `h-11 w-24 rounded-sm border border-border-strong bg-surface` (không bọc viền ngoài, để cả 44 px nhận chạm), chữ `font-numeric text-headline` `22:00`; iOS mở bánh xe chọn |
 | 2 | Tự hiện nhật ký buổi tối | "Tắt thì chỉ ghi khi bạn bấm Ghi nhật ký." | `JournalSwitch labelledBy` tiêu đề |
 
 Giờ nhắc chỉ quyết định lúc form tự hiện trong app; nhắc qua Telegram thuộc E7. Không viết chữ "thông báo".
@@ -331,9 +334,11 @@ description "Bật ít nhất một mục trong Danh mục nhật ký để ghi.
 
 ### 4.3 Thanh nút dính
 
-- Tấm: `<div class="sticky bottom-0 -mx-gutter -mb-[calc(var(--safe-bottom)+16px)] flex gap-2 border-t
-  border-border bg-surface px-gutter pt-3 pb-[calc(var(--safe-bottom)+12px)]">`. Lề âm dưới triệt đệm đáy có sẵn
-  của `BottomSheet`, để thanh nằm sát mép và tự chừa thanh home. Không sửa `bottom-sheet.tsx`.
+- Tấm: `<div class="sticky bottom-[calc(-1*(var(--safe-bottom)+16px))] -mx-gutter -mb-[calc(var(--safe-bottom)+16px)]
+  flex gap-2 border-t border-border bg-surface px-gutter pt-3 pb-[calc(var(--safe-bottom)+12px)]">`. Khung cuộn của
+  `BottomSheet` có đệm đáy `safe-bottom + 16px` và mốc dính tính trừ phần đệm đó, nên `bottom` âm bằng đúng đệm giữ
+  thanh sát mép khi đang cuộn; lề âm dưới lo phần cuối nội dung. Thanh tự chừa thanh home. Không sửa
+  `bottom-sheet.tsx`. Kiểm với form dài hơn tấm (từ 11 mục) ở 402×874 và 430×932.
 - Trang: `sticky bottom-(--tabbar-total) z-10 -mx-gutter bg-bg px-gutter py-3`, đặt cuối `<form>` nên chỉ dính khi
   form còn trong màn; cuộn xuống lịch sử thì thanh đi theo form ra khỏi màn.
 
@@ -375,18 +380,20 @@ nay chính xác hơn. Mất chưa tới 30 giây."`, `closeLabel="Để sau"`.
    `GET /me/journal/days/2026-12-13/suggestion` (404 thì không có ngày đã điền).
 2. Ba nút `mt-5 flex flex-col gap-2`, mỗi nút `w-full`:
    - **Điền ngay** `primary` — thân tấm đổi sang form ngày 13/12 (tiêu đề "Nhật ký ngày 13/12/2026"), focus vào tiêu đề;
-   - **Dùng lại như ngày 12/12** `secondary` — form ngày 13/12 điền sẵn từ `suggestion` (gồm liều), khối báo mục 4.2;
+   - **Dùng lại như ngày 12/12 (6 mục)** `secondary` — form ngày 13/12 điền sẵn từ `suggestion` (gồm liều), khối báo
+     mục 4.2. Số trong ngoặc là số entry `suggestion` trả về, tức đúng số mục sẽ được chép; số này có thể nhỏ hơn số
+     mục ở lịch sử vì API bỏ entry của mục đã tắt, đã lưu trữ hay không chép lại (như Ốm / mệt);
    - **Bỏ qua ngày này** `ghost` — `POST skip`, đóng tấm.
 3. Không có ngày đã điền (404): ẩn khối 1 và nút giữa; còn hai nút.
 
-Ngày trong nút giữa là ngày gần nhất đã điền, không nhất thiết là hôm kia: "Dùng lại như ngày 09/12".
+Ngày trong nút giữa là ngày gần nhất đã điền, không nhất thiết là hôm kia: "Dùng lại như ngày 09/12 (5 mục)".
 
 ### 5.2 Thẻ điền bù trong `/nhat-ky`
 
 Cùng nội dung, dạng `Card` đặt ngay dưới hàng `h1`, trên form hôm nay (xem `journal-history.html`): `h2`
 `text-headline` "Bạn chưa ghi nhật ký ngày 13/12", mô tả `text-footnote text-text-muted` "Ngày gần nhất đã ghi:
-Thứ Bảy, 12/12 · 6 mục." Vì form hôm nay đã có nút `primary`, ba nút ở thẻ là **Điền ngay** `secondary`,
-**Dùng lại như ngày 12/12** `secondary`, **Bỏ qua ngày này** `ghost` (một màn một nút chính). Điền ngay và Dùng lại
+Thứ Bảy, 12/12." (số mục nằm ở nút Dùng lại, không lặp ở đây để khỏi lệch với số ở lịch sử). Vì form hôm nay đã có
+nút `primary`, ba nút ở thẻ là **Điền ngay** `secondary`, **Dùng lại như ngày 12/12 (6 mục)** `secondary`, **Bỏ qua ngày này** `ghost` (một màn một nút chính). Điền ngay và Dùng lại
 chuyển trang sang `?ngay=2026-12-13` (Dùng lại thêm `&dung-lai=1`), thẻ biến mất.
 
 ## 6. Lịch sử 14 ngày
@@ -474,7 +481,7 @@ thấy, nên vẫn lưu được không cần cuộn.
 | `/nhat-ky` nút cạnh `h1` | Danh mục |
 | Nút form | Lưu nhật ký · Lưu thay đổi · Đang lưu… · Bỏ qua · Bỏ qua ngày này |
 | Thông báo lưu | Đã lưu nhật ký 14/12/2026 |
-| Điền bù | Bạn chưa ghi nhật ký ngày 13/12 · Điền ngay · Dùng lại như ngày 12/12 · Bỏ qua ngày này |
+| Điền bù | Bạn chưa ghi nhật ký ngày 13/12 · Điền ngay · Dùng lại như ngày 12/12 (6 mục) · Bỏ qua ngày này |
 | Lịch sử | 14 ngày gần nhất · 6 mục · Đã bỏ qua · Chưa ghi · Hôm nay |
 | Danh mục | 3/7 đang bật · Thêm mục · Bạn đang có 21/60 mục. · Nhắc nhật ký · Giờ nhắc nhật ký · Tự hiện nhật ký buổi tối |
 | Tấm sửa | Liều mặc định · Đơn vị · Riêng tư · Lưu thay đổi · Huỷ · Lưu trữ mục |
