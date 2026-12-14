@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeDerived, shiftDate, vnMidnight, type DerivedDataset } from "./derived-compute.js";
+import { computeDerived, restingHrBaseline, shiftDate, vnMidnight, type DerivedDataset } from "./derived-compute.js";
 
 const MIN = 60_000;
 const D = "2026-12-10";
@@ -72,6 +72,44 @@ describe("computeDerived: chỉ Căng thẳng (stressOnly)", () => {
     const empty = { ...dataset(first, shiftDate(D, 1)), samples: [] };
     const out = computeDerived(empty, { ...plan, stressOnly: true });
     expect(out.stress.get(D)).toBeNull();
+  });
+});
+
+describe("restingHrBaseline: nền nhịp nghỉ bỏ ngày ốm", () => {
+  // Đợt ốm 9 đêm ngay trước D, nhịp nghỉ 70; 8 đêm khoẻ trước đó, nhịp nghỉ 55.
+  const sickDays = Array.from({ length: 9 }, (_, i) => shiftDate(D, -(i + 1)));
+  const rows = [
+    ...Array.from({ length: 8 }, (_, i) => ({ date: shiftDate(D, -(i + 10)), bpm: 55 })),
+    ...sickDays.map((date) => ({ date, bpm: 70 })),
+    { date: shiftDate(D, -25), bpm: null },
+    { date: shiftDate(D, -26), bpm: 250 },
+  ];
+  const sick = new Set(sickDays);
+
+  it("không có nhật ký: giữ mọi giá trị hợp lệ, bỏ null và ngoài khoảng như trước", () => {
+    const out = restingHrBaseline(rows, new Set());
+    expect(out).toHaveLength(17);
+    expect(out.every((v) => v.value === 55 || v.value === 70)).toBe(true);
+  });
+
+  it("ngày ghi Ốm / mệt không vào chuỗi nền", () => {
+    const out = restingHrBaseline(rows, sick);
+    expect(out).toHaveLength(8);
+    expect(out.some((v) => sick.has(v.date))).toBe(false);
+  });
+
+  it("Căng thẳng ngày D: không có nhật ký thì y hệt trước; bỏ đêm ốm thì nền thấp hơn nên Căng thẳng khác", () => {
+    const base = dataset(shiftDate(D, -1), shiftDate(D, 1));
+    const plan = { begin: D, today: D, startCarry: null, stressDates: new Set([D]), stressOnly: true };
+    const legacy = rows.filter((r) => r.bpm !== null && r.bpm <= 200).map((r) => ({ date: r.date, value: r.bpm! }));
+    const before = computeDerived({ ...base, restingHr: legacy }, plan).stress.get(D);
+    const noJournal = computeDerived({ ...base, restingHr: restingHrBaseline(rows, new Set()) }, plan).stress.get(D);
+    const sickOut = computeDerived({ ...base, restingHr: restingHrBaseline(rows, sick) }, plan).stress.get(D);
+    expect(noJournal).toEqual(before);
+    expect(sickOut).not.toBeNull();
+    // Nền gồm đêm ốm có trung vị 70 nên mẫu 62 rơi dưới nền; bỏ đêm ốm thì nền 55 và Căng thẳng cao hơn.
+    expect(sickOut!.avg).not.toBeNull();
+    expect(sickOut!.avg!).toBeGreaterThan(noJournal!.avg ?? 0);
   });
 });
 
