@@ -44,6 +44,7 @@ describe("recommend: nhật ký ghi Ốm / mệt", () => {
     expect(r.status).toBe("ready");
     expect(r.driver).toBe("illness");
     expect(r.headline).toBe(JOURNAL_SICK_HEADLINE);
+    expect(r.headline).toBe("Bạn ghi ốm / mệt trong nhật ký: nên nghỉ");
     expect(r.items[0]).toEqual({ kind: "training", text: TRAINING.illness() });
     expect(r.targetStrain).toEqual({ min: null, max: 8 });
     expect(() => RecommendationSchema.parse(r)).not.toThrow();
