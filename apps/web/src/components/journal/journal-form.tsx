@@ -296,7 +296,9 @@ export function JournalForm({
         </p>
 
         {variant === "sheet" ? (
-          <div className="sticky bottom-0 -mx-gutter -mb-[calc(var(--safe-bottom)+16px)] mt-1 flex flex-col gap-2 border-t border-border bg-surface px-gutter pt-3 pb-[calc(var(--safe-bottom)+12px)]">
+          // Khung cuộn của BottomSheet có đệm đáy `safe-bottom + 16px`, mà mốc dính tính trừ phần đệm đó: đặt `bottom`
+          // âm đúng bằng đệm để thanh sát mép tấm cả khi đang cuộn; `-mb` lo phần cuối nội dung.
+          <div className="sticky bottom-[calc(-1*(var(--safe-bottom)+16px))] -mx-gutter -mb-[calc(var(--safe-bottom)+16px)] mt-1 flex flex-col gap-2 border-t border-border bg-surface px-gutter pt-3 pb-[calc(var(--safe-bottom)+12px)]">
             <SaveProblem problem={problem} />
             <div className="flex gap-2">
               <Button
