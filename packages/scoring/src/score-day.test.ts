@@ -352,6 +352,7 @@ describe("scoreDay: ACWR của Strain từ chuỗi TRIMP liền (Spec §7)", () 
   const strainOf = (date: string, data: ScoreDataset = long) =>
     record(scoreDay({ ...data, date }).records, "strain")!.components;
 
+  // 60 lần tính đầy đủ trên chuỗi 200 ngày: khoảng 2,5 giây trên máy dev, chậm gấp đôi trên runner CI hai nhân.
   it("ACWR bằng chuỗi TRIMP cả ngày mà từng ngày đã lưu khi được tính ở ngày của nó, không lệch theo cửa sổ", () => {
     const dates = Array.from({ length: 60 }, (_, i) => shift(D, i - 59));
     const trimps = new Map<string, number>();
@@ -364,7 +365,7 @@ describe("scoreDay: ACWR của Strain từ chuỗi TRIMP liền (Spec §7)", () 
       const independent = computeLoad(chain)!;
       expect(strainOf(date).load!.acwr).toBeCloseTo(independent.acwr, 9);
     }
-  });
+  }, 30_000);
 
   it("tính một ngày trên dữ liệu đọc vừa đủ cho cùng ACWR như trên dữ liệu dài hơn", () => {
     for (const k of [0, -1, -9, -20]) {
