@@ -147,7 +147,7 @@ export const SCORE_FLAG_LABELS: Record<ScoreFlag, string> = {
   activities_only: "Chỉ tính buổi tập, không có nhịp tim cả ngày",
   provisional: "Tạm tính: nền cá nhân chưa đủ 14 ngày",
   cap_illness_signs: "Có từ 2 dấu hiệu sắp ốm",
-  cap_journal_sick: "Nhật ký hôm nay ghi ốm hoặc mệt",
+  cap_journal_sick: "Nhật ký ghi ốm hoặc mệt",
   cap_skin_temp: "Nhiệt độ da cao hơn nền từ 1 °C",
   rhr_component_skipped: "Thiếu nhịp tim nghỉ hoặc ngoài khoảng 30–110, không tính thành phần này",
   respiration_component_skipped: "Thiếu nhịp thở khi ngủ hoặc ngoài khoảng 8–30, không tính thành phần này",
@@ -163,7 +163,7 @@ export const CAP_FLAGS = ["cap_illness_signs", "cap_journal_sick", "cap_skin_tem
 
 const CAP_REASONS: Record<(typeof CAP_FLAGS)[number], string> = {
   cap_illness_signs: "có từ 2 dấu hiệu sắp ốm",
-  cap_journal_sick: "nhật ký hôm nay ghi ốm hoặc mệt",
+  cap_journal_sick: "nhật ký ghi ốm hoặc mệt",
   cap_skin_temp: "nhiệt độ da cao hơn nền từ 1 °C",
 };
 
