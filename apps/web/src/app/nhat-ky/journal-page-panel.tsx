@@ -240,6 +240,7 @@ export function JournalPagePanel({ rawDate, reuse, scenario }: JournalPagePanelP
         state={history}
         items={items}
         journalDate={journalDate}
+        openDate={date}
         scenario={scenario}
         onRetry={() => {
           setHistory({ status: "loading" });

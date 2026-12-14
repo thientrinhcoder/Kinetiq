@@ -14,11 +14,14 @@ import {
   journalDayHref,
   journalFormTitle,
   mapEntryApiErrors,
+  journalPromptOwner,
   promptStorageKey,
+  reuseLabel,
   resolveJournalDate,
   setDose,
   shouldOpenJournalPrompt,
   shortDate,
+  staleJournalPromptKeys,
   summarizeEntries,
   visibleFormItems,
   weekdayDateLabel,
@@ -297,9 +300,73 @@ describe("câu lỗi khi lưu", () => {
 });
 
 describe("khoá localStorage của lời nhắc", () => {
-  it("theo loại và ngày", () => {
-    expect(promptStorageKey("evening", "2026-12-14")).toBe("kinetiq:journal-prompt:evening:2026-12-14");
-    expect(promptStorageKey("backfill", "2026-12-13")).toBe("kinetiq:journal-prompt:backfill:2026-12-13");
+  it("theo người dùng, loại và ngày", () => {
+    expect(promptStorageKey("u-chong", "evening", "2026-12-14")).toBe(
+      "kinetiq:journal-prompt:u-chong:evening:2026-12-14",
+    );
+    expect(promptStorageKey("u-vo", "backfill", "2026-12-13")).toBe("kinetiq:journal-prompt:u-vo:backfill:2026-12-13");
+  });
+
+  it("người dùng khác trên cùng máy có khoá riêng: chồng đóng lời nhắc thì vợ vẫn được nhắc", () => {
+    expect(promptStorageKey("u-chong", "evening", "2026-12-14")).not.toBe(
+      promptStorageKey("u-vo", "evening", "2026-12-14"),
+    );
+  });
+
+  it("dọn khoá cũ hơn 7 ngày của mọi người dùng, giữ khoá trong 7 ngày và khoá của ứng dụng khác", () => {
+    const keys = [
+      "kinetiq:journal-prompt:u-chong:evening:2026-12-14",
+      "kinetiq:journal-prompt:u-vo:backfill:2026-12-07",
+      "kinetiq:journal-prompt:u-vo:backfill:2026-12-06",
+      "kinetiq:journal-prompt:u-chong:evening:2026-11-20",
+      "kinetiq:theme",
+      "khac:journal-prompt:u-chong:evening:2026-11-20",
+    ];
+    expect(staleJournalPromptKeys(keys, "2026-12-14")).toEqual([
+      "kinetiq:journal-prompt:u-vo:backfill:2026-12-06",
+      "kinetiq:journal-prompt:u-chong:evening:2026-11-20",
+    ]);
+  });
+
+  it("dọn mọi khoá kiểu cũ không có người dùng, vì không còn ai đọc", () => {
+    expect(
+      staleJournalPromptKeys(
+        ["kinetiq:journal-prompt:evening:2026-12-14", "kinetiq:journal-prompt:backfill:2026-12-01"],
+        "2026-12-14",
+      ),
+    ).toEqual(["kinetiq:journal-prompt:evening:2026-12-14", "kinetiq:journal-prompt:backfill:2026-12-01"]);
+  });
+
+  it("ca lỗi: khoá có ngày hỏng thì dọn, không ném lỗi", () => {
+    expect(staleJournalPromptKeys(["kinetiq:journal-prompt:u-vo:evening:2026-13-40"], "2026-12-14")).toEqual([
+      "kinetiq:journal-prompt:u-vo:evening:2026-13-40",
+    ]);
+  });
+});
+
+describe("danh tính của tấm nhắc theo phiên", () => {
+  it("đã đăng nhập thì là id người dùng", () => {
+    expect(journalPromptOwner({ status: "authenticated", user: { id: "u-chong" } })).toBe("u-chong");
+  });
+
+  it("phiên hết hạn, đăng xuất, mất mạng hay đang tải thì không có ai: tấm và dữ liệu cũ phải bị bỏ", () => {
+    expect(journalPromptOwner({ status: "anonymous" })).toBeNull();
+    expect(journalPromptOwner({ status: "offline" })).toBeNull();
+    expect(journalPromptOwner({ status: "loading" })).toBeNull();
+  });
+});
+
+describe("nhãn nút Dùng lại", () => {
+  it("ghi ngày nguồn và số mục sẽ chép", () => {
+    expect(reuseLabel({ date: "2026-12-05", entries: [zinc, magnesium, coffee, stretching, energy, water].map((i) => entry(i.id)) })).toBe(
+      "Dùng lại như ngày 05/12 (6 mục)",
+    );
+  });
+
+  it("một mục vẫn ghi \"1 mục\"", () => {
+    expect(reuseLabel({ date: "2026-12-12", entries: [entry(zinc.id)] })).toBe(
+      "Dùng lại như ngày 12/12 (1 mục)",
+    );
   });
 });
 

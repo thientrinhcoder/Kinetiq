@@ -13,12 +13,14 @@ export interface JournalHistoryProps {
   state: JournalHistoryState;
   items: readonly JournalItem[];
   journalDate: string;
+  /** Ngày đang mở trong form phía trên; dòng của ngày này mang `aria-current="page"`. */
+  openDate: string;
   scenario?: string;
   onRetry: () => void;
 }
 
 /** "14 ngày gần nhất" cuối `/nhat-ky`, mới nhất trước; chạm một ngày mở form ngày đó. */
-export function JournalHistory({ state, items, journalDate, scenario, onRetry }: JournalHistoryProps) {
+export function JournalHistory({ state, items, journalDate, openDate, scenario, onRetry }: JournalHistoryProps) {
   return (
     <section aria-labelledby="tieu-de-lich-su-nhat-ky" className="flex min-w-0 flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
@@ -44,11 +46,13 @@ export function JournalHistory({ state, items, journalDate, scenario, onRetry }:
               const label = weekdayDateLabel(day.date);
               const title = day.date === journalDate ? `${label} · Hôm nay` : label;
               const href = journalDayHref(day.date, { scenario });
+              const current = day.date === openDate ? "page" : undefined;
               return (
                 <li key={day.date}>
                   {day.status === "filled" ? (
                     <ListRow
                       href={href}
+                      aria-current={current}
                       title={title}
                       description={day.entries.length > 0 ? summarizeEntries(items, day.entries) : "Không có mục nào"}
                       value={`${day.entries.length} mục`}
@@ -56,6 +60,7 @@ export function JournalHistory({ state, items, journalDate, scenario, onRetry }:
                   ) : (
                     <ListRow
                       href={href}
+                      aria-current={current}
                       title={title}
                       trailing={
                         day.status === "skipped" ? (

@@ -285,21 +285,20 @@ export function JournalCatalogPanel({ scenario }: { scenario?: MockScenario }) {
               title={<label htmlFor={timeId}>Giờ nhắc nhật ký</label>}
               description="Từ giờ này tới 03:59 sáng hôm sau, mở Kinetiq sẽ thấy form nếu chưa ghi."
               trailing={
-                <span className="relative flex h-11 w-24 items-center rounded-sm border border-border-strong bg-surface has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-solid has-[select:focus-visible]:outline-focus">
-                  <select
-                    id={timeId}
-                    value={settings.reminderTime}
-                    disabled={!online}
-                    onChange={(event) => void saveSettings({ ...settings, reminderTime: event.target.value })}
-                    className="h-full w-full appearance-none bg-transparent text-center font-numeric text-headline text-text tabular-nums outline-none disabled:text-text-subtle"
-                  >
-                    {reminderTimeOptions(settings.reminderTime).map((time) => (
-                      <option key={time} value={time}>
-                        {time}
-                      </option>
-                    ))}
-                  </select>
-                </span>
+                // Viền nằm trên chính `select` để cả hộp 44 px nhận chạm (viền ở lớp bọc làm ô chọn chỉ còn 42 px).
+                <select
+                  id={timeId}
+                  value={settings.reminderTime}
+                  disabled={!online}
+                  onChange={(event) => void saveSettings({ ...settings, reminderTime: event.target.value })}
+                  className="box-border h-11 w-24 appearance-none rounded-sm border border-border-strong bg-surface text-center font-numeric text-headline text-text tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus disabled:text-text-subtle"
+                >
+                  {reminderTimeOptions(settings.reminderTime).map((time) => (
+                    <option key={time} value={time}>
+                      {time}
+                    </option>
+                  ))}
+                </select>
               }
             />
           </li>

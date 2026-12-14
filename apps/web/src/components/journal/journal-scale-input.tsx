@@ -62,6 +62,9 @@ export function JournalScaleInput({ item, value, onChange, readOnly, error }: Jo
                   aria-label={`${item.name} ${step} trên ${JOURNAL_LIMITS.scaleMax}`}
                   aria-describedby={edge ? legendId : undefined}
                   aria-readonly={readOnly || undefined}
+                  // Gắn lên từng radio (nhóm `fieldset` không nhận `aria-invalid`): form focus ô lỗi đầu tiên như
+                  // các trường khác, và trình đọc màn hình báo lỗi ở radio nào người dùng đang đứng.
+                  aria-invalid={error ? true : undefined}
                   className="sr-only"
                   onChange={() => {
                     if (!readOnly) onChange(step);

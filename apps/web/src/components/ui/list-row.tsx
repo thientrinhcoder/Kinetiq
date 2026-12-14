@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { MouseEventHandler, ReactNode } from "react";
+import type { AriaAttributes, MouseEventHandler, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { focusRingInset, type DemoState } from "./interaction";
 
@@ -16,6 +16,8 @@ type ListRowBaseProps = {
   trailing?: ReactNode;
   className?: string;
   demoState?: DemoState;
+  /** Dòng ứng với trang hoặc ngày đang mở, ví dụ ngày đang sửa trong lịch sử nhật ký. */
+  "aria-current"?: AriaAttributes["aria-current"];
 };
 
 type ListRowProps = ListRowBaseProps &
@@ -40,7 +42,7 @@ const interactiveClasses = [
 ];
 
 export function ListRow(props: ListRowProps) {
-  const { icon, title, description, value, trailing, className, demoState } = props;
+  const { icon, title, description, value, trailing, className, demoState, "aria-current": ariaCurrent } = props;
   const isInteractive = props.href !== undefined || props.onClick !== undefined;
 
   const content = (
@@ -74,6 +76,7 @@ export function ListRow(props: ListRowProps) {
     return (
       <Link
         href={props.href}
+        aria-current={ariaCurrent}
         data-demo-state={demoState}
         className={cn(rowClasses, "text-text", interactiveClasses, className)}
       >
@@ -87,6 +90,7 @@ export function ListRow(props: ListRowProps) {
         type="button"
         onClick={props.onClick}
         disabled={props.disabled}
+        aria-current={ariaCurrent}
         data-demo-state={demoState}
         className={cn(rowClasses, "text-text", interactiveClasses, className)}
       >
@@ -94,7 +98,11 @@ export function ListRow(props: ListRowProps) {
       </button>
     );
   }
-  return <div className={cn(rowClasses, "text-text", className)}>{content}</div>;
+  return (
+    <div aria-current={ariaCurrent} className={cn(rowClasses, "text-text", className)}>
+      {content}
+    </div>
+  );
 }
 
 /** Nhóm dòng trong một thẻ, có đường kẻ `border` giữa các dòng. */
