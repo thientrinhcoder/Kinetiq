@@ -27,17 +27,17 @@ Kiểu lấy từ `@kinetiq/contracts`.
 | Method, đường dẫn | Thân gửi | Trả về | Lỗi |
 |---|---|---|---|
 | `GET /api/me/journal/items` | | 200 `JournalItemListResponse` `{ items }`, chỉ mục chưa lưu trữ, theo `sortOrder`. Lần đầu tạo 21 mục có sẵn | |
-| `POST /api/me/journal/items` | `CreateJournalItemRequest` | 201 `JournalItem` (`key: null`, nằm cuối danh mục, `enabled` mặc định `true`) | 400; 409 khi đủ 60 mục (tính cả mục đã lưu trữ và mục có sẵn) |
-| `PATCH /api/me/journal/items/:id` | `UpdateJournalItemRequest` (ít nhất một trường) | 200 `JournalItem` | 404 mục không có, đã lưu trữ hoặc của người khác; 400 đổi tên mục có sẵn, đổi nhóm/kiểu mục có sẵn, liều/đơn vị không khớp kiểu sau khi gộp; 409 đổi nhóm/kiểu mục riêng đã có entry |
+| `POST /api/me/journal/items` | `CreateJournalItemRequest` | 201 `JournalItem` (`key: null`, nằm cuối danh mục, `enabled` mặc định `true`) | 400; 409 `CONFLICT` khi đủ 60 mục (tính cả mục đã lưu trữ và mục có sẵn) |
+| `PATCH /api/me/journal/items/:id` | `UpdateJournalItemRequest` (ít nhất một trường) | 200 `JournalItem` | 404 mục không có, đã lưu trữ hoặc của người khác; 400 đổi tên mục có sẵn, đổi nhóm/kiểu mục có sẵn, liều/đơn vị không khớp kiểu sau khi gộp; 409 `CONFLICT` đổi nhóm/kiểu mục riêng đã có entry |
 | `PUT /api/me/journal/items/order` | `ReorderJournalItemsRequest` `{ ids }` | 200 `JournalItemListResponse` theo thứ tự mới | 400 khi `ids` không đúng bằng tập mục chưa lưu trữ |
-| `DELETE /api/me/journal/items/:id` | | 204, mục riêng được lưu trữ | 409 mục có sẵn; 404 |
+| `DELETE /api/me/journal/items/:id` | | 204, mục riêng được lưu trữ | 409 `CONFLICT` mục có sẵn; 404 |
 | `GET /api/me/journal/settings` | | 200 `JournalSettings` `{ reminderTime: "HH:MM", autoPrompt }`; chưa có dòng thì `{ "22:00", true }` | |
 | `PUT /api/me/journal/settings` | `PutJournalSettingsRequest` (đủ hai trường) | 200 `JournalSettings` | 400 |
 | `GET /api/me/journal/prompt` | | 200 `JournalPrompt`: `{ kind: "evening" \| "backfill", date }` hoặc đúng JSON `null` | |
 | `GET /api/me/journal/days?from&to` | | 200 `JournalDayListResponse` `{ days }`, mỗi ngày một phần tử tăng dần, ngày chưa có dòng là `empty` | 400 thiếu ngày, `from > to`, quá 62 ngày |
 | `GET /api/me/journal/days/:date` | | 200 `JournalDay` (`empty` nếu chưa có) | 400 ngày sai dạng |
 | `PUT /api/me/journal/days/:date` | `PutJournalDayRequest` `{ entries }` | 200 `JournalDay` đã lưu, `status: "filled"`, entry theo `itemId` | 400 ngày ngoài khoảng ghi, mục đã lưu trữ hay của người khác, entry không khớp kiểu (`details[].path` là `entries.N`, câu có "Mục thứ N+1: "); 503 `SERVICE_UNAVAILABLE` khi đổi mục Ốm mà chưa xếp được job tính lại (không có gì được lưu) |
-| `POST /api/me/journal/days/:date/skip` | không có thân | 200 `JournalDay` `status: "skipped"`; gọi lại vẫn 200 | 409 ngày đã điền; 400 ngày ngoài khoảng ghi |
+| `POST /api/me/journal/days/:date/skip` | không có thân | 200 `JournalDay` `status: "skipped"`; gọi lại vẫn 200 | 409 `CONFLICT` ngày đã điền; 400 ngày ngoài khoảng ghi |
 | `GET /api/me/journal/days/:date/suggestion` | | 200 `JournalDay` của ngày gần nhất trước `:date` đã điền (`date` là ngày nguồn, để hiện "Dùng lại như ngày dd/mm"), chỉ mục đang bật và chưa lưu trữ, liều đúng như đã ghi | 404 chưa có ngày đã điền |
 
 Ghi chú hành vi:
@@ -87,9 +87,25 @@ mặc định đã đổi thành 25 mg, bỏ mục đang tắt; ghi lại ngày 
 
 ## Câu hỏi còn mở
 
-- Hợp đồng chưa có mã lỗi `CONFLICT` trong `ERROR_CODES`; các phản hồi 409 tạm dùng `code: "VALIDATION_FAILED"`
-  (FE nên phân biệt theo HTTP 409). Thêm `CONFLICT` vào `packages/contracts/src/errors.ts` là việc của người giữ hợp đồng.
-- `PATCH` và `DELETE /items/:id` trong `isolation:check` chỉ được gọi với mã người dùng của B (không phải mã mục) vì
-  thêm target mới cần sửa `isolation-check.ts`, ngoài phạm vi phase này. Mã mục của B có trong danh sách dấu nên lộ ở
-  GET vẫn bị bắt; nên thêm target `journalItem` ở phase 6.
+- (Đã đóng, xem phần bổ sung) mã `CONFLICT` và target `journalItem`.
 - Các route nhật ký chưa có trong `openapi-document.ts` (giống `body-measurements`).
+
+## Bổ sung sau khi gộp (14/12/2026)
+
+Đóng hai điểm mở; khoá nhóm/kiểu của mục có sẵn được PO chấp nhận (khoá `key` dùng cho điểm và phân tích).
+
+- `ERROR_CODES` có thêm `CONFLICT` (`packages/contracts/src/errors.ts`, kèm test). Mọi 409 của nhật ký trả
+  `code: "CONFLICT"`. Bộ lọc lỗi API thêm câu mặc định và ánh xạ 409 không mã sang `CONFLICT`; 409 của đồng bộ giữ
+  `SOURCE_NOT_CONNECTED`, 409 của Better Auth (`EMAIL_TAKEN`) không đổi. Web không đổi, `typecheck` của web vẫn đạt.
+- `isolation-check.ts` có target `journalItem`: PATCH và DELETE `/api/me/journal/items/:id` dùng mã mục riêng thật của
+  B. PATCH gửi thêm một thân hợp lệ để đi tới bước tìm mục: nhận 404. DELETE nhận 404.
+
+| Lệnh | Kết quả |
+|---|---|
+| `pnpm --filter @kinetiq/contracts test`, `typecheck`, `lint` | đạt: 83 qua, 284 todo |
+| `pnpm --filter @kinetiq/api test`, `typecheck`, `lint` | đạt: 257 qua, 892 todo |
+| `pnpm --filter @kinetiq/web typecheck` (chỉ kiểm, không sửa) | đạt |
+| `isolation:check` trên `kinetiq_e6_journal` | đạt: 100 route, 235 lượt, 0 trượt |
+
+Commit: `cadf513` feat(contracts): add the CONFLICT error code for state conflicts; `5fe20d4` test(api): attack journal
+item routes with the owner's real item id; commit báo cáo này là SHA cuối trong phản hồi bàn giao.

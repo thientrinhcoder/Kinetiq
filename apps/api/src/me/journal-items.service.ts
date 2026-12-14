@@ -57,7 +57,7 @@ export function toJournalItem({ archivedAt, ...row }: Row): JournalItem {
   return JournalItemSchema.parse({ ...row, archived: archivedAt !== null });
 }
 
-const conflict = (message: string) => new ApiException(HttpStatus.CONFLICT, "VALIDATION_FAILED", message, [{ path: "", message }]);
+const conflict = (message: string) => new ApiException(HttpStatus.CONFLICT, "CONFLICT", message, [{ path: "", message }]);
 const notFound = () => new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND", JOURNAL_ITEM_NOT_FOUND_MESSAGE);
 
 /**

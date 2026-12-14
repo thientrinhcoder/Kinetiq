@@ -248,7 +248,8 @@ interface Attack {
 
 /**
  * Các yêu cầu nhắm vào B của một route: màn Chỉ số gọi đủ sáu màn với ngày B có dữ liệu; xu hướng hỏi chỉ
- * số B có số kết thúc ở ngày đó; chi tiết hoạt động mang mã hoạt động của B; route khác một yêu cầu.
+ * số B có số kết thúc ở ngày đó; chi tiết hoạt động mang mã hoạt động của B; sửa mục nhật ký gửi thêm một thân
+ * hợp lệ với mã mục của B; route khác một yêu cầu.
  */
 function buildAttacks(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string): Attack[] {
   const owner = { id: b.id, userId: b.id, email: b.email };
@@ -259,7 +260,13 @@ function buildAttacks(route: DiscoveredRoute, rule: RouteRule | undefined, b: Te
     return [{ path: route.path, query: { ...owner, metric: "hrv.night_avg", range: "7", end: seeded.scoreDate } }];
   }
   if (rule?.target === "activity") return [{ path: fillPathParams(route.path, seeded.activityId), query: owner }];
-  return [buildAttack(route, rule, b, seeded, attackPassword)];
+  const attack = buildAttack(route, rule, b, seeded, attackPassword);
+  // Thân sửa mục nhật ký là strict nên thân tấn công chung dừng ở 400; gửi thêm một thân hợp lệ để chắc lượt
+  // gọi đi tới bước tìm mục và nhận 404 với mã mục của B.
+  if (rule?.target === "journalItem" && route.method === "PATCH") {
+    return [attack, { path: attack.path, body: { enabled: false, isPrivate: true, defaultAmount: 1 } }];
+  }
+  return [attack];
 }
 
 /** Yêu cầu nhắm vào B: tham số đường dẫn, query và thân đều mang mã, email, token phiên của B. */
@@ -271,9 +278,11 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
         ? (seeded.rowIds.sync_runs ?? b.id)
         : rule?.target === "labResult"
           ? (seeded.rowIds.lab_results ?? b.id)
-          : b.id;
+          : rule?.target === "journalItem"
+            ? (seeded.rowIds.journal_items ?? b.id)
+            : b.id;
   const pathValue =
-    rule?.target === "syncRun" || rule?.target === "labResult"
+    rule?.target === "syncRun" || rule?.target === "labResult" || rule?.target === "journalItem"
       ? targetId
       : rule?.target === "scoreDate"
         ? seeded.scoreDate
@@ -310,8 +319,10 @@ function displayUrl(path: string, query: Record<string, string> | undefined, b: 
   const runId = seeded.rowIds.sync_runs;
   const labId = seeded.rowIds.lab_results;
   const withoutRun = runId ? path.split(encodeURIComponent(runId)).join("<run B>") : path;
+  const journalItemId = seeded.rowIds.journal_items;
   const withoutLab = labId ? withoutRun.split(encodeURIComponent(labId)).join("<xét nghiệm B>") : withoutRun;
-  const shortPath = withoutLab.split(encodeURIComponent(b.id)).join("<B>");
+  const withoutJournal = journalItemId ? withoutLab.split(encodeURIComponent(journalItemId)).join("<mục nhật ký B>") : withoutLab;
+  const shortPath = withoutJournal.split(encodeURIComponent(b.id)).join("<B>");
   return query ? `${shortPath}?${Object.keys(query).map((key) => `${key}=<B>`).join("&")}` : shortPath;
 }
 

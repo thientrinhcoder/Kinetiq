@@ -63,7 +63,7 @@ describe("JournalItemsService", () => {
 
   it("mục riêng đã có entry thì không đổi kiểu được (409)", async () => {
     const { svc } = service([[custom], [{ itemId: ITEM }]], custom);
-    await expect(svc.update(session, ITEM, { kind: "check" })).rejects.toMatchObject({ status: 409 });
+    await expect(svc.update(session, ITEM, { kind: "check" })).rejects.toMatchObject({ status: 409, response: { error: { code: "CONFLICT" } } });
   });
 
   it("mục riêng chưa có entry đổi sang có/không thì liều và đơn vị cũ tự bỏ", async () => {
@@ -89,7 +89,7 @@ describe("JournalItemsService", () => {
   });
 
   it("xoá mục có sẵn trả 409, mục riêng thì lưu trữ", async () => {
-    await expect(service([[zinc]], zinc).svc.archive(session, ITEM)).rejects.toMatchObject({ status: 409 });
+    await expect(service([[zinc]], zinc).svc.archive(session, ITEM)).rejects.toMatchObject({ status: 409, response: { error: { code: "CONFLICT" } } });
     const { svc, updates } = service([[custom]], custom);
     await svc.archive(session, ITEM);
     expect(updates[0]?.archivedAt).toBeInstanceOf(Date);
@@ -97,7 +97,7 @@ describe("JournalItemsService", () => {
 
   it("đủ 60 mục thì thêm mới trả 409", async () => {
     const { svc } = service([[{ total: 60, lastOrder: 59 }]], custom);
-    await expect(svc.create(session, { name: "Sắt", category: "supplement", kind: "check" })).rejects.toMatchObject({ status: 409 });
+    await expect(svc.create(session, { name: "Sắt", category: "supplement", kind: "check" })).rejects.toMatchObject({ status: 409, response: { error: { code: "CONFLICT" } } });
   });
 
   it("sắp xếp với danh sách thiếu mục thì 400", async () => {

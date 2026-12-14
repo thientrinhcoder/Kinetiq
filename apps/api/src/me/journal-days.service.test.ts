@@ -113,7 +113,7 @@ describe("JournalDaysService", () => {
 
   it("bỏ qua ngày đã điền thì 409", async () => {
     const { svc } = service([[{ status: "filled" }]]);
-    await expect(svc.skip(session, "2026-12-13")).rejects.toMatchObject({ status: 409 });
+    await expect(svc.skip(session, "2026-12-13")).rejects.toMatchObject({ status: 409, response: { error: { code: "CONFLICT" } } });
   });
 
   it("gợi ý chưa có ngày đã điền thì 404", async () => {
