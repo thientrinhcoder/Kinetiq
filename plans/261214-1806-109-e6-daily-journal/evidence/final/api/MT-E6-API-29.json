@@ -1,0 +1,240 @@
+{
+  "id": "MT-E6-API-29",
+  "title": "Lịch sử mục đã lưu trữ: entry cũ vẫn còn sau khi lưu trữ và ghi lại ngày",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-08",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+    "body": {
+      "date": "2026-12-08",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "11593ff9-56a2-4d53-a038-f8472420c58d",
+          "amount": 2,
+          "unit": "goi",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+        }
+      ]
+    }
+  },
+  "expected": "Sau khi lưu trữ 'QA Men vi sinh' và PUT lại ngày không có mục đó, entry 2 gói vẫn còn ở GET và DB",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "tạo mục 201",
+      "ok": true
+    },
+    {
+      "name": "ghi 2 entry: 200",
+      "ok": true
+    },
+    {
+      "name": "lưu trữ mục: 204",
+      "ok": true
+    },
+    {
+      "name": "PUT lại không có mục đó: 200",
+      "ok": true
+    },
+    {
+      "name": "entry 2 gói của mục đã lưu trữ vẫn còn ở GET",
+      "ok": true
+    }
+  ],
+  "notes": "Ngày 2026-12-08 có entry của \"QA Men vi sinh\" (đã lưu trữ, id 11593ff9-56a2-4d53-a038-f8472420c58d). Ghi chú 'Ghi chú' ở đây là entry text của mục Ghi chú.",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Men vi sinh",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "goi"
+        }
+      },
+      "response": {
+        "status": 201,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "id": "11593ff9-56a2-4d53-a038-f8472420c58d",
+          "key": null,
+          "name": "QA Men vi sinh",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "goi",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 25,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-08",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "text": "Uống men vi sinh sau bữa sáng."
+            },
+            {
+              "itemId": "11593ff9-56a2-4d53-a038-f8472420c58d",
+              "amount": 2
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "date": "2026-12-08",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "11593ff9-56a2-4d53-a038-f8472420c58d",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/11593ff9-56a2-4d53-a038-f8472420c58d",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-08",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "date": "2026-12-08",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "11593ff9-56a2-4d53-a038-f8472420c58d",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-08",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "date": "2026-12-08",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "11593ff9-56a2-4d53-a038-f8472420c58d",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

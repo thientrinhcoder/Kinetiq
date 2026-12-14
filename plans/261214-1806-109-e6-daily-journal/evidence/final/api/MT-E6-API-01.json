@@ -1,0 +1,324 @@
+{
+  "id": "MT-E6-API-01",
+  "title": "GET danh mục: 21 mục có sẵn, 4 mục bật",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "items": [
+        {
+          "id": "06afedc0-7413-4229-bf35-21c7fbb61e97",
+          "key": "zinc",
+          "name": "Kẽm",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 25,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 0,
+          "archived": false
+        },
+        {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 400,
+          "unit": "mg",
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        },
+        {
+          "id": "8b5bd908-0a7c-4e50-8020-a0e897812f24",
+          "key": "calcium",
+          "name": "Canxi",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 500,
+          "unit": "mg",
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 2,
+          "archived": false
+        },
+        {
+          "id": "0506eebf-0e5e-4627-9e5e-af230a338bc1",
+          "key": "omega3",
+          "name": "Omega-3",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1000,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 3,
+          "archived": false
+        },
+        {
+          "id": "89d47def-f638-433f-958c-04b656195ab7",
+          "key": "vitamin_d",
+          "name": "Vitamin D",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1000,
+          "unit": "IU",
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 4,
+          "archived": false
+        },
+        {
+          "id": "af77ee2d-f51a-4ce2-9d41-cacb7e183adb",
+          "key": "tea",
+          "name": "Trà",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "tach",
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 5,
+          "archived": false
+        },
+        {
+          "id": "aedced43-e885-43fc-91ce-031284a20041",
+          "key": "coffee",
+          "name": "Cà phê",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "tach",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 6,
+          "archived": false
+        },
+        {
+          "id": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+          "key": "alcohol",
+          "name": "Rượu bia",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": true,
+          "sortOrder": 7,
+          "archived": false
+        },
+        {
+          "id": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+          "key": "stretching",
+          "name": "Giãn cơ",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 8,
+          "archived": false
+        },
+        {
+          "id": "e1d75f82-9e5f-4409-9113-378ed7d30ab6",
+          "key": "massage",
+          "name": "Massage",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 9,
+          "archived": false
+        },
+        {
+          "id": "c61d3d63-5416-4167-bf2e-0eaef136c56b",
+          "key": "meditation",
+          "name": "Thiền",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 10,
+          "archived": false
+        },
+        {
+          "id": "2dd3db1a-1f71-45b7-9cf5-c7508cc4c792",
+          "key": "physio",
+          "name": "Vật lý trị liệu",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 11,
+          "archived": false
+        },
+        {
+          "id": "a2061823-cde5-4c87-a316-d3d509896a89",
+          "key": "sex",
+          "name": "Quan hệ tình dục",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": true,
+          "sortOrder": 12,
+          "archived": false
+        },
+        {
+          "id": "4f78fe97-bd86-4ce7-b434-db0353958af3",
+          "key": "sauna",
+          "name": "Xông hơi",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 13,
+          "archived": false
+        },
+        {
+          "id": "32152aab-ec10-49ab-bbdc-7a3569adbf6f",
+          "key": "sick",
+          "name": "Ốm / mệt",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 14,
+          "archived": false
+        },
+        {
+          "id": "7d54cb3d-494c-4907-8083-b03e40cd42b1",
+          "key": "meal",
+          "name": "Bữa ăn",
+          "category": "tracking",
+          "kind": "quantity",
+          "defaultAmount": null,
+          "unit": "kcal",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 15,
+          "archived": false
+        },
+        {
+          "id": "5497aa0d-9908-4439-b421-9a591058c388",
+          "key": "water",
+          "name": "Nước",
+          "category": "tracking",
+          "kind": "quantity",
+          "defaultAmount": null,
+          "unit": "ml",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 16,
+          "archived": false
+        },
+        {
+          "id": "5b286e7a-c338-4926-b0c8-96d1a4a3eca5",
+          "key": "energy",
+          "name": "Năng lượng",
+          "category": "tracking",
+          "kind": "scale",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 17,
+          "archived": false
+        },
+        {
+          "id": "b5cf2865-34c2-4743-9589-380f8cd860be",
+          "key": "mood",
+          "name": "Tâm trạng",
+          "category": "tracking",
+          "kind": "scale",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 18,
+          "archived": false
+        },
+        {
+          "id": "749ae443-6872-477e-9053-87eec2d5fabd",
+          "key": "soreness",
+          "name": "Đau cơ",
+          "category": "tracking",
+          "kind": "scale",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": false,
+          "sortOrder": 19,
+          "archived": false
+        },
+        {
+          "id": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+          "key": "note",
+          "name": "Ghi chú",
+          "category": "tracking",
+          "kind": "note",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": false,
+          "isPrivate": true,
+          "sortOrder": 20,
+          "archived": false
+        }
+      ]
+    }
+  },
+  "expected": "200, 21 mục có sẵn, 4 mục bật (Cà phê, Rượu bia, Giãn cơ, Ốm / mệt)",
+  "result": "FAIL",
+  "checks": [
+    {
+      "name": "HTTP 200",
+      "ok": true
+    },
+    {
+      "name": "21 mục",
+      "ok": true
+    },
+    {
+      "name": "4 mục bật là coffee, alcohol, stretching, sick",
+      "ok": false,
+      "actual": [
+        "alcohol",
+        "coffee",
+        "energy",
+        "meal",
+        "meditation",
+        "mood",
+        "omega3",
+        "sick",
+        "stretching",
+        "water",
+        "zinc"
+      ]
+    }
+  ],
+  "notes": "DB kinetiq đã có 21 mục của admin trước khi gọi (không còn là lần đầu như vòng 1); chỉ đọc."
+}

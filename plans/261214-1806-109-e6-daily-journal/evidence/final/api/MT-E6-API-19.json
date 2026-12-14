@@ -1,0 +1,230 @@
+{
+  "id": "MT-E6-API-19",
+  "title": "POST mục riêng sai: thiếu đơn vị, check có liều, tên rỗng, đơn vị kg, trường lạ",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "QA Trường lạ",
+      "category": "activity",
+      "kind": "check",
+      "foo": 1
+    }
+  },
+  "response": {
+    "status": 400,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "foo",
+            "message": "Trường này không nhận."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "Đều 400 với câu tiếng Việt, không tạo mục",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "POST QA Thiếu đơn vị: 400 ở unit",
+      "ok": true
+    },
+    {
+      "name": "POST QA Check có liều: 400 ở defaultAmount",
+      "ok": true
+    },
+    {
+      "name": "POST (tên rỗng): 400 ở name",
+      "ok": true
+    },
+    {
+      "name": "POST QA Đơn vị lạ: 400 ở unit",
+      "ok": true
+    },
+    {
+      "name": "POST QA Trường lạ: 400 ở foo",
+      "ok": true
+    },
+    {
+      "name": "không tạo mục nào",
+      "ok": true
+    }
+  ],
+  "notes": "Không ghi gì.",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Thiếu đơn vị",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 2
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "unit",
+                "message": "Cần chọn đơn vị cho mục có liều hoặc số lượng"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Check có liều",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": 2
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Kiểu mục này không có liều"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "   ",
+          "category": "activity",
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "name",
+                "message": "Tên mục phải có từ 1 đến 40 ký tự."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Đơn vị lạ",
+          "category": "supplement",
+          "kind": "dose",
+          "unit": "kg"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "unit",
+                "message": "Đơn vị chỉ nhận mg, g, mcg, IU, ml, vien, goi, tach hoặc kcal."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Trường lạ",
+          "category": "activity",
+          "kind": "check",
+          "foo": 1
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "foo",
+                "message": "Trường này không nhận."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

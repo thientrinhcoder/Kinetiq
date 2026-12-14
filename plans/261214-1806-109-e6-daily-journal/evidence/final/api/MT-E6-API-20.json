@@ -1,0 +1,161 @@
+{
+  "id": "MT-E6-API-20",
+  "title": "Liều entry 0,001, 0,004 và 1,234 (cột numeric(10,2)): 400, không 500",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-05",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "amount": 1.234
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 400,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "entries.0.amount",
+            "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "Cả ba 400 ở entries.0.amount với câu 'Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân'; không 500, không ghi",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "liều 0.001: 400 ở entries.0.amount",
+      "ok": true
+    },
+    {
+      "name": "liều 0.004: 400 ở entries.0.amount",
+      "ok": true
+    },
+    {
+      "name": "liều 1.234: 400 ở entries.0.amount",
+      "ok": true
+    }
+  ],
+  "notes": "Đây là lỗi 500 đã báo ở vòng 1 (MT-20). Ngày 2026-12-05 không đổi.",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.001
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.004
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 1.234
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

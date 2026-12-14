@@ -1,0 +1,77 @@
+{
+  "id": "MT-E6-API-14",
+  "title": "isolation:check trên DB thử kinetiq_e6_journal (A không đọc, sửa được nhật ký của B)",
+  "request": {
+    "method": "CLI",
+    "path": "pnpm --filter @kinetiq/api isolation:check",
+    "headers": {
+      "env": "KINETIQ_DATABASE_URL và KINETIQ_DATABASE_OWNER_URL trỏ kinetiq_e6_journal; KINETIQ_ISOLATION_PORT=4199"
+    },
+    "body": null
+  },
+  "response": {
+    "status": "exit=0",
+    "body": {
+      "summary": "100 route, 235 lượt kiểm: 235 đạt, 0 trượt, 0 chưa phân loại.",
+      "tail": [
+        "199  A          PUT     /api/sources/garmin                                                          session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "200  khách      PUT     /api/sources/garmin                                                          session   401     ĐẠT      từ chối (401)",
+        "201  A          POST    /api/sources/garmin/check                                                    session   404     ĐẠT      từ chối (404)",
+        "202  khách      POST    /api/sources/garmin/check                                                    session   401     ĐẠT      từ chối (401)",
+        "203  A          POST    /api/sync                                                                    session   409     ĐẠT      không chứa mã hay dữ liệu của B",
+        "204  khách      POST    /api/sync                                                                    session   401     ĐẠT      từ chối (401)",
+        "205  A          GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session   404     ĐẠT      từ chối (404)",
+        "206  khách      GET     /api/sync/<run B>?id=<B>&userId=<B>&email=<B>                                session   401     ĐẠT      từ chối (401)",
+        "207  A          GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "208  khách      GET     /api/sync/status?id=<B>&userId=<B>&email=<B>                                 session   401     ĐẠT      từ chối (401)",
+        "209  A          GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "210  khách      GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   401     ĐẠT      từ chối (401)",
+        "211  A          GET     /api/training-status/2026-12-07?id=<B>&userId=<B>&email=<B>                  session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "212  khách      GET     /api/training-status/2026-12-07?id=<B>&userId=<B>&email=<B>                  session   401     ĐẠT      từ chối (401)",
+        "213  A (DB)     SQL     UserContextService(A): source_connections của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "214  A (DB)     SQL     UserContextService(A): sync_runs của <B>                                     rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "215  A (DB)     SQL     UserContextService(A): history_backfills của <B>                             rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "216  A (DB)     SQL     UserContextService(A): raw_payloads của <B>                                  rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "217  A (DB)     SQL     UserContextService(A): daily_metrics của <B>                                 rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "218  A (DB)     SQL     UserContextService(A): sleeps của <B>                                        rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "219  A (DB)     SQL     UserContextService(A): hr_samples của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "220  A (DB)     SQL     UserContextService(A): activities của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "221  A (DB)     SQL     UserContextService(A): scores của <B>                                        rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 4 dòng",
+        "222  A (DB)     SQL     UserContextService(A): notification_prefs của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "223  A (DB)     SQL     UserContextService(A): profiles của <B>                                      rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "224  A (DB)     SQL     UserContextService(A): source_hr_profiles của <B>                            rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "225  A (DB)     SQL     UserContextService(A): day_series của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "226  A (DB)     SQL     UserContextService(A): activity_details của <B>                              rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "227  A (DB)     SQL     UserContextService(A): fitness_metrics của <B>                               rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "228  A (DB)     SQL     UserContextService(A): body_measurements của <B>                             rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng",
+        "229  A (DB)     SQL     UserContextService(A): cycle_days của <B>                                    rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "230  A (DB)     SQL     UserContextService(A): derived_days của <B>                                  rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 3 dòng",
+        "231  A (DB)     SQL     UserContextService(A): lab_results của <B>                                   rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "232  A (DB)     SQL     UserContextService(A): lab_extract_usage của <B>                             rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "233  A (DB)     SQL     UserContextService(A): journal_items của <B>                                 rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng",
+        "234  A (DB)     SQL     UserContextService(A): journal_days của <B>                                  rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "235  A (DB)     SQL     UserContextService(A): journal_entries của <B>                               rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng",
+        "",
+        "100 route, 235 lượt kiểm: 235 đạt, 0 trượt, 0 chưa phân loại.",
+        ""
+      ]
+    }
+  },
+  "expected": "exit 0; mọi lượt route nhật ký ĐẠT; RLS journal_items, journal_days, journal_entries: A thấy 0 dòng của B",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "DB đích là kinetiq_e6_journal (không phải kinetiq)",
+      "ok": true
+    },
+    {
+      "name": "exit 0",
+      "ok": true
+    },
+    {
+      "name": "tóm tắt 0 trượt",
+      "ok": true
+    }
+  ],
+  "notes": "Chạy trên DB tạm, không chạm kinetiq. Đầu ra đã ẩn email và chuỗi kết nối."
+}

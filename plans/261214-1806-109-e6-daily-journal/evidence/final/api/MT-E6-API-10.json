@@ -1,0 +1,189 @@
+{
+  "id": "MT-E6-API-10",
+  "title": "POST skip: ngày đã điền 409; ngày trống 200 skipped, gọi lại vẫn 200",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/days/2026-12-07/skip",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "date": "2026-12-07",
+      "status": "skipped",
+      "entries": []
+    }
+  },
+  "expected": "409 CONFLICT, ngày vẫn filled với 8 entry; skip ngày trống → 200 skipped, gọi lại 200",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "skip ngày đã điền: 409 CONFLICT",
+      "ok": true
+    },
+    {
+      "name": "ngày vẫn filled với 8 entry",
+      "ok": true
+    },
+    {
+      "name": "skip ngày trống 2026-12-07: 200 skipped",
+      "ok": true
+    },
+    {
+      "name": "gọi lại skip vẫn 200",
+      "ok": true
+    }
+  ],
+  "notes": "Ngày trống dùng là 2026-12-07 (thay cho 2026-12-02 của vòng 1), để không chạm 2026-12-05 và 2026-12-06.",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-05/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Ngày này đã có nhật ký nên không bỏ qua được.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày này đã có nhật ký nên không bỏ qua được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5497aa0d-9908-4439-b421-9a591058c388",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5b286e7a-c338-4926-b0c8-96d1a4a3eca5",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "7b66a4cf-a64f-4136-ac72-3475487fa9cc",
+              "amount": 5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            },
+            {
+              "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+              "amount": 1,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-07/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-07",
+          "status": "skipped",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-07/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-07",
+          "status": "skipped",
+          "entries": []
+        }
+      }
+    }
+  ]
+}

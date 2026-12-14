@@ -1,0 +1,140 @@
+{
+  "id": "MT-E6-API-12",
+  "title": "GET prompt khớp giờ thật của server",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/prompt",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+    "body": null
+  },
+  "expected": "Theo giờ server, cài đặt và trạng thái hôm qua/hôm nay: trước giờ nhắc và hôm qua trống → backfill; từ giờ nhắc và hôm nay trống → evening; còn lại null",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "prompt khớp quy tắc theo giờ server",
+      "ok": true
+    }
+  ],
+  "notes": "Giờ Việt Nam 2026-12-14 20:42; giờ nhắc 18:00; hôm qua 2026-12-13 empty; hôm nay filled. Chỉ đọc, không đổi cài đặt. Nhánh 'evening' chưa kiểm được vì phụ thuộc giờ thật.",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "reminderTime": "18:00",
+          "autoPrompt": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "date": "2026-12-14",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "0506eebf-0e5e-4627-9e5e-af230a338bc1",
+              "amount": 1000,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "06afedc0-7413-4229-bf35-21c7fbb61e97",
+              "amount": 25,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-13",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "date": "2026-12-13",
+          "status": "empty",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/prompt",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": null
+      }
+    }
+  ]
+}

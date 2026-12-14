@@ -1,0 +1,51 @@
+{
+  "id": "MT-E6-API-30",
+  "title": "Suggestion cho 2026-12-11 không chép mục Ốm của 2026-12-10",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-11/suggestion",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:08 GMT",
+    "body": {
+      "date": "2026-12-10",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200, date 2026-12-10, entry không có Ốm / mệt, chỉ còn Giãn cơ",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "HTTP 200",
+      "ok": true
+    },
+    {
+      "name": "nguồn là 2026-12-10",
+      "ok": true
+    },
+    {
+      "name": "không chép mục Ốm",
+      "ok": true
+    },
+    {
+      "name": "chỉ còn Giãn cơ",
+      "ok": true
+    }
+  ],
+  "notes": "Thay cho 2026-12-13 của vòng 1. Chỉ đọc."
+}
