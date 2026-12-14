@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Hợp đồng và database"
-status: pending
+status: completed
 priority: P1
 effort: "1 ngày"
 dependencies: []
@@ -49,10 +49,14 @@ Có hợp đồng Zod, bảng, RLS, bộ mục có sẵn và hàm đọc ngày �
 - `readSickDates(tx, userId, from, to): Promise<Set<string>>`: các ngày có dòng entry của mục `key = 'sick'`.
 
 ## Steps
-1. Sao lưu DB local: `docker exec kinetiq-postgres pg_dump -U postgres -Fc kinetiq > data/db-backups/kinetiq-261214-pre-journal.dump` (ở checkout chính).
-2. Viết test case (`it.todo`) cho contracts, schema (`health.test.ts`), `journal.ts`.
-3. Hiện thực, `pnpm --filter @kinetiq/db db:generate`, thêm RLS vào SQL, `migrate` trên DB thử của worktree, `rls:check`.
-4. Cập nhật `docs/database-schema.md`.
+- [x] 1. Sao lưu DB local: `docker exec kinetiq-postgres pg_dump -U postgres -Fc kinetiq > data/db-backups/kinetiq-261214-pre-journal.dump` (ở checkout chính).
+- [x] 2. Viết test case (`it.todo`) cho contracts, schema (`health.test.ts`), `journal.ts`.
+- [x] 3. Hiện thực, `pnpm --filter @kinetiq/db db:generate`, thêm RLS vào SQL, `migrate` trên DB thử của worktree, `rls:check`.
+- [x] 4. Cập nhật `docs/database-schema.md`.
+
+## Trạng thái
+Xong 14/12/2026. DB thử `kinetiq_e6_journal` (migrate 0000–0022, `rls:check` đạt 23 bảng); DB thật `kinetiq` chưa migrate.
+Tên export và lệnh đã chạy: [báo cáo](../reports/fullstack-dev-261214-e6-phase-01.md).
 
 ## Verification
 - `pnpm --filter @kinetiq/contracts test typecheck`, `pnpm --filter @kinetiq/db test typecheck rls:check`.
