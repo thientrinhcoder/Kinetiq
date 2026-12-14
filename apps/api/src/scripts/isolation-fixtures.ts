@@ -14,6 +14,9 @@ import {
   healthSchema,
   historyBackfills,
   hrSamples,
+  journalDays,
+  journalEntries,
+  journalItems,
   labExtractUsage,
   labResults,
   notificationPrefs,
@@ -69,7 +72,10 @@ export interface SeededData {
   scoreDate: string;
   /** Dấu riêng của lượt chạy, nằm trong dữ liệu văn bản của B. */
   marker: string;
-  /** Ngày B có lần khám tự nhập (tham số `:date` của `/api/me/body-measurements/:date`). */
+  /**
+   * Ngày B có lần khám tự nhập và cũng có nhật ký đã ghi (tham số `:date` của `/api/me/body-measurements/:date`
+   * và `/api/me/journal/days/:date`).
+   */
   manualBodyDate: string;
   /** Mã hoạt động (Garmin) của B, tham số `:id` của `GET /api/activities/:id`. */
   activityId: string;
@@ -372,7 +378,30 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
         flags: [],
       },
     });
-    await tx.insert(notificationPrefs).values({ userId: owner.id, morningTime: "06:15", telegramEnabled: true });
+    await tx.insert(notificationPrefs).values({
+      userId: owner.id,
+      morningTime: "06:15",
+      telegramEnabled: true,
+      journalReminderTime: "21:47",
+      journalAutoPrompt: false,
+    });
+    // Nhật ký của B: một mục riêng và ngày đã ghi trùng ngày lần khám tự nhập (tham số `:date` của
+    // `/api/me/journal/days/:date`), ghi chú mang dấu của lượt chạy.
+    const journalItem = one(await tx
+      .insert(journalItems)
+      .values({ userId: owner.id, name: "Sắt", category: "supplement", kind: "dose", defaultAmount: 65, unit: "mg", sortOrder: 0 })
+      .returning({ id: journalItems.id }));
+    ids.journal_items = journalItem.id;
+    const journalNote = one(await tx
+      .insert(journalItems)
+      .values({ userId: owner.id, name: "Ghi chú", category: "tracking", kind: "note", sortOrder: 1 })
+      .returning({ id: journalItems.id }));
+    ids.journal_items_note = journalNote.id;
+    await tx.insert(journalDays).values({ userId: owner.id, date: MANUAL_BODY_DATE, status: "filled" });
+    await tx.insert(journalEntries).values([
+      { userId: owner.id, date: MANUAL_BODY_DATE, itemId: journalItem.id, amount: 65, unit: "mg" },
+      { userId: owner.id, date: MANUAL_BODY_DATE, itemId: journalNote.id, text: `Đau đầu nhẹ buổi chiều ${marker}` },
+    ]);
     await tx.insert(profiles).values({ userId: owner.id, birthYear: 1987, sex: "female", sleepNeedBaseMin: 495 });
     await tx.insert(sourceHrProfiles).values({
       userId: owner.id,
