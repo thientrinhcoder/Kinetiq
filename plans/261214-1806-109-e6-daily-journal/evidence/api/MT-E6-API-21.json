@@ -1,0 +1,91 @@
+{
+  "id": "MT-E6-API-21",
+  "title": "PUT với mục đã lưu trữ; PUT ngày không tích mục nào",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-01",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": []
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+    "body": {
+      "date": "2026-12-01",
+      "status": "filled",
+      "entries": []
+    }
+  },
+  "expected": "Mục đã lưu trữ → 400 'Mục thứ 1: …'; entries rỗng → 200 status filled (PO quyết định 12)",
+  "result": "PASS",
+  "notes": "400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Mục này không có trong danh mục của bạn hoặc đã bị xoá.\"}] | 200 {\"date\":\"2026-12-01\",\"status\":\"filled\",\"entries\":[]}",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-02",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "83d0794e-c44d-4ecf-b11c-ab1406efbfee"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Mục này không có trong danh mục của bạn hoặc đã bị xoá."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-01",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "date": "2026-12-01",
+          "status": "filled",
+          "entries": []
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "journal_days 2026-12-01, 2026-12-02",
+    "rows": "2026-12-01|filled"
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "id": "MT-E6-API-18",
+  "title": "PATCH mục có sẵn: đổi tên, đổi kiểu, thân rỗng, liều 0, liều 100.001",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "defaultAmount": 100001
+    }
+  },
+  "response": {
+    "status": 400,
+    "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "defaultAmount",
+            "message": "Liều mặc định phải lớn hơn 0 và không quá 100.000, hoặc null."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "Đều 400 với câu tiếng Việt",
+  "result": "PASS",
+  "notes": "{\"name\":\"Magie B6\"} → 400 [{\"path\":\"name\",\"message\":\"Mục có sẵn không đổi tên được.\"}] | {\"kind\":\"check\"} → 400 [{\"path\":\"kind\",\"message\":\"Mục có sẵn không đổi nhóm hay kiểu được.\"}] | {} → 400 [{\"path\":\"\",\"message\":\"Cần ít nhất một trường để sửa\"}] | {\"defaultAmount\":0} → 400 [{\"path\":\"defaultAmount\",\"message\":\"Liều mặc định phải lớn hơn 0 và không quá 100.000, hoặc null.\"}] | {\"defaultAmount\":100001} → 400 [{\"path\":\"defaultAmount\",\"message\":\"Liều mặc định phải lớn hơn 0 và không quá 100.000, hoặc null.\"}]",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "Magie B6"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "name",
+                "message": "Mục có sẵn không đổi tên được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "kind",
+                "message": "Mục có sẵn không đổi nhóm hay kiểu được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "",
+                "message": "Cần ít nhất một trường để sửa"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 0
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Liều mặc định phải lớn hơn 0 và không quá 100.000, hoặc null."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 100001
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Liều mặc định phải lớn hơn 0 và không quá 100.000, hoặc null."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

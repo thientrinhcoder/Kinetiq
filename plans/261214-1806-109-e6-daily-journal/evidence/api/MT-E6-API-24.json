@@ -1,0 +1,165 @@
+{
+  "id": "MT-E6-API-24",
+  "title": "PATCH mục riêng: đổi kiểu khi đã có entry, đổi tên và liều, đổi sang dose thiếu đơn vị",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me/journal/items/fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "kind": "dose",
+      "unit": "vien",
+      "defaultAmount": 1
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:52:13 GMT",
+    "body": {
+      "id": "fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+      "key": null,
+      "name": "QA Viên uống bổ sung sắt và axit folic c",
+      "category": "tracking",
+      "kind": "dose",
+      "defaultAmount": 1,
+      "unit": "vien",
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 23,
+      "archived": false
+    }
+  },
+  "expected": "Đổi kiểu mục đã có entry → 409 CONFLICT; đổi tên + liều → 200; check → dose thiếu unit → 400; có unit → 200",
+  "result": "PASS",
+  "notes": "{\"kind\":\"check\"} → 409 {\"code\":\"CONFLICT\",\"message\":\"Mục đã có nhật ký nên không đổi nhóm hay kiểu được. Hãy tạo mục mới.\",\"details\":[{\"path\":\"\",\"message\":\"Mục đã có nhật ký nên không đổi nhóm hay kiểu được. Hãy tạo mục mới.\"}]} | {\"name\":\"QA Collagen thuỷ phân\",\"defaultAmount\":10} → 200 {\"name\":\"QA Collagen thuỷ phân\",\"kind\":\"dose\",\"defaultAmount\":10,\"unit\":\"g\"} | {\"kind\":\"dose\"} → 400 {\"code\":\"VALIDATION_FAILED\",\"message\":\"Dữ liệu gửi lên không hợp lệ.\",\"details\":[{\"path\":\"unit\",\"message\":\"Cần chọn đơn vị cho mục có liều hoặc số lượng.\"}]} | {\"kind\":\"dose\",\"unit\":\"vien\",\"defaultAmount\":1} → 200 {\"name\":\"QA Viên uống bổ sung sắt và axit folic c\",\"kind\":\"dose\",\"defaultAmount\":1,\"unit\":\"vien\"}",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/f85b49ca-6421-4b28-9282-84c08bc04523",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 409,
+        "date": "Mon, 14 Dec 2026 11:52:13 GMT",
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Mục đã có nhật ký nên không đổi nhóm hay kiểu được. Hãy tạo mục mới.",
+            "details": [
+              {
+                "path": "",
+                "message": "Mục đã có nhật ký nên không đổi nhóm hay kiểu được. Hãy tạo mục mới."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/f85b49ca-6421-4b28-9282-84c08bc04523",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Collagen thuỷ phân",
+          "defaultAmount": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:52:13 GMT",
+        "body": {
+          "id": "f85b49ca-6421-4b28-9282-84c08bc04523",
+          "key": null,
+          "name": "QA Collagen thuỷ phân",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 10,
+          "unit": "g",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 21,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "dose"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:52:13 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "unit",
+                "message": "Cần chọn đơn vị cho mục có liều hoặc số lượng."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "kind": "dose",
+          "unit": "vien",
+          "defaultAmount": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:52:13 GMT",
+        "body": {
+          "id": "fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+          "key": null,
+          "name": "QA Viên uống bổ sung sắt và axit folic c",
+          "category": "tracking",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "vien",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 23,
+          "archived": false
+        }
+      }
+    }
+  ]
+}

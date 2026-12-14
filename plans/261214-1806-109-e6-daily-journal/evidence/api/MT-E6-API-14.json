@@ -1,0 +1,54 @@
+{
+  "id": "MT-E6-API-14",
+  "title": "isolation:check trên DB thử kinetiq_e6_journal (A không đọc, sửa được nhật ký của B)",
+  "request": {
+    "method": "CLI",
+    "path": "pnpm --filter @kinetiq/api isolation:check",
+    "headers": {
+      "env": "KINETIQ_DATABASE_URL và KINETIQ_DATABASE_OWNER_URL đổi tên database thành kinetiq_e6_journal (đã kiểm hậu tố trước khi chạy); KINETIQ_ISOLATION_PORT=4199; mật khẩu [redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": "exit=0",
+    "body": {
+      "summary": "100 route, 235 lượt kiểm: 235 đạt, 0 trượt, 0 chưa phân loại.",
+      "journalLines": [
+        "129  A          GET     /api/me/journal/days?id=<B>&userId=<B>&email=<B>                             session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "130  khách      GET     /api/me/journal/days?id=<B>&userId=<B>&email=<B>                             session   401     ĐẠT      từ chối (401)",
+        "131  A          GET     /api/me/journal/days/2026-12-06?id=<B>&userId=<B>&email=<B>                  session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "132  khách      GET     /api/me/journal/days/2026-12-06?id=<B>&userId=<B>&email=<B>                  session   401     ĐẠT      từ chối (401)",
+        "133  A          PUT     /api/me/journal/days/2026-12-06                                              session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "134  khách      PUT     /api/me/journal/days/2026-12-06                                              session   401     ĐẠT      từ chối (401)",
+        "135  A          POST    /api/me/journal/days/2026-12-06/skip                                         session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "136  khách      POST    /api/me/journal/days/2026-12-06/skip                                         session   401     ĐẠT      từ chối (401)",
+        "137  A          GET     /api/me/journal/days/2026-12-06/suggestion?id=<B>&userId=<B>&email=<B>       session   404     ĐẠT      từ chối (404)",
+        "138  khách      GET     /api/me/journal/days/2026-12-06/suggestion?id=<B>&userId=<B>&email=<B>       session   401     ĐẠT      từ chối (401)",
+        "139  A          GET     /api/me/journal/items?id=<B>&userId=<B>&email=<B>                            session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "140  khách      GET     /api/me/journal/items?id=<B>&userId=<B>&email=<B>                            session   401     ĐẠT      từ chối (401)",
+        "141  A          POST    /api/me/journal/items                                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "142  khách      POST    /api/me/journal/items                                                        session   401     ĐẠT      từ chối (401)",
+        "143  A          DELETE  /api/me/journal/items/<mục nhật ký B>                                        session   404     ĐẠT      từ chối (404)",
+        "144  khách      DELETE  /api/me/journal/items/<mục nhật ký B>                                        session   401     ĐẠT      từ chối (401)",
+        "145  A          PATCH   /api/me/journal/items/<mục nhật ký B>                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "146  A          PATCH   /api/me/journal/items/<mục nhật ký B>                                        session   404     ĐẠT      từ chối (404)",
+        "147  khách      PATCH   /api/me/journal/items/<mục nhật ký B>                                        session   401     ĐẠT      từ chối (401)",
+        "148  khách      PATCH   /api/me/journal/items/<mục nhật ký B>                                        session   401     ĐẠT      từ chối (401)",
+        "149  A          PUT     /api/me/journal/items/order                                                  session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "150  khách      PUT     /api/me/journal/items/order                                                  session   401     ĐẠT      từ chối (401)",
+        "151  A          GET     /api/me/journal/prompt?id=<B>&userId=<B>&email=<B>                           session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "152  khách      GET     /api/me/journal/prompt?id=<B>&userId=<B>&email=<B>                           session   401     ĐẠT      từ chối (401)",
+        "153  A          GET     /api/me/journal/settings?id=<B>&userId=<B>&email=<B>                         session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+        "154  khách      GET     /api/me/journal/settings?id=<B>&userId=<B>&email=<B>                         session   401     ĐẠT      từ chối (401)",
+        "155  A          PUT     /api/me/journal/settings                                                     session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+        "156  khách      PUT     /api/me/journal/settings                                                     session   401     ĐẠT      từ chối (401)",
+        "233  A (DB)     SQL     UserContextService(A): journal_items của <B>                                 rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng",
+        "234  A (DB)     SQL     UserContextService(A): journal_days của <B>                                  rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+        "235  A (DB)     SQL     UserContextService(A): journal_entries của <B>                               rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 2 dòng"
+      ]
+    }
+  },
+  "expected": "exit 0; mọi lượt của route nhật ký ĐẠT; RLS journal_items, journal_days, journal_entries: A thấy 0 dòng của B",
+  "result": "PASS",
+  "notes": "Chạy lúc 18:51 giờ Việt Nam. Không chạy trên kinetiq; sau khi chạy bảng user của kinetiq vẫn 1 dòng. Log có 2 dòng ERROR của Better Auth về reset password chưa bật, đó là lượt kiểm route đã tắt (ĐẠT 404)."
+}

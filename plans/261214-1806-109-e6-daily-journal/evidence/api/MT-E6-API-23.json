@@ -1,0 +1,43 @@
+{
+  "id": "MT-E6-API-23",
+  "title": "PUT ngày đã bỏ qua 2026-12-02 (điền lại sau khi bỏ qua)",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-02",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+    "body": {
+      "date": "2026-12-02",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200 status filled, 1 entry",
+  "result": "PASS",
+  "notes": "",
+  "db": {
+    "rows": "2026-12-02|filled"
+  }
+}

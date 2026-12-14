@@ -1,0 +1,40 @@
+{
+  "id": "MT-E6-API-03",
+  "title": "POST mục riêng \"QA Collagen\" 5 g",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "QA Collagen",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 5,
+      "unit": "g"
+    }
+  },
+  "response": {
+    "status": 201,
+    "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+    "body": {
+      "id": "f85b49ca-6421-4b28-9282-84c08bc04523",
+      "key": null,
+      "name": "QA Collagen",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 5,
+      "unit": "g",
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 21,
+      "archived": false
+    }
+  },
+  "expected": "201, key null, category supplement, kind dose, defaultAmount 5, unit g, enabled true, nằm cuối danh mục",
+  "result": "PASS",
+  "notes": "sortOrder 21"
+}

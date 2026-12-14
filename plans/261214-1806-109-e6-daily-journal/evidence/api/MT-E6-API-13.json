@@ -1,0 +1,244 @@
+{
+  "id": "MT-E6-API-13",
+  "title": "PUT 2026-12-12 có mục Ốm / mệt: xếp tính lại điểm, Hồi phục trần 50, Strain mục tiêu ≤ 8",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-12",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4"
+        },
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:50:22 GMT",
+    "body": {
+      "date": "2026-12-12",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200 filled; một job recompute-scores được xếp trong cùng giao dịch; sau khi worker chạy, Hồi phục 2026-12-12 có cờ cap_journal_sick và ≤ 50; GET /api/today?date=2026-12-12 có Strain mục tiêu ≤ 8 và headline \"Bạn ghi ốm / mệt hôm nay: nên nghỉ\"; bỏ mục Ốm thì điểm trở lại",
+  "result": "PASS",
+  "notes": "Ngày 12-12 trước đó empty. Worker xử lý xong sau khoảng 2,5 giây. Hồi phục 93,26 → 50 (zone green → yellow), Strain mục tiêu 13,7–16,7 → max 8 (min null ở Today, DB lưu min = max = 8). Bỏ Ốm: job mới, Hồi phục về 93,26, headline cũ. PUT lại cùng nội dung không Ốm: không xếp job. Ghi lại Ốm: job mới, về 50. Trạng thái cuối: 12-12 có Ốm + Giãn cơ. Ghi chú: facts.skipped vẫn ghi journal_habits \"Chưa có nhật ký\" dù ngày đã có nhật ký (luật phân tích thói quen thuộc E8).",
+  "db": {
+    "jobBefore": "pgboss.job name=recompute-scores: 5 job, đều completed, job mới nhất tạo 2026-12-13 12:34 UTC",
+    "jobAfterPut": "f8183fff-4cf0-53ca-9011-2bf96a7543de | created 2026-12-14 11:50:22.444 UTC (cùng giây với PUT) | singleton_key ogcnS0yTR7JBJSUM537Nd4mYKBf4mzW3:journal-541df0d0-… | 28 ngày 2026-11-17 → 2026-12-14 | started 11:50:24.408, completed 11:50:24.958",
+    "scoresBefore": {
+      "recovery_2026_12_12_v1_8_0": {
+        "value": 93.26171187495356,
+        "cap": null,
+        "flags": []
+      },
+      "strain_2026_12_12_v1_8_0": {
+        "value": 11.244219785115767,
+        "target": {
+          "cap": null,
+          "min": 13.691405424994427,
+          "max": 16.69140542499443
+        }
+      }
+    },
+    "scoresAfter": {
+      "recovery_2026_12_12_v1_8_0": {
+        "value": 50,
+        "cap": 50,
+        "flags": [
+          "cap_journal_sick"
+        ],
+        "updated_at": "2026-12-14 11:50:24.909 UTC"
+      },
+      "strain_2026_12_12_v1_8_0": {
+        "value": 11.244219785115767,
+        "target": {
+          "cap": 8,
+          "min": 8,
+          "max": 8
+        }
+      },
+      "neighbours": "2026-12-11 recovery 68.66 cap null không đổi giá trị; 2026-12-13 recovery null như trước"
+    },
+    "todayBefore": {
+      "status": 200,
+      "scores": {
+        "recovery": {
+          "value": 93,
+          "zone": "green",
+          "flags": []
+        },
+        "sleep": {
+          "value": 100,
+          "flags": [
+            "default_profile_used"
+          ]
+        },
+        "strain": {
+          "value": 11.2,
+          "flags": []
+        }
+      },
+      "recommendation": {
+        "driver": "recovery_green",
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "targetStrain": {
+          "min": 13.7,
+          "max": 16.7
+        },
+        "firstItem": {
+          "kind": "training",
+          "text": "Vùng 4–5 theo môn quen hoặc sức mạnh nặng"
+        }
+      }
+    },
+    "todayAfter": {
+      "status": 200,
+      "scores": {
+        "recovery": {
+          "value": 50,
+          "zone": "yellow",
+          "flags": [
+            "cap_journal_sick"
+          ]
+        },
+        "sleep": {
+          "value": 100,
+          "flags": [
+            "default_profile_used"
+          ]
+        },
+        "strain": {
+          "value": 11.2,
+          "flags": []
+        }
+      },
+      "recommendation": {
+        "driver": "illness",
+        "headline": "Bạn ghi ốm / mệt hôm nay: nên nghỉ",
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        },
+        "firstItem": {
+          "kind": "training",
+          "text": "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn"
+        }
+      }
+    },
+    "toggle": {
+      "removeSick": {
+        "putStatus": 200,
+        "job": "0a4ebd54-9649-5e95-88da-38daea466afd|completed|28|2026-11-17|2026-12-14|ogcnS0yTR7JBJSUM537Nd4mYKBf4mzW3:journal-e0293669-8776-4b65-8b8c-cf8b5a96e899",
+        "recovery": "recovery|93.26|null|[]|",
+        "today": {
+          "scores": {
+            "recovery": {
+              "value": 93,
+              "zone": "green",
+              "flags": []
+            },
+            "sleep": {
+              "value": 100,
+              "flags": [
+                "default_profile_used"
+              ]
+            },
+            "strain": {
+              "value": 11.2,
+              "flags": []
+            }
+          },
+          "headline": "Hồi phục tốt: tập vừa đến cao",
+          "targetStrain": {
+            "min": 13.7,
+            "max": 16.7
+          }
+        }
+      },
+      "putAgainWithoutSick": {
+        "putStatus": 200,
+        "job": "không có job mới (đúng: trạng thái Ốm không đổi)",
+        "today": {
+          "scores": {
+            "recovery": {
+              "value": 93,
+              "zone": "green",
+              "flags": []
+            },
+            "sleep": {
+              "value": 100,
+              "flags": [
+                "default_profile_used"
+              ]
+            },
+            "strain": {
+              "value": 11.2,
+              "flags": []
+            }
+          },
+          "headline": "Hồi phục tốt: tập vừa đến cao",
+          "targetStrain": {
+            "min": 13.7,
+            "max": 16.7
+          }
+        }
+      },
+      "addSickBack": {
+        "putStatus": 200,
+        "job": "72ac657f-a4d2-57ab-83ed-14faca8009b8|completed|28|2026-11-17|2026-12-14|ogcnS0yTR7JBJSUM537Nd4mYKBf4mzW3:journal-d9e02956-a8f9-4596-88c4-79800af5c20c",
+        "recovery": "recovery|50.00|50|[\"cap_journal_sick\"]|",
+        "today": {
+          "scores": {
+            "recovery": {
+              "value": 50,
+              "zone": "yellow",
+              "flags": [
+                "cap_journal_sick"
+              ]
+            },
+            "sleep": {
+              "value": 100,
+              "flags": [
+                "default_profile_used"
+              ]
+            },
+            "strain": {
+              "value": 11.2,
+              "flags": []
+            }
+          },
+          "headline": "Bạn ghi ốm / mệt hôm nay: nên nghỉ",
+          "targetStrain": {
+            "min": null,
+            "max": 8
+          }
+        }
+      }
+    }
+  }
+}

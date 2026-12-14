@@ -23,3 +23,9 @@ Added during F1.4 API QA (2026-12-13, commit 6826e36):
 - `rls:check` reads only the root `.env`; export `KINETIQ_DATABASE_URL` from `apps/api/.env` first.
 - Start the API with `pnpm --filter @kinetiq/api start`; a hook blocks commands that name the build output folder.
 - Many test files are `it.todo` stubs, so a green `pnpm test` says little about controller and service coverage.
+
+Added during E6 journal API QA (2026-12-14, commit 1ed63c2):
+
+- Amount columns are `numeric(10,2)` with `CHECK > 0`, while zod accepts any positive number. Values like 0.001 round to 0 and return 500. Probe precision edges whenever a contract number maps to a scaled numeric column.
+- When QA UI shares the real DB, compute expectations from live state at call time (for example, which items are enabled), not from a snapshot taken earlier in the script.
+- `isolation:check` on a throwaway DB works by exporting the root `.env` and `apps/api/.env`, then rewriting the database name in `KINETIQ_DATABASE_URL` and `KINETIQ_DATABASE_OWNER_URL` and checking the suffix before the run.

@@ -75,11 +75,15 @@ Nguồn quyết định trước: [phase-04 của kế hoạch gốc](../261114-
    Bỏ qua ghi `status = 'skipped'` trên server, không hỏi lại. Đóng form mà không chọn gì thì không hỏi lại trong ngày
    đó trên thiết bị đó (lưu ở `localStorage`).
 8. **Cài đặt:** `notification_prefs` thêm `journal_reminder_time` (mặc định 22:00) và `journal_auto_prompt` (mặc định bật).
-9. **Riêng tư:** RLS đã chỉ cho chủ đọc. Cờ `is_private` có trong hợp đồng để E7, E8, E9 lọc; đợt này không có đường nào
-   khác đọc nhật ký.
+9. **Riêng tư:** RLS của ba bảng nhật ký theo mẫu chung của mọi bảng sức khoẻ (chủ dữ liệu, và vai trò `admin` ở tầng
+   database); quy tắc "Admin không đọc dữ liệu sức khoẻ" (06/12/2026) giữ ở tầng ứng dụng vì mọi route lọc theo
+   `session.user.id`. Cờ `is_private` có trong hợp đồng để E7, E8, E9 lọc; đợt này không có đường nào khác đọc nhật ký.
+   Mục riêng tư có ẩn với chủ gia đình khi xem thay hay không: chốt khi làm E9.
 10. **Ốm:** mục `sick` được ghi cho ngày D thì ngày D là ngày ốm: không vào nền 28 ngày (`validateDay({ sick })`), Hồi phục
     của D có trần 50 (`cap_journal_sick`), Strain mục tiêu của D có trần 8. Ghi hoặc bỏ mục này cho một ngày trong 28 ngày
     gần nhất thì xếp tính lại điểm từ ngày đó, trong cùng giao dịch.
+10b. Quy tắc 10 (ốm ngày D giới hạn điểm của chính ngày D) khác quy tắc 13 (thói quen ngày D ảnh hưởng sáng D + 1):
+    quy tắc 13 chỉ dùng cho phân tích tác động thói quen ở E8.
 11. **Giờ nhắc** chỉ chọn trong khoảng 18:00–23:30, bước 15 phút (chốt 14/12/2026 sau khi thiết kế hỏi).
 12. **Lưu ngày không tích mục nào** vẫn là `filled`: người dùng xác nhận hôm đó không có gì.
 13. **Gắn với đêm bị ảnh hưởng (§10.7):** nhật ký ngày D gắn với Hồi phục sáng D + 1. Đợt này chỉ lưu đúng khoá ngày để
@@ -90,11 +94,11 @@ Nguồn quyết định trước: [phase-04 của kế hoạch gốc](../261114-
 | # | Phase | Ticket | Vai trò | Worktree, nhánh | Phụ thuộc | Status |
 |---|---|---|---|---|---|---|
 | 1 | [Hợp đồng và database](./phase-01-contracts-and-database.md) | #113 (một phần) | BE | `feat/e6-daily-journal` | — | Completed |
-| 2 | [API danh mục và nhật ký ngày](./phase-02-journal-api.md) | #113, #280 | BE | `feat/e6-journal-api` | 1 | Pending |
-| 3 | [Ốm vào điểm và khuyến nghị](./phase-03-sick-into-scoring.md) | #117 | BE | `feat/e6-sick-scoring` | 1 | Pending |
+| 2 | [API danh mục và nhật ký ngày](./phase-02-journal-api.md) | #113, #280 | BE | `feat/e6-journal-api` | 1 | Completed |
+| 3 | [Ốm vào điểm và khuyến nghị](./phase-03-sick-into-scoring.md) | #117 | BE | `feat/e6-sick-scoring` | 1 | Completed |
 | 4 | [Thiết kế màn nhật ký](./phase-04-design.md) | #112, #279 | DS | `feat/e6-journal-design` | 1 (chỉ hợp đồng) | Completed |
-| 5 | [Giao diện](./phase-05-web-ui.md) | #114, #281 | FE | `feat/e6-journal-web` | 1, 4; nối API thật sau 2 | Pending |
-| 6 | [Hợp nhất, manual test, evidence, tài liệu, rà soát](./phase-06-verify-and-evidence.md) | tất cả | QA | `feat/e6-daily-journal` | 2, 3, 5 | Pending |
+| 5 | [Giao diện](./phase-05-web-ui.md) | #114, #281 | FE | `feat/e6-journal-web` | 1, 4; nối API thật sau 2 | Completed |
+| 6 | [Hợp nhất, manual test, evidence, tài liệu, rà soát](./phase-06-verify-and-evidence.md) | tất cả | QA | `feat/e6-daily-journal` | 2, 3, 5 | In progress |
 
 Phase 1 chạy một mình vì nó giữ migration và hợp đồng chung. Sau đó 2, 3, 4 chạy song song; 5 bắt đầu khi 4 xong và
 nối API thật khi 2 đã gộp. Mỗi phase chỉ sửa file trong danh sách của nó.

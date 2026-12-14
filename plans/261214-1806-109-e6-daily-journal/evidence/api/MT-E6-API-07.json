@@ -1,0 +1,353 @@
+{
+  "id": "MT-E6-API-07",
+  "title": "PUT ngày 2026-12-05 với 8 entry (thay cho hôm nay do chia dữ liệu)",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-05",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+    "body": {
+      "date": "2026-12-05",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+        },
+        {
+          "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+          "amount": null,
+          "unit": null,
+          "value": 4,
+          "text": null
+        },
+        {
+          "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+          "amount": 350,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+          "amount": 2,
+          "unit": "tach",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+          "amount": 7.5,
+          "unit": "g",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+          "amount": 1500,
+          "unit": "ml",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200 status filled, 8 entry; dose bỏ trống lấy liều mặc định (Magie 350 mg), quantity lấy đơn vị mặc định (Nước ml); GET lại giống hệt",
+  "result": "PASS",
+  "notes": "Trước lần chạy này: filled (lần chạy đầu đã PUT 200 rồi script dừng vì lỗi câu SQL kiểm DB; lúc đó ngày còn empty, xem MT-E6-API-15). Mục gửi: Magie, Cà phê, Rượu bia, Giãn cơ, QA Collagen, Nước, Năng lượng, Ghi chú. Nước, Năng lượng, Ghi chú đang tắt vẫn ghi được.",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+              "amount": 7.5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd"
+            },
+            {
+              "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+              "amount": 2,
+              "unit": "tach"
+            },
+            {
+              "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef"
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+            },
+            {
+              "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+              "amount": 7.5
+            },
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+              "amount": 1500
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "value": 4
+            },
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+              "amount": 7.5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+              "amount": 7.5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "status, số entry của ngày 2026-12-05",
+    "rows": "filled|8"
+  }
+}

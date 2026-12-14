@@ -1,0 +1,161 @@
+{
+  "id": "MT-E6-API-20",
+  "title": "Liều rất nhỏ hoặc lẻ ba chữ số (cột amount numeric(10,2))",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-03",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+    "body": {
+      "date": "2026-12-03",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+          "amount": 1.23,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "0,001 và 0,004 bị làm tròn về 0,00 nên phải bị chặn 400 bằng câu tiếng Việt, không 500; 1,234 được lưu (làm tròn hai chữ số) hoặc bị từ chối rõ ràng, giá trị trả về khớp DB",
+  "result": "FAIL",
+  "notes": "0.001 → 500 {\"code\":\"INTERNAL\",\"message\":\"Hệ thống đang gặp sự cố, vui lòng thử lại sau.\"} | 0.004 → 500 {\"code\":\"INTERNAL\",\"message\":\"Hệ thống đang gặp sự cố, vui lòng thử lại sau.\"} | 1.234 → 200 [{\"itemId\":\"373e86df-8a10-418d-a4bc-08d8a90fd6dd\",\"amount\":1.23,\"unit\":\"mg\",\"value\":null,\"text\":null}] | GET sau: {\"date\":\"2026-12-03\",\"status\":\"filled\",\"entries\":[{\"itemId\":\"373e86df-8a10-418d-a4bc-08d8a90fd6dd\",\"amount\":1.23,\"unit\":\"mg\",\"value\":null,\"text\":null}]}",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.001
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 500,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "Hệ thống đang gặp sự cố, vui lòng thử lại sau."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.004
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 500,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "Hệ thống đang gặp sự cố, vui lòng thử lại sau."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 1.234
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "date": "2026-12-03",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 1.23,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:19 GMT",
+        "body": {
+          "date": "2026-12-03",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 1.23,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "journal_entries ngày 2026-12-03",
+    "rows": "2026-12-03|1.23|mg"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "MT-E6-API-11",
+  "title": "GET suggestion cho 2026-12-06 sau khi đổi liều mặc định Magie 350 → 300",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-05/suggestion",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:50:10 GMT",
+    "body": {
+      "date": "2026-12-04",
+      "status": "filled",
+      "entries": []
+    }
+  },
+  "expected": "200, date = 2026-12-05, entry = các entry đã ghi ngày 12-05 thuộc mục đang bật, liều đúng như đã ghi (Magie 350 mg dù mặc định nay là 300 mg); gợi ý cho 12-05 trả ngày 12-04",
+  "result": "PASS",
+  "notes": "Ngày 12-05 có 8 entry. Mục đang bật lúc gọi (QA UI đang bật thêm Năng lượng, Kẽm): Kẽm, Magie, Omega-3, Cà phê, Rượu bia, Giãn cơ, Ốm / mệt, Năng lượng, QA Collagen, QA Thực phẩm bổ sung chất xơ hòa tan buổ, QA Viên uống bổ sung sắt và axit folic c. Gợi ý 6 entry: Magie 350 mg, Cà phê 2 tach, Rượu bia, Giãn cơ, Năng lượng 4, QA Collagen 7.5 g. Bị bỏ vì đang tắt: Ghi chú, Nước. Lần chạy đầu ghi FAIL do script cố định \"Năng lượng đang tắt\" trong khi QA UI đã bật mục này lúc 18:49:09; đó là va chạm dữ liệu, không phải lỗi API. Đã PATCH Magie defaultAmount 300 ngay trước (200).",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-06/suggestion",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:50:09 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d615560-c230-474b-91c6-eda66bff5546",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "f85b49ca-6421-4b28-9282-84c08bc04523",
+              "amount": 7.5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05/suggestion",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:50:10 GMT",
+        "body": {
+          "date": "2026-12-04",
+          "status": "filled",
+          "entries": []
+        }
+      }
+    }
+  ]
+}
