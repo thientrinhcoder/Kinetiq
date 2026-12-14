@@ -3,6 +3,7 @@ import {
   JOURNAL_UNIT_LABELS,
   type ErrorDetail,
   type JournalCategory,
+  type JournalDay,
   type JournalEntry,
   type JournalEntryInput,
   type JournalItem,
@@ -328,9 +329,45 @@ export function summarizeEntries(items: readonly JournalItem[], entries: readonl
 
 export type JournalPromptKind = "evening" | "backfill";
 
-/** Khoá `localStorage` đánh dấu lời nhắc đã đóng trên máy này: `kinetiq:journal-prompt:<kind>:<date>`. */
-export function promptStorageKey(kind: JournalPromptKind, date: string): string {
-  return `kinetiq:journal-prompt:${kind}:${date}`;
+const PROMPT_STORAGE_PREFIX = "kinetiq:journal-prompt:";
+/** Giữ dấu "đã đóng" 7 ngày; lời nhắc chỉ hỏi ngày hiện tại hoặc hôm qua nên khoá cũ hơn không còn ai đọc. */
+const PROMPT_STORAGE_KEEP_DAYS = 7;
+const PROMPT_KEY_PATTERN = /^kinetiq:journal-prompt:([^:]+):(evening|backfill):([^:]+)$/;
+
+/**
+ * Khoá `localStorage` đánh dấu lời nhắc đã đóng trên máy này: `kinetiq:journal-prompt:<userId>:<kind>:<date>`.
+ * Gắn id người dùng để trên máy dùng chung, người này đóng lời nhắc không làm người kia mất lời nhắc.
+ */
+export function promptStorageKey(userId: string, kind: JournalPromptKind, date: string): string {
+  return `${PROMPT_STORAGE_PREFIX}${userId}:${kind}:${date}`;
+}
+
+/**
+ * Các khoá lời nhắc cần xoá: ngày cũ hơn 7 ngày so với `journalDate`, ngày hỏng, hoặc khoá kiểu cũ chưa có id người
+ * dùng. Khoá không bắt đầu bằng `kinetiq:journal-prompt:` thì không đụng tới.
+ */
+export function staleJournalPromptKeys(keys: Iterable<string>, journalDate: string): string[] {
+  const cutoff = addDaysToDate(journalDate, -PROMPT_STORAGE_KEEP_DAYS);
+  const stale: string[] = [];
+  for (const key of keys) {
+    if (!key.startsWith(PROMPT_STORAGE_PREFIX)) continue;
+    const date = PROMPT_KEY_PATTERN.exec(key)?.[3];
+    if (!date || !parseDateKey(date) || date < cutoff) stale.push(key);
+  }
+  return stale;
+}
+
+/**
+ * Chủ của tấm nhắc: id người dùng khi phiên đang đăng nhập, còn lại `null`. Host dựng lại toàn bộ state theo giá trị
+ * này, nên đổi người dùng hay mất phiên không bao giờ để lộ danh mục, ngày của phiên trước.
+ */
+export function journalPromptOwner(session: { status: string; user?: { id: string } }): string | null {
+  return session.status === "authenticated" && session.user ? session.user.id : null;
+}
+
+/** Nút giữa của điền bù: "Dùng lại như ngày 05/12 (6 mục)", số mục là số entry sẽ được chép sang form. */
+export function reuseLabel(suggestion: Pick<JournalDay, "date" | "entries">): string {
+  return `Dùng lại như ngày ${shortDate(suggestion.date)} (${suggestion.entries.length} mục)`;
 }
 
 /** Thông báo sau khi lưu: "Đã lưu nhật ký 14/12/2026". */

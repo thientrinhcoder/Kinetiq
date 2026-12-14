@@ -14,9 +14,11 @@ import {
   describeJournalFailure,
   fullDate,
   journalFormTitle,
+  journalPromptOwner,
   promptStorageKey,
   savedMessage,
   shouldOpenJournalPrompt,
+  staleJournalPromptKeys,
 } from "./journal-logic";
 import { JournalSavedNotice } from "./journal-saved-notice";
 
@@ -51,6 +53,19 @@ function writeStorage(key: string): void {
   }
 }
 
+/** Xoá dấu "đã đóng" cũ hơn 7 ngày (và khoá kiểu cũ chưa gắn người dùng) để `localStorage` không phình theo ngày. */
+function pruneStorage(): void {
+  try {
+    const storage = window.localStorage;
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter(
+      (key): key is string => key !== null,
+    );
+    for (const key of staleJournalPromptKeys(keys, currentJournalDate())) storage.removeItem(key);
+  } catch {
+    // Không đọc được localStorage thì cũng không có gì để dọn.
+  }
+}
+
 /** Ở chế độ mock, kịch bản lấy từ `?kich-ban=` của trang đang mở; chế độ api bỏ qua. */
 function hostDataSource(): DataSource {
   const raw = new URLSearchParams(window.location.search).get("kich-ban") ?? undefined;
@@ -60,10 +75,20 @@ function hostDataSource(): DataSource {
 /**
  * Tự mở tấm nhật ký khi mở app hoặc quay lại từ nền: form tối (từ giờ nhắc tới 03:59) hoặc điền bù (từ 04:00 tới
  * giờ nhắc), theo `GET /me/journal/prompt`. Không mở ở `/nhat-ky` (trang đã có form và thẻ điền bù), khi danh mục
- * không có mục bật, hay khi máy này đã đóng lời nhắc đó (`localStorage`).
+ * không có mục bật, hay khi người này đã đóng lời nhắc đó trên máy này (`localStorage`).
+ *
+ * Toàn bộ state nằm trong `JournalPromptForUser` gắn `key` theo id người dùng: đổi người dùng, hết phiên hay đăng
+ * xuất thì state cũ bị bỏ hẳn, máy dùng chung không bao giờ hiện danh mục hay ngày của người trước.
  */
 export function JournalPromptHost() {
-  const { session, refresh } = useSession();
+  const { session } = useSession();
+  const userId = journalPromptOwner(session);
+  if (!userId) return null;
+  return <JournalPromptForUser key={userId} userId={userId} />;
+}
+
+function JournalPromptForUser({ userId }: { userId: string }) {
+  const { refresh } = useSession();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState<OpenPrompt | null>(null);
@@ -74,8 +99,13 @@ export function JournalPromptHost() {
   const checkingRef = useRef(false);
   const openRef = useRef<OpenPrompt | null>(null);
   const pathnameRef = useRef(pathname);
-  const authenticated = session.status === "authenticated";
-  const dataSource = useMemo(() => (authenticated ? hostDataSource() : null), [authenticated]);
+  const dataSource = useMemo(() => hostDataSource(), []);
+  const storageKey = useCallback(
+    (prompt: Pick<OpenPrompt, "kind" | "date">) => promptStorageKey(userId, prompt.kind, prompt.date),
+    [userId],
+  );
+
+  useEffect(pruneStorage, []);
 
   useEffect(() => {
     openRef.current = open;
@@ -87,13 +117,12 @@ export function JournalPromptHost() {
   const check = useCallback(async () => {
     const current = openRef.current;
     // Tấm đang mở (và chưa bị đóng ngầm khi sang `/nhat-ky`) thì không hỏi lại.
-    if (!dataSource || checkingRef.current || (current && !readStorage(promptStorageKey(current.kind, current.date))))
-      return;
+    if (checkingRef.current || (current && !readStorage(storageKey(current)))) return;
     if (pathnameRef.current.startsWith("/nhat-ky")) return;
     checkingRef.current = true;
     try {
       const prompt = await dataSource.getJournalPrompt();
-      if (!prompt || readStorage(promptStorageKey(prompt.kind, prompt.date))) return;
+      if (!prompt || readStorage(storageKey(prompt))) return;
       const [items, settings, day, suggestion] = await Promise.all([
         dataSource.getJournalItems(),
         dataSource.getJournalSettings(),
@@ -113,10 +142,9 @@ export function JournalPromptHost() {
     } finally {
       checkingRef.current = false;
     }
-  }, [dataSource, refresh]);
+  }, [dataSource, refresh, storageKey]);
 
   useEffect(() => {
-    if (!dataSource) return;
     void Promise.resolve().then(check);
     const onVisible = () => {
       if (document.visibilityState === "visible") void check();
@@ -127,19 +155,17 @@ export function JournalPromptHost() {
 
   const dismiss = useCallback(() => {
     const current = openRef.current;
-    if (current) writeStorage(promptStorageKey(current.kind, current.date));
+    if (current) writeStorage(storageKey(current));
     setOpen(null);
     setLocked(false);
-  }, []);
+  }, [storageKey]);
 
   // Đi sang `/nhat-ky` khi tấm đang mở (ví dụ bấm tab): trang đã có form, coi như "Để sau" và ẩn tấm.
   const onJournalPage = pathname === "/nhat-ky" || pathname.startsWith("/nhat-ky/");
   useEffect(() => {
     const current = openRef.current;
-    if (current && onJournalPage) writeStorage(promptStorageKey(current.kind, current.date));
-  }, [open, onJournalPage]);
-
-  if (!dataSource) return null;
+    if (current && onJournalPage) writeStorage(storageKey(current));
+  }, [open, onJournalPage, storageKey]);
 
   const closeLocked = locked || skipping;
   const onClose = () => {
@@ -168,7 +194,7 @@ export function JournalPromptHost() {
   };
 
   let sheet = null;
-  if (open && !onJournalPage && !readStorage(promptStorageKey(open.kind, open.date))) {
+  if (open && !onJournalPage && !readStorage(storageKey(open))) {
     const showForm = open.kind === "evening" || open.mode === "form";
     const title =
       open.kind === "evening"

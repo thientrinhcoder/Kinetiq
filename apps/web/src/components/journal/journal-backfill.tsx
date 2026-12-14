@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cardVariants } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { shortDate, summarizeEntries, weekdayDateLabel } from "./journal-logic";
+import { reuseLabel, shortDate, summarizeEntries, weekdayDateLabel } from "./journal-logic";
 
 export const BACKFILL_DESCRIPTION =
   "Ghi bù bây giờ để Kinetiq đọc Hồi phục sáng nay chính xác hơn. Mất chưa tới 30 giây.";
@@ -62,7 +62,7 @@ export function JournalBackfillChoices({
         </Button>
         {suggestion ? (
           <Button variant="secondary" className="w-full" disabled={skipping} onClick={onReuse}>
-            {`Dùng lại như ngày ${shortDate(suggestion.date)}`}
+            {reuseLabel(suggestion)}
           </Button>
         ) : null}
         <Button variant="ghost" className="w-full" loading={skipping} onClick={onSkip}>
@@ -104,7 +104,7 @@ export function JournalBackfillCard({
       </h2>
       {suggestion ? (
         <p className="text-footnote text-text-muted">
-          {`Ngày gần nhất đã ghi: ${weekdayDateLabel(suggestion.date)} · ${suggestion.entries.length} mục.`}
+          {`Ngày gần nhất đã ghi: ${weekdayDateLabel(suggestion.date)}.`}
         </p>
       ) : (
         <p className="text-footnote text-text-muted">{BACKFILL_DESCRIPTION}</p>
@@ -116,7 +116,7 @@ export function JournalBackfillCard({
         </Link>
         {suggestion ? (
           <Link href={reuseHref} className={cn(buttonVariants({ variant: "secondary" }), "w-full")}>
-            {`Dùng lại như ngày ${shortDate(suggestion.date)}`}
+            {reuseLabel(suggestion)}
           </Link>
         ) : null}
         <Button variant="ghost" className="w-full" loading={skipping} onClick={onSkip}>
