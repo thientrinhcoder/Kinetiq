@@ -55,7 +55,7 @@ riêng của Garmin chỉ hiển thị để đối chiếu.
 Mỗi chỉ số sinh lý `m` có nền tính lại mỗi ngày:
 
 ```
-cửa sổ   = 28 ngày sinh lý trước ngày D (không gồm D), bỏ ngày bị đánh dấu ốm và ngày dữ liệu không hợp lệ
+cửa sổ   = 28 ngày sinh lý trước ngày D (không gồm D), bỏ ngày ốm (ngày có mục nhật ký "Ốm / mệt") và ngày dữ liệu không hợp lệ
 μ_m      = trung vị (median) các giá trị trong cửa sổ
 σ_m      = max(1,4826 × MAD, sàn_m)          MAD = trung vị của |x − μ_m|
 z_m      = clamp((x − μ_m) / σ_m, −3, 3)
@@ -337,7 +337,7 @@ phân phối Z điển hình (độ lệch khoảng 0,7), tỷ lệ dự kiến 
 | Điều kiện | Trần Hồi phục |
 |---|---|
 | `skin_temp.delta_c ≥ +1,0` so với nền | 50 |
-| Nhật ký hôm nay đánh dấu "ốm/mệt" | 50 |
+| Nhật ký hôm nay có mục "Ốm / mệt" (cờ `cap_journal_sick`) | 50 |
 | Có ≥ 2 trong 4 dấu hiệu sắp ốm (mục 9) | 40 |
 
 ### 4.4 Dải màu
@@ -478,7 +478,7 @@ và đưa vào lịch sử, không cộng vào Strain.
 Tâm      = 4 + 0,12 × Recovery
 Điều chỉnh theo tải (mục 7):  ACWR > 1,3 → −2 · ACWR < 0,8 và Recovery ≥ 67 → +1
 Khoảng   = [Tâm − 1,5 ; Tâm + 1,5], giới hạn trong 0–21
-Trần     = 10 nếu dải đỏ · 8 nếu nhật ký "ốm/mệt" hoặc có dấu hiệu sắp ốm
+Trần     = 10 nếu dải đỏ · 8 nếu nhật ký hôm nay có mục "Ốm / mệt" hoặc có dấu hiệu sắp ốm
 ```
 
 ## 7. Tải luyện tập
@@ -1353,10 +1353,11 @@ xếp trên giá trị đã làm tròn (2.5). Sắc màu cụ thể chốt ở p
 - Luôn có nhãn "Tạm tính" cho tới khi người dùng có ≥ 30 ngày cảm nhận năng lượng 1–5 **và** Spearman Sẵn sàng ↔
   cảm nhận đạt chỉ tiêu 12.3. Khi đó mới bỏ nhãn, và trọng số 20.2 được xem lại bằng cùng dữ liệu đó.
 - Gặp thêm nhãn của Hồi phục: n < 14 ngày nền (2.2); khi đó `confidence` của dòng là `provisional`.
-- **Hiện trạng cài đặt (13/12/2026): chưa có dữ liệu cảm nhận năng lượng 1–5 trong app.** Lược đồ chưa có bảng hay cột nào
-  lưu cảm nhận, API chưa có endpoint nhật ký, trang `/nhat-ky` mới là khối giới thiệu. Số ngày cảm nhận là 0 nên mọi
-  điểm luôn mang cờ `readiness_uncalibrated` và nhãn "Tạm tính"; không có dữ liệu giả nào thay chỗ. Khi nhật ký có dữ liệu,
-  nhãn được suy từ số ngày cảm nhận và Spearman ở 12.3 thay cho cờ cố định này (đổi code, tăng `algo_version`).
+- **Hiện trạng cài đặt (14/12/2026): cảm nhận năng lượng 1–5 chưa vào Sẵn sàng tập.** Nhật ký hằng ngày (`journal_items`,
+  `journal_entries`) đã có mục "Năng lượng" thang 1–5 và mục "Ốm / mệt"; chỉ mục "Ốm / mệt" được tính điểm dùng (nền 2,
+  trần Hồi phục 4.3, trần Strain mục tiêu 6.5). Sẵn sàng tập chưa đọc mục "Năng lượng", nên mọi điểm vẫn mang cờ
+  `readiness_uncalibrated` và nhãn "Tạm tính"; không có dữ liệu giả nào thay chỗ. Khi đủ ngày cảm nhận, nhãn được suy từ
+  số ngày cảm nhận và Spearman ở 12.3 thay cho cờ cố định này (đổi code, tăng `algo_version`).
 
 ### 20.6 Bảng tham số
 
