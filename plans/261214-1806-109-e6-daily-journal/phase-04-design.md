@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Thiết kế màn nhật ký"
-status: pending
+status: completed
 priority: P1
 effort: "1 ngày"
 dependencies: [1]

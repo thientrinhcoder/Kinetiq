@@ -80,17 +80,19 @@ Nguồn quyết định trước: [phase-04 của kế hoạch gốc](../261114-
 10. **Ốm:** mục `sick` được ghi cho ngày D thì ngày D là ngày ốm: không vào nền 28 ngày (`validateDay({ sick })`), Hồi phục
     của D có trần 50 (`cap_journal_sick`), Strain mục tiêu của D có trần 8. Ghi hoặc bỏ mục này cho một ngày trong 28 ngày
     gần nhất thì xếp tính lại điểm từ ngày đó, trong cùng giao dịch.
-11. **Gắn với đêm bị ảnh hưởng (§10.7):** nhật ký ngày D gắn với Hồi phục sáng D + 1. Đợt này chỉ lưu đúng khoá ngày để
+11. **Giờ nhắc** chỉ chọn trong khoảng 18:00–23:30, bước 15 phút (chốt 14/12/2026 sau khi thiết kế hỏi).
+12. **Lưu ngày không tích mục nào** vẫn là `filled`: người dùng xác nhận hôm đó không có gì.
+13. **Gắn với đêm bị ảnh hưởng (§10.7):** nhật ký ngày D gắn với Hồi phục sáng D + 1. Đợt này chỉ lưu đúng khoá ngày để
     E8 dùng.
 
 ## Phases và luồng song song
 
 | # | Phase | Ticket | Vai trò | Worktree, nhánh | Phụ thuộc | Status |
 |---|---|---|---|---|---|---|
-| 1 | [Hợp đồng và database](./phase-01-contracts-and-database.md) | #113 (một phần) | BE | `feat/e6-daily-journal` | — | Pending |
+| 1 | [Hợp đồng và database](./phase-01-contracts-and-database.md) | #113 (một phần) | BE | `feat/e6-daily-journal` | — | Completed |
 | 2 | [API danh mục và nhật ký ngày](./phase-02-journal-api.md) | #113, #280 | BE | `feat/e6-journal-api` | 1 | Pending |
 | 3 | [Ốm vào điểm và khuyến nghị](./phase-03-sick-into-scoring.md) | #117 | BE | `feat/e6-sick-scoring` | 1 | Pending |
-| 4 | [Thiết kế màn nhật ký](./phase-04-design.md) | #112, #279 | DS | `feat/e6-journal-design` | 1 (chỉ hợp đồng) | Pending |
+| 4 | [Thiết kế màn nhật ký](./phase-04-design.md) | #112, #279 | DS | `feat/e6-journal-design` | 1 (chỉ hợp đồng) | Completed |
 | 5 | [Giao diện](./phase-05-web-ui.md) | #114, #281 | FE | `feat/e6-journal-web` | 1, 4; nối API thật sau 2 | Pending |
 | 6 | [Hợp nhất, manual test, evidence, tài liệu, rà soát](./phase-06-verify-and-evidence.md) | tất cả | QA | `feat/e6-daily-journal` | 2, 3, 5 | Pending |
 
