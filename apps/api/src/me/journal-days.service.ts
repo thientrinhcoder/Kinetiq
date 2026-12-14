@@ -210,7 +210,7 @@ export class JournalDaysService {
         .limit(1)
         .for("update");
       if (existing?.status === "filled") {
-        throw new ApiException(HttpStatus.CONFLICT, "VALIDATION_FAILED", JOURNAL_SKIP_FILLED_MESSAGE, [
+        throw new ApiException(HttpStatus.CONFLICT, "CONFLICT", JOURNAL_SKIP_FILLED_MESSAGE, [
           { path: "date", message: JOURNAL_SKIP_FILLED_MESSAGE },
         ]);
       }
