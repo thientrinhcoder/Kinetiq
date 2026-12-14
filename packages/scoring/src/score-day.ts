@@ -120,6 +120,11 @@ export interface ScoreDataset {
    * không có ngày D − 1 thì bỏ thành phần đó. `recomputeScores` bổ sung điểm vừa tính của các ngày nhỏ hơn.
    */
   stressHistory?: readonly ScoreDayStressAvg[];
+  /**
+   * Ngày ốm theo nhật ký (mục "Ốm / mệt", YYYY-MM-DD). Ngày ốm không vào nền 28 ngày; Hồi phục của chính ngày đó trần 50
+   * (cờ `cap_journal_sick`) và Strain mục tiêu trần 8. Thiếu thì coi như không có ngày ốm nào.
+   */
+  sickDates?: ReadonlySet<LocalDate>;
 }
 
 export interface ScoreDayInput extends ScoreDataset {
@@ -214,6 +219,7 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const hrDays = byDay(input.hrDays, lo, today);
   const maxHr = byDay(input.dailyMaxHr, lo, today);
   const { profile } = input;
+  const isSick = (d: number): boolean => input.sickDates?.has(dateOf(d)) === true;
 
   // 1. Hợp lệ từng ngày và giá trị vào nền.
   const validated = new Map<number, DayValidationResult>();
@@ -227,6 +233,7 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
         hrvNightMs: m?.hrvNightMs ?? null,
         restingHrBpm: m?.restingHrBpm ?? null,
         respirationBrpm: sleep?.respirationBrpm ?? null,
+        sick: isSick(d),
       }),
     );
   }
@@ -357,7 +364,12 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   // 5. Hồi phục D.
   const dayToday = validated.get(today)!;
   const baselines = baselinesAt(today);
-  const recovery = computeRecovery({ day: dayToday, baselines, sleepPct: sleep.value });
+  const recovery = computeRecovery({
+    day: dayToday,
+    baselines,
+    sleepPct: sleep.value,
+    journalSick: isSick(today),
+  });
   const hrvLearning = baselines.lnHrv.stage === "learning";
   const recoveryWritten = recovery.value !== null && !hrvLearning;
   const recoveryUnscored = !recoveryWritten && recovery.flags.some((flag) => UNSCORED_FLAGS.includes(flag));
@@ -373,7 +385,7 @@ export function scoreDay(input: ScoreDayInput): ScoreDayResult {
   const target = targetStrain({
     recovery: recoveryWritten ? recovery.value : null,
     acwr: load?.acwr ?? null,
-    sickJournal: false,
+    sickJournal: isSick(today),
     illnessSigns: illnessSignsForDay(dayToday, baselines).length >= ALERTS.illnessSigns.minSigns,
   });
 

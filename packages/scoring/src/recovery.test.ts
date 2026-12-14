@@ -105,7 +105,15 @@ describe("computeRecovery: trần an toàn Spec §4.3", () => {
 
 describe("computeRecovery: các ca còn lại", () => {
   it.todo("chỉ một dấu hiệu sắp ốm thì không áp trần 40");
-  it.todo("nhật ký đánh dấu ốm/mệt (journalSick) áp trần 50 và cờ cap_journal_sick");
+  it("nhật ký đánh dấu ốm/mệt (journalSick) áp trần 50 và cờ cap_journal_sick", () => {
+    const r = computeRecovery(nightInput({ hrvMs: 61, rhr: 53, resp: 14.5 }, 92, { journalSick: true }));
+    expect(r.value).toBe(50);
+    expect(r.cap).toBe(50);
+    expect(r.flags).toContain("cap_journal_sick");
+    const plain = computeRecovery(nightInput({ hrvMs: 61, rhr: 53, resp: 14.5 }, 92, { journalSick: false }));
+    expect(plain.cap).toBeNull();
+    expect(plain.flags).not.toContain("cap_journal_sick");
+  });
   it.todo("vừa ốm theo nhật ký vừa có ≥ 2 dấu hiệu thì lấy trần thấp hơn (40) và gắn cả hai cờ");
   it.todo("điểm trước trần thấp hơn trần thì giữ nguyên điểm nhưng vẫn ghi trần và cờ");
   it.todo("thiếu HRV đêm qua: value null, band null, cờ missing_hrv");

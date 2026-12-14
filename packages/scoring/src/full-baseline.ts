@@ -29,6 +29,7 @@ export function fullBaselineContext(input: ScoreDayInput, lo: number, today: num
       hrvNightMs: metrics.get(d)?.hrvNightMs ?? null,
       restingHrBpm: metrics.get(d)?.restingHrBpm ?? null,
       respirationBrpm: sleeps.get(d)?.respirationBrpm ?? null,
+      sick: input.sickDates?.has(dateOf(d)) === true,
     }).baseline.restingHr;
     if (value !== null) resting.push({ date: dateOf(d), value });
   }
