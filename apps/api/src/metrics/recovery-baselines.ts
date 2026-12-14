@@ -1,5 +1,5 @@
 import type { BaselineAlertEvent, MetricBaseline, RecoveryBaselineBands } from "@kinetiq/contracts";
-import { dailyMetrics, sleeps, type UserTransaction } from "@kinetiq/db";
+import { dailyMetrics, readSickDates, sleeps, type UserTransaction } from "@kinetiq/db";
 import {
   ALERTS,
   BASELINE,
@@ -20,23 +20,33 @@ import { shiftDate } from "../today/today-date.js";
  * Dải nền cá nhân và lịch sử cảnh báo lệch nền (Spec §2.2, §9) cho màn Hồi phục và xu hướng, dựng bằng
  * `baselineDeviation` của `@kinetiq/scoring` trên đúng số đo đã lọc hợp lệ như lần tính điểm (`validateDay`).
  * Cảnh báo chuỗi cần đủ 3 ngày (2 đêm với nhịp thở), nên một đêm lệch không bật cảnh báo chuỗi; `illness`
- * giữ theo §9 (≥ 2 dấu hiệu cùng ngày).
+ * giữ theo §9 (≥ 2 dấu hiệu cùng ngày). Ngày có mục nhật ký "Ốm / mệt" không vào nền, như lần tính điểm (Spec §2).
  */
 
 /** Câu chung dưới thẻ cảnh báo (mẫu PO). */
 export const BASELINE_ALERT_NOTE = "Đây là so sánh với mức nền của bạn, không phải chẩn đoán.";
 
-/** Số đo đã lọc hợp lệ của mọi ngày trong `[from − 28, to]` có `daily_metrics` hoặc `sleeps`. */
-export async function readDeviationInputs(tx: UserTransaction, userId: string, from: string, to: string): Promise<BaselineDeviationDayInput[]> {
-  const start = shiftDate(from, -BASELINE.windowDays);
-  const metrics = await tx
-    .select({ date: dailyMetrics.metricDate, hrv: dailyMetrics.hrvNightAvgMs, rhr: dailyMetrics.restingHrBpm })
-    .from(dailyMetrics)
-    .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, start, to)));
-  const nights = await tx
-    .select({ date: sleeps.sleepDate, asleepSeconds: sleeps.asleepSeconds, resp: sleeps.avgRespirationBrpm })
-    .from(sleeps)
-    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, start, to)));
+/** Số đo một ngày đã đọc từ `daily_metrics` (`hrv`, `rhr`) và `sleeps` (`asleepSeconds`, `resp`). */
+export interface DeviationMetricRow {
+  date: string;
+  hrv: number | null;
+  rhr: number | null;
+}
+export interface DeviationSleepRow {
+  date: string;
+  asleepSeconds: number;
+  resp: number | null;
+}
+
+/**
+ * Số đo đã lọc hợp lệ (`validateDay`) của mọi ngày có `daily_metrics` hoặc `sleeps`, tăng dần theo ngày. Ngày trong
+ * `sickDates` vẫn giữ số đo để hiển thị nhưng không vào nền.
+ */
+export function deviationInputsFrom(
+  metrics: readonly DeviationMetricRow[],
+  nights: readonly DeviationSleepRow[],
+  sickDates: ReadonlySet<string> = new Set(),
+): BaselineDeviationDayInput[] {
   const metricByDate = new Map(metrics.map((m) => [m.date, m]));
   const sleepByDate = new Map(nights.map((s) => [s.date, s]));
   const dates = [...new Set([...metricByDate.keys(), ...sleepByDate.keys()])].sort();
@@ -48,9 +58,25 @@ export async function readDeviationInputs(tx: UserTransaction, userId: string, f
       hrvNightMs: m?.hrv ?? null,
       restingHrBpm: m?.rhr ?? null,
       respirationBrpm: s?.resp ?? null,
+      sick: sickDates.has(date),
     });
     return { date, hrvNightMs: v.hrvNightMs, restingHrBpm: v.restingHrBpm, respirationBrpm: v.respirationBrpm, baseline: v.baseline };
   });
+}
+
+/** Số đo đã lọc hợp lệ của mọi ngày trong `[from − 28, to]` có `daily_metrics` hoặc `sleeps`; ngày ốm theo nhật ký không vào nền. */
+export async function readDeviationInputs(tx: UserTransaction, userId: string, from: string, to: string): Promise<BaselineDeviationDayInput[]> {
+  const start = shiftDate(from, -BASELINE.windowDays);
+  const metrics = await tx
+    .select({ date: dailyMetrics.metricDate, hrv: dailyMetrics.hrvNightAvgMs, rhr: dailyMetrics.restingHrBpm })
+    .from(dailyMetrics)
+    .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, start, to)));
+  const nights = await tx
+    .select({ date: sleeps.sleepDate, asleepSeconds: sleeps.asleepSeconds, resp: sleeps.avgRespirationBrpm })
+    .from(sleeps)
+    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, start, to)));
+  const sickDates = await readSickDates(tx, userId, start, to);
+  return deviationInputsFrom(metrics, nights, sickDates);
 }
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
