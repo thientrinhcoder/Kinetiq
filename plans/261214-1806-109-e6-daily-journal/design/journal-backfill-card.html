@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Điền bù nhật ký · Kinetiq</title>
+<!-- Lời nhắc điền bù lúc 07:40 sáng 14/12 cho ngày 13/12. Không có ngày đã ghi thì ẩn khối tóm tắt và nút giữa. -->
+<style>
+:root{--bg:#0a0c0f;--surface:#13161b;--raised:#1b1f26;--pressed:#232831;--text:#f3f5f8;--muted:#a7b0be;--subtle:#8f99a8;
+--border:#2b313b;--strong:#6b7584;--action:#f3f5f8;--on-action:#0a0c0f;--focus:#8ec5ff;--danger:#ff6b66;--success:#3ee08f;
+--low-soft:#2f1716;--safe-top:62px;--safe-bottom:34px;--gutter:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);width:402px;overflow-x:clip;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.caption{font-size:12px;line-height:16px}.footnote{font-size:13px;line-height:18px}.body{font-size:16px;line-height:24px}
+.headline{font-size:17px;line-height:24px;font-weight:600}.title3{font-size:20px;line-height:28px;font-weight:600}
+.title2{font-size:24px;line-height:32px;font-weight:700}
+.muted{color:var(--muted)}.subtle{color:var(--subtle)}.semi{font-weight:600}
+.ic{flex-shrink:0;display:block}
+/* khung */
+.status{position:fixed;top:0;left:0;right:0;height:var(--safe-top);z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 32px 0 40px;font-size:16px;font-weight:600}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+.status .bat{width:26px;height:12px;border:1.5px solid var(--text);border-radius:4px;padding:1px}.status .bat i{display:block;height:100%;width:70%;background:var(--text);border-radius:2px}
+header.app{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:var(--safe-top)}
+header.app .bar{height:52px;display:flex;align-items:center;padding:0 var(--gutter)}
+main{padding:8px var(--gutter) calc(64px + var(--safe-bottom) + 16px);display:flex;flex-direction:column;gap:16px;min-width:0}
+nav.tab{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--border);padding-bottom:var(--safe-bottom)}
+nav.tab ul{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);height:64px}
+nav.tab li{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:13px;line-height:18px;position:relative}
+nav.tab li.on{color:var(--text)}nav.tab li.on::before{content:"";position:absolute;top:0;width:32px;height:2px;border-radius:6px;background:var(--text)}
+.home{position:fixed;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:var(--text);z-index:60}
+/* nút */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:44px;padding:0 20px;border-radius:14px;border:1px solid transparent;font-size:16px;line-height:24px;font-weight:600;white-space:nowrap;background:none;cursor:pointer}
+.btn.sm{height:44px;padding:0 14px;border-radius:10px;font-size:13px;line-height:18px;gap:6px}
+.btn.primary{background:var(--action);color:var(--on-action)}
+.btn.secondary{background:var(--raised);border-color:var(--strong);color:var(--text)}
+.btn.ghost{color:var(--text)}
+.btn.danger-ghost{color:var(--danger)}
+.btn.full{width:100%}
+.btn[disabled]{background:var(--raised);color:var(--subtle);border-color:var(--border)}
+.iconbtn{width:44px;height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:var(--text);flex-shrink:0}
+.iconbtn[disabled]{color:var(--subtle)}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-8px;padding:0 8px;font-weight:600;align-self:flex-start}
+.focus{outline:2px solid var(--focus);outline-offset:2px}
+/* nhóm dòng */
+.group{list-style:none;background:var(--surface);border-radius:20px;overflow:hidden;min-width:0}
+.group>li+li{border-top:1px solid var(--border)}
+.sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+/* công tắc */
+.sw{width:52px;height:44px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:none;border:0}
+.sw .track{width:48px;height:28px;border-radius:999px;background:var(--raised);border:2px solid var(--strong);position:relative}
+.sw .knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:999px;background:var(--muted)}
+.sw.on .track{background:var(--action);border-color:var(--action)}
+.sw.on .knob{left:23px;background:var(--on-action)}
+/* dòng danh mục */
+.crow{display:flex;align-items:center;gap:8px;min-height:64px;padding:4px 4px 4px 10px;min-width:0}
+.crow .name{flex:1;min-width:0;display:flex;align-items:center;gap:4px;min-height:56px;padding:6px 6px;border-radius:10px;text-align:left;background:none;border:0}
+.crow .name .t{display:flex;flex-direction:column;min-width:0;flex:1}
+.crow .meta{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.crow .reorder{display:flex}
+/* biểu mẫu */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.legend{font-size:13px;line-height:18px;font-weight:600}
+.box{height:48px;border:1px solid var(--strong);border-radius:10px;background:var(--surface);display:flex;align-items:center;padding:0 14px;gap:8px;min-width:0}
+.box input,.box select{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;line-height:24px;appearance:none}
+.box.focusbox{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:2px}
+.hint{font-size:13px;line-height:18px;color:var(--subtle)}
+.err{font-size:13px;line-height:18px;color:var(--danger);display:flex;gap:6px}
+/* tấm trượt */
+.scrim{position:fixed;inset:0;background:rgba(10,12,15,.7);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:85vh;overflow-y:auto;background:var(--surface);border-top:1px solid var(--border);border-radius:28px 28px 0 0;padding:0 var(--gutter) calc(var(--safe-bottom) + 16px)}
+.sheet .grab{height:24px;display:flex;justify-content:center;padding-top:8px}.sheet .grab span{width:36px;height:5px;border-radius:999px;background:var(--strong)}
+.sheet .close{position:absolute;top:8px;right:8px;color:var(--muted)}
+.sheet h2{padding-top:8px;padding-right:48px}
+.sheet .desc{margin-top:12px;color:var(--muted)}
+.sheet.withfoot{padding-bottom:0}
+.foot{position:sticky;bottom:0;margin:0 calc(-1*var(--gutter));padding:12px var(--gutter) calc(var(--safe-bottom) + 12px);background:var(--surface);border-top:1px solid var(--border);display:flex;gap:8px}
+/* form nhật ký */
+.jgroups{display:flex;flex-direction:column;gap:12px;margin-top:12px;min-width:0}
+fieldset{border:0;min-width:0}
+fieldset legend{font-size:13px;line-height:18px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
+.jlist{list-style:none;border-radius:20px;overflow:hidden;background:var(--jbg,var(--surface))}
+.jlist>li+li{border-top:1px solid var(--border)}
+.sheet .jlist{--jbg:var(--raised)}
+.jrow{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 0;min-width:0}
+.jrow label.tap{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 0 0 14px;min-width:0;cursor:pointer}
+.cb{width:24px;height:24px;border-radius:6px;border:2px solid var(--strong);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cb.on{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.chip{height:44px;min-width:72px;padding:0 12px;border-radius:10px;border:1px solid var(--strong);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:600}
+.page .chip{background:var(--raised)}
+.chip .u{font-size:13px;font-weight:400;color:var(--muted)}
+.qbox{height:44px;width:132px;border:1px solid var(--strong);border-radius:10px;background:var(--surface);display:flex;align-items:center;padding:0 12px;gap:6px}
+.qbox input{width:100%;min-width:0;background:none;border:0;outline:0;font-size:16px;text-align:right}
+.scale{padding:8px 14px 10px;display:flex;flex-direction:column;gap:6px}
+.scale .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scale .opts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale .opt{height:44px;border-radius:10px;border:1px solid var(--strong);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.scale .opt.on{background:var(--action);border-color:var(--action);color:var(--on-action)}
+.pfoot{position:sticky;bottom:calc(64px + var(--safe-bottom));z-index:5;margin:12px calc(-1*var(--gutter)) 0;padding:12px var(--gutter);background:var(--bg)}
+.card{background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.badge{display:inline-flex;align-items:center;gap:4px;height:24px;padding:2px 8px;border-radius:6px;background:var(--raised);color:var(--text);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.lrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;min-width:0}
+.lrow .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrow .v{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.note{background:var(--raised);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+/* nền mờ hôm nay */
+.ring{width:80px;height:80px;border-radius:999px;border:8px solid #262b33;position:relative}
+.ring.a{border-top-color:#3ee08f;border-right-color:#3ee08f}.ring.b{border-top-color:#a68cff;border-right-color:#a68cff;border-bottom-color:#a68cff}
+.ring.c{border-top-color:#22c7bd}.ring.d{border-top-color:#4fa8ff;border-right-color:#4fa8ff}
+</style></head><body><div class="status" aria-hidden="true"><span class="num">07:40</span><span class="island"></span><span class="bat"><i></i></span></div><header class="app"><div class="bar"><span class="headline">Kinetiq</span></div></header><main aria-hidden="true">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:44px"><span class="iconbtn"><svg aria-hidden="true" class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span><span class="headline">Hôm nay, 14/12</span><span class="iconbtn subtle"><svg aria-hidden="true" class="ic " width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;height:44px"><span class="caption subtle">Cập nhật lúc 07:32</span><span class="btn secondary sm">Đồng bộ ngay</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;gap:12px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="ring b" style="display:flex;align-items:center;justify-content:center"><span class="num headline">82</span></div><span class="footnote muted">Giấc ngủ</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="ring a" style="display:flex;align-items:center;justify-content:center"><span class="num headline">71</span></div><span class="footnote muted">Hồi phục</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="ring c" style="display:flex;align-items:center;justify-content:center"><span class="num headline">64</span></div><span class="footnote muted">Năng lượng</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="ring d" style="display:flex;align-items:center;justify-content:center"><span class="num headline">12,6</span></div><span class="footnote muted">Strain</span></div>
+  </div>
+  <div class="card"><span class="footnote muted">Khuyến nghị hôm nay</span><span class="headline">Tập vừa sức, giữ Strain 10–13</span><span class="body muted">Chạy nhẹ 40 phút hoặc đạp xe 50 phút.</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="card"><span class="footnote muted">HRV</span><span class="num title2">58 ms</span></div><div class="card"><span class="footnote muted">Nhịp tim nghỉ</span><span class="num title2">52</span></div></div>
+</main><nav class="tab" aria-label="Điều hướng chính"><ul><li class="on"><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Hôm nay</span></li><li class=""><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg><span>Chỉ số</span></li><li class=""><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg><span>Trợ lý</span></li><li class=""><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg><span>Nhật ký</span></li><li class=""><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg><span>Tôi</span></li></ul></nav><div class="home" aria-hidden="true"></div><div class="scrim" aria-hidden="true"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="t-bu" aria-describedby="d-bu">
+  <div class="grab" aria-hidden="true"><span></span></div>
+  <button class="iconbtn close" aria-label="Để sau"><svg aria-hidden="true" class="ic " width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <h2 id="t-bu" class="title3">Bạn chưa ghi nhật ký ngày <span class="num">13/12</span></h2>
+  <p id="d-bu" class="desc body">Ghi bù bây giờ để Kinetiq đọc Hồi phục sáng nay chính xác hơn. Mất chưa tới 30 giây.</p>
+  <div class="note" style="margin-top:16px"><span class="footnote semi">Ngày gần nhất đã ghi: Thứ Bảy, <span class="num">12/12</span></span><span class="footnote muted">Kẽm <span class="num">15 mg</span>, Magie <span class="num">400 mg</span>, Cà phê <span class="num">2 tách</span>, Giãn cơ và 2 mục khác</span></div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px">
+    <button class="btn primary full">Điền ngay</button>
+    <button class="btn secondary full"><span>Dùng lại như ngày <span class="num">12/12</span></span></button>
+    <button class="btn ghost full">Bỏ qua ngày này</button>
+  </div>
+</div></body></html>
