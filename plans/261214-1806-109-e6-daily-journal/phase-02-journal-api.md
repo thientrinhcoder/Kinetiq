@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "API danh mục và nhật ký ngày"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [1]
@@ -46,3 +46,9 @@ Route dưới `/api/me/journal`, ghi qua `UserContextService` (RLS), làm theo m
 
 ## Verification
 - `pnpm --filter @kinetiq/api test typecheck lint`, `pnpm --filter @kinetiq/api isolation:check` trên DB thử.
+
+## Trạng thái hiện thực (14/12/2026)
+- [x] Route, quy tắc kiểm tra và tính lại điểm khi đổi mục Ốm (nhánh `feat/e6-journal-api`).
+- [x] Test case trước: `it.todo` và unit test thuần trong `apps/api/src/me/journal-*.test.ts`.
+- [x] `isolation:check` trên DB thử `kinetiq_e6_journal`: 233/233 đạt.
+- Báo cáo: [fullstack-dev-261214-e6-phase-02](../reports/fullstack-dev-261214-e6-phase-02.md).
