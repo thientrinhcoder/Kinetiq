@@ -7,6 +7,7 @@ describe("loadScoreDataset", () => {
   it.todo("HRmax và mốc vùng từ readHrProfile; chưa có profiles thì năm sinh null, giới tính unspecified, nền ngủ null");
   it.todo("nhịp cao nhất theo ngày lịch Việt Nam chỉ tính mẫu 30–230");
   it.todo("người A không đọc được dòng của người B (RLS)");
+  it.todo("sickDates là các ngày có mục nhật ký sick trong [baselineFrom, ngày lớn nhất + 1]; không có nhật ký thì tập rỗng");
 });
 
 describe("saveScores", () => {

@@ -10,12 +10,14 @@
 //   dòng); chuỗi tải và buổi tập lấy từ cửa sổ của Trạng thái tập luyện.
 // - Trạng thái tập luyện (Spec §19) đọc xa hơn: cửa sổ Strain từng ngày tới 112 ngày trước, nền nhịp nghỉ và nhịp cao nhất
 //   tới 28 ngày trước đó (cho TRIMP dự phòng), HRV Status ở `daily_metrics`, VO2 max ở `fitness_metrics`, Training Load của buổi ở `activity_details.vendor_load`.
+// - Ngày ốm: các ngày có mục nhật ký `sick` (`readSickDates`) trên cùng khoảng nền.
 import {
   activityDetails,
   dailyMetrics,
   fitnessMetrics,
   hrSamples,
   profiles,
+  readSickDates,
   readWeightSeries,
   scores,
   sleeps,
@@ -218,7 +220,9 @@ export async function loadScoreDataset(
     }));
     // Cân nặng (Garmin hoặc lần khám tự nhập) cho bài không tạ từ ngày sớm nhất cần Strain.
     const bodyWeights = await readWeightSeries(tx, userId, hrFrom < from ? hrFrom : from, to);
-    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows, bodyWeights };
+    // Ngày ốm theo nhật ký (mục "Ốm / mệt") trên cả khoảng nền rộng: không vào nền, trần Hồi phục và Strain mục tiêu.
+    const sickDates = await readSickDates(tx, userId, from, to);
+    return { profile, sleepRows, metricRows, maxRows, vo2Rows, stressRows, bodyWeights, sickDates };
   });
   const hrProfile = await readHrProfile(db, userId, source);
 
@@ -265,6 +269,7 @@ export async function loadScoreDataset(
     dailyMaxHr: base.maxRows,
     stressHistory: base.stressRows,
     vo2Max: base.vo2Rows.flatMap((r) => (r.value === null ? [] : [{ date: r.date, value: r.value }])),
+    sickDates: base.sickDates,
   };
 }
 
