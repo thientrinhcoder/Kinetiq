@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { dailyMetrics, scoreKinds, scores } from "./health.js";
+import { dailyMetrics, healthSchema, journalEntries, journalItems, notificationPrefs, scoreKinds, scores } from "./health.js";
 
 describe("schema health: cột chung của hai mươi bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -152,6 +152,60 @@ describe("schema health: sync_runs trigger backfill", () => {
 describe("schema health: notification_prefs", () => {
   it.todo("user_id là khoá chính: mỗi người một dòng cài đặt");
   it.todo("morning_time mặc định 06:30, telegram_enabled mặc định false");
+  it("có journal_reminder_time mặc định 22:00 và journal_auto_prompt mặc định true, đều not null", () => {
+    const columns = getTableConfig(notificationPrefs).columns;
+    const reminder = columns.find((c) => c.name === "journal_reminder_time");
+    const autoPrompt = columns.find((c) => c.name === "journal_auto_prompt");
+    expect([reminder?.getSQLType(), reminder?.default, reminder?.notNull]).toEqual(["time", "22:00", true]);
+    expect([autoPrompt?.getSQLType(), autoPrompt?.default, autoPrompt?.notNull]).toEqual(["boolean", true, true]);
+  });
+  it.todo("migration 0022 trên database đã có dòng cài đặt: dòng cũ nhận 22:00 và true");
+});
+
+describe("schema health: nhật ký hằng ngày", () => {
+  it("ba bảng journal_items, journal_days, journal_entries nằm trong healthSchema (RLS phủ 23 bảng)", () => {
+    expect(Object.keys(healthSchema)).toHaveLength(23);
+    expect(Object.keys(healthSchema)).toEqual(expect.arrayContaining(["journalItems", "journalDays", "journalEntries"]));
+  });
+
+  it("journal_items có unique (user_id, key) và CHECK nhóm, kiểu, đơn vị, liều, kiểu không liều, mục có sẵn không lưu trữ", () => {
+    const config = getTableConfig(journalItems);
+    expect(config.uniqueConstraints.map((u) => u.name)).toEqual(
+      expect.arrayContaining(["journal_items_user_key", "journal_items_user_id_id_key"]),
+    );
+    expect(config.checks.map((c) => c.name)).toEqual(
+      expect.arrayContaining([
+        "journal_items_category_check",
+        "journal_items_kind_check",
+        "journal_items_unit_check",
+        "journal_items_default_amount_check",
+        "journal_items_kind_amount_check",
+        "journal_items_preset_archive_check",
+      ]),
+    );
+  });
+
+  it("journal_entries có khoá ngoại ghép tới ngày (cascade) và tới mục của chính người đó", () => {
+    const fks = getTableConfig(journalEntries).foreignKeys.map((fk) => ({ name: fk.getName(), onDelete: fk.onDelete }));
+    expect(fks).toEqual(
+      expect.arrayContaining([
+        { name: "journal_entries_day_fk", onDelete: "cascade" },
+        { name: "journal_entries_item_fk", onDelete: "no action" },
+      ]),
+    );
+  });
+
+  it.todo("journal_items: lỗi khi kind 'check' có default_amount hoặc unit (CHECK journal_items_kind_amount_check, 23514)");
+  it.todo("journal_items: lỗi khi default_amount 0 hoặc 100000,01; nhận 0,01 và 100000");
+  it.todo("journal_items: lỗi khi lưu trữ mục có sẵn như sick (CHECK journal_items_preset_archive_check)");
+  it.todo("journal_items: nhiều mục riêng key null của cùng người lưu được; hai dòng cùng key 'zinc' bị unique từ chối");
+  it.todo("journal_days: status chỉ nhận filled, skipped; khoá chính (user_id, date) nên ghi lại là upsert");
+  it.todo("journal_entries: value ngoài 1–5, text rỗng hoặc dài hơn 500 ký tự, amount 0 bị CHECK từ chối");
+  it.todo("journal_entries: xoá dòng journal_days thì xoá theo entry của ngày đó");
+  it.todo("journal_entries: lỗi khi trỏ tới mục của người khác (khoá ngoại ghép journal_entries_item_fk)");
+  it.todo("journal_entries: xoá mục đang có entry bị khoá ngoại từ chối; lưu trữ thì được");
+  it.todo("RLS ENABLE + FORCE và bốn policy như 0014 cho cả ba bảng; người khác đọc 0 dòng, Admin không ghi dòng người khác");
+  it.todo("xoá user thì cascade xoá mọi dòng nhật ký của người đó");
 });
 
 describe("quyền của role sau migration", () => {

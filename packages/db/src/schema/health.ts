@@ -1,4 +1,4 @@
-// Hai mươi bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Hai mươi ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
@@ -17,6 +17,7 @@ import {
   pgTable,
   primaryKey,
   real,
+  smallint,
   text,
   time,
   timestamp,
@@ -505,6 +506,10 @@ export const notificationPrefs = pgTable("notification_prefs", {
   /** Giờ nhận tin sáng (giờ Asia/Saigon); đồng bộ chạy trước 15 phút. */
   morningTime: time("morning_time").notNull().default("06:30"),
   telegramEnabled: boolean("telegram_enabled").notNull().default(false),
+  /** Giờ nhắc ghi nhật ký cuối ngày (giờ Asia/Ho_Chi_Minh); từ giờ này tới 03:59 form tự hiện. */
+  journalReminderTime: time("journal_reminder_time").notNull().default("22:00"),
+  /** Có tự hiện form nhật ký và thẻ điền bù khi mở app hay không. */
+  journalAutoPrompt: boolean("journal_auto_prompt").notNull().default(true),
   ...timestamps(),
 });
 
@@ -981,7 +986,135 @@ export const labExtractUsage = pgTable(
     check("lab_extract_usage_count_check", sql`${t.count} >= 0`),
   ],
 );
-/** Hai mươi bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+
+/** Nhóm mục nhật ký; trùng `JournalCategory` của `@kinetiq/contracts`. */
+export const journalCategories = ["supplement", "activity", "tracking"] as const;
+export type JournalCategoryValue = (typeof journalCategories)[number];
+
+/** Kiểu mục nhật ký; trùng `JournalItemKind` của `@kinetiq/contracts`. */
+export const journalItemKinds = ["check", "dose", "quantity", "scale", "note"] as const;
+export type JournalItemKindValue = (typeof journalItemKinds)[number];
+
+/** Đơn vị liều và số lượng; trùng `JournalUnit` của `@kinetiq/contracts`. */
+export const journalUnits = ["mg", "g", "mcg", "IU", "ml", "vien", "goi", "tach", "kcal"] as const;
+export type JournalUnitValue = (typeof journalUnits)[number];
+
+/** Trạng thái một ngày nhật ký đã có dòng; ngày không có dòng là `empty` ở API. */
+export const journalDayStatuses = ["filled", "skipped"] as const;
+export type JournalDayStatusValue = (typeof journalDayStatuses)[number];
+
+/** Giới hạn lưu trong ràng buộc CHECK; trùng `JOURNAL_LIMITS` của `@kinetiq/contracts`. */
+export const journalLimits = { nameMax: 40, noteMax: 500, amountMax: 100_000 } as const;
+
+const journalAmount = (name: string) => numeric(name, { precision: 10, scale: 2, mode: "number" });
+
+/** `<cột> > 0 and <cột> <= 100000`; null qua được (CHECK chỉ chặn khi có giá trị). */
+function amountInRange(column: PgColumn): SQL {
+  return sql`${column} > 0 and ${column} <= ${sql.raw(String(journalLimits.amountMax))}`;
+}
+
+/**
+ * Danh mục nhật ký của từng người: mục có sẵn (`key` cố định như `zinc`, `sick`, tạo khi mở danh mục lần đầu)
+ * và mục riêng (`key` null). Mục có sẵn chỉ tắt được; mục riêng "xoá" là lưu trữ (`archived_at`), entry cũ giữ
+ * nguyên. Kiểu `check`, `scale`, `note` không có liều và đơn vị.
+ */
+export const journalItems = pgTable(
+  "journal_items",
+  {
+    id: id(),
+    userId: userId(),
+    key: text("key"),
+    name: text("name").notNull(),
+    category: text("category").notNull(),
+    kind: text("kind").notNull(),
+    defaultAmount: journalAmount("default_amount"),
+    unit: text("unit"),
+    enabled: boolean("enabled").notNull().default(true),
+    /** Mục riêng tư: Telegram, phân tích thói quen và chế độ xem của người nhà phải bỏ qua. */
+    isPrivate: boolean("is_private").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    archivedAt: timestamptz("archived_at"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("journal_items_user_key").on(t.userId, t.key),
+    // Đích của khoá ngoại ghép (user_id, item_id) ở `journal_entries`.
+    unique("journal_items_user_id_id_key").on(t.userId, t.id),
+    check("journal_items_category_check", oneOf(t.category, journalCategories)),
+    check("journal_items_kind_check", oneOf(t.kind, journalItemKinds)),
+    check("journal_items_unit_check", oneOf(t.unit, journalUnits)),
+    check(
+      "journal_items_name_check",
+      sql`char_length(btrim(${t.name})) between 1 and ${sql.raw(String(journalLimits.nameMax))}`,
+    ),
+    check("journal_items_default_amount_check", amountInRange(t.defaultAmount)),
+    check(
+      "journal_items_kind_amount_check",
+      sql`${t.kind} in ('dose', 'quantity') or (${t.defaultAmount} is null and ${t.unit} is null)`,
+    ),
+    check("journal_items_preset_archive_check", sql`${t.key} is null or ${t.archivedAt} is null`),
+  ],
+);
+
+/**
+ * Một ngày nhật ký (ngày lịch giờ Asia/Ho_Chi_Minh) đã ghi (`filled`) hoặc bị bỏ qua (`skipped`). Nhật ký
+ * ngày D gắn với Hồi phục sáng D + 1.
+ */
+export const journalDays = pgTable(
+  "journal_days",
+  {
+    userId: userId(),
+    date: date("date", { mode: "string" }).notNull(),
+    status: text("status").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({ name: "journal_days_pkey", columns: [t.userId, t.date] }),
+    check("journal_days_status_check", oneOf(t.status, journalDayStatuses)),
+  ],
+);
+
+/**
+ * Mục đã ghi của một ngày: có dòng nghĩa là "có". `amount`, `unit` cho `dose` và `quantity`; `value` 1–5 cho
+ * `scale`; `text` cho `note`. Khớp kiểu mục do API kiểm. Khoá ngoại ghép bảo đảm entry chỉ trỏ tới ngày và
+ * mục của chính người đó; xoá ngày thì xoá theo entry, mục đang có entry thì không xoá được (chỉ lưu trữ).
+ */
+export const journalEntries = pgTable(
+  "journal_entries",
+  {
+    userId: userId(),
+    date: date("date", { mode: "string" }).notNull(),
+    itemId: uuid("item_id").notNull(),
+    amount: journalAmount("amount"),
+    unit: text("unit"),
+    value: smallint("value"),
+    text: text("text"),
+    ...timestamps(),
+  },
+  (t) => [
+    primaryKey({ name: "journal_entries_pkey", columns: [t.userId, t.date, t.itemId] }),
+    foreignKey({
+      name: "journal_entries_day_fk",
+      columns: [t.userId, t.date],
+      foreignColumns: [journalDays.userId, journalDays.date],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "journal_entries_item_fk",
+      columns: [t.userId, t.itemId],
+      foreignColumns: [journalItems.userId, journalItems.id],
+    }),
+    index("journal_entries_user_item_date_idx").on(t.userId, t.itemId, t.date),
+    check("journal_entries_amount_check", amountInRange(t.amount)),
+    check("journal_entries_unit_check", oneOf(t.unit, journalUnits)),
+    check("journal_entries_value_check", sql`${t.value} between 1 and 5`),
+    check(
+      "journal_entries_text_check",
+      sql`char_length(${t.text}) between 1 and ${sql.raw(String(journalLimits.noteMax))}`,
+    ),
+  ],
+);
+
+/** Hai mươi ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -1003,4 +1136,7 @@ export const healthSchema = {
   derivedDays,
   labResults,
   labExtractUsage,
+  journalItems,
+  journalDays,
+  journalEntries,
 };
