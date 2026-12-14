@@ -16,7 +16,8 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
  * `syncRun` dùng mã dòng `sync_runs` của B (tham số `:runId`); `scoreDate` dùng ngày B có dòng `scores`
  * (tham số `:date`, hoặc query `date` khi đường dẫn không có `:date`); `metricScreen` gọi lần lượt từng màn
  * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
- * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`); `bodyMeasurementDate` dùng ngày B có lần khám tự nhập
+ * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`); `journalItem` dùng mã mục riêng
+ * trong danh mục nhật ký của B (tham số `:id`); `bodyMeasurementDate` dùng ngày B có lần khám tự nhập
  * và nhật ký đã ghi (tham số `:date`).
  */
 export type RouteTarget =
@@ -28,6 +29,7 @@ export type RouteTarget =
   | "trend"
   | "activity"
   | "labResult"
+  | "journalItem"
   | "bodyMeasurementDate";
 
 export interface RouteRule {
@@ -51,9 +53,9 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "DELETE /api/me/body-measurements/:date": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B có lần khám, A không có lần khám ngày đó: phải 404, dòng B còn nguyên" },
   "GET /api/me/journal/items": { access: "session", note: "danh mục nhật ký của chính mình; A nhận bộ mục có sẵn của A, không thấy mục riêng hay mã mục của B" },
   "POST /api/me/journal/items": { access: "session", note: "thân mang userId của B và trường lạ nên 400; không mục nào được thêm vào B" },
-  "PATCH /api/me/journal/items/:id": { access: "session", note: "đường dẫn mang mã của B (không phải mã mục), thân mang userId của B và trường lạ nên 400; mục của B còn nguyên" },
+  "PATCH /api/me/journal/items/:id": { access: "session", target: "journalItem", note: "đường dẫn mang mã mục nhật ký của B: thân có userId của B và trường lạ thì 400, thân sửa hợp lệ thì 404; mục của B còn nguyên" },
   "PUT /api/me/journal/items/order": { access: "session", note: "thân mang userId của B và không có ids nên 400; thứ tự mục của B còn nguyên" },
-  "DELETE /api/me/journal/items/:id": { access: "session", note: "đường dẫn mang mã của B (không phải mã mục) nên 404; mục của B còn nguyên" },
+  "DELETE /api/me/journal/items/:id": { access: "session", target: "journalItem", note: "đường dẫn mang mã mục nhật ký của B: A không thấy mục đó nên 404, mục của B còn nguyên" },
   "GET /api/me/journal/settings": { access: "session", note: "cài đặt nhắc của chính mình; A nhận mặc định 22:00, không thấy giờ nhắc của B" },
   "PUT /api/me/journal/settings": { access: "session", note: "thân mang userId của B và trường lạ nên 400; notification_prefs của B còn nguyên" },
   "GET /api/me/journal/prompt": { access: "session", note: "lời nhắc tính từ cài đặt và nhật ký của chính mình" },
