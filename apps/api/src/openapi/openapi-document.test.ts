@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("OpenAPI sinh từ schema Zod", () => {
   it.todo("có path GET /api/health và POST /api/sync với schema từ @kinetiq/contracts");
@@ -54,4 +54,42 @@ describe("OpenAPI: kết quả xét nghiệm", () => {
   it.todo("GET trả 200 LabResultListResponse; POST nhận CreateLabResultsRequest và trả 201 LabResultListResponse");
   it.todo("PATCH nhận UpdateLabResultRequest, trả 200 LabResult; PATCH và DELETE khai báo 404 ApiError; DELETE trả 204");
   it.todo("components.schemas có LabResult, LabAnalyte với đủ 13 mã, LabResultSource, CreateLabResultItem");
+});
+
+describe("OpenAPI: nhật ký", () => {
+  it("có đủ 13 route /api/me/journal/*, đều yêu cầu phiên", async () => {
+    const { buildOpenApiDocument } = await import("./openapi-document.js");
+    const paths = buildOpenApiDocument().paths ?? {};
+    const operations = Object.entries(paths)
+      .filter(([path]) => path.startsWith("/api/me/journal"))
+      .flatMap(([path, item]) =>
+        Object.entries(item as Record<string, { security?: unknown[] }>).map(([method, op]) => ({ route: `${method.toUpperCase()} ${path}`, op })),
+      );
+    expect(operations.map((o) => o.route).sort()).toEqual(
+      [
+        "GET /api/me/journal/items",
+        "POST /api/me/journal/items",
+        "PUT /api/me/journal/items/order",
+        "PATCH /api/me/journal/items/{id}",
+        "DELETE /api/me/journal/items/{id}",
+        "GET /api/me/journal/settings",
+        "PUT /api/me/journal/settings",
+        "GET /api/me/journal/prompt",
+        "GET /api/me/journal/days",
+        "GET /api/me/journal/days/{date}",
+        "PUT /api/me/journal/days/{date}",
+        "POST /api/me/journal/days/{date}/skip",
+        "GET /api/me/journal/days/{date}/suggestion",
+      ].sort(),
+    );
+    for (const { op } of operations) expect(op.security?.length).toBeGreaterThan(0);
+  });
+
+  it("liều có minimum 0,01 và multipleOf 0,01", async () => {
+    const { buildOpenApiDocument } = await import("./openapi-document.js");
+    const schemas = buildOpenApiDocument().components?.schemas ?? {};
+    const entry = schemas.JournalEntryInput as { properties: { amount: unknown } };
+    expect(JSON.stringify(entry.properties.amount)).toContain('"multipleOf":0.01');
+    expect(JSON.stringify(entry.properties.amount)).toContain('"minimum":0.01');
+  });
 });

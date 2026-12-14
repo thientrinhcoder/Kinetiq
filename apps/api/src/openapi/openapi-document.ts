@@ -7,12 +7,19 @@ import {
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  CreateJournalItemRequestSchema,
   CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
   CreateMemberResponseSchema,
   ExtractLabResultsResponseSchema,
   HealthResponseSchema,
   IssueInviteResponseSchema,
+  JournalDayListResponseSchema,
+  JournalDaySchema,
+  JournalItemListResponseSchema,
+  JournalItemSchema,
+  JournalPromptSchema,
+  JournalSettingsSchema,
   LabExtractStatusResponseSchema,
   LabResultListResponseSchema,
   LabResultSchema,
@@ -22,7 +29,10 @@ import {
   MetricCatalogResponseSchema,
   MetricScreenResponseSchema,
   ProfileSchema,
+  PutJournalDayRequestSchema,
+  PutJournalSettingsRequestSchema,
   ReadinessDaySchema,
+  ReorderJournalItemsRequestSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
   SyncCooldownErrorSchema,
@@ -33,6 +43,7 @@ import {
   TodayResponseSchema,
   TREND_RANGES,
   TrendResponseSchema,
+  UpdateJournalItemRequestSchema,
   UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
 } from "@kinetiq/contracts";
@@ -55,6 +66,16 @@ const sessionSecurity: Record<string, string[]>[] = [{ sessionCookie: [] }, { be
 const SignInEmailRequestSchema = z
   .object({ email: z.string(), password: z.string(), rememberMe: z.boolean().optional() })
   .meta({ id: "SignInEmailRequest" });
+
+/** Ngày nhật ký `:date` (giờ Việt Nam). */
+const journalDateParam = {
+  path: z.object({ date: z.string().meta({ description: "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-12" }) }),
+};
+const journalItemParam = { path: z.object({ id: z.string().meta({ description: "Mã mục nhật ký (UUID)" }) }) };
+const journalItemNotFound = errorResponse("NOT_FOUND: không có mục này của người gọi, mục đã lưu trữ hoặc mã không phải UUID");
+const journalBadRequest = errorResponse("VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"");
+/** Phản hồi chung của mọi route `/api/me/journal`. */
+const journalCommon = { "401": unauthenticated, "403": passwordChangeRequired, "429": rateLimited };
 
 /** Tài liệu OpenAPI sinh từ đúng các schema Zod mà API dùng để kiểm tra. */
 export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
@@ -248,6 +269,172 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "403": passwordChangeRequired,
             "404": errorResponse("NOT_FOUND: không có dòng này của người gọi (kể cả dòng của người khác)"),
             "429": rateLimited,
+          },
+        },
+      },
+      "/api/me/journal/items": {
+        get: {
+          operationId: "listJournalItems",
+          summary: "Danh mục nhật ký của chính mình (mục chưa lưu trữ, theo sortOrder); lần đầu thì tạo bộ mục có sẵn",
+          security: sessionSecurity,
+          responses: { "200": { description: "Danh mục", ...json(JournalItemListResponseSchema) }, ...journalCommon },
+        },
+        post: {
+          operationId: "createJournalItem",
+          summary: "Thêm mục riêng; tối đa 60 mục mỗi người (gồm mục có sẵn và mục đã lưu trữ)",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(CreateJournalItemRequestSchema) },
+          responses: {
+            "201": { description: "Mục vừa thêm", ...json(JournalItemSchema) },
+            "400": journalBadRequest,
+            "409": errorResponse("CONFLICT: đã đủ 60 mục"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/items/order": {
+        put: {
+          operationId: "reorderJournalItems",
+          summary: "Sắp xếp lại danh mục; danh sách phải gồm đúng các mục chưa lưu trữ, không trùng",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(ReorderJournalItemsRequestSchema) },
+          responses: {
+            "200": { description: "Danh mục theo thứ tự mới", ...json(JournalItemListResponseSchema) },
+            "400": journalBadRequest,
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/items/{id}": {
+        patch: {
+          operationId: "updateJournalItem",
+          summary:
+            "Sửa một phần mục chưa lưu trữ; tên chỉ đổi ở mục riêng, nhóm và kiểu chỉ đổi ở mục riêng chưa có entry",
+          security: sessionSecurity,
+          requestParams: journalItemParam,
+          requestBody: { required: true, ...json(UpdateJournalItemRequestSchema) },
+          responses: {
+            "200": { description: "Mục sau khi sửa", ...json(JournalItemSchema) },
+            "400": journalBadRequest,
+            "404": journalItemNotFound,
+            "409": errorResponse("CONFLICT: đổi nhóm hoặc kiểu của mục đã có entry"),
+            ...journalCommon,
+          },
+        },
+        delete: {
+          operationId: "archiveJournalItem",
+          summary: "\"Xoá\" mục riêng bằng cách lưu trữ; entry cũ giữ nguyên",
+          security: sessionSecurity,
+          requestParams: journalItemParam,
+          responses: {
+            "204": { description: "Đã lưu trữ" },
+            "404": journalItemNotFound,
+            "409": errorResponse("CONFLICT: mục có sẵn không xoá được, chỉ tắt được"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/settings": {
+        get: {
+          operationId: "getJournalSettings",
+          summary: "Giờ nhắc và tự hiện form; chưa lưu thì mặc định 22:00, bật",
+          security: sessionSecurity,
+          responses: { "200": { description: "Cài đặt hiện tại", ...json(JournalSettingsSchema) }, ...journalCommon },
+        },
+        put: {
+          operationId: "putJournalSettings",
+          summary: "Thay cả hai cài đặt; giờ nhắc 18:00–23:30, bước 15 phút",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PutJournalSettingsRequestSchema) },
+          responses: {
+            "200": { description: "Cài đặt sau khi lưu", ...json(JournalSettingsSchema) },
+            "400": journalBadRequest,
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/prompt": {
+        get: {
+          operationId: "getJournalPrompt",
+          summary:
+            "Lời nhắc theo giờ máy chủ (giờ Việt Nam): evening từ giờ nhắc tới 03:59, backfill cho hôm qua từ 04:00 tới giờ nhắc; null khi không cần hiện",
+          security: sessionSecurity,
+          responses: { "200": { description: "Lời nhắc hoặc JSON null", ...json(JournalPromptSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/journal/days": {
+        get: {
+          operationId: "listJournalDays",
+          summary: "Lịch sử nhật ký from…to (tối đa 62 ngày), mỗi ngày một phần tử, ngày chưa ghi là empty",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              from: z.string().meta({ description: "Ngày đầu YYYY-MM-DD", example: "2026-11-15" }),
+              to: z.string().meta({ description: "Ngày cuối YYYY-MM-DD, không trước from", example: "2026-12-14" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Các ngày tăng dần", ...json(JournalDayListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thiếu from hoặc to, from sau to, hoặc quá 62 ngày"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/days/{date}": {
+        get: {
+          operationId: "getJournalDay",
+          summary: "Nhật ký một ngày; chưa ghi thì status empty",
+          security: sessionSecurity,
+          requestParams: journalDateParam,
+          responses: {
+            "200": { description: "Nhật ký ngày", ...json(JournalDaySchema) },
+            "400": errorResponse("VALIDATION_FAILED: ngày sai dạng hoặc không có thật"),
+            ...journalCommon,
+          },
+        },
+        put: {
+          operationId: "putJournalDay",
+          summary:
+            "Thay cả ngày trong một giao dịch (status filled); entry của mục riêng đã lưu trữ giữ nguyên. Ghi được trong 60 ngày tới ngày nhật ký hiện tại (trước 04:00 vẫn là hôm qua). Đổi mục Ốm / mệt thì xếp tính lại điểm từ ngày đó tới hôm nay",
+          security: sessionSecurity,
+          requestParams: journalDateParam,
+          requestBody: { required: true, ...json(PutJournalDayRequestSchema) },
+          responses: {
+            "200": { description: "Nhật ký ngày sau khi lưu", ...json(JournalDaySchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED: ngày chưa tới hoặc quá 60 ngày, mục không có hoặc đã lưu trữ, giá trị không khớp kiểu mục; câu có tiền tố \"Mục thứ N:\"",
+            ),
+            ...journalCommon,
+            "503": errorResponse("SERVICE_UNAVAILABLE: đổi mục Ốm / mệt mà chưa xếp được job tính lại điểm; nhật ký không đổi, thử lại sau"),
+          },
+        },
+      },
+      "/api/me/journal/days/{date}/skip": {
+        post: {
+          operationId: "skipJournalDay",
+          summary: "Bỏ qua ngày chưa điền (status skipped, không hỏi lại); gọi lại vẫn 200",
+          security: sessionSecurity,
+          requestParams: journalDateParam,
+          responses: {
+            "200": { description: "Ngày đã bỏ qua", ...json(JournalDaySchema) },
+            "400": errorResponse("VALIDATION_FAILED: ngày sai dạng, chưa tới hoặc quá 60 ngày"),
+            "409": errorResponse("CONFLICT: ngày đã có nhật ký nên không bỏ qua được"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/journal/days/{date}/suggestion": {
+        get: {
+          operationId: "getJournalDaySuggestion",
+          summary:
+            "Ngày gần nhất trước date đã điền, chỉ giữ mục đang bật và chưa lưu trữ, bỏ mục Ốm / mệt, giữ đúng liều đã ghi",
+          security: sessionSecurity,
+          requestParams: journalDateParam,
+          responses: {
+            "200": { description: "Ngày nguồn và các entry để chép", ...json(JournalDaySchema) },
+            "400": errorResponse("VALIDATION_FAILED: ngày sai dạng"),
+            "404": errorResponse("NOT_FOUND: chưa có ngày nào đã ghi nhật ký trước ngày này"),
+            ...journalCommon,
           },
         },
       },
