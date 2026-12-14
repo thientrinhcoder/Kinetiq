@@ -787,6 +787,1039 @@
         }
       }
     },
+    "/api/me/journal/items": {
+      "get": {
+        "operationId": "listJournalItems",
+        "summary": "Danh mục nhật ký của chính mình (mục chưa lưu trữ, theo sortOrder); lần đầu thì tạo bộ mục có sẵn",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Danh mục",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalItemListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createJournalItem",
+        "summary": "Thêm mục riêng; tối đa 60 mục mỗi người (gồm mục có sẵn và mục đã lưu trữ)",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJournalItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mục vừa thêm",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: đã đủ 60 mục",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/items/order": {
+      "put": {
+        "operationId": "reorderJournalItems",
+        "summary": "Sắp xếp lại danh mục; danh sách phải gồm đúng các mục chưa lưu trữ, không trùng",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderJournalItemsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Danh mục theo thứ tự mới",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalItemListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/items/{id}": {
+      "patch": {
+        "operationId": "updateJournalItem",
+        "summary": "Sửa một phần mục chưa lưu trữ; tên chỉ đổi ở mục riêng, nhóm và kiểu chỉ đổi ở mục riêng chưa có entry",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Mã mục nhật ký (UUID)"
+            },
+            "required": true,
+            "description": "Mã mục nhật ký (UUID)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJournalItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mục sau khi sửa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có mục này của người gọi, mục đã lưu trữ hoặc mã không phải UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: đổi nhóm hoặc kiểu của mục đã có entry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "archiveJournalItem",
+        "summary": "\"Xoá\" mục riêng bằng cách lưu trữ; entry cũ giữ nguyên",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "Mã mục nhật ký (UUID)"
+            },
+            "required": true,
+            "description": "Mã mục nhật ký (UUID)"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Đã lưu trữ"
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: không có mục này của người gọi, mục đã lưu trữ hoặc mã không phải UUID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: mục có sẵn không xoá được, chỉ tắt được",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/settings": {
+      "get": {
+        "operationId": "getJournalSettings",
+        "summary": "Giờ nhắc và tự hiện form; chưa lưu thì mặc định 22:00, bật",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cài đặt hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putJournalSettings",
+        "summary": "Thay cả hai cài đặt; giờ nhắc 18:00–23:30, bước 15 phút",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutJournalSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cài đặt sau khi lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/prompt": {
+      "get": {
+        "operationId": "getJournalPrompt",
+        "summary": "Lời nhắc theo giờ máy chủ (giờ Việt Nam): evening từ giờ nhắc tới 03:59, backfill cho hôm qua từ 04:00 tới giờ nhắc; null khi không cần hiện",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lời nhắc hoặc JSON null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalPrompt"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/days": {
+      "get": {
+        "operationId": "listJournalDays",
+        "summary": "Lịch sử nhật ký from…to (tối đa 62 ngày), mỗi ngày một phần tử, ngày chưa ghi là empty",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "type": "string",
+              "description": "Ngày đầu YYYY-MM-DD",
+              "example": "2026-11-15"
+            },
+            "required": true,
+            "description": "Ngày đầu YYYY-MM-DD"
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "type": "string",
+              "description": "Ngày cuối YYYY-MM-DD, không trước from",
+              "example": "2026-12-14"
+            },
+            "required": true,
+            "description": "Ngày cuối YYYY-MM-DD, không trước from"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Các ngày tăng dần",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDayListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: thiếu from hoặc to, from sau to, hoặc quá 62 ngày",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/days/{date}": {
+      "get": {
+        "operationId": "getJournalDay",
+        "summary": "Nhật ký một ngày; chưa ghi thì status empty",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-12"
+            },
+            "required": true,
+            "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nhật ký ngày",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: ngày sai dạng hoặc không có thật",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putJournalDay",
+        "summary": "Thay cả ngày trong một giao dịch (status filled); entry của mục riêng đã lưu trữ giữ nguyên. Ghi được trong 60 ngày tới ngày nhật ký hiện tại (trước 04:00 vẫn là hôm qua). Đổi mục Ốm / mệt thì xếp tính lại điểm từ ngày đó tới hôm nay",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-12"
+            },
+            "required": true,
+            "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutJournalDayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Nhật ký ngày sau khi lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: ngày chưa tới hoặc quá 60 ngày, mục không có hoặc đã lưu trữ, giá trị không khớp kiểu mục; câu có tiền tố \"Mục thứ N:\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE: đổi mục Ốm / mệt mà chưa xếp được job tính lại điểm; nhật ký không đổi, thử lại sau",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/days/{date}/skip": {
+      "post": {
+        "operationId": "skipJournalDay",
+        "summary": "Bỏ qua ngày chưa điền (status skipped, không hỏi lại); gọi lại vẫn 200",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-12"
+            },
+            "required": true,
+            "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ngày đã bỏ qua",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: ngày sai dạng, chưa tới hoặc quá 60 ngày",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: ngày đã có nhật ký nên không bỏ qua được",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/journal/days/{date}/suggestion": {
+      "get": {
+        "operationId": "getJournalDaySuggestion",
+        "summary": "Ngày gần nhất trước date đã điền, chỉ giữ mục đang bật và chưa lưu trữ, bỏ mục Ốm / mệt, giữ đúng liều đã ghi",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "date",
+            "schema": {
+              "type": "string",
+              "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam",
+              "example": "2026-12-12"
+            },
+            "required": true,
+            "description": "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ngày nguồn và các entry để chép",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: ngày sai dạng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: chưa có ngày nào đã ghi nhật ký trước ngày này",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/users": {
       "get": {
         "operationId": "listMembers",
@@ -2513,6 +3546,248 @@
           }
         }
       },
+      "CreateJournalItemRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "category": {
+            "$ref": "#/components/schemas/JournalCategory"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/JournalItemKind"
+          },
+          "defaultAmount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100000,
+                "multipleOf": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "JournalCategory": {
+        "type": "string",
+        "enum": [
+          "supplement",
+          "activity",
+          "tracking"
+        ]
+      },
+      "JournalItemKind": {
+        "type": "string",
+        "enum": [
+          "check",
+          "dose",
+          "quantity",
+          "scale",
+          "note"
+        ]
+      },
+      "JournalUnit": {
+        "type": "string",
+        "enum": [
+          "mg",
+          "g",
+          "mcg",
+          "IU",
+          "ml",
+          "vien",
+          "goi",
+          "tach",
+          "kcal"
+        ]
+      },
+      "ReorderJournalItemsRequest": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateJournalItemRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "category": {
+            "$ref": "#/components/schemas/JournalCategory"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/JournalItemKind"
+          },
+          "defaultAmount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100000,
+                "multipleOf": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutJournalSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "reminderTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "autoPrompt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reminderTime",
+          "autoPrompt"
+        ],
+        "additionalProperties": false
+      },
+      "PutJournalDayRequest": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryInput"
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "JournalEntryInput": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100000,
+                "multipleOf": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "additionalProperties": false
+      },
       "CreateMemberRequest": {
         "type": "object",
         "properties": {
@@ -2653,6 +3928,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SOURCE_NOT_CONNECTED",
+          "CONFLICT",
           "SERVICE_UNAVAILABLE",
           "FEATURE_DISABLED",
           "INTERNAL"
@@ -3141,6 +4417,241 @@
           "enabled",
           "dailyLimit",
           "remainingToday"
+        ],
+        "additionalProperties": false
+      },
+      "JournalItemListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "JournalItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/JournalCategory"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/JournalItemKind"
+          },
+          "defaultAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isPrivate": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "category",
+          "kind",
+          "defaultAmount",
+          "unit",
+          "enabled",
+          "isPrivate",
+          "sortOrder",
+          "archived"
+        ],
+        "additionalProperties": false
+      },
+      "JournalSettings": {
+        "type": "object",
+        "properties": {
+          "reminderTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "autoPrompt": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reminderTime",
+          "autoPrompt"
+        ],
+        "additionalProperties": false
+      },
+      "JournalPrompt": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "evening",
+                  "backfill"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "kind",
+              "date"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "JournalDayListResponse": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalDay"
+            }
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "JournalDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JournalDayStatus"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntry"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "status",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "JournalDayStatus": {
+        "type": "string",
+        "enum": [
+          "empty",
+          "filled",
+          "skipped"
+        ]
+      },
+      "JournalEntry": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "amount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JournalUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "itemId",
+          "amount",
+          "unit",
+          "value",
+          "text"
         ],
         "additionalProperties": false
       },

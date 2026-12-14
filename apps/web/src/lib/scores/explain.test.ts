@@ -8,6 +8,7 @@ import {
   describeQualityFlags,
   describeRecoveryCap,
   describeSleepNeed,
+  describeStrainTargetCap,
   explainComponent,
   formatComponentValue,
 } from "./explain";
@@ -121,7 +122,17 @@ describe("cờ chất lượng và trần an toàn", () => {
   });
 
   it.todo("trần Strain mục tiêu 10 khi Hồi phục đỏ: 'Không quá 10,0 vì Hồi phục ở dải đỏ'");
-  it.todo("trần Strain mục tiêu 8 kèm cờ cap_journal_sick: 'Không quá 8,0 vì nhật ký hôm nay ghi ốm hoặc mệt'");
+  it("trần do nhật ký ghi ốm không nói \"hôm nay\", nên đúng cả khi xem lại một ngày cũ", () => {
+    expect(describeRecoveryCap({ cap: 50, flags: ["cap_journal_sick"] })).toBe(
+      "Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt",
+    );
+    expect(
+      describeStrainTargetCap({
+        recovery: { ...scoreDayReadyFixture.recovery, cap: 50, flags: ["cap_journal_sick"] },
+        strain: { ...scoreDayReadyFixture.strain, target: { min: 6, max: 8, cap: 8 } },
+      }),
+    ).toBe("Không quá 8,0 vì nhật ký ghi ốm hoặc mệt");
+  });
   it.todo("nhiều cờ trần cùng lúc nối bằng dấu phẩy theo thứ tự cờ trong API");
 });
 

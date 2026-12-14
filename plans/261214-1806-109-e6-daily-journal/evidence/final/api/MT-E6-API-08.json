@@ -1,0 +1,292 @@
+{
+  "id": "MT-E6-API-08",
+  "title": "PUT và skip ngày mai, ngoài 60 ngày, sai dạng: 400; GET hôm nay chỉ đọc",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-14",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+    "body": {
+      "date": "2026-12-14",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "0506eebf-0e5e-4627-9e5e-af230a338bc1",
+          "amount": 1000,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "06afedc0-7413-4229-bf35-21c7fbb61e97",
+          "amount": 25,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+          "amount": 2,
+          "unit": "tach",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "Ngày mai 400; 2026-10-14 400; 2026-02-30 và 14-12-2026 400; skip ngày mai 400; GET 2026-12-14 200",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "ngày mai 2026-12-15: 400 ở date",
+      "ok": true
+    },
+    {
+      "name": "2026-10-14 (ngoài 60 ngày): 400 ở date",
+      "ok": true
+    },
+    {
+      "name": "2026-02-30: 400",
+      "ok": true
+    },
+    {
+      "name": "14-12-2026 sai dạng: 400",
+      "ok": true
+    },
+    {
+      "name": "skip ngày mai: 400",
+      "ok": true
+    },
+    {
+      "name": "GET 2026-12-14 chỉ đọc: 200",
+      "ok": true
+    }
+  ],
+  "notes": "Các lệnh ghi đều bị 400, không tạo dòng nào. 2026-12-14 (hôm nay) chỉ đọc.",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-15",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-10-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chỉ ghi hoặc sửa được nhật ký trong 60 ngày gần nhất."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-02-30",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/14-12-2026",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-15/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:11 GMT",
+        "body": {
+          "date": "2026-12-14",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "0506eebf-0e5e-4627-9e5e-af230a338bc1",
+              "amount": 1000,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "06afedc0-7413-4229-bf35-21c7fbb61e97",
+              "amount": 25,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+              "amount": 2,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

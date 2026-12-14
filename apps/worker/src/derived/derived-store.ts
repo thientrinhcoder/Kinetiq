@@ -7,6 +7,7 @@ import {
   derivedDays,
   hrSamples,
   profiles,
+  readSickDates,
   scores,
   sleeps,
   sourceHrProfiles,
@@ -19,7 +20,7 @@ import {
 import type { EnergyDay, StressDay } from "@kinetiq/contracts";
 import { ALGO_VERSION, VALIDITY, type EnergyCarry, type TimeInterval } from "@kinetiq/scoring";
 import { and, asc, between, desc, eq, gte, inArray, lt, max, min, sql } from "drizzle-orm";
-import { shiftDate, vnMidnight, type DerivedDataset, type DerivedSleep, type EnergyResult } from "./derived-compute.js";
+import { restingHrBaseline, shiftDate, vnMidnight, type DerivedDataset, type DerivedSleep, type EnergyResult } from "./derived-compute.js";
 
 const MIN_MS = 60_000;
 const DAY_MS = 24 * 60 * MIN_MS;
@@ -137,6 +138,8 @@ export async function loadDerivedDataset(
     .select({ date: dailyMetrics.metricDate, bpm: dailyMetrics.restingHrBpm })
     .from(dailyMetrics)
     .where(and(own(dailyMetrics), between(dailyMetrics.metricDate, lookFrom, today)));
+  // Ngày ốm theo nhật ký không vào nền nhịp nghỉ, cùng khoảng đọc với nhịp nghỉ.
+  const sickDates = await readSickDates(tx, userId, lookFrom, today);
   const localDate = sql<string>`to_char((${hrSamples.ts} at time zone 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD')`;
   const maxRows = await tx
     .select({ date: localDate, bpm: sql<number>`max(${hrSamples.bpm})`.mapWith(Number) })
@@ -180,7 +183,6 @@ export async function loadDerivedDataset(
       if (value !== null && value > 0) sleepNeedMin.set(r.date, value);
     }
   }
-  const { min: restMin, max: restMax } = VALIDITY.restingHrBpm;
   return {
     dataUntil,
     profile: {
@@ -193,9 +195,7 @@ export async function loadDerivedDataset(
     naps: napIntervals(napRows),
     activities: activityRows,
     samples: sampleRows,
-    restingHr: restingRows
-      .filter((r) => r.bpm !== null && r.bpm >= restMin && r.bpm <= restMax)
-      .map((r) => ({ date: r.date, value: r.bpm! })),
+    restingHr: restingHrBaseline(restingRows, sickDates),
     dailyMaxHr: new Map(maxRows.map((r) => [r.date, r.bpm])),
     recovery,
     sleepNeedMin,

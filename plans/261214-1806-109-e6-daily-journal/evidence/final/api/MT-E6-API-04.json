@@ -1,0 +1,123 @@
+{
+  "id": "MT-E6-API-04",
+  "title": "POST tên 41 ký tự (400) và đúng 40 ký tự (201)",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "QA Viên uống bổ sung sắt và axit folic c",
+      "category": "tracking",
+      "kind": "check"
+    }
+  },
+  "response": {
+    "status": 201,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "id": "20004c33-fc1d-4984-b4ac-e37e81470504",
+      "key": null,
+      "name": "QA Viên uống bổ sung sắt và axit folic c",
+      "category": "tracking",
+      "kind": "check",
+      "defaultAmount": null,
+      "unit": null,
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 23,
+      "archived": false
+    }
+  },
+  "expected": "41 ký tự → 400 câu tiếng Việt ở name; 40 ký tự → 201",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "độ dài 41 ký tự",
+      "ok": true
+    },
+    {
+      "name": "41 ký tự: 400 ở path name, câu tiếng Việt",
+      "ok": true
+    },
+    {
+      "name": "độ dài 40 ký tự",
+      "ok": true
+    },
+    {
+      "name": "40 ký tự: 201",
+      "ok": true
+    }
+  ],
+  "notes": "Mục 40 ký tự tạo ra: \"QA Viên uống bổ sung sắt và axit folic c\" (tracking, check).",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Viên uống bổ sung sắt và axit folic ca",
+          "category": "tracking",
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "name",
+                "message": "Tên mục phải có từ 1 đến 40 ký tự."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Viên uống bổ sung sắt và axit folic c",
+          "category": "tracking",
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 201,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "20004c33-fc1d-4984-b4ac-e37e81470504",
+          "key": null,
+          "name": "QA Viên uống bổ sung sắt và axit folic c",
+          "category": "tracking",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 23,
+          "archived": false
+        }
+      }
+    }
+  ]
+}

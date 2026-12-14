@@ -1,0 +1,135 @@
+{
+  "id": "MT-E6-API-26",
+  "title": "Kiểm lại MT-22: liều mặc định 0,001, 1,234 (PATCH) và 0,004 (POST)",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "QA Liều siêu nhỏ",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 0.004,
+      "unit": "mcg"
+    }
+  },
+  "response": {
+    "status": 400,
+    "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "defaultAmount",
+            "message": "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "Đều 400 với câu \"…phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân\", không tạo hay đổi gì",
+  "result": "PASS",
+  "notes": "PATCH {\"defaultAmount\":0.001} → 400 [{\"path\":\"defaultAmount\",\"message\":\"Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null.\"}] | PATCH {\"defaultAmount\":1.234} → 400 [{\"path\":\"defaultAmount\",\"message\":\"Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null.\"}] | POST {\"name\":\"QA Liều siêu nhỏ\",\"category\":\"supplement\",\"kind\":\"dose\",\"defaultAmount\":0.004,\"unit\":\"mcg\"} → 400 [{\"path\":\"defaultAmount\",\"message\":\"Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null.\"}] | Magie sau: 300",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 0.001
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 1.234
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Liều siêu nhỏ",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 0.004,
+          "unit": "mcg"
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "defaultAmount",
+                "message": "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

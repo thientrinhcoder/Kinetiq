@@ -1,0 +1,87 @@
+{
+  "id": "MT-E6-API-22",
+  "title": "Liều mặc định 0,001 khi sửa và thêm mục (cột default_amount)",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/items",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "QA Liều siêu nhỏ",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 0.004,
+      "unit": "mcg"
+    }
+  },
+  "response": {
+    "status": 500,
+    "date": "Mon, 14 Dec 2026 11:49:26 GMT",
+    "body": {
+      "error": {
+        "code": "INTERNAL",
+        "message": "Hệ thống đang gặp sự cố, vui lòng thử lại sau."
+      }
+    }
+  },
+  "expected": "400 câu tiếng Việt hoặc lưu đúng giá trị; không 500",
+  "result": "FAIL",
+  "notes": "PATCH {\"defaultAmount\":0.001} → 500 {\"code\":\"INTERNAL\",\"message\":\"Hệ thống đang gặp sự cố, vui lòng thử lại sau.\"} | POST {\"name\":\"QA Liều siêu nhỏ\",\"category\":\"supplement\",\"kind\":\"dose\",\"defaultAmount\":0.004,\"unit\":\"mcg\"} → 500 {\"code\":\"INTERNAL\",\"message\":\"Hệ thống đang gặp sự cố, vui lòng thử lại sau.\"} | Magie sau: 350; mục QA Liều siêu nhỏ có trong GET: false",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 0.001
+        }
+      },
+      "response": {
+        "status": 500,
+        "date": "Mon, 14 Dec 2026 11:49:26 GMT",
+        "body": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "Hệ thống đang gặp sự cố, vui lòng thử lại sau."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Liều siêu nhỏ",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 0.004,
+          "unit": "mcg"
+        }
+      },
+      "response": {
+        "status": 500,
+        "date": "Mon, 14 Dec 2026 11:49:26 GMT",
+        "body": {
+          "error": {
+            "code": "INTERNAL",
+            "message": "Hệ thống đang gặp sự cố, vui lòng thử lại sau."
+          }
+        }
+      }
+    }
+  ]
+}

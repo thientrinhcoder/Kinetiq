@@ -1,0 +1,426 @@
+{
+  "id": "MT-E6-API-27",
+  "title": "Số thập phân dễ lệch dấu phẩy động và biên trên 100.000",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "defaultAmount": 300
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+      "key": "magnesium",
+      "name": "Magie",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 300,
+      "unit": "mg",
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 1,
+      "archived": false
+    }
+  },
+  "expected": "Mọi giá trị 200 và lưu đúng; PATCH mặc định 4,35 → 200; trả Magie về 300 mg",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "liều 1.1: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 0.07: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 4.35: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 2.35: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 0.29: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 1.15: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 99999.99: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "liều 100000: 200 và lưu đúng",
+      "ok": true
+    },
+    {
+      "name": "PATCH mặc định 4,35 rồi về 300: 200",
+      "ok": true
+    }
+  ],
+  "notes": "Ngày 2026-12-05 kết thúc với Magie 100.000 mg (giá trị cuối). Magie mặc định 300 mg.",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 1.1
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 1.1,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.07
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.07,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 4.35
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 4.35,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 2.35
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 2.35,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.29
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 0.29,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 1.15
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 1.15,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 99999.99
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 99999.99,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 100000
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 100000,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 4.35
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 4.35,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 300
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 300,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        }
+      }
+    }
+  ]
+}

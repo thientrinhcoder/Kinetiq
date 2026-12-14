@@ -1,0 +1,188 @@
+{
+  "id": "MT-E6-API-25",
+  "title": "Kiểm lại MT-20: liều entry 0,001, 0,004, 1,234 và biên 0,01",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-03",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+          "amount": 0.01
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+    "body": {
+      "date": "2026-12-03",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+          "amount": 0.01,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "0,001, 0,004, 1,234 → 400 với câu \"…phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân\"; 0,01 → 200",
+  "result": "PASS",
+  "notes": "0.001 → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân.\"}] | 0.004 → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân.\"}] | 1.234 → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân.\"}] | 0.01 → 200 0.01",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.001
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.004
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 1.234
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-03",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.01
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:08 GMT",
+        "body": {
+          "date": "2026-12-03",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0.01,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "journal_entries ngày 2026-12-03 sau lượt kiểm",
+    "rows": "0.01|mg"
+  }
+}

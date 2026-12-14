@@ -1,0 +1,168 @@
+{
+  "id": "MT-E6-API-33",
+  "title": "Ghi rồi bỏ Ốm ở ngày cũ 2026-11-20 (25 ngày trước, trong 28 ngày)",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-11-20",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:07:03 GMT",
+    "body": {
+      "date": "2026-11-20",
+      "status": "filled",
+      "entries": []
+    }
+  },
+  "expected": "Mỗi lần đổi Ốm xếp một job recompute-scores có 2026-11-20 trong dates và kéo tới hôm nay 2026-12-14; sau khi thêm Ốm Hồi phục 2026-11-20 có cap_journal_sick, headline mới; sau khi bỏ thì hết cờ",
+  "result": "PASS",
+  "notes": "Ngày 2026-11-20 trước khi thử: empty, 0 entry. Lần bỏ Ốm gửi lại đúng các entry ban đầu; vì API không xoá được dòng ngày nên nếu ngày ban đầu empty thì nay thành filled rỗng (trạng thái cuối: filled, 0 entry).",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-11-20",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:56 GMT",
+        "body": {
+          "date": "2026-11-20",
+          "status": "empty",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-11-20",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:57 GMT",
+        "body": {
+          "date": "2026-11-20",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-11-20",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:07:00 GMT",
+        "body": {
+          "date": "2026-11-20",
+          "status": "filled",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-11-20",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:07:03 GMT",
+        "body": {
+          "date": "2026-11-20",
+          "status": "filled",
+          "entries": []
+        }
+      }
+    }
+  ],
+  "db": {
+    "recoveryBefore": "38.13|null|[\"provisional\"]",
+    "addSick": {
+      "job": "4d143c9c-176d-5a7f-ab5b-7712ab984d16|completed|28|2026-11-17|2026-12-14|true",
+      "recovery": "38.13|50|[\"provisional\", \"cap_journal_sick\"]",
+      "today": {
+        "status": 200,
+        "recovery": {
+          "value": 38,
+          "zone": "yellow",
+          "flags": [
+            "provisional",
+            "cap_journal_sick"
+          ]
+        },
+        "headline": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        }
+      }
+    },
+    "removeSick": {
+      "job": "40c56e27-b33c-5972-a4c5-f1e246e247c2|completed|28|2026-11-17|2026-12-14|true",
+      "recovery": "38.13|null|[\"provisional\"]",
+      "today": {
+        "status": 200,
+        "recovery": {
+          "value": 38,
+          "zone": "yellow",
+          "flags": [
+            "provisional"
+          ]
+        },
+        "headline": "Hồi phục vừa: tập nhẹ vùng 2",
+        "targetStrain": {
+          "min": 7.1,
+          "max": 10.1
+        }
+      }
+    },
+    "jobColumns": "id|state|số ngày|ngày đầu|ngày cuối|có chứa ngày thử"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "id": "MT-E6-API-11",
+  "title": "GET suggestion cho 2026-12-06: lấy entry gần nhất kèm liều",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-06/suggestion",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "date": "2026-12-05",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "amount": 350,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+          "amount": 1,
+          "unit": "tach",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "5497aa0d-9908-4439-b421-9a591058c388",
+          "amount": 1500,
+          "unit": "ml",
+          "value": null,
+          "text": null
+        },
+        {
+          "itemId": "5b286e7a-c338-4926-b0c8-96d1a4a3eca5",
+          "amount": null,
+          "unit": null,
+          "value": 4,
+          "text": null
+        },
+        {
+          "itemId": "7b66a4cf-a64f-4136-ac72-3475487fa9cc",
+          "amount": 5,
+          "unit": "g",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200, date 2026-12-05, entry là các entry đã ghi thuộc mục đang bật, Magie 350 mg dù mặc định nay 300 mg",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "HTTP 200",
+      "ok": true
+    },
+    {
+      "name": "ngày nguồn là 2026-12-05",
+      "ok": true
+    },
+    {
+      "name": "chỉ các entry thuộc mục đang bật của 12-05",
+      "ok": true
+    },
+    {
+      "name": "Magie giữ 350 mg dù mặc định đã đổi thành 300",
+      "ok": true
+    }
+  ],
+  "notes": "Bước đầu PATCH Magie mặc định 300 mg để kiểm 'liều theo entry, không theo mặc định hiện tại'. Ngày nguồn 2026-12-05 có 8 entry, 5 entry thuộc mục đang bật. Suggestion cho 2026-12-05 không chạy vì không có ngày nào trước đó.",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 300
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 300,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5497aa0d-9908-4439-b421-9a591058c388",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5b286e7a-c338-4926-b0c8-96d1a4a3eca5",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "7b66a4cf-a64f-4136-ac72-3475487fa9cc",
+              "amount": 5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "8c1aa130-de5e-4875-a45c-c7a7a5cc84f0",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Ngủ trưa 20 phút, chiều đi bộ quanh hồ Gươm 45 phút."
+            },
+            {
+              "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+              "amount": 1,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-06/suggestion",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "date": "2026-12-05",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+              "amount": 350,
+              "unit": "mg",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "aedced43-e885-43fc-91ce-031284a20041",
+              "amount": 1,
+              "unit": "tach",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "28b78da9-24c9-4efc-90bc-caa344f547f3",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5497aa0d-9908-4439-b421-9a591058c388",
+              "amount": 1500,
+              "unit": "ml",
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "5b286e7a-c338-4926-b0c8-96d1a4a3eca5",
+              "amount": null,
+              "unit": null,
+              "value": 4,
+              "text": null
+            },
+            {
+              "itemId": "7b66a4cf-a64f-4136-ac72-3475487fa9cc",
+              "amount": 5,
+              "unit": "g",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

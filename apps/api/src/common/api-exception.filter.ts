@@ -22,6 +22,7 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.UNAUTHORIZED]: "UNAUTHORIZED",
   [HttpStatus.FORBIDDEN]: "FORBIDDEN",
   [HttpStatus.NOT_FOUND]: "NOT_FOUND",
+  [HttpStatus.CONFLICT]: "CONFLICT",
   [HttpStatus.TOO_MANY_REQUESTS]: "RATE_LIMITED",
 };
 
@@ -32,6 +33,7 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   NOT_FOUND: "Không tìm thấy tài nguyên yêu cầu.",
   RATE_LIMITED: "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
   SOURCE_NOT_CONNECTED: "Bạn chưa kết nối nguồn dữ liệu.",
+  CONFLICT: "Thao tác không thực hiện được với trạng thái hiện tại của dữ liệu.",
   SERVICE_UNAVAILABLE: "Hệ thống tạm chưa sẵn sàng, vui lòng thử lại sau ít phút.",
   FEATURE_DISABLED: "Tính năng này chưa được bật trên Kinetiq này.",
   INTERNAL: "Hệ thống đang gặp sự cố, vui lòng thử lại sau.",

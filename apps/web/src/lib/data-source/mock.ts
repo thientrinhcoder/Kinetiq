@@ -12,6 +12,13 @@ import {
   type MetricValue,
   type ErrorCode,
   type ExtractLabResultsResponse,
+  type JournalDay,
+  type JournalEntry,
+  type JournalItem,
+  type JournalPrompt,
+  type JournalSettings,
+  DEFAULT_JOURNAL_SETTINGS,
+  JOURNAL_LIMITS,
   type LabExtractStatusResponse,
   type LabResult,
   type ManualBodyMeasurement,
@@ -56,6 +63,7 @@ import {
   trendWeightNoDataFixture,
 } from "@kinetiq/contracts/fixtures";
 import { ApiClientError } from "@/lib/api";
+import { getVnDateParts, toVnDateKey } from "@/lib/format";
 import type { MockScenario } from "./config";
 import type { DataSource } from "./types";
 
@@ -522,6 +530,128 @@ function findActivity(activityId: string): ActivityDetail {
   return activity;
 }
 
+// ---- Nhật ký hằng ngày -------------------------------------------------------------------------------------------
+
+type PresetSpec = Pick<JournalItem, "key" | "name" | "category" | "kind" | "defaultAmount" | "unit" | "enabled" | "isPrivate">;
+
+/** Bộ mục có sẵn như API tạo lần đầu (plan E6, quyết định PO mục 3). */
+const JOURNAL_PRESETS: readonly PresetSpec[] = [
+  { key: "zinc", name: "Kẽm", category: "supplement", kind: "dose", defaultAmount: 15, unit: "mg", enabled: false, isPrivate: false },
+  { key: "magnesium", name: "Magie", category: "supplement", kind: "dose", defaultAmount: 400, unit: "mg", enabled: false, isPrivate: false },
+  { key: "calcium", name: "Canxi", category: "supplement", kind: "dose", defaultAmount: 500, unit: "mg", enabled: false, isPrivate: false },
+  { key: "omega3", name: "Omega-3", category: "supplement", kind: "dose", defaultAmount: 1000, unit: "mg", enabled: false, isPrivate: false },
+  { key: "vitamin_d", name: "Vitamin D", category: "supplement", kind: "dose", defaultAmount: 1000, unit: "IU", enabled: false, isPrivate: false },
+  { key: "tea", name: "Trà", category: "supplement", kind: "dose", defaultAmount: 1, unit: "tach", enabled: false, isPrivate: false },
+  { key: "coffee", name: "Cà phê", category: "supplement", kind: "dose", defaultAmount: 1, unit: "tach", enabled: true, isPrivate: false },
+  { key: "alcohol", name: "Rượu bia", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: true, isPrivate: true },
+  { key: "stretching", name: "Giãn cơ", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: true, isPrivate: false },
+  { key: "massage", name: "Massage", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "meditation", name: "Thiền", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "physio", name: "Vật lý trị liệu", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "sex", name: "Quan hệ tình dục", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: false, isPrivate: true },
+  { key: "sauna", name: "Xông hơi", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "sick", name: "Ốm / mệt", category: "activity", kind: "check", defaultAmount: null, unit: null, enabled: true, isPrivate: false },
+  { key: "meal", name: "Bữa ăn", category: "tracking", kind: "quantity", defaultAmount: null, unit: "kcal", enabled: false, isPrivate: false },
+  { key: "water", name: "Nước", category: "tracking", kind: "quantity", defaultAmount: null, unit: "ml", enabled: false, isPrivate: false },
+  { key: "energy", name: "Năng lượng", category: "tracking", kind: "scale", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "mood", name: "Tâm trạng", category: "tracking", kind: "scale", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "soreness", name: "Đau cơ", category: "tracking", kind: "scale", defaultAmount: null, unit: null, enabled: false, isPrivate: false },
+  { key: "note", name: "Ghi chú", category: "tracking", kind: "note", defaultAmount: null, unit: null, enabled: false, isPrivate: true },
+];
+
+/** Tám mục bật trong ảnh thiết kế: Kẽm, Magie, Cà phê, Rượu bia, Giãn cơ, Ốm / mệt, Năng lượng, Nước. */
+const MOCK_JOURNAL_ENABLED = ["zinc", "magnesium", "coffee", "alcohol", "stretching", "sick", "energy", "water"];
+
+/** Lịch sử mẫu theo số ngày lùi từ ngày nhật ký hiện tại; ngày không có ở đây là `empty`. */
+const MOCK_JOURNAL_HISTORY: Record<number, "skipped" | Array<[key: string, amount?: number]>> = {
+  2: [["zinc", 15], ["magnesium", 400], ["coffee", 2], ["stretching"], ["energy", 4], ["water", 1800]],
+  3: [["zinc", 15], ["coffee", 1], ["stretching"], ["energy", 3], ["water", 1600]],
+  4: "skipped",
+  5: [["sick"], ["water", 2100], ["energy", 2], ["zinc", 15]],
+  6: [["sick"], ["zinc", 15], ["water", 1900], ["energy", 2], ["coffee", 1]],
+  7: [["zinc", 15], ["magnesium", 400], ["alcohol"], ["coffee", 2], ["energy", 3], ["water", 1500]],
+  8: [["coffee", 1], ["stretching"], ["energy", 4], ["water", 1500]],
+  10: [["zinc", 15], ["magnesium", 400], ["coffee", 2], ["stretching"], ["energy", 4], ["water", 2000]],
+  11: [["zinc", 15], ["coffee", 1], ["stretching"], ["energy", 4], ["water", 1700]],
+  12: "skipped",
+  13: [["zinc", 15], ["magnesium", 400], ["coffee", 1], ["stretching"], ["energy", 4], ["water", 1800]],
+};
+
+interface JournalMockStore {
+  items: JournalItem[];
+  /** Ngày đã ghi hoặc đã bỏ qua; ngày không có là `empty`. */
+  days: Map<string, JournalDay>;
+  settings: JournalSettings;
+  nextId: number;
+}
+
+const journalStores = new Map<MockScenario, JournalMockStore>();
+const DAY_MS_MOCK = 24 * 60 * 60 * 1000;
+
+function mockJournalId(index: number): string {
+  return `00000000-0000-4000-a000-${index.toString(16).padStart(12, "0")}`;
+}
+
+/** Ngày nhật ký hiện tại: từ 00:00 tới 03:59 giờ Việt Nam vẫn là hôm qua. */
+function mockJournalDate(now = Date.now()): string {
+  return getVnDateParts(now).hour < 4 ? toVnDateKey(now - DAY_MS_MOCK) : toVnDateKey(now);
+}
+
+function shiftDate(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS_MOCK).toISOString().slice(0, 10);
+}
+
+function initialJournalStore(scenario: MockScenario): JournalMockStore {
+  const fresh = scenario === "no-data";
+  const items = JOURNAL_PRESETS.map((preset, index): JournalItem => ({
+    ...preset,
+    id: mockJournalId(index + 1),
+    enabled: fresh ? preset.enabled : MOCK_JOURNAL_ENABLED.includes(preset.key ?? ""),
+    sortOrder: index + 1,
+    archived: false,
+  }));
+  const days = new Map<string, JournalDay>();
+  if (!fresh) {
+    const today = mockJournalDate();
+    const byKey = new Map(items.map((i) => [i.key, i]));
+    for (const [back, spec] of Object.entries(MOCK_JOURNAL_HISTORY)) {
+      const date = shiftDate(today, -Number(back));
+      if (spec === "skipped") {
+        days.set(date, { date, status: "skipped", entries: [] });
+        continue;
+      }
+      const entries = spec.flatMap(([key, amount]): JournalEntry[] => {
+        const item = byKey.get(key);
+        if (!item) return [];
+        const isScale = item.kind === "scale";
+        return [{ itemId: item.id, amount: isScale ? null : (amount ?? null), unit: isScale || amount === undefined ? null : item.unit, value: isScale ? (amount ?? null) : null, text: null }];
+      });
+      days.set(date, { date, status: "filled", entries });
+    }
+  }
+  return { items, days, settings: { ...DEFAULT_JOURNAL_SETTINGS }, nextId: items.length + 1 };
+}
+
+function journalError(status: number, code: ErrorCode, message: string): ApiClientError {
+  return new ApiClientError({ kind: "http", status, code, serverMessage: message });
+}
+
+function mockJournalPrompt(store: JournalMockStore, now = Date.now()): JournalPrompt {
+  const { hour, minute } = getVnDateParts(now);
+  const [remindHour = 22, remindMinute = 0] = store.settings.reminderTime.split(":").map(Number);
+  const today = toVnDateKey(now);
+  const statusOf = (date: string) => store.days.get(date)?.status ?? "empty";
+  if (hour < 4) {
+    const date = shiftDate(today, -1);
+    return store.settings.autoPrompt && statusOf(date) === "empty" ? { kind: "evening", date } : null;
+  }
+  if (hour * 60 + minute >= remindHour * 60 + remindMinute) {
+    return store.settings.autoPrompt && statusOf(today) === "empty" ? { kind: "evening", date: today } : null;
+  }
+  const yesterday = shiftDate(today, -1);
+  return statusOf(yesterday) === "empty" ? { kind: "backfill", date: yesterday } : null;
+}
+
 /** Nguồn dữ liệu mẫu: trả fixture của `@kinetiq/contracts`, không gọi mạng. */
 export function createMockDataSource({
   scenario = "ready",
@@ -563,6 +693,14 @@ export function createMockDataSource({
       bodyMeasurementStores.set(scenario, list);
     }
     return list;
+  };
+  const readJournal = (): JournalMockStore => {
+    let store = journalStores.get(scenario);
+    if (!store) {
+      store = initialJournalStore(scenario);
+      journalStores.set(scenario, store);
+    }
+    return store;
   };
   const readLabResults = (): LabResult[] => {
     let results = labResultStores.get(scenario);
@@ -735,6 +873,112 @@ export function createMockDataSource({
         bodyMeasurementStores.set(scenario, list.filter((m) => m.measureDate !== date));
       });
     },
+    getJournalItems: () => respondLater(() => readJournal().items.filter((i) => !i.archived).sort((a, b) => a.sortOrder - b.sortOrder)),
+    createJournalItem: (request) =>
+      respondLater(() => {
+        const store = readJournal();
+        if (store.items.length >= JOURNAL_LIMITS.itemsMax) {
+          throw journalError(409, "CONFLICT", "Đã đủ 60 mục. Lưu trữ mục không dùng để thêm mục mới.");
+        }
+        const created: JournalItem = {
+          id: mockJournalId(store.nextId),
+          key: null,
+          name: request.name.trim(),
+          category: request.category,
+          kind: request.kind,
+          defaultAmount: request.defaultAmount ?? null,
+          unit: request.unit ?? null,
+          enabled: request.enabled ?? true,
+          isPrivate: request.isPrivate ?? false,
+          sortOrder: Math.max(0, ...store.items.map((i) => i.sortOrder)) + 1,
+          archived: false,
+        };
+        store.nextId += 1;
+        store.items.push(created);
+        return created;
+      }),
+    updateJournalItem: (id, request) =>
+      respondLater(() => {
+        const store = readJournal();
+        const index = store.items.findIndex((i) => i.id === id && !i.archived);
+        const current = store.items[index];
+        if (!current) throw journalError(404, "NOT_FOUND", "Không tìm thấy mục nhật ký này.");
+        const next: JournalItem = { ...current, ...request, name: current.key === null ? (request.name ?? current.name) : current.name };
+        store.items[index] = next;
+        return next;
+      }),
+    reorderJournalItems: async (request) => {
+      await respondLater(() => {
+        const store = readJournal();
+        const order = new Map(request.ids.map((id, index) => [id, index + 1]));
+        store.items = store.items.map((i) => ({ ...i, sortOrder: order.get(i.id) ?? i.sortOrder }));
+      });
+    },
+    archiveJournalItem: async (id) => {
+      await respondLater(() => {
+        const store = readJournal();
+        const current = store.items.find((i) => i.id === id && !i.archived);
+        if (!current) throw journalError(404, "NOT_FOUND", "Không tìm thấy mục nhật ký này.");
+        if (current.key !== null) throw journalError(409, "CONFLICT", "Mục có sẵn không lưu trữ được, chỉ tắt được.");
+        current.archived = true;
+        current.enabled = false;
+      });
+    },
+    getJournalSettings: () => respondLater(() => readJournal().settings),
+    saveJournalSettings: (request) =>
+      respondLater(() => {
+        const store = readJournal();
+        store.settings = { reminderTime: request.reminderTime, autoPrompt: request.autoPrompt };
+        return store.settings;
+      }),
+    getJournalDays: ({ from, to }) =>
+      respondLater(() => {
+        const store = readJournal();
+        const days: JournalDay[] = [];
+        for (let date = from; date <= to; date = shiftDate(date, 1)) {
+          days.push(store.days.get(date) ?? { date, status: "empty", entries: [] });
+        }
+        return days;
+      }),
+    getJournalDay: (date) => respondLater(() => readJournal().days.get(date) ?? { date, status: "empty", entries: [] }),
+    saveJournalDay: (date, request) =>
+      respondLater(() => {
+        const store = readJournal();
+        if (date > mockJournalDate()) throw journalError(400, "VALIDATION_FAILED", "Chưa ghi được nhật ký cho ngày trong tương lai.");
+        const byId = new Map(store.items.filter((i) => !i.archived).map((i) => [i.id, i]));
+        const entries = request.entries.map((input): JournalEntry => {
+          const item = byId.get(input.itemId);
+          if (!item) throw journalError(400, "VALIDATION_FAILED", "Mục nhật ký không còn trong danh mục.");
+          const amount = item.kind === "dose" ? (input.amount ?? item.defaultAmount) : (input.amount ?? null);
+          return {
+            itemId: item.id,
+            amount,
+            unit: amount === null ? null : (input.unit ?? item.unit),
+            value: input.value ?? null,
+            text: input.text ?? null,
+          };
+        });
+        const saved: JournalDay = { date, status: "filled", entries };
+        store.days.set(date, saved);
+        return saved;
+      }),
+    skipJournalDay: async (date) => {
+      await respondLater(() => {
+        const store = readJournal();
+        if (store.days.get(date)?.status === "filled") throw journalError(409, "CONFLICT", "Ngày này đã có nhật ký.");
+        store.days.set(date, { date, status: "skipped", entries: [] });
+      });
+    },
+    getJournalSuggestion: (date) =>
+      respondLater(() => {
+        const store = readJournal();
+        const enabled = new Set(store.items.filter((i) => i.enabled && !i.archived).map((i) => i.id));
+        const latest = [...store.days.values()]
+          .filter((d) => d.status === "filled" && d.date < date)
+          .sort((a, b) => b.date.localeCompare(a.date))[0];
+        return latest ? { ...latest, entries: latest.entries.filter((e) => enabled.has(e.itemId)) } : null;
+      }),
+    getJournalPrompt: () => respondLater(() => mockJournalPrompt(readJournal())),
     getLabResults: () => respondLater(() => sortLabResults(readLabResults())),
     createLabResults: (request) =>
       respondLater(() => {

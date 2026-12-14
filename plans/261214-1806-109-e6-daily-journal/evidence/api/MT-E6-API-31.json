@@ -1,0 +1,32 @@
+{
+  "id": "MT-E6-API-31",
+  "title": "Skip ngày đã điền 2026-12-05 sau khi sửa",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/days/2026-12-05/skip",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 409,
+    "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+    "body": {
+      "error": {
+        "code": "CONFLICT",
+        "message": "Ngày này đã có nhật ký nên không bỏ qua được.",
+        "details": [
+          {
+            "path": "date",
+            "message": "Ngày này đã có nhật ký nên không bỏ qua được."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "409, error.code = CONFLICT",
+  "result": "PASS",
+  "notes": "{\"code\":\"CONFLICT\",\"message\":\"Ngày này đã có nhật ký nên không bỏ qua được.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày này đã có nhật ký nên không bỏ qua được.\"}]}"
+}

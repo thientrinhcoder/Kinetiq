@@ -1,0 +1,90 @@
+{
+  "id": "MT-E6-API-16",
+  "title": "Không đăng nhập gọi route nhật ký",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/prompt",
+    "headers": {
+      "origin": "http://localhost:4211"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 401,
+    "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  },
+  "expected": "401 cho mọi route",
+  "result": "PASS",
+  "notes": "GET /api/me/journal/items → 401; PUT /api/me/journal/days/2026-12-01 → 401; GET /api/me/journal/prompt → 401",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-01",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/prompt",
+        "headers": {
+          "origin": "http://localhost:4211"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    }
+  ]
+}

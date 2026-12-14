@@ -1,0 +1,143 @@
+{
+  "id": "MT-E6-API-17",
+  "title": "GET lịch sử ngày: khoảng quá 62 ngày, from > to, thiếu to",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days?from=2026-12-01",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "from",
+            "message": "Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 62 ngày."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "66 ngày → 400; đúng 62 ngày → 200 với 62 phần tử; from > to → 400; thiếu to → 400",
+  "result": "PASS",
+  "notes": "/api/me/journal/days?from=2026-10-01&to=2026-12-05 → 400; /api/me/journal/days?from=2026-10-05&to=2026-12-05 → 200; /api/me/journal/days?from=2026-12-05&to=2026-12-01 → 400; /api/me/journal/days?from=2026-12-01 → 400",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days?from=2026-10-01&to=2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "from",
+                "message": "Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 62 ngày."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days?from=2026-10-05&to=2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "daysCount": 62,
+          "first": {
+            "date": "2026-10-05",
+            "status": "empty",
+            "entries": []
+          },
+          "last": {
+            "date": "2026-12-05",
+            "status": "empty",
+            "entries": []
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days?from=2026-12-05&to=2026-12-01",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "from",
+                "message": "Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 62 ngày."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days?from=2026-12-01",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "from",
+                "message": "Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 62 ngày."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

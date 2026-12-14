@@ -1,0 +1,26 @@
+{
+  "id": "MT-E6-API-15",
+  "title": "GET suggestion khi chưa có ngày nào đã điền",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-05/suggestion",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "date": "Mon, 14 Dec 2026 11:47:46 GMT",
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Chưa có ngày nào đã ghi nhật ký trước ngày này để dùng lại."
+      }
+    }
+  },
+  "expected": "404, câu tiếng Việt",
+  "result": "PASS",
+  "notes": "Chạy trước mọi PUT ngày; DB journal_days của admin có 0 dòng"
+}

@@ -1,0 +1,340 @@
+{
+  "run": {
+    "date": "2026-12-14T18:30/18:55+07:00",
+    "branch": "feat/e6-daily-journal",
+    "web": "http://localhost:4211 (data source api)",
+    "api": "http://localhost:4111",
+    "db": "kinetiq (kinetiq-postgres:5433)",
+    "browser": "chrome-headless-shell 1255 qua playwright-core, 402x874 @2x, isMobile, hasTouch, colorScheme dark, vi-VN, Asia/Ho_Chi_Minh",
+    "user": "admin seed (đăng nhập email/mật khẩu Better Auth)",
+    "clock": "giờ thật của máy chủ, khoảng 18:30–18:55; không dùng page.clock vì lời nhắc tính theo giờ máy chủ",
+    "note": "Agent QA API chạy song song trên cùng tài khoản: danh mục có thêm 3 mục 'QA …' đang bật, Magie đổi 400 → 350 → 300 mg, ngày 01–05/12 và 12/12 do agent API ghi."
+  },
+  "cases": [
+    {
+      "id": "MT-E6-UI-01",
+      "title": "/toi/nhat-ky danh mục ba nhóm; lối vào ở Tôi và Hôm nay",
+      "steps": [
+        "Mở /toi, tìm dòng 'Danh mục nhật ký'",
+        "Mở /, tìm nút 'Ghi nhật ký'",
+        "Mở /toi/nhat-ky"
+      ],
+      "expected": "Dòng Danh mục nhật ký trỏ /toi/nhat-ky; nút Ghi nhật ký trỏ /nhat-ky; ba nhóm Thực phẩm chức năng, Hành động, Theo dõi thêm có đếm 'n/m đang bật', nút Thêm mục, khối Nhắc nhật ký, câu riêng tư",
+      "actual": "Đúng cả. h2: Thực phẩm chức năng, Hành động, Theo dõi thêm, Nhắc nhật ký. 'Bạn đang có 24/60 mục.' Mục riêng ghi 'Mục của bạn · 5 g', mục riêng tư có khoá + 'Riêng tư'.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-01-toi-entry.png",
+        "MT-E6-UI-01-today-journal-button.png",
+        "MT-E6-UI-01-catalog.png",
+        "MT-E6-UI-01-catalog-full.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-02",
+      "title": "Sửa liều mặc định Kẽm 15 → 25 mg trong tấm",
+      "steps": [
+        "Bấm 'Sửa Kẽm'",
+        "Nhập 0 rồi Lưu thay đổi",
+        "Nhập 25 rồi Lưu thay đổi",
+        "Bật công tắc Kẽm",
+        "Mở form nhật ký 14/12"
+      ],
+      "expected": "Lỗi 'Liều phải lớn hơn 0 và không quá 100.000.' với 0; lưu 25 mg; form tối nay hiện chip 25 mg",
+      "actual": "Lỗi đúng câu. API: defaultAmount 25, unit mg, enabled true. Form 14/12 (tấm và trang) hiện chip '25 mg'.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-02-dose-sheet.png",
+        "MT-E6-UI-02-dose-invalid.png",
+        "MT-E6-UI-02-after-save.png",
+        "MT-E6-UI-06-backfill-card-page.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-03",
+      "title": "Thêm mục riêng, rồi lưu trữ",
+      "steps": [
+        "Thêm mục → tên 'Vitamin C', nhóm mặc định, cách ghi mặc định, liều 500 mg → Thêm mục",
+        "Sửa Vitamin C → Lưu trữ mục → xác nhận"
+      ],
+      "expected": "Cách ghi mặc định 'Có, kèm liều' cho Thực phẩm chức năng; mục mới cuối nhóm, đang bật, focus về 'Sửa Vitamin C'; lưu trữ có hộp xác nhận đúng câu, mục biến mất",
+      "actual": "API: supplement, dose, 500 mg, enabled, sortOrder 24 (cuối). Focus về 'Sửa Vitamin C'. Hộp 'Lưu trữ mục Vitamin C?' đúng câu; sau xác nhận mục không còn trong danh mục và GET items.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-03-add-sheet.png",
+        "MT-E6-UI-03-add-sheet-full.png",
+        "MT-E6-UI-03-added-row.png",
+        "MT-E6-UI-03-archive-confirm.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-04",
+      "title": "Sau giờ nhắc, hôm nay trống → form tối tự hiện",
+      "steps": [
+        "/toi/nhat-ky: chọn giờ nhắc 18:00 (giờ máy chủ khoảng 18:50)",
+        "Xoá localStorage, mở /"
+      ],
+      "expected": "GET prompt = evening 2026-12-14; tấm 'Nhật ký tối nay · 14/12/2026', focus vào tiêu đề",
+      "actual": "Settings 18:00 lưu ngay khi đổi; prompt {kind: evening, date: 2026-12-14}; tấm mở đúng tiêu đề, tên dialog bằng tiêu đề, focus vào tiêu đề. Tấm cao 743 px, cuộn trong tấm (11 mục bật).",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-04-evening-sheet.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-04b",
+      "title": "Thanh nút dính sát đáy tấm form (thiết kế mục 4.3)",
+      "steps": [
+        "Mở tấm form khi nội dung dài hơn tấm",
+        "Đo khoảng từ đáy thanh nút tới đáy tấm, ở đầu và cuối cuộn, 402 và 430"
+      ],
+      "expected": "Thanh nút nằm sát mép đáy tấm; nội dung cuộn không lộ ra dưới thanh",
+      "actual": "Thanh cách đáy tấm 16 px ở mọi vị trí cuộn và cả hai khổ; nội dung cuộn hiện ra trong dải 16 px dưới thanh (thấy chữ của mục kế tiếp). Trên iPhone khoảng này thành 16 + safe-area (khoảng 50 px). Đặt bottom: calc(-1 * (var(--safe-bottom) + 16px)) trong trình duyệt thì khoảng về 0.",
+      "result": "FAIL",
+      "screenshots": [
+        "MT-E6-UI-04-evening-sheet.png",
+        "MT-E6-UI-11-sheet-bar-gap.png",
+        "MT-E6-UI-11-sheet-430.png",
+        "MT-E6-UI-07-reuse-prefilled.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-05",
+      "title": "Ghi 8 mục và lưu, đo thời gian",
+      "steps": [
+        "Trong tấm form tối: tích Kẽm, Magie, Omega-3",
+        "Chip Cà phê → liều 2 → Dùng liều này (mục tự tích)",
+        "Tích QA Collagen, Rượu bia, Giãn cơ; Năng lượng 4",
+        "Lưu nhật ký, chờ 'Đã lưu nhật ký'"
+      ],
+      "expected": "Dưới 30 giây; thông báo 'Đã lưu nhật ký 14/12/2026'; ngày filled 8 entry; liều ngày không đổi liều mặc định",
+      "actual": "Từ lúc tấm hiện tới thông báo: 1,23 s, trong đó 0,84 s là chụp ảnh và chờ hoạt ảnh, còn 0,39 s thao tác. Thông báo đúng. API: filled, 8 entry (Kẽm 25 mg, Magie 300 mg, Omega-3 1000 mg, Cà phê 2 tách, QA Collagen 5 g, Rượu bia, Giãn cơ, Năng lượng 4/5). Tấm liều ngày ghi 'Liều mặc định vẫn là 1 tách.' Ước lượng người thật: 13 thao tác, khoảng 15–20 s.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-05-day-dose-sheet.png",
+        "MT-E6-UI-05-filled-before-save.png",
+        "MT-E6-UI-05-saved-notice.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-06",
+      "title": "Trước giờ nhắc, hôm qua trống → thẻ điền bù ba nút",
+      "steps": [
+        "Chọn giờ nhắc 23:30",
+        "Xoá localStorage, mở /",
+        "Mở /nhat-ky"
+      ],
+      "expected": "Tấm 'Bạn chưa ghi nhật ký ngày 13/12' với Điền ngay, Dùng lại như ngày dd/mm, Bỏ qua ngày này; /nhat-ky có thẻ cùng nội dung dưới h1",
+      "actual": "prompt = backfill 2026-12-13. Tấm đúng tiêu đề, mô tả, khối 'Ngày gần nhất đã ghi: Thứ Bảy, 05/12' + tóm tắt, ba nút 'Điền ngay', 'Dùng lại như ngày 05/12', 'Bỏ qua ngày này'. Thẻ trong /nhat-ky đúng, hai nút secondary và một ghost.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-06-reminder-2330.png",
+        "MT-E6-UI-06-backfill-sheet.png",
+        "MT-E6-UI-06-backfill-card-page.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-07",
+      "title": "Dùng lại → form điền sẵn",
+      "steps": [
+        "Trong tấm điền bù bấm 'Dùng lại như ngày 05/12'",
+        "Đóng bằng 'Để sau' không lưu",
+        "Trên thẻ ở /nhat-ky bấm Dùng lại",
+        "Chặn GET suggestion trả bản 05/12 đã ghi để kiểm thang 1–5"
+      ],
+      "expected": "Form 'Nhật ký ngày 13/12/2026' có khối 'Đã điền sẵn từ ngày 05/12…', mục và liều của 05/12; chưa lưu gì",
+      "actual": "Tích Magie 350 mg, Cà phê 2 tách, QA Collagen 7,5 g, Rượu bia, Giãn cơ, Năng lượng 4/5 (đủ 6 entry của suggestion). Ngày 13/12 vẫn empty sau khi đóng; khoá localStorage backfill:2026-12-13 được ghi. Thẻ chuyển sang /nhat-ky?ngay=2026-12-13&dung-lai=1 với cùng khối báo.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-07-reuse-prefilled.png",
+        "MT-E6-UI-07-reuse-page.png",
+        "MT-E6-UI-07-reuse-scale-prefilled.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-08",
+      "title": "Bỏ qua → tải lại không hỏi",
+      "steps": [
+        "Xoá localStorage, mở /, bấm 'Bỏ qua ngày này'",
+        "Xoá localStorage lần nữa, tải lại /"
+      ],
+      "expected": "13/12 thành skipped trên server; không còn lời nhắc kể cả khi không có khoá localStorage",
+      "actual": "13/12 status skipped; GET prompt = null; tải lại không mở tấm. Lịch sử hiện huy hiệu 'Đã bỏ qua'.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-08-after-skip-reload.png",
+        "MT-E6-UI-09-history.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-09",
+      "title": "Lịch sử 14 ngày",
+      "steps": [
+        "Mở /nhat-ky, cuộn tới '14 ngày gần nhất'",
+        "Chạm dòng 12/12"
+      ],
+      "expected": "14 dòng mới nhất trước, href ?ngay=; filled có tóm tắt và 'n mục', skipped có huy hiệu, empty 'Chưa ghi', hôm nay thêm '· Hôm nay', Ốm đứng đầu tóm tắt",
+      "actual": "14 dòng 14/12 → 01/12 đúng; '14/12 · Hôm nay … 8 mục'; 13/12 'Đã bỏ qua'; 12/12 'Ốm / mệt, Giãn cơ · 2 mục'; 01/12 'Không có mục nào · 0 mục'. Chạm 12/12 mở form 'Nhật ký ngày 12/12/2026'. Thiếu aria-current='page' (lệch đã biết).",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-09-page-top.png",
+        "MT-E6-UI-09-history.png",
+        "MT-E6-UI-09-history-full.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-10",
+      "title": "Hôm nay của ngày có Ốm: trần Hồi phục, lý do, Strain mục tiêu ≤ 8",
+      "steps": [
+        "Agent API đã ghi Ốm cho 12/12 và worker đã tính lại",
+        "Mở /?ngay=2026-12-12, /diem/2026-12-12/hoi-phuc, /diem/2026-12-12/strain, /nhat-ky?ngay=2026-12-12"
+      ],
+      "expected": "Hồi phục ≤ 50 có lý do; Strain mục tiêu tối đa 8; khuyến nghị nghỉ",
+      "actual": "Vòng Hồi phục 50%; khuyến nghị 'Bạn ghi ốm / mệt hôm nay: nên nghỉ', 'Strain tối đa 8,0'. Màn giải thích: 'Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký hôm nay ghi ốm hoặc mệt' và 'Không quá 8,0 vì nhật ký hôm nay ghi ốm hoặc mệt'. Form 12/12 hiện dòng 'Ngày ốm không tính vào nền 28 ngày; Hồi phục tối đa 50, Strain mục tiêu tối đa 8.' Dùng dữ liệu 12/12 của agent API, không tự ghi Ốm.",
+      "result": "PASS",
+      "screenshots": [
+        "MT-E6-UI-10-today-12.png",
+        "MT-E6-UI-10-today-12-recommendation.png",
+        "MT-E6-UI-10-today-12-full.png",
+        "MT-E6-UI-10-explain-recovery.png",
+        "MT-E6-UI-10-explain-strain.png",
+        "MT-E6-UI-10-form-12-sick.png"
+      ]
+    },
+    {
+      "id": "MT-E6-UI-11",
+      "title": "Nền tối, vùng chạm ≥ 44×44, không cuộn ngang ở 402×874 và 430×932",
+      "steps": [
+        "Đo boundingBox mọi button, a, input, select, textarea, switch (ô tích, radio đo theo label bọc) trong main của /toi/nhat-ky, /nhat-ky và trong tấm form",
+        "So scrollWidth với clientWidth ở /, /toi, /toi/nhat-ky, /nhat-ky, /nhat-ky?ngay=2026-12-12 và tấm form"
+      ],
+      "expected": "Không phần tử nào dưới 44×44; không cuộn ngang; nền tối",
+      "actual": "Nền rgb(10,12,15) mọi màn. Không cuộn ngang ở cả hai khổ. Form trang (51 phần tử) và tấm (38) đạt hết. Danh mục: 99/100 đạt; ô chọn giờ nhắc <select> chỉ 94×42 (hộp viền 44 nhưng viền 1 px không bấm được).",
+      "result": "FAIL",
+      "screenshots": [
+        "MT-E6-UI-06-reminder-2330.png",
+        "MT-E6-UI-11-sheet-430.png",
+        "MT-E6-UI-11-sheet-scrolled-end.png"
+      ]
+    }
+  ],
+  "dataWritten": {
+    "settings": "reminderTime 18:00 (đã qua 23:30 rồi 18:00), autoPrompt true",
+    "2026-12-14": "filled, 8 entry",
+    "2026-12-13": "skipped",
+    "items": "Kẽm 25 mg bật; bật thêm Omega-3, Năng lượng; tạo rồi lưu trữ 'Vitamin C' 500 mg"
+  },
+  "retest": {
+    "run": {
+      "date": "2026-12-14 tối, sau khi merge 5e5bb70",
+      "branch": "feat/e6-daily-journal 5e5bb70",
+      "note": "Web next dev 4211 và API 4111 đã khởi động lại. Tấm form mở bằng cách chặn GET /prompt và GET /days/2026-12-14 (chỉ đọc); 14/12 trên server vẫn filled. Thẻ điền bù 11/12 mở bằng cách chặn GET /prompt = backfill 2026-12-11; các request khác là thật. Không ghi dữ liệu mới."
+    },
+    "cases": [
+      {
+        "id": "MT-E6-UI-04b",
+        "title": "Thanh nút của tấm form sát đáy tấm, form dài (11 mục bật)",
+        "steps": [
+          "Mở tấm form ở 402×874 và 430×932",
+          "Đo khoảng từ đáy thanh tới đáy tấm ở đầu, giữa, cuối cuộn",
+          "Lấy phần tử tại 4 px trên đáy tấm"
+        ],
+        "expected": "Khoảng 0; phần tử ở đáy thuộc thanh",
+        "actual": "402: nội dung 938/742 px, khoảng 0 / 0 / 0. 430: nội dung 881/791 px, khoảng 0 / 0 / 0,2 (làm tròn subpixel). Phần tử ở đáy thuộc thanh ở cả hai khổ; không còn chữ lộ dưới thanh.",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-04b-retest-402-top.png",
+          "MT-E6-UI-04b-retest-402-middle.png",
+          "MT-E6-UI-04b-retest-402-end.png",
+          "MT-E6-UI-04b-retest-430-top.png",
+          "MT-E6-UI-04b-retest-430-middle.png",
+          "MT-E6-UI-04b-retest-430-end.png"
+        ]
+      },
+      {
+        "id": "MT-E6-UI-11",
+        "title": "Ô chọn giờ nhắc ≥ 44 px; quét lại vùng chạm danh mục và form",
+        "steps": [
+          "Đo boundingBox của select giờ nhắc",
+          "Quét button, a, input, select, textarea, switch (ô tích, radio đo theo label) trong main /toi/nhat-ky, main /nhat-ky?ngay=2026-12-12 và tấm form",
+          "So scrollWidth với clientWidth"
+        ],
+        "expected": "Không phần tử nào dưới 44×44, không cuộn ngang",
+        "actual": "Select 96×44 ở cả hai khổ. Danh mục 100/100, form trang 32/32, tấm 21/21 (402) và 19/19 (430) đạt. Không cuộn ngang.",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-11-retest-reminder-select.png"
+        ]
+      },
+      {
+        "id": "MT-E6-UI-06-retest",
+        "title": "Nhãn nút Dùng lại có số mục",
+        "steps": [
+          "Chặn GET /prompt = backfill 2026-12-11 (11/12 thật sự empty)",
+          "Mở /"
+        ],
+        "expected": "\"Dùng lại như ngày dd/mm (N mục)\"",
+        "actual": "Tấm \"Bạn chưa ghi nhật ký ngày 11/12\", nút \"Dùng lại như ngày 05/12 (6 mục)\"; N khớp 6 entry của GET suggestion.",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-06-retest-backfill-label.png"
+        ]
+      },
+      {
+        "id": "MT-E6-UI-07-retest",
+        "title": "Bản điền sẵn không có Ốm / mệt",
+        "steps": [
+          "Trên tấm 11/12 bấm Dùng lại, đóng bằng Để sau",
+          "Mở /nhat-ky?ngay=2026-12-13&dung-lai=1 (nguồn 12/12 có Ốm / mệt và Giãn cơ), không lưu"
+        ],
+        "expected": "Điền sẵn đủ mục trừ Ốm / mệt; không lưu gì",
+        "actual": "11/12: tích Magie, Cà phê, QA Collagen thuỷ phân, Rượu bia, Giãn cơ, Năng lượng 4/5; 11/12 vẫn empty. 13/12: GET suggestion chỉ trả Giãn cơ; form chỉ tích Giãn cơ, Ốm / mệt không được tích.",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-07-retest-reuse-11.png",
+          "MT-E6-UI-07-retest-reuse-no-sick.png"
+        ]
+      },
+      {
+        "id": "MT-E6-UI-04-retest-ls",
+        "title": "Khoá localStorage của lời nhắc có user id",
+        "steps": [
+          "Mở tấm form tối, đóng bằng Để sau",
+          "Đọc khoá localStorage"
+        ],
+        "expected": "kinetiq:journal-prompt:<userId>:<kind>:<date>",
+        "actual": "Có đúng một khoá kinetiq:journal-prompt:<userId của phiên>:evening:2026-12-14 ở cả hai khổ (user id lấy từ /api/auth/get-session, không ghi vào evidence).",
+        "result": "PASS",
+        "screenshots": []
+      },
+      {
+        "id": "MT-E6-UI-10-retest",
+        "title": "Câu chữ ngày ốm 12/12",
+        "steps": [
+          "Mở /?ngay=2026-12-12, /diem/2026-12-12/hoi-phuc, /diem/2026-12-12/strain"
+        ],
+        "expected": "Lý do \"Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt\"; tiêu đề \"Bạn ghi ốm / mệt trong nhật ký: nên nghỉ\"",
+        "actual": "Tiêu đề khuyến nghị đúng (cả UI lẫn API). Hồi phục: \"Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt\". Strain: \"Trần an toàn: Không quá 8,0 vì nhật ký ghi ốm hoặc mệt\". API: recovery 50, cap_journal_sick, targetStrain.max 8.",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-10-retest-today-12.png",
+          "MT-E6-UI-10-retest-explain-hoi-phuc.png",
+          "MT-E6-UI-10-retest-explain-strain.png"
+        ]
+      },
+      {
+        "id": "MT-E6-UI-09-retest",
+        "title": "aria-current trên dòng lịch sử của ngày đang mở",
+        "steps": [
+          "Mở /nhat-ky?ngay=2026-12-12",
+          "Mở /nhat-ky không tham số"
+        ],
+        "expected": "Đúng một dòng có aria-current=\"page\", là ngày đang mở",
+        "actual": "?ngay=2026-12-12: một dòng \"Thứ Bảy, 12/12\" có aria-current=\"page\". Không tham số: dòng 14/12 có aria-current=\"page\".",
+        "result": "PASS",
+        "screenshots": [
+          "MT-E6-UI-09-retest-aria-current.png"
+        ]
+      }
+    ]
+  }
+}

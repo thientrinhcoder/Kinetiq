@@ -1,0 +1,110 @@
+{
+  "id": "MT-E6-API-26",
+  "title": "Liều mặc định biên 0,01: 200, rồi trả về 300 mg",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "defaultAmount": 300
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+      "key": "magnesium",
+      "name": "Magie",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 300,
+      "unit": "mg",
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 1,
+      "archived": false
+    }
+  },
+  "expected": "200 cho 0,01, trả lại 300",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "defaultAmount biên 0,01: 200",
+      "ok": true
+    },
+    {
+      "name": "trả lại 300: 200",
+      "ok": true
+    }
+  ],
+  "notes": "Kiểm biên đối xứng với MT-22. Magie về 300 mg.",
+  "steps": [
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 0.01
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 0.01,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "defaultAmount": 300
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "key": "magnesium",
+          "name": "Magie",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 300,
+          "unit": "mg",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 1,
+          "archived": false
+        }
+      }
+    }
+  ]
+}

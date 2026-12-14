@@ -4,6 +4,10 @@ import { PasswordService } from "../auth/password.service.js";
 import { LAB_EXTRACT_CONFIG, readLabExtractConfig, type LabExtractConfig } from "./lab-extract.config.js";
 import { BodyMeasurementsController } from "./body-measurements.controller.js";
 import { BodyMeasurementsService } from "./body-measurements.service.js";
+import { JournalDaysController } from "./journal-days.controller.js";
+import { JournalDaysService } from "./journal-days.service.js";
+import { JournalItemsController } from "./journal-items.controller.js";
+import { JournalItemsService } from "./journal-items.service.js";
 import { LabExtractController } from "./lab-extract.controller.js";
 import {
   LAB_EXTRACT_CLAUDE_CLIENT,
@@ -21,12 +25,22 @@ import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js
 import { ProfileService } from "./profile.service.js";
 
 @Module({
-  controllers: [MeController, ProfileController, LabResultsController, LabExtractController, BodyMeasurementsController],
+  controllers: [
+    MeController,
+    ProfileController,
+    LabResultsController,
+    LabExtractController,
+    BodyMeasurementsController,
+    JournalItemsController,
+    JournalDaysController,
+  ],
   providers: [
     PasswordService,
     ProfileService,
     LabResultsService,
     BodyMeasurementsService,
+    JournalItemsService,
+    JournalDaysService,
     RecomputeScoresQueueService,
     { provide: LAB_EXTRACT_CONFIG, useFactory: () => readLabExtractConfig() },
     {

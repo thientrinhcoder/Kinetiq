@@ -1,0 +1,51 @@
+{
+  "id": "MT-E6-API-25",
+  "title": "Liều biên dưới 0,01 entry: 200 và lưu đúng",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-05",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "amount": 0.01
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "date": "2026-12-05",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "cebc32de-4320-44dd-bc78-f7b200ce55fa",
+          "amount": 0.01,
+          "unit": "mg",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200, amount 0,01",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "liều biên 0,01: 200",
+      "ok": true
+    },
+    {
+      "name": "entry lưu 0,01",
+      "ok": true
+    }
+  ],
+  "notes": "Ngày 2026-12-05 bị thay toàn bộ entry bằng một entry Magie 0,01 (chấp nhận, vì mỗi PUT thay cả ngày)."
+}

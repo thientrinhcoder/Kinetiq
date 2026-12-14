@@ -1,0 +1,206 @@
+{
+  "id": "MT-E6-API-05",
+  "title": "DELETE: mục có sẵn 409; mục riêng 204 rồi lưu trữ; PATCH sau đó 404; id lạ 404",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/me/journal/items/00000000-0000-4000-8000-000000000000",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Không tìm thấy mục nhật ký này."
+      }
+    }
+  },
+  "expected": "Mục có sẵn 409 CONFLICT; mục riêng 204 và biến khỏi GET; PATCH mục đã lưu trữ 404; id lạ 404",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "xoá Magie: 409 CONFLICT",
+      "ok": true
+    },
+    {
+      "name": "xoá Ốm / mệt: 409 CONFLICT",
+      "ok": true
+    },
+    {
+      "name": "POST mục riêng: 201",
+      "ok": true
+    },
+    {
+      "name": "xoá mục riêng: 204",
+      "ok": true
+    },
+    {
+      "name": "PATCH mục đã lưu trữ: 404",
+      "ok": true
+    },
+    {
+      "name": "xoá id lạ: 404",
+      "ok": true
+    },
+    {
+      "name": "mục riêng đã xoá biến khỏi GET",
+      "ok": true
+    }
+  ],
+  "notes": "Tạo rồi lưu trữ mục \"QA Tạm xoá\" (id 6a6fa91d-4fcc-4e9e-94b3-682b6216aaf6). Hai lần 409 mang thông điệp \"Mục có sẵn không xoá được, chỉ tắt được.\"",
+  "steps": [
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/cebc32de-4320-44dd-bc78-f7b200ce55fa",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Mục có sẵn không xoá được, chỉ tắt được.",
+            "details": [
+              {
+                "path": "",
+                "message": "Mục có sẵn không xoá được, chỉ tắt được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/32152aab-ec10-49ab-bbdc-7a3569adbf6f",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Mục có sẵn không xoá được, chỉ tắt được.",
+            "details": [
+              {
+                "path": "",
+                "message": "Mục có sẵn không xoá được, chỉ tắt được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Tạm xoá",
+          "category": "activity",
+          "kind": "check"
+        }
+      },
+      "response": {
+        "status": 201,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "id": "6a6fa91d-4fcc-4e9e-94b3-682b6216aaf6",
+          "key": null,
+          "name": "QA Tạm xoá",
+          "category": "activity",
+          "kind": "check",
+          "defaultAmount": null,
+          "unit": null,
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 24,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/6a6fa91d-4fcc-4e9e-94b3-682b6216aaf6",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/me/journal/items/6a6fa91d-4fcc-4e9e-94b3-682b6216aaf6",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "enabled": false
+        }
+      },
+      "response": {
+        "status": 404,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Không tìm thấy mục nhật ký này."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/00000000-0000-4000-8000-000000000000",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 404,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "Không tìm thấy mục nhật ký này."
+          }
+        }
+      }
+    }
+  ]
+}

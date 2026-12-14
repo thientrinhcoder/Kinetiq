@@ -1,0 +1,46 @@
+{
+  "journal-catalog": {
+    "hScroll": false,
+    "smallTargets": []
+  },
+  "journal-dose-sheet": {
+    "hScroll": false,
+    "smallTargets": [],
+    "sheet": {
+      "top": 394,
+      "height": 480,
+      "scrollHeight": 479,
+      "clientHeight": 479
+    }
+  },
+  "journal-form-evening": {
+    "hScroll": false,
+    "smallTargets": [],
+    "sheet": {
+      "top": 137,
+      "height": 737,
+      "scrollHeight": 736,
+      "clientHeight": 736
+    },
+    "rows": 8,
+    "lastRowBottom": 767,
+    "footTop": 767
+  },
+  "journal-backfill-card": {
+    "hScroll": false,
+    "smallTargets": [],
+    "sheet": {
+      "top": 427,
+      "height": 447,
+      "scrollHeight": 446,
+      "clientHeight": 446
+    }
+  },
+  "journal-history": {
+    "hScroll": false,
+    "smallTargets": [],
+    "pageRows": 8,
+    "pageLastRowBottomUnscrolled": 1049,
+    "pageFormTop": 456
+  }
+}

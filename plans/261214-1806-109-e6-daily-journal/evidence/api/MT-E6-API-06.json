@@ -1,0 +1,329 @@
+{
+  "id": "MT-E6-API-06",
+  "title": "PUT thứ tự mục (đảo ngược rồi trả lại)",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/items/order",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "ids": [
+        "5fa71784-e9a3-47e4-af1a-844055e135d2",
+        "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+        "439361f3-2684-4a28-833c-6213a244eabc",
+        "e676f163-a1b1-4489-b9c4-e00abb15f61f",
+        "03601e90-7d72-4757-9839-a42a4f2609b1",
+        "566852f7-9b09-4ca5-8593-9851dd27720d",
+        "5d615560-c230-474b-91c6-eda66bff5546",
+        "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+        "bbec4990-fcd8-446f-8f09-d054b322e204",
+        "1a12ef37-2b32-4f82-ac4c-923b64ebca2d",
+        "6b2bfe3f-adae-4c23-9320-8f628c2022b8",
+        "658fe2b8-8a85-4598-981a-658491261cf9",
+        "0a8046fa-802c-4f2f-9229-ce92abb194a3",
+        "bcccf788-4918-4f6c-a69c-24bb823dd6a9",
+        "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+        "6d792c1a-605c-42f8-a634-3623254aff14",
+        "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+        "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+        "c2ce14bd-4da1-4214-b30d-da1671e56545",
+        "b1ff0962-04dc-41a9-8811-3a4730f34948",
+        "065c2239-2d1e-45be-8cda-6093835e72c8",
+        "f85b49ca-6421-4b28-9282-84c08bc04523",
+        "cd90aaf7-84bb-4a38-8b37-df6cfcf33a36",
+        "fcfcccbe-dd4a-4966-8339-f0aea7af0020"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:48:27 GMT",
+    "body": {
+      "orderNames": [
+        "0:Kẽm",
+        "1:Magie",
+        "2:Canxi",
+        "3:Omega-3",
+        "4:Vitamin D",
+        "5:Trà",
+        "6:Cà phê",
+        "7:Rượu bia",
+        "8:Giãn cơ",
+        "9:Massage",
+        "10:Thiền",
+        "11:Vật lý trị liệu",
+        "12:Quan hệ tình dục",
+        "13:Xông hơi",
+        "14:Ốm / mệt",
+        "15:Bữa ăn",
+        "16:Nước",
+        "17:Năng lượng",
+        "18:Tâm trạng",
+        "19:Đau cơ",
+        "20:Ghi chú",
+        "21:QA Collagen",
+        "22:QA Thực phẩm bổ sung chất xơ hòa tan buổ",
+        "23:QA Viên uống bổ sung sắt và axit folic c"
+      ]
+    }
+  },
+  "expected": "200 trả danh mục theo thứ tự mới, GET lại đúng thứ tự; thiếu một id → 400; trùng id → 400; trả lại thứ tự gốc → 200",
+  "result": "PASS",
+  "notes": "Thứ tự gốc: Kẽm, Magie, Canxi, Omega-3, Vitamin D, Trà, Cà phê, Rượu bia, Giãn cơ, Massage, Thiền, Vật lý trị liệu, Quan hệ tình dục, Xông hơi, Ốm / mệt, Bữa ăn, Nước, Năng lượng, Tâm trạng, Đau cơ, Ghi chú, QA Collagen, QA Thực phẩm bổ sung chất xơ hòa tan buổ, QA Viên uống bổ sung sắt và axit folic c. Thiếu id: 400 [{\"path\":\"ids\",\"message\":\"Danh sách sắp xếp phải gồm đúng các mục đang có trong danh mục, mỗi mục một lần.\"}]; trùng id: 400 [{\"path\":\"ids\",\"message\":\"Danh sách mục bị trùng\"}]. GET sau khi trả lại khớp thứ tự gốc: true",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/items/order",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "ids": [
+            "fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+            "cd90aaf7-84bb-4a38-8b37-df6cfcf33a36",
+            "f85b49ca-6421-4b28-9282-84c08bc04523",
+            "065c2239-2d1e-45be-8cda-6093835e72c8",
+            "b1ff0962-04dc-41a9-8811-3a4730f34948",
+            "c2ce14bd-4da1-4214-b30d-da1671e56545",
+            "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+            "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+            "6d792c1a-605c-42f8-a634-3623254aff14",
+            "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+            "bcccf788-4918-4f6c-a69c-24bb823dd6a9",
+            "0a8046fa-802c-4f2f-9229-ce92abb194a3",
+            "658fe2b8-8a85-4598-981a-658491261cf9",
+            "6b2bfe3f-adae-4c23-9320-8f628c2022b8",
+            "1a12ef37-2b32-4f82-ac4c-923b64ebca2d",
+            "bbec4990-fcd8-446f-8f09-d054b322e204",
+            "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+            "5d615560-c230-474b-91c6-eda66bff5546",
+            "566852f7-9b09-4ca5-8593-9851dd27720d",
+            "03601e90-7d72-4757-9839-a42a4f2609b1",
+            "e676f163-a1b1-4489-b9c4-e00abb15f61f",
+            "439361f3-2684-4a28-833c-6213a244eabc",
+            "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+            "5fa71784-e9a3-47e4-af1a-844055e135d2"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:48:27 GMT",
+        "body": {
+          "orderNames": [
+            "0:QA Viên uống bổ sung sắt và axit folic c",
+            "1:QA Thực phẩm bổ sung chất xơ hòa tan buổ",
+            "2:QA Collagen",
+            "3:Ghi chú",
+            "4:Đau cơ",
+            "5:Tâm trạng",
+            "6:Năng lượng",
+            "7:Nước",
+            "8:Bữa ăn",
+            "9:Ốm / mệt",
+            "10:Xông hơi",
+            "11:Quan hệ tình dục",
+            "12:Vật lý trị liệu",
+            "13:Thiền",
+            "14:Massage",
+            "15:Giãn cơ",
+            "16:Rượu bia",
+            "17:Cà phê",
+            "18:Trà",
+            "19:Vitamin D",
+            "20:Omega-3",
+            "21:Canxi",
+            "22:Magie",
+            "23:Kẽm"
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/items/order",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "ids": [
+            "cd90aaf7-84bb-4a38-8b37-df6cfcf33a36",
+            "f85b49ca-6421-4b28-9282-84c08bc04523",
+            "065c2239-2d1e-45be-8cda-6093835e72c8",
+            "b1ff0962-04dc-41a9-8811-3a4730f34948",
+            "c2ce14bd-4da1-4214-b30d-da1671e56545",
+            "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+            "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+            "6d792c1a-605c-42f8-a634-3623254aff14",
+            "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+            "bcccf788-4918-4f6c-a69c-24bb823dd6a9",
+            "0a8046fa-802c-4f2f-9229-ce92abb194a3",
+            "658fe2b8-8a85-4598-981a-658491261cf9",
+            "6b2bfe3f-adae-4c23-9320-8f628c2022b8",
+            "1a12ef37-2b32-4f82-ac4c-923b64ebca2d",
+            "bbec4990-fcd8-446f-8f09-d054b322e204",
+            "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+            "5d615560-c230-474b-91c6-eda66bff5546",
+            "566852f7-9b09-4ca5-8593-9851dd27720d",
+            "03601e90-7d72-4757-9839-a42a4f2609b1",
+            "e676f163-a1b1-4489-b9c4-e00abb15f61f",
+            "439361f3-2684-4a28-833c-6213a244eabc",
+            "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+            "5fa71784-e9a3-47e4-af1a-844055e135d2"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:27 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "ids",
+                "message": "Danh sách sắp xếp phải gồm đúng các mục đang có trong danh mục, mỗi mục một lần."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/items/order",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "ids": [
+            "fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+            "fcfcccbe-dd4a-4966-8339-f0aea7af0020",
+            "cd90aaf7-84bb-4a38-8b37-df6cfcf33a36",
+            "f85b49ca-6421-4b28-9282-84c08bc04523",
+            "065c2239-2d1e-45be-8cda-6093835e72c8",
+            "b1ff0962-04dc-41a9-8811-3a4730f34948",
+            "c2ce14bd-4da1-4214-b30d-da1671e56545",
+            "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+            "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+            "6d792c1a-605c-42f8-a634-3623254aff14",
+            "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+            "bcccf788-4918-4f6c-a69c-24bb823dd6a9",
+            "0a8046fa-802c-4f2f-9229-ce92abb194a3",
+            "658fe2b8-8a85-4598-981a-658491261cf9",
+            "6b2bfe3f-adae-4c23-9320-8f628c2022b8",
+            "1a12ef37-2b32-4f82-ac4c-923b64ebca2d",
+            "bbec4990-fcd8-446f-8f09-d054b322e204",
+            "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+            "5d615560-c230-474b-91c6-eda66bff5546",
+            "566852f7-9b09-4ca5-8593-9851dd27720d",
+            "03601e90-7d72-4757-9839-a42a4f2609b1",
+            "e676f163-a1b1-4489-b9c4-e00abb15f61f",
+            "439361f3-2684-4a28-833c-6213a244eabc",
+            "373e86df-8a10-418d-a4bc-08d8a90fd6dd"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:48:27 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "ids",
+                "message": "Danh sách mục bị trùng"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/items/order",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "ids": [
+            "5fa71784-e9a3-47e4-af1a-844055e135d2",
+            "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+            "439361f3-2684-4a28-833c-6213a244eabc",
+            "e676f163-a1b1-4489-b9c4-e00abb15f61f",
+            "03601e90-7d72-4757-9839-a42a4f2609b1",
+            "566852f7-9b09-4ca5-8593-9851dd27720d",
+            "5d615560-c230-474b-91c6-eda66bff5546",
+            "5d0cc47a-005c-43d0-8e96-bba2777f81ef",
+            "bbec4990-fcd8-446f-8f09-d054b322e204",
+            "1a12ef37-2b32-4f82-ac4c-923b64ebca2d",
+            "6b2bfe3f-adae-4c23-9320-8f628c2022b8",
+            "658fe2b8-8a85-4598-981a-658491261cf9",
+            "0a8046fa-802c-4f2f-9229-ce92abb194a3",
+            "bcccf788-4918-4f6c-a69c-24bb823dd6a9",
+            "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+            "6d792c1a-605c-42f8-a634-3623254aff14",
+            "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+            "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+            "c2ce14bd-4da1-4214-b30d-da1671e56545",
+            "b1ff0962-04dc-41a9-8811-3a4730f34948",
+            "065c2239-2d1e-45be-8cda-6093835e72c8",
+            "f85b49ca-6421-4b28-9282-84c08bc04523",
+            "cd90aaf7-84bb-4a38-8b37-df6cfcf33a36",
+            "fcfcccbe-dd4a-4966-8339-f0aea7af0020"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:48:27 GMT",
+        "body": {
+          "orderNames": [
+            "0:Kẽm",
+            "1:Magie",
+            "2:Canxi",
+            "3:Omega-3",
+            "4:Vitamin D",
+            "5:Trà",
+            "6:Cà phê",
+            "7:Rượu bia",
+            "8:Giãn cơ",
+            "9:Massage",
+            "10:Thiền",
+            "11:Vật lý trị liệu",
+            "12:Quan hệ tình dục",
+            "13:Xông hơi",
+            "14:Ốm / mệt",
+            "15:Bữa ăn",
+            "16:Nước",
+            "17:Năng lượng",
+            "18:Tâm trạng",
+            "19:Đau cơ",
+            "20:Ghi chú",
+            "21:QA Collagen",
+            "22:QA Thực phẩm bổ sung chất xơ hòa tan buổ",
+            "23:QA Viên uống bổ sung sắt và axit folic c"
+          ]
+        }
+      }
+    }
+  ]
+}

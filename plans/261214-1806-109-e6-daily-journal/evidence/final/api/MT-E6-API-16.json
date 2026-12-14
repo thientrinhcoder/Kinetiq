@@ -1,0 +1,104 @@
+{
+  "id": "MT-E6-API-16",
+  "title": "Không đăng nhập gọi route nhật ký",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/prompt",
+    "headers": {
+      "origin": "http://localhost:4211"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 401,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  },
+  "expected": "401 UNAUTHENTICATED cho GET items, PUT ngày 2026-12-05, GET prompt; không ghi gì",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "bước 1: 401 UNAUTHENTICATED",
+      "ok": true
+    },
+    {
+      "name": "bước 2: 401 UNAUTHENTICATED",
+      "ok": true
+    },
+    {
+      "name": "bước 3: 401 UNAUTHENTICATED",
+      "ok": true
+    }
+  ],
+  "notes": "Các lệnh gọi không có cookie hay bearer; không có dữ liệu bị ghi.",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/prompt",
+        "headers": {
+          "origin": "http://localhost:4211"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 401,
+        "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+        "body": {
+          "error": {
+            "code": "UNAUTHENTICATED",
+            "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+          }
+        }
+      }
+    }
+  ]
+}

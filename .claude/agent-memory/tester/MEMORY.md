@@ -1,1 +1,1 @@
-- [Backend QA pitfalls](project_e2_qa_pitfalls.md) — invite+fake passkey members, throttle per IP+route, isolation port, rls env, it.todo
+- [Backend QA pitfalls](project_e2_qa_pitfalls.md) — invite+passkey members, throttle, isolation port/DB override, numeric(10,2) amount edge, shared-DB QA

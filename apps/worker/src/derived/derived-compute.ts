@@ -114,7 +114,7 @@ export interface DerivedDataset {
   activities: readonly DerivedActivity[];
   /** Mẫu nhịp tim tăng dần theo `ts`. */
   samples: readonly HrSample[];
-  /** Nhịp tim nghỉ theo ngày (`daily_metrics.resting_hr_bpm`) cho nền μ_rhr. */
+  /** Nhịp tim nghỉ theo ngày (`daily_metrics.resting_hr_bpm`) cho nền μ_rhr, đã bỏ ngày ốm (`restingHrBaseline`). */
   restingHr: readonly BaselineValue[];
   /** Nhịp cao nhất (30–230) theo ngày lịch, cho HRmax dự phòng 28 ngày. */
   dailyMaxHr: ReadonlyMap<string, number>;
@@ -178,6 +178,20 @@ function lowerBound(samples: readonly HrSample[], at: number): number {
     else hi = mid;
   }
   return lo;
+}
+
+/**
+ * Chuỗi nhịp nghỉ cho nền μ_rhr (Spec 2.2, 16.1): giữ giá trị trong khoảng hợp lệ, bỏ ngày ốm (ngày có mục nhật ký
+ * "Ốm / mệt") như mọi nền 28 ngày khác. Không có nhật ký thì `sickDates` rỗng và chuỗi y hệt trước khi có nhật ký.
+ */
+export function restingHrBaseline(
+  rows: readonly { date: string; bpm: number | null }[],
+  sickDates: ReadonlySet<string>,
+): BaselineValue[] {
+  const { min, max } = VALIDITY.restingHrBpm;
+  return rows
+    .filter((r): r is { date: string; bpm: number } => r.bpm !== null && r.bpm >= min && r.bpm <= max && !sickDates.has(r.date))
+    .map((r) => ({ date: r.date, value: r.bpm }));
 }
 
 const validBpm = (bpm: number): boolean => bpm >= VALIDITY.hrSampleBpm.min && bpm <= VALIDITY.hrSampleBpm.max;

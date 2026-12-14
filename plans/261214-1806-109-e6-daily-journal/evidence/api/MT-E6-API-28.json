@@ -1,0 +1,172 @@
+{
+  "id": "MT-E6-API-28",
+  "title": "PUT giờ nhắc ngoài khung hoặc lệch bước 15 phút",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/settings",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+    "body": {
+      "reminderTime": "18:00",
+      "autoPrompt": true
+    }
+  },
+  "expected": "05:00 → 400; 21:50 → 400; 21:45 → 200; trả lại đúng giá trị đọc được lúc đầu",
+  "result": "PASS",
+  "notes": "Giá trị lúc đầu {\"reminderTime\":\"18:00\",\"autoPrompt\":true}. 05:00 → 400 [{\"path\":\"reminderTime\",\"message\":\"Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45).\"}] | 21:50 → 400 [{\"path\":\"reminderTime\",\"message\":\"Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45).\"}] | 21:45 → 200 {\"reminderTime\":\"21:45\",\"autoPrompt\":true} | 18:00 → 200 {\"reminderTime\":\"18:00\",\"autoPrompt\":true} | GET cuối {\"reminderTime\":\"18:00\",\"autoPrompt\":true}",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "reminderTime": "18:00",
+          "autoPrompt": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reminderTime": "05:00",
+          "autoPrompt": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "reminderTime",
+                "message": "Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reminderTime": "21:50",
+          "autoPrompt": true
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "reminderTime",
+                "message": "Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reminderTime": "21:45",
+          "autoPrompt": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "reminderTime": "21:45",
+          "autoPrompt": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "reminderTime": "18:00",
+          "autoPrompt": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "reminderTime": "18:00",
+          "autoPrompt": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "reminderTime": "18:00",
+          "autoPrompt": true
+        }
+      }
+    }
+  ]
+}

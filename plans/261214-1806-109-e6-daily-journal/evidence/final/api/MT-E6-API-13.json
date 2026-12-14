@@ -1,0 +1,571 @@
+{
+  "id": "MT-E6-API-13",
+  "title": "PUT 2026-12-10 có Ốm / mệt: xếp tính lại điểm, Hồi phục trần 50, Strain mục tiêu ≤ 8",
+  "request": {
+    "method": "GET",
+    "path": "/api/today?date=2026-12-10",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:08 GMT",
+    "body": {
+      "date": "2026-12-10",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "algoVersion": "1.8.0",
+      "scores": {
+        "recovery": {
+          "value": 50,
+          "zone": "yellow",
+          "flags": [
+            "cap_journal_sick"
+          ]
+        },
+        "sleep": {
+          "value": 69,
+          "flags": [
+            "default_profile_used"
+          ]
+        },
+        "strain": {
+          "value": 5.8,
+          "flags": []
+        }
+      },
+      "energy": {
+        "value": 27,
+        "max": 71,
+        "min": 21,
+        "band": "low",
+        "source": "garmin",
+        "asOf": "2026-12-13T12:34:31.066Z",
+        "final": true
+      },
+      "sleepScore": {
+        "value": 72,
+        "band": "fair",
+        "source": "garmin"
+      },
+      "metrics": [
+        {
+          "key": "hrv_night",
+          "value": 56,
+          "unit": "ms",
+          "deltaFromBaseline": 4,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "resting_hr",
+          "value": 52,
+          "unit": "bpm",
+          "deltaFromBaseline": 0.4,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "sleep_duration",
+          "value": 352,
+          "unit": "min",
+          "deltaFromBaseline": -59,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "steps",
+          "value": 2845,
+          "unit": "steps",
+          "deltaFromBaseline": -2425,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "stress",
+          "value": 42,
+          "unit": "level",
+          "deltaFromBaseline": null,
+          "secondaryValue": null,
+          "qualifier": "low",
+          "asOfDate": null
+        },
+        {
+          "key": "calories",
+          "value": 1969,
+          "unit": "kcal",
+          "deltaFromBaseline": null,
+          "secondaryValue": 59,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "heart_rate",
+          "value": 51,
+          "unit": "bpm",
+          "deltaFromBaseline": null,
+          "secondaryValue": 98,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        {
+          "key": "vo2max",
+          "value": 53.1,
+          "unit": "ml_kg_min",
+          "deltaFromBaseline": null,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": "2026-12-08"
+        },
+        {
+          "key": "fitness_age",
+          "value": null,
+          "unit": "years",
+          "deltaFromBaseline": null,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        }
+      ],
+      "calibration": {
+        "stage": "full",
+        "daysCollected": 14,
+        "daysRequired": 14
+      },
+      "recommendation": {
+        "status": "ready",
+        "driver": "illness",
+        "headline": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+        "items": [
+          {
+            "kind": "training",
+            "text": "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn"
+          },
+          {
+            "kind": "training",
+            "text": "Còn thiếu 156 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ"
+          },
+          {
+            "kind": "sleep",
+            "text": "Đi ngủ lúc 21:59 để đủ 8g30p"
+          },
+          {
+            "kind": "sleep",
+            "text": "Nợ ngủ 1g10p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+          },
+          {
+            "kind": "sleep",
+            "text": "Độ đều giấc ngủ 65/100, lệch trung bình khoảng 31 phút: giữ giờ dậy cố định"
+          },
+          {
+            "kind": "nutrition",
+            "text": "Uống khoảng 2.025 ml nước"
+          }
+        ],
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        },
+        "facts": {
+          "recoveryZone": "yellow",
+          "recoveryScore": 50,
+          "alerts": [],
+          "acwr": 0.933364608555886,
+          "loadBand": "optimal",
+          "highStrainStreakDays": 0,
+          "sleepDebtMin": 70.34938228987467,
+          "sleepConsistency": 65.23824043523796,
+          "bedtime": "21:59",
+          "intensityWeek": {
+            "weekStart": "2026-12-07",
+            "goalMin": 300,
+            "doneMin": 144,
+            "remainingMin": 156
+          },
+          "waterMl": 2025,
+          "topSport28d": "boxing",
+          "skipped": [
+            {
+              "rule": "journal_habits",
+              "reason": "Chưa có nhật ký"
+            }
+          ],
+          "stress": {
+            "yesterdayAvg": 28.951106571331287,
+            "yesterdayHighPct": 2.8,
+            "avgThreshold": 53.66615247905117,
+            "highPctThreshold": 15.093716208025215,
+            "triggered": false,
+            "breathingAt": null,
+            "breathingWindow": null
+          },
+          "energy": {
+            "at1400": 84.5724672656378,
+            "low": false
+          }
+        }
+      },
+      "activities": [],
+      "updatedAt": "2026-12-13T12:34:31.066Z",
+      "kinetiqEnergy": {
+        "atWake": 96.78644283089052,
+        "current": 59.94869973963127,
+        "band": "ok",
+        "charged": 50.515672018284384,
+        "drained": 43.07155133423722,
+        "calibration": {
+          "stage": "ready",
+          "daysCollected": 27,
+          "daysRequired": 3
+        },
+        "vendorBodyBattery": 27,
+        "updatedAt": "2026-12-13T12:34:31.066Z"
+      },
+      "stressYesterday": {
+        "avg": 28.951106571331287,
+        "band": "low",
+        "lowWear": false
+      }
+    }
+  },
+  "expected": "200 filled; một job recompute-scores; sau khi worker chạy, Hồi phục 2026-12-10 có cap_journal_sick và ≤ 50; Strain mục tiêu ≤ 8",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "ngày trước rỗng",
+      "ok": true
+    },
+    {
+      "name": "PUT 2026-12-10 có Ốm: 200 filled",
+      "ok": true
+    },
+    {
+      "name": "xếp một job recompute-scores và hoàn tất",
+      "ok": true
+    },
+    {
+      "name": "Hồi phục 2026-12-10 có cờ cap_journal_sick",
+      "ok": true
+    },
+    {
+      "name": "Hồi phục ≤ 50",
+      "ok": true
+    },
+    {
+      "name": "Strain mục tiêu max ≤ 8",
+      "ok": true
+    }
+  ],
+  "notes": "Job: 2bfc7f39-41de-5204-ad74-76f10909fa34|completed|2026-12-14 13:42:05.069192+00|2026-12-14 13:42:07.547526+00|{\"dates\": [\"2026-11-17\", \"2026-11-18\", \"2026-11-19\", \"2026-11-20\", \"2026-11-21\", \"2026-11-22\", \"2026-11-23\", \"2026-11-24\", \"2026-11-25\", \"2026-11-26\", \"2026-11-27\", \"2026-11-28\", \"2026-11-29\", \"2026-1. Thời gian worker 3148 ms. Cờ đọc qua API GET /api/today?date=2026-12-10.",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-10",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "date": "2026-12-10",
+          "status": "empty",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-10",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "32152aab-ec10-49ab-bbdc-7a3569adbf6f"
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:05 GMT",
+        "body": {
+          "date": "2026-12-10",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "32152aab-ec10-49ab-bbdc-7a3569adbf6f",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/today?date=2026-12-10",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 13:42:08 GMT",
+        "body": {
+          "date": "2026-12-10",
+          "timezone": "Asia/Ho_Chi_Minh",
+          "algoVersion": "1.8.0",
+          "scores": {
+            "recovery": {
+              "value": 50,
+              "zone": "yellow",
+              "flags": [
+                "cap_journal_sick"
+              ]
+            },
+            "sleep": {
+              "value": 69,
+              "flags": [
+                "default_profile_used"
+              ]
+            },
+            "strain": {
+              "value": 5.8,
+              "flags": []
+            }
+          },
+          "energy": {
+            "value": 27,
+            "max": 71,
+            "min": 21,
+            "band": "low",
+            "source": "garmin",
+            "asOf": "2026-12-13T12:34:31.066Z",
+            "final": true
+          },
+          "sleepScore": {
+            "value": 72,
+            "band": "fair",
+            "source": "garmin"
+          },
+          "metrics": [
+            {
+              "key": "hrv_night",
+              "value": 56,
+              "unit": "ms",
+              "deltaFromBaseline": 4,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "resting_hr",
+              "value": 52,
+              "unit": "bpm",
+              "deltaFromBaseline": 0.4,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "sleep_duration",
+              "value": 352,
+              "unit": "min",
+              "deltaFromBaseline": -59,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "steps",
+              "value": 2845,
+              "unit": "steps",
+              "deltaFromBaseline": -2425,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "stress",
+              "value": 42,
+              "unit": "level",
+              "deltaFromBaseline": null,
+              "secondaryValue": null,
+              "qualifier": "low",
+              "asOfDate": null
+            },
+            {
+              "key": "calories",
+              "value": 1969,
+              "unit": "kcal",
+              "deltaFromBaseline": null,
+              "secondaryValue": 59,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "heart_rate",
+              "value": 51,
+              "unit": "bpm",
+              "deltaFromBaseline": null,
+              "secondaryValue": 98,
+              "qualifier": null,
+              "asOfDate": null
+            },
+            {
+              "key": "vo2max",
+              "value": 53.1,
+              "unit": "ml_kg_min",
+              "deltaFromBaseline": null,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": "2026-12-08"
+            },
+            {
+              "key": "fitness_age",
+              "value": null,
+              "unit": "years",
+              "deltaFromBaseline": null,
+              "secondaryValue": null,
+              "qualifier": null,
+              "asOfDate": null
+            }
+          ],
+          "calibration": {
+            "stage": "full",
+            "daysCollected": 14,
+            "daysRequired": 14
+          },
+          "recommendation": {
+            "status": "ready",
+            "driver": "illness",
+            "headline": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+            "items": [
+              {
+                "kind": "training",
+                "text": "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn"
+              },
+              {
+                "kind": "training",
+                "text": "Còn thiếu 156 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ"
+              },
+              {
+                "kind": "sleep",
+                "text": "Đi ngủ lúc 21:59 để đủ 8g30p"
+              },
+              {
+                "kind": "sleep",
+                "text": "Nợ ngủ 1g10p: lên giường sớm hơn 30 phút trong 3 đêm tới"
+              },
+              {
+                "kind": "sleep",
+                "text": "Độ đều giấc ngủ 65/100, lệch trung bình khoảng 31 phút: giữ giờ dậy cố định"
+              },
+              {
+                "kind": "nutrition",
+                "text": "Uống khoảng 2.025 ml nước"
+              }
+            ],
+            "targetStrain": {
+              "min": null,
+              "max": 8
+            },
+            "facts": {
+              "recoveryZone": "yellow",
+              "recoveryScore": 50,
+              "alerts": [],
+              "acwr": 0.933364608555886,
+              "loadBand": "optimal",
+              "highStrainStreakDays": 0,
+              "sleepDebtMin": 70.34938228987467,
+              "sleepConsistency": 65.23824043523796,
+              "bedtime": "21:59",
+              "intensityWeek": {
+                "weekStart": "2026-12-07",
+                "goalMin": 300,
+                "doneMin": 144,
+                "remainingMin": 156
+              },
+              "waterMl": 2025,
+              "topSport28d": "boxing",
+              "skipped": [
+                {
+                  "rule": "journal_habits",
+                  "reason": "Chưa có nhật ký"
+                }
+              ],
+              "stress": {
+                "yesterdayAvg": 28.951106571331287,
+                "yesterdayHighPct": 2.8,
+                "avgThreshold": 53.66615247905117,
+                "highPctThreshold": 15.093716208025215,
+                "triggered": false,
+                "breathingAt": null,
+                "breathingWindow": null
+              },
+              "energy": {
+                "at1400": 84.5724672656378,
+                "low": false
+              }
+            }
+          },
+          "activities": [],
+          "updatedAt": "2026-12-13T12:34:31.066Z",
+          "kinetiqEnergy": {
+            "atWake": 96.78644283089052,
+            "current": 59.94869973963127,
+            "band": "ok",
+            "charged": 50.515672018284384,
+            "drained": 43.07155133423722,
+            "calibration": {
+              "stage": "ready",
+              "daysCollected": 27,
+              "daysRequired": 3
+            },
+            "vendorBodyBattery": 27,
+            "updatedAt": "2026-12-13T12:34:31.066Z"
+          },
+          "stressYesterday": {
+            "avg": 28.951106571331287,
+            "band": "low",
+            "lowWear": false
+          }
+        }
+      }
+    }
+  ],
+  "dbEvidence": {
+    "jobs_since_put": "2bfc7f39-41de-5204-ad74-76f10909fa34|completed|2026-12-14 13:42:05.069192+00|2026-12-14 13:42:07.547526+00|{\"dates\": [\"2026-11-17\", \"2026-11-18\", \"2026-11-19\", \"2026-11-20\", \"2026-11-21\", \"2026-11-22\", \"2026-11-23\", \"2026-11-24\", \"2026-11-25\", \"2026-11-26\", \"2026-11-27\", \"2026-11-28\", \"2026-11-29\", \"2026-1"
+  }
+}

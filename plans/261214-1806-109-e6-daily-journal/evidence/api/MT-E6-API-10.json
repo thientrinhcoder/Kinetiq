@@ -1,0 +1,117 @@
+{
+  "id": "MT-E6-API-10",
+  "title": "POST skip ngày đã điền 2026-12-05",
+  "request": {
+    "method": "POST",
+    "path": "/api/me/journal/days/2026-12-02/skip",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+    "body": {
+      "date": "2026-12-02",
+      "status": "skipped",
+      "entries": []
+    }
+  },
+  "expected": "409 CONFLICT, ngày vẫn filled với 8 entry; skip ngày trống 2026-12-02 → 200 skipped, gọi lại vẫn 200",
+  "result": "PASS",
+  "notes": "skip 12-05 → 409 {\"code\":\"CONFLICT\",\"message\":\"Ngày này đã có nhật ký nên không bỏ qua được.\",\"details\":[{\"path\":\"date\",\"message\":\"Ngày này đã có nhật ký nên không bỏ qua được.\"}]}; skip 12-02 hai lần → 200, 200",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-05/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 409,
+        "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+        "body": {
+          "error": {
+            "code": "CONFLICT",
+            "message": "Ngày này đã có nhật ký nên không bỏ qua được.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày này đã có nhật ký nên không bỏ qua được."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-05",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+        "body": {
+          "status": "filled",
+          "entriesCount": 8
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-02/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+        "body": {
+          "date": "2026-12-02",
+          "status": "skipped",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-02/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:52 GMT",
+        "body": {
+          "date": "2026-12-02",
+          "status": "skipped",
+          "entries": []
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "journal_days 2026-12-02, 2026-12-05",
+    "rows": "2026-12-02|skipped\n2026-12-05|filled"
+  }
+}

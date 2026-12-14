@@ -218,25 +218,33 @@ Mục tiêu: xem sâu từng nhóm chỉ số và xu hướng 7/30/90 ngày.
 - [DS · M · P1] Thẻ Năng lượng trên màn Hôm nay và phần Năng lượng trong màn Stress và năng lượng. AC: hiện mức hiện tại, lượng nạp và rút, Body Battery để đối chiếu.
 - [FE · M · P1] Thẻ Năng lượng trên Hôm nay và đường Năng lượng trong ngày. AC: ghi "Cập nhật lúc 14:02" vì số liệu chỉ mới tới lần đồng bộ gần nhất.
 
-## E6. Nhật ký và nhập tay (M4, P1)
+## E6. Nhật ký hằng ngày (M4, P1)
 
-Mục tiêu: ghi thói quen và số đo ngoài Garmin trong dưới 30 giây.
+Mục tiêu: mỗi người tự thiết lập danh sách nhật ký của mình và ghi cuối ngày trong dưới 30 giây.
 
-**F6.1 Nhật ký nhanh**
-- [PO · S · P1] Chốt bộ thói quen có sẵn và quy tắc gắn nhật ký với đêm bị ảnh hưởng. AC: ghi "rượu bia" tối 13/11 nối với Hồi phục sáng 14/11.
-- [DS · M · P1] Màn ghi nhanh, chọn thói quen, lịch sử. AC: prototype ghi xong dưới 30 giây, tối đa một lần cuộn.
-- [BE · M · P1] CRUD nhật ký và danh mục thói quen riêng từng người. AC: ghi đủ một ngày bằng một request.
-- [FE · M · P1] Màn ghi nhanh và chọn thói quen. AC: Playwright đo ghi một ngày dưới 30 giây.
+Cập nhật 14/12/2026 theo yêu cầu mới: thêm thực phẩm chức năng có liều lượng, form tự hiện buổi tối,
+điền bù buổi sáng. Bỏ F6.3 cũ (nhập tay cơ thể, dinh dưỡng, xét nghiệm): xét nghiệm nằm ở Hồ sơ
+(F1.4), số đo cơ thể đã xong ở PR #276, bữa ăn và nước thành mục nhật ký tuỳ chọn. Bảng dấu hiệu cần
+đi khám (#119) dùng chung cho nhiều màn nên tách khỏi E6.
 
-**F6.2 Trạng thái ốm**
-- [PO · XS · P1] Chốt hệ quả khi bật "Ốm". AC: nêu strain mục tiêu, khuyến nghị, và việc loại ngày ốm khỏi nền.
-- [BE · S · P1] Áp trạng thái ốm vào điểm và khuyến nghị. AC: ngày ốm không vào nền 28 ngày.
+**F6.1 Danh mục nhật ký cá nhân** (#110)
+- [PO · S · P1] #111 Chốt bộ mục có sẵn, ba kiểu mục, đơn vị liều và cờ riêng tư. AC: hai nhóm Thực phẩm chức năng (kẽm, magie, canxi, Omega-3, vitamin D, trà, cà phê) và Hành động (rượu bia, giãn cơ, massage, thiền, vật lý trị liệu, quan hệ tình dục, xông hơi, ốm/mệt); mục tuỳ chọn mặc định tắt (bữa ăn kcal, nước ml, năng lượng, tâm trạng, đau cơ 1–5, ghi chú); nhật ký ngày D gắn với sáng D + 1.
+- [DS · M · P1] #112 Màn thiết lập danh mục nhật ký. AC: bật, tắt, thêm mục riêng, đặt liều và đơn vị mặc định, sắp xếp; mục riêng tư có biểu tượng khoá.
+- [BE · M · P1] #113 Bảng danh mục và nhật ký ngày, RLS, bộ mục có sẵn, API danh mục. AC: người mới có sẵn bộ mục; test cách ly cho ba bảng; mục đã có dữ liệu chỉ lưu trữ, không xoá cứng.
+- [FE · M · P1] #114 Màn thiết lập danh mục nhật ký. AC: đổi liều mặc định Kẽm từ 15 mg sang 25 mg thì form tối nay hiện 25 mg.
 
-**F6.3 Nhập tay cơ thể, dinh dưỡng, xét nghiệm**
-- [PO · M · P1] Chốt bảng dấu hiệu cần đi khám dùng chung, có người chuyên môn y tế duyệt. AC: một bảng ngưỡng duy nhất cho nhập tay, màn Chỉ số, Telegram và trợ lý.
-- [DS · M · P1] Biểu mẫu cân nặng, huyết áp, đường huyết, xét nghiệm, nước, bữa ăn. AC: có thẻ "Nên liên hệ cơ sở y tế".
-- [BE · M · P1] API nhập tay, kiểm tra khoảng giá trị, bảng `red_flag_rules`. AC: giá trị ngoài khoảng bị từ chối; vượt ngưỡng trả cờ cảnh báo.
-- [FE · L · P1] Các biểu mẫu nhập tay. AC: đường huyết nhập được mmol/L và mg/dL; xét nghiệm chỉ đánh dấu "ngoài khoảng tham chiếu".
+**F6.2 Nhật ký cuối ngày**
+- [PO · XS · P1] Chốt khung giờ form tự hiện, điền bù, dùng lại và bỏ qua. AC: từ giờ nhắc (mặc định 22:00) tới 03:59 form ghi cho hôm nay; từ 04:00, nếu hôm qua chưa điền và chưa bỏ qua thì hiện thẻ điền bù với ba lựa chọn; mỗi ngày tự hiện tối đa một lần.
+- [DS · M · P1] Form nhật ký tối, thẻ điền bù buổi sáng và lịch sử. AC: ghi một ngày có 8 mục bật trong dưới 30 giây, tối đa một lần cuộn ở 402×874.
+- [BE · M · P1] API nhật ký ngày. AC: ghi đủ một ngày bằng một request; chép ngày gần nhất đã điền; đánh dấu bỏ qua; trả ngày đang chờ theo giờ Việt Nam và giờ nhắc của từng người.
+- [FE · M · P1] Form tự hiện, điền bù, dùng lại, bỏ qua, lịch sử và cài đặt giờ nhắc. AC: Playwright đo ghi một ngày dưới 30 giây; mở app lúc 07:00 khi hôm qua chưa ghi thì thấy thẻ điền bù.
+
+**F6.3 Trạng thái ốm** (#115)
+- [PO · XS · P1] #116 Chốt hệ quả khi bật "Ốm". AC: nguồn là mục "Ốm / mệt" của nhật ký; nêu strain mục tiêu, khuyến nghị, và việc loại ngày ốm khỏi nền.
+- [BE · S · P1] #117 Áp trạng thái ốm từ nhật ký vào điểm và khuyến nghị. AC: ngày ốm không vào nền 28 ngày; bật Ốm hôm nay thì áp trần Strain của Spec §6; sửa nhật ký thì điểm được tính lại.
+
+Thứ tự: các story PO chặn story DS, BE, FE cùng Feature. #113 chặn BE F6.2, FE #114 và #117. FE F6.2
+cần BE F6.2 và dùng lại thành phần của #114.
 
 ## E7. Telegram và thông báo (M4, P1)
 
@@ -394,7 +402,7 @@ Mục tiêu: mở cho người ngoài gia đình. Chỉ có khung; phân rã sto
 
 - **Tiêu chí "sau 30 ngày có ít nhất một nhận định tác động thói quen".** Bản rà soát chuyên môn cho rằng với mẫu nhỏ, tiêu chí này khuyến khích kết quả trùng hợp, và đề xuất đổi thành "có ít nhất một nhận định đạt ngưỡng tin cậy, hoặc báo rõ chưa đủ dữ liệu". Đây là tiêu chí đã chốt nên backlog chưa đổi.
 - **Nền sáng.** Kế hoạch ghi "nền tối mặc định" mà không nói có nền sáng. Backlog giả định chỉ nền tối; thêm nền sáng làm tăng gần gấp đôi khối lượng thiết kế biểu đồ.
-- **Ngưỡng y khoa.** Bảng dấu hiệu cần đi khám (F6.3) cần người có chuyên môn y tế duyệt trước khi dùng.
+- **Ngưỡng y khoa.** Bảng dấu hiệu cần đi khám (#119) cần người có chuyên môn y tế duyệt trước khi dùng.
 - **Dưới 18 tuổi.** Nếu có thành viên vị thành niên, cần thêm quy tắc riêng cho nhật ký, khuyến nghị và giọng điệu trợ lý.
 
 ## Đã sửa cho nhất quán

@@ -1,4 +1,8 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { scoreDayFromStoredRows } from "../scores/score-day.js";
+import type { DailyMetricRow, SleepRow } from "./metric-tiles.js";
+import { buildRecommendInput, type RecommendSources } from "./recommend-input.js";
+import { lastDays } from "./today-date.js";
 
 describe("buildRecommendInput", () => {
   it.todo("ca thường: Hồi phục 72,4 giữ nguyên số thực, dải green theo số làm tròn 72");
@@ -17,4 +21,92 @@ describe("buildRecommendInput", () => {
   it.todo("cùng dữ liệu hai lần gọi cho cùng đầu vào (xác định)");
   it.todo("stressDays và energyToday được chuyển nguyên cho recommend(), không đổi thứ tự");
   it.todo("không có Căng thẳng và Năng lượng: stressDays rỗng, energyToday null (luật §10.6 bị bỏ kèm lý do)");
+});
+
+const DATE = "2026-12-11";
+
+/** 29 ngày (28 ngày trước `DATE` và `DATE`) quanh nền HRV 58 ms, nhịp nghỉ 54, nhịp thở 14,6; `override` ghi đè từng ngày. */
+function sources(override: Record<string, Partial<DailyMetricRow & SleepRow>> = {}): RecommendSources {
+  const metrics: DailyMetricRow[] = [];
+  const sleeps: SleepRow[] = [];
+  lastDays(DATE, 29).forEach((date, i) => {
+    const o = override[date] ?? {};
+    const swing = i % 2 === 0 ? -1 : 1;
+    metrics.push({
+      date,
+      hrvNightMs: o.hrvNightMs === undefined ? 58 + 3 * swing : o.hrvNightMs,
+      restingHrBpm: o.restingHrBpm === undefined ? 54 + swing : o.restingHrBpm,
+      steps: 8_412,
+      caloriesTotal: 2_315,
+      caloriesActive: 486,
+      minHrBpm: 48,
+      maxHrBpm: 162,
+      intensityMinutesModerate: 22,
+      intensityMinutesVigorous: 9,
+      intensityMinutesGoal: 150,
+    });
+    sleeps.push({
+      date,
+      asleepSeconds: 7 * 3600 + 12 * 60,
+      respirationBrpm: o.respirationBrpm === undefined ? 14.6 + 0.3 * swing : o.respirationBrpm,
+    });
+  });
+  // Chỉ có dòng Hồi phục 75,7 (chưa có dòng Strain) nên Strain mục tiêu được tính lại từ Hồi phục.
+  const scoreDay = scoreDayFromStoredRows(
+    DATE,
+    [{ kind: "recovery", value: 75.7, confidence: "full", algoVersion: "1.3.0", components: { band: "green", cap: null, components: [], flags: [] } }],
+    28,
+  );
+  return {
+    date: DATE,
+    scoreDay,
+    metrics,
+    sleeps,
+    previousStrain: new Map(),
+    weightKg: 68.5,
+    exerciseMinutesToday: 45,
+    topSport28d: "running",
+    stressDays: [],
+    energyToday: null,
+  };
+}
+
+describe("buildRecommendInput: ngày ốm theo nhật ký", () => {
+  it("không có nhật ký: sickDates rỗng cho đầu vào y hệt khi không truyền sickDates", () => {
+    expect(buildRecommendInput({ ...sources(), sickDates: new Set() })).toEqual(buildRecommendInput(sources()));
+  });
+
+  it("ngày xem không ốm: Strain mục tiêu từ Hồi phục 75,7 không có trần", () => {
+    const { target } = buildRecommendInput(sources());
+    expect(target).not.toBeNull();
+    expect(target!.cap).toBeNull();
+    expect(target!.max).toBeGreaterThan(8);
+  });
+
+  it("ngày xem ghi Ốm / mệt: sickJournal true cho recommend(); ngày ốm khác thì false", () => {
+    expect(buildRecommendInput({ ...sources(), sickDates: new Set([DATE]) }).sickJournal).toBe(true);
+    expect(buildRecommendInput({ ...sources(), sickDates: new Set(["2026-12-10"]) }).sickJournal).toBe(false);
+    expect(buildRecommendInput(sources()).sickJournal).toBe(false);
+  });
+
+  it("ngày xem ghi Ốm / mệt: Strain mục tiêu trần 8, cận trên không vượt 8", () => {
+    const { target } = buildRecommendInput({ ...sources(), sickDates: new Set([DATE]) });
+    expect(target!.cap).toBe(8);
+    expect(target!.max).toBe(8);
+    expect(target!.min).toBeLessThanOrEqual(8);
+  });
+
+  it("ngày ốm hôm qua 10/12 (HRV 25, nhịp nghỉ 70, nhịp thở 19) không vào nền: nền như khi ngày đó không có số đo", () => {
+    const sickDay = "2026-12-10";
+    const outlier = { hrvNightMs: 25, restingHrBpm: 70, respirationBrpm: 19 };
+    const sick = buildRecommendInput({ ...sources({ [sickDay]: outlier }), sickDates: new Set([sickDay]) });
+    const missing = buildRecommendInput(
+      sources({ [sickDay]: { hrvNightMs: null, restingHrBpm: null, respirationBrpm: null } }),
+    );
+    const counted = buildRecommendInput(sources({ [sickDay]: outlier }));
+    expect(sick.baselines).toEqual(missing.baselines);
+    expect(counted.baselines).not.toEqual(sick.baselines);
+    // Số đo của ngày ốm vẫn hiển thị trong chuỗi 3 ngày gần nhất.
+    expect(sick.recentReadings.find((r) => r.date === sickDay)?.hrvMs).toBe(25);
+  });
 });

@@ -9,6 +9,8 @@ export const ERROR_CODES = [
   "RATE_LIMITED",
   /** Nguồn dữ liệu chưa kết nối hoặc kết nối không dùng được (key sai, cần nhập lại); HTTP 409. */
   "SOURCE_NOT_CONNECTED",
+  /** Thao tác trái với trạng thái hiện có của dữ liệu (ví dụ bỏ qua ngày nhật ký đã ghi, đủ số mục); HTTP 409. */
+  "CONFLICT",
   /** Phụ thuộc nội bộ (hàng đợi job) tạm không dùng được, thao tác chưa có hiệu lực; HTTP 503. */
   "SERVICE_UNAVAILABLE",
   /** Tính năng đã tắt trên máy chủ này (ví dụ đọc phiếu khám khi chưa có khoá Claude API); HTTP 503. */

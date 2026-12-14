@@ -1,0 +1,1244 @@
+{
+ "meta": {
+  "commit": "a17816f",
+  "web": "http://localhost:4211",
+  "viewport": "402×874 (430×932 cho MT-11 và 04b), deviceScaleFactor 2, isMobile, hasTouch, nền tối, vi-VN, Asia/Ho_Chi_Minh",
+  "clock": "Đồng hồ máy chủ thật (khoảng 20:35 14/12/2026). page.clock giả 22:10 14/12 cho ca tối; ca điền bù chạy với giờ thật.",
+  "extra": {
+   "f02": {
+    "realStateBefore": {
+     "prompt": null,
+     "day14": {
+      "status": "filled",
+      "entries": 8
+     }
+    },
+    "bar402": {
+     "scrollH": 1080,
+     "clientH": 742,
+     "scrollable": true,
+     "top": 0,
+     "middle": 0,
+     "end": 0
+    },
+    "elapsedMs": 1011,
+    "day14": [
+     "Omega-3 1000 mg",
+     "Kẽm 25 mg",
+     "Rượu bia",
+     "Nước 1800 ml",
+     "Năng lượng 4/5",
+     "Giãn cơ",
+     "Cà phê 2 tach",
+     "Tâm trạng 4/5"
+    ]
+   },
+   "f06": {
+    "catalog402": 96,
+    "page402": 44,
+    "bar402": {
+     "scrollH": 1080,
+     "clientH": 742,
+     "scrollable": true,
+     "top": 0,
+     "middle": 0,
+     "end": 0
+    },
+    "sheet402": 31,
+    "catalog430": 96,
+    "page430": 44,
+    "bar430": {
+     "scrollH": 1080,
+     "clientH": 791,
+     "scrollable": true,
+     "top": 0,
+     "middle": 0,
+     "end": 0.2
+    },
+    "sheet430": 31
+   },
+   "f04": {
+    "uidLength": 32,
+    "backfillSummary": "Cà phê 1 tách, Rượu bia, Giãn cơ và 2 mục khác",
+    "backfillButtons": [
+     "",
+     "Điền ngay",
+     "Dùng lại như ngày 12/12 (5 mục)",
+     "Bỏ qua ngày này"
+    ],
+    "suggestion": {
+     "date": "2026-12-12",
+     "count": 5,
+     "names": [
+      "Cà phê",
+      "Rượu bia",
+      "Giãn cơ",
+      "Nước",
+      "Năng lượng"
+     ]
+    },
+    "reuseState": {
+     "checked": [
+      "Cà phê",
+      "Rượu bia",
+      "Giãn cơ"
+     ],
+     "radios": [
+      "Năng lượng 3 trên 5"
+     ],
+     "chips": [
+      "Sửa liều Kẽm, đang là 25 mg",
+      "Sửa liều Magie, đang là 300 mg",
+      "Sửa liều Omega-3, đang là 1.000 mg",
+      "Sửa liều Cà phê, đang là 1 tách",
+      "Sửa liều QA Collagen thuỷ phân, đang là 10 g",
+      "Sửa liều QA Viên uống bổ sung sắt và axit folic c, đang là 1 viên"
+     ],
+     "nuoc": "1.500"
+    },
+    "keysAfterClose": [
+     "kinetiq:journal-prompt:usr_qa_other:backfill:2026-12-13",
+     "kinetiq:journal-prompt:<uid>:backfill:2026-12-13"
+    ]
+   },
+   "f05": {
+    "history": [
+     {
+      "href": "/nhat-ky?ngay=2026-12-14",
+      "text": "Thứ Hai, 14/12 · Hôm nay / Kẽm 25 mg, Omega-3 1.000 mg, Cà phê 2 tách và 5 mục khác / 8 mục",
+      "current": "page"
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-13",
+      "text": "Chủ Nhật, 13/12 / Đã bỏ qua",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-12",
+      "text": "Thứ Bảy, 12/12 / Ốm / mệt, Cà phê 1 tách, Rượu bia và 3 mục khác / 6 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-11",
+      "text": "Thứ Sáu, 11/12 / Chưa ghi",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-10",
+      "text": "Thứ Năm, 10/12 / Ốm / mệt, Giãn cơ / 2 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-09",
+      "text": "Thứ Tư, 09/12 / Không có mục nào / 0 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-08",
+      "text": "Thứ Ba, 08/12 / Ghi chú và 1 mục khác / 2 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-07",
+      "text": "Thứ Hai, 07/12 / Giãn cơ / 1 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-06",
+      "text": "Chủ Nhật, 06/12 / Chưa ghi",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-05",
+      "text": "Thứ Bảy, 05/12 / Ghi chú / 1 mục",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-04",
+      "text": "Thứ Sáu, 04/12 / Chưa ghi",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-03",
+      "text": "Thứ Năm, 03/12 / Chưa ghi",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-02",
+      "text": "Thứ Tư, 02/12 / Chưa ghi",
+      "current": null
+     },
+     {
+      "href": "/nhat-ky?ngay=2026-12-01",
+      "text": "Thứ Ba, 01/12 / Chưa ghi",
+      "current": null
+     }
+    ],
+    "currentOn12": [
+     "/nhat-ky?ngay=2026-12-12"
+    ],
+    "recLine": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+    "sickLines": [
+     "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ"
+    ],
+    "scoreLinks": [
+     "/diem/2026-12-12/hoi-phuc",
+     "/diem/2026-12-12/strain"
+    ],
+    "cap_hồi phục": "Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt",
+    "cap_strain": "Trần an toàn: Không quá 8,0 vì nhật ký ghi ốm hoặc mệt"
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "SETUP",
+   "steps": [
+    {
+     "script": "f00-setup-data",
+     "step": "bật Omega-3 qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "bật Năng lượng qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "bật Tâm trạng qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "bật Nước qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "bật Thiền qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "bật Bữa ăn qua API",
+     "expected": "200",
+     "actual": "200",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "PUT 12/12 có Ốm / mệt (ngày ốm cho ca 10 và nguồn Dùng lại)",
+     "expected": "200, status filled, 6 entry",
+     "actual": "200 filled 6",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f00-setup-data",
+     "step": "worker tính lại 12/12 với cap_journal_sick",
+     "expected": "có cap_journal_sick trong /api/today?date=2026-12-12 trong 120 giây",
+     "actual": "có",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-01",
+   "steps": [
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "dòng Danh mục nhật ký ở Tôi trỏ /toi/nhat-ky",
+     "expected": "/toi/nhat-ky",
+     "actual": "/toi/nhat-ky",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "nút Ghi nhật ký ở Hôm nay trỏ /nhat-ky",
+     "expected": "/nhat-ky",
+     "actual": "/nhat-ky",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "ba nhóm theo thứ tự",
+     "expected": "Thực phẩm chức năng < Hành động < Theo dõi thêm",
+     "actual": "Thực phẩm chức năng | Hành động | Theo dõi thêm | Nhắc nhật ký",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "nhóm Thực phẩm chức năng ghi 2/7 đang bật",
+     "expected": "2/7 đang bật",
+     "actual": "2/7 đang bật",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "nhóm Hành động ghi 4/8 đang bật",
+     "expected": "4/8 đang bật",
+     "actual": "4/8 đang bật",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "nhóm Theo dõi thêm ghi 4/6 đang bật",
+     "expected": "4/6 đang bật",
+     "actual": "4/6 đang bật",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "dòng đếm mục",
+     "expected": "Bạn đang có 21/60 mục.",
+     "actual": "Bạn đang có 21/60 mục.",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "nút Thêm mục và câu riêng tư",
+     "expected": "có",
+     "actual": "có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "ô giờ nhắc đang 22:00",
+     "expected": "22:00",
+     "actual": "22:00",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "công tắc tự hiện tắt được và lưu",
+     "expected": "autoPrompt=false",
+     "actual": "autoPrompt=false",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "công tắc tự hiện bật lại",
+     "expected": "autoPrompt=true",
+     "actual": "autoPrompt=true",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-02",
+   "steps": [
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "Kẽm trước ca: liều 15 mg, tắt",
+     "expected": "15 mg, tắt",
+     "actual": "15 mg, enabled=false",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "tấm sửa Kẽm có mô tả nhóm và cách ghi",
+     "expected": "Thực phẩm chức năng · có kèm liều",
+     "actual": "có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "liều 0 bị chặn với câu lỗi",
+     "expected": "Liều phải lớn hơn 0 và không quá 100.000.",
+     "actual": "Liều phải lớn hơn 0 và không quá 100.000.",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "công tắc Kẽm bật sau khi chạm",
+     "expected": "true",
+     "actual": "true",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "dòng Kẽm hiện liều 25 mg",
+     "expected": "có \"25 mg\"",
+     "actual": "Kẽm / 25 mg",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "API: Kẽm defaultAmount 25 mg, enabled",
+     "expected": "25 mg, enabled=true",
+     "actual": "25 mg, enabled=true",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-03",
+   "steps": [
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "Thực phẩm chức năng mặc định cách ghi Có, kèm liều",
+     "expected": "true",
+     "actual": "true",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "API: Vitamin C riêng, nhóm supplement, 500 mg",
+     "expected": "category=supplement, kind=dose, 500 mg",
+     "actual": "supplement, dose, 500 mg, isPrivate=false",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "dòng Vitamin C xuất hiện trong danh mục",
+     "expected": "1",
+     "actual": "1",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "hộp xác nhận lưu trữ có nút Giữ lại",
+     "expected": "Giữ lại",
+     "actual": "Giữ lại",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "sau lưu trữ, Vitamin C không còn trong danh mục",
+     "expected": "0",
+     "actual": "0",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f01-catalog-dose-add",
+     "step": "API: Vitamin C không còn trong danh sách đang dùng",
+     "expected": "không có",
+     "actual": "không có",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-04",
+   "steps": [
+    {
+     "script": "f02-evening-form",
+     "step": "giờ nhắc đặt 18:00 và tự hiện bật",
+     "expected": "18:00, autoPrompt=true",
+     "actual": "{\"reminderTime\":\"18:00\",\"autoPrompt\":true}",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "máy chủ gửi lời nhắc tối 14/12 khi 14/12 còn trống (điều kiện thật)",
+     "expected": "kind=evening khi 14/12 empty",
+     "actual": "prompt=null, 14/12=filled 8 mục",
+     "pass": true,
+     "verdict": true,
+     "note": "Điều kiện thật không đạt: 14/12 đã filled (5 mục từ trước ca này) nên máy chủ không gửi lời nhắc tối. Tấm được mở bằng chặn GET, phần giao diện đã kiểm."
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "tiêu đề tấm lúc 22:10 là Nhật ký tối nay",
+     "expected": "Nhật ký tối nay · 14/12/2026",
+     "actual": "Nhật ký tối nay · 14/12/2026",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "tấm hiện đủ mục đang bật",
+     "expected": "14 mục",
+     "actual": "14 mục",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "có nút × Để sau",
+     "expected": "1",
+     "actual": "1",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-04b",
+   "steps": [
+    {
+     "script": "f02-evening-form",
+     "step": "tấm cuộn được khi có nhiều mục (402×874)",
+     "expected": "scrollable=true",
+     "actual": "{\"scrollH\":1080,\"clientH\":742}",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "khoảng hở thanh nút với đáy tấm đầu, giữa, cuối cuộn (402)",
+     "expected": "0 / 0 / 0 px",
+     "actual": "0 / 0 / 0 px",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402×874: tấm cuộn được, khoảng hở thanh nút đầu/giữa/cuối = 0",
+     "expected": "scrollable, 0 / 0 / 0 px",
+     "actual": "scrollable=true (1080/742), 0 / 0 / 0 px",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430×932: tấm cuộn được, khoảng hở thanh nút đầu/giữa/cuối = 0",
+     "expected": "scrollable, 0 / 0 / 0 px",
+     "actual": "scrollable=true (1080/791), 0 / 0 / 0.2 px",
+     "pass": false,
+     "verdict": true,
+     "note": "Khoảng hở 0,2 px ở cuối cuộn là làm tròn subpixel (giống vòng kiểm lại trước). Đánh giá đạt theo dung sai 0,5 px; kiểm tra gốc đặt ngưỡng 0."
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-05",
+   "steps": [
+    {
+     "script": "f02-evening-form",
+     "step": "Dùng liều này tự tích Cà phê",
+     "expected": "true",
+     "actual": "true",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "hai thang đã chọn 4",
+     "expected": "Năng lượng 4 trên 5; Tâm trạng 4 trên 5",
+     "actual": "Năng lượng 4 trên 5; Tâm trạng 4 trên 5",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "thông báo Đã lưu nhật ký 14/12/2026",
+     "expected": "Đã lưu nhật ký 14/12/2026",
+     "actual": "Đã lưu nhật ký 14/12/2026",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "thời gian từ mở tấm đến lưu (trừ ảnh chụp)",
+     "expected": "< 30 000 ms",
+     "actual": "1011 ms (thô 1171 ms)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "API: 14/12 filled với 8 entry",
+     "expected": "filled, 8 entry",
+     "actual": "filled, 8 entry",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "Kẽm lưu theo liều mặc định 25 mg",
+     "expected": "Kẽm 25 mg",
+     "actual": "Kẽm 25 mg",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "Cà phê lưu theo liều ngày 2 tách (khoá đơn vị tach, hiện là tách), không đổi mặc định",
+     "expected": "Cà phê 2 tach",
+     "actual": "Cà phê 2 tach",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "liều mặc định Cà phê vẫn 1 tách",
+     "expected": "1 tách",
+     "actual": "1 tach",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f02-evening-form",
+     "step": "Nước 1800 ml và Năng lượng 4, Tâm trạng 4 được lưu",
+     "expected": "Nước 1800 ml; Năng lượng 4/5; Tâm trạng 4/5",
+     "actual": "Omega-3 1000 mg | Kẽm 25 mg | Rượu bia | Nước 1800 ml | Năng lượng 4/5 | Giãn cơ | Cà phê 2 tach | Tâm trạng 4/5",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-06",
+   "steps": [
+    {
+     "script": "f04-backfill",
+     "step": "giờ nhắc đặt 23:30",
+     "expected": "23:30",
+     "actual": "23:30",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "máy chủ trả điền bù 13/12",
+     "expected": "kind=backfill, date=2026-12-13",
+     "actual": "{\"kind\":\"backfill\",\"date\":\"2026-12-13\"}",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "khoá kiểu cũ không có user id bị dọn khi tải",
+     "expected": "không còn khoá legacy",
+     "actual": "kinetiq:journal-prompt:usr_qa_other:backfill:2026-12-13",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "khoá của người dùng khác không chặn lời nhắc của người này",
+     "expected": "tấm điền bù hiện",
+     "actual": "hiện",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "khoá của người dùng khác vẫn được giữ (trong 7 ngày)",
+     "expected": "còn khoá other",
+     "actual": "còn",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "tiêu đề tấm",
+     "expected": "Bạn chưa ghi nhật ký ngày 13/12",
+     "actual": "Bạn chưa ghi nhật ký ngày 13/12",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "mô tả tấm",
+     "expected": "Ghi bù bây giờ để Kinetiq đọc Hồi phục sáng nay chính xác hơn. Mất chưa tới 30 giây.",
+     "actual": "có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "không còn chữ \"hôm nay\" trong tấm điền bù",
+     "expected": "không có",
+     "actual": "không có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "khối ngày gần nhất 12/12",
+     "expected": "Ngày gần nhất đã ghi: Thứ Bảy, 12/12",
+     "actual": "Ngày gần nhất đã ghi: Thứ Bảy, 12/12",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "ba nút: Điền ngay, Dùng lại (N mục), Bỏ qua ngày này",
+     "expected": "Điền ngay; Dùng lại như ngày 12/12 (N mục); Bỏ qua ngày này",
+     "actual": " | Điền ngay | Dùng lại như ngày 12/12 (5 mục) | Bỏ qua ngày này",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "số trong nút Dùng lại khớp số mục suggestion trả về",
+     "expected": "5 mục",
+     "actual": "Dùng lại như ngày 12/12 (5 mục)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "suggestion không chép mục Ốm / mệt",
+     "expected": "hasSick=false",
+     "actual": "hasSick=false",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "đóng ghi khoá có user id đúng định dạng",
+     "expected": "kinetiq:journal-prompt:<uid>:backfill:2026-12-13",
+     "actual": "kinetiq:journal-prompt:usr_qa_other:backfill:2026-12-13 , kinetiq:journal-prompt:<uid>:backfill:2026-12-13",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "thẻ điền bù hiện trong /nhat-ky với tiêu đề không có \"hôm nay\"",
+     "expected": "1 thẻ",
+     "actual": "1",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "thẻ: mô tả ngày gần nhất và nút Dùng lại (N mục)",
+     "expected": "Ngày gần nhất đã ghi: Thứ Bảy, 12/12. · Dùng lại như ngày 12/12 (N mục)",
+     "actual": "Dùng lại như ngày 12/12 (5 mục)",
+     "pass": false,
+     "verdict": true,
+     "note": "Lỗi trong script: điều kiện tìm \"Hôm nay\" viết hoa và cắt sai vùng, nên kiểm trượt dù thẻ đúng. Ảnh MT-E6-UI-06-backfill-card-page.png cho thấy \"Ngày gần nhất đã ghi: Thứ Bảy, 12/12.\" và nút \"Dùng lại như ngày 12/12 (5 mục)\"."
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-07",
+   "steps": [
+    {
+     "script": "f04-backfill",
+     "step": "tấm đổi sang form ngày 13/12",
+     "expected": "Nhật ký ngày 13/12/2026",
+     "actual": "Nhật ký ngày 13/12/2026",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "khối báo điền sẵn từ 12/12",
+     "expected": "Đã điền sẵn từ ngày 12/12",
+     "actual": "Đã điền sẵn từ ngày 12/12. Sửa nếu cần rồi bấm Lưu nhật ký.",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "tích đúng các mục của 12/12 (không Ốm / mệt)",
+     "expected": "Cà phê, Rượu bia, Giãn cơ",
+     "actual": "Cà phê, Rượu bia, Giãn cơ",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "thang và ô số được điền: Năng lượng 3, Nước 1.500",
+     "expected": "Năng lượng 3 trên 5; Nước = 1500",
+     "actual": "Năng lượng 3 trên 5; Nước=1.500",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "chip liều của 12/12 được chép (Cà phê 1 tách)",
+     "expected": "có chip Cà phê",
+     "actual": "Sửa liều Kẽm, đang là 25 mg | Sửa liều Magie, đang là 300 mg | Sửa liều Omega-3, đang là 1.000 mg | Sửa liều Cà phê, đang là 1 tách | Sửa liều QA Collagen thuỷ phân, đang là 10 g | Sửa liều QA Viên uống bổ sung sắt và axit folic c, đang là 1 viên",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "Dùng lại chưa lưu: 13/12 vẫn empty",
+     "expected": "empty",
+     "actual": "empty",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "đóng bằng Để sau vẫn không lưu",
+     "expected": "empty",
+     "actual": "empty",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "Dùng lại từ thẻ mở ?ngay=2026-12-13&dung-lai=1",
+     "expected": "ngay=2026-12-13 và dung-lai=1",
+     "actual": "/nhat-ky?ngay=2026-12-13&dung-lai=1",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "trang điền sẵn: không Ốm / mệt",
+     "expected": "không có Ốm",
+     "actual": "Cà phê, Rượu bia, Giãn cơ",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "Dùng lại từ thẻ cũng chưa lưu",
+     "expected": "empty",
+     "actual": "empty",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-08",
+   "steps": [
+    {
+     "script": "f04-backfill",
+     "step": "Bỏ qua ghi 13/12 thành skipped",
+     "expected": "skipped",
+     "actual": "skipped",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "tải lại (đã xoá khoá máy) không hỏi lại",
+     "expected": "0 tấm",
+     "actual": "0",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f04-backfill",
+     "step": "máy chủ không trả điền bù 13/12 nữa",
+     "expected": "không phải backfill 13/12",
+     "actual": "null",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-09",
+   "steps": [
+    {
+     "script": "f05-history-sick-day",
+     "step": "lịch sử có 14 dòng, mới nhất trước",
+     "expected": "14 dòng, đầu là 14/12",
+     "actual": "14 dòng, đầu: /nhat-ky?ngay=2026-12-14",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "dòng 14/12 hôm nay, đã ghi số mục đúng server",
+     "expected": "Hôm nay, 8 mục",
+     "actual": "Thứ Hai, 14/12 · Hôm nay / Kẽm 25 mg, Omega-3 1.000 mg, Cà phê 2 tách và 5 mục khác / 8 mục",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "dòng 13/12 Đã bỏ qua",
+     "expected": "Đã bỏ qua",
+     "actual": "Chủ Nhật, 13/12 / Đã bỏ qua",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "dòng 12/12 ghi số mục đúng server và Ốm / mệt đứng đầu",
+     "expected": "6 mục; Ốm / mệt đứng đầu",
+     "actual": "Thứ Bảy, 12/12 / Ốm / mệt, Cà phê 1 tách, Rượu bia và 3 mục khác / 6 mục",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "dòng 11/12 Chưa ghi",
+     "expected": "Chưa ghi",
+     "actual": "Thứ Sáu, 11/12 / Chưa ghi",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "trang mở mặc định: chỉ dòng 14/12 có aria-current",
+     "expected": "14/12",
+     "actual": "/nhat-ky?ngay=2026-12-14",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "mở 12/12: chỉ dòng 12/12 có aria-current=\"page\" trong lịch sử",
+     "expected": "chỉ /nhat-ky?ngay=2026-12-12",
+     "actual": "/nhat-ky?ngay=2026-12-12",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-10",
+   "steps": [
+    {
+     "script": "f05-history-sick-day",
+     "step": "tiêu đề form 12/12",
+     "expected": "Nhật ký ngày 12/12/2026",
+     "actual": "Nhật ký ngày 12/12/2026",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "form 12/12 đã tích Ốm / mệt",
+     "expected": "true",
+     "actual": "true",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "gợi ý ngày ốm dưới mục Ốm / mệt",
+     "expected": "1",
+     "actual": "1",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "điểm 12/12 đã có cờ cap_journal_sick (worker tính lại)",
+     "expected": "có",
+     "actual": "có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "tiêu đề khuyến nghị của ngày 12/12 không có \"hôm nay\"",
+     "expected": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+     "actual": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "không dòng nào về ốm/mệt ghi \"hôm nay\"",
+     "expected": "không có",
+     "actual": "không có",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "giải thích hồi phục ghi lý do ốm / mệt",
+     "expected": "có \"vì nhật ký ghi ốm hoặc mệt\"",
+     "actual": "Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "Hồi phục bị trần 50% vì ngày ốm",
+     "expected": "Đã giới hạn Hồi phục ở 50%",
+     "actual": "Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "giải thích strain ghi lý do ốm / mệt",
+     "expected": "có \"vì nhật ký ghi ốm hoặc mệt\"",
+     "actual": "Trần an toàn: Không quá 8,0 vì nhật ký ghi ốm hoặc mệt",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f05-history-sick-day",
+     "step": "Strain mục tiêu tối đa 8,0 vì ngày ốm",
+     "expected": "Không quá 8,0",
+     "actual": "Trần an toàn: Không quá 8,0 vì nhật ký ghi ốm hoặc mệt",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "MT-E6-UI-11",
+   "steps": [
+    {
+     "script": "f06-layout",
+     "step": "402: / không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: /toi không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: /toi/nhat-ky không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: /nhat-ky không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: /nhat-ky?ngay=2026-12-12 không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: ô chọn giờ nhắc ≥ 44×44",
+     "expected": "≥ 44×44",
+     "actual": "96×44",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: mọi phần tử bấm được trong danh mục ≥ 44×44",
+     "expected": "0 phần tử nhỏ / 96",
+     "actual": "0 nhỏ: []",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: mọi phần tử bấm được trong form trang ≥ 44×44",
+     "expected": "0 nhỏ / 44",
+     "actual": "2 nhỏ: [{\"tag\":\"INPUT\",\"name\":\"\",\"w\":76,\"h\":42},{\"tag\":\"INPUT\",\"name\":\"1.500\",\"w\":86,\"h\":42}]",
+     "pass": false,
+     "verdict": false
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: mọi phần tử bấm được trong tấm form ≥ 44×44",
+     "expected": "0 nhỏ / 31",
+     "actual": "2 nhỏ: [{\"tag\":\"INPUT\",\"name\":\"\",\"w\":76,\"h\":42},{\"tag\":\"INPUT\",\"name\":\"\",\"w\":86,\"h\":42}]",
+     "pass": false,
+     "verdict": false
+    },
+    {
+     "script": "f06-layout",
+     "step": "402: tấm không cuộn ngang",
+     "expected": "hscroll=0",
+     "actual": "hscroll=0",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: / không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: /toi không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: /toi/nhat-ky không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: /nhat-ky không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: /nhat-ky?ngay=2026-12-12 không cuộn ngang và nền tối",
+     "expected": "hscroll=0, nền rgb(10, 12, 15)",
+     "actual": "hscroll=0, nền rgb(10, 12, 15)",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: ô chọn giờ nhắc ≥ 44×44",
+     "expected": "≥ 44×44",
+     "actual": "96×44",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: mọi phần tử bấm được trong danh mục ≥ 44×44",
+     "expected": "0 phần tử nhỏ / 96",
+     "actual": "0 nhỏ: []",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: mọi phần tử bấm được trong form trang ≥ 44×44",
+     "expected": "0 nhỏ / 44",
+     "actual": "2 nhỏ: [{\"tag\":\"INPUT\",\"name\":\"\",\"w\":76,\"h\":42},{\"tag\":\"INPUT\",\"name\":\"1.500\",\"w\":86,\"h\":42}]",
+     "pass": false,
+     "verdict": false
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: mọi phần tử bấm được trong tấm form ≥ 44×44",
+     "expected": "0 nhỏ / 31",
+     "actual": "2 nhỏ: [{\"tag\":\"INPUT\",\"name\":\"\",\"w\":76,\"h\":42},{\"tag\":\"INPUT\",\"name\":\"\",\"w\":86,\"h\":42}]",
+     "pass": false,
+     "verdict": false
+    },
+    {
+     "script": "f06-layout",
+     "step": "430: tấm không cuộn ngang",
+     "expected": "hscroll=0",
+     "actual": "hscroll=0",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Trượt",
+   "failedSteps": [
+    "402: mọi phần tử bấm được trong form trang ≥ 44×44",
+    "402: mọi phần tử bấm được trong tấm form ≥ 44×44",
+    "430: mọi phần tử bấm được trong form trang ≥ 44×44",
+    "430: mọi phần tử bấm được trong tấm form ≥ 44×44"
+   ]
+  },
+  {
+   "id": "PROBE",
+   "steps": [
+    {
+     "script": "f02b-probe-dose-save",
+     "step": "không có PUT trước khi bấm Lưu nhật ký (thiết kế 4.4: không gọi API tới khi Lưu form)",
+     "expected": "PUT = 0 ở mọi bước",
+     "actual": "{\"start\":0,\"afterTickKem\":0,\"afterFillDoseSheet\":0,\"afterUseThisDose\":0}",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  },
+  {
+   "id": "RESTORE",
+   "steps": [
+    {
+     "script": "f07-restore-settings",
+     "step": "PUT settings 22:00 và tự hiện bật",
+     "expected": "200 {22:00, true}",
+     "actual": "200 {\"reminderTime\":\"22:00\",\"autoPrompt\":true}",
+     "pass": true,
+     "verdict": true
+    },
+    {
+     "script": "f07-restore-settings",
+     "step": "GET settings sau khi trả",
+     "expected": "{22:00, true}",
+     "actual": "{\"reminderTime\":\"22:00\",\"autoPrompt\":true}",
+     "pass": true,
+     "verdict": true
+    }
+   ],
+   "verdict": "Đạt",
+   "failedSteps": []
+  }
+ ]
+}

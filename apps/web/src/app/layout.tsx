@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppMain } from "@/components/navigation/app-main";
 import { BottomNav } from "@/components/navigation/bottom-nav";
+import { JournalPromptHost } from "@/components/journal/journal-prompt-host";
 import { AuthGate } from "@/components/routing/auth-gate";
 import { PwaClient } from "@/components/pwa/pwa-client";
 import { SessionProvider } from "@/lib/auth/session-context";
@@ -83,6 +84,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             </header>
             <AppMain>
               <AuthGate>{children}</AuthGate>
+              {/* Tấm nhật ký tự hiện (form tối, điền bù); chỉ chạy khi đã đăng nhập. */}
+              <JournalPromptHost />
             </AppMain>
           </div>
           <BottomNav />

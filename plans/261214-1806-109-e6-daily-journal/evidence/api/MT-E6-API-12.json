@@ -1,0 +1,98 @@
+{
+  "id": "MT-E6-API-12",
+  "title": "GET prompt khớp giờ thật của server",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/prompt",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:53 GMT",
+    "body": null
+  },
+  "expected": "Theo giờ server, cài đặt và trạng thái hôm qua/hôm nay: trước giờ nhắc và hôm qua trống → backfill cho hôm qua; từ giờ nhắc và hôm nay trống → evening cho hôm nay; còn lại null",
+  "result": "PASS",
+  "notes": "Giờ server (header Date) Mon, 14 Dec 2026 11:49:53 GMT = 18:49:53 14/12/26 giờ Việt Nam; cài đặt {\"reminderTime\":\"23:30\",\"autoPrompt\":true}; 2026-12-13 skipped, 2026-12-14 empty; mong đợi null, nhận null. Không đổi cài đặt theo phân vùng dữ liệu.",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/settings",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:53 GMT",
+        "body": {
+          "reminderTime": "23:30",
+          "autoPrompt": true
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-13",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:53 GMT",
+        "body": {
+          "date": "2026-12-13",
+          "status": "skipped",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:53 GMT",
+        "body": {
+          "date": "2026-12-14",
+          "status": "empty",
+          "entries": []
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/prompt",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:53 GMT",
+        "body": null
+      }
+    }
+  ]
+}

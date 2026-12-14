@@ -1,0 +1,676 @@
+{
+  "id": "MT-E6-API-09",
+  "title": "PUT entry sai kiểu: scale 6 và các biên khác",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-04",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+          "text": "ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+    "body": {
+      "date": "2026-12-04",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": "[500 ký tự]"
+        }
+      ]
+    }
+  },
+  "expected": "Mọi entry sai → 400 VALIDATION_FAILED, details path entries.N, câu có \"Mục thứ N+1\"; ghi chú đúng 500 ký tự → 200",
+  "result": "PASS",
+  "notes": "scale 6 → 400 [{\"path\":\"entries.0.value\",\"message\":\"Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5.\"}] | scale 0 → 400 [{\"path\":\"entries.0.value\",\"message\":\"Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5.\"}] | scale 3.5 → 400 [{\"path\":\"entries.0.value\",\"message\":\"Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5.\"}] | scale thiếu value → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Cần chọn mức từ 1 đến 5 cho mục này, và chỉ gửi value.\"}] | quantity thiếu amount → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Cần nhập số lượng cho mục này.\"}] | quantity amount 100001 → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000.\"}] | dose amount 0 → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000.\"}] | dose amount âm → 400 [{\"path\":\"entries.0.amount\",\"message\":\"Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000.\"}] | check có amount → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Mục có/không không nhận giá trị kèm theo.\"}] | check có value → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Mục có/không không nhận giá trị kèm theo.\"}] | note 501 ký tự → 400 [{\"path\":\"entries.0.text\",\"message\":\"Mục thứ 1: Ghi chú phải có từ 1 đến 500 ký tự.\"}] | note rỗng → 400 [{\"path\":\"entries.0.text\",\"message\":\"Mục thứ 1: Ghi chú phải có từ 1 đến 500 ký tự.\"}] | note thiếu text → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Cần nhập ghi chú cho mục này, và chỉ gửi text.\"}] | trùng itemId → 400 [{\"path\":\"entries\",\"message\":\"Mỗi mục chỉ được ghi một lần trong ngày\"}] | itemId lạ → 400 [{\"path\":\"entries.0\",\"message\":\"Mục thứ 1: Mục này không có trong danh mục của bạn hoặc đã bị xoá.\"}] | mục ở vị trí 2 sai (scale 6) → 400 [{\"path\":\"entries.1.value\",\"message\":\"Mục thứ 2: Thang điểm phải là số nguyên từ 1 đến 5.\"}] | đơn vị lạ → 400 [{\"path\":\"entries.0.unit\",\"message\":\"Mục thứ 1: Đơn vị chỉ nhận mg, g, mcg, IU, ml, vien, goi, tach hoặc kcal.\"}] | note 500 ký tự → 200",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "value": 6
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.value",
+                "message": "Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "c2ce14bd-4da1-4214-b30d-da1671e56545",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.value",
+                "message": "Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "c2ce14bd-4da1-4214-b30d-da1671e56545",
+              "value": 3.5
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.value",
+                "message": "Mục thứ 1: Thang điểm phải là số nguyên từ 1 đến 5."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "c2ce14bd-4da1-4214-b30d-da1671e56545"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Cần chọn mức từ 1 đến 5 cho mục này, và chỉ gửi value."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Cần nhập số lượng cho mục này."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "f9c8f4be-9867-473c-92a1-fa31d0bad214",
+              "amount": 100001
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 0
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": -5
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.amount",
+                "message": "Mục thứ 1: Liều hoặc số lượng phải lớn hơn 0 và không quá 100.000."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": 1
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Mục có/không không nhận giá trị kèm theo."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "value": 3
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Mục có/không không nhận giá trị kèm theo."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.text",
+                "message": "Mục thứ 1: Ghi chú phải có từ 1 đến 500 ký tự."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "   "
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.text",
+                "message": "Mục thứ 1: Ghi chú phải có từ 1 đến 500 ký tự."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Cần nhập ghi chú cho mục này, và chỉ gửi text."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries",
+                "message": "Mỗi mục chỉ được ghi một lần trong ngày"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000000"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0",
+                "message": "Mục thứ 1: Mục này không có trong danh mục của bạn hoặc đã bị xoá."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204"
+            },
+            {
+              "itemId": "13c9fd1d-d844-4f32-9bbf-04ca3f9895f4",
+              "value": 6
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.1.value",
+                "message": "Mục thứ 2: Thang điểm phải là số nguyên từ 1 đến 5."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+              "amount": 2,
+              "unit": "kg"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "entries.0.unit",
+                "message": "Mục thứ 1: Đơn vị chỉ nhận mg, g, mcg, IU, ml, vien, goi, tach hoặc kcal."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "ĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐĐ"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "date": "2026-12-04",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "[500 ký tự]"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

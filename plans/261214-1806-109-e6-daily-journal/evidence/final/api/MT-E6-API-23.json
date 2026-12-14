@@ -1,0 +1,46 @@
+{
+  "id": "MT-E6-API-23",
+  "title": "PUT ngày đã bỏ qua (2026-12-07) → filled",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/journal/days/2026-12-07",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 13:42:04 GMT",
+    "body": {
+      "date": "2026-12-07",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "69d5ba9d-cce4-4566-b6cf-b50cb85cd8bc",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200 status filled, 1 entry",
+  "result": "PASS",
+  "checks": [
+    {
+      "name": "ngày đã bỏ qua điền lại: 200 filled, 1 entry",
+      "ok": true
+    }
+  ],
+  "notes": "Ngày 2026-12-07 từ skipped chuyển sang filled."
+}

@@ -1,0 +1,198 @@
+{
+  "id": "MT-E6-API-08",
+  "title": "PUT ngày mai 2026-12-15, ngày quá 60 ngày, ngày sai dạng; đọc 2026-12-14",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-14",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+    "body": {
+      "date": "2026-12-14",
+      "status": "empty",
+      "entries": []
+    }
+  },
+  "expected": "Ngày mai 400; 2026-10-14 (61 ngày trước 14/12) 400; 2026-02-30 và 14-12-2026 400; skip ngày mai 400; GET 2026-12-14 200 (chỉ đọc)",
+  "result": "PASS",
+  "notes": "PUT /api/me/journal/days/2026-12-15 → 400 [{\"path\":\"date\",\"message\":\"Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua).\"}] | PUT /api/me/journal/days/2026-10-14 → 400 [{\"path\":\"date\",\"message\":\"Chỉ ghi hoặc sửa được nhật ký trong 60 ngày gần nhất.\"}] | PUT /api/me/journal/days/2026-02-30 → 400 [{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14.\"}] | PUT /api/me/journal/days/14-12-2026 → 400 [{\"path\":\"date\",\"message\":\"Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14.\"}] | POST /api/me/journal/days/2026-12-15/skip → 400 [{\"path\":\"date\",\"message\":\"Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua).\"}] | GET /api/me/journal/days/2026-12-14 → 200 \"empty\"",
+  "steps": [
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-15",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-10-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chỉ ghi hoặc sửa được nhật ký trong 60 ngày gần nhất."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-02-30",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/14-12-2026",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": []
+        }
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Ngày phải có dạng YYYY-MM-DD, ví dụ 2026-12-14."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/days/2026-12-15/skip",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 400,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "Dữ liệu gửi lên không hợp lệ.",
+            "details": [
+              {
+                "path": "date",
+                "message": "Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua)."
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-14",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 11:49:05 GMT",
+        "body": {
+          "date": "2026-12-14",
+          "status": "empty",
+          "entries": []
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "count journal_days ngày 2026-12-15, 2026-10-14",
+    "rows": "0"
+  }
+}

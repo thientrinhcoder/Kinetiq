@@ -42,10 +42,10 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Hai mươi bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Hai mươi ba bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
-`timestamptz` (riêng `derived_days` chỉ có `computed_at`). RLS bật và ép (`FORCE`) trên đúng hai mươi bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`timestamptz` (riêng `derived_days` chỉ có `computed_at`). RLS bật và ép (`FORCE`) trên đúng hai mươi ba bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -59,7 +59,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `hr_samples` | Chuỗi nhịp tim trong ngày | khoá chính `(user_id, source, ts)` |
 | `activities` | Buổi tập | `(user_id, source, source_activity_id)` |
 | `scores` | Điểm Hồi phục, Giấc ngủ, Strain, Trạng thái tập luyện, Sẵn sàng tập | `(user_id, score_date, kind, algo_version)` |
-| `notification_prefs` | Cài đặt tin sáng | khoá chính `user_id` |
+| `notification_prefs` | Cài đặt tin sáng và giờ nhắc nhật ký | khoá chính `user_id` |
 | `profiles` | Hồ sơ: năm sinh, giới tính, nền nhu cầu ngủ, cân nặng, chiều cao, hút thuốc | khoá chính `user_id` |
 | `source_hr_profiles` | HRmax, nhịp nghỉ, LTHR và mốc năm vùng nhịp tim người dùng đặt trên nguồn | khoá chính `(user_id, source)` |
 | `day_series` | Chuỗi trong ngày (HRV đêm, Body Battery, SpO2, nhịp bất thường, giấc ngủ trưa) | `(user_id, source, metric_date, kind)` |
@@ -70,6 +70,9 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `derived_days` | Căng thẳng và Năng lượng tự tính theo ngày (chuỗi 2 phút, tổng hợp, hiệu chỉnh, số dư Năng lượng) | `(user_id, metric_date, kind, algo_version)` |
 | `lab_results` | Kết quả xét nghiệm người dùng nhập tay hoặc đọc từ ảnh phiếu khám, mỗi dòng một chỉ số | khoá chính `id` (không có khoá tự nhiên: cùng chỉ số, cùng ngày được phép lặp) |
 | `lab_extract_usage` | Bộ đếm lượt đọc phiếu khám bằng Claude của một người trong một ngày giờ Việt Nam | khoá chính `(user_id, day)` |
+| `journal_items` | Danh mục mục nhật ký của từng người: mục có sẵn (có `key`) và mục riêng | khoá chính `id`; unique `(user_id, key)` |
+| `journal_days` | Một ngày nhật ký đã ghi hoặc bị bỏ qua | khoá chính `(user_id, date)` |
+| `journal_entries` | Mục đã ghi của một ngày; có dòng nghĩa là "có" | khoá chính `(user_id, date, item_id)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -165,7 +168,33 @@ luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết đị
 song.
 
 **`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
-`telegram_enabled` (mặc định `false`).
+`telegram_enabled` (mặc định `false`); `journal_reminder_time time` (mặc định `22:00`, giờ Asia/Ho_Chi_Minh: từ giờ
+này tới 03:59 form nhật ký tự hiện) và `journal_auto_prompt boolean` (mặc định `true`), cả hai thêm ở 0022.
+
+**`journal_items`**: `id uuid`; `key text` (khoá cố định của mục có sẵn như `zinc`, `sick`; null với mục riêng; unique
+`(user_id, key)` nên nhiều mục riêng cùng người vẫn lưu được); `name` (CHECK 1–40 ký tự sau khi bỏ khoảng trắng hai đầu);
+`category` (CHECK `supplement`, `activity`, `tracking`); `kind` (CHECK `check`, `dose`, `quantity`, `scale`, `note`);
+`default_amount numeric(10,2)` (null được, CHECK `> 0` và `<= 100000`); `unit` (null được, CHECK `mg`, `g`, `mcg`, `IU`,
+`ml`, `vien`, `goi`, `tach`, `kcal`); CHECK `journal_items_kind_amount_check`: kiểu khác `dose`, `quantity` thì
+`default_amount` và `unit` đều null; `enabled`, `is_private` (mặc định `true`, `false`); `sort_order integer`;
+`archived_at timestamptz` (mục riêng đã "xoá"; CHECK `journal_items_preset_archive_check`: mục có `key` không lưu trữ
+được, chỉ tắt). Unique `(user_id, id)` làm đích cho khoá ngoại ghép của `journal_entries`. Bộ 21 mục có sẵn là
+`JOURNAL_PRESETS` trong [`journal.ts`](../packages/db/src/journal.ts); `ensureJournalPresets` chèn mục còn thiếu bằng
+`on conflict (user_id, key) do nothing`, không ghi đè mục người dùng đã sửa.
+
+**`journal_days`**: `date date` (ngày lịch giờ Asia/Ho_Chi_Minh; nhật ký ngày D gắn với Hồi phục sáng D + 1); `status`
+(CHECK `filled` hoặc `skipped`). Ngày không có dòng là `empty` ở API.
+
+**`journal_entries`**: `date`, `item_id uuid`; `amount numeric(10,2)` (CHECK `> 0` và `<= 100000`) và `unit` (CHECK như
+`journal_items`) cho `dose`, `quantity`; `value smallint` (CHECK 1–5) cho `scale`; `text` (CHECK 1–500 ký tự) cho `note`.
+Khớp trường với kiểu mục do API kiểm. Khoá ngoại ghép `(user_id, date)` tới `journal_days` (`on delete cascade`: xoá
+ngày là xoá entry) và `(user_id, item_id)` tới `journal_items (user_id, id)` (NO ACTION: entry chỉ trỏ tới mục của chính
+người đó, mục đang có entry không xoá được). Chỉ mục `journal_entries_user_item_date_idx` trên `(user_id, item_id, date)`
+cho truy vấn theo mục. `readSickDates` trả các ngày có entry của mục `key = 'sick'` (ngày ốm cho công thức điểm và nền
+nhịp nghỉ của Căng thẳng, Năng lượng). `PUT /api/me/journal/days/:date` chỉ thay entry của mục chưa lưu trữ; entry của
+mục riêng đã lưu trữ giữ nguyên. API chặn liều dưới 0,01 hoặc lẻ quá hai chữ số thập phân trước khi xuống cột
+`numeric(10,2)` (làm tròn 0,004 thành 0 sẽ vi phạm CHECK `> 0`), và chỉ nhận giờ nhắc 18:00–23:30 bước 15 phút; cột
+`journal_reminder_time` không có CHECK nên giá trị cũ ngoài khoảng vẫn đọc được.
 
 **`profiles`**: `birth_year integer` (null được, CHECK `1900` đến năm hiện tại giờ Asia/Ho_Chi_Minh;
 giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,
@@ -421,7 +450,8 @@ bảng thứ mười hai `source_hr_profiles`;
 `activity_details`, `fitness_metrics`, `body_measurements`, `cycle_days`, `derived_days`;
 [`0018_lab_results.sql`](../packages/db/drizzle/0018_lab_results.sql) làm y hệt cho bảng thứ mười chín
 `lab_results`; [`0019_lab_extract_usage.sql`](../packages/db/drizzle/0019_lab_extract_usage.sql) làm y hệt
-cho bảng thứ hai mươi `lab_extract_usage`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+cho bảng thứ hai mươi `lab_extract_usage`; [`0022_journal.sql`](../packages/db/drizzle/0022_journal.sql) làm y hệt
+cho ba bảng `journal_items`, `journal_days`, `journal_entries`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -618,6 +648,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0019_lab_extract_usage.sql` | Bảng `lab_extract_usage` (bộ đếm lượt đọc phiếu khám theo người theo ngày, khoá chính `(user_id, day)`, CHECK `count >= 0`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0018 |
 | `0021_body_measurements_manual.sql` | `body_measurements_source_check` nhận thêm `manual`, thêm `body_measurements_manual_raw_check`; chuyển `profiles.weight_kg` khác null của từng người thành một dòng `manual` ngày `created_at` của hồ sơ (giờ Asia/Ho_Chi_Minh, để những ngày đã có điểm vẫn thấy cân nặng khi tính lại), đặt `app.user_id` theo từng người vì FORCE RLS; rồi bỏ cột `profiles.weight_kg`. Lùi lại: thêm lại cột, chép cân nặng của dòng `manual` mới nhất về, xoá dòng `manual`, trả CHECK về `garmin` |
 | `0020_scores_training_status_readiness_kinds.sql` | `scores_kind_check` nhận thêm `training_status` và `readiness` (năm loại điểm); chỉ nới ràng buộc, không đụng dòng đã có. Lấp lịch sử: `scores:recompute` trên khoảng đã đồng bộ; lùi lại: xoá dòng hai loại mới rồi trả ràng buộc về ba loại |
+| `0022_journal.sql` | Ba bảng nhật ký `journal_items`, `journal_days`, `journal_entries` (CHECK nhóm, kiểu, đơn vị, liều 0–100000, thang 1–5, ghi chú ≤ 500, mục có sẵn không lưu trữ; khoá ngoại ghép theo `user_id`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0014; `notification_prefs` thêm `journal_reminder_time` (mặc định `22:00`) và `journal_auto_prompt` (mặc định `true`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop ba bảng (entries, days, items), drop hai cột, xoá dòng 0022 trong `drizzle.__drizzle_migrations` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

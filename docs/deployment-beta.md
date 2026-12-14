@@ -165,6 +165,11 @@ lại điểm: lúc khởi động, worker xếp job tính lại lịch sử cho
 `dc exec kinetiq-worker node dist/scripts/scores-recompute-all.js`. Thêm `-- --force` để tính lại cả người
 đã có điểm ở phiên bản hiện hành.
 
+**Deploy nhật ký hằng ngày (`algo_version` 1.8.0, migration `0022_journal`).** Migration thêm ba bảng `journal_*` và
+hai cột giờ nhắc trong `notification_prefs`, không sửa dữ liệu cũ. Worker tự tính lại lịch sử 1.8.0 cho mọi người khi
+khởi động; người chưa ghi nhật ký có điểm y như 1.7.0, nên không cần chuẩn hoá lại hay lấp dữ liệu. Nếu worker báo
+"Thiếu hàng đợi pg-boss", chạy lại bước `queue:migrate`.
+
 **Deploy lần đầu có Trạng thái tập luyện, Sẵn sàng tập (và Căng thẳng, Năng lượng tính lại ở `derived_days`) (`algo_version` 1.7.0).** Migration chạy tự động ở bước 5
 của job deploy, nhưng các cột mới (`activities.training_load`, `daily_metrics.hrv_status`, cột stress, calo và mục tiêu của
 `daily_metrics`, bảng `fitness_metrics`) null với dữ liệu đã đồng bộ trước đó. Worker khởi động ngay sau

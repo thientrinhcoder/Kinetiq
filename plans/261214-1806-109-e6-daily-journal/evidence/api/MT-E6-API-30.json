@@ -1,0 +1,98 @@
+{
+  "id": "MT-E6-API-30",
+  "title": "Suggestion cho 2026-12-13 không chép mục Ốm của 2026-12-12",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-13/suggestion",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+    "body": {
+      "date": "2026-12-12",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "200, date 2026-12-12, entries không có mục Ốm / mệt (dù 12-12 có Ốm và mục đang bật)",
+  "result": "PASS",
+  "notes": "12-12 có 2 entry (gồm Ốm); gợi ý có 1: Giãn cơ",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-12",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "date": "2026-12-12",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "79ffc11f-efa4-44d3-a3f1-d9ac982fb6c4",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            },
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-13/suggestion",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "date": "2026-12-12",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "bbec4990-fcd8-446f-8f09-d054b322e204",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

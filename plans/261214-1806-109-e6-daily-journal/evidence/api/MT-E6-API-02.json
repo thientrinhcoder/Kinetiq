@@ -1,0 +1,37 @@
+{
+  "id": "MT-E6-API-02",
+  "title": "PATCH Magie bật, liều mặc định 350 mg (thay Kẽm do chia dữ liệu với QA UI)",
+  "request": {
+    "method": "PATCH",
+    "path": "/api/me/journal/items/373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]",
+      "content-type": "application/json"
+    },
+    "body": {
+      "enabled": true,
+      "defaultAmount": 350
+    }
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 11:48:10 GMT",
+    "body": {
+      "id": "373e86df-8a10-418d-a4bc-08d8a90fd6dd",
+      "key": "magnesium",
+      "name": "Magie",
+      "category": "supplement",
+      "kind": "dose",
+      "defaultAmount": 350,
+      "unit": "mg",
+      "enabled": true,
+      "isPrivate": false,
+      "sortOrder": 1,
+      "archived": false
+    }
+  },
+  "expected": "200, enabled = true, defaultAmount = 350, unit giữ mg; GET lại thấy giá trị mới",
+  "result": "PASS",
+  "notes": "Trước: {\"defaultAmount\":400,\"enabled\":false,\"unit\":\"mg\"}; GET lại: defaultAmount 350, enabled true"
+}

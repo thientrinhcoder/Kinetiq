@@ -6,7 +6,7 @@ import {
   type TodayResponse,
   type TodayScores,
 } from "@kinetiq/contracts";
-import type { UserTransaction } from "@kinetiq/db";
+import { readSickDates, type UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION, recommend } from "@kinetiq/scoring";
 import { DATA_WINDOW_DAYS, inScoreDay, pickAlgoVersion, scoreDayFromStoredRows } from "../scores/score-day.js";
 import { buildEnergy } from "./energy.js";
@@ -92,6 +92,7 @@ export async function buildTodaySummary(
   const activities = pickTodayActivities(scoreDay.strain, dayActivities);
   const topSport28d = await readTopSport(tx, userId, shiftDate(date, 1 - SPORT_DAYS), date);
   const stressEnergy = await readStressEnergy(tx, userId, date, now);
+  const sickDates = await readSickDates(tx, userId, rangeFrom, date);
 
   const recommendation = recommend(
     buildRecommendInput({
@@ -105,6 +106,7 @@ export async function buildTodaySummary(
       topSport28d,
       stressDays: stressEnergy.stressDays,
       energyToday: stressEnergy.energyDay,
+      sickDates,
     }),
   );
 
