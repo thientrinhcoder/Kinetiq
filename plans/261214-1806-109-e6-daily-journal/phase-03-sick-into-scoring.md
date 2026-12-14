@@ -33,6 +33,9 @@ Ngày có mục `sick` không vào nền 28 ngày, Hồi phục có trần 50 v�
   tính lại Strain mục tiêu (trần 8) khi ngày xem ốm.
 - [x] Test: scoring (score-day, recovery, target-strain), API (recommend-input); worker chỉ `it.todo` vì cần DB.
 - [x] Spec dòng 58, 340, 481 và ghi chú 20.5.
+- [x] Nền ở màn chỉ số (`metrics/recovery-baselines.ts`) bỏ ngày ốm.
+- [x] Khuyến nghị: `sickJournal` → driver `illness` (§10.1 mục 2, §10.2 ≤ 8).
+- [x] `ALGO_VERSION` 1.8.0 (MINOR theo 12.1), changelog.
 
 ## Verification
 - `pnpm --filter @kinetiq/scoring test`, `pnpm --filter @kinetiq/worker test typecheck`, `pnpm --filter @kinetiq/api test typecheck`.

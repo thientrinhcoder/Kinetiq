@@ -66,12 +66,67 @@ without journal data rests on the identity tests above.
 - `a35e33d` docs: name the sick journal item as the source of sick days
 - the report commit follows these
 
+## Follow-up (coordinator request)
+
+### 1. Metric detail baselines
+`apps/api/src/metrics/recovery-baselines.ts` now leaves journal sick days out of the baselines on the metric detail
+pages, the same way the score path does. The row-to-input mapping moved into a pure function,
+`deviationInputsFrom(metrics, nights, sickDates)`. `readDeviationInputs` calls `readSickDates` in the same user
+transaction, over `[from − 28, to]`, and passes the result in.
+
+Tests (3 real, 1 `it.todo`):
+- an empty set gives the same output as omitting it;
+- a sick day keeps its readings but has no baseline values;
+- the bands with a sick outlier day equal the bands when that day has no readings, and differ from the bands when the
+  day is counted.
+
+### 2. Recommendation driver
+`RecommendInput.sickJournal?` makes `recommend()` pick the `illness` driver, at the same priority as illness signs
+(§10.1 item 2). It reuses the existing `TRAINING.illness()` text "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn" and the
+target cap of 8.
+
+The headline is the one new string: `JOURNAL_SICK_HEADLINE` = "Bạn ghi ốm / mệt hôm nay: nên nghỉ". The existing
+illness headline, "Có dấu hiệu sắp ốm…", would be false when the user logged sickness and shows no signs. The headline
+is a free string in the contract, so the response shape does not change.
+
+`buildRecommendInput` passes `sickJournal` for the viewed date. It is the only place that builds a `RecommendInput`;
+the scoring demo script leaves the field out.
+
+Tests (`recommend/journal-sick.test.ts`, 6, plus 1 in `recommend-input.test.ts`):
+- `sickJournal` false gives the same output as leaving it out;
+- a green-band day logged as sick gets the `illness` driver, rest, a target of at most 8, the journal headline, and
+  passes the schema;
+- the weekly intensity line only reports what is missing;
+- sickness wins over the HRV alert and the red band;
+- illness signs without a journal entry keep the old headline;
+- with no Recovery, the result is still `insufficient_data`.
+
+### 3. `ALGO_VERSION` bumped to 1.8.0
+Spec §12.1 classes this as MINOR. A sick journal entry is a new optional input that changes Recovery, target Strain,
+the baselines and the recommendation for valid inputs, which is "thêm thành phần tuỳ chọn". It is not PATCH, because
+PATCH requires no change in output for valid inputs. The precedent is 1.4.0 and 1.5.0.
+
+Updated `params/v1.ts`, the spec header, the §10 scope note and a new changelog row for 1.8.0. No test or source file
+hard-codes "1.7.0". Consequence: when this is deployed, the startup history recompute runs again for every user under
+1.8.0. Scores stay identical where there is no journal data.
+
+`docs/deployment-beta.md` mentions 1.7.0 only as the history of the earlier deploy, and was not in my edit list.
+
+### Commands after the follow-up
+`pnpm --filter @kinetiq/{scoring,worker,api} test`, `typecheck` and `lint` all exit 0:
+- scoring: 195 tests pass;
+- worker: 54 tests pass;
+- api: 225 tests pass.
+
+### Follow-up commits
+- `eea0ffc` feat(api): leave journal sick days out of metric detail baselines
+- `7c1550f` feat(scoring): make a sick journal day drive the illness recommendation
+- `5d437d5` feat(scoring): bump algo_version to 1.8.0 for journal sick days
+
 ## Open questions
 
-- `apps/api/src/metrics/recovery-baselines.ts` also builds baselines with `validateDay` but does not exclude sick days.
-  It was outside this phase's ownership. The baseline numbers on the metric detail pages can differ slightly from the
-  scoring on users who have sick days.
-- `recommend()` has no driver for journal sickness. A sick day gets the target cap of 8 but not the `illness` headline
-  or items. Adding that needs a `RecommendInput` field in `packages/scoring/src/recommend/`, which is not in this
-  phase's scope.
-- `ALGO_VERSION` was not bumped. Output is identical without journal data, and the spec already described this rule.
+- The sick-day headline adds one new string, "Bạn ghi ốm / mệt hôm nay: nên nghỉ". The design or PO may want to
+  adjust the wording.
+- On deploy, 1.8.0 triggers a full history recompute for every user.
+- The paragraph "§10.6 và §10.7 chưa làm" in the spec's §10 scope note is older than E5 and still says §10.6 is not
+  done. It was left as is because it is outside this change.
