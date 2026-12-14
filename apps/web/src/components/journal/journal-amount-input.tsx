@@ -62,7 +62,7 @@ export function JournalAmountInput({ item, unit, text, onChange, readOnly, error
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             onChange={(event) => onChange(event.target.value)}
-            className="h-full min-w-0 flex-1 bg-transparent text-right font-numeric text-body text-text tabular-nums outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-right font-numeric text-body text-text tabular-nums outline-none"
           />
           {label ? (
             <span id={unitId} className="shrink-0 text-footnote text-text-muted">
