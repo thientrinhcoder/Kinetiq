@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.7.0** · Soạn 14/11/2026, cập nhật 13/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.8.0** · Soạn 14/11/2026, cập nhật 14/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 > **Đã áp dụng (13/12/2026):** mục 19 (Trạng thái tập luyện, `algo_version` 1.4.0) và mục 20
@@ -55,7 +55,7 @@ riêng của Garmin chỉ hiển thị để đối chiếu.
 Mỗi chỉ số sinh lý `m` có nền tính lại mỗi ngày:
 
 ```
-cửa sổ   = 28 ngày sinh lý trước ngày D (không gồm D), bỏ ngày bị đánh dấu ốm và ngày dữ liệu không hợp lệ
+cửa sổ   = 28 ngày sinh lý trước ngày D (không gồm D), bỏ ngày ốm (ngày có mục nhật ký "Ốm / mệt") và ngày dữ liệu không hợp lệ
 μ_m      = trung vị (median) các giá trị trong cửa sổ
 σ_m      = max(1,4826 × MAD, sàn_m)          MAD = trung vị của |x − μ_m|
 z_m      = clamp((x − μ_m) / σ_m, −3, 3)
@@ -337,7 +337,7 @@ phân phối Z điển hình (độ lệch khoảng 0,7), tỷ lệ dự kiến 
 | Điều kiện | Trần Hồi phục |
 |---|---|
 | `skin_temp.delta_c ≥ +1,0` so với nền | 50 |
-| Nhật ký hôm nay đánh dấu "ốm/mệt" | 50 |
+| Nhật ký hôm nay có mục "Ốm / mệt" (cờ `cap_journal_sick`) | 50 |
 | Có ≥ 2 trong 4 dấu hiệu sắp ốm (mục 9) | 40 |
 
 ### 4.4 Dải màu
@@ -478,7 +478,7 @@ và đưa vào lịch sử, không cộng vào Strain.
 Tâm      = 4 + 0,12 × Recovery
 Điều chỉnh theo tải (mục 7):  ACWR > 1,3 → −2 · ACWR < 0,8 và Recovery ≥ 67 → +1
 Khoảng   = [Tâm − 1,5 ; Tâm + 1,5], giới hạn trong 0–21
-Trần     = 10 nếu dải đỏ · 8 nếu nhật ký "ốm/mệt" hoặc có dấu hiệu sắp ốm
+Trần     = 10 nếu dải đỏ · 8 nếu nhật ký hôm nay có mục "Ốm / mệt" hoặc có dấu hiệu sắp ốm
 ```
 
 ## 7. Tải luyện tập
@@ -549,7 +549,8 @@ cụ `get_today_recommendation` và viết lời; không được đổi con s�
 **Phạm vi E4.** `recommend()` làm §10.1 không có "khuyên đi khám" và hồ sơ trợ lý, §10.2 đủ sáu dòng,
 §10.3, §10.4 và §10.5 (nước chỉ khi có cân nặng; mục tiêu phút cường độ tuần của Garmin). Cảnh báo §9 gồm dấu hiệu ốm, `hrv_low_streak`,
 `rhr_high_streak`, `resp_high`; chưa có `temp_high`, `rhr_very_high`, `spo2_low` và câu "nên đi khám".
-§10.6 và §10.7 chưa làm, `facts.skipped` ghi lý do. Chuỗi Strain ≥ 14 áp trần 12 ở cả dải vàng; "z_sleep
+§10.6 và §10.7 chưa làm, `facts.skipped` ghi lý do. Từ 1.8.0, "ốm" ở §10.1 mục 2 và §10.2 gồm cả ngày có mục nhật ký
+"Ốm / mệt" (driver `illness`). Chuỗi Strain ≥ 14 áp trần 12 ở cả dải vàng; "z_sleep
 âm nhất" so sánh z của bốn thành phần Hồi phục.
 
 ### 10.1 Thứ tự ưu tiên khi luật mâu thuẫn
@@ -839,6 +840,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.5.0 (Sẵn sàng tập đã áp) | 13/12/2026 | MINOR. Chủ dự án duyệt mục 20: thời gian hồi phục theo tải buổi (0,4 giờ/điểm, tối đa 72 giờ/buổi), bốn dải 80/60/40, trọng số Hồi phục 0,30 · thời gian hồi phục 0,25 · tải ACWR 0,15 · Sleep Score 0,10 · nợ ngủ 0,10 · căng thẳng hôm qua 0,10, cần Hồi phục và ít nhất 4 thành phần, ngủ trưa không loại ở v1. `ALGO_VERSION` lên `1.5.0`. Lý do theo 12.1: lưu thêm loại điểm `readiness` là "thêm thành phần tuỳ chọn" (MINOR, cùng cách đánh số với `training_status` ở 1.4.0), nên phải tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Trạng thái tập luyện không đổi. Thêm loại điểm `readiness` (migration `0020`), endpoint `GET /api/readiness/:date`, thẻ ở đầu trang `/chi-so/tap-luyen`. Làm rõ 20.2, 20.3, 20.8: ACWR là kết quả cuối ngày D − 1 của chuỗi tải 112 ngày của Trạng thái tập luyện (19.1), không phải ACWR của Strain (mục 7, chỉ dựng từ 32 ngày nên lệch tới 0,144, xem `plans/reports/acwr-drift-261213.md`); thành phần tải bỏ khi chuỗi tải trước D dưới 28 ngày; căng thẳng hôm qua lấy từ điểm `stress` đã lưu cùng `algo_version` (độ phủ nhịp tim ≥ 60%, nền cần ≥ 7 ngày), `recomputeScores` đưa điểm vừa tính của ngày trước vào nền ngày sau trong cùng lần chạy; mốc thức dậy là giờ dậy của giấc ngủ chính, không có thì 04:00 giờ Việt Nam. Chưa có dữ liệu cảm nhận năng lượng 1–5 trong app (nhật ký mới là trang giới thiệu) nên mọi điểm mang cờ `readiness_uncalibrated` và nhãn "Tạm tính". Tính lại 86 ngày của `kinetiq_e3_real` (19/09–13/12/2026): 71 ngày có điểm; số liệu và đối chiếu backtest ở `plans/261213-1020-stress-training-readiness/evidence/readiness-84d.txt`. Cùng đợt sửa lời giải thích Trạng thái tập luyện: ACWR làm tròn hai chữ số bằng đúng ngưỡng so sánh thì hiện ba chữ số. |
 | 1.6.0 (ACWR của Strain theo chuỗi liền) | 13/12/2026 | MINOR. Chủ dự án duyệt sửa ACWR của Strain theo mục 2.3 và 7: chuỗi TRIMP dựng liền từ ngày có dữ liệu đầu tiên nhưng không quá 112 ngày trước D, mỗi ngày dùng TRIMP cả ngày với nền đầy đủ của chính ngày đó (như chuỗi tải của Trạng thái tập luyện, 19.1), thay cho chuỗi dựng lại từ cửa sổ 32 ngày của `scoreDay` (nguyên nhân lệch tới 0,144 từ 21/10, xem `plans/reports/acwr-drift-261213.md`). `ALGO_VERSION` lên `1.6.0`. Lý do theo 12.1: đổi số ACWR (`strain.components.load`) và kéo theo Strain mục tiêu, luật khuyến nghị là đổi tham số tính toán (MINOR), nên tính lại toàn bộ lịch sử. Điểm Strain, Hồi phục, Giấc ngủ, Căng thẳng, Trạng thái tập luyện và Sẵn sàng tập của 86 ngày thật không đổi (so 1.5.0 với 1.6.0). Bằng chứng và số liệu: `plans/reports/acwr-fix-261213.md`. |
 | 1.7.0 (gộp với bản có Căng thẳng tự tính) | 13/12/2026 | MINOR. Nhánh Trạng thái tập luyện, Sẵn sàng tập và nhánh có Căng thẳng, Năng lượng tự tính (mục 16, 17, `algo_version` 1.2.0 trên `main`) được gộp. Mục 16 giữ đúng một bản, của `main`: Căng thẳng lưu ở `derived_days` (`kind = 'stress'`, `summary.avg`), không phải loại điểm của `scores`, nhịp nghỉ nền dưới 7 ngày dùng `profile.hr_rest_used` (gắn nhãn Tạm tính), ngưỡng vận động `STRESS.motionReserve` 0,30 tách khỏi ngưỡng TRIMP 0,20 của Strain. Bản Căng thẳng trùng lặp của nhánh (loại điểm `stress`, `GET /api/stress/:date`, trang `/chi-so/cang-thang`) bị bỏ. Thành phần "căng thẳng hôm qua" của Sẵn sàng tập (20.2) đọc `StressDay.avg` của ngày D − 1 từ `derived_days`; ngữ nghĩa không đổi. `scores.kind` còn năm loại: `recovery`, `sleep`, `strain`, `training_status`, `readiness` (migration `0020`). `ALGO_VERSION` lên `1.7.0` theo 12.1: số mới hơn cả `1.2.0` của `main` lẫn `1.6.0` của nhánh, đổi nguồn của một thành phần Sẵn sàng tập nên phải tính lại lịch sử để dòng cũ không trộn trên một biểu đồ. |
+| 1.8.0 (ngày ốm theo nhật ký) | 14/12/2026 | MINOR. Chủ dự án duyệt: mục nhật ký "Ốm / mệt" của ngày D làm D là ngày ốm. D không vào nền 28 ngày (mục 2, cả nền nhịp nghỉ của chuỗi TRIMP dài 19.1 và nền của màn chỉ số), Hồi phục D có trần 50 với cờ `cap_journal_sick` (4.3), Strain mục tiêu D có trần 8 (6.5), khuyến nghị D có driver `illness` cùng mức ưu tiên với dấu hiệu sắp ốm (10.1 mục 2): nghỉ hoàn toàn, Strain mục tiêu ≤ 8 (10.2), tiêu đề `Bạn ghi ốm / mệt hôm nay: nên nghỉ`. `ALGO_VERSION` lên `1.8.0`. Lý do theo 12.1: nhật ký ốm là đầu vào tuỳ chọn mới làm đổi kết quả khi có dữ liệu ("thêm thành phần tuỳ chọn", MINOR), nên tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Không có nhật ký thì điểm và khuyến nghị y hệt 1.7.0 (test so sánh cùng đầu vào có và không có tập ngày ốm rỗng). Ghi hoặc bỏ mục ốm của một ngày trong 28 ngày gần nhất thì xếp tính lại điểm từ ngày đó. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
@@ -1353,10 +1355,11 @@ xếp trên giá trị đã làm tròn (2.5). Sắc màu cụ thể chốt ở p
 - Luôn có nhãn "Tạm tính" cho tới khi người dùng có ≥ 30 ngày cảm nhận năng lượng 1–5 **và** Spearman Sẵn sàng ↔
   cảm nhận đạt chỉ tiêu 12.3. Khi đó mới bỏ nhãn, và trọng số 20.2 được xem lại bằng cùng dữ liệu đó.
 - Gặp thêm nhãn của Hồi phục: n < 14 ngày nền (2.2); khi đó `confidence` của dòng là `provisional`.
-- **Hiện trạng cài đặt (13/12/2026): chưa có dữ liệu cảm nhận năng lượng 1–5 trong app.** Lược đồ chưa có bảng hay cột nào
-  lưu cảm nhận, API chưa có endpoint nhật ký, trang `/nhat-ky` mới là khối giới thiệu. Số ngày cảm nhận là 0 nên mọi
-  điểm luôn mang cờ `readiness_uncalibrated` và nhãn "Tạm tính"; không có dữ liệu giả nào thay chỗ. Khi nhật ký có dữ liệu,
-  nhãn được suy từ số ngày cảm nhận và Spearman ở 12.3 thay cho cờ cố định này (đổi code, tăng `algo_version`).
+- **Hiện trạng cài đặt (14/12/2026): cảm nhận năng lượng 1–5 chưa vào Sẵn sàng tập.** Nhật ký hằng ngày (`journal_items`,
+  `journal_entries`) đã có mục "Năng lượng" thang 1–5 và mục "Ốm / mệt"; chỉ mục "Ốm / mệt" được tính điểm dùng (nền 2,
+  trần Hồi phục 4.3, trần Strain mục tiêu 6.5). Sẵn sàng tập chưa đọc mục "Năng lượng", nên mọi điểm vẫn mang cờ
+  `readiness_uncalibrated` và nhãn "Tạm tính"; không có dữ liệu giả nào thay chỗ. Khi đủ ngày cảm nhận, nhãn được suy từ
+  số ngày cảm nhận và Spearman ở 12.3 thay cho cờ cố định này (đổi code, tăng `algo_version`).
 
 ### 20.6 Bảng tham số
 

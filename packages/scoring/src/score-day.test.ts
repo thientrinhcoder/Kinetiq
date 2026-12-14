@@ -242,6 +242,55 @@ describe("scoreDay: giai đoạn hiệu chỉnh của nền HRV", () => {
   });
 });
 
+describe("scoreDay: ngày ốm theo nhật ký (mục Ốm / mệt)", () => {
+  const base = { ...dataset(vectorPlan), date: D };
+
+  it("không có nhật ký: sickDates rỗng cho kết quả y hệt khi không truyền sickDates", () => {
+    const without = scoreDay(base);
+    const empty = scoreDay({ ...base, sickDates: new Set<string>() });
+    expect(JSON.stringify(empty)).toBe(JSON.stringify(without));
+  });
+
+  it("ngày ốm sau D (D + 1) không đổi điểm của D", () => {
+    const without = scoreDay(base);
+    const later = scoreDay({ ...base, sickDates: new Set([shift(D, 1)]) });
+    expect(JSON.stringify(later)).toBe(JSON.stringify(without));
+  });
+
+  it("D ốm: Hồi phục 75,7 bị trần 50, cờ cap_journal_sick; Strain mục tiêu trần 8, cận trên không vượt 8", () => {
+    const { records } = scoreDay({ ...base, sickDates: new Set([D]) });
+    const recovery = record(records, "recovery")!;
+    expect(recovery.value).toBe(50);
+    expect(recovery.components.cap).toBe(50);
+    expect(recovery.components.flags).toContain("cap_journal_sick");
+    const target = record(records, "strain")!.components.target!;
+    expect(target.cap).toBe(8);
+    expect(target.max).toBeLessThanOrEqual(8);
+    expect(target.min).toBeLessThanOrEqual(8);
+  });
+
+  it("D ốm vẫn giữ Giấc ngủ và Strain ngày như khi không ốm", () => {
+    const plain = scoreDay(base).records;
+    const sick = scoreDay({ ...base, sickDates: new Set([D]) }).records;
+    expect(record(sick, "sleep")).toEqual(record(plain, "sleep"));
+    expect(record(sick, "strain")!.value).toBe(record(plain, "strain")!.value);
+  });
+
+  it("ngày ốm D − 3 (HRV 25, nhịp nghỉ 70, nhịp thở 19) không vào nền 28 ngày của D: điểm như khi ngày đó không có số đo", () => {
+    const outlier = { hrvNightMs: 25, restingHrBpm: 70, respirationBrpm: 19 };
+    const sickDay = shift(D, -3);
+    const sick = scoreDay({ ...dataset({ ...vectorPlan, [sickDay]: outlier }), date: D, sickDates: new Set([sickDay]) });
+    const missing = scoreDay({
+      ...dataset({ ...vectorPlan, [sickDay]: { hrvNightMs: null, restingHrBpm: null, respirationBrpm: null } }),
+      date: D,
+    });
+    const counted = scoreDay({ ...dataset({ ...vectorPlan, [sickDay]: outlier }), date: D });
+    expect(record(sick.records, "recovery")).toEqual(record(missing.records, "recovery"));
+    expect(record(counted.records, "recovery")!.value).not.toBe(record(sick.records, "recovery")!.value);
+    expect(record(sick.records, "recovery")!.components.flags).not.toContain("cap_journal_sick");
+  });
+});
+
 describe("scoreDay: ca chưa có test chạy thật", () => {
   it.todo("thiếu HRV đêm qua (nền đã đủ 14 ngày): có bản ghi Hồi phục value null, confidence null, cờ missing_hrv; Giấc ngủ và Strain vẫn ghi confidence full");
   it.todo("giấc ngủ chính dưới 3 giờ: bản ghi Hồi phục value null, confidence null, cờ main_sleep_too_short");

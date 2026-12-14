@@ -26,7 +26,13 @@ describe("Strain mục tiêu (Spec §6.5)", () => {
   it.todo("không có ACWR thì không điều chỉnh theo tải");
   it.todo("khoảng giới hạn trong 0–21: Recovery 99, ACWR 0,7 → khoảng tối đa 21");
   it.todo("dải đỏ (Recovery < 34): trần 10, cap = 10");
-  it.todo("nhật ký ốm/mệt: trần 8, tâm và cận trên không vượt 8");
+  it("nhật ký ốm/mệt: trần 8, tâm và cận trên không vượt 8", () => {
+    const r = targetStrain({ recovery: 76, acwr: 0.82, sickJournal: true, illnessSigns: false })!;
+    expect(r.cap).toBe(8);
+    expect(r.center).toBeLessThanOrEqual(8);
+    expect(r.range.max).toBe(8);
+    expect(r.range.min).toBeLessThanOrEqual(8);
+  });
   it.todo("có dấu hiệu sắp ốm: trần 8");
   it.todo("cả dải đỏ và ốm: lấy trần nhỏ hơn là 8");
   it.todo("lỗi: Recovery ngoài 0–100 hoặc ACWR âm ném RangeError tiếng Việt");
