@@ -10,6 +10,7 @@ describe("loadDerivedDataset", () => {
   it.todo("đọc trong withUserContext của chính người được tính; RLS không trả dòng của người khác");
   it.todo("dataUntil là finished_at lớn nhất của sync_runs succeeded; không có thì mẫu nhịp tim cuối; không vượt now");
   it.todo("nhịp nghỉ ngoài 30–110 không vào nền μ_rhr");
+  it.todo("ngày có mục nhật ký Ốm / mệt trong [begin − 28, today] không vào nền μ_rhr (readSickDates cùng khoảng đọc nhịp nghỉ)");
   it.todo("chỉ đọc scores của algo_version hiện hành");
 });
 

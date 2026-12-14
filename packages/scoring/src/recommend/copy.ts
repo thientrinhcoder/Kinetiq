@@ -36,8 +36,11 @@ export const HEADLINES: Record<RecommendationDriver, string> = {
   none: "Chưa đủ dữ liệu để gợi ý",
 };
 
-/** Tiêu đề của driver `illness` khi lý do là nhật ký ghi "Ốm / mệt" (dù có dấu hiệu sắp ốm hay không). */
-export const JOURNAL_SICK_HEADLINE = "Bạn ghi ốm / mệt hôm nay: nên nghỉ";
+/**
+ * Tiêu đề của driver `illness` khi lý do là nhật ký ghi "Ốm / mệt" (dù có dấu hiệu sắp ốm hay không). Không nói
+ * "hôm nay" vì Today xem được cả ngày cũ (`?date=`).
+ */
+export const JOURNAL_SICK_HEADLINE = "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ";
 
 /** Tên môn tiếng Việt cho môn hợp với buổi vùng 4–5 hoặc vùng 2 dài; môn khác không nêu tên. */
 const SPORT_NAMES: Record<string, string> = {

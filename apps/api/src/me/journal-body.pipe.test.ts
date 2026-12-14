@@ -44,6 +44,35 @@ describe("thân nhật ký", () => {
     const { details } = errorOf(() => putJournalSettingsBody().transform({ reminderTime: "25:00", autoPrompt: true }));
     expect(details[0]?.path).toBe("reminderTime");
   });
+
+  it("giờ nhắc ngoài 18:00–23:30 hoặc lệch bước 15 phút là 400 với câu tiếng Việt", () => {
+    for (const reminderTime of ["05:00", "23:45", "21:50"]) {
+      const { status, details } = errorOf(() => putJournalSettingsBody().transform({ reminderTime, autoPrompt: true }));
+      expect(status).toBe(400);
+      expect(details).toEqual([
+        { path: "reminderTime", message: "Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45)." },
+      ]);
+    }
+    expect(putJournalSettingsBody().transform({ reminderTime: "21:45", autoPrompt: false })).toEqual({ reminderTime: "21:45", autoPrompt: false });
+  });
+
+  it("liều 0,001 trong entry là 400 một câu duy nhất, không lọt xuống DB", () => {
+    const { status, details } = errorOf(() => putJournalDayBody().transform({ entries: [{ itemId: ITEM, amount: 0.001 }] }));
+    expect(status).toBe(400);
+    expect(details).toEqual([
+      { path: "entries.0.amount", message: "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân." },
+    ]);
+  });
+
+  it("liều mặc định 0,004 hoặc 1,234 là 400 ở defaultAmount", () => {
+    for (const defaultAmount of [0.004, 1.234]) {
+      const { status, details } = errorOf(() =>
+        createJournalItemBody().transform({ name: "Sắt", category: "supplement", kind: "dose", defaultAmount, unit: "mg" }),
+      );
+      expect(status).toBe(400);
+      expect(details).toEqual([{ path: "defaultAmount", message: "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null." }]);
+    }
+  });
 });
 
 describe("tham số và query", () => {

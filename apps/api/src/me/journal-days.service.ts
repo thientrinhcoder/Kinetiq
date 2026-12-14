@@ -21,13 +21,13 @@ import {
   readSickDates,
   type UserTransaction,
 } from "@kinetiq/db";
-import { and, asc, desc, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, notInArray, or, sql } from "drizzle-orm";
 import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
-import { shiftDate, todayInVietnam } from "../today/today-date.js";
+import { shiftDate } from "../today/today-date.js";
 import { journalBadRequest, type JournalDateRange } from "./journal-body.pipe.js";
 import { journalPrompt, journalPromptDates, writableJournalRange } from "./journal-prompt.js";
-import { recomputeDayCount, RECENT_RECOMPUTE_DAYS, RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
+import { recomputeDayCount, RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 
 export const JOURNAL_FUTURE_MESSAGE = "Chưa ghi được nhật ký cho ngày này: ngày nhật ký hiện tại chưa tới (trước 04:00 vẫn tính là hôm qua).";
 export const JOURNAL_TOO_OLD_MESSAGE = "Chỉ ghi hoặc sửa được nhật ký trong 60 ngày gần nhất.";
@@ -111,13 +111,27 @@ function toDay(date: string, status: JournalDayStatus, entries: EntryRow[]): Jou
   return JournalDaySchema.parse({ date, status, entries: entries.map(({ date: _date, ...entry }) => entry) });
 }
 
+/**
+ * Entry một lần PUT được thay: của ngày `date`, trừ entry của mục đã lưu trữ (lịch sử giữ nguyên, form không gửi lại).
+ */
+export function replaceableEntries(userId: string, date: string) {
+  return and(
+    eq(journalEntries.userId, userId),
+    eq(journalEntries.date, date),
+    notInArray(
+      journalEntries.itemId,
+      sql`(select ${journalItems.id} from ${journalItems} where ${and(eq(journalItems.userId, userId), isNotNull(journalItems.archivedAt))})`,
+    ),
+  );
+}
+
 /** Cột `time` của Postgres đọc ra `HH:MM:SS`; hợp đồng dùng `HH:MM`. */
 const toTimeOfDay = (value: string) => value.slice(0, 5);
 
 /**
  * Nhật ký từng ngày, cài đặt nhắc và lời nhắc của chính người gọi. Đọc và ghi qua `UserContextService` (RLS),
- * luôn lọc theo mã của phiên. Lần ghi làm đổi trạng thái mục "Ốm / mệt" của một ngày trong 28 ngày gần nhất thì
- * trong cùng giao dịch xếp job tính lại điểm từ ngày đó; xếp job lỗi thì rollback và trả 503.
+ * luôn lọc theo mã của phiên. Lần ghi làm đổi trạng thái mục "Ốm / mệt" của một ngày thì trong cùng giao dịch xếp
+ * job tính lại điểm từ ngày đó tới hôm nay (ít nhất 28 ngày); xếp job lỗi thì rollback và trả 503.
  */
 @Injectable()
 export class JournalDaysService {
@@ -155,7 +169,12 @@ export class JournalDaysService {
     return this.userContext.run(session, (tx) => this.readDay(tx, session, date));
   }
 
-  /** Thay cả ngày: xoá entry cũ, ghi entry mới, `status = filled`, trong một giao dịch. */
+  /**
+   * Thay cả ngày trong một giao dịch: xoá entry cũ của mục chưa lưu trữ, ghi entry mới, `status = filled`. Entry của
+   * mục riêng đã lưu trữ được giữ nguyên (form không còn mục đó nên không gửi lên, và lịch sử phải giữ). Các mục gửi
+   * lên được khoá `FOR SHARE` tới hết giao dịch: lần sửa kiểu hay lưu trữ mục chạy cùng lúc phải chờ, nên entry được
+   * kiểm theo đúng kiểu mục lúc ghi.
+   */
   async put(session: UserContextSession, date: string, request: PutJournalDayRequest): Promise<JournalDay> {
     this.assertWritable(date);
     const userId = session.user.id;
@@ -172,6 +191,7 @@ export class JournalDaysService {
             })
             .from(journalItems)
             .where(and(eq(journalItems.userId, userId), isNull(journalItems.archivedAt), inArray(journalItems.id, ids)))
+            .for("share")
         : [];
       const byId = new Map(items.map((item) => [item.id, item]));
       const values: EntryValues[] = [];
@@ -190,39 +210,46 @@ export class JournalDaysService {
         .values({ userId, date, status: "filled" })
         .onConflictDoUpdate({ target: [journalDays.userId, journalDays.date], set: { status: "filled", updatedAt: new Date() } });
       const sickBefore = (await readSickDates(tx, userId, date, date)).has(date);
-      await tx.delete(journalEntries).where(and(eq(journalEntries.userId, userId), eq(journalEntries.date, date)));
+      await tx.delete(journalEntries).where(replaceableEntries(userId, date));
       if (values.length) await tx.insert(journalEntries).values(values.map((v) => ({ ...v, userId, date })));
       const sickAfter = items.some((item) => item.key === JOURNAL_SICK_KEY);
-      if (sickBefore !== sickAfter) await this.recomputeIfRecent(session, tx, date);
+      if (sickBefore !== sickAfter) await this.recomputeFrom(session, tx, date);
       return this.readDay(tx, session, date);
     });
   }
 
-  /** Bỏ qua ngày chưa điền (`status = skipped`, không hỏi lại); ngày đã điền thì 409. */
+  /**
+   * Bỏ qua ngày chưa điền (`status = skipped`, không hỏi lại); ngày đã điền thì 409. Một câu lệnh
+   * `insert … on conflict do update … where status <> 'filled'`: khi PUT cùng ngày chạy song song, Postgres chờ dòng
+   * của PUT rồi mới quyết, nên không bao giờ ghi đè ngày đã điền và không trả `skipped` cho ngày đã thành `filled`.
+   */
   async skip(session: UserContextSession, date: string): Promise<JournalDay> {
     this.assertWritable(date);
     const userId = session.user.id;
     return this.userContext.run(session, async (tx) => {
-      const [existing] = await tx
-        .select({ status: journalDays.status })
-        .from(journalDays)
-        .where(and(eq(journalDays.userId, userId), eq(journalDays.date, date)))
-        .limit(1)
-        .for("update");
-      if (existing?.status === "filled") {
+      // Ngày bỏ qua không có entry nên trạng thái Ốm không đổi, không cần tính lại điểm.
+      const written = await tx
+        .insert(journalDays)
+        .values({ userId, date, status: "skipped" })
+        .onConflictDoUpdate({
+          target: [journalDays.userId, journalDays.date],
+          set: { status: "skipped", updatedAt: new Date() },
+          setWhere: ne(journalDays.status, "filled"),
+        })
+        .returning({ status: journalDays.status });
+      if (written.length === 0) {
         throw new ApiException(HttpStatus.CONFLICT, "CONFLICT", JOURNAL_SKIP_FILLED_MESSAGE, [
           { path: "date", message: JOURNAL_SKIP_FILLED_MESSAGE },
         ]);
       }
-      // Ngày bỏ qua không có entry nên trạng thái Ốm không đổi, không cần tính lại điểm.
-      await tx.insert(journalDays).values({ userId, date, status: "skipped" }).onConflictDoNothing();
       return toDay(date, "skipped", []);
     });
   }
 
   /**
    * Entry của ngày gần nhất trước `date` đã điền, chỉ giữ mục đang bật và chưa lưu trữ, giữ nguyên liều đã ghi
-   * (không lấy liều mặc định hiện tại). Chưa có ngày nào đã điền thì 404.
+   * (không lấy liều mặc định hiện tại). Bỏ mục "Ốm / mệt": ốm không phải thói quen lặp lại, chép sang thì vô tình
+   * đặt trần điểm cho ngày mới. Chưa có ngày nào đã điền thì 404.
    */
   suggestion(session: UserContextSession, date: string): Promise<JournalDay> {
     const userId = session.user.id;
@@ -244,6 +271,7 @@ export class JournalDaysService {
             eq(journalEntries.date, source.date),
             eq(journalItems.enabled, true),
             isNull(journalItems.archivedAt),
+            or(isNull(journalItems.key), ne(journalItems.key, JOURNAL_SICK_KEY)),
           ),
         )
         .orderBy(asc(journalItems.sortOrder), asc(journalEntries.itemId));
@@ -316,10 +344,12 @@ export class JournalDaysService {
     if (date < min) throw journalBadRequest([{ path: "date", message: JOURNAL_TOO_OLD_MESSAGE }]);
   }
 
-  /** Trạng thái Ốm của ngày `date` đổi: ngày đó trong 28 ngày gần nhất thì tính lại từ ngày đó tới hôm nay. */
-  private async recomputeIfRecent(session: UserContextSession, tx: UserTransaction, date: string): Promise<void> {
+  /**
+   * Trạng thái Ốm của ngày `date` đổi: tính lại từ ngày đó tới hôm nay (ít nhất 28 ngày). Ngày ốm đổi nền 28 ngày
+   * của D + 1 … D + 28, nên kể cả D cũ hơn 28 ngày (vẫn trong cửa sổ ghi 60 ngày) cũng phải tính lại cả khoảng.
+   */
+  private async recomputeFrom(session: UserContextSession, tx: UserTransaction, date: string): Promise<void> {
     const now = this.now();
-    if (date < shiftDate(todayInVietnam(now), -(RECENT_RECOMPUTE_DAYS - 1))) return;
     await this.recomputeQueue.sendRecent(
       session.user.id,
       "journal",

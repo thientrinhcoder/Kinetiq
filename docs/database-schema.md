@@ -190,7 +190,11 @@ này tới 03:59 form nhật ký tự hiện) và `journal_auto_prompt boolean` 
 Khớp trường với kiểu mục do API kiểm. Khoá ngoại ghép `(user_id, date)` tới `journal_days` (`on delete cascade`: xoá
 ngày là xoá entry) và `(user_id, item_id)` tới `journal_items (user_id, id)` (NO ACTION: entry chỉ trỏ tới mục của chính
 người đó, mục đang có entry không xoá được). Chỉ mục `journal_entries_user_item_date_idx` trên `(user_id, item_id, date)`
-cho truy vấn theo mục. `readSickDates` trả các ngày có entry của mục `key = 'sick'` (ngày ốm cho công thức điểm).
+cho truy vấn theo mục. `readSickDates` trả các ngày có entry của mục `key = 'sick'` (ngày ốm cho công thức điểm và nền
+nhịp nghỉ của Căng thẳng, Năng lượng). `PUT /api/me/journal/days/:date` chỉ thay entry của mục chưa lưu trữ; entry của
+mục riêng đã lưu trữ giữ nguyên. API chặn liều dưới 0,01 hoặc lẻ quá hai chữ số thập phân trước khi xuống cột
+`numeric(10,2)` (làm tròn 0,004 thành 0 sẽ vi phạm CHECK `> 0`), và chỉ nhận giờ nhắc 18:00–23:30 bước 15 phút; cột
+`journal_reminder_time` không có CHECK nên giá trị cũ ngoài khoảng vẫn đọc được.
 
 **`profiles`**: `birth_year integer` (null được, CHECK `1900` đến năm hiện tại giờ Asia/Ho_Chi_Minh;
 giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex` (`male`, `female`, `unspecified`,

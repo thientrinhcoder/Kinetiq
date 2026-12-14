@@ -1,6 +1,8 @@
+import { PgDialect } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import type { UserContextService } from "../database/user-context.service.js";
-import { entryValues, JournalDaysService } from "./journal-days.service.js";
+import { entryValues, JournalDaysService, replaceableEntries } from "./journal-days.service.js";
 import type { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 
 const session = { user: { id: "u-a", role: "member" } };
@@ -29,34 +31,59 @@ describe("entryValues", () => {
   });
 });
 
-/** Giao dịch giả: mỗi lần select lấy kết quả kế tiếp trong `selects`; ghi nhận các lần insert. */
-function fakeTx(selects: unknown[][]) {
+const dialect = new PgDialect();
+/** Câu SQL drizzle ra chuỗi để kiểm điều kiện mà service gửi xuống DB. */
+const render = (where: unknown) => dialect.sqlToQuery(where as SQL);
+
+interface Call {
+  op: "select" | "insert" | "delete";
+  method: string;
+  args: unknown[];
+}
+
+/**
+ * Giao dịch giả: mỗi lần select lấy kết quả kế tiếp trong `selects`, mỗi lần `insert … returning` lấy kết quả kế
+ * tiếp trong `returns` (mặc định một dòng); ghi nhận các lần insert và mọi lời gọi để kiểm khoá và điều kiện.
+ */
+function fakeTx(selects: unknown[][], returns: unknown[][] = []) {
   const queue = [...selects];
+  const returnQueue = [...returns];
   const inserts: unknown[] = [];
-  const chain = (result: () => unknown) => {
+  const calls: Call[] = [];
+  const chain = (op: Call["op"], result: () => unknown) => {
     const c: Record<string, unknown> = {};
-    for (const m of ["from", "where", "limit", "for", "orderBy", "innerJoin", "onConflictDoUpdate", "onConflictDoNothing", "set"]) c[m] = () => c;
+    for (const m of ["from", "where", "limit", "for", "orderBy", "innerJoin", "onConflictDoUpdate", "onConflictDoNothing", "set"]) {
+      c[m] = (...args: unknown[]) => {
+        calls.push({ op, method: m, args });
+        return c;
+      };
+    }
     c.values = (v: unknown) => {
       inserts.push(v);
       return c;
     };
-    c.returning = () => Promise.resolve(result());
+    c.returning = () => Promise.resolve(op === "insert" ? (returnQueue.shift() ?? [{ status: "skipped" }]) : result());
     c.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => Promise.resolve(result()).then(resolve, reject);
     return c;
   };
   return {
-    tx: { select: () => chain(() => queue.shift() ?? []), insert: () => chain(() => []), delete: () => chain(() => []) },
+    tx: {
+      select: () => chain("select", () => queue.shift() ?? []),
+      insert: () => chain("insert", () => []),
+      delete: () => chain("delete", () => []),
+    },
     inserts,
+    calls,
   };
 }
 
-function service(selects: unknown[][], now = "2026-12-14T10:00:00+07:00") {
-  const { tx, inserts } = fakeTx(selects);
+function service(selects: unknown[][], now = "2026-12-14T10:00:00+07:00", returns: unknown[][] = []) {
+  const { tx, inserts, calls } = fakeTx(selects, returns);
   const userContext = { run: (_s: unknown, fn: (t: unknown) => Promise<unknown>) => fn(tx) } as unknown as UserContextService;
   const sendRecent = vi.fn().mockResolvedValue(undefined);
   const svc = new JournalDaysService(userContext, { sendRecent } as unknown as RecomputeScoresQueueService);
   svc.now = () => new Date(now);
-  return { svc, sendRecent, inserts };
+  return { svc, sendRecent, inserts, calls };
 }
 
 describe("JournalDaysService", () => {
@@ -86,10 +113,29 @@ describe("JournalDaysService", () => {
     expect(sendRecent).not.toHaveBeenCalled();
   });
 
-  it("bỏ mục Ốm của ngày quá 28 ngày trước thì không tính lại điểm", async () => {
+  it("bỏ mục Ốm của ngày cũ hơn 28 ngày (vẫn trong 60 ngày) thì tính lại từ ngày đó tới hôm nay", async () => {
     const { svc, sendRecent } = service([[{ date: "2026-11-01" }], [{ status: "filled" }], []]);
     await svc.put(session, "2026-11-01", { entries: [] });
-    expect(sendRecent).not.toHaveBeenCalled();
+    // 01/11 … 14/12 là 44 ngày: nền 28 ngày của 02/11 … 29/11 đều đổi, không chỉ 28 ngày gần nhất.
+    expect(sendRecent).toHaveBeenCalledWith("u-a", "journal", expect.any(String), expect.anything(), 44);
+  });
+
+  it("ghi lại ngày cũ giữ entry của mục riêng đã lưu trữ: chỉ xoá entry của mục chưa lưu trữ", async () => {
+    const { svc, calls } = service([[zincItem], [], [{ status: "filled" }], []]);
+    await svc.put(session, "2026-12-10", { entries: [{ itemId: ZINC, amount: 25 }] });
+    const deletes = calls.filter((c) => c.op === "delete" && c.method === "where");
+    expect(deletes).toHaveLength(1);
+    expect(render(deletes[0]!.args[0])).toEqual(render(replaceableEntries("u-a", "2026-12-10")));
+    const { sql, params } = render(replaceableEntries("u-a", "2026-12-10"));
+    expect(sql).toContain('"journal_entries"."item_id" not in (select "journal_items"."id" from "journal_items" where');
+    expect(sql).toContain('"journal_items"."archived_at" is not null');
+    expect(params).toEqual(["u-a", "2026-12-10", "u-a"]);
+  });
+
+  it("khoá FOR SHARE các mục gửi lên để lần đổi kiểu mục chạy song song không lọt qua", async () => {
+    const { svc, calls } = service([[zincItem], [], [{ status: "filled" }], []]);
+    await svc.put(session, "2026-12-13", { entries: [{ itemId: ZINC }] });
+    expect(calls.find((c) => c.op === "select" && c.method === "for")?.args).toEqual(["share"]);
   });
 
   it("xếp job lỗi thì lỗi lan ra để giao dịch rollback", async () => {
@@ -111,9 +157,26 @@ describe("JournalDaysService", () => {
     await expect(night.svc.put(session, "2026-12-14", { entries: [] })).resolves.toMatchObject({ status: "filled" });
   });
 
-  it("bỏ qua ngày đã điền thì 409", async () => {
-    const { svc } = service([[{ status: "filled" }]]);
+  it("bỏ qua ngày đã điền (kể cả PUT vừa ghi song song) thì 409, không ghi đè", async () => {
+    const { svc, calls } = service([], undefined, [[]]);
     await expect(svc.skip(session, "2026-12-13")).rejects.toMatchObject({ status: 409, response: { error: { code: "CONFLICT" } } });
+    const upsert = calls.find((c) => c.op === "insert" && c.method === "onConflictDoUpdate")?.args[0] as { setWhere: unknown };
+    expect(render(upsert.setWhere)).toMatchObject({ sql: '"journal_days"."status" <> $1', params: ["filled"] });
+  });
+
+  it("bỏ qua ngày trống hoặc đã bỏ qua là một câu upsert, trả skipped", async () => {
+    const { svc, calls } = service([], undefined, [[{ status: "skipped" }]]);
+    await expect(svc.skip(session, "2026-12-13")).resolves.toEqual({ date: "2026-12-13", status: "skipped", entries: [] });
+    expect(calls.some((c) => c.op === "select")).toBe(false);
+  });
+
+  it("gợi ý không chép mục Ốm / mệt", async () => {
+    const { svc, calls } = service([[{ date: "2026-12-12" }], []]);
+    await svc.suggestion(session, "2026-12-14");
+    const where = calls.filter((c) => c.op === "select" && c.method === "where")[1]!.args[0];
+    const { sql, params } = render(where);
+    expect(sql).toContain('("journal_items"."key" is null or "journal_items"."key" <> $');
+    expect(params).toContain("sick");
   });
 
   it("gợi ý chưa có ngày đã điền thì 404", async () => {
@@ -134,7 +197,7 @@ describe("JournalDaysService", () => {
     await expect(svc.prompt(session)).resolves.toEqual({ kind: "backfill", date: "2026-12-13" });
   });
 
-  it.todo("ghi lại một ngày thay hết entry cũ, mục không gửi lên thì mất");
+  it.todo("ghi lại một ngày thay hết entry của mục chưa lưu trữ, mục không gửi lên thì mất");
   it.todo("gợi ý chép đúng liều đã ghi của ngày gần nhất, bỏ mục đã tắt hoặc đã lưu trữ");
   it.todo("sửa liều mặc định của mục không đổi liều đã lưu ở các ngày cũ");
   it.todo("bỏ qua ngày trống ghi status skipped, gọi lại vẫn skipped; ghi ngày đã bỏ qua thì thành filled");

@@ -13,7 +13,8 @@ export const JOURNAL_LIMITS = {
   noteMax: 500,
   /** Số mục tối đa mỗi người, gồm cả mục có sẵn và mục đã lưu trữ. */
   itemsMax: 60,
-  /** Liều và số lượng: lớn hơn 0 và không quá giá trị này. */
+  /** Liều và số lượng: từ `amountMin` tới `amountMax`, tối đa hai chữ số thập phân (cột `numeric(10, 2)`). */
+  amountMin: 0.01,
   amountMax: 100_000,
   /** Thang điểm của mục kiểu `scale`, số nguyên. */
   scaleMin: 1,
@@ -62,7 +63,15 @@ export function isJournalAmountKind(kind: JournalItemKind): kind is (typeof JOUR
   return (JOURNAL_AMOUNT_KINDS as readonly JournalItemKind[]).includes(kind);
 }
 
-const AmountSchema = z.number().positive().max(JOURNAL_LIMITS.amountMax);
+/**
+ * Liều và số lượng từ 0,01 tới 100.000, tối đa hai chữ số thập phân: cột `numeric(10, 2)` làm tròn số lẻ hơn, nên
+ * 0,004 sẽ thành 0 và vi phạm CHECK `> 0`; chặn ngay ở hợp đồng để API trả 400 thay vì 500.
+ */
+const AmountSchema = z
+  .number()
+  .min(JOURNAL_LIMITS.amountMin)
+  .max(JOURNAL_LIMITS.amountMax)
+  .multipleOf(JOURNAL_LIMITS.amountMin);
 const ScaleValueSchema = z.number().int().min(JOURNAL_LIMITS.scaleMin).max(JOURNAL_LIMITS.scaleMax);
 const NoteTextSchema = z.string().trim().min(1).max(JOURNAL_LIMITS.noteMax);
 const ItemNameSchema = z.string().trim().min(1, "Tên mục không được để trống").max(JOURNAL_LIMITS.nameMax);
@@ -200,7 +209,11 @@ export const JournalDayListResponseSchema = z
   .meta({ id: "JournalDayListResponse" });
 export type JournalDayListResponse = z.infer<typeof JournalDayListResponseSchema>;
 
-/** `PUT /api/me/journal/days/:date`: thay cả ngày; mỗi mục xuất hiện tối đa một lần, mảng rỗng là "không có gì". */
+/**
+ * `PUT /api/me/journal/days/:date`: thay cả ngày; mỗi mục xuất hiện tối đa một lần, mảng rỗng là "không có gì".
+ * Chỉ thay entry của mục chưa lưu trữ: entry cũ của mục riêng đã lưu trữ (không còn trong danh mục nên form không
+ * gửi lên) được giữ nguyên. Gửi entry cho mục đã lưu trữ thì 400.
+ */
 export const PutJournalDayRequestSchema = z
   .object({
     entries: z
@@ -219,14 +232,41 @@ export const JournalTimeOfDaySchema = z
   .string()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Giờ phải có dạng HH:MM, từ 00:00 tới 23:59");
 
-/** Cài đặt nhật ký: giờ nhắc (mặc định 22:00, giờ Việt Nam) và có tự hiện form hay không (mặc định bật). */
+/** Khoảng chọn giờ nhắc: 18:00–23:30, bước 15 phút. */
+export const JOURNAL_REMINDER = { earliest: "18:00", latest: "23:30", stepMinutes: 15 } as const;
+
+export const JOURNAL_REMINDER_TIME_MESSAGE = `Giờ nhắc phải từ ${JOURNAL_REMINDER.earliest} đến ${JOURNAL_REMINDER.latest}, theo bước ${JOURNAL_REMINDER.stepMinutes} phút (ví dụ 21:45).`;
+
+const minutesOfDay = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
+/** Giờ `HH:MM` chọn được cho lời nhắc: trong khoảng `JOURNAL_REMINDER` và đúng bước 15 phút. */
+export function isJournalReminderTime(time: string): boolean {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return false;
+  const minutes = minutesOfDay(time);
+  return (
+    minutes >= minutesOfDay(JOURNAL_REMINDER.earliest) &&
+    minutes <= minutesOfDay(JOURNAL_REMINDER.latest) &&
+    minutes % JOURNAL_REMINDER.stepMinutes === 0
+  );
+}
+
+/**
+ * Cài đặt nhật ký: giờ nhắc (mặc định 22:00, giờ Việt Nam) và có tự hiện form hay không (mặc định bật). Schema đọc
+ * nhận mọi giờ `HH:MM` để dòng đã lưu trước khi có khoảng 18:00–23:30 vẫn đọc được; schema ghi mới giới hạn khoảng.
+ */
 export const JournalSettingsSchema = z
   .object({ reminderTime: JournalTimeOfDaySchema, autoPrompt: z.boolean() })
   .meta({ id: "JournalSettings" });
 export type JournalSettings = z.infer<typeof JournalSettingsSchema>;
 
-/** `PUT /api/me/journal/settings`: thay cả hai cài đặt. */
-export const PutJournalSettingsRequestSchema = JournalSettingsSchema.strict().meta({ id: "PutJournalSettingsRequest" });
+/** `PUT /api/me/journal/settings`: thay cả hai cài đặt; giờ nhắc 18:00–23:30, bước 15 phút. */
+export const PutJournalSettingsRequestSchema = z
+  .object({
+    reminderTime: JournalTimeOfDaySchema.refine(isJournalReminderTime, { message: JOURNAL_REMINDER_TIME_MESSAGE }),
+    autoPrompt: z.boolean(),
+  })
+  .strict()
+  .meta({ id: "PutJournalSettingsRequest" });
 export type PutJournalSettingsRequest = z.infer<typeof PutJournalSettingsRequestSchema>;
 
 /** Mặc định khi người dùng chưa có dòng `notification_prefs`. */
