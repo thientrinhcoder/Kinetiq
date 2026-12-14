@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Giao diện"
-status: pending
+status: completed
 priority: P1
 effort: "2 ngày"
 dependencies: [1, 4]
@@ -30,3 +30,14 @@ Dựng ba bề mặt theo `docs/design/journal-screen.md`, nối DataSource `api
 
 ## Verification
 - `pnpm --filter @kinetiq/web test typecheck lint`; chạy local với API thật (cổng 4111/4211 theo checkout chính) và tự xem ở 402×874.
+
+## Trạng thái hiện thực (14/12/2026)
+- [x] DataSource `api` (route `/api/me/journal/...`, khớp báo cáo phase 2) và `mock` (danh mục, lịch sử 14 ngày, lời nhắc).
+- [x] `/toi/nhat-ky`: bật, tắt, sắp xếp, sửa liều mặc định, thêm, lưu trữ mục riêng, giờ nhắc 18:00–23:30 bước 15 phút, tự hiện.
+- [x] `/nhat-ky`: thẻ điền bù, form ngày (`?ngay=`, `&dung-lai=1`), tấm sửa liều của ngày, lịch sử 14 ngày.
+- [x] `JournalPromptHost` trong `layout.tsx`: form tối, tấm điền bù, khoá `localStorage` theo loại và ngày.
+- [x] Lối vào "Danh mục nhật ký" ở màn Tôi.
+- [x] Test case trước: `journal-logic.test.ts`, `journal-catalog-logic.test.ts` (unit thuần + `it.todo` cho thành phần).
+- [x] `test`, `typecheck`, `lint`, `build` của web đạt; tự xem ở 402×874 bằng mock.
+- [ ] Chạy với API thật và DB `kinetiq` (phase 6).
+- Báo cáo: [fullstack-dev-261214-e6-phase-05](../reports/fullstack-dev-261214-e6-phase-05.md).
