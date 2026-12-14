@@ -5,6 +5,15 @@ import type {
   ExtractLabResultsResponse,
   GarminConnectRequest,
   HealthResponse,
+  CreateJournalItemRequest,
+  JournalDay,
+  JournalItem,
+  JournalPrompt,
+  JournalSettings,
+  PutJournalDayRequest,
+  PutJournalSettingsRequest,
+  ReorderJournalItemsRequest,
+  UpdateJournalItemRequest,
   MetricCatalogResponse,
   MetricCode,
   MetricScreen,
@@ -99,6 +108,37 @@ export interface DataSource {
    * mang câu tiếng Việt của API. `signal` huỷ yêu cầu (ném `AbortError`), lượt đã tính không được hoàn.
    */
   extractLabResults(upload: LabExtractUpload, options?: { signal?: AbortSignal }): Promise<ExtractLabResultsResponse>;
+
+  // Nhật ký hằng ngày (`/api/me/journal`). Lỗi 400 mang `details[]` theo trường với câu tiếng Việt.
+  /** Danh mục nhật ký (`GET /api/me/journal/items`): mục chưa lưu trữ theo `sortOrder`; lần đầu API tạo bộ mục có sẵn. */
+  getJournalItems(): Promise<JournalItem[]>;
+  /** Thêm mục riêng (`POST /api/me/journal/items`); quá 60 mục ném 409. */
+  createJournalItem(request: CreateJournalItemRequest): Promise<JournalItem>;
+  /** Sửa một phần (`PATCH /api/me/journal/items/:id`): bật, tắt, liều mặc định, đơn vị, riêng tư, tên mục riêng. */
+  updateJournalItem(id: string, request: UpdateJournalItemRequest): Promise<JournalItem>;
+  /** Sắp xếp lại cả danh mục theo danh sách id (`PUT /api/me/journal/items/order`). */
+  reorderJournalItems(request: ReorderJournalItemsRequest): Promise<void>;
+  /** Lưu trữ mục riêng (`DELETE /api/me/journal/items/:id`); mục có sẵn ném 409. */
+  archiveJournalItem(id: string): Promise<void>;
+  /** Giờ nhắc và tự hiện form (`GET /api/me/journal/settings`). */
+  getJournalSettings(): Promise<JournalSettings>;
+  /** Thay cả hai cài đặt (`PUT /api/me/journal/settings`). */
+  saveJournalSettings(request: PutJournalSettingsRequest): Promise<JournalSettings>;
+  /** Lịch sử (`GET /api/me/journal/days?from&to`), mỗi ngày một phần tử, ngày chưa ghi là `empty`. */
+  getJournalDays(range: { from: string; to: string }): Promise<JournalDay[]>;
+  /** Một ngày (`GET /api/me/journal/days/:date`). */
+  getJournalDay(date: string): Promise<JournalDay>;
+  /** Ghi cả ngày trong một request (`PUT /api/me/journal/days/:date`); mảng rỗng vẫn là ngày `filled`. */
+  saveJournalDay(date: string, request: PutJournalDayRequest): Promise<JournalDay>;
+  /** Bỏ qua ngày (`POST /api/me/journal/days/:date/skip`); ngày đã điền ném 409. */
+  skipJournalDay(date: string): Promise<void>;
+  /**
+   * Ngày gần nhất trước `date` đã điền, chỉ giữ mục đang bật (`GET /api/me/journal/days/:date/suggestion`).
+   * `null` khi chưa có ngày nào đã điền (API trả 404).
+   */
+  getJournalSuggestion(date: string): Promise<JournalDay | null>;
+  /** Lời nhắc theo giờ máy chủ (`GET /api/me/journal/prompt`): form tối, điền bù hoặc `null`. */
+  getJournalPrompt(): Promise<JournalPrompt>;
 }
 
 /** Tệp phiếu khám đã chuẩn bị ở trình duyệt (ảnh JPEG đã thu nhỏ, hoặc PDF nguyên tệp). */
