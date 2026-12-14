@@ -1,0 +1,225 @@
+{
+  "id": "MT-E6-API-29",
+  "title": "Lịch sử mục đã lưu trữ: ghi lại ngày không làm mất entry của mục đã lưu trữ",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/days/2026-12-04",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+    "body": {
+      "date": "2026-12-04",
+      "status": "filled",
+      "entries": [
+        {
+          "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+          "amount": null,
+          "unit": null,
+          "value": null,
+          "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+        },
+        {
+          "itemId": "ed4357e5-0313-4697-a480-5e057e22fac4",
+          "amount": 2,
+          "unit": "goi",
+          "value": null,
+          "text": null
+        }
+      ]
+    }
+  },
+  "expected": "Sau khi lưu trữ \"QA Men vi sinh\" và PUT lại 2026-12-04 không có mục đó, entry 2 gói của mục đã lưu trữ vẫn còn (GET ngày và DB)",
+  "result": "PASS",
+  "notes": "PUT lần 2 trả 2 entry; GET ngày trả 2 entry, entry mục đã lưu trữ: {\"itemId\":\"ed4357e5-0313-4697-a480-5e057e22fac4\",\"amount\":2,\"unit\":\"goi\",\"value\":null,\"text\":null}",
+  "steps": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/me/journal/items",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "name": "QA Men vi sinh",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "goi"
+        }
+      },
+      "response": {
+        "status": 201,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "id": "ed4357e5-0313-4697-a480-5e057e22fac4",
+          "key": null,
+          "name": "QA Men vi sinh",
+          "category": "supplement",
+          "kind": "dose",
+          "defaultAmount": 1,
+          "unit": "goi",
+          "enabled": true,
+          "isPrivate": false,
+          "sortOrder": 25,
+          "archived": false
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "Uống men vi sinh sau bữa sáng."
+            },
+            {
+              "itemId": "ed4357e5-0313-4697-a480-5e057e22fac4",
+              "amount": 2
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "date": "2026-12-04",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng."
+            },
+            {
+              "itemId": "ed4357e5-0313-4697-a480-5e057e22fac4",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/me/journal/items/ed4357e5-0313-4697-a480-5e057e22fac4",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 204,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": ""
+      }
+    },
+    {
+      "request": {
+        "method": "PUT",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]",
+          "content-type": "application/json"
+        },
+        "body": {
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "date": "2026-12-04",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            },
+            {
+              "itemId": "ed4357e5-0313-4697-a480-5e057e22fac4",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/me/journal/days/2026-12-04",
+        "headers": {
+          "origin": "http://localhost:4211",
+          "authorization": "[redacted]"
+        },
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+        "body": {
+          "date": "2026-12-04",
+          "status": "filled",
+          "entries": [
+            {
+              "itemId": "065c2239-2d1e-45be-8cda-6093835e72c8",
+              "amount": null,
+              "unit": null,
+              "value": null,
+              "text": "Uống men vi sinh sau bữa sáng, đã hết gói."
+            },
+            {
+              "itemId": "ed4357e5-0313-4697-a480-5e057e22fac4",
+              "amount": 2,
+              "unit": "goi",
+              "value": null,
+              "text": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "db": {
+    "query": "entry ngày 2026-12-04 kèm tên mục, đã lưu trữ",
+    "rows": [
+      "2026-12-04|Ghi chú|f||",
+      "2026-12-04|QA Men vi sinh|t|2.00|goi"
+    ]
+  }
+}

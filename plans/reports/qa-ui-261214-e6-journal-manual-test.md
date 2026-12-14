@@ -119,6 +119,38 @@ Nguyên nhân nghi ngờ: `apps/web/src/app/toi/nhat-ky/journal-catalog-panel.ts
   - Magie đổi từ 400 sang 350 rồi 300 mg trong lúc chạy;
   - hai tên mục 40 ký tự xuống dòng đúng như thiết kế.
 
+## Vòng kiểm lại sau sửa
+
+Chạy tối 14/12/2026 trên `feat/e6-daily-journal` `5e5bb70`, sau khi web (`next dev` 4211) và API (4111) khởi động lại.
+**Cả bảy ca kiểm lại đều đạt; hai ca trượt của vòng đầu đã được sửa.** Vòng này không ghi dữ liệu mới.
+
+| Mã | Kiểm | Kết quả | Ảnh |
+|---|---|---|---|
+| MT-E6-UI-04b | Thanh nút sát đáy tấm khi bật 11 mục. Khoảng đáy ở đầu, giữa, cuối cuộn: 402×874 là 0 / 0 / 0 (nội dung 938 px, tấm 742 px); 430×932 là 0 / 0 / 0,2 (lệch subpixel). Điểm ảnh sát đáy tấm thuộc thanh nút, không còn chữ lộ ra | Đạt | `MT-E6-UI-04b-retest-402-top.png` (+ middle, end, 430) |
+| MT-E6-UI-11 | Ô chọn giờ nhắc 96×44. Quét lại vùng chạm: danh mục 100/100, form trang 32/32, tấm 21/21 (402) và 19/19 (430). Không cuộn ngang | Đạt | `MT-E6-UI-11-retest-reminder-select.png` |
+| MT-E6-UI-06 (nhãn) | Ngày 11/12 đang trống. Tấm điền bù ghi "Dùng lại như ngày 05/12 (6 mục)", số mục khớp 6 entry của suggestion | Đạt | `MT-E6-UI-06-retest-backfill-label.png` |
+| MT-E6-UI-07 (không Ốm) | Dùng lại cho 11/12 thì tích đủ 6 mục, gồm Năng lượng 4/5; đóng bằng **Để sau**, 11/12 vẫn trống. Với 13/12 (nguồn là 12/12, có Ốm / mệt và Giãn cơ), suggestion chỉ trả Giãn cơ; form chỉ tích Giãn cơ, Ốm / mệt để trống | Đạt | `MT-E6-UI-07-retest-reuse-11.png`, `MT-E6-UI-07-retest-reuse-no-sick.png` |
+| Khoá `localStorage` | Đóng tấm bằng **Để sau** thì ghi đúng một khoá `kinetiq:journal-prompt:<userId>:evening:2026-12-14`, user id khớp phiên | Đạt | — |
+| MT-E6-UI-10 (câu chữ) | Tiêu đề "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ". Hồi phục: "Trần an toàn: Đã giới hạn Hồi phục ở 50% vì nhật ký ghi ốm hoặc mệt". Strain: "Không quá 8,0 vì nhật ký ghi ốm hoặc mệt" | Đạt | `MT-E6-UI-10-retest-today-12.png`, `…-explain-hoi-phuc.png`, `…-explain-strain.png` |
+| MT-E6-UI-09 (`aria-current`) | Mở `?ngay=2026-12-12` thì chỉ dòng 12/12 có `aria-current="page"`; không có tham số thì dòng 14/12 có | Đạt | `MT-E6-UI-09-retest-aria-current.png` |
+
+Cách chạy:
+
+- 14/12 đã ghi và 13/12 đã bỏ qua, nên tấm form và tấm điền bù không tự hiện nữa. Tôi mở lại chúng bằng cách chặn
+  request GET trong trình duyệt:
+  - tấm form: `GET /prompt` trả evening 14/12, `GET /days/2026-12-14` trả empty;
+  - tấm điền bù: `GET /prompt` trả backfill 11/12.
+- Các request khác đều là thật, gồm suggestion, danh mục và ngày 11/12.
+
+Kết quả chi tiết nằm ở khoá `retest` trong `evidence/ui/results.json`.
+
+Hai câu hỏi đầu dưới đây đã được giải quyết trong bản sửa:
+
+- Câu 1: thiết kế mới ghi số mục dùng lại được vào nút, dạng "(N mục)".
+- Câu 2: bản điền sẵn bỏ mục Ốm / mệt.
+
+Câu 3 cũng đã xong: câu chữ không còn ghi "hôm nay".
+
 ## Câu hỏi còn mở
 
 1. Số mục của "ngày gần nhất đã ghi" trên thẻ điền bù nên đếm mọi entry của ngày (giống lịch sử, ra "8 mục") hay chỉ

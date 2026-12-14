@@ -131,3 +131,50 @@ web cũng nên chặn số lẻ quá hai chữ số.
 - Chưa kiểm trực tiếp rằng ngày ốm bị loại khỏi nền 28 ngày, vì ngày 13/12 không có HRV và chưa có điểm ngày 14/12 để
   so baseline. Có cần một ca riêng trên DB thử không?
 - Strain mục tiêu ngày ốm trả `min: null` ở Today nhưng DB lưu `min` 8: đó có phải chủ ý không?
+
+## Vòng kiểm lại sau sửa
+
+Chạy ngày 14/12/2026 trên HEAD `5e5bb70`, sau khi API và worker khởi động lại (`/api/health` 200). Tài khoản và phân vùng
+ngày giữ như vòng đầu. Riêng ngày 2026-11-20 được dùng theo yêu cầu của điều phối. Cả 9 ca mới (MT-E6-API-25…33) đều
+đạt, và lỗi 500 với liều rất nhỏ đã hết.
+
+| Mã | Ca | Kết quả | Ghi chú chính |
+|---|---|---|---|
+| 25 | Kiểm lại MT-20: liều entry 0,001, 0,004, 1,234 | PASS | Cả ba trả 400 ở `entries.0.amount`, câu "Mục thứ 1: Liều hoặc số lượng phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân."; 0,01 trả 200 |
+| 26 | Kiểm lại MT-22: liều mặc định 0,001, 1,234 (PATCH), 0,004 (POST) | PASS | 400 "Liều mặc định phải từ 0,01 đến 100.000, tối đa hai chữ số thập phân, hoặc null."; không tạo mục, Magie giữ 300 mg |
+| 27 | Số thập phân dễ lệch dấu phẩy động | PASS | 1,1; 0,07; 4,35; 2,35; 0,29; 1,15; 99.999,99; 100.000 đều 200 và lưu đúng giá trị; PATCH liều mặc định 4,35 trả 200 (đã trả lại 300) |
+| 28 | Giờ nhắc | PASS | Đọc được `{18:00, bật}`. "05:00" và "21:50" trả 400 "Giờ nhắc phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:45)."; "21:45" trả 200; đã PUT lại 18:00 và GET khớp |
+| 29 | Lịch sử mục đã lưu trữ | PASS | Ghi 2026-12-04 với "QA Men vi sinh" 2 gói, lưu trữ mục, rồi PUT lại ngày không có mục đó. Entry 2 gói vẫn còn ở GET ngày và DB (`archived = t`, 2.00 goi) |
+| 30 | Suggestion không chép Ốm | PASS | Gợi ý cho 2026-12-13 lấy ngày 2026-12-12 (có Ốm cộng Giãn cơ) nhưng chỉ trả Giãn cơ |
+| 31 | Skip ngày đã điền | PASS | 2026-12-05 trả 409 `code: "CONFLICT"` |
+| 32 | Headline ngày ốm | PASS | `/api/today?date=2026-12-12`: "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ"; recovery 50 có `cap_journal_sick`; targetStrain `{min: null, max: 8}` |
+| 33 | Ghi rồi bỏ Ốm ở ngày cũ 2026-11-20 | PASS | Có 2 job, xem bên dưới |
+
+Chi tiết MT-E6-API-33:
+
+- Mỗi lần đổi Ốm xếp một job `recompute-scores` (`4d143c9c…` khi thêm, `40c56e27…` khi bỏ), cả hai đều completed.
+- Mỗi job có 28 ngày từ 2026-11-17 đến 2026-12-14, tức là có cả 2026-11-20 và kéo tới hôm nay.
+- Hồi phục ngày 20/11 là 38,13. Khi có Ốm thì thêm cờ `cap_journal_sick` (`cap` 50, giá trị không đổi vì đã dưới 50),
+  headline đổi sang câu ngày ốm và Strain mục tiêu tối đa 8. Khi bỏ Ốm thì hết cờ, headline về "Hồi phục vừa: tập nhẹ
+  vùng 2" và Strain mục tiêu về 7,1–10,1.
+- Ngày 20/11 lúc đầu là `empty`. API không xoá được dòng ngày, nên sau khi bỏ Ốm ngày này là `filled` với 0 entry.
+
+Dữ liệu ghi thêm trên `kinetiq` trong vòng này:
+
+- Ngày 03/12: Magie 100.000 mg, giá trị cuối của MT-27.
+- Ngày 04/12: Ghi chú, cộng entry 2 gói của mục đã lưu trữ "QA Men vi sinh".
+- Ngày 20/11: `filled`, không có entry.
+- 2 job `recompute-scores` mới, cả hai của MT-33.
+
+Cài đặt nhắc và liều mặc định Magie (300 mg) đã được trả lại như lúc đọc.
+
+Câu hỏi còn mở của vòng này:
+
+- Đổi Ốm ở ngày cũ hơn 28 ngày (vẫn trong 60 ngày ghi được) thì theo PO không xếp job. Ca này chưa thử vì ngoài phân
+  vùng ngày.
+- Ngày 20/11 giờ ở trạng thái `filled` rỗng thay vì `empty`, và orchestrator sẽ khôi phục DB. Sau này có cần cách đưa
+  ngày về `empty` không?
+
+Status: DONE
+Summary: Cả 14 ca bắt buộc đều đạt. Vòng kiểm lại đạt 9/9 ca, nên lỗi 500 với liều 0,001 đã được sửa, và các thay đổi về giờ nhắc, lịch sử mục lưu trữ, gợi ý bỏ Ốm, headline mới, tính lại khi đổi Ốm ngày cũ đều chạy đúng.
+Concerns/Blockers: Giới hạn 60 mục và đường 503 vẫn chưa kiểm trên DB thật.

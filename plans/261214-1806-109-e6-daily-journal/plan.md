@@ -1,7 +1,7 @@
 ---
 title: "E6 Nhật ký hằng ngày: danh mục cá nhân, nhật ký cuối ngày, trạng thái ốm"
 description: "Mỗi người tự thiết lập danh sách nhật ký (thực phẩm chức năng có liều, hành động, mục tuỳ chọn), ghi cuối ngày qua form tự hiện 22:00, điền bù buổi sáng; mục Ốm tác động lên điểm."
-status: in-progress
+status: completed
 priority: P1
 effort: "6–8 ngày công, chạy song song còn khoảng 3 ngày"
 branch: feat/e6-daily-journal
@@ -98,7 +98,7 @@ Nguồn quyết định trước: [phase-04 của kế hoạch gốc](../261114-
 | 3 | [Ốm vào điểm và khuyến nghị](./phase-03-sick-into-scoring.md) | #117 | BE | `feat/e6-sick-scoring` | 1 | Completed |
 | 4 | [Thiết kế màn nhật ký](./phase-04-design.md) | #112, #279 | DS | `feat/e6-journal-design` | 1 (chỉ hợp đồng) | Completed |
 | 5 | [Giao diện](./phase-05-web-ui.md) | #114, #281 | FE | `feat/e6-journal-web` | 1, 4; nối API thật sau 2 | Completed |
-| 6 | [Hợp nhất, manual test, evidence, tài liệu, rà soát](./phase-06-verify-and-evidence.md) | tất cả | QA | `feat/e6-daily-journal` | 2, 3, 5 | In progress |
+| 6 | [Hợp nhất, manual test, evidence, tài liệu, rà soát](./phase-06-verify-and-evidence.md) | tất cả | QA | `feat/e6-daily-journal` | 2, 3, 5 | Completed |
 
 Phase 1 chạy một mình vì nó giữ migration và hợp đồng chung. Sau đó 2, 3, 4 chạy song song; 5 bắt đầu khi 4 xong và
 nối API thật khi 2 đã gộp. Mỗi phase chỉ sửa file trong danh sách của nó.
@@ -113,12 +113,22 @@ nối API thật khi 2 đã gộp. Mỗi phase chỉ sửa file trong danh sách
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Người dùng bật, tắt, thêm, sửa liều mặc định, sắp xếp, lưu trữ mục nhật ký ở `/toi/nhat-ky`.
-- [ ] Đổi liều mặc định Kẽm từ 15 mg sang 25 mg thì form tối nay hiện 25 mg.
-- [ ] Ghi đủ một ngày bằng một request `PUT /api/me/journal/days/:date`; người khác không đọc được (isolation check).
-- [ ] Mở app lúc 22:10 khi hôm nay chưa ghi thì form tự hiện; lúc 07:00 khi hôm qua chưa ghi thì thấy thẻ điền bù ba nút.
-- [ ] "Dùng lại" điền sẵn mục và liều của ngày gần nhất đã điền; "Bỏ qua" không hỏi lại.
-- [ ] Ghi một ngày có 8 mục bật trong dưới 30 giây ở 402×874 (đo bằng Playwright khi manual test).
-- [ ] Ngày có mục Ốm: không vào nền 28 ngày, Hồi phục có cờ `cap_journal_sick`, Strain mục tiêu ≤ 8; sửa nhật ký thì điểm tính lại.
-- [ ] Evidence API (đầu vào, đầu ra) và ảnh chụp UI lưu trong `evidence/`; báo cáo QA ở `plans/reports/`.
-- [ ] `docs/database-schema.md`, Spec công thức và `docs/design/` được cập nhật.
+- [x] Người dùng bật, tắt, thêm, sửa liều mặc định, sắp xếp, lưu trữ mục nhật ký ở `/toi/nhat-ky`.
+- [x] Đổi liều mặc định Kẽm từ 15 mg sang 25 mg thì form tối nay hiện 25 mg.
+- [x] Ghi đủ một ngày bằng một request `PUT /api/me/journal/days/:date`; người khác không đọc được (isolation check).
+- [x] Mở app lúc 22:10 khi hôm nay chưa ghi thì form tự hiện; lúc 07:00 khi hôm qua chưa ghi thì thấy thẻ điền bù ba nút.
+- [x] "Dùng lại" điền sẵn mục và liều của ngày gần nhất đã điền; "Bỏ qua" không hỏi lại.
+- [x] Ghi một ngày có 8 mục bật trong dưới 30 giây ở 402×874 (đo bằng Playwright khi manual test).
+- [x] Ngày có mục Ốm: không vào nền 28 ngày, Hồi phục có cờ `cap_journal_sick`, Strain mục tiêu ≤ 8; sửa nhật ký thì điểm tính lại.
+- [x] Evidence API (đầu vào, đầu ra) và ảnh chụp UI lưu trong `evidence/`; báo cáo QA ở `plans/reports/`.
+- [x] `docs/database-schema.md`, Spec công thức và `docs/design/` được cập nhật.
+
+## Kết quả (14/12/2026)
+
+- Manual test trên DB thật `kinetiq`: API 33/33 ca đạt sau vòng sửa ([báo cáo](../reports/qa-api-261214-e6-journal-manual-test.md)),
+  giao diện 12/12 ca đạt sau vòng sửa ([báo cáo](../reports/qa-ui-261214-e6-journal-manual-test.md)); evidence ở `evidence/api`, `evidence/ui`.
+- Ghi một ngày 8 mục: khoảng 13 lần chạm, 15–20 giây với người thật.
+- Rà soát code: [báo cáo](../reports/code-reviewer-261214-e6-daily-journal.md); H1, M1–M4, L1–L7 đã sửa
+  ([back-end](../reports/fullstack-dev-261214-e6-backend-fixes.md), [web](../reports/fullstack-dev-261214-e6-web-fixes.md)); M5 giữ theo quyết định 9.
+- DB thật đã chạy migration 0022 và `queue:migrate`; dữ liệu thử của QA đã xoá, điểm 30 ngày tính lại (12/12 về 93,26).
+- Chưa kiểm trên DB thật: giới hạn 60 mục và đường 503 (đã có test trên DB thử).

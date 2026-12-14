@@ -1,0 +1,53 @@
+{
+  "id": "MT-E6-API-32",
+  "title": "Headline ngày ốm ở Today 2026-12-12",
+  "request": {
+    "method": "GET",
+    "path": "/api/today?date=2026-12-12",
+    "headers": {
+      "origin": "http://localhost:4211",
+      "authorization": "[redacted]"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "date": "Mon, 14 Dec 2026 12:06:37 GMT",
+    "body": {
+      "scores": {
+        "recovery": {
+          "value": 50,
+          "zone": "yellow",
+          "flags": [
+            "cap_journal_sick"
+          ]
+        },
+        "sleep": {
+          "value": 100,
+          "flags": [
+            "default_profile_used"
+          ]
+        },
+        "strain": {
+          "value": 11.2,
+          "flags": []
+        }
+      },
+      "recommendation": {
+        "driver": "illness",
+        "headline": "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ",
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        },
+        "firstItem": {
+          "kind": "training",
+          "text": "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn"
+        }
+      }
+    }
+  },
+  "expected": "headline \"Bạn ghi ốm / mệt trong nhật ký: nên nghỉ\"; recovery vẫn có cap_journal_sick; targetStrain.max ≤ 8",
+  "result": "PASS",
+  "notes": "headline: Bạn ghi ốm / mệt trong nhật ký: nên nghỉ; targetStrain {\"min\":null,\"max\":8}; recovery {\"value\":50,\"zone\":\"yellow\",\"flags\":[\"cap_journal_sick\"]}"
+}
