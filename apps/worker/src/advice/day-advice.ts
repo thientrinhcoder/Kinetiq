@@ -23,6 +23,7 @@ import { and, between, desc, eq, isNotNull } from "drizzle-orm";
 import { readHabitImpactInput } from "../habits/habit-impact-input.js";
 import { shiftDate } from "./day-dates.js";
 import { readDayFacts, type DayFacts } from "./day-facts.js";
+import { baselineMean } from "./tile-baseline.js";
 
 /** Số ngày lùi tối đa khi tìm số gần nhất cho bản lùi "Chưa có dữ liệu đêm qua". */
 const LAST_KNOWN_LOOKBACK_DAYS = 14;
@@ -36,18 +37,40 @@ export const vietnamClock = (iso: string): string => VN_TIME.format(new Date(iso
 
 /** Hồ sơ an toàn của người dùng; chưa có dòng thì mặc định (không thuốc, không bệnh nền, không chấn thương). */
 export async function readSafetyProfile(tx: UserTransaction, userId: string): Promise<SafetyProfile> {
+  return (await readSafetyProfileVersioned(tx, userId)).profile;
+}
+
+/**
+ * Hồ sơ an toàn kèm phiên bản (`agent_profiles.updated_at`, `null` khi chưa có dòng). Job sáng so phiên bản này lúc
+ * ghi để không lưu bản dựng theo hồ sơ cũ khi người dùng vừa sửa hồ sơ.
+ */
+export async function readSafetyProfileVersioned(
+  tx: UserTransaction,
+  userId: string,
+): Promise<{ profile: SafetyProfile; version: string | null }> {
   const [row] = await tx
     .select({
       hrMedication: agentProfiles.hrMedication,
       conditions: agentProfiles.conditions,
       injuries: agentProfiles.injuries,
       pregnant: agentProfiles.pregnant,
+      updatedAt: agentProfiles.updatedAt,
     })
     .from(agentProfiles)
     .where(eq(agentProfiles.userId, userId));
-  if (!row) return DEFAULT_AGENT_PROFILE;
+  if (!row) return { profile: DEFAULT_AGENT_PROFILE, version: null };
+  const { updatedAt, ...profile } = row;
   // Cột có CHECK theo đúng tập giá trị của hợp đồng; `applySafety` vẫn tự bỏ giá trị lạ và ghi `skipped`.
-  return row as SafetyProfile;
+  return { profile: profile as SafetyProfile, version: updatedAt.toISOString() };
+}
+
+/**
+ * Tuổi nhỏ nhất có thể có ở năm của `date` khi chỉ biết năm sinh: coi như chưa tới sinh nhật. Nhờ vậy người có
+ * `năm − năm sinh ≤ 18` luôn được coi là dưới 18 tuổi (hướng an toàn hơn). `null` khi chưa có năm sinh.
+ */
+export function minimumAge(date: string, birthYear: number | null): number | null {
+  if (birthYear === null) return null;
+  return Math.max(0, Number(date.slice(0, 4)) - birthYear - 1);
 }
 
 /** Vùng nhịp tim §8: vùng Garmin nếu có, không thì Karvonen với nền nhịp nghỉ; thiếu cả hai thì thang gắng sức. */
@@ -128,6 +151,8 @@ export interface BuiltDayAdvice {
   advice: DayAdvice;
   recommendation: Recommendation;
   facts: DayFacts;
+  /** Phiên bản hồ sơ an toàn đã dùng (`agent_profiles.updated_at`), `null` khi chưa có hồ sơ. */
+  profileVersion: string | null;
 }
 
 /**
@@ -147,8 +172,8 @@ export async function buildDayAdvice(
 
   const [profile] = await tx.select({ birthYear: profiles.birthYear }).from(profiles).where(eq(profiles.userId, userId));
   const birthYear = profile?.birthYear ?? null;
-  const age = birthYear === null ? null : Number(date.slice(0, 4)) - birthYear;
-  const safetyProfile = await readSafetyProfile(tx, userId);
+  const age = minimumAge(date, birthYear);
+  const { profile: safetyProfile, version: profileVersion } = await readSafetyProfileVersioned(tx, userId);
   const zones = await readHrZonesInput(tx, userId, date, birthYear, input.baselines.restingHr.mu);
 
   const habitInput = window === "morning" ? await readHabitImpactInput(tx, userId, date) : null;
@@ -196,7 +221,11 @@ export async function buildDayAdvice(
     training: { hrZones: zones, profile: safetyProfile, age, strainSoFar: window === "training" ? strainNow : null },
     habits,
     journalFilledDays,
+    tileBaselines: {
+      hrvMs: baselineMean(date, new Map(day.metrics.map((m) => [m.date, m.hrvNightMs]))),
+      restingHrBpm: baselineMean(date, new Map(day.metrics.map((m) => [m.date, m.restingHrBpm]))),
+    },
     evening,
   });
-  return { advice, recommendation: rec, facts: day };
+  return { advice, recommendation: rec, facts: day, profileVersion };
 }

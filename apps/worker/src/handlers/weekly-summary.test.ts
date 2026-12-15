@@ -14,4 +14,5 @@ describe("handler weekly-summary", () => {
   it.todo("dữ liệu của người khác không vào tổng kết (withUserContext của chính người trong job)");
   it.todo("mục nhật ký riêng tư không có trong payload hay message_text");
   it.todo("lỗi: schema từ chối tổng kết thì giao dịch huỷ, không có dòng dở, job được thử lại");
+  it.todo("lỗi upsert: log chỉ có tên lỗi và mã Postgres, không có message chứa tham số truy vấn");
 });

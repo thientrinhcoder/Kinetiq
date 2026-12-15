@@ -27,7 +27,15 @@ describe("handler generate-advice", () => {
     expect(() => generateAdviceKey("u1", "12/12/2026")).toThrow();
   });
 
+  it.todo("lỗi: regenerate khác true hoặc thiếu afterJobId thì ném TypeError");
+
   it.todo("job tính điểm đã completed hoặc failed hoặc bị xoá: vẫn sinh bản sáng từ điểm đang có");
+  it.todo("job tính điểm xong nhưng recompute-derived cùng lượt còn chạy: ném RecomputePendingError");
+  it.todo("lần thử cuối (retryCount bằng retryLimit) khi job tính lại còn chạy: không ném, sinh từ dữ liệu đang có và ghi cảnh báo chủ động");
+  it.todo("lượt sinh lại khi bản đã lưu là ready: không dựng, không ghi, skipped already_ready");
+  it.todo("lượt sinh lại khi bản đã lưu thiếu dữ liệu và dữ liệu nay đã đủ: ghi đè thành ready");
+  it.todo("lượt trước tin sáng thiếu dữ liệu không ghi đè bản ready đã có");
+  it.todo("hồ sơ an toàn đổi (updated_at khác) trong lúc chờ Claude: không ghi bản sáng, vẫn ghi proactive_alerts, skipped profile_changed");
   it.todo("chạy hai lần cùng ngày: một dòng recommendations, một dòng proactive_alerts mỗi mã");
   it.todo("không có ANTHROPIC_API_KEY: source rules, model null, không gọi mạng");
 });
@@ -72,6 +80,10 @@ describe("queueMorningAdvice", () => {
     await expect(queueMorningAdvice({} as never, { send } as never, manual, { status: "succeeded" } as never)).resolves.toBeNull();
     expect(send).not.toHaveBeenCalled();
   });
+
+  it.todo("lượt thủ công hay mốc 09:00 có dữ liệu mới, bản sáng hôm nay đã lưu thiếu dữ liệu: xếp lượt sinh lại khoá <user>:<ngày>:morning:<id job tính điểm>");
+  it.todo("bản sáng hôm nay đã ready hoặc chưa có: không xếp lượt sinh lại");
+  it.todo("lượt không có dữ liệu mới (không có recomputeJobId): không đọc DB, không xếp");
 
   it("lỗi gửi job: không ném, không làm hỏng lượt đồng bộ", async () => {
     const send = vi.fn(async () => {

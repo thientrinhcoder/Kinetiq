@@ -1,5 +1,6 @@
-// Lời khuyên theo khung giờ cho màn Hôm nay (Spec §10.8). Khung `morning` đọc bản worker đã lưu (`recommendations`);
-// chưa có thì dựng bản luật khi đọc. Khung `training` và `evening` luôn dựng khi đọc. Lỗi khi dựng không làm hỏng màn
+// Lời khuyên theo khung giờ cho màn Hôm nay (Spec §10.8). Khung `morning` đọc bản worker đã lưu (`recommendations`)
+// khi bản đó sinh lúc đã đủ dữ liệu sau ngủ (`data_status = 'ready'`); chưa có bản, hay bản lưu là bản lùi thiếu số
+// đêm qua, thì dựng bản luật khi đọc để thẻ khớp số đang hiện cùng màn. Khung `training` và `evening` luôn dựng khi đọc. Lỗi khi dựng không làm hỏng màn
 // Hôm nay: trả `null` và log không kèm nội dung.
 import { Logger } from "@nestjs/common";
 import type { DayAdvice } from "@kinetiq/contracts";
@@ -26,7 +27,7 @@ export async function getDayAdvice(
       const { adviceDate: date, window, availableWindows } = resolved;
       if (window === "morning") {
         const stored = await readMorningAdvice(sp, userId, date);
-        if (stored) return { ...stored.advice, availableWindows };
+        if (stored?.dataStatus === "ready") return { ...stored.advice, availableWindows };
       }
       const request = { date, window, availableWindows, today: todayInVietnam(now), generatedAt: vietnamIso(now) };
       const built = await buildDayAdvice(sp, userId, request, facts?.date === date ? facts : undefined);

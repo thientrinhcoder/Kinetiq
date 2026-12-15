@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { HabitImpactListResponseSchema, type HabitImpactListResponse } from "@kinetiq/contracts";
 import { habitImpacts } from "@kinetiq/scoring";
 import { readHabitImpactInput } from "@kinetiq/worker";
+import { serverNow } from "../advice/advice-window.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
 import { todayInVietnam } from "../today/today-date.js";
 
@@ -14,8 +15,8 @@ export { readHabitImpactInput };
  */
 @Injectable()
 export class HabitImpactsService {
-  /** Đồng hồ của máy chủ; test thay bằng thời điểm cố định. */
-  now: () => Date = () => new Date();
+  /** Đồng hồ của máy chủ (`KINETIQ_NOW` khi không phải production, như lời khuyên); test thay bằng thời điểm cố định. */
+  now: () => Date = () => serverNow();
 
   constructor(@Inject(UserContextService) private readonly userContext: UserContextService) {}
 

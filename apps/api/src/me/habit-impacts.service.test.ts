@@ -15,4 +15,5 @@ describe("HabitImpactsService.list", () => {
 
 describe("readHabitImpactInput", () => {
   it.todo("đọc nhật ký [today − 89, today] và sáng [today − 88, today + 1] trong cùng giao dịch của người gọi");
+  it.todo("ngày tính theo KINETIQ_NOW khi không phải production, như lời khuyên theo khung giờ");
 });

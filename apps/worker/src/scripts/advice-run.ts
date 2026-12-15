@@ -42,6 +42,8 @@ async function main(): Promise<number> {
       nguon: result.source,
       ly_do_ban_luat: result.fallback ?? "",
       canh_bao: result.alerts.join(", "),
+      du_lieu: result.dataStatus,
+      bo_ghi: result.skipped ?? "",
     });
     if (values.print) {
       const stored = await withUserContext(db, { userId: job.userId, role: "member" }, (tx) =>
