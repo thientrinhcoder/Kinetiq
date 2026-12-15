@@ -1,0 +1,47 @@
+{
+  "id": "MT-E8-CAP-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "training"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "profile": "mang thai + tăng huyết áp, 15/12 16:30",
+        "headline": "Còn 7,1 Strain nữa là tới mục tiêu",
+        "strainSoFar": 2.9,
+        "scoresStrain": 2.9,
+        "targetStrain": {
+          "min": null,
+          "max": 10
+        },
+        "lines": [
+          "Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)",
+          "Hôm nay giữ vùng 3 trở xuống; hỏi bác sĩ trước khi tăng cường độ"
+        ],
+        "figures": [
+          "Strain đã đạt 2,9",
+          "Strain mục tiêu ≤ 10,0",
+          "Còn thiếu 7,1"
+        ],
+        "expectedRemaining": "7,1"
+      }
+    ]
+  },
+  "expected": "Khung chiều dùng mục tiêu Strain đã chặn trần: chip, dòng 'Còn … Strain' tính theo trần (10 hoặc 12), không còn 12,7–15,7",
+  "result": "pass",
+  "notes": "Giờ giả 15/12 16:30. mang thai + tăng huyết áp, 15/12 16:30: Strain đã đạt 2.9, mục tiêu {'min': None, 'max': 10}, headline 'Còn 7,1 Strain nữa là tới mục tiêu', dòng ['Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)', 'Hôm nay giữ vùng 3 trở xuống; hỏi bác sĩ trước khi tăng cường độ'], chip ['Strain đã đạt 2,9', 'Strain mục tiêu ≤ 10,0', 'Còn thiếu 7,1']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T16:30:00+07:00",
+    "wallClock": "2026-12-15T21:09:37+07:00"
+  }
+}

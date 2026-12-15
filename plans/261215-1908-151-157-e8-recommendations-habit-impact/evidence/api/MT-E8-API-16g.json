@@ -1,0 +1,40 @@
+{
+  "id": "MT-E8-API-16g",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": {
+      "hrMedication": "none",
+      "conditions": [],
+      "injuries": [],
+      "pregnant": false,
+      "goal": "giảm cân"
+    },
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "",
+            "message": "Cần gửi đủ hrMedication, conditions, injuries và pregnant, không kèm trường khác."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "trường lạ → 400",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"\", \"message\": \"Cần gửi đủ hrMedication, conditions, injuries và pregnant, không kèm trường khác.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

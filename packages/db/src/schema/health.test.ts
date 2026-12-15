@@ -1,7 +1,19 @@
 import { readFileSync } from "node:fs";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { dailyMetrics, healthSchema, journalEntries, journalItems, notificationPrefs, scoreKinds, scores } from "./health.js";
+import {
+  agentProfiles,
+  dailyMetrics,
+  healthSchema,
+  journalEntries,
+  journalItems,
+  notificationPrefs,
+  proactiveAlerts,
+  recommendations,
+  scoreKinds,
+  scores,
+  weeklySummaries,
+} from "./health.js";
 
 describe("schema health: cột chung của hai mươi bảng cá nhân", () => {
   it.todo("mọi bảng cá nhân có user_id text not null tham chiếu user(id) on delete cascade");
@@ -160,11 +172,15 @@ describe("schema health: notification_prefs", () => {
     expect([autoPrompt?.getSQLType(), autoPrompt?.default, autoPrompt?.notNull]).toEqual(["boolean", true, true]);
   });
   it.todo("migration 0022 trên database đã có dòng cài đặt: dòng cũ nhận 22:00 và true");
+  it("có weekly_summary_time kiểu time, mặc định 21:00, not null", () => {
+    const column = getTableConfig(notificationPrefs).columns.find((c) => c.name === "weekly_summary_time");
+    expect([column?.getSQLType(), column?.default, column?.notNull]).toEqual(["time", "21:00", true]);
+  });
+  it.todo("migration 0023 trên database đã có dòng cài đặt: dòng cũ nhận 21:00");
 });
 
 describe("schema health: nhật ký hằng ngày", () => {
-  it("ba bảng journal_items, journal_days, journal_entries nằm trong healthSchema (RLS phủ 23 bảng)", () => {
-    expect(Object.keys(healthSchema)).toHaveLength(23);
+  it("ba bảng journal_items, journal_days, journal_entries nằm trong healthSchema", () => {
     expect(Object.keys(healthSchema)).toEqual(expect.arrayContaining(["journalItems", "journalDays", "journalEntries"]));
   });
 
@@ -231,4 +247,53 @@ describe("schema health: lab_results", () => {
   it.todo("chỉ mục lab_results_user_measured_idx sắp (user_id, measured_on desc)");
   it.todo("RLS ENABLE + FORCE và bốn policy như profiles; Admin đọc được dòng của mọi người nhưng không ghi được dòng người khác");
   it.todo("xoá user thì xoá theo mọi dòng lab_results của người đó");
+});
+
+describe("schema health: lời khuyên, hồ sơ an toàn, tổng kết tuần", () => {
+  it("bốn bảng agent_profiles, recommendations, weekly_summaries, proactive_alerts nằm trong healthSchema (RLS phủ 27 bảng)", () => {
+    expect(Object.keys(healthSchema)).toHaveLength(27);
+    expect(Object.keys(healthSchema)).toEqual(
+      expect.arrayContaining(["agentProfiles", "recommendations", "weeklySummaries", "proactiveAlerts"]),
+    );
+  });
+
+  it("khoá chính: agent_profiles theo user_id; recommendations (user_id, date, window); weekly_summaries (user_id, week_start); proactive_alerts (user_id, date, code)", () => {
+    const pk = (table: Parameters<typeof getTableConfig>[0]) =>
+      getTableConfig(table).primaryKeys.flatMap((key) => key.columns.map((c) => c.name));
+    expect(getTableConfig(agentProfiles).columns.find((c) => c.name === "user_id")?.primary).toBe(true);
+    expect(pk(recommendations)).toEqual(["user_id", "date", "window"]);
+    expect(pk(weeklySummaries)).toEqual(["user_id", "week_start"]);
+    expect(pk(proactiveAlerts)).toEqual(["user_id", "date", "code"]);
+  });
+
+  it("có đủ CHECK của bốn bảng", () => {
+    const checks = [agentProfiles, recommendations, weeklySummaries, proactiveAlerts].flatMap((t) =>
+      getTableConfig(t).checks.map((c) => c.name),
+    );
+    expect(checks).toEqual(
+      expect.arrayContaining([
+        "agent_profiles_hr_medication_check",
+        "agent_profiles_conditions_check",
+        "agent_profiles_injuries_check",
+        "recommendations_window_check",
+        "recommendations_source_check",
+        "recommendations_model_check",
+        "weekly_summaries_week_start_check",
+        "proactive_alerts_code_check",
+      ]),
+    );
+  });
+
+  it.todo("agent_profiles: chỉ ghi user_id thì nhận mặc định none, {}, [], false");
+  it.todo("agent_profiles: lỗi khi conditions có 'flu' hoặc phần tử null (CHECK agent_profiles_conditions_check, 23514)");
+  it.todo("agent_profiles: lỗi khi injuries có area 'hip', thiếu area, note không phải chuỗi hay null, note 81 ký tự; nhận note 80 ký tự");
+  it.todo("agent_profiles: lỗi khi injuries có 11 phần tử hoặc không phải mảng");
+  it.todo("agent_profiles: lỗi khi hr_medication là 'bisoprolol'");
+  it.todo("recommendations: window chỉ nhận morning; source llm phải có model, rules phải không có model");
+  it.todo("recommendations: payload hoặc facts không phải object bị CHECK từ chối");
+  it.todo("recommendations: ghi lại cùng (user_id, date, window) là upsert, không dòng trùng");
+  it.todo("weekly_summaries: week_start Thứ Ba 08/12/2026 bị từ chối, Thứ Hai 07/12/2026 được nhận; message_text toàn khoảng trắng bị từ chối");
+  it.todo("proactive_alerts: code chỉ nhận illness, rhr_very_high, spo2_low; cùng (user_id, date, code) không tạo dòng thứ hai");
+  it.todo("RLS ENABLE + FORCE và bốn policy như 0022 cho cả bốn bảng; người A đọc recommendations của B được 0 dòng");
+  it.todo("xoá user thì cascade xoá dòng của cả bốn bảng");
 });

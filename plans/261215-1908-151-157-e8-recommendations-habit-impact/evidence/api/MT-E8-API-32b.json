@@ -1,0 +1,253 @@
+{
+  "id": "MT-E8-API-32b",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/weekly-summaries",
+    "query": {
+      "limit": 4
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "summaries": [
+        {
+          "weekStart": "2026-12-07",
+          "weekEnd": "2026-12-13",
+          "generatedAt": "2026-12-15T13:41:57.030Z",
+          "averages": {
+            "recovery": {
+              "thisWeek": 68,
+              "lastWeek": 57
+            },
+            "sleep": {
+              "thisWeek": 81,
+              "lastWeek": 81
+            },
+            "hrv": {
+              "thisWeek": 55,
+              "lastWeek": 53
+            }
+          },
+          "strainTotal": 51.8,
+          "intensityWeek": {
+            "weekStart": "2026-12-07",
+            "goalMin": 300,
+            "doneMin": 206,
+            "remainingMin": 94
+          },
+          "journalDaysFilled": 7,
+          "habits": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000001",
+              "name": "Bia tối",
+              "category": "tracking",
+              "kind": "check",
+              "withCount": 8,
+              "withoutCount": 16,
+              "metrics": {
+                "recovery": {
+                  "status": "clear",
+                  "withCount": 8,
+                  "withoutCount": 16,
+                  "unit": "point",
+                  "delta": -47.1,
+                  "ci95": [
+                    -58.2,
+                    -36.4
+                  ]
+                },
+                "hrv": {
+                  "status": "clear",
+                  "withCount": 8,
+                  "withoutCount": 16,
+                  "unit": "ms",
+                  "delta": -13.8,
+                  "ci95": [
+                    -18.7,
+                    -10.1
+                  ]
+                },
+                "sleep": {
+                  "status": "unclear",
+                  "withCount": 8,
+                  "withoutCount": 16,
+                  "unit": "point"
+                }
+              },
+              "sentence": "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,1 điểm (8 lần có, 16 lần không)."
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000004",
+              "name": "Đi bộ sau ăn tối",
+              "category": "activity",
+              "kind": "check",
+              "withCount": 10,
+              "withoutCount": 14,
+              "metrics": {
+                "recovery": {
+                  "status": "clear",
+                  "withCount": 10,
+                  "withoutCount": 14,
+                  "unit": "point",
+                  "delta": 23.5,
+                  "ci95": [
+                    5.6,
+                    40.5
+                  ]
+                },
+                "hrv": {
+                  "status": "clear",
+                  "withCount": 10,
+                  "withoutCount": 14,
+                  "unit": "ms",
+                  "delta": 7.1,
+                  "ci95": [
+                    2,
+                    12.6
+                  ]
+                },
+                "sleep": {
+                  "status": "unclear",
+                  "withCount": 10,
+                  "withoutCount": 14,
+                  "unit": "point"
+                }
+              },
+              "sentence": "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 23,5 điểm (10 lần có, 14 lần không)."
+            }
+          ],
+          "alerts": [],
+          "messageText": "Tổng kết tuần 07/12–13/12/2026\n\nHồi phục trung bình 68% (tuần trước 57%, +11)\nGiấc ngủ trung bình 81 điểm (tuần trước 81, bằng)\nHRV trung bình 55 ms (tuần trước 53 ms, +2 ms)\nTổng Strain 51,8\nPhút cường độ 206/300 (còn 94)\nNgày đã ghi nhật ký: 7/7\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,1 điểm (8 lần có, 16 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 23,5 điểm (10 lần có, 14 lần không).\nCảnh báo: không có\n\nXem trong Kinetiq, mục Nhật ký."
+        },
+        {
+          "weekStart": "2026-11-30",
+          "weekEnd": "2026-12-06",
+          "generatedAt": "2026-12-15T13:41:56.686Z",
+          "averages": {
+            "recovery": {
+              "thisWeek": 57,
+              "lastWeek": 79
+            },
+            "sleep": {
+              "thisWeek": 81,
+              "lastWeek": 76
+            },
+            "hrv": {
+              "thisWeek": 53,
+              "lastWeek": 58
+            }
+          },
+          "strainTotal": 35.4,
+          "intensityWeek": {
+            "weekStart": "2026-11-30",
+            "goalMin": 300,
+            "doneMin": 54,
+            "remainingMin": 246
+          },
+          "journalDaysFilled": 6,
+          "habits": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000001",
+              "name": "Bia tối",
+              "category": "tracking",
+              "kind": "check",
+              "withCount": 7,
+              "withoutCount": 10,
+              "metrics": {
+                "recovery": {
+                  "status": "clear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "point",
+                  "delta": -53.5,
+                  "ci95": [
+                    -65.6,
+                    -40.8
+                  ]
+                },
+                "hrv": {
+                  "status": "clear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "ms",
+                  "delta": -15.2,
+                  "ci95": [
+                    -20.9,
+                    -10.8
+                  ]
+                },
+                "sleep": {
+                  "status": "unclear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "point"
+                }
+              },
+              "sentence": "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 53,5 điểm (7 lần có, 10 lần không)."
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000004",
+              "name": "Đi bộ sau ăn tối",
+              "category": "activity",
+              "kind": "check",
+              "withCount": 7,
+              "withoutCount": 10,
+              "metrics": {
+                "recovery": {
+                  "status": "clear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "point",
+                  "delta": 30.7,
+                  "ci95": [
+                    7.4,
+                    52.1
+                  ]
+                },
+                "hrv": {
+                  "status": "clear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "ms",
+                  "delta": 10.1,
+                  "ci95": [
+                    3.5,
+                    16.6
+                  ]
+                },
+                "sleep": {
+                  "status": "unclear",
+                  "withCount": 7,
+                  "withoutCount": 10,
+                  "unit": "point"
+                }
+              },
+              "sentence": "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 30,7 điểm (7 lần có, 10 lần không)."
+            }
+          ],
+          "alerts": [
+            {
+              "code": "illness",
+              "dates": [
+                "2026-12-06"
+              ]
+            }
+          ],
+          "messageText": "Tổng kết tuần 30/11–06/12/2026\n\nHồi phục trung bình 57% (tuần trước 79%, −22)\nGiấc ngủ trung bình 81 điểm (tuần trước 76, +5)\nHRV trung bình 53 ms (tuần trước 58 ms, −5 ms)\nTổng Strain 35,4\nPhút cường độ 54/300 (còn 246)\nNgày đã ghi nhật ký: 6/7\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 53,5 điểm (7 lần có, 10 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 30,7 điểm (7 lần có, 10 lần không).\nCảnh báo: Lưu ý Nhiều chỉ số cùng lệch nền (06/12)\n\nXem trong Kinetiq, mục Nhật ký."
+        }
+      ]
+    }
+  },
+  "expected": "200, tuần mới nhất ở đầu; thói quen chỉ mục clear, ≤ 2; không có mục riêng tư",
+  "result": "pass",
+  "notes": "DB thử (nhật ký gieo): tuần trả về ['2026-12-07', '2026-11-30']. Mục riêng tư 'Thuốc riêng tư' không có trong thân. Cảnh báo tuần 30/11: illness 06/12.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:42:12+07:00"
+  }
+}

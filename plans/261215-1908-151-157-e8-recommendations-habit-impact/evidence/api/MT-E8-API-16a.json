@@ -1,0 +1,29 @@
+{
+  "id": "MT-E8-API-16a",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "hrMedication": "none",
+      "conditions": [],
+      "injuries": [],
+      "pregnant": false,
+      "updatedAt": null
+    }
+  },
+  "expected": "200, hồ sơ mặc định {hrMedication: none, conditions: [], injuries: [], pregnant: false, updatedAt: null}",
+  "result": "pass",
+  "notes": "GET khi chưa có dòng agent_profiles: {\"hrMedication\": \"none\", \"conditions\": [], \"injuries\": [], \"pregnant\": false, \"updatedAt\": null}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

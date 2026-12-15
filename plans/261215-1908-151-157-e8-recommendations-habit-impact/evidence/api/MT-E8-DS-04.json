@@ -1,0 +1,84 @@
+{
+  "id": "MT-E8-DS-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "morning"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "khi_thiếu_hồi_phục": {
+        "headline": "Tập vừa sức tới khi có số đêm qua",
+        "prescription": {
+          "sport": "running",
+          "label": "Chạy bộ",
+          "durationMin": {
+            "min": 30,
+            "max": 45
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 2,
+            "bpm": {
+              "min": 119,
+              "max": 138
+            }
+          },
+          "targetStrain": null,
+          "strainSoFar": null
+        },
+        "generatedAt": "2026-12-15T07:30:00+07:00"
+      },
+      "sau_khi_hồi_phục_về": {
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "prescription": {
+          "sport": "running",
+          "label": "Chạy bộ",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 4,
+            "bpm": {
+              "min": 151,
+              "max": 169
+            }
+          },
+          "targetStrain": {
+            "min": 12.7,
+            "max": 15.7
+          },
+          "strainSoFar": null
+        },
+        "generatedAt": "2026-12-15T07:30:00+07:00"
+      },
+      "sau_lượt_sinh_lại": {
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "generatedAt": "2026-12-15T21:08:30+07:00"
+      }
+    },
+    "storedRows": {
+      "thiếu": "insufficient_data|rules|2026-12-15 21:08:29|Tập vừa sức tới khi có số đêm qua",
+      "sau_khi_điểm_về_chưa_sinh_lại": "insufficient_data|rules|2026-12-15 21:08:29|Tập vừa sức tới khi có số đêm qua",
+      "sau_sinh_lại": "ready|rules|2026-12-15 21:08:30|Hồi phục tốt: tập vừa đến cao"
+    }
+  },
+  "command": "SQL trên recommendations/scores của DB thử + worker advice:run -- --user <admin id> --date 2026-12-15",
+  "expected": "Bản lưu insufficient_data (sinh lúc thiếu Hồi phục): khi điểm Hồi phục về, GET dựng lại theo dữ liệu mới (headline theo Hồi phục 85, không phải headline bản lùi 'Tập vừa sức tới khi có số đêm qua') dù dòng lưu chưa đổi; lượt sinh tiếp theo thay bản thiếu bằng bản ready và API chuyển sang dùng bản lưu",
+  "result": "pass",
+  "notes": "Sinh khi thiếu: {'du_lieu': 'insufficient_data', 'bo_ghi': '', 'nguon': 'rules'}, dòng insufficient_data|rules|2026-12-15 21:08:29|Tập vừa sức tới khi có số đêm qua; GET khi thiếu: headline='Tập vừa sức tới khi có số đêm qua', prescription=Chạy bộ. Trả điểm Hồi phục: GET headline='Hồi phục tốt: tập vừa đến cao', bài=Chạy bộ, generatedAt=2026-12-15T07:30:00+07:00 (dựng khi đọc), dòng lưu vẫn insufficient_data|rules|2026-12-15 21:08:29|Tập vừa sức tới khi có số đêm qua. Sinh lại: {'du_lieu': 'ready', 'bo_ghi': '', 'nguon': 'rules'}, dòng ready|rules|2026-12-15 21:08:30|Hồi phục tốt: tập vừa đến cao; GET generatedAt=2026-12-15T21:08:30+07:00 (bản lưu). Không chạy job hàng đợi regenerate sau đồng bộ (cần worker và lượt đồng bộ thật).",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:08:30+07:00"
+  }
+}

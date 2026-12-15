@@ -64,6 +64,13 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "PUT /api/me/journal/days/:date": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B đã ghi nhật ký, thân mang userId của B và trường lạ nên 400; nhật ký của B còn nguyên" },
   "POST /api/me/journal/days/:date/skip": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B đã ghi nhật ký: chỉ bỏ qua ngày đó của A, nhật ký của B còn nguyên" },
   "GET /api/me/journal/days/:date/suggestion": { access: "session", target: "bodyMeasurementDate", note: "đường dẫn mang ngày B đã ghi nhật ký: A không có ngày đã ghi nào trước đó nên 404, không thấy nhật ký của B" },
+  "GET /api/me/journal/habit-impacts": { access: "session", note: "tác động thói quen tính từ nhật ký và điểm của chính mình; A không thấy tên mục, số lần ghi hay điểm của B" },
+  "GET /api/me/weekly-summaries": { access: "session", note: "tổng kết tuần của chính mình; query mang mã của B bị bỏ qua, A không thấy tuần, số hay chữ tin của B" },
+  "GET /api/me/proactive-alerts": { access: "session", note: "query mang mã của B, không có from và to nên 400; không thấy cảnh báo chủ động của B" },
+  "GET /api/me/notification-prefs": { access: "session", note: "giờ tổng kết tuần của chính mình; A nhận mặc định 21:00, không thấy giờ 20:47 của B" },
+  "PATCH /api/me/notification-prefs": { access: "session", note: "thân mang userId của B và trường lạ nên 400; notification_prefs của B còn nguyên" },
+  "GET /api/me/agent-profile": { access: "session", note: "hồ sơ an toàn của chính mình; A nhận mặc định, không thấy thuốc, bệnh nền hay ghi chú chấn thương của B" },
+  "PUT /api/me/agent-profile": { access: "session", note: "thân mang userId của B và trường lạ nên 400; agent_profiles của B còn nguyên" },
   "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
   "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
   "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },
@@ -83,7 +90,7 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/today": {
     access: "session",
     target: "scoreDate",
-    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị hay hoạt động, Năng lượng và Căng thẳng hôm qua của B",
+    note: "query mang ngày B có điểm và mã của B: A nhận tóm tắt ngày của A, không thấy điểm, khuyến nghị, lời khuyên theo khung giờ, hồ sơ an toàn hay hoạt động, Năng lượng và Căng thẳng hôm qua của B",
   },
   "GET /api/metrics/catalog": { access: "session", note: "danh mục tĩnh, không có dữ liệu người dùng" },
   "GET /api/metrics/trend": {

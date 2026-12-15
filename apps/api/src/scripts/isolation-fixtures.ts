@@ -1,9 +1,10 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 20 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 27 bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
   account,
   activities,
+  agentProfiles,
   activityDetails,
   bodyMeasurements,
   cycleDays,
@@ -21,8 +22,10 @@ import {
   labResults,
   notificationPrefs,
   passkey,
+  proactiveAlerts,
   profiles,
   rawPayloads,
+  recommendations,
   scores,
   session,
   sleeps,
@@ -30,14 +33,19 @@ import {
   sourceHrProfiles,
   syncRuns,
   user,
+  weeklySummaries,
   withUserContext,
   type Database,
   type DaySeriesPoint,
   type UserTransaction,
 } from "@kinetiq/db";
 import {
+  ADVICE_SECTION_KINDS,
+  DayAdviceSchema,
   EnergyDaySchema,
+  RecommendationAlertSchema,
   StressDaySchema,
+  WeeklySummarySchema,
   energyBandOf,
   energyCalibrationForDay,
   stressBandOf,
@@ -93,7 +101,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 20 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 27 bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -384,6 +392,7 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       telegramEnabled: true,
       journalReminderTime: "21:47",
       journalAutoPrompt: false,
+      weeklySummaryTime: "20:47",
     });
     // Nhật ký của B: một mục riêng và ngày đã ghi trùng ngày lần khám tự nhập (tham số `:date` của
     // `/api/me/journal/days/:date`), ghi chú mang dấu của lượt chạy.
@@ -403,6 +412,73 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       { userId: owner.id, date: MANUAL_BODY_DATE, itemId: journalNote.id, text: `Đau đầu nhẹ buổi chiều ${marker}` },
     ]);
     await tx.insert(profiles).values({ userId: owner.id, birthYear: 1987, sex: "female", sleepNeedBaseMin: 495 });
+    // Hồ sơ an toàn, lời khuyên sáng, tổng kết tuần và cảnh báo chủ động của B theo đúng dạng hợp đồng (qua được
+    // schema của contracts, nên API thật đọc và trả được), chữ mang dấu của lượt chạy.
+    await tx.insert(agentProfiles).values({
+      userId: owner.id,
+      hrMedication: "beta_blocker",
+      conditions: ["hypertension"],
+      injuries: [{ area: "knee", note: `Đầu gối phải ${marker}` }],
+    });
+    const advice = DayAdviceSchema.parse({
+      date: SCORE_DATE,
+      window: "morning",
+      availableWindows: ["morning"],
+      source: "rules",
+      generatedAt: "2026-12-07T07:02:00+07:00",
+      algoVersion: "1.1.0",
+      headline: `Hồi phục ${Math.round(recoveryValue)}%: hôm nay tập vừa sức ${marker}`,
+      alerts: [],
+      safety: [{ code: "hr_medication", note: `Dùng thang gắng sức thay cho nhịp tim ${marker}` }],
+      sections: ADVICE_SECTION_KINDS.map((kind) => ({
+        kind,
+        title: kind,
+        lines: [`Đạp xe 40–50 phút ở mức gắng sức 3–4/10 ${marker}`],
+        reason: { text: "HRV đêm qua 63 ms", figures: [{ label: "HRV đêm qua", value: 63, unit: "ms", display: "63 ms" }] },
+      })),
+      prescription: {
+        sport: "cycling",
+        label: "Đạp xe",
+        durationMin: { min: 40, max: 50 },
+        intensity: { mode: "rpe", zone: 2, rpe: { min: 3, max: 4 }, talkTest: true },
+        targetStrain: { min: 9.5, max: 12 },
+        strainSoFar: null,
+      },
+      summary: null,
+    });
+    await tx.insert(recommendations).values({
+      userId: owner.id,
+      date: SCORE_DATE,
+      source: "rules",
+      payload: advice,
+      facts: { recoveryScore: Math.round(recoveryValue), note: marker },
+      algoVersion: "1.1.0",
+    });
+    const weekly = WeeklySummarySchema.parse({
+      weekStart: "2026-11-30",
+      weekEnd: "2026-12-06",
+      generatedAt: "2026-12-06T21:00:00+07:00",
+      averages: {
+        recovery: { thisWeek: recoveryValue, lastWeek: null },
+        sleep: { thisWeek: 81.4, lastWeek: null },
+        hrv: { thisWeek: 61.2, lastWeek: null },
+      },
+      strainTotal: 64.3,
+      intensityWeek: null,
+      journalDaysFilled: 1,
+      habits: [],
+      alerts: [],
+      messageText: `Tổng kết tuần 30/11–06/12/2026 ${marker}`,
+    });
+    await tx.insert(weeklySummaries).values({ userId: owner.id, weekStart: weekly.weekStart, payload: weekly, messageText: weekly.messageText });
+    const spo2Alert = RecommendationAlertSchema.parse({ code: "spo2_low", series: [89, 88], unit: "pct", baseline: null });
+    await tx.insert(proactiveAlerts).values({
+      userId: owner.id,
+      date: SCORE_DATE,
+      code: spo2Alert.code,
+      payload: spo2Alert,
+      messageText: `SpO2 khi ngủ dưới 90% hai đêm liền, nên kiểm tra với bác sĩ ${marker}`,
+    });
     await tx.insert(sourceHrProfiles).values({
       userId: owner.id,
       rawPayloadId: raw.id,
@@ -502,7 +578,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 20 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 27 bảng.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -541,7 +617,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "20 bảng của B": bTables,
+    "27 bảng của B": bTables,
   };
 }
 

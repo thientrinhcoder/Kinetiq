@@ -1,6 +1,7 @@
 // Dải nền cá nhân μ±σ theo ngày và lịch sử cảnh báo lệch nền cho một khoảng ngày (Spec §2.2, §9).
 // Hàm thuần, không I/O. Dùng lại `computeBaseline`, `illnessSignsForDay`, `evaluateAlerts`; không đổi
-// luật, không thêm mã cảnh báo (không có `temp_high`, `rhr_very_high`, `spo2_low`).
+// luật: mọi mã của `evaluateAlerts` đều có thể bật, kể cả mức khuyên đi khám `rhr_very_high` và `spo2_low`
+// (`spo2_low` chỉ đánh giá được khi đầu vào có SpO2 khi ngủ). Không có `temp_high`.
 //
 // - Nền của ngày D lấy 28 ngày trước D như mọi điểm khác; `null` khi chỉ số còn ở giai đoạn học (n < 7).
 // - HRV có nền trên ln(ms): dải hiển thị theo ms là [e^(μ−σ), e^(μ+σ)], tâm e^μ, không đối xứng;
@@ -21,6 +22,8 @@ const DAY_MS = 86_400_000;
 export interface BaselineDeviationDayInput
   extends Pick<DayValidationResult, "hrvNightMs" | "restingHrBpm" | "respirationBrpm" | "baseline"> {
   date: LocalDate;
+  /** SpO2 trung bình khi ngủ (%), cho cảnh báo `spo2_low`; vắng hoặc `null` khi đêm đó không đo. Không vào nền. */
+  spo2SleepAvgPct?: number | null;
 }
 
 export interface BaselineDeviationInput {
@@ -112,6 +115,7 @@ export function baselineDeviation(input: BaselineDeviationInput): BaselineDeviat
         hrvMs: d?.hrvNightMs ?? null,
         restingHrBpm: d?.restingHrBpm ?? null,
         respirationBrpm: d?.respirationBrpm ?? null,
+        spo2SleepAvgPct: d?.spo2SleepAvgPct ?? null,
       });
     }
     const today = recentReadings[recentReadings.length - 1]!;

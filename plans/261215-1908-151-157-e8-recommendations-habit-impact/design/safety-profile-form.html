@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Giới hạn khi tập · Kinetiq</title>
+<!-- /toi/gioi-han-khi-tap, CA DỰNG: nhóm chẹn beta, tăng huyết áp, chấn thương đầu gối "đầu gối phải" và một dòng
+     "Vùng khác" chưa có ghi chú để minh hoạ lỗi kiểm tra; tiêu điểm bàn phím đang ở ô ghi chú dòng đầu. -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+<style>
+.inj{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;background:var(--raised);border-radius:14px;padding:12px;align-items:start}
+.inj .f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.err{font-size:13px;line-height:18px;color:var(--danger);display:flex;gap:6px;align-items:flex-start}
+.box.bad{border-color:var(--danger)}
+.box.focusbox{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:2px}
+</style>
+</head><body><main>
+<a class="back" href="/toi"><i data-ic="left"></i>Tôi</a>
+<h1 class="title2" id="h1">Giới hạn khi tập</h1>
+<p class="footnote muted">Kinetiq chỉ dùng các mục này để điều chỉnh khuyến nghị tập luyện. Không lưu tên thuốc, không thay lời khuyên của bác sĩ.</p>
+<form class="card" style="gap:20px" aria-labelledby="h1" novalidate>
+  <div class="notice warn" role="alert" tabindex="-1"><i data-ic="circlealert"></i>
+    <div class="stack" style="gap:2px"><p class="footnote semi">Có 1 ô cần sửa. Hồ sơ của bạn chưa thay đổi.</p>
+      <a class="footnote" style="text-decoration:underline;min-height:44px;display:flex;align-items:center" href="#ghi-chu-2">Ghi chú chấn thương thứ hai</a></div></div>
+  <fieldset><legend class="legend">Thuốc ảnh hưởng nhịp tim</legend>
+    <div class="stack" style="margin-top:6px">
+      <label class="opt"><span class="radio"></span><span class="body">Không dùng</span></label>
+      <label class="opt"><span class="radio on"></span><span class="body">Nhóm chẹn beta</span></label>
+      <label class="opt"><span class="radio"></span><span class="body">Thuốc kiểm soát nhịp tim khác</span></label>
+      <label class="opt"><span class="radio"></span><span class="body">Có dùng thuốc tim mạch, không rõ nhóm</span></label></div>
+    <p class="hint" style="margin-top:4px">Không cần ghi tên thuốc. Chọn khác "Không dùng" thì lời khuyên dùng mức gắng sức 0–10 thay nhịp/phút.</p></fieldset>
+  <fieldset><legend class="legend">Bệnh nền</legend>
+    <div class="stack" style="margin-top:6px">
+      <label class="opt"><span class="cb"></span><span class="body">Bệnh tim mạch</span></label>
+      <label class="opt"><span class="cb on"><i data-ic="check" class="s16"></i></span><span class="body">Tăng huyết áp</span></label>
+      <label class="opt"><span class="cb"></span><span class="body">Tiểu đường</span></label>
+      <label class="opt"><span class="cb"></span><span class="body">Hen hoặc COPD</span></label>
+      <label class="opt"><span class="cb"></span><span class="body">Bệnh khác</span></label></div>
+    <p class="hint" style="margin-top:4px">Tim mạch hoặc huyết áp: không kê vùng 4–5, Strain mục tiêu tối đa 12.</p></fieldset>
+  <fieldset><legend class="legend">Chấn thương</legend>
+    <div class="stack" style="gap:8px;margin-top:6px">
+      <div class="inj"><div class="f">
+          <div class="field"><label class="l" for="vung-1">Vùng</label><div class="box raised"><select id="vung-1"><option>Đầu gối</option></select><i data-ic="down" class="s16"></i></div></div>
+          <div class="field"><label class="l" for="ghi-chu-1">Ghi chú</label><div class="box raised focusbox"><input id="ghi-chu-1" value="đầu gối phải" maxlength="80"></div>
+            <p class="hint num" style="text-align:right">12/80</p></div></div>
+        <button type="button" class="iconbtn" aria-label="Bỏ chấn thương đầu gối" style="margin-top:22px"><i data-ic="trash"></i></button></div>
+      <div class="inj"><div class="f">
+          <div class="field"><label class="l" for="vung-2">Vùng</label><div class="box raised"><select id="vung-2"><option>Vùng khác</option></select><i data-ic="down" class="s16"></i></div></div>
+          <div class="field"><label class="l" for="ghi-chu-2">Ghi chú</label><div class="box raised bad"><input id="ghi-chu-2" aria-invalid="true" aria-describedby="loi-2" placeholder="Ví dụ: hông trái"></div>
+            <p class="err" id="loi-2"><i data-ic="circlealert" class="s16"></i>Chấn thương vùng khác cần ghi chú.</p></div></div>
+        <button type="button" class="iconbtn" aria-label="Bỏ chấn thương vùng khác" style="margin-top:22px"><i data-ic="trash"></i></button></div>
+      <button type="button" class="btn secondary sm" style="align-self:flex-start"><i data-ic="plus" class="s16"></i>Thêm chấn thương</button>
+      <p class="hint">Tối đa 10 chấn thương. Lời khuyên đổi môn có tải lên vùng đó và luôn nhắc dừng nếu đau tăng.</p></div></fieldset>
+  <div class="row" style="justify-content:space-between;gap:12px">
+    <div class="stack"><span class="body" id="thai-ky">Đang mang thai</span><span class="hint">Không kê vùng 4–5, Strain mục tiêu tối đa 10.</span></div>
+    <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="thai-ky"><span class="track"><span class="knob"></span></span></button></div>
+  <div class="stack" style="gap:8px"><button class="btn primary full" type="submit">Lưu giới hạn</button><a class="btn ghost full" href="/toi">Huỷ</a></div>
+</form>
+</main>
+<script>Kit.frame({ time: "07:40", tab: "me" });</script></body></html>

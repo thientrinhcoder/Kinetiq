@@ -1,0 +1,14 @@
+{
+  "id": "MT-E8-API-31",
+  "command": "pnpm --filter @kinetiq/worker weekly:run -- --user <admin email> --week 2026-12-07 (lần 2)",
+  "output": {
+    "row": "2026-12-07|345|2026-12-15 13:38:04.234+00"
+  },
+  "expected": "Chạy lại job tuần: vẫn 1 dòng",
+  "result": "pass",
+  "notes": "Lần chạy thứ hai thoát 0; vẫn 1 dòng week_start 2026-12-07, generated_at đổi 13:37:59Z → 13:38:04Z.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

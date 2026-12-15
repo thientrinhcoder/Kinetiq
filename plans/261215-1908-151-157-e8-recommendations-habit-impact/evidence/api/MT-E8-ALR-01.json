@@ -1,0 +1,84 @@
+{
+  "id": "MT-E8-ALR-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice.headline": "Nên kiểm tra SpO2 với bác sĩ",
+      "advice.alerts": [
+        {
+          "code": "spo2_low",
+          "series": [
+            89,
+            88
+          ],
+          "unit": "pct",
+          "baseline": null
+        },
+        {
+          "code": "rhr_very_high",
+          "series": [
+            64,
+            64,
+            64
+          ],
+          "unit": "bpm",
+          "baseline": 52
+        },
+        {
+          "code": "rhr_high_streak",
+          "series": [
+            64,
+            64,
+            64
+          ],
+          "unit": "bpm",
+          "baseline": 52
+        }
+      ],
+      "advice.prescription": {
+        "sport": "walking",
+        "label": "Đi bộ nhẹ",
+        "durationMin": {
+          "min": 10,
+          "max": 20
+        },
+        "intensity": {
+          "mode": "hr",
+          "zone": 1,
+          "bpm": {
+            "min": 97,
+            "max": 119
+          }
+        },
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        },
+        "strainSoFar": null
+      },
+      "recovery.lines": [
+        "SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ",
+        "Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ"
+      ],
+      "advice.source": "rules"
+    }
+  },
+  "expected": "Có mã khuyên đi khám: cảnh báo đứng đầu, headline khuyên kiểm tra với bác sĩ, buổi tập nhẹ; khi có cả rhr_very_high và rhr_high_streak thì chuỗi 'Nhịp tim nghỉ 64 → 64 → 64 bpm' chỉ hiện một lần",
+  "result": "pass",
+  "notes": "Chạy lại sau sửa. DB thử (SpO2 14/12 = 89, 15/12 = 88; nhịp nghỉ 13–15/12 = 64). alerts=['spo2_low', 'rhr_very_high', 'rhr_high_streak'], headline='Nên kiểm tra SpO2 với bác sĩ', prescription='Đi bộ nhẹ' 10–20 phút vùng 1, targetStrain={'min': None, 'max': 8}, dòng hồi phục=['SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ', 'Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ']. Số dòng có chuỗi nhịp nghỉ: 1.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:05:19+07:00"
+  }
+}

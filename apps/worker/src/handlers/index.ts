@@ -5,6 +5,8 @@ import { recomputeDerivedHandler } from "./recompute-derived.js";
 import { recomputeScoresHandler } from "./recompute-scores.js";
 import { syncScheduleHandler } from "./sync-schedule.js";
 import { syncUserHandler } from "./sync-user.js";
+import { weeklySummaryHandler } from "./weekly-summary.js";
+import { generateAdviceHandler } from "./generate-advice.js";
 
 export * from "./define-handler.js";
 
@@ -16,4 +18,6 @@ export const HANDLERS: readonly HandlerRegistration[] = [
   historyBackfillHandler,
   recomputeHistoryHandler,
   recomputeDerivedHandler,
+  weeklySummaryHandler,
+  generateAdviceHandler,
 ];

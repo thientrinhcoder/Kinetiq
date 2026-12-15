@@ -28,6 +28,7 @@ import {
   profileHomeHref,
   type SavedProfileNotice,
 } from "./health-profile-links";
+import { SafetyProfileSection } from "./safety-profile-section";
 
 type CardState = { status: "loading" } | { status: "ready"; profile: Profile } | { status: "error" };
 
@@ -60,8 +61,9 @@ function SavedStrip({ notice, onClose }: { notice: SavedProfileNotice; onClose: 
 }
 
 /**
- * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: năm dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ
- * và hai dòng vào **Số đo cơ thể** và **Kết quả xét nghiệm**, hiện cả khi hồ sơ không tải được.
+ * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: năm dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ,
+ * mục **Giới hạn khi tập** (hồ sơ an toàn) và hai dòng vào **Số đo cơ thể** và **Kết quả xét nghiệm**, hiện cả khi
+ * hồ sơ không tải được.
  */
 export function HealthProfileCard({
   scenario,
@@ -170,6 +172,9 @@ export function HealthProfileCard({
           ))}
         </dl>
       ) : null}
+
+      {/* Giới tính quyết định ô thai kỳ; hồ sơ chưa tải được thì vẫn hiện ô, API kiểm lại khi lưu. */}
+      <SafetyProfileSection sex={state.status === "ready" ? state.profile.sex : null} />
 
       <ul aria-label="Số đo và xét nghiệm" className="divide-y divide-border border-t border-border">
         <li>

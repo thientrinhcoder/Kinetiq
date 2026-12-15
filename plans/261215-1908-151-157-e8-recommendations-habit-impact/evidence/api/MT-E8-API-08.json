@@ -1,0 +1,219 @@
+{
+  "id": "MT-E8-API-08",
+  "command": "cd apps/worker && node guard2.mjs rules.json (rules.json = bản luật sáng 15/12 từ advice:run --print trên DB thử; client Claude giả trả JSON, không gọi mạng)",
+  "output": {
+    "control_reason_rewrite": {
+      "source": "llm",
+      "fallback": null,
+      "model": "fake-model",
+      "log": [],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt, tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "strain_14_in_reason": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "strain_14_words": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "day_14_in_reason": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "zone_5_run": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "swap_to_swimming": {
+      "source": "rules",
+      "fallback": "changed_activity",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (changed_activity)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "duration_7g12p": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "thousands_8432": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "sign_minus_9": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "forbidden_kcal": {
+      "source": "rules",
+      "fallback": "forbidden_word",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (forbidden_word)"
+      ],
+      "trainingReason": "Hồi phục cao và tải tập đang cân bằng.",
+      "headline": "Hồi phục tốt: tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "model_rewrites_lines": {
+      "source": "llm",
+      "fallback": null,
+      "model": "fake-model",
+      "log": [],
+      "trainingReason": "Hồi phục cao và tải tập cân bằng.",
+      "headline": "Hồi phục tốt, tập vừa đến cao",
+      "linesUnchanged": true
+    },
+    "upstream_timeout": {
+      "source": "rules",
+      "fallback": "unavailable",
+      "log": [
+        "lời khuyên sáng dùng bản luật (unavailable, HTTP 408)"
+      ]
+    },
+    "no_key": {
+      "source": "rules",
+      "fallback": "no_api_key"
+    },
+    "extract": {
+      "7g12p": [
+        [
+          432,
+          "phút"
+        ]
+      ],
+      "12,4": [
+        [
+          12.4,
+          null
+        ]
+      ],
+      "8.432": [
+        [
+          8432,
+          null
+        ]
+      ],
+      "22:30": [
+        [
+          1350,
+          "clock"
+        ]
+      ],
+      "1–2": [
+        [
+          1,
+          null
+        ],
+        [
+          2,
+          null
+        ]
+      ],
+      "58 → 49": [
+        [
+          58,
+          null
+        ],
+        [
+          49,
+          null
+        ]
+      ],
+      "−9 ms": [
+        [
+          -9,
+          "ms"
+        ]
+      ],
+      "2026-12-14": [
+        [
+          2026,
+          null
+        ],
+        [
+          12,
+          null
+        ],
+        [
+          14,
+          null
+        ]
+      ],
+      "mười bốn": [
+        [
+          14,
+          null
+        ]
+      ],
+      "vùng 5": [
+        [
+          5,
+          "vùng"
+        ]
+      ]
+    }
+  },
+  "expected": "Bản mô hình có số không có trong bản luật mô hình thấy (kể cả 14 trùng ngày đầu tuần 14/12, số viết bằng chữ, đổi dấu, đổi đơn vị vùng) bị loại, dùng bản luật (source = rules, fallback = unknown_number); đổi môn → changed_activity; kcal → forbidden_word; log chỉ có lý do",
+  "result": "pass",
+  "notes": "Chạy lại sau sửa. Mô hình nay chỉ trả headline và reasonText. Loại đúng: 'nhắm Strain 14' (trước sửa lọt), 'Strain mười bốn', 'từ ngày 14', 'chạy bộ vùng 5', '7g12p', '8.432 ml', '−9 ms' (unknown_number); 'đi bơi' (changed_activity); 'kcal' (forbidden_word); 408 (unavailable); không khoá (no_api_key). Bản đối chứng chỉ viết lại câu chữ được nhận (llm). Log chỉ có lý do, không chữ hay số sức khoẻ.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:07:41+07:00"
+  }
+}

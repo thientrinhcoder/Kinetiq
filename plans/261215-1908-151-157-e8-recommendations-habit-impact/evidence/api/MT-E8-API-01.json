@@ -1,0 +1,112 @@
+{
+  "id": "MT-E8-API-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "path": "bản lưu ready",
+        "source": "rules",
+        "generatedAt": "2026-12-15T21:08:30+07:00",
+        "order": [
+          "training",
+          "nutrition",
+          "sleep",
+          "recovery",
+          "stress",
+          "habits"
+        ],
+        "tileHrv": {
+          "key": "hrv_night",
+          "value": 61,
+          "unit": "ms",
+          "deltaFromBaseline": 7.8,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        "tileRhr": {
+          "key": "resting_hr",
+          "value": 47,
+          "unit": "bpm",
+          "deltaFromBaseline": -3.7,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        "chipHrvBase": {
+          "label": "Nền HRV",
+          "value": 53.2,
+          "unit": "ms",
+          "display": "53,2 ms"
+        },
+        "chipRhrBase": {
+          "label": "Nền nhịp nghỉ",
+          "value": 50.7,
+          "unit": "bpm",
+          "display": "50,7 bpm"
+        }
+      },
+      {
+        "path": "dựng khi đọc",
+        "source": "rules",
+        "generatedAt": "2026-12-15T07:30:00+07:00",
+        "order": [
+          "training",
+          "nutrition",
+          "sleep",
+          "recovery",
+          "stress",
+          "habits"
+        ],
+        "tileHrv": {
+          "key": "hrv_night",
+          "value": 61,
+          "unit": "ms",
+          "deltaFromBaseline": 7.8,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        "tileRhr": {
+          "key": "resting_hr",
+          "value": 47,
+          "unit": "bpm",
+          "deltaFromBaseline": -3.7,
+          "secondaryValue": null,
+          "qualifier": null,
+          "asOfDate": null
+        },
+        "chipHrvBase": {
+          "label": "Nền HRV",
+          "value": 53.2,
+          "unit": "ms",
+          "display": "53,2 ms"
+        },
+        "chipRhrBase": {
+          "label": "Nền nhịp nghỉ",
+          "value": 50.7,
+          "unit": "bpm",
+          "display": "50,7 bpm"
+        }
+      }
+    ]
+  },
+  "expected": "advice.window = morning; 6 phần theo thứ tự training, nutrition, sleep, recovery, stress, habits; mỗi phần có figures; không calo; chip 'Nền HRV' và 'Nền nhịp nghỉ' bằng giá trị ô trừ deltaFromBaseline của cùng màn (một mức nền), cả bản lưu lẫn bản dựng khi đọc",
+  "result": "pass",
+  "notes": "Chạy lại sau sửa, DB thử. bản lưu ready (source rules, generatedAt 2026-12-15T21:08:30+07:00): ô HRV 61 (+7.8) → nền 53.2, chip '53,2 ms'; ô nhịp nghỉ 47 (-3.7) → nền 50.7, chip '50,7 bpm'; dựng khi đọc (source rules, generatedAt 2026-12-15T07:30:00+07:00): ô HRV 61 (+7.8) → nền 53.2, chip '53,2 ms'; ô nhịp nghỉ 47 (-3.7) → nền 50.7, chip '50,7 bpm'",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:08:52+07:00"
+  }
+}

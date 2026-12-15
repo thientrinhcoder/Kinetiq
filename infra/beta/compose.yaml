@@ -79,7 +79,7 @@ services:
       KINETIQ_API_PORT: "3001"
       # Sau Caddy, req.ip là IP của proxy; tin dải mạng riêng để giới hạn tần suất tính theo IP khách.
       KINETIQ_TRUST_PROXY: uniquelocal
-      # Đọc phiếu khám bằng Claude: chỉ API cần khoá. Admin tự ghi ANTHROPIC_API_KEY vào /opt/kinetiq/.env;
+      # Đọc phiếu khám bằng Claude (API) và viết lời khuyên buổi sáng (worker) dùng chung khoá. Admin tự ghi ANTHROPIC_API_KEY vào /opt/kinetiq/.env;
       # trống thì tính năng tắt (503 FEATURE_DISABLED) và API vẫn chạy. Hai biến sau trống thì dùng mặc định
       # (claude-sonnet-5-5, 10 lượt mỗi người mỗi ngày).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
@@ -127,6 +127,10 @@ services:
       KINETIQ_DATABASE_URL: postgres://kinetiq_app:${KINETIQ_APP_PASSWORD}@postgres:5432/kinetiq
       KINETIQ_ENCRYPTION_KEY: ${KINETIQ_ENCRYPTION_KEY}
       GARMIN_PERSONAL_API_BASE_URL: ""
+      # Trợ lý viết lời khuyên buổi sáng: khoá trống thì mọi lời khuyên dựng bằng luật (`source = 'rules'`).
+      # ADVICE_MODEL trống thì dùng claude-sonnet-5-5. Giá trị chỉ nằm trong /opt/kinetiq/.env.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ADVICE_MODEL: ${ADVICE_MODEL:-}
       NODE_OPTIONS: --max-old-space-size=192
     mem_limit: 256m
     # Tắt êm: worker chờ job đang chạy tối đa 30 giây trước khi thoát.

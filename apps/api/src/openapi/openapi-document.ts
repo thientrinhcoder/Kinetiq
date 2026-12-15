@@ -7,6 +7,9 @@ import {
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  HabitImpactListResponseSchema,
+  ProactiveAlertListResponseSchema,
+  WeeklySummaryListResponseSchema,
   CreateJournalItemRequestSchema,
   CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
@@ -46,10 +49,14 @@ import {
   UpdateJournalItemRequestSchema,
   UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
+  AgentProfileSchema,
+  PutAgentProfileRequestSchema,
+  ADVICE_WINDOWS,
 } from "@kinetiq/contracts";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
 import { API_VERSION } from "../config.js";
+import { NotificationPrefsSchema, PatchNotificationPrefsRequestSchema } from "../me/weekly-summaries-body.pipe.js";
 
 const json = <T>(schema: T) => ({ content: { "application/json": { schema } } });
 const errorResponse = (description: string) => ({ description, ...json(ApiErrorSchema) });
@@ -423,6 +430,92 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
+      "/api/me/journal/habit-impacts": {
+        get: {
+          operationId: "listHabitImpacts",
+          summary:
+            "Tác động thói quen 90 ngày kết thúc hôm nay (giờ Việt Nam): Hồi phục, HRV, Giấc ngủ sáng hôm sau giữa ngày có và không có mục; mục riêng tư không bao giờ có",
+          security: sessionSecurity,
+          responses: { "200": { description: "Mỗi mục được xét một dòng", ...json(HabitImpactListResponseSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/weekly-summaries": {
+        get: {
+          operationId: "listWeeklySummaries",
+          summary:
+            "Tổng kết tuần Thứ Hai–Chủ nhật đã lưu (sinh Chủ nhật đúng giờ tổng kết tuần), tuần mới nhất ở đầu; không có xét nghiệm, ghi chú tự do hay mục riêng tư",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              limit: z.string().optional().meta({ description: "Số tuần, 1–12, mặc định 4", example: "4" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Các tuần, mới nhất trước", ...json(WeeklySummaryListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: limit không phải số nguyên 1–12"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/proactive-alerts": {
+        get: {
+          operationId: "listProactiveAlerts",
+          summary: "Cảnh báo chủ động (khuyên đi khám, dấu hiệu ốm) from…to, tối đa 90 ngày, mới nhất trước, kèm chữ tin dựng sẵn",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              from: z.string().meta({ description: "Ngày đầu YYYY-MM-DD", example: "2026-11-15" }),
+              to: z.string().meta({ description: "Ngày cuối YYYY-MM-DD, không trước from", example: "2026-12-14" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Cảnh báo trong khoảng", ...json(ProactiveAlertListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thiếu from hoặc to, from sau to, hoặc quá 90 ngày"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/notification-prefs": {
+        get: {
+          operationId: "getNotificationPrefs",
+          summary: "Giờ sinh tổng kết tuần vào Chủ nhật (giờ Việt Nam); chưa lưu thì mặc định 21:00",
+          security: sessionSecurity,
+          responses: { "200": { description: "Cài đặt hiện tại", ...json(NotificationPrefsSchema) }, ...journalCommon },
+        },
+        patch: {
+          operationId: "patchNotificationPrefs",
+          summary: "Đổi giờ tổng kết tuần; 18:00–23:30, bước 15 phút",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PatchNotificationPrefsRequestSchema) },
+          responses: {
+            "200": { description: "Cài đặt sau khi lưu", ...json(NotificationPrefsSchema) },
+            "400": errorResponse("VALIDATION_FAILED: giờ ngoài 18:00–23:30, lệch bước 15 phút, hoặc trường lạ"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/agent-profile": {
+        get: {
+          operationId: "getAgentProfile",
+          summary: "Hồ sơ an toàn của trợ lý (thuốc nhịp tim, bệnh nền, chấn thương, thai kỳ); chưa lưu thì mặc định, updatedAt null",
+          security: sessionSecurity,
+          responses: { "200": { description: "Hồ sơ hiện tại", ...json(AgentProfileSchema) }, ...journalCommon },
+        },
+        put: {
+          operationId: "putAgentProfile",
+          summary:
+            "Thay cả hồ sơ an toàn; lời khuyên buổi sáng đã lưu của hôm nay bị bỏ để màn Hôm nay dựng lại theo hồ sơ mới",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PutAgentProfileRequestSchema) },
+          responses: {
+            "200": { description: "Hồ sơ sau khi lưu", ...json(AgentProfileSchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED: giá trị ngoài danh mục, ghi chú chấn thương quá 80 ký tự, trường lạ, hoặc pregnant với hồ sơ nam",
+            ),
+            ...journalCommon,
+          },
+        },
+      },
       "/api/me/journal/days/{date}/suggestion": {
         get: {
           operationId: "getJournalDaySuggestion",
@@ -657,7 +750,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
         get: {
           operationId: "getToday",
           summary:
-            "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
+            "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, lời khuyên theo khung giờ (advice), bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
           security: sessionSecurity,
           requestParams: {
             query: z.object({
@@ -665,6 +758,11 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
                 .string()
                 .optional()
                 .meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-11" }),
+              window: z.enum(ADVICE_WINDOWS).optional().meta({
+                description:
+                  "Khung lời khuyên: morning từ 07:00, training từ 16:00, evening từ 21:00 (giờ Việt Nam). Bỏ trống là khung hiện tại; trước 07:00 là tổng kết evening của hôm qua; ngày đã qua chỉ có evening",
+                example: "training",
+              }),
             }),
           },
           responses: {
@@ -673,7 +771,9 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
                 "Tóm tắt ngày. Ngày chưa có dữ liệu: ba điểm null, calibration.stage = learning, khuyến nghị insufficient_data",
               ...json(TodayResponseSchema),
             },
-            "400": errorResponse("VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)"),
+            "400": errorResponse(
+              "VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date); window lạ hoặc chưa tới (details.path = window)",
+            ),
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,

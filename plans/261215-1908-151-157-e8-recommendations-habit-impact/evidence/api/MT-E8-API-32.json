@@ -1,0 +1,58 @@
+{
+  "id": "MT-E8-API-32",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/weekly-summaries",
+    "query": {
+      "limit": 4
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "summaries": [
+        {
+          "weekStart": "2026-12-07",
+          "weekEnd": "2026-12-13",
+          "generatedAt": "2026-12-15T13:38:04.234Z",
+          "averages": {
+            "recovery": {
+              "thisWeek": 68,
+              "lastWeek": 57
+            },
+            "sleep": {
+              "thisWeek": 81,
+              "lastWeek": 81
+            },
+            "hrv": {
+              "thisWeek": 55,
+              "lastWeek": 53
+            }
+          },
+          "strainTotal": 51.8,
+          "intensityWeek": {
+            "weekStart": "2026-12-07",
+            "goalMin": 300,
+            "doneMin": 206,
+            "remainingMin": 94
+          },
+          "journalDaysFilled": 0,
+          "habits": [],
+          "alerts": [],
+          "messageText": "Tổng kết tuần 07/12–13/12/2026\n\nHồi phục trung bình 68% (tuần trước 57%, +11)\nGiấc ngủ trung bình 81 điểm (tuần trước 81, bằng)\nHRV trung bình 55 ms (tuần trước 53 ms, +2 ms)\nTổng Strain 51,8\nPhút cường độ 206/300 (còn 94)\nNgày đã ghi nhật ký: 0/7\nThói quen: chưa có thói quen nào liên quan rõ\nCảnh báo: không có\n\nXem trong Kinetiq, mục Nhật ký."
+        }
+      ]
+    }
+  },
+  "expected": "200, tuần mới nhất ở đầu",
+  "result": "pass",
+  "notes": "Các tuần trả về: ['2026-12-07']. DB thật mới có 1 tuần do job sinh ở MT-E8-API-30 nên không so được thứ tự nhiều tuần; thứ tự kiểm thêm trên DB thử (MT-E8-API-32b).",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

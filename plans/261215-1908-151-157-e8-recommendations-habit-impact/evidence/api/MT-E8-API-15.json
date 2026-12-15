@@ -1,0 +1,108 @@
+{
+  "id": "MT-E8-API-15",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice.prescription": {
+        "sport": "running",
+        "label": "Chạy bộ",
+        "durationMin": {
+          "min": 45,
+          "max": 60
+        },
+        "intensity": {
+          "mode": "hr",
+          "zone": 4,
+          "bpm": {
+            "min": 151,
+            "max": 169
+          }
+        },
+        "targetStrain": null,
+        "strainSoFar": null
+      },
+      "advice.safety": [
+        {
+          "code": "under_18",
+          "note": "Không nêu Strain mục tiêu bằng số, không tập sức mạnh nặng"
+        }
+      ],
+      "trainingSection": {
+        "kind": "training",
+        "title": "Hoạt động",
+        "lines": [
+          "Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)",
+          "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút"
+        ],
+        "reason": {
+          "text": "Hồi phục cao và tải tập đang cân bằng.",
+          "figures": [
+            {
+              "label": "Hồi phục",
+              "value": 85,
+              "unit": "pct",
+              "display": "85%"
+            },
+            {
+              "label": "Tải 7/28 ngày",
+              "value": 0.8162481312673961,
+              "unit": "ratio",
+              "display": "0,82"
+            },
+            {
+              "label": "Cường độ tuần",
+              "value": 16,
+              "unit": "min",
+              "display": "16/300 phút"
+            }
+          ]
+        }
+      },
+      "sleepFigures": [
+        {
+          "label": "Ngủ đêm qua",
+          "value": 433,
+          "unit": "min",
+          "display": "7g13p"
+        },
+        {
+          "label": "Điểm Giấc ngủ",
+          "value": 94,
+          "unit": "point",
+          "display": "94"
+        },
+        {
+          "label": "Nhu cầu ngủ",
+          "value": 458.8130637421389,
+          "unit": "min",
+          "display": "7g39p"
+        },
+        {
+          "label": "Độ đều",
+          "value": 71.34233985169521,
+          "unit": "point",
+          "display": "71%"
+        }
+      ]
+    }
+  },
+  "command": "psql kinetiq_e8_qa: insert into profiles (user_id, birth_year, sex) values ('<admin id>', 2010, 'unspecified')",
+  "expected": "Năm sinh 2010 (16 tuổi): targetStrain = null, safety có under_18, không chip Strain mục tiêu bằng số, không sức mạnh nặng, không nói giảm cân, nhu cầu ngủ theo tuổi",
+  "result": "pass",
+  "notes": "DB thử: thêm dòng profiles(birth_year 2010). targetStrain=None, safety=['under_18'], chip Strain=[], dòng=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút'], Nhu cầu ngủ 7g39p (người lớn cùng ngày: 7g39p).",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:40+07:00"
+  }
+}

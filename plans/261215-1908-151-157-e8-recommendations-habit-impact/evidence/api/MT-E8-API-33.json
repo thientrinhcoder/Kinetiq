@@ -1,0 +1,76 @@
+{
+  "id": "MT-E8-API-33",
+  "command": "cd apps/worker && node weekly-slots.mjs",
+  "output": {
+    "candidates": [
+      {
+        "userId": "admin",
+        "weeklySummaryTime": null,
+        "hasSummary": false
+      },
+      {
+        "userId": "member-2000",
+        "weeklySummaryTime": "20:00",
+        "hasSummary": false
+      },
+      {
+        "userId": "member-done",
+        "weeklySummaryTime": null,
+        "hasSummary": true
+      }
+    ],
+    "due": {
+      "Thứ Bảy 19/12 21:00": [],
+      "Chủ nhật 20/12 20:00": [
+        {
+          "userId": "member-2000",
+          "weekStart": "2026-12-14"
+        }
+      ],
+      "Chủ nhật 20/12 20:59": [
+        {
+          "userId": "member-2000",
+          "weekStart": "2026-12-14"
+        }
+      ],
+      "Chủ nhật 20/12 21:00": [
+        {
+          "userId": "admin",
+          "weekStart": "2026-12-14"
+        },
+        {
+          "userId": "member-2000",
+          "weekStart": "2026-12-14"
+        }
+      ],
+      "Chủ nhật 20/12 21:20 (worker bật lại)": [
+        {
+          "userId": "admin",
+          "weekStart": "2026-12-14"
+        },
+        {
+          "userId": "member-2000",
+          "weekStart": "2026-12-14"
+        }
+      ],
+      "Thứ Hai 21/12 00:05 (không bù tuần cũ)": [],
+      "Chủ nhật 13/12 21:00": [
+        {
+          "userId": "admin",
+          "weekStart": "2026-12-07"
+        },
+        {
+          "userId": "member-2000",
+          "weekStart": "2026-12-07"
+        }
+      ]
+    }
+  },
+  "expected": "Hàm chọn người dùng: Chủ nhật 21:00 có người, Thứ Bảy 21:00 không ai; giờ đặt 20:00 sinh lúc 20:00; bắt bù 21:20; sang Thứ Hai không bù; đã có dòng thì bỏ",
+  "result": "pass",
+  "notes": "Gọi dueWeeklySummaries (bản build của apps/worker/src/schedule/weekly-slots.ts) với 3 ứng viên giả: admin giờ mặc định, một người đặt 20:00, một người đã có dòng tuần. Kết quả đúng ở mọi mốc; ứng viên đã có dòng không bao giờ được chọn.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

@@ -5,7 +5,8 @@ import { formatDelta, formatNumber } from "@/lib/format";
 
 /*
  * Mô hình thuần của màn Hồi phục (docs/design/metrics-recovery.md): trạng thái vòng điểm, lời cảnh báo lệch
- * nền theo mẫu đã duyệt (chỉ so với nền của chính người dùng, không chẩn đoán, không khuyên đi khám) và
+ * nền theo mẫu đã duyệt (chỉ so với nền của chính người dùng, không chẩn đoán; mức "khuyên đi khám" chỉ nói nên
+ * kiểm tra với bác sĩ) và
  * bảng mã của các khối.
  */
 
@@ -52,10 +53,16 @@ export interface AlertCardModel {
   numbers: { visible: string; spoken: string } | null;
 }
 
-const UNIT_VISIBLE = { ms: "ms", bpm: "bpm", brpm: "nhịp thở/phút" } as const;
-const UNIT_SPOKEN = { ms: "mili giây", bpm: "nhịp mỗi phút", brpm: "nhịp thở mỗi phút" } as const;
-const SERIES_NAMES = { hrv_low_streak: "HRV", rhr_high_streak: "Nhịp tim nghỉ", resp_high: "Nhịp thở khi ngủ" } as const;
-const DEFAULT_UNIT = { hrv_low_streak: "ms", rhr_high_streak: "bpm", resp_high: "brpm" } as const;
+const UNIT_VISIBLE = { ms: "ms", bpm: "bpm", brpm: "nhịp thở/phút", pct: "%" } as const;
+const UNIT_SPOKEN = { ms: "mili giây", bpm: "nhịp mỗi phút", brpm: "nhịp thở mỗi phút", pct: "phần trăm" } as const;
+const SERIES_NAMES = {
+  hrv_low_streak: "HRV",
+  rhr_high_streak: "Nhịp tim nghỉ",
+  resp_high: "Nhịp thở khi ngủ",
+  rhr_very_high: "Nhịp tim nghỉ",
+  spo2_low: "SpO2 khi ngủ",
+} as const;
+const DEFAULT_UNIT = { hrv_low_streak: "ms", rhr_high_streak: "bpm", resp_high: "brpm", rhr_very_high: "bpm", spo2_low: "pct" } as const;
 
 const DAY_MS = 86_400_000;
 
@@ -71,7 +78,7 @@ function numbersOf(alert: RecoveryAlert): AlertCardModel["numbers"] {
   const values = alert.series.map((value) => formatNumber(value, { fractionDigits: digits }));
   const base = alert.baseline !== null && Number.isFinite(alert.baseline) ? formatNumber(alert.baseline, { fractionDigits: digits }) : null;
   const visible = `${values.join(" → ")} ${UNIT_VISIBLE[unit]}${base ? ` · nền ${base} ${UNIT_VISIBLE[unit]}` : ""}`;
-  const days = alert.code === "resp_high" ? "đêm" : "ngày";
+  const days = alert.code === "resp_high" || alert.code === "spo2_low" ? "đêm" : "ngày";
   const spoken = `${SERIES_NAMES[alert.code]} ${alert.series.length} ${days} gần nhất: ${values.join(", rồi ")} ${UNIT_SPOKEN[unit]}${base ? `; nền ${base} ${UNIT_SPOKEN[unit]}` : ""}.`;
   return { visible, spoken };
 }
@@ -121,6 +128,31 @@ export function buildAlertCard(alert: RecoveryAlert, date: string, today: string
         tone: "notice",
         levelWord: "Lưu ý:",
         title: "Nhịp thở khi ngủ cao hơn mức nền",
+        description: sentence,
+        spokenDescription: sentence,
+        numbers,
+      };
+    }
+    // Mức "khuyên đi khám" (Spec §9): chỉ nói nên kiểm tra với bác sĩ, không nêu bệnh.
+    case "rhr_very_high": {
+      const sentence = `Nhịp tim nghỉ cao hơn mức nền từ 10 bpm trở lên trong ${alert.series.length || 3} ngày liên tiếp. Nên kiểm tra với bác sĩ.`;
+      return {
+        code: alert.code,
+        tone: "warning",
+        levelWord: "Cảnh báo:",
+        title: "Nhịp tim nghỉ cao hơn nhiều so với mức nền",
+        description: sentence,
+        spokenDescription: sentence,
+        numbers,
+      };
+    }
+    case "spo2_low": {
+      const sentence = `SpO2 khi ngủ dưới 90% trong ${alert.series.length || 2} đêm liên tiếp. Nên kiểm tra với bác sĩ.`;
+      return {
+        code: alert.code,
+        tone: "warning",
+        levelWord: "Cảnh báo:",
+        title: "SpO2 khi ngủ thấp",
         description: sentence,
         spokenDescription: sentence,
         numbers,

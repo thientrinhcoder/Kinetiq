@@ -57,7 +57,7 @@ describe("OpenAPI: kết quả xét nghiệm", () => {
 });
 
 describe("OpenAPI: nhật ký", () => {
-  it("có đủ 13 route /api/me/journal/*, đều yêu cầu phiên", async () => {
+  it("có đủ 14 route /api/me/journal/*, đều yêu cầu phiên", async () => {
     const { buildOpenApiDocument } = await import("./openapi-document.js");
     const paths = buildOpenApiDocument().paths ?? {};
     const operations = Object.entries(paths)
@@ -80,6 +80,7 @@ describe("OpenAPI: nhật ký", () => {
         "PUT /api/me/journal/days/{date}",
         "POST /api/me/journal/days/{date}/skip",
         "GET /api/me/journal/days/{date}/suggestion",
+        "GET /api/me/journal/habit-impacts",
       ].sort(),
     );
     for (const { op } of operations) expect(op.security?.length).toBeGreaterThan(0);
@@ -92,4 +93,23 @@ describe("OpenAPI: nhật ký", () => {
     expect(JSON.stringify(entry.properties.amount)).toContain('"multipleOf":0.01');
     expect(JSON.stringify(entry.properties.amount)).toContain('"minimum":0.01');
   });
+});
+
+describe("OpenAPI: lời khuyên và hồ sơ an toàn", () => {
+  it("có GET và PUT /api/me/agent-profile, đều yêu cầu phiên, PUT khai báo 400", async () => {
+    const { buildOpenApiDocument } = await import("./openapi-document.js");
+    const item = (buildOpenApiDocument().paths ?? {})["/api/me/agent-profile"] as Record<string, { security?: unknown[]; responses?: object }>;
+    expect(Object.keys(item).sort()).toEqual(["get", "put"]);
+    for (const op of Object.values(item)) expect(op.security?.length).toBeGreaterThan(0);
+    expect(Object.keys(item.put!.responses ?? {})).toContain("400");
+  });
+
+  it("GET /api/today có tham số query window với morning, training, evening", async () => {
+    const { buildOpenApiDocument } = await import("./openapi-document.js");
+    const get = ((buildOpenApiDocument().paths ?? {})["/api/today"] as { get: { parameters?: Array<{ name: string; in: string; schema?: { enum?: string[] } }> } }).get;
+    const window = get.parameters?.find((p) => p.name === "window" && p.in === "query");
+    expect(window?.schema?.enum).toEqual(["morning", "training", "evening"]);
+  });
+
+  it.todo("components.schemas có DayAdvice, AdviceSection, EveningSummary, AgentProfile, PutAgentProfileRequest");
 });

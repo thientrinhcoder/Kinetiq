@@ -1,4 +1,5 @@
 import type {
+  AdviceWindow,
   ActivityDetail,
   ConnectionCheckResult,
   CreateLabResultsRequest,
@@ -47,8 +48,11 @@ export interface MetricTrendQuery {
  */
 export interface DataSource {
   getHealth(): Promise<HealthResponse>;
-  /** `date` dạng `YYYY-MM-DD`; bỏ trống là hôm nay theo giờ của người dùng. */
-  getToday(options?: { date?: string }): Promise<TodayResponse>;
+  /**
+   * `date` dạng `YYYY-MM-DD`; bỏ trống là hôm nay theo giờ của người dùng. `window` chọn khung lời khuyên
+   * (`advice`), bỏ trống là khung hiện tại; khung chưa tới thì API trả 400 với `details[0].path = "window"`.
+   */
+  getToday(options?: { date?: string; window?: AdviceWindow }): Promise<TodayResponse>;
   /** "Đồng bộ ngay" (`POST /api/sync`). Bấm trong thời gian chờ ném `ApiClientError` `rate_limited` kèm `retryAfterSec`. */
   requestSync(request?: SyncRequest): Promise<SyncRun>;
   /** Trạng thái đồng bộ hiện tại (`GET /api/sync/status`): lần chạy mới nhất, mốc "Cập nhật lúc", thời gian chờ. */

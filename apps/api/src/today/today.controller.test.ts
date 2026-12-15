@@ -21,4 +21,14 @@ describe("today: GET /api/today", () => {
     it.todo("Admin gọi chỉ nhận dữ liệu của chính Admin dù RLS cho phép đọc mọi dòng");
     it.todo("route không nhận userId từ query hay body");
   });
+
+  describe("lời khuyên theo khung giờ", () => {
+    it.todo("lúc 07:30 không có window: advice.window morning, 6 phần đúng thứ tự, mỗi phần có figures");
+    it.todo("có bản sáng đã lưu: trả bản đã lưu, availableWindows là khung hiện tại");
+    it.todo("window=training sau 16:00: một phần training, prescription.strainSoFar khớp Strain hiện tại");
+    it.todo("window=evening sau 21:00: summary đủ trường, sections rỗng");
+    it.todo("lỗi: window=evening lúc 08:00 thì 400 VALIDATION_FAILED, details[0].path 'window', câu tiếng Việt");
+    it.todo("ngày hôm qua: chỉ có evening");
+    it.todo("dựng lời khuyên lỗi: advice null, phần còn lại của màn Hôm nay vẫn 200");
+  });
 });

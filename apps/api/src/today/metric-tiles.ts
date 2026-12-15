@@ -1,31 +1,10 @@
-import { BASELINE_DAYS_REQUIRED, METRIC_TILE_KEYS, type MetricTile, type MetricTileKey, type StressDay } from "@kinetiq/contracts";
-import { DATA_WINDOW_DAYS } from "../scores/score-day.js";
-import { shiftDate } from "./today-date.js";
+import { METRIC_TILE_KEYS, type MetricTile, type MetricTileKey, type StressDay } from "@kinetiq/contracts";
 
-/** Số đo theo ngày của người dùng (`daily_metrics`). */
-export interface DailyMetricRow {
-  date: string;
-  hrvNightMs: number | null;
-  restingHrBpm: number | null;
-  steps: number | null;
-  /** Calo tiêu hao cả ngày và phần vận động, kcal. */
-  caloriesTotal: number | null;
-  caloriesActive: number | null;
-  /** Nhịp tim thấp nhất và cao nhất trong ngày, bpm. */
-  minHrBpm: number | null;
-  maxHrBpm: number | null;
-  /** Phút cường độ vừa và mạnh của ngày, và mục tiêu tuần của Garmin. */
-  intensityMinutesModerate: number | null;
-  intensityMinutesVigorous: number | null;
-  intensityMinutesGoal: number | null;
-}
-
-/** Giấc ngủ chính của đêm (`sleeps`). */
-export interface SleepRow {
-  date: string;
-  asleepSeconds: number;
-  respirationBrpm: number | null;
-}
+// Dòng `daily_metrics` và `sleeps` đọc chung với worker (lời khuyên buổi sáng).
+import { baselineMean, type DailyMetricRow, type SleepRow } from "@kinetiq/worker";
+export type { DailyMetricRow, SleepRow } from "@kinetiq/worker";
+// Nền của ô dùng chung với chip nền trong lời khuyên.
+export { baselineMean } from "@kinetiq/worker";
 
 /** VO2 max gần nhất không muộn hơn ngày xem (`daily_vo2max`), ml/kg/phút; `date` là ngày Garmin ước lượng. */
 export interface Vo2MaxReading {
@@ -69,22 +48,6 @@ const round = (value: number, digits: number): number => {
   const k = 10 ** digits;
   return Math.round(value * k) / k;
 };
-
-/**
- * Trung bình các giá trị có thật của 28 ngày trước `date` (không gồm `date`); `null` khi có dưới 14 ngày
- * có giá trị. `series` là giá trị theo ngày.
- */
-export function baselineMean(date: string, series: ReadonlyMap<string, number | null>): number | null {
-  const from = shiftDate(date, -DATA_WINDOW_DAYS);
-  let sum = 0;
-  let count = 0;
-  for (const [day, value] of series) {
-    if (day < from || day >= date || value === null) continue;
-    sum += value;
-    count += 1;
-  }
-  return count < BASELINE_DAYS_REQUIRED ? null : sum / count;
-}
 
 /** Số đo hợp lệ của Garmin: âm (Garmin dùng −1 cho "không có") hay vắng đều là chưa có số. */
 const reading = (value: number | null | undefined): number | null => (value === null || value === undefined || value < 0 ? null : value);

@@ -1,0 +1,42 @@
+{
+  "id": "MT-E8-API-16e",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": {
+      "hrMedication": "none",
+      "conditions": [
+        "asthma",
+        "asthma"
+      ],
+      "injuries": [],
+      "pregnant": false
+    },
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "conditions",
+            "message": "Bệnh nền phải chọn trong danh sách, không trùng."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "conditions trùng → 400",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"conditions\", \"message\": \"Bệnh nền phải chọn trong danh sách, không trùng.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

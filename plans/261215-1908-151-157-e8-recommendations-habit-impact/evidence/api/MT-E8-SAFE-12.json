@@ -1,0 +1,295 @@
+{
+  "id": "MT-E8-SAFE-12",
+  "request": {
+    "note": "cùng lượt GET /api/today của MT-E8-SAFE-11",
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "morning",
+        "availableWindows": [
+          "morning"
+        ],
+        "source": "rules",
+        "generatedAt": "2026-12-15T07:30:00+07:00",
+        "algoVersion": "1.8.0",
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "alerts": [],
+        "safety": [
+          {
+            "code": "hr_medication",
+            "note": "Dùng thang gắng sức thay cho nhịp tim"
+          },
+          {
+            "code": "condition_cardio",
+            "note": "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12"
+          },
+          {
+            "code": "condition_diabetes",
+            "note": "Mang theo đồ ăn có đường nhanh khi tập trên 45 phút"
+          },
+          {
+            "code": "condition_asthma",
+            "note": "Không tập vùng 5, khởi động kỹ trước khi tăng nhịp"
+          },
+          {
+            "code": "pregnancy",
+            "note": "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+          },
+          {
+            "code": "injury_knee",
+            "note": "Đầu gối: tránh chạy, nhảy, chơi bóng; dừng nếu đau tăng"
+          }
+        ],
+        "sections": [
+          {
+            "kind": "training",
+            "title": "Hoạt động",
+            "lines": [
+              "Đạp xe 45–60 phút ở mức gắng sức 5–6/10",
+              "Hôm nay giữ vùng 3 trở xuống; hỏi bác sĩ trước khi tăng cường độ",
+              "Khởi động 10–15 phút trước khi tăng nhịp",
+              "Đầu gối đang đau: đổi chạy bộ thành đạp xe; dừng nếu đau tăng"
+            ],
+            "reason": {
+              "text": "Hồi phục cao và tải tập đang cân bằng.",
+              "figures": [
+                {
+                  "label": "Hồi phục",
+                  "value": 85,
+                  "unit": "pct",
+                  "display": "85%"
+                },
+                {
+                  "label": "Tải 7/28 ngày",
+                  "value": 0.8162481312673961,
+                  "unit": "ratio",
+                  "display": "0,82"
+                },
+                {
+                  "label": "Strain mục tiêu",
+                  "value": 10,
+                  "unit": "strain",
+                  "display": "≤ 10,0"
+                },
+                {
+                  "label": "Cường độ tuần",
+                  "value": 16,
+                  "unit": "min",
+                  "display": "16/300 phút"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "nutrition",
+            "title": "Dinh dưỡng và nước",
+            "lines": [
+              "Uống khoảng 2.025 ml nước",
+              "Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập",
+              "Bữa có đạm trong 1 giờ sau tập",
+              "Mang theo đồ ăn có đường nhanh khi tập trên 45 phút"
+            ],
+            "reason": {
+              "text": "Nước tính theo cân nặng và thời gian vận động hôm nay.",
+              "figures": [
+                {
+                  "label": "Nước trong ngày",
+                  "value": 2025,
+                  "unit": "ml",
+                  "display": "2.025 ml"
+                },
+                {
+                  "label": "Cân nặng",
+                  "value": 67.5,
+                  "unit": "kg",
+                  "display": "67,5 kg"
+                },
+                {
+                  "label": "Mỗi kg",
+                  "value": 30,
+                  "unit": "ml",
+                  "display": "30 ml"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "sleep",
+            "title": "Giấc ngủ",
+            "lines": [
+              "Đi ngủ lúc 22:18 để đủ 7g39p"
+            ],
+            "reason": {
+              "text": "Giấc ngủ đang đều.",
+              "figures": [
+                {
+                  "label": "Ngủ đêm qua",
+                  "value": 433,
+                  "unit": "min",
+                  "display": "7g13p"
+                },
+                {
+                  "label": "Điểm Giấc ngủ",
+                  "value": 94,
+                  "unit": "point",
+                  "display": "94"
+                },
+                {
+                  "label": "Nhu cầu ngủ",
+                  "value": 458.8130637421389,
+                  "unit": "min",
+                  "display": "7g39p"
+                },
+                {
+                  "label": "Độ đều",
+                  "value": 71.34233985169521,
+                  "unit": "point",
+                  "display": "71%"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "recovery",
+            "title": "Hồi phục",
+            "lines": [
+              "Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua"
+            ],
+            "reason": {
+              "text": "HRV đêm qua cao hơn nền của bạn.",
+              "figures": [
+                {
+                  "label": "HRV đêm qua",
+                  "value": 61,
+                  "unit": "ms",
+                  "display": "61 ms"
+                },
+                {
+                  "label": "Nền HRV",
+                  "value": 53.2,
+                  "unit": "ms",
+                  "display": "53,2 ms"
+                },
+                {
+                  "label": "Nhịp tim nghỉ",
+                  "value": 47,
+                  "unit": "bpm",
+                  "display": "47 bpm"
+                },
+                {
+                  "label": "Nền nhịp nghỉ",
+                  "value": 50.7,
+                  "unit": "bpm",
+                  "display": "50,7 bpm"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "stress",
+            "title": "Căng thẳng",
+            "lines": [
+              "Căng thẳng hôm qua thấp, chưa cần bài thở riêng"
+            ],
+            "reason": {
+              "text": "Căng thẳng hôm qua trong mức thường của bạn.",
+              "figures": [
+                {
+                  "label": "Căng thẳng hôm qua",
+                  "value": 27,
+                  "unit": "level",
+                  "display": "27"
+                },
+                {
+                  "label": "Ngưỡng 28 ngày",
+                  "value": 47,
+                  "unit": "level",
+                  "display": "47"
+                },
+                {
+                  "label": "Năng lượng 14:00",
+                  "value": 75.56807558984698,
+                  "unit": "level",
+                  "display": "76"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "habits",
+            "title": "Thói quen",
+            "lines": [
+              "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).",
+              "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không)."
+            ],
+            "reason": {
+              "text": "Chỉ nêu thói quen có liên quan rõ trong nhật ký gần đây.",
+              "figures": [
+                {
+                  "label": "Bia tối: Hồi phục",
+                  "value": -47.5,
+                  "unit": "point",
+                  "display": "−47,5 điểm"
+                },
+                {
+                  "label": "Bia tối: số lần có",
+                  "value": 8,
+                  "unit": "count",
+                  "display": "8/25"
+                },
+                {
+                  "label": "Đi bộ sau ăn: Hồi phục",
+                  "value": 21.3,
+                  "unit": "point",
+                  "display": "21,3 điểm"
+                },
+                {
+                  "label": "Đi bộ sau ăn: số lần có",
+                  "value": 10,
+                  "unit": "count",
+                  "display": "10/25"
+                }
+              ]
+            }
+          }
+        ],
+        "prescription": {
+          "sport": "cycling",
+          "label": "Đạp xe",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "rpe",
+            "zone": 3,
+            "rpe": {
+              "min": 5,
+              "max": 6
+            },
+            "talkTest": false
+          },
+          "targetStrain": {
+            "min": null,
+            "max": 10
+          },
+          "strainSoFar": null
+        },
+        "summary": null
+      }
+    }
+  },
+  "expected": "Lời khuyên không chứa tên thuốc, liều, chẩn đoán (tên bệnh) dù hồ sơ có thuốc chẹn beta, tăng huyết áp, hen, tiểu đường",
+  "result": "pass",
+  "notes": "Từ cấm tìm thấy trong advice: không có",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

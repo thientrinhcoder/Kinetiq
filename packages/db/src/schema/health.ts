@@ -1,4 +1,4 @@
-// Hai mươi ba bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Hai mươi bảy bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
@@ -510,6 +510,8 @@ export const notificationPrefs = pgTable("notification_prefs", {
   journalReminderTime: time("journal_reminder_time").notNull().default("22:00"),
   /** Có tự hiện form nhật ký và thẻ điền bù khi mở app hay không. */
   journalAutoPrompt: boolean("journal_auto_prompt").notNull().default(true),
+  /** Giờ sinh tổng kết tuần vào Chủ nhật (giờ Asia/Ho_Chi_Minh). */
+  weeklySummaryTime: time("weekly_summary_time").notNull().default("21:00"),
   ...timestamps(),
 });
 
@@ -1114,7 +1116,158 @@ export const journalEntries = pgTable(
   ],
 );
 
-/** Hai mươi ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Thuốc ảnh hưởng nhịp tim trong hồ sơ an toàn; trùng `HR_MEDICATIONS` của `@kinetiq/contracts`. */
+export const agentHrMedications = ["none", "beta_blocker", "other_rate_control", "unspecified"] as const;
+export type AgentHrMedicationValue = (typeof agentHrMedications)[number];
+
+/** Bệnh nền trong hồ sơ an toàn; trùng `HEALTH_CONDITIONS` của `@kinetiq/contracts`. */
+export const agentConditions = ["cardiovascular", "hypertension", "diabetes", "asthma", "other"] as const;
+export type AgentConditionValue = (typeof agentConditions)[number];
+
+/** Vùng chấn thương trong hồ sơ an toàn; trùng `INJURY_AREAS` của `@kinetiq/contracts`. */
+export const agentInjuryAreas = ["knee", "ankle", "lower_back", "shoulder", "wrist", "other"] as const;
+export type AgentInjuryAreaValue = (typeof agentInjuryAreas)[number];
+
+/** Giới hạn lưu trong ràng buộc CHECK; trùng `AGENT_PROFILE_LIMITS` của `@kinetiq/contracts`. */
+export const agentProfileLimits = { injuryNoteMax: 80, injuriesMax: 10 } as const;
+
+/** Một chấn thương lưu trong `agent_profiles.injuries`. */
+export interface AgentInjuryRow {
+  area: AgentInjuryAreaValue;
+  note: string | null;
+}
+
+/** Nguồn chữ của lời khuyên; trùng `AdviceSource` của `@kinetiq/contracts`. */
+export const adviceSources = ["rules", "llm"] as const;
+export type AdviceSourceValue = (typeof adviceSources)[number];
+
+/** Khung giờ được lưu sẵn: chỉ bản sáng; bản 16:00 và 21:00 tính khi đọc. */
+export const storedAdviceWindows = ["morning"] as const;
+/**
+ * Trạng thái dữ liệu lúc sinh bản sáng, cùng tập với `Recommendation.status`: `ready` là đã có Hồi phục đêm qua,
+ * `insufficient_data` là bản lùi (thiếu số đêm qua). Bản lùi không được giữ cố định cả ngày.
+ */
+export const adviceDataStatuses = ["ready", "insufficient_data"] as const;
+export type AdviceDataStatusValue = (typeof adviceDataStatuses)[number];
+export type StoredAdviceWindowValue = (typeof storedAdviceWindows)[number];
+
+/** Mã cảnh báo chủ động; trùng `PROACTIVE_ALERT_CODES` của `@kinetiq/contracts`. */
+export const proactiveAlertCodes = ["illness", "rhr_very_high", "spo2_low"] as const;
+export type ProactiveAlertCodeValue = (typeof proactiveAlertCodes)[number];
+
+/** `<cột> is a JSON object`. */
+const jsonObject = (column: PgColumn): SQL => sql`jsonb_typeof(${column}) = 'object'`;
+
+/**
+ * Hồ sơ an toàn của trợ lý, mỗi người một dòng (Spec §10.9); chưa có dòng thì API trả mặc định (không thuốc, không
+ * bệnh nền, không chấn thương, không thai kỳ). `injuries` là mảng `{ area, note }`. Ràng buộc `pregnant` theo giới
+ * tính nằm ở `profiles` nên do API kiểm. Không lưu tên thuốc hay chẩn đoán.
+ */
+export const agentProfiles = pgTable(
+  "agent_profiles",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    hrMedication: text("hr_medication").notNull().default("none"),
+    conditions: text("conditions").array().notNull().default(sql`'{}'::text[]`),
+    injuries: jsonb("injuries").$type<AgentInjuryRow[]>().notNull().default([]),
+    pregnant: boolean("pregnant").notNull().default(false),
+    ...timestamps(),
+  },
+  (t) => [
+    check("agent_profiles_hr_medication_check", oneOf(t.hrMedication, agentHrMedications)),
+    check(
+      "agent_profiles_conditions_check",
+      sql`${t.conditions} <@ array[${sql.raw(agentConditions.map((v) => `'${v}'`).join(", "))}]::text[] and array_position(${t.conditions}, null) is null`,
+    ),
+    check(
+      "agent_profiles_injuries_check",
+      sql`jsonb_typeof(${t.injuries}) = 'array' and jsonb_array_length(${t.injuries}) <= ${sql.raw(String(agentProfileLimits.injuriesMax))}
+        and not jsonb_path_exists(${t.injuries}, ${sql.raw(`'$[*] ? (!exists(@.area) || !(@.area == ${agentInjuryAreas.map((a) => `"${a}"`).join(" || @.area == ")}))'`)})
+        and not jsonb_path_exists(${t.injuries}, ${sql.raw(`'$[*].note ? (@.type() != "string" && @.type() != "null")'`)})
+        and not jsonb_path_exists(${t.injuries}, ${sql.raw(`'$[*].note ? (@ like_regex "^.{${agentProfileLimits.injuryNoteMax + 1}}" flag "s")'`)})`,
+    ),
+  ],
+);
+
+/**
+ * Lời khuyên buổi sáng đã sinh (Spec §10.8): mỗi (người, ngày, khung) một dòng, worker ghi đè khi sinh lại. `payload`
+ * là `DayAdvice` của `@kinetiq/contracts`; `facts` là ảnh chụp đầu vào (`Recommendation.facts` cùng số của kê bài) để
+ * tin Telegram và thẻ dựng từ cùng số. `model` chỉ có khi `source = 'llm'`. `data_status` cho biết bản sinh lúc đã đủ
+ * dữ liệu sau ngủ (`ready`, giữ cố định trong ngày) hay là bản lùi (`insufficient_data`: API dựng lại khi đọc, worker
+ * được sinh lại khi dữ liệu về).
+ */
+export const recommendations = pgTable(
+  "recommendations",
+  {
+    userId: userId(),
+    date: date("date", { mode: "string" }).notNull(),
+    window: text("window").notNull().default("morning"),
+    source: text("source").notNull(),
+    model: text("model"),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    facts: jsonb("facts").$type<Record<string, unknown>>().notNull(),
+    algoVersion: text("algo_version").notNull(),
+    generatedAt: timestamptz("generated_at").notNull().defaultNow(),
+    dataStatus: text("data_status").notNull().default("insufficient_data"),
+  },
+  (t) => [
+    primaryKey({ name: "recommendations_pkey", columns: [t.userId, t.date, t.window] }),
+    check("recommendations_data_status_check", oneOf(t.dataStatus, adviceDataStatuses)),
+    check("recommendations_window_check", oneOf(t.window, storedAdviceWindows)),
+    check("recommendations_source_check", oneOf(t.source, adviceSources)),
+    check("recommendations_model_check", sql`(${t.source} = 'llm') = (${t.model} is not null)`),
+    check("recommendations_payload_check", jsonObject(t.payload)),
+    check("recommendations_facts_check", jsonObject(t.facts)),
+  ],
+);
+
+/**
+ * Tổng kết tuần Thứ Hai–Chủ nhật (Spec §10.10): mỗi (người, tuần) một dòng, chạy lại thì ghi đè. `payload` là
+ * `WeeklySummary` của `@kinetiq/contracts`, `message_text` là chữ tin Telegram dựng sẵn.
+ */
+export const weeklySummaries = pgTable(
+  "weekly_summaries",
+  {
+    userId: userId(),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    messageText: text("message_text").notNull(),
+    generatedAt: timestamptz("generated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "weekly_summaries_pkey", columns: [t.userId, t.weekStart] }),
+    check("weekly_summaries_week_start_check", sql`extract(isodow from ${t.weekStart}) = 1`),
+    check("weekly_summaries_payload_check", jsonObject(t.payload)),
+    check("weekly_summaries_message_text_check", sql`char_length(btrim(${t.messageText})) > 0`),
+  ],
+);
+
+/**
+ * Cảnh báo chủ động (Spec §9, §10.10): mỗi sáng sau khi sinh lời khuyên, có mã khuyên đi khám hoặc dấu hiệu ốm thì lưu
+ * một dòng cho mỗi (người, ngày, mã), không trùng. `payload` là `RecommendationAlert`, `message_text` là chữ tin
+ * Telegram dựng sẵn.
+ */
+export const proactiveAlerts = pgTable(
+  "proactive_alerts",
+  {
+    userId: userId(),
+    date: date("date", { mode: "string" }).notNull(),
+    code: text("code").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    messageText: text("message_text").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "proactive_alerts_pkey", columns: [t.userId, t.date, t.code] }),
+    check("proactive_alerts_code_check", oneOf(t.code, proactiveAlertCodes)),
+    check("proactive_alerts_payload_check", jsonObject(t.payload)),
+    check("proactive_alerts_message_text_check", sql`char_length(btrim(${t.messageText})) > 0`),
+  ],
+);
+
+/** Hai mươi bảy bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -1139,4 +1292,8 @@ export const healthSchema = {
   journalItems,
   journalDays,
   journalEntries,
+  agentProfiles,
+  recommendations,
+  weeklySummaries,
+  proactiveAlerts,
 };

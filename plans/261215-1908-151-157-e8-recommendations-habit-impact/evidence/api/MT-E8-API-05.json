@@ -1,0 +1,114 @@
+{
+  "id": "MT-E8-API-05",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-14"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-14",
+        "window": "evening",
+        "availableWindows": [
+          "evening"
+        ],
+        "source": "rules",
+        "generatedAt": "2026-12-15T08:00:00+07:00",
+        "algoVersion": "1.8.0",
+        "headline": "Strain 5,8, dưới mục tiêu 9,7",
+        "alerts": [],
+        "safety": [],
+        "sections": [],
+        "prescription": null,
+        "summary": {
+          "strain": {
+            "value": 5.8,
+            "target": {
+              "min": 9.7,
+              "max": 12.7
+            }
+          },
+          "steps": 8145,
+          "intensityWeek": {
+            "weekStart": "2026-12-14",
+            "goalMin": 300,
+            "doneMin": 16,
+            "remainingMin": 284
+          },
+          "stressAvg": 27,
+          "energyNow": 72,
+          "activities": [
+            {
+              "label": "Quan 2 Running",
+              "sport": "running",
+              "startTime": "18:39",
+              "durationMin": 29,
+              "strain": 3.4
+            }
+          ],
+          "journal": "missing",
+          "bedtime": null,
+          "figures": [
+            {
+              "label": "Strain",
+              "value": 5.8,
+              "unit": "strain",
+              "display": "5,8"
+            },
+            {
+              "label": "Strain mục tiêu",
+              "value": 12.7,
+              "unit": "strain",
+              "display": "9,7–12,7"
+            },
+            {
+              "label": "Bước",
+              "value": 8145,
+              "unit": "steps",
+              "display": "8.145"
+            },
+            {
+              "label": "Cường độ tuần",
+              "value": 16,
+              "unit": "min",
+              "display": "16/300"
+            },
+            {
+              "label": "Còn thiếu phút cường độ",
+              "value": 284,
+              "unit": "min",
+              "display": "284 phút"
+            },
+            {
+              "label": "Căng thẳng trung bình",
+              "value": 27,
+              "unit": "level",
+              "display": "27"
+            },
+            {
+              "label": "Năng lượng (Kinetiq)",
+              "value": 72,
+              "unit": "level",
+              "display": "72"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "expected": "Ngày hôm qua chỉ có evening: availableWindows = [evening], có summary",
+  "result": "pass",
+  "notes": "Giờ giả 15/12 08:00, date=2026-12-14: window=evening, availableWindows=['evening'], headline='Strain 5,8, dưới mục tiêu 9,7', bedtime=None, journal=missing",
+  "serverTime": {
+    "fakeNow": "2026-12-15T08:00:00+07:00",
+    "wallClock": "2026-12-15T20:34:41+07:00"
+  }
+}

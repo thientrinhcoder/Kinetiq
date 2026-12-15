@@ -1,0 +1,26 @@
+{
+  "id": "MT-E8-DB-01",
+  "command": "QA_DB=kinetiq_e8_qa pnpm --filter @kinetiq/db rls:check; psql: select relname, relrowsecurity, relforcerowsecurity, count(policy) ...",
+  "output": {
+    "rls_check": [
+      "ĐẠT   agent_profiles",
+      "ĐẠT   proactive_alerts",
+      "ĐẠT   recommendations",
+      "ĐẠT   weekly_summaries",
+      "RLS phủ đủ 27 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle, member_invite)"
+    ],
+    "pg_class": [
+      "proactive_alerts|t|t|4",
+      "recommendations|t|t|4",
+      "weekly_summaries|t|t|4",
+      "agent_profiles|t|t|4"
+    ]
+  },
+  "expected": "4 bảng mới có ENABLE + FORCE RLS + 4 policy",
+  "result": "pass",
+  "notes": "Chạy trên DB thử kinetiq_e8_qa (migrate 0000–0023, cấp quyền bằng grant-app-privileges.sql), không phải kinetiq_e8_base. rls:check thoát 0: 'RLS phủ đủ 27 bảng cá nhân', 4 bảng mới ĐẠT. pg_class: relrowsecurity = t, relforcerowsecurity = t, 4 policy mỗi bảng.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:43:01+07:00"
+  }
+}

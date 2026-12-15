@@ -1,0 +1,40 @@
+{
+  "id": "MT-E8-WIN-15",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "training",
+        "availableWindows": [
+          "morning",
+          "training"
+        ],
+        "headline": "Còn 9,8 Strain nữa là tới mục tiêu",
+        "source": "rules",
+        "sections": [
+          "training"
+        ],
+        "summary.present": false
+      }
+    }
+  },
+  "expected": "Giờ server 2026-12-15T20:59:00+07:00: khung mặc định training, advice.date = 2026-12-15",
+  "result": "pass",
+  "notes": "KINETIQ_NOW=2026-12-15T20:59:00+07:00, GET date=2026-12-15 không kèm window → window=training, date=2026-12-15, availableWindows=['morning', 'training'], sections=['training']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T20:59:00+07:00",
+    "wallClock": "2026-12-15T20:34:10+07:00"
+  }
+}

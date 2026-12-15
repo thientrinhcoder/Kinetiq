@@ -1,0 +1,37 @@
+{
+  "id": "MT-E8-WIN-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "evening"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "window",
+            "message": "Chưa tới khung tổng kết tối: khung này mở từ 21:00."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "400, path window, câu 'Chưa tới khung tổng kết tối'",
+  "result": "pass",
+  "notes": "Lúc 07:30 gọi window=evening: HTTP 400, {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"window\", \"message\": \"Chưa tới khung tổng kết tối: khung này mở từ 21:00.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:32:24+07:00"
+  }
+}

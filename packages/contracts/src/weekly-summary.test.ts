@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { WeeklySummarySchema } from "./weekly-summary.js";
+
+const week = {
+  weekStart: "2026-12-07",
+  weekEnd: "2026-12-13",
+  generatedAt: "2026-12-13T21:00:00+07:00",
+  averages: {
+    recovery: { thisWeek: 64.3, lastWeek: 58.1 },
+    sleep: { thisWeek: 78.6, lastWeek: 80.2 },
+    hrv: { thisWeek: 52.4, lastWeek: null },
+  },
+  strainTotal: 71.6,
+  intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 246, remainingMin: 54 },
+  journalDaysFilled: 6,
+  habits: [],
+  alerts: [{ code: "hrv_low_streak", dates: ["2026-12-10", "2026-12-11"] }],
+  messageText: "Tổng kết tuần 07/12–13/12/2026: Hồi phục trung bình 64%, cao hơn tuần trước 6 điểm.",
+};
+
+describe("weekly-summary: tuần", () => {
+  it("tuần 07/12–13/12/2026 hợp lệ; weekStart không phải Thứ Hai bị từ chối", () => {
+    expect(WeeklySummarySchema.safeParse(week).success).toBe(true);
+    expect(WeeklySummarySchema.safeParse({ ...week, weekStart: "2026-12-08", weekEnd: "2026-12-14" }).success).toBe(false);
+  });
+  it.todo("weekEnd khác weekStart + 6 ngày bị từ chối");
+  it.todo("biên: tuần đầu chưa có tuần trước thì lastWeek null ở cả ba chỉ số");
+  it.todo("journalDaysFilled 8 bị từ chối, 0 và 7 được nhận");
+  it.todo("intensityWeek của tuần khác bị từ chối");
+});
+
+describe("weekly-summary: thói quen và cảnh báo", () => {
+  it.todo("ba thói quen bị từ chối; thói quen không có chỉ số clear bị từ chối");
+  it.todo("không có thói quen clear thì habits rỗng vẫn hợp lệ");
+  it.todo("cảnh báo có ngày ngoài tuần bị từ chối");
+  it.todo("cùng mã cảnh báo hai dòng bị từ chối; ngày không tăng dần bị từ chối");
+  it.todo("messageText rỗng bị từ chối");
+});
+
+describe("weekly-summary: danh sách", () => {
+  it.todo("tuần mới nhất ở đầu được nhận; tuần cũ trước tuần mới bị từ chối");
+  it.todo("hơn 12 tuần bị từ chối");
+});

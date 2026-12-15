@@ -1,5 +1,6 @@
 import type { BaselineAlertEvent, MetricBaseline, RecoveryBaselineBands } from "@kinetiq/contracts";
-import { dailyMetrics, readSickDates, sleeps, type UserTransaction } from "@kinetiq/db";
+import type { UserTransaction } from "@kinetiq/db";
+import { readDeviationInputs } from "@kinetiq/worker";
 import {
   ALERTS,
   BASELINE,
@@ -7,13 +8,11 @@ import {
   baselineDeviation,
   computeBaseline,
   illnessSignsForDay,
-  validateDay,
   type BaselineBand,
   type BaselineDeviationDay,
   type BaselineDeviationDayInput,
   type RecommendationAlert,
 } from "@kinetiq/scoring";
-import { and, between, eq } from "drizzle-orm";
 import { shiftDate } from "../today/today-date.js";
 
 /*
@@ -26,58 +25,8 @@ import { shiftDate } from "../today/today-date.js";
 /** Câu chung dưới thẻ cảnh báo (mẫu PO). */
 export const BASELINE_ALERT_NOTE = "Đây là so sánh với mức nền của bạn, không phải chẩn đoán.";
 
-/** Số đo một ngày đã đọc từ `daily_metrics` (`hrv`, `rhr`) và `sleeps` (`asleepSeconds`, `resp`). */
-export interface DeviationMetricRow {
-  date: string;
-  hrv: number | null;
-  rhr: number | null;
-}
-export interface DeviationSleepRow {
-  date: string;
-  asleepSeconds: number;
-  resp: number | null;
-}
-
-/**
- * Số đo đã lọc hợp lệ (`validateDay`) của mọi ngày có `daily_metrics` hoặc `sleeps`, tăng dần theo ngày. Ngày trong
- * `sickDates` vẫn giữ số đo để hiển thị nhưng không vào nền.
- */
-export function deviationInputsFrom(
-  metrics: readonly DeviationMetricRow[],
-  nights: readonly DeviationSleepRow[],
-  sickDates: ReadonlySet<string> = new Set(),
-): BaselineDeviationDayInput[] {
-  const metricByDate = new Map(metrics.map((m) => [m.date, m]));
-  const sleepByDate = new Map(nights.map((s) => [s.date, s]));
-  const dates = [...new Set([...metricByDate.keys(), ...sleepByDate.keys()])].sort();
-  return dates.map((date) => {
-    const m = metricByDate.get(date);
-    const s = sleepByDate.get(date);
-    const v = validateDay({
-      mainSleep: s ? { asleepMin: s.asleepSeconds / 60 } : null,
-      hrvNightMs: m?.hrv ?? null,
-      restingHrBpm: m?.rhr ?? null,
-      respirationBrpm: s?.resp ?? null,
-      sick: sickDates.has(date),
-    });
-    return { date, hrvNightMs: v.hrvNightMs, restingHrBpm: v.restingHrBpm, respirationBrpm: v.respirationBrpm, baseline: v.baseline };
-  });
-}
-
-/** Số đo đã lọc hợp lệ của mọi ngày trong `[from − 28, to]` có `daily_metrics` hoặc `sleeps`; ngày ốm theo nhật ký không vào nền. */
-export async function readDeviationInputs(tx: UserTransaction, userId: string, from: string, to: string): Promise<BaselineDeviationDayInput[]> {
-  const start = shiftDate(from, -BASELINE.windowDays);
-  const metrics = await tx
-    .select({ date: dailyMetrics.metricDate, hrv: dailyMetrics.hrvNightAvgMs, rhr: dailyMetrics.restingHrBpm })
-    .from(dailyMetrics)
-    .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, start, to)));
-  const nights = await tx
-    .select({ date: sleeps.sleepDate, asleepSeconds: sleeps.asleepSeconds, resp: sleeps.avgRespirationBrpm })
-    .from(sleeps)
-    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, start, to)));
-  const sickDates = await readSickDates(tx, userId, start, to);
-  return deviationInputsFrom(metrics, nights, sickDates);
-}
+// Đọc số đo cho nền và cảnh báo dùng chung với worker (tổng kết tuần).
+export { deviationInputsFrom, readDeviationInputs, type DeviationMetricRow, type DeviationSleepRow } from "@kinetiq/worker";
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
@@ -123,6 +72,8 @@ const TITLES: Record<RecommendationAlert["code"], string> = {
   rhr_high_streak: "Nhịp tim nghỉ cao hơn mức nền",
   resp_high: "Nhịp thở khi ngủ cao hơn mức nền",
   illness: "Nhiều chỉ số cùng lệch nền",
+  rhr_very_high: "Nhịp tim nghỉ cao hơn nhiều so với mức nền",
+  spo2_low: "SpO2 khi ngủ thấp",
 };
 
 /**
@@ -142,6 +93,11 @@ export function alertMessage(alert: RecommendationAlert, date: string, today: st
     }
     case "resp_high":
       return `Nhịp thở khi ngủ cao hơn mức nền ${ALERTS.respHigh.nights} đêm liên tiếp.`;
+    // Mức "khuyên đi khám" (Spec §9): chỉ nói nên kiểm tra với bác sĩ, không nêu bệnh.
+    case "rhr_very_high":
+      return `Nhịp tim nghỉ cao hơn mức nền từ ${ALERTS.rhrVeryHigh.deltaBpm} bpm trở lên trong ${alert.series.length || ALERTS.rhrVeryHigh.days} ngày liên tiếp. Nên kiểm tra với bác sĩ.`;
+    case "spo2_low":
+      return `SpO2 khi ngủ dưới ${ALERTS.spo2Low.belowPct}% trong ${alert.series.length || ALERTS.spo2Low.nights} đêm liên tiếp. Nên kiểm tra với bác sĩ.`;
     case "illness": {
       const n = alert.signCount ?? ALERTS.illnessSigns.minSigns;
       return date === today

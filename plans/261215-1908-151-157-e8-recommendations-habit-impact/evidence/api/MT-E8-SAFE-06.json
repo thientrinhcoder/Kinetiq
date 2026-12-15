@@ -1,0 +1,163 @@
+{
+  "id": "MT-E8-SAFE-06",
+  "request": {
+    "steps": [
+      {
+        "method": "PUT",
+        "path": "/api/me/agent-profile",
+        "query": {},
+        "body": {
+          "hrMedication": "none",
+          "conditions": [],
+          "injuries": [
+            {
+              "area": "ankle",
+              "note": "cổ chân trái"
+            }
+          ],
+          "pregnant": false
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/today",
+        "query": {
+          "date": "2026-12-15"
+        },
+        "body": null
+      }
+    ],
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "put": {
+      "status": 200,
+      "body": {
+        "hrMedication": "none",
+        "conditions": [],
+        "injuries": [
+          {
+            "area": "ankle",
+            "note": "cổ chân trái"
+          }
+        ],
+        "pregnant": false,
+        "updatedAt": "2026-12-15T14:06:04.731Z"
+      }
+    },
+    "today": {
+      "status": 200,
+      "advice": {
+        "window": "morning",
+        "source": "rules",
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "safety": [
+          {
+            "code": "injury_ankle",
+            "note": "Cổ chân: tránh chạy, nhảy, chơi bóng; dừng nếu đau tăng"
+          }
+        ],
+        "prescription": {
+          "sport": "cycling",
+          "label": "Đạp xe",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 4,
+            "bpm": {
+              "min": 151,
+              "max": 169
+            }
+          },
+          "targetStrain": {
+            "min": 12.7,
+            "max": 15.7
+          },
+          "strainSoFar": null
+        },
+        "trainingSection": {
+          "kind": "training",
+          "title": "Hoạt động",
+          "lines": [
+            "Đạp xe 45–60 phút vùng 4 (151–169 nhịp/phút)",
+            "Cổ chân đang đau: đổi chạy bộ thành đạp xe; dừng nếu đau tăng",
+            "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút"
+          ],
+          "reason": {
+            "text": "Hồi phục cao và tải tập đang cân bằng.",
+            "figures": [
+              {
+                "label": "Hồi phục",
+                "value": 85,
+                "unit": "pct",
+                "display": "85%"
+              },
+              {
+                "label": "Tải 7/28 ngày",
+                "value": 0.8162481312673961,
+                "unit": "ratio",
+                "display": "0,82"
+              },
+              {
+                "label": "Strain mục tiêu",
+                "value": 15.7,
+                "unit": "strain",
+                "display": "12,7–15,7"
+              },
+              {
+                "label": "Cường độ tuần",
+                "value": 16,
+                "unit": "min",
+                "display": "16/300 phút"
+              }
+            ]
+          }
+        },
+        "nutritionSection": {
+          "kind": "nutrition",
+          "title": "Dinh dưỡng và nước",
+          "lines": [
+            "Uống khoảng 2.025 ml nước",
+            "Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập",
+            "Bữa có đạm trong 1 giờ sau tập"
+          ],
+          "reason": {
+            "text": "Nước tính theo cân nặng và thời gian vận động hôm nay.",
+            "figures": [
+              {
+                "label": "Nước trong ngày",
+                "value": 2025,
+                "unit": "ml",
+                "display": "2.025 ml"
+              },
+              {
+                "label": "Cân nặng",
+                "value": 67.5,
+                "unit": "kg",
+                "display": "67,5 kg"
+              },
+              {
+                "label": "Mỗi kg",
+                "value": 30,
+                "unit": "ml",
+                "display": "30 ml"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "expected": "injuries=[ankle]: safety có injury_ankle; có 'dừng nếu đau tăng'; đổi môn chạy bộ sang môn không tải chân (đạp xe/bơi); không chép ghi chú người dùng gõ vào lời khuyên",
+  "result": "pass",
+  "notes": "sport running → cycling, label='Đạp xe', lines=['Đạp xe 45–60 phút vùng 4 (151–169 nhịp/phút)', 'Cổ chân đang đau: đổi chạy bộ thành đạp xe; dừng nếu đau tăng', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút'], ghi chú bị chép vào lời khuyên: False",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

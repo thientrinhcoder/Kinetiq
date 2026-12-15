@@ -1,0 +1,66 @@
+{
+  "id": "MT-E8-HAB-03",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/habit-impacts",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "KINETIQ_NOW=2026-12-01T09:00+07:00": {
+        "to": "2026-12-01",
+        "from": "2026-09-03",
+        "items": [
+          [
+            "Bia tối",
+            4,
+            9
+          ],
+          [
+            "Cà phê sau 14 giờ",
+            2,
+            11
+          ],
+          [
+            "Đi bộ sau ăn tối",
+            5,
+            8
+          ]
+        ]
+      },
+      "KINETIQ_NOW=2026-12-15T07:30+07:00": {
+        "to": "2026-12-15",
+        "from": "2026-09-17",
+        "items": [
+          [
+            "Bia tối",
+            8,
+            17
+          ],
+          [
+            "Cà phê sau 14 giờ",
+            3,
+            22
+          ],
+          [
+            "Đi bộ sau ăn tối",
+            10,
+            15
+          ]
+        ]
+      }
+    }
+  },
+  "expected": "HabitImpactsService theo giờ server giả KINETIQ_NOW: cửa sổ 90 ngày kết thúc ở ngày của KINETIQ_NOW (to = 2026-12-01, from = 2026-09-03), không theo đồng hồ máy (15/12)",
+  "result": "pass",
+  "notes": "01/12 09:00: from=2026-09-03, to=2026-12-01, items=[['Bia tối', 4, 9], ['Cà phê sau 14 giờ', 2, 11], ['Đi bộ sau ăn tối', 5, 8]]. 15/12 07:30: from=2026-09-17, to=2026-12-15, items=[['Bia tối', 8, 17], ['Cà phê sau 14 giờ', 3, 22], ['Đi bộ sau ăn tối', 10, 15]]. Đồng hồ máy lúc chạy là 15/12 tối, nên to = 2026-12-01 chứng tỏ dịch vụ đọc KINETIQ_NOW.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:10:20+07:00"
+  }
+}

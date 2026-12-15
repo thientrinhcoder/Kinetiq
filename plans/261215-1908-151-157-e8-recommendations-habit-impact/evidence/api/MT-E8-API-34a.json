@@ -1,0 +1,62 @@
+{
+  "id": "MT-E8-API-34a",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/proactive-alerts",
+    "query": {
+      "from": "2026-11-16",
+      "to": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "alerts": []
+    },
+    "recovery.alertHistory (16/11–15/12)": [
+      {
+        "code": "illness",
+        "series": [],
+        "unit": null,
+        "baseline": null,
+        "signCount": 2,
+        "date": "2026-12-06",
+        "title": "Nhiều chỉ số cùng lệch nền",
+        "message": "Ngày 06/12 có 2 chỉ số cùng lệch khỏi mức nền."
+      },
+      {
+        "code": "resp_high",
+        "series": [
+          17,
+          16
+        ],
+        "unit": "brpm",
+        "baseline": 14,
+        "date": "2026-11-22",
+        "title": "Nhịp thở khi ngủ cao hơn mức nền",
+        "message": "Nhịp thở khi ngủ cao hơn mức nền 2 đêm liên tiếp."
+      },
+      {
+        "code": "illness",
+        "series": [],
+        "unit": null,
+        "baseline": null,
+        "signCount": 2,
+        "date": "2026-11-21",
+        "title": "Nhiều chỉ số cùng lệch nền",
+        "message": "Ngày 21/11 có 2 chỉ số cùng lệch khỏi mức nền."
+      }
+    ]
+  },
+  "expected": "200; danh sách cảnh báo chủ động khớp cảnh báo §9 trong cùng khoảng",
+  "result": "pass",
+  "notes": "DB thật: 200, 0 dòng. Lịch sử cảnh báo màn Hồi phục trong 30 ngày có [('illness', '2026-12-06'), ('resp_high', '2026-11-22'), ('illness', '2026-11-21')]. proactive_alerts chỉ do job sáng ghi từ nay trở đi (không ghi bù quá khứ) và chỉ chứa illness, rhr_very_high, spo2_low, nên DB thật chưa có dòng nào. Phần so khớp chạy trên DB thử sau khi chạy job sáng cho từng ngày của 30 ngày: MT-E8-API-34.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "MT-E8-API-30",
+  "command": "pnpm --filter @kinetiq/worker weekly:run -- --user <admin email> --week 2026-12-07; psql: select week_start, length(message_text), generated_at from weekly_summaries",
+  "output": {
+    "row": "2026-12-07|345|2026-12-15 13:37:59.186+00",
+    "messageText": "Tổng kết tuần 07/12–13/12/2026\n\nHồi phục trung bình 68% (tuần trước 57%, +11)\nGiấc ngủ trung bình 81 điểm (tuần trước 81, bằng)\nHRV trung bình 55 ms (tuần trước 53 ms, +2 ms)\nTổng Strain 51,8\nPhút cường độ 206/300 (còn 94)\nNgày đã ghi nhật ký: 0/7\nThói quen: chưa có thói quen nào liên quan rõ\nCảnh báo: không có\n\nXem trong Kinetiq, mục Nhật ký."
+  },
+  "expected": "Job tuần cho tuần 07/12–13/12/2026 trên dữ liệu thật: 1 dòng weekly_summaries, messageText khác rỗng",
+  "result": "pass",
+  "notes": "weekly:run thoát 0; weekly_summaries có 1 dòng week_start 2026-12-07, message_text dài 345 ký tự. Đối chiếu dữ liệu gốc: Hồi phục 1.8.0 TB 7 ngày = 68; HRV TB = 55 ms; Strain cộng 7 ngày = 51,8; phút cường độ vừa 66 + 2 × mạnh 70 = 206. Tin không có số calo.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

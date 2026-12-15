@@ -7,6 +7,7 @@ describe("worker: hàng đợi pg-boss", () => {
   it.todo("sync-user: policy standard, thử lại 3 lần, lùi luỹ thừa từ 60 giây, trần 1800 giây, hết hạn 900 giây");
   it.todo("recompute-scores: policy short, thử lại 3 lần, lùi luỹ thừa từ 30 giây, hết hạn 300 giây");
   it.todo("ensureQueues tạo hàng đợi còn thiếu và trả tên vừa tạo; chạy lần hai trả mảng rỗng");
+  it.todo("ensureQueues cập nhật tuỳ chọn thử lại cho hàng đợi đã có mà không tạo lại");
   it.todo("lỗi: assertQueuesExist thiếu hàng đợi thì ném lỗi chỉ lệnh queue:migrate");
   it.todo("sendSyncUser theo lịch gửi id = jobIdFromKey('sync-user', '<user>:<mốc>') và singletonKey '<user>:<mốc>'");
   it.todo("sendSyncUser theo lịch gửi lần hai cùng người và mốc trả null (kể cả sau khi worker khởi động lại)");

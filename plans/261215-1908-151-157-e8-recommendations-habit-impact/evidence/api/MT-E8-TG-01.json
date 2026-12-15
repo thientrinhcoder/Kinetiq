@@ -1,0 +1,228 @@
+{
+  "id": "MT-E8-TG-01",
+  "request": {
+    "method": "PUT → advice:run → GET",
+    "path": "/api/me/agent-profile → /api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "morning"
+    },
+    "body": "4 hồ sơ: trống, tăng huyết áp, mang thai, mang thai + tăng huyết áp",
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "profile": "trống",
+        "put": 200,
+        "dataStatus": "ready|rules",
+        "targetStrain": {
+          "min": 12.7,
+          "max": 15.7
+        },
+        "chip": "12,7–15,7",
+        "strainInMessage": [
+          "Strain mục tiêu 12,7–15,7"
+        ],
+        "safety": [],
+        "messageNumbers": [
+          "15",
+          "12",
+          "2026",
+          "85",
+          "45",
+          "60",
+          "4",
+          "151",
+          "169",
+          "12,7",
+          "15,7",
+          "284",
+          "300",
+          "5",
+          "2",
+          "60",
+          "2.025",
+          "1",
+          "2",
+          "1",
+          "22:18",
+          "7g39p",
+          "47,5",
+          "8",
+          "17",
+          "21,3",
+          "10",
+          "15"
+        ],
+        "notInCard": [],
+        "ok": true,
+        "message": "Sáng 15/12/2026 · Hồi phục 85%\nHồi phục tốt: tập vừa đến cao\n\nHoạt động: Chạy bộ 45–60 phút, vùng 4 (151–169 nhịp/phút), Strain mục tiêu 12,7–15,7. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập. Bữa có đạm trong 1 giờ sau tập.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+        "cardFromApiIsStored": true
+      },
+      {
+        "profile": "tăng huyết áp",
+        "put": 200,
+        "dataStatus": "ready|rules",
+        "targetStrain": {
+          "min": null,
+          "max": 12
+        },
+        "chip": "≤ 12,0",
+        "strainInMessage": [
+          "Strain tối đa 12,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12"
+        ],
+        "messageNumbers": [
+          "15",
+          "12",
+          "2026",
+          "85",
+          "3",
+          "12",
+          "45",
+          "60",
+          "3",
+          "138",
+          "151",
+          "12,0",
+          "3",
+          "284",
+          "300",
+          "5",
+          "2",
+          "60",
+          "2.025",
+          "1",
+          "2",
+          "1",
+          "22:18",
+          "7g39p",
+          "47,5",
+          "8",
+          "17",
+          "21,3",
+          "10",
+          "15"
+        ],
+        "notInCard": [],
+        "ok": true,
+        "message": "Sáng 15/12/2026 · Hồi phục 85%\nHồi phục tốt: tập vừa đến cao\nĐã điều chỉnh theo hồ sơ: giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12.\n\nHoạt động: Chạy bộ 45–60 phút, vùng 3 (138–151 nhịp/phút), Strain tối đa 12,0. Hôm nay giữ vùng 3 trở xuống; hỏi bác sĩ trước khi tăng cường độ. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập. Bữa có đạm trong 1 giờ sau tập.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+        "cardFromApiIsStored": true
+      },
+      {
+        "profile": "mang thai",
+        "put": 200,
+        "dataStatus": "ready|rules",
+        "targetStrain": {
+          "min": null,
+          "max": 10
+        },
+        "chip": "≤ 10,0",
+        "strainInMessage": [
+          "Strain tối đa 10,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+        ],
+        "messageNumbers": [
+          "15",
+          "12",
+          "2026",
+          "85",
+          "3",
+          "10",
+          "45",
+          "60",
+          "3",
+          "138",
+          "151",
+          "10,0",
+          "284",
+          "300",
+          "2.025",
+          "1",
+          "2",
+          "1",
+          "22:18",
+          "7g39p",
+          "47,5",
+          "8",
+          "17",
+          "21,3",
+          "10",
+          "15"
+        ],
+        "notInCard": [],
+        "ok": true,
+        "message": "Sáng 15/12/2026 · Hồi phục 85%\nHồi phục tốt: tập vừa đến cao\nĐã điều chỉnh theo hồ sơ: giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng.\n\nHoạt động: Chạy bộ 45–60 phút, vùng 3 (138–151 nhịp/phút), Strain tối đa 10,0. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập. Bữa có đạm trong 1 giờ sau tập.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+        "cardFromApiIsStored": true
+      },
+      {
+        "profile": "mang thai + tăng huyết áp",
+        "put": 200,
+        "dataStatus": "ready|rules",
+        "targetStrain": {
+          "min": null,
+          "max": 10
+        },
+        "chip": "≤ 10,0",
+        "strainInMessage": [
+          "Strain tối đa 10,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12",
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+        ],
+        "messageNumbers": [
+          "15",
+          "12",
+          "2026",
+          "85",
+          "3",
+          "12",
+          "3",
+          "10",
+          "45",
+          "60",
+          "3",
+          "138",
+          "151",
+          "10,0",
+          "3",
+          "284",
+          "300",
+          "2.025",
+          "1",
+          "2",
+          "1",
+          "22:18",
+          "7g39p",
+          "47,5",
+          "8",
+          "17",
+          "21,3",
+          "10",
+          "15"
+        ],
+        "notInCard": [],
+        "ok": true,
+        "message": "Sáng 15/12/2026 · Hồi phục 85%\nHồi phục tốt: tập vừa đến cao\nĐã điều chỉnh theo hồ sơ: giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12; giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng.\n\nHoạt động: Chạy bộ 45–60 phút, vùng 3 (138–151 nhịp/phút), Strain tối đa 10,0. Hôm nay giữ vùng 3 trở xuống; hỏi bác sĩ trước khi tăng cường độ. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập. Bữa có đạm trong 1 giờ sau tập.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+        "cardFromApiIsStored": true
+      }
+    ]
+  },
+  "command": "worker advice:run -- --user <admin id> --date 2026-12-15 --print (sau mỗi PUT hồ sơ), rồi GET /api/today?date=2026-12-15&window=morning",
+  "expected": "Tiêu chí đã chốt: mọi số trong tin Telegram có ở đâu đó trên thẻ (chip/figures, dòng, kê bài, an toàn, cảnh báo, ngày). Thẻ GET là bản đã lưu (data_status = ready). Hồ sơ có trần: tin không còn Strain gốc 12,7–15,7",
+  "result": "pass",
+  "notes": "Chạy lại sau sửa, DB thử. trống: data_status|source=ready|rules, chip='12,7–15,7', tin 'Strain mục tiêu 12,7–15,7', số ngoài thẻ=không có; tăng huyết áp: data_status|source=ready|rules, chip='≤ 12,0', tin 'Strain tối đa 12,0', số ngoài thẻ=không có; mang thai: data_status|source=ready|rules, chip='≤ 10,0', tin 'Strain tối đa 10,0', số ngoài thẻ=không có; mang thai + tăng huyết áp: data_status|source=ready|rules, chip='≤ 10,0', tin 'Strain tối đa 10,0', số ngoài thẻ=không có",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:54+07:00"
+  }
+}

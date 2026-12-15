@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.8.0** · Soạn 14/11/2026, cập nhật 14/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.8.0** · Soạn 14/11/2026, cập nhật 15/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 > **Đã áp dụng (13/12/2026):** mục 19 (Trạng thái tập luyện, `algo_version` 1.4.0) và mục 20
@@ -540,6 +540,14 @@ SpO2 đo ở cổ tay và ngón tay có sai số đáng kể, nên lời khuyên
 không nêu bệnh. Cảnh báo "khuyên đi khám" luôn hiện ở đầu khuyến nghị và gửi Telegram dù người dùng
 tắt thông báo khác.
 
+**Hợp đồng (từ 15/12/2026).** Mã cảnh báo của `RecommendationAlert` (`@kinetiq/contracts`) gồm `illness`,
+`hrv_low_streak`, `rhr_high_streak`, `resp_high` và hai mã "khuyên đi khám" `rhr_very_high`, `spo2_low`.
+`rhr_very_high` mang chuỗi nhịp tim nghỉ ba ngày (đơn vị `bpm`, `baseline` = μ); `spo2_low` mang chuỗi
+`daily_metrics.spo2_sleep_avg_pct` hai đêm (đơn vị `pct`, `baseline` null). `temp_high` chưa vào hợp đồng vì chưa có
+cột nhiệt độ da; luật ghi `skipped` cho tới khi có cột. Mã ở bảng trên viết `illness_signs`, trong hợp đồng là
+`illness`. Mỗi sáng, khi có mã "khuyên đi khám" hoặc `illness`, hệ thống lưu một cảnh báo chủ động cho mỗi (người,
+ngày, mã) kèm chữ tin dựng sẵn (§10.10).
+
 ## 10. Khuyến nghị: lớp luật cố định
 
 Lớp luật sinh một đối tượng `facts` (JSON) cho mỗi người mỗi sáng. Trợ lý AI nhận `facts` qua công
@@ -553,11 +561,18 @@ cụ `get_today_recommendation` và viết lời; không được đổi con s�
 "Ốm / mệt" (driver `illness`). Chuỗi Strain ≥ 14 áp trần 12 ở cả dải vàng; "z_sleep
 âm nhất" so sánh z của bốn thành phần Hồi phục.
 
+**Phạm vi E8 (15/12/2026).** Thêm lời khuyên theo khung giờ (§10.8), kê bài có khoảng nhịp tim hoặc thang gắng sức,
+lớp lọc an toàn theo hồ sơ (§10.9), tác động thói quen (§10.7), tổng kết tuần và cảnh báo chủ động (§10.10), cùng hai
+mã §9 `rhr_very_high`, `spo2_low`. `Recommendation` và `facts` giữ nguyên dạng; phần mới nằm ở trường `advice` của màn
+Hôm nay (`DayAdvice`). Mô hình chỉ viết lời từ cùng số; bản có số không có trong `figures` hoặc `facts` bị loại và
+dùng bản luật. Thiếu khoá Claude thì mọi chữ dựng bằng luật (`source = 'rules'`).
+
 ### 10.1 Thứ tự ưu tiên khi luật mâu thuẫn
 
 1. An toàn: khuyên đi khám (mục 9).
 2. Ốm hoặc dấu hiệu sắp ốm.
-3. Chấn thương và bệnh nền trong hồ sơ trợ lý (`agent_profiles`).
+3. Chấn thương, bệnh nền, thuốc ảnh hưởng nhịp tim, thai kỳ và tuổi dưới 18 trong hồ sơ an toàn (`agent_profiles`,
+   bảng quy tắc ở §10.9).
 4. Dải Hồi phục.
 5. Tải 7/28 ngày.
 6. Mục tiêu cá nhân.
@@ -660,6 +675,142 @@ Với mỗi thói quen h trong 90 ngày gần nhất (thói quen ngày D ảnh h
 
 Chỉ đưa thói quen "rõ" vào khuyến nghị, kèm số mẫu: "Trong 7 lần uống bia gần nhất, HRV sáng hôm
 sau thấp hơn trung bình 9 ms." Không nói nhân quả.
+
+**Thói quen được xét (chủ dự án duyệt 15/12/2026).**
+
+- Mục nhật ký đang bật, không riêng tư (`is_private = false`), kiểu `check`, `dose` hoặc `quantity`. Có entry nghĩa là
+  "có". Mục riêng tư không bao giờ vào phân tích, khuyến nghị hay tổng kết.
+- Bỏ `sick` (là trạng thái, đã vào điểm trực tiếp ở §2, §4.3, §6.5). Bỏ kiểu `scale` và `note`.
+- Nhóm "Không" chỉ gồm ngày `journal_days.status = 'filled'` mà không có entry của mục đó. Ngày `skipped` hoặc chưa ghi
+  không vào nhóm nào.
+- Nhóm "Không" của một mục chỉ gồm ngày không sớm hơn ngày tạo mục (`journal_items.created_at` theo ngày lịch
+  Asia/Ho_Chi_Minh); ngày `filled` trước đó không vào nhóm nào. Nhóm "Có" không đổi vì có entry tức là mục đã tồn tại.
+- Sáng D + 1: Hồi phục và Giấc ngủ lấy từ `scores` của ngày D + 1; HRV là HRV đêm của sáng D + 1. Sáng D + 1 thiếu số
+  đo của chỉ số nào thì bỏ mẫu đó cho riêng chỉ số đó.
+- Hạt giống bootstrap: PRNG có hạt giống từ `(user_id, item_id, ngày tính)`, nên cùng đầu vào cho cùng khoảng tin cậy.
+- Tính khi đọc, không lưu bảng.
+
+**Kết quả theo mục,** mỗi chỉ số (Hồi phục, HRV, Giấc ngủ) một trạng thái:
+
+| Trạng thái | Khi | Trả về | Hiển thị |
+|---|---|---|---|
+| `insufficient` | Một trong hai nhóm dưới 5 mẫu | số mẫu Có và Không, không có Δ | `3/5 lần` |
+| `unclear` | Đủ mẫu, khoảng tin cậy chứa 0 hoặc \|Δ\| dưới ngưỡng | số mẫu, không có Δ | `Chưa thấy liên quan rõ` |
+| `clear` | Khoảng tin cậy không chứa 0 và \|Δ\| ≥ ngưỡng | Δ, khoảng tin cậy 95%, số mẫu | `HRV sáng hôm sau thấp hơn 9 ms (7 lần có, 21 lần không)` |
+
+**Câu chữ.** Luôn dùng "liên quan tới", "đi kèm", "thấp hơn/cao hơn trung bình". Cấm "gây ra", "làm cho", "do", "vì",
+"khiến"; có test quét chuỗi cấm.
+
+**Khuyến nghị và tổng kết tuần** chỉ dùng thói quen `clear`, tối đa 2 thói quen, xếp theo \|Δ\| chia cho ngưỡng của
+chỉ số đó (lấy chỉ số lớn nhất của mỗi thói quen).
+
+Hợp đồng: `HabitImpactListResponse` trong
+[`habit-impact.ts`](../packages/contracts/src/habit-impact.ts), route `GET /api/me/journal/habit-impacts`.
+
+### 10.8 Khung giờ của lời khuyên
+
+Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) khi ngày đang xem là hôm nay:
+
+| Khung | Giờ | Nội dung |
+|---|---|---|
+| `morning` | 07:00–15:59 | Sáu phần theo thứ tự: Hoạt động, Dinh dưỡng và nước, Giấc ngủ, Hồi phục, Căng thẳng, Thói quen. Lý do dẫn Giấc ngủ, Hồi phục, HRV đêm qua. Đọc bản đã lưu ở `recommendations` khi bản đó sinh lúc đã đủ dữ liệu sau ngủ (`data_status = 'ready'`); chưa có bản, hay bản lưu là bản lùi thiếu số đêm qua, thì tính bằng luật khi đọc. |
+| `training` | 16:00–20:59 | Chỉ phần tập luyện: Strain đã đạt so với mục tiêu. Còn thiếu thì kê buổi (loại, thời lượng, nhịp/phút hoặc RPE); đã đạt thì `Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút`. Tính khi đọc. |
+| `evening` | 21:00–23:59, và 00:00–06:59 hiện của hôm qua | Tổng kết ngày: Strain so với mục tiêu, bước, phút cường độ tuần, Căng thẳng trung bình, Năng lượng hiện tại, hoạt động trong ngày, nhật ký đã ghi chưa, giờ nên đi ngủ tối nay. Tính khi đọc. |
+
+- Ngày đã qua luôn hiện `evening`.
+- Màn mặc định hiện khung hiện tại. Xem lại được khung đã qua trong ngày; khung chưa tới bị khoá.
+- API nhận tham số `window` tuỳ chọn; khung chưa tới trả 400 kèm câu tiếng Việt.
+- Bản `morning` lưu bảng để tin Telegram và thẻ cùng một bản; hai bản sau cần Strain mới nhất nên tính khi đọc.
+  Worker không chạy buổi sáng thì API tính bản luật với cùng `facts`, nên vẫn khớp chữ dựng bằng luật.
+- Bản `morning` đủ dữ liệu (`ready`) giữ cố định cả ngày. Bản lùi (lượt đồng bộ trước tin sáng chưa có giấc ngủ đêm
+  qua) không bị giữ: lượt đồng bộ sau đó trong ngày có dữ liệu mới (theo lịch hay thủ công) xếp một lượt sinh lại, chỉ
+  thay bản lùi, không thay bản `ready`. Job sinh lời khuyên chờ tính điểm và tính Căng thẳng, Năng lượng của cùng lượt;
+  lần thử cuối thì sinh từ dữ liệu đang có để ngày nào cũng có bản sáng và cảnh báo chủ động.
+- Hồ sơ an toàn đổi trong lúc job sáng đang chạy thì job không ghi bản dựng theo hồ sơ cũ (so `agent_profiles.updated_at`).
+- **Dinh dưỡng buổi sáng** gồm nước theo §10.5 và giờ ăn quanh buổi tập: `Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi
+  tập`, `Bữa có đạm trong 1 giờ sau tập`. Ngày dải đỏ hoặc ốm thì thay bằng `Ưu tiên bữa sáng đủ đạm, uống đủ nước`.
+  Không số calo, không thực đơn, không thực phẩm bổ sung, không liều (§10.5 giữ nguyên, chủ dự án xác nhận 15/12/2026).
+- **Kê bài** gồm môn, thời lượng, cường độ và Strain mục tiêu. Môn, thời lượng và vùng theo §10.2; nhịp/phút theo §8
+  (vùng Garmin, không có thì Karvonen). Khung `training`: phần còn lại = Strain mục tiêu − Strain đã đạt; đã đạt thì kê
+  giãn cơ 10 phút vùng 1.
+- Mỗi phần có `reason.figures` (ít nhất một số) lấy từ `facts` hoặc đầu vào. Chip "Nền HRV" và "Nền nhịp nghỉ" dùng
+  cùng nền với chênh lệch của ô HRV đêm và ô nhịp tim nghỉ trên màn Hôm nay (trung bình 28 ngày trước), một chữ số
+  thập phân.
+- **Trợ lý (Claude) chỉ viết lại `headline` và câu lý do (`reason.text`) của từng phần.** Dòng việc nên làm (`lines`,
+  gồm câu kê bài, dòng an toàn, "nên kiểm tra với bác sĩ"), chip số, kê bài và ghi chú an toàn luôn lấy nguyên văn từ
+  bản luật. Bộ kiểm số so mọi số trong chữ mô hình viết với số của bản luật mà mô hình được xem, **đúng dấu và đúng
+  đơn vị đi kèm** (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`, `vùng 5` khác `vùng 3`); đọc được `7g12p`, `12,4`,
+  `8.432`, chữ số toàn chiều rộng (chuẩn hoá NFKC) và số viết bằng chữ tiếng Việt thông dụng (`bảy`, `mười hai`,
+  `hai mươi lăm`, `trăm`, `nghìn`). Chữ mô hình viết cũng không được nêu môn hay mức cường độ không có trong bản luật.
+  Không qua thì dùng bản luật.
+- **Số trong tin Telegram** phải thấy được ở đâu đó trên thẻ của cùng bản lời khuyên: chip `figures`, dòng `lines`, kê
+  bài `prescription`, ghi chú an toàn, cảnh báo hay ngày. Không lấy số từ `facts` mà thẻ không hiện.
+
+Hợp đồng: `DayAdvice` trong [`advice.ts`](../packages/contracts/src/advice.ts) (`refine` bắt buộc sáu phần đúng thứ tự
+ở `morning`, một phần `training` ở `training`, `summary` ở `evening`); trường `advice` của `TodayResponse`, trường
+`recommendation` giữ nguyên.
+
+### 10.9 Hồ sơ an toàn và lớp lọc
+
+Hồ sơ an toàn (`agent_profiles`) mỗi người một dòng, chỉ có các trường an toàn:
+
+| Trường | Giá trị |
+|---|---|
+| `hr_medication` | `none`, `beta_blocker`, `other_rate_control` (thuốc kiểm soát nhịp khác), `unspecified` |
+| `conditions` | `cardiovascular` (bệnh tim mạch), `hypertension` (tăng huyết áp), `diabetes` (tiểu đường), `asthma` (hen, COPD), `other` |
+| `injuries` | `[{ area, note }]`; `area` ∈ `knee`, `ankle`, `lower_back`, `shoulder`, `wrist`, `other`; `note` ≤ 80 ký tự |
+| `pregnant` | mặc định `false`; chỉ đặt được khi `profiles.sex` khác `male` |
+
+Tuổi dưới 18 tính từ `profiles.birth_year`. Chỉ có năm sinh nên kiểm bảo thủ: `năm của ngày − birth_year ≤ 18` là dưới
+18 tuổi (coi như chưa tới sinh nhật). Quy tắc áp theo thứ tự ưu tiên §10.1 mục 3, sau "khuyên đi khám" và "ốm". Nhiều
+quy tắc cùng áp thì lấy giới hạn chặt nhất.
+
+Trần Strain mục tiêu (tim mạch 12, thai kỳ 10) áp lên **mọi nơi hiện Strain mục tiêu** từ một nguồn: kê bài, chip
+"Strain mục tiêu" của khung `morning` và `training`, tổng kết tối (headline và `summary.strain.target`, không thúc tập
+thêm quá trần) và tin Telegram. Cận dưới chạm hay vượt trần thì bỏ cận dưới: chỉ hiện một giá trị (`≤ 10,0`, `Strain
+tối đa 10,0`), không hiện `10,0–10,0`.
+
+| Mã quy tắc | Khi | Quy tắc |
+|---|---|---|
+| `hr_medication` | `hr_medication` khác `none` | Bỏ khoảng nhịp/phút, dùng thang gắng sức RPE 0–10 (Borg CR10): vùng 1 → RPE 2–3, vùng 2 → 3–4, vùng 3 → 5–6, vùng 4 → 7–8, vùng 5 → 9. RPE ≤ 4 kèm "vẫn nói chuyện được thành câu". |
+| `condition_cardio` | có `cardiovascular` hoặc `hypertension` | Không vùng 4–5, trần vùng 3 (RPE ≤ 6). Strain mục tiêu trần 12. Thêm dòng "hỏi bác sĩ trước khi tăng cường độ". |
+| `condition_diabetes` | có `diabetes` | Kê bài như bình thường. Thêm dòng dinh dưỡng "mang theo đồ ăn có đường nhanh khi tập trên 45 phút" (không nêu liều). |
+| `condition_asthma` | có `asthma` | Không vùng 5. Thêm "khởi động 10–15 phút". |
+| `pregnancy` | `pregnant = true` | Trần vùng 3 hoặc RPE ≤ 6. Strain mục tiêu trần 10. Không sức mạnh nặng. Không áp mục tiêu phút cường độ tuần (chỉ báo phần thiếu). |
+| `under_18` | tuổi < 18 | Không nêu Strain mục tiêu bằng số (`targetStrain = null`). Không sức mạnh nặng. Giấc ngủ dùng nhu cầu theo tuổi. Không nói về giảm cân. |
+| `injury_<vùng>` | mỗi chấn thương | `knee`, `ankle`: chạy, nhảy, bóng đổi thành đạp xe, bơi. `lower_back`: không sức mạnh nặng. `shoulder`, `wrist`: không bơi, không sức mạnh phần trên. Luôn thêm "dừng nếu đau tăng". |
+
+Ví dụ câu: `Đạp xe 40 phút ở mức gắng sức 3–4/10 (vẫn nói chuyện được thành câu)`; `Đầu gối phải đang đau: đổi chạy
+bộ thành đạp xe 40 phút; dừng nếu đau tăng`.
+
+Lời khuyên không bao giờ chứa tên thuốc, liều hay chẩn đoán. Hồ sơ không lưu tên thuốc.
+
+> **Cần người có chuyên môn y tế duyệt.** Danh mục bệnh nền và bảng quy tắc trên do chủ dự án quyết cho gia đình
+> (15/12/2026), chưa được người có chuyên môn y tế duyệt. Phải được duyệt trước khi mở cho người ngoài gia đình.
+
+Hợp đồng: `AgentProfile`, `PutAgentProfileRequest` trong [`agent-profile.ts`](../packages/contracts/src/agent-profile.ts);
+`SafetyApplied` (mã quy tắc đã áp) trong [`advice.ts`](../packages/contracts/src/advice.ts).
+
+### 10.10 Tổng kết tuần và cảnh báo chủ động
+
+**Tổng kết tuần.** Mỗi Chủ nhật đúng `notification_prefs.weekly_summary_time` (mặc định `21:00`, giờ Việt Nam), worker
+lưu tổng kết tuần Thứ Hai–Chủ nhật vào `weekly_summaries`, khoá `(user_id, week_start)`, chạy lại không tạo dòng
+trùng. Worker lỡ nhịp thì Chủ nhật sau giờ đặt mà chưa có dòng vẫn sinh. Nội dung:
+
+- trung bình Hồi phục, Giấc ngủ, HRV tuần này so với tuần trước (tuần đầu thì tuần trước là null);
+- tổng Strain; phút cường độ tuần so với mục tiêu (§10.5);
+- số ngày đã ghi nhật ký;
+- tối đa 2 thói quen `clear` (§10.7);
+- cảnh báo §9 xuất hiện trong tuần, nhóm theo mã kèm danh sách ngày.
+
+Chữ tin Telegram (`message_text`) dựng sẵn từ cùng số; không có xét nghiệm, ghi chú tự do hay mục riêng tư.
+
+**Cảnh báo chủ động.** Mỗi sáng sau khi sinh lời khuyên, nếu có mã "khuyên đi khám" (`rhr_very_high`, `spo2_low`) hoặc
+dấu hiệu ốm (`illness`), lưu một dòng `proactive_alerts` cho mỗi (người, ngày, mã), không trùng. Cảnh báo hiện ở đầu thẻ
+lời khuyên và có `message_text` dựng sẵn cho Telegram. Gửi Telegram thật thuộc epic khác.
+
+Hợp đồng: `WeeklySummary` trong [`weekly-summary.ts`](../packages/contracts/src/weekly-summary.ts), `ProactiveAlert`
+trong [`advice.ts`](../packages/contracts/src/advice.ts).
 
 ## 11. Bảng tham số v1.2.0
 
@@ -845,6 +996,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.6.0 (ACWR của Strain theo chuỗi liền) | 13/12/2026 | MINOR. Chủ dự án duyệt sửa ACWR của Strain theo mục 2.3 và 7: chuỗi TRIMP dựng liền từ ngày có dữ liệu đầu tiên nhưng không quá 112 ngày trước D, mỗi ngày dùng TRIMP cả ngày với nền đầy đủ của chính ngày đó (như chuỗi tải của Trạng thái tập luyện, 19.1), thay cho chuỗi dựng lại từ cửa sổ 32 ngày của `scoreDay` (nguyên nhân lệch tới 0,144 từ 21/10, xem `plans/reports/acwr-drift-261213.md`). `ALGO_VERSION` lên `1.6.0`. Lý do theo 12.1: đổi số ACWR (`strain.components.load`) và kéo theo Strain mục tiêu, luật khuyến nghị là đổi tham số tính toán (MINOR), nên tính lại toàn bộ lịch sử. Điểm Strain, Hồi phục, Giấc ngủ, Căng thẳng, Trạng thái tập luyện và Sẵn sàng tập của 86 ngày thật không đổi (so 1.5.0 với 1.6.0). Bằng chứng và số liệu: `plans/reports/acwr-fix-261213.md`. |
 | 1.7.0 (gộp với bản có Căng thẳng tự tính) | 13/12/2026 | MINOR. Nhánh Trạng thái tập luyện, Sẵn sàng tập và nhánh có Căng thẳng, Năng lượng tự tính (mục 16, 17, `algo_version` 1.2.0 trên `main`) được gộp. Mục 16 giữ đúng một bản, của `main`: Căng thẳng lưu ở `derived_days` (`kind = 'stress'`, `summary.avg`), không phải loại điểm của `scores`, nhịp nghỉ nền dưới 7 ngày dùng `profile.hr_rest_used` (gắn nhãn Tạm tính), ngưỡng vận động `STRESS.motionReserve` 0,30 tách khỏi ngưỡng TRIMP 0,20 của Strain. Bản Căng thẳng trùng lặp của nhánh (loại điểm `stress`, `GET /api/stress/:date`, trang `/chi-so/cang-thang`) bị bỏ. Thành phần "căng thẳng hôm qua" của Sẵn sàng tập (20.2) đọc `StressDay.avg` của ngày D − 1 từ `derived_days`; ngữ nghĩa không đổi. `scores.kind` còn năm loại: `recovery`, `sleep`, `strain`, `training_status`, `readiness` (migration `0020`). `ALGO_VERSION` lên `1.7.0` theo 12.1: số mới hơn cả `1.2.0` của `main` lẫn `1.6.0` của nhánh, đổi nguồn của một thành phần Sẵn sàng tập nên phải tính lại lịch sử để dòng cũ không trộn trên một biểu đồ. |
 | 1.8.0 (ngày ốm theo nhật ký) | 14/12/2026 | MINOR. Chủ dự án duyệt: mục nhật ký "Ốm / mệt" của ngày D làm D là ngày ốm. D không vào nền 28 ngày (mục 2, cả nền nhịp nghỉ của chuỗi TRIMP dài 19.1, nền của màn chỉ số và nền `μ_rhr` của Căng thẳng 16.1, Năng lượng 17), Hồi phục D có trần 50 với cờ `cap_journal_sick` (4.3), Strain mục tiêu D có trần 8 (6.5), khuyến nghị D có driver `illness` cùng mức ưu tiên với dấu hiệu sắp ốm (10.1 mục 2): nghỉ hoàn toàn, Strain mục tiêu ≤ 8 (10.2), tiêu đề `Bạn ghi ốm / mệt trong nhật ký: nên nghỉ` (không nói "hôm nay" vì Today xem được cả ngày cũ). `ALGO_VERSION` lên `1.8.0`. Lý do theo 12.1: nhật ký ốm là đầu vào tuỳ chọn mới làm đổi kết quả khi có dữ liệu ("thêm thành phần tuỳ chọn", MINOR), nên tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Không có nhật ký thì điểm và khuyến nghị y hệt 1.7.0 (test so sánh cùng đầu vào có và không có tập ngày ốm rỗng). Ghi hoặc bỏ mục ốm của một ngày (trong cửa sổ ghi 60 ngày) thì xếp tính lại điểm, Căng thẳng và Năng lượng từ ngày đó tới hôm nay, ít nhất 28 ngày: ngày ốm D đổi nền của D + 1 … D + 28, nên D cũ hơn 28 ngày vẫn phải tính lại cả khoảng. |
+| 1.8.0 (làm rõ) | 15/12/2026 | PATCH tài liệu, không tăng `algo_version`: chủ dự án duyệt lời khuyên theo khung giờ và tác động thói quen. §9 đưa `rhr_very_high`, `spo2_low` vào hợp đồng cảnh báo (đơn vị `pct` cho SpO2) và thêm cảnh báo chủ động; §10.1 mục 3 trỏ tới bảng quy tắc an toàn; §10.7 ghi thói quen được xét (bỏ mục riêng tư, `sick`, `scale`, `note`), nhóm "Không" chỉ gồm ngày đã ghi, ba trạng thái `insufficient`, `unclear`, `clear` và chuỗi cấm nói nhân quả; thêm §10.8 (ba khung giờ sáng 07:00, bài tập 16:00, tổng kết 21:00), §10.9 (hồ sơ an toàn `agent_profiles` và bảng quy tắc, cần người có chuyên môn y tế duyệt trước khi mở cho người ngoài gia đình), §10.10 (tổng kết tuần, cảnh báo chủ động). Lý do không tăng theo 12.1: công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Năng lượng, Trạng thái tập luyện, Sẵn sàng tập và tham số mục 11 không đổi, không điểm nào lưu ở `scores` hay `derived_days` đổi; lời khuyên, tác động thói quen và tổng kết tuần được tính từ điểm đã lưu và lưu ở bảng riêng (`recommendations`, `weekly_summaries`, `proactive_alerts`, migration `0023`) kèm `algo_version` của điểm dùng để tính, nên không có lịch sử điểm cần tính lại. Khi luật `rhr_very_high`, `spo2_low` được cài vào `recommend()`, chúng chỉ thêm cảnh báo và đổi lời khuyên của ngày có cảnh báo, không đổi điểm. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 

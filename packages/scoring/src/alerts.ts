@@ -3,8 +3,10 @@
 //   rhr_high_streak  rhr ≥ μ + max(2σ, 5) trong 3 ngày liên tiếp
 //   resp_high        resp ≥ μ + 1,5 nhịp thở/phút trong 2 đêm liên tiếp
 //   illness          ≥ 2 dấu hiệu cùng một ngày (đã tính bởi `illnessSignsForDay`, truyền vào dạng cờ)
-// Chuỗi tính bằng nền hiện tại của người dùng cho cả các ngày trước. Không có `rhr_very_high`, `spo2_low`,
-// `temp_high` và không có lời "nên đi khám" trong E4. Hàm thuần, không I/O.
+//   rhr_very_high    rhr ≥ μ + 10 trong 3 ngày liên tiếp (khuyên đi khám)
+//   spo2_low         SpO2 khi ngủ < 90% trong 2 đêm liên tiếp (khuyên đi khám)
+// Chuỗi tính bằng nền hiện tại của người dùng cho cả các ngày trước. `temp_high` luôn ghi `skipped` vì chưa có cột
+// nhiệt độ da. Hàm thuần, không I/O.
 import type { RecommendationFacts } from "@kinetiq/contracts";
 import { zScore } from "./baseline.js";
 import { ALERTS } from "./params/v1.js";
@@ -25,7 +27,10 @@ export interface AlertsInput {
 }
 
 export interface AlertsResult {
-  /** Cảnh báo đang bật, theo thứ tự `illness`, `hrv_low_streak`, `rhr_high_streak`, `resp_high`. */
+  /**
+   * Cảnh báo đang bật: hai mã khuyên đi khám (`spo2_low` rồi `rhr_very_high`) đứng đầu vì luôn hiện ở đầu lời khuyên,
+   * rồi `illness`, `hrv_low_streak`, `rhr_high_streak`, `resp_high`.
+   */
   alerts: RecommendationAlert[];
   /** Cảnh báo không đánh giá được vì thiếu nền hoặc thiếu số đo, kèm lý do. */
   skipped: RecommendationSkipped[];
@@ -60,11 +65,43 @@ function seriesOf(window: RecommendDailyReading[], pick: (r: RecommendDailyReadi
   return values;
 }
 
-/** Đánh giá bốn cảnh báo §9 của E4. */
+/** Lý do bỏ `temp_high` (Spec §9): chưa có cột nhiệt độ da để so với nền. */
+export const TEMP_HIGH_SKIPPED_REASON = "Chưa có số đo nhiệt độ da";
+
+/** Đánh giá cảnh báo §9: hai mã khuyên đi khám, dấu hiệu ốm và ba chuỗi lệch nền. */
 export function evaluateAlerts(input: AlertsInput): AlertsResult {
   const { date, recentReadings, baselines } = input;
   const alerts: RecommendationAlert[] = [];
   const skipped: RecommendationSkipped[] = [];
+
+  // spo2_low: ngưỡng tuyệt đối, không cần nền; SpO2 đo ở cổ tay có sai số nên chỉ khuyên kiểm tra với bác sĩ.
+  {
+    const rule = "spo2_low";
+    const window = trailingDays(recentReadings, date, ALERTS.spo2Low.nights);
+    const series = window === null ? null : seriesOf(window, (r) => r.spo2SleepAvgPct ?? null);
+    if (series === null) {
+      skipped.push({ rule, reason: `Thiếu số đo SpO2 khi ngủ của ${ALERTS.spo2Low.nights} đêm liên tiếp` });
+    } else if (series.every((v) => v < ALERTS.spo2Low.belowPct)) {
+      alerts.push({ code: rule, series: series.map(round1), unit: "pct", baseline: null });
+    }
+  }
+
+  // rhr_very_high: mức khuyên đi khám, cùng chuỗi ba ngày với rhr_high_streak nhưng ngưỡng cố định μ + 10.
+  {
+    const rule = "rhr_very_high";
+    const window = trailingDays(recentReadings, date, ALERTS.rhrVeryHigh.days);
+    const series = window === null ? null : seriesOf(window, (r) => r.restingHrBpm);
+    const base = baselines.restingHr;
+    if (!usable(base)) {
+      skipped.push({ rule, reason: "Nền nhịp tim nghỉ chưa đủ để so sánh" });
+    } else if (series === null) {
+      skipped.push({ rule, reason: `Thiếu số đo nhịp tim nghỉ của ${ALERTS.rhrVeryHigh.days} ngày liên tiếp` });
+    } else if (series.every((v) => v >= base.mu! + ALERTS.rhrVeryHigh.deltaBpm)) {
+      alerts.push({ code: rule, series, unit: "bpm", baseline: round1(base.mu!) });
+    }
+  }
+
+  skipped.push({ rule: "temp_high", reason: TEMP_HIGH_SKIPPED_REASON });
 
   if (input.illnessSigns) alerts.push({ code: "illness", series: [], unit: null, baseline: null });
 

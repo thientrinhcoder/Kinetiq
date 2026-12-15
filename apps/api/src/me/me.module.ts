@@ -4,6 +4,8 @@ import { PasswordService } from "../auth/password.service.js";
 import { LAB_EXTRACT_CONFIG, readLabExtractConfig, type LabExtractConfig } from "./lab-extract.config.js";
 import { BodyMeasurementsController } from "./body-measurements.controller.js";
 import { BodyMeasurementsService } from "./body-measurements.service.js";
+import { HabitImpactsController } from "./habit-impacts.controller.js";
+import { HabitImpactsService } from "./habit-impacts.service.js";
 import { JournalDaysController } from "./journal-days.controller.js";
 import { JournalDaysService } from "./journal-days.service.js";
 import { JournalItemsController } from "./journal-items.controller.js";
@@ -23,6 +25,10 @@ import { MeController } from "./me.controller.js";
 import { ProfileController } from "./profile.controller.js";
 import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 import { ProfileService } from "./profile.service.js";
+import { WeeklySummariesController } from "./weekly-summaries.controller.js";
+import { WeeklySummariesService } from "./weekly-summaries.service.js";
+import { AgentProfileController } from "./agent-profile.controller.js";
+import { AgentProfileService } from "./agent-profile.service.js";
 
 @Module({
   controllers: [
@@ -33,6 +39,9 @@ import { ProfileService } from "./profile.service.js";
     BodyMeasurementsController,
     JournalItemsController,
     JournalDaysController,
+    HabitImpactsController,
+    WeeklySummariesController,
+    AgentProfileController,
   ],
   providers: [
     PasswordService,
@@ -41,6 +50,9 @@ import { ProfileService } from "./profile.service.js";
     BodyMeasurementsService,
     JournalItemsService,
     JournalDaysService,
+    HabitImpactsService,
+    WeeklySummariesService,
+    AgentProfileService,
     RecomputeScoresQueueService,
     { provide: LAB_EXTRACT_CONFIG, useFactory: () => readLabExtractConfig() },
     {

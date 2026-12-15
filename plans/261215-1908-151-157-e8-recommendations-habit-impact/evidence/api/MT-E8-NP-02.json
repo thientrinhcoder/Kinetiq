@@ -1,0 +1,111 @@
+{
+  "id": "MT-E8-NP-02",
+  "request": {
+    "steps": [
+      {
+        "method": "PATCH",
+        "path": "/api/me/notification-prefs",
+        "query": {},
+        "body": {
+          "weeklySummaryTime": "20:00"
+        },
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/me/notification-prefs",
+        "query": {},
+        "body": null,
+        "auth": true
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/me/notification-prefs",
+        "query": {},
+        "body": {
+          "weeklySummaryTime": "23:45"
+        },
+        "auth": true
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/me/notification-prefs",
+        "query": {},
+        "body": {
+          "weeklySummaryTime": "20:00",
+          "x": 1
+        },
+        "auth": true
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/me/notification-prefs",
+        "query": {},
+        "body": {
+          "weeklySummaryTime": "21:00"
+        },
+        "auth": true
+      }
+    ],
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "patch20": {
+      "status": 200,
+      "body": {
+        "weeklySummaryTime": "20:00"
+      }
+    },
+    "get": {
+      "status": 200,
+      "body": {
+        "weeklySummaryTime": "20:00"
+      }
+    },
+    "patch2345": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "weeklySummaryTime",
+              "message": "Giờ tổng kết tuần phải từ 18:00 đến 23:30, theo bước 15 phút (ví dụ 21:00)."
+            }
+          ]
+        }
+      }
+    },
+    "patchExtra": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "VALIDATION_FAILED",
+          "message": "Dữ liệu gửi lên không hợp lệ.",
+          "details": [
+            {
+              "path": "x",
+              "message": "Trường này không nhận."
+            }
+          ]
+        }
+      }
+    },
+    "reset": {
+      "status": 200,
+      "body": {
+        "weeklySummaryTime": "21:00"
+      }
+    }
+  },
+  "expected": "PATCH 20:00 → 200 và GET trả 20:00; 23:45 → 400; trường lạ → 400",
+  "result": "pass",
+  "notes": "DB thử. 23:45: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"weeklySummaryTime\", \"message\": \"Giờ tổng kết tuần phải từ 18:00 đến 23:30, theo bước 15 phút (",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:42:12+07:00"
+  }
+}

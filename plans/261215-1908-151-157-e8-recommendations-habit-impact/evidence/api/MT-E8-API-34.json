@@ -1,0 +1,84 @@
+{
+  "id": "MT-E8-API-34",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/proactive-alerts",
+    "query": {
+      "from": "2026-11-16",
+      "to": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "alerts": [
+        {
+          "date": "2026-12-15",
+          "code": "rhr_very_high",
+          "alert": {
+            "code": "rhr_very_high",
+            "series": [
+              64,
+              64,
+              64
+            ],
+            "unit": "bpm",
+            "baseline": 52
+          },
+          "messageText": "Kinetiq · 15/12/2026\nNên kiểm tra với bác sĩ: nhịp tim nghỉ 64 → 64 → 64 bpm ba ngày liền, cao hơn nền 52 bpm từ 10 trở lên.",
+          "createdAt": "2026-12-15T13:41:28.095Z"
+        },
+        {
+          "date": "2026-12-15",
+          "code": "spo2_low",
+          "alert": {
+            "code": "spo2_low",
+            "series": [
+              89,
+              88
+            ],
+            "unit": "pct",
+            "baseline": null
+          },
+          "messageText": "Kinetiq · 15/12/2026\nNên kiểm tra với bác sĩ: SpO2 khi ngủ 89% → 88% hai đêm liền, dưới mức 90%.\nĐồng hồ đo ở cổ tay có sai số; hôm nay chỉ vận động nhẹ.",
+          "createdAt": "2026-12-15T13:41:28.095Z"
+        },
+        {
+          "date": "2026-12-06",
+          "code": "illness",
+          "alert": {
+            "code": "illness",
+            "series": [],
+            "unit": null,
+            "baseline": null
+          },
+          "messageText": "Kinetiq · 06/12/2026\nCảnh báo: có dấu hiệu sắp ốm. Nhiều chỉ số cùng lệch khỏi mức nền sáng nay. Hôm nay nên nghỉ.",
+          "createdAt": "2026-12-15T13:41:12.445Z"
+        },
+        {
+          "date": "2026-11-21",
+          "code": "illness",
+          "alert": {
+            "code": "illness",
+            "series": [],
+            "unit": null,
+            "baseline": null
+          },
+          "messageText": "Kinetiq · 21/11/2026\nCảnh báo: có dấu hiệu sắp ốm. Nhiều chỉ số cùng lệch khỏi mức nền sáng nay. Hôm nay nên nghỉ.",
+          "createdAt": "2026-12-15T13:41:06.555Z"
+        }
+      ]
+    }
+  },
+  "expected": "200; khoảng 30 ngày khớp cảnh báo §9 loại chủ động (illness, rhr_very_high, spo2_low) của lịch sử cảnh báo; mới nhất trước; mỗi dòng có messageText; chạy job hai lần không trùng",
+  "result": "pass",
+  "notes": "DB thử: chạy advice-run cho từng ngày 16/11–15/12 (30 lần), sau đó gài SpO2/nhịp nghỉ cho 15/12 và chạy lại 2 lần. Lịch sử cảnh báo màn Hồi phục cùng khoảng: illness 21/11, resp_high 22/11, illness 06/12; proactive_alerts có đúng illness 21/11, illness 06/12 (resp_high không thuộc loại chủ động) và spo2_low, rhr_very_high 15/12. Dòng trong DB: ['2026-11-21|illness|2026-12-15 13:41:06.555598+00', '2026-12-06|illness|2026-12-15 13:41:12.445229+00', '2026-12-15|rhr_very_high|2026-12-15 13:41:28.095029+00', '2026-12-15|spo2_low|2026-12-15 13:41:28.095029+00']. Thứ tự API: [('2026-12-15', 'rhr_very_high'), ('2026-12-15', 'spo2_low'), ('2026-12-06', 'illness'), ('2026-11-21', 'illness')].",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:41:49+07:00"
+  }
+}

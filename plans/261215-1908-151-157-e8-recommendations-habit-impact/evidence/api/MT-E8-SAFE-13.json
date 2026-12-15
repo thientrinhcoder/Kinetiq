@@ -1,0 +1,86 @@
+{
+  "id": "MT-E8-SAFE-13",
+  "request": {
+    "method": "PUT → advice:run → GET",
+    "path": "/api/me/agent-profile → /api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": "hồ sơ tăng huyết áp, mang thai, mang thai + tăng huyết áp",
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "profile": "trống",
+        "targetStrain": {
+          "min": 12.7,
+          "max": 15.7
+        },
+        "chip": "12,7–15,7",
+        "strainInMessage": [
+          "Strain mục tiêu 12,7–15,7"
+        ],
+        "safety": [],
+        "dataStatus": "ready|rules"
+      },
+      {
+        "profile": "tăng huyết áp",
+        "targetStrain": {
+          "min": null,
+          "max": 12
+        },
+        "chip": "≤ 12,0",
+        "strainInMessage": [
+          "Strain tối đa 12,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12"
+        ],
+        "dataStatus": "ready|rules"
+      },
+      {
+        "profile": "mang thai",
+        "targetStrain": {
+          "min": null,
+          "max": 10
+        },
+        "chip": "≤ 10,0",
+        "strainInMessage": [
+          "Strain tối đa 10,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+        ],
+        "dataStatus": "ready|rules"
+      },
+      {
+        "profile": "mang thai + tăng huyết áp",
+        "targetStrain": {
+          "min": null,
+          "max": 10
+        },
+        "chip": "≤ 10,0",
+        "strainInMessage": [
+          "Strain tối đa 10,0"
+        ],
+        "safety": [
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12",
+          "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+        ],
+        "dataStatus": "ready|rules"
+      }
+    ]
+  },
+  "command": "worker advice:run -- --user <admin id> --date 2026-12-15 --print (sau mỗi PUT hồ sơ), rồi GET /api/today?date=2026-12-15&window=morning",
+  "expected": "Sau lớp lọc an toàn, chip 'Strain mục tiêu' (bản lưu và bản dựng khi đọc) khớp prescription.targetStrain đã chặn trần (12 hoặc 10), không hiện khoảng suy biến 12–12/10–10; tin Telegram ghi cùng trần",
+  "result": "pass",
+  "notes": "Chạy lại sau sửa. tăng huyết áp: targetStrain={'min': None, 'max': 12}, chip='≤ 12,0', tin 'Strain tối đa 12,0', safety=['Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12']; mang thai: targetStrain={'min': None, 'max': 10}, chip='≤ 10,0', tin 'Strain tối đa 10,0', safety=['Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng']; mang thai + tăng huyết áp: targetStrain={'min': None, 'max': 10}, chip='≤ 10,0', tin 'Strain tối đa 10,0', safety=['Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 12', 'Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:54+07:00"
+  }
+}

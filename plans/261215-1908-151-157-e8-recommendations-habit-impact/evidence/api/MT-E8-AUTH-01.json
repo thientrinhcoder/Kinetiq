@@ -1,0 +1,26 @@
+{
+  "id": "MT-E8-AUTH-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/weekly-summaries",
+    "query": {},
+    "body": null,
+    "headers": {}
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  },
+  "expected": "Không có phiên → 401",
+  "result": "pass",
+  "notes": "HTTP 401: {\"error\": {\"code\": \"UNAUTHENTICATED\", \"message\": \"Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.\"}}",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

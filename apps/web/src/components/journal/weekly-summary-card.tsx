@@ -1,0 +1,186 @@
+"use client";
+
+import type { WeeklySummary } from "@kinetiq/contracts";
+import {
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  Stethoscope,
+  TrendingDown,
+  TrendingUp,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
+import { ErrorState, LoadingState } from "@/components/states";
+import { cardVariants } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+import {
+  FIRST_WEEKLY_SUMMARY_NOTE,
+  NO_ALERTS_TEXT,
+  NO_HABITS_TEXT,
+  WEEKLY_SUMMARY_ANCHOR,
+  WEEKLY_SUMMARY_TITLE,
+  habitSentences,
+  summaryRows,
+  weekAnnouncement,
+  weekNavigation,
+  weekSubtitle,
+  weeklyAlertLines,
+  type WeeklyAlertLevel,
+} from "./weekly-summary-logic";
+
+export type WeeklySummaryState =
+  | { status: "loading" }
+  | { status: "error"; retrying: boolean }
+  | { status: "ready"; summaries: WeeklySummary[] };
+
+const TITLE_ID = "tk-tieu-de";
+
+const ALERT_ICONS: Record<WeeklyAlertLevel, { icon: LucideIcon; className: string }> = {
+  doctor: { icon: Stethoscope, className: "text-danger" },
+  warning: { icon: TriangleAlert, className: "text-danger" },
+  notice: { icon: CircleAlert, className: "text-recovery-fair" },
+};
+
+/** Thẻ Tổng kết tuần trong `/nhat-ky` (`#tong-ket-tuan`): tuần mới nhất trước, đổi tuần trong 4 tuần đã tải. */
+export function WeeklySummaryCard({ state, onRetry }: { state: WeeklySummaryState; onRetry: () => void }) {
+  if (state.status === "loading") {
+    return (
+      <LoadingState title="Đang tải tổng kết tuần…">
+        <Skeleton shape="block" className="h-105" />
+      </LoadingState>
+    );
+  }
+  if (state.status === "error") {
+    return (
+      <ErrorState
+        layout="section"
+        headingLevel={2}
+        title="Không tải được tổng kết tuần"
+        retrying={state.retrying}
+        onRetry={onRetry}
+      />
+    );
+  }
+  if (state.summaries.length === 0) {
+    return (
+      <section className={cardVariants()} id={WEEKLY_SUMMARY_ANCHOR} aria-labelledby={TITLE_ID} data-slot="weekly-summary">
+        <h2 id={TITLE_ID} className="text-title-3">
+          {WEEKLY_SUMMARY_TITLE}
+        </h2>
+        <p className="flex items-start gap-2 text-body text-text-muted">
+          <CalendarClock aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          {FIRST_WEEKLY_SUMMARY_NOTE}
+        </p>
+      </section>
+    );
+  }
+  return <WeeklySummaryWeeks summaries={state.summaries} />;
+}
+
+function WeeklySummaryWeeks({ summaries }: { summaries: WeeklySummary[] }) {
+  const [index, setIndex] = useState(0);
+  const [announce, setAnnounce] = useState("");
+  const current = summaries[Math.min(index, summaries.length - 1)];
+  if (!current) return null;
+  const nav = weekNavigation(summaries, index);
+  const goTo = (next: number) => {
+    const target = summaries[next];
+    if (!target) return;
+    setIndex(next);
+    setAnnounce(weekAnnouncement(target));
+  };
+  const habits = habitSentences(current);
+  const alerts = weeklyAlertLines(current.alerts);
+
+  return (
+    <section className={cardVariants()} id={WEEKLY_SUMMARY_ANCHOR} aria-labelledby={TITLE_ID} data-slot="weekly-summary">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id={TITLE_ID} className="text-title-3">
+            {WEEKLY_SUMMARY_TITLE}
+          </h2>
+          <p className="text-footnote text-text-muted tabular-nums">{weekSubtitle(current)}</p>
+        </div>
+        <div className="-mr-2.5 flex shrink-0">
+          <IconButton
+            label={nav.older.label}
+            icon={<ChevronLeft />}
+            disabled={nav.older.disabled}
+            onClick={() => goTo(index + 1)}
+          />
+          <IconButton
+            label={nav.newer.label}
+            icon={<ChevronRight />}
+            disabled={nav.newer.disabled}
+            onClick={() => goTo(index - 1)}
+          />
+        </div>
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {announce}
+      </p>
+
+      <div key={current.weekStart} className="flex animate-fade-in flex-col">
+        <dl>
+          {summaryRows(current).map((row) => {
+            const Trend = row.note?.trend === "up" ? TrendingUp : row.note?.trend === "down" ? TrendingDown : null;
+            return (
+              <div
+                key={row.key}
+                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 border-t border-border py-2.5"
+              >
+                <dt className="min-w-0 text-body text-text-muted">{row.label}</dt>
+                <dd
+                  className={cn(
+                    "text-right text-headline whitespace-nowrap tabular-nums",
+                    row.strain ? "text-strain" : row.value === "—" ? "text-text-subtle" : "text-text",
+                  )}
+                >
+                  {row.value}
+                </dd>
+                {row.note ? (
+                  <dd className="col-span-2 flex items-start gap-1.5 text-footnote text-text-muted">
+                    {Trend ? <Trend aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> : null}
+                    <span className="min-w-0">{row.note.text}</span>
+                  </dd>
+                ) : null}
+              </div>
+            );
+          })}
+        </dl>
+
+        <div className="flex flex-col gap-1 border-t border-border pt-2.5">
+          <h3 className="text-footnote font-semibold text-text-muted">Thói quen</h3>
+          {habits.length === 0 ? (
+            <p className="text-body">{NO_HABITS_TEXT}</p>
+          ) : (
+            habits.map((sentence) => (
+              <p key={sentence} className="text-body">
+                {sentence}
+              </p>
+            ))
+          )}
+          <h3 className="mt-1.5 text-footnote font-semibold text-text-muted">Cảnh báo trong tuần</h3>
+          {alerts.length === 0 ? (
+            <p className="text-body">{NO_ALERTS_TEXT}</p>
+          ) : (
+            alerts.map((alert) => {
+              const { icon: Icon, className } = ALERT_ICONS[alert.level];
+              return (
+                <p key={alert.code} className="flex items-start gap-2 text-body">
+                  <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", className)} />
+                  <span className="min-w-0">{alert.text}</span>
+                </p>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

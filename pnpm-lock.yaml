@@ -142,6 +142,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@kinetiq/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -170,6 +173,21 @@ importers:
       tsc-watch:
         specifier: ^7.2.1
         version: 7.2.1(typescript@6.0.3)
+
+  packages/agent:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.20.0
+        version: 1.20.0(zod@4.6.7)
+      '@kinetiq/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/contracts:
     dependencies:

@@ -1,0 +1,44 @@
+{
+  "id": "MT-E8-API-16c",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": {
+      "hrMedication": "none",
+      "conditions": [],
+      "injuries": [
+        {
+          "area": "knee",
+          "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "pregnant": false
+    },
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "injuries.0.note",
+            "message": "Ghi chú chấn thương dài 1–80 ký tự."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "note 81 ký tự → 400 'Ghi chú chấn thương dài 1–80 ký tự.'",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"injuries.0.note\", \"message\": \"Ghi chú chấn thương dài 1–80 ký tự.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:06:04+07:00"
+  }
+}

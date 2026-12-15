@@ -1,0 +1,12 @@
+{
+  "id": "MT-E8-DB-03",
+  "command": "begin; set local role kinetiq_app; select set_config('app.user_id', '<A>', true); select count(*) from recommendations/agent_profiles/weekly_summaries/proactive_alerts; ...; rollback;",
+  "output": "BEGIN\nSET\nqa-user-a-without-rows\nA_recommendations|0\nA_agent_profiles|0\nA_weekly_summaries|0\nA_proactive_alerts|0\nogcnS0yTR7JBJSUM537Nd4mYKBf4mzW3\nB_recommendations|30\nROLLBACK",
+  "expected": "Người A select * from recommendations khi chỉ người B có dòng: 0 dòng",
+  "result": "pass",
+  "notes": "DB thử kinetiq_e8_qa có 30 dòng recommendations của admin (B). Trong giao dịch: SET LOCAL ROLE kinetiq_app, app.user_id = người A không có dòng → 0 dòng ở cả 4 bảng mới; đổi app.user_id sang B → 30 dòng. ROLLBACK.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:43:01+07:00"
+  }
+}

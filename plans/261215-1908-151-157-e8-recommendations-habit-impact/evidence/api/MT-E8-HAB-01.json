@@ -1,0 +1,28 @@
+{
+  "id": "MT-E8-HAB-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/habit-impacts",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "sentences": [
+        "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).",
+        "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không)."
+      ]
+    }
+  },
+  "expected": "Câu tác động dùng 'liên quan tới', không có 'gây ra/làm cho/do/vì/khiến'; chỉ mục clear có câu; unclear/insufficient không có delta",
+  "result": "pass",
+  "notes": "Câu: ['Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).', 'Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).']. Từ cấm: không có.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:16+07:00"
+  }
+}

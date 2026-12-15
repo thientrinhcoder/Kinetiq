@@ -1,0 +1,24 @@
+{
+  "id": "MT-E8-LLM-01",
+  "command": "cd apps/worker && node guard2.mjs rules.json (rules.json = bản luật sáng 15/12 từ advice:run --print trên DB thử; client Claude giả trả JSON, không gọi mạng)",
+  "output": {
+    "source": "llm",
+    "fallback": null,
+    "model": "fake-model",
+    "log": [],
+    "trainingLines": [
+      "Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)",
+      "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút"
+    ],
+    "trainingReason": "Hồi phục cao và tải tập cân bằng.",
+    "headline": "Hồi phục tốt, tập vừa đến cao",
+    "linesUnchanged": true
+  },
+  "expected": "Mô hình trả thêm 'lines' (Chạy bộ 60 phút vùng 5, nhắm Strain 14): lines bị bỏ qua; bản cuối giữ nguyên lines, figures, prescription và safety của bản luật, chỉ headline và reason.text lấy từ mô hình",
+  "result": "pass",
+  "notes": "source=llm, headline='Hồi phục tốt, tập vừa đến cao', reason='Hồi phục cao và tải tập cân bằng.', lines cuối=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút'] (bằng bản luật: True), lines/figures/prescription/safety không đổi: True. Claude thật (MT-E8-API-09) vẫn hoãn vì chưa có khoá.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:07:41+07:00"
+  }
+}

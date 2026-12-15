@@ -1,6 +1,7 @@
 import type { SyncTarget } from "@kinetiq/db";
 import type { PgBoss, Queue, SendOptions } from "pg-boss";
 import { jobIdFromKey, syncUserKey } from "./job-keys.js";
+import { weeklySummaryJobKey } from "./schedule/weekly-slots.js";
 
 /** Tên hàng đợi; đổi tên là đổi hợp đồng giữa API (gửi job) và worker (xử lý job). */
 export const QUEUES = {
@@ -12,6 +13,10 @@ export const QUEUES = {
   recomputeHistory: "recompute-history",
   /** Căng thẳng và Năng lượng tự tính (`derived_days`); xếp sau `recompute-scores` vì Năng lượng đọc Hồi phục. */
   recomputeDerived: "recompute-derived",
+  /** Tổng kết tuần của một người, sinh Chủ nhật đúng `weekly_summary_time`; xem `schedule/weekly-slots.ts`. */
+  weeklySummary: "weekly-summary",
+  /** Lời khuyên buổi sáng của một người, sau lượt đồng bộ `morning`; xem `handlers/generate-advice.ts`. */
+  generateAdvice: "generate-advice",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -94,6 +99,30 @@ export interface RecomputeDerivedJob {
   full?: boolean;
 }
 
+/** Job tổng kết tuần Thứ Hai–Chủ nhật của một người. */
+export interface WeeklySummaryJob {
+  userId: string;
+  /** Thứ Hai đầu tuần `YYYY-MM-DD`. */
+  weekStart: string;
+}
+
+/** Job sinh lời khuyên buổi sáng của một người cho một ngày (Spec §10.8). */
+export interface GenerateAdviceJob {
+  userId: string;
+  /** Ngày `YYYY-MM-DD` giờ Việt Nam của lời khuyên. */
+  date: string;
+  /**
+   * Id job `recompute-scores` của cùng lượt đồng bộ: handler chờ job đó xong (ném lỗi để pg-boss thử lại) rồi mới đọc
+   * điểm, để bản sáng dùng điểm vừa tính. Vắng khi lượt đồng bộ không có dữ liệu đổi.
+   */
+  afterJobId?: string;
+  /**
+   * Lượt sinh lại khi dữ liệu sau ngủ về muộn: chỉ thay bản sáng đã lưu đang thiếu dữ liệu, bản đủ dữ liệu giữ cố
+   * định. Cần `afterJobId` (id của lần đồng bộ có dữ liệu mới), dùng làm khoá chống trùng của lượt này.
+   */
+  regenerate?: true;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
@@ -101,6 +130,8 @@ export interface QueuePayloads {
   [QUEUES.historyBackfill]: HistoryBackfillJob;
   [QUEUES.recomputeHistory]: RecomputeHistoryJob;
   [QUEUES.recomputeDerived]: RecomputeDerivedJob;
+  [QUEUES.weeklySummary]: WeeklySummaryJob;
+  [QUEUES.generateAdvice]: GenerateAdviceJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -126,6 +157,15 @@ export const MANUAL_SYNC_PRIORITY = 10;
  *   `<user>:<id job recompute-scores>` (xem `sendRecomputeDerived`). Hai job của cùng người không chạy chồng
  *   nhờ khoá giao dịch theo người dùng trong `recomputeUserDerived`; job sau chờ khoá rồi đọc số dư mới.
  *   Thử lại 3 lần, lùi luỹ thừa từ 30 giây; ghi lại an toàn vì upsert theo khoá tự nhiên.
+ * - `weekly-summary`: policy `standard`, id cố định từ `<user>:<Thứ Hai>:weekly` (xem `sendWeeklySummary`), nên
+ *   các nhịp mỗi phút sau giờ đặt không sinh job thứ hai; thử lại 3 lần, lùi luỹ thừa từ 60 giây; upsert theo
+ *   `(user_id, week_start)` nên chạy lại an toàn. Giữ 30 ngày để tra lại lần chạy của bốn tuần gần nhất.
+ * - `generate-advice`: policy `standard`, id cố định từ `<user>:<ngày>:morning` cho lượt trước tin sáng, và
+ *   `<user>:<ngày>:morning:<id job tính điểm>` cho mỗi lượt sinh lại khi dữ liệu về muộn (xem `sendGenerateAdvice`).
+ *   Job chờ `recompute-scores` rồi `recompute-derived` cùng lượt bằng cách ném lỗi; thử lại 8 lần, lùi luỹ thừa từ 15
+ *   giây, trần 5 phút (lỗi tạm của DB cũng được thử lại như vậy). Lần thử cuối không chờ nữa mà sinh từ dữ liệu đang
+ *   có, để ngày nào cũng có bản sáng và cảnh báo chủ động. Gọi Claude có hạn 30 giây nên job hết hạn sau 5 phút.
+ *   Upsert theo khoá tự nhiên nên chạy lại an toàn.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -180,13 +220,36 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     expireInSeconds: 600,
     deleteAfterSeconds: 7 * 24 * 3600,
   },
+  [QUEUES.weeklySummary]: {
+    policy: "standard",
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 30 * 24 * 3600,
+  },
+  [QUEUES.generateAdvice]: {
+    policy: "standard",
+    retryLimit: 8,
+    retryDelay: 15,
+    retryBackoff: true,
+    retryDelayMax: 300,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 7 * 24 * 3600,
+  },
 };
 
 /** Tạo hàng đợi còn thiếu (chỉ `queue:migrate` gọi, bằng `kinetiq_owner`). Trả tên hàng đợi vừa tạo. */
 export async function ensureQueues(boss: PgBoss): Promise<QueueName[]> {
   const created: QueueName[] = [];
   for (const [name, options] of Object.entries(QUEUE_OPTIONS) as [QueueName, Omit<Queue, "name">][]) {
-    if (await boss.getQueue(name)) continue;
+    if (await boss.getQueue(name)) {
+      // Hàng đợi đã có vẫn nhận tuỳ chọn mới (thử lại, backoff, hạn), để đổi cấu hình không cần xoá hàng đợi.
+      // pg-boss không cho đổi policy sau khi tạo, nên bỏ policy khỏi lần cập nhật.
+      const { policy: _policy, ...updatable } = options;
+      await boss.updateQueue(name, updatable);
+      continue;
+    }
     await boss.createQueue(name, options);
     created.push(name);
   }
@@ -409,7 +472,66 @@ export async function sendRecomputeDerived(
   options: { afterJobId: string },
 ): Promise<string | null> {
   assertRecomputeDerivedJob(job);
-  if (!options.afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
-  const key = `${job.userId}:${options.afterJobId}`;
-  return boss.send(QUEUES.recomputeDerived, job, { id: jobIdFromKey(QUEUES.recomputeDerived, key) });
+  return boss.send(QUEUES.recomputeDerived, job, { id: recomputeDerivedJobId(job.userId, options.afterJobId) });
+}
+
+/**
+ * Id cố định của job `recompute-derived` xếp sau job điểm `afterJobId` của người `userId`; job lời khuyên dùng id này
+ * để chờ Căng thẳng và Năng lượng của cùng lượt.
+ */
+export function recomputeDerivedJobId(userId: string, afterJobId: string): string {
+  if (!afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
+  return jobIdFromKey(QUEUES.recomputeDerived, `${userId}:${afterJobId}`);
+}
+
+/** Kiểm dữ liệu job `weekly-summary`; sai thì ném lỗi tiếng Việt. */
+export function assertWeeklySummaryJob(data: unknown): asserts data is WeeklySummaryJob {
+  const job = data as Partial<WeeklySummaryJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) throw new TypeError("Job tổng kết tuần thiếu userId");
+  if (!isCalendarDate(job.weekStart) || new Date(`${job.weekStart}T00:00:00Z`).getUTCDay() !== 1) {
+    throw new TypeError(`weekStart "${String(job.weekStart)}" của job tổng kết tuần phải là Thứ Hai YYYY-MM-DD`);
+  }
+}
+
+/**
+ * Xếp job tổng kết tuần với `id = jobIdFromKey("weekly-summary", <user>:<Thứ Hai>:weekly)`: gửi lại cùng tuần (nhịp
+ * phút sau, job nhịp thử lại) trả `null` thay vì sinh job thứ hai.
+ */
+export async function sendWeeklySummary(boss: JobSender, job: WeeklySummaryJob): Promise<string | null> {
+  assertWeeklySummaryJob(job);
+  const key = weeklySummaryJobKey(job.userId, job.weekStart);
+  return boss.send(QUEUES.weeklySummary, job, { id: jobIdFromKey(QUEUES.weeklySummary, key), singletonKey: key });
+}
+
+/** Khoá chống trùng của job lời khuyên buổi sáng: `<user>:<ngày>:morning` (mỗi người mỗi ngày một job). */
+export function generateAdviceKey(userId: string, date: string): string {
+  if (!userId.trim() || !isCalendarDate(date)) throw new Error("Khoá lời khuyên buổi sáng cần userId và ngày YYYY-MM-DD");
+  return `${userId}:${date}:morning`;
+}
+
+/** Kiểm dữ liệu job `generate-advice`; sai thì ném lỗi tiếng Việt. */
+export function assertGenerateAdviceJob(data: unknown): asserts data is GenerateAdviceJob {
+  const job = data as Partial<GenerateAdviceJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) throw new TypeError("Job lời khuyên buổi sáng thiếu userId");
+  if (!isCalendarDate(job.date)) {
+    throw new TypeError(`Ngày "${String(job.date)}" của job lời khuyên buổi sáng phải là ngày YYYY-MM-DD có thật`);
+  }
+  if (job.afterJobId !== undefined && (typeof job.afterJobId !== "string" || !job.afterJobId.trim())) {
+    throw new TypeError("afterJobId của job lời khuyên buổi sáng, nếu có, phải là chuỗi không rỗng");
+  }
+  if (job.regenerate !== undefined && (job.regenerate !== true || job.afterJobId === undefined)) {
+    throw new TypeError("regenerate của job lời khuyên buổi sáng chỉ nhận true và cần afterJobId");
+  }
+}
+
+/**
+ * Xếp job lời khuyên buổi sáng với id cố định từ `generateAdviceKey`: lượt đồng bộ buổi sáng chạy lại (thử lại sau 429,
+ * worker khởi động lại) không sinh job thứ hai, trả `null`. Lượt sinh lại (`regenerate`) khoá theo thêm id job tính
+ * điểm của lần đồng bộ, nên mỗi lần dữ liệu mới về có thể sinh lại một lần.
+ */
+export async function sendGenerateAdvice(boss: JobSender, job: GenerateAdviceJob): Promise<string | null> {
+  assertGenerateAdviceJob(job);
+  const base = generateAdviceKey(job.userId, job.date);
+  const key = job.regenerate ? `${base}:${job.afterJobId}` : base;
+  return boss.send(QUEUES.generateAdvice, job, { id: jobIdFromKey(QUEUES.generateAdvice, key), singletonKey: key });
 }
