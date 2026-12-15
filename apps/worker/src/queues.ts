@@ -245,7 +245,9 @@ export async function ensureQueues(boss: PgBoss): Promise<QueueName[]> {
   for (const [name, options] of Object.entries(QUEUE_OPTIONS) as [QueueName, Omit<Queue, "name">][]) {
     if (await boss.getQueue(name)) {
       // Hàng đợi đã có vẫn nhận tuỳ chọn mới (thử lại, backoff, hạn), để đổi cấu hình không cần xoá hàng đợi.
-      await boss.updateQueue(name, options);
+      // pg-boss không cho đổi policy sau khi tạo, nên bỏ policy khỏi lần cập nhật.
+      const { policy: _policy, ...updatable } = options;
+      await boss.updateQueue(name, updatable);
       continue;
     }
     await boss.createQueue(name, options);
