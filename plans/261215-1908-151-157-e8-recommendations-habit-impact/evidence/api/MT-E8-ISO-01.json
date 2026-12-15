@@ -1,0 +1,34 @@
+{
+  "id": "MT-E8-ISO-01",
+  "command": "KINETIQ_ISOLATION_PORT=5213 QA_DB=kinetiq_e8_qa pnpm --filter @kinetiq/api isolation:check",
+  "output": [
+    "123  A          GET     /api/me/agent-profile?id=<B>&userId=<B>&email=<B>                            session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+    "124  khách      GET     /api/me/agent-profile?id=<B>&userId=<B>&email=<B>                            session   401     ĐẠT      từ chối (401)",
+    "125  A          PUT     /api/me/agent-profile                                                        session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+    "126  khách      PUT     /api/me/agent-profile                                                        session   401     ĐẠT      từ chối (401)",
+    "143  A          GET     /api/me/journal/habit-impacts?id=<B>&userId=<B>&email=<B>                    session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+    "144  khách      GET     /api/me/journal/habit-impacts?id=<B>&userId=<B>&email=<B>                    session   401     ĐẠT      từ chối (401)",
+    "175  A          GET     /api/me/notification-prefs?id=<B>&userId=<B>&email=<B>                       session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+    "176  khách      GET     /api/me/notification-prefs?id=<B>&userId=<B>&email=<B>                       session   401     ĐẠT      từ chối (401)",
+    "177  A          PATCH   /api/me/notification-prefs                                                   session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+    "178  khách      PATCH   /api/me/notification-prefs                                                   session   401     ĐẠT      từ chối (401)",
+    "181  A          GET     /api/me/proactive-alerts?id=<B>&userId=<B>&email=<B>                         session   400     ĐẠT      không chứa mã hay dữ liệu của B",
+    "182  khách      GET     /api/me/proactive-alerts?id=<B>&userId=<B>&email=<B>                         session   401     ĐẠT      từ chối (401)",
+    "187  A          GET     /api/me/weekly-summaries?id=<B>&userId=<B>&email=<B>                         session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+    "188  khách      GET     /api/me/weekly-summaries?id=<B>&userId=<B>&email=<B>                         session   401     ĐẠT      từ chối (401)",
+    "223  A          GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   200     ĐẠT      không chứa mã hay dữ liệu của B",
+    "224  khách      GET     /api/today?id=<B>&userId=<B>&email=<B>&date=<B>                              session   401     ĐẠT      từ chối (401)",
+    "250  A (DB)     SQL     UserContextService(A): agent_profiles của <B>                                rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+    "251  A (DB)     SQL     UserContextService(A): recommendations của <B>                               rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+    "252  A (DB)     SQL     UserContextService(A): weekly_summaries của <B>                              rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+    "253  A (DB)     SQL     UserContextService(A): proactive_alerts của <B>                              rls       -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng",
+    "107 route, 253 lượt kiểm: 253 đạt, 0 trượt, 0 chưa phân loại."
+  ],
+  "expected": "isolation:check bao phủ agent_profiles, recommendations, weekly_summaries, proactive_alerts và các route mới; không lộ dữ liệu của B",
+  "result": "pass",
+  "notes": "DB thử kinetiq_e8_qa, cổng tạm 5213 (API thử đã tắt trước khi chạy). 107 route, 253 lượt: 253 đạt, 0 trượt. Lưu ý: lượt A của GET /api/me/proactive-alerts và PUT /api/me/agent-profile nhận 400 (thiếu from/to, thân sai) nên lượt HTTP không đọc dữ liệu; phần chặn dữ liệu của hai bảng này dựa vào lượt RLS 250–253.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:43:01+07:00"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "MT-E8-API-09",
+  "command": "pnpm --filter @kinetiq/worker advice:run -- --user <admin email> --date 2026-12-15",
+  "output": "nguon 'rules', ly_do_ban_luat 'no_api_key'",
+  "expected": "Gọi Claude thật viết lời khuyên sáng; bản có số lạ bị loại",
+  "result": "deferred",
+  "notes": "Hoãn: chủ dự án chưa cấp ANTHROPIC_API_KEY. advice:run trên DB thật in nguon = rules, ly_do_ban_luat = no_api_key; không có gọi mạng.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:37:49+07:00"
+  }
+}

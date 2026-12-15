@@ -1,0 +1,18 @@
+{
+  "id": "MT-E8-ALR-02",
+  "response": {
+    "telegramMorning": "Sáng 15/12/2026 · Hồi phục 85%\nNên kiểm tra SpO2 với bác sĩ\nĐã điều chỉnh theo hồ sơ: dùng thang gắng sức thay cho nhịp tim.\n\nHoạt động: Đi bộ nhẹ 10–20 phút, gắng sức 2–3/10 (vẫn nói chuyện được thành câu), Strain tối đa 8,0. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ưu tiên bữa sáng đủ đạm, uống đủ nước.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ. Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ. Nhịp tim nghỉ 64 → 64 → 64 bpm: giữ buổi tập nhẹ.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+    "proactiveMessageText": {
+      "rhr_very_high": "Kinetiq · 15/12/2026\nNên kiểm tra với bác sĩ: nhịp tim nghỉ 64 → 64 → 64 bpm ba ngày liền, cao hơn nền 52 bpm từ 10 trở lên.",
+      "spo2_low": "Kinetiq · 15/12/2026\nNên kiểm tra với bác sĩ: SpO2 khi ngủ 89% → 88% hai đêm liền, dưới mức 90%.\nĐồng hồ đo ở cổ tay có sai số; hôm nay chỉ vận động nhẹ."
+    }
+  },
+  "command": "advice-run --user <admin email> --date 2026-12-15 --print (DB thử)",
+  "expected": "Tin Telegram sáng và messageText của cảnh báo chủ động nêu chuỗi số đo, khuyên kiểm tra với bác sĩ, không nêu bệnh hay chẩn đoán",
+  "result": "pass",
+  "notes": "Từ chẩn đoán tìm thấy: không có.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:41:49+07:00"
+  }
+}

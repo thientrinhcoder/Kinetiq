@@ -1,0 +1,79 @@
+{
+  "id": "MT-E8-API-16b",
+  "request": {
+    "steps": [
+      {
+        "method": "PUT",
+        "path": "/api/me/agent-profile",
+        "query": {},
+        "body": {
+          "hrMedication": "beta_blocker",
+          "conditions": [
+            "hypertension"
+          ],
+          "injuries": [
+            {
+              "area": "knee",
+              "note": "đầu gối phải"
+            }
+          ],
+          "pregnant": false
+        },
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/me/agent-profile",
+        "query": {},
+        "body": null,
+        "auth": true
+      }
+    ],
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "put": {
+      "status": 200,
+      "body": {
+        "hrMedication": "beta_blocker",
+        "conditions": [
+          "hypertension"
+        ],
+        "injuries": [
+          {
+            "area": "knee",
+            "note": "đầu gối phải"
+          }
+        ],
+        "pregnant": false,
+        "updatedAt": "2026-12-15T13:33:29.634Z"
+      }
+    },
+    "get": {
+      "status": 200,
+      "body": {
+        "hrMedication": "beta_blocker",
+        "conditions": [
+          "hypertension"
+        ],
+        "injuries": [
+          {
+            "area": "knee",
+            "note": "đầu gối phải"
+          }
+        ],
+        "pregnant": false,
+        "updatedAt": "2026-12-15T13:33:29.634Z"
+      }
+    }
+  },
+  "expected": "PUT 200, GET sau đó trả đúng hồ sơ vừa lưu, updatedAt khác null",
+  "result": "pass",
+  "notes": "GET trả {\"hrMedication\": \"beta_blocker\", \"conditions\": [\"hypertension\"], \"injuries\": [{\"area\": \"knee\", \"note\": \"đầu gối phải\"}], \"pregnant\": false, \"updatedAt\": \"2026-12-15T13:33:29.634Z\"}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:33:29+07:00"
+  }
+}

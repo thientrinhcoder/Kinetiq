@@ -1,0 +1,25 @@
+{
+  "id": "MT-E8-NP-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/notification-prefs",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "weeklySummaryTime": "21:00"
+    }
+  },
+  "expected": "GET notification-prefs khi chưa có dòng: weeklySummaryTime = 21:00",
+  "result": "pass",
+  "notes": "{\"weeklySummaryTime\": \"21:00\"}",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "MT-E8-WIN-12",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "morning",
+        "availableWindows": [
+          "morning"
+        ],
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "source": "rules",
+        "sections": [
+          "training",
+          "nutrition",
+          "sleep",
+          "recovery",
+          "stress",
+          "habits"
+        ],
+        "summary.present": false
+      }
+    }
+  },
+  "expected": "Giờ server 2026-12-15T07:00:00+07:00: khung mặc định morning, advice.date = 2026-12-15",
+  "result": "pass",
+  "notes": "KINETIQ_NOW=2026-12-15T07:00:00+07:00, GET date=2026-12-15 không kèm window → window=morning, date=2026-12-15, availableWindows=['morning'], sections=['training', 'nutrition', 'sleep', 'recovery', 'stress', 'habits']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:00:00+07:00",
+    "wallClock": "2026-12-15T20:34:06+07:00"
+  }
+}

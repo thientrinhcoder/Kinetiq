@@ -1,0 +1,12 @@
+{
+  "id": "MT-E8-DB-02",
+  "command": "insert into agent_profiles (user_id, conditions) values ('<admin id>', '{flu}')",
+  "output": "ERROR:  new row for relation \"agent_profiles\" violates check constraint \"agent_profiles_conditions_check\"\nDETAIL:  Failing row contains (ogcnS0yTR7JBJSUM537Nd4mYKBf4mzW3, none, {flu}, [], f, 2026-12-15 13:42:23.882137+00, 2026-12-15 13:42:23.882137+00).",
+  "expected": "Ghi agent_profiles.conditions = '{flu}' bằng psql: CHECK từ chối",
+  "result": "pass",
+  "notes": "DB thử kinetiq_e8_qa, superuser postgres (bỏ qua RLS) nên lỗi đến từ CHECK, không phải từ policy.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:43:01+07:00"
+  }
+}

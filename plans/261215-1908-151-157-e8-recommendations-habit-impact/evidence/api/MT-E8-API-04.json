@@ -1,0 +1,37 @@
+{
+  "id": "MT-E8-API-04",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "evening"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "window",
+            "message": "Chưa tới khung tổng kết tối: khung này mở từ 21:00."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "400, câu tiếng Việt, details[0].path = window",
+  "result": "pass",
+  "notes": "08:00: HTTP 400 {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"window\", \"message\": \"Chưa tới khung tổng kết tối: khung này mở từ 21:00.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T08:00:00+07:00",
+    "wallClock": "2026-12-15T20:34:40+07:00"
+  }
+}

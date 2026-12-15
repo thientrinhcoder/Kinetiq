@@ -1,0 +1,40 @@
+{
+  "id": "MT-E8-WIN-05",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "morning"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice.window": "morning",
+      "sections": [
+        "training",
+        "nutrition",
+        "sleep",
+        "recovery",
+        "stress",
+        "habits"
+      ],
+      "availableWindows": [
+        "morning",
+        "training"
+      ]
+    }
+  },
+  "expected": "Lúc 16:30 xem lại khung sáng đã qua: 200, 6 phần",
+  "result": "pass",
+  "notes": "window=morning, availableWindows=['morning', 'training']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T16:30:00+07:00",
+    "wallClock": "2026-12-15T20:34:42+07:00"
+  }
+}

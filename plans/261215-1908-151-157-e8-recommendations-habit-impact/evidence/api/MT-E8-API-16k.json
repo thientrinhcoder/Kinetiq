@@ -1,0 +1,26 @@
+{
+  "id": "MT-E8-API-16k",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": null,
+    "headers": {}
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại."
+      }
+    }
+  },
+  "expected": "GET không có phiên → 401",
+  "result": "pass",
+  "notes": "HTTP 401",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:33:29+07:00"
+  }
+}

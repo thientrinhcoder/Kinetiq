@@ -1,0 +1,101 @@
+{
+  "id": "MT-E8-API-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "training"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "training",
+        "availableWindows": [
+          "morning",
+          "training"
+        ],
+        "source": "rules",
+        "generatedAt": "2026-12-15T16:30:00+07:00",
+        "algoVersion": "1.8.0",
+        "headline": "Còn 9,8 Strain nữa là tới mục tiêu",
+        "alerts": [],
+        "safety": [],
+        "sections": [
+          {
+            "kind": "training",
+            "title": "Tập luyện",
+            "lines": [
+              "Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)"
+            ],
+            "reason": {
+              "text": "Strain hôm nay còn dưới mục tiêu.",
+              "figures": [
+                {
+                  "label": "Strain đã đạt",
+                  "value": 2.9,
+                  "unit": "strain",
+                  "display": "2,9"
+                },
+                {
+                  "label": "Strain mục tiêu",
+                  "value": 15.7,
+                  "unit": "strain",
+                  "display": "12,7–15,7"
+                },
+                {
+                  "label": "Còn thiếu",
+                  "value": 9.8,
+                  "unit": "strain",
+                  "display": "9,8"
+                }
+              ]
+            }
+          }
+        ],
+        "prescription": {
+          "sport": "running",
+          "label": "Chạy bộ",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 4,
+            "bpm": {
+              "min": 151,
+              "max": 169
+            }
+          },
+          "targetStrain": {
+            "min": 12.7,
+            "max": 15.7
+          },
+          "strainSoFar": 2.9
+        },
+        "summary": null
+      },
+      "scores.strain": {
+        "value": 2.9,
+        "flags": [
+          "low_wear_coverage"
+        ]
+      }
+    }
+  },
+  "expected": "1 phần training; prescription.strainSoFar khớp scores.strain.value của cùng phản hồi; còn thiếu thì kê buổi (loại, thời lượng, nhịp hoặc RPE); không calo",
+  "result": "pass",
+  "notes": "16:30, query={'date': '2026-12-15', 'window': 'training'}: headline='Còn 9,8 Strain nữa là tới mục tiêu', strainSoFar=2.9, scores.strain.value=2.9, lines=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)'], figures=['2,9', '12,7–15,7', '9,8']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T16:30:00+07:00",
+    "wallClock": "2026-12-15T20:34:42+07:00"
+  }
+}

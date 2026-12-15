@@ -1,0 +1,37 @@
+{
+  "id": "MT-E8-WIN-09",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-14",
+      "window": "training"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "window",
+            "message": "Ngày đã qua chỉ có tổng kết tối."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "Ngày đã qua gọi window=training: 400 'Ngày đã qua chỉ có tổng kết tối.'",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"window\", \"message\": \"Ngày đã qua chỉ có tổng kết tối.\"}]}}",
+  "serverTime": {
+    "fakeNow": "2026-12-15T08:00:00+07:00",
+    "wallClock": "2026-12-15T20:34:41+07:00"
+  }
+}

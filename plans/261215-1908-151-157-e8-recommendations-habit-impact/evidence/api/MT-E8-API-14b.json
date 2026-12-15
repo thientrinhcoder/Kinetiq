@@ -1,0 +1,84 @@
+{
+  "id": "MT-E8-API-14b",
+  "request": {
+    "steps": [
+      {
+        "method": "PUT",
+        "path": "/api/me/agent-profile",
+        "query": {},
+        "body": {
+          "hrMedication": "none",
+          "conditions": [],
+          "injuries": [],
+          "pregnant": true
+        },
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/today",
+        "query": {
+          "date": "2026-12-15"
+        },
+        "body": null,
+        "auth": true
+      }
+    ],
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "put": {
+      "status": 200,
+      "body": {
+        "hrMedication": "none",
+        "conditions": [],
+        "injuries": [],
+        "pregnant": true,
+        "updatedAt": "2026-12-15T13:40:40.485Z"
+      }
+    },
+    "today": {
+      "status": 200,
+      "advice.prescription": {
+        "sport": "running",
+        "label": "Chạy bộ",
+        "durationMin": {
+          "min": 45,
+          "max": 60
+        },
+        "intensity": {
+          "mode": "hr",
+          "zone": 3,
+          "bpm": {
+            "min": 138,
+            "max": 151
+          }
+        },
+        "targetStrain": {
+          "min": 10,
+          "max": 10
+        },
+        "strainSoFar": null
+      },
+      "advice.safety": [
+        {
+          "code": "pregnancy",
+          "note": "Giữ vùng 3 trở xuống, Strain mục tiêu tối đa 10, không tập sức mạnh nặng"
+        }
+      ],
+      "trainingLines": [
+        "Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)",
+        "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này"
+      ]
+    }
+  },
+  "expected": "Hồ sơ nữ + pregnant = true → 200; Today: trần Strain 10, vùng ≤ 3",
+  "result": "pass",
+  "notes": "DB thử: profiles.sex = female. PUT 200; targetStrain={'min': 10, 'max': 10}, vùng 3, lines=['Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:40+07:00"
+  }
+}

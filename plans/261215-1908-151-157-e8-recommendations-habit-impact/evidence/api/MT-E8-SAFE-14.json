@@ -1,0 +1,84 @@
+{
+  "id": "MT-E8-SAFE-14",
+  "request": {
+    "steps": [
+      {
+        "method": "PUT",
+        "path": "/api/me/agent-profile",
+        "query": {},
+        "body": {
+          "hrMedication": "beta_blocker",
+          "conditions": [],
+          "injuries": [],
+          "pregnant": false
+        },
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/api/today",
+        "query": {
+          "date": "2026-12-15",
+          "window": "morning"
+        },
+        "body": null,
+        "auth": true
+      }
+    ],
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "put": {
+      "status": 200,
+      "body": {
+        "hrMedication": "beta_blocker",
+        "conditions": [],
+        "injuries": [],
+        "pregnant": false,
+        "updatedAt": "2026-12-15T13:36:31.757Z"
+      }
+    },
+    "today": {
+      "status": 200,
+      "advice.prescription": {
+        "sport": "running",
+        "label": "Chạy bộ",
+        "durationMin": {
+          "min": 45,
+          "max": 60
+        },
+        "intensity": {
+          "mode": "rpe",
+          "zone": 4,
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "talkTest": false
+        },
+        "targetStrain": {
+          "min": 12.7,
+          "max": 15.7
+        },
+        "strainSoFar": null
+      },
+      "advice.safety": [
+        {
+          "code": "hr_medication",
+          "note": "Dùng thang gắng sức thay cho nhịp tim"
+        }
+      ],
+      "advice.source": "rules"
+    }
+  },
+  "command": "psql: select count(*) from recommendations where date='2026-12-15'",
+  "expected": "PUT hồ sơ xoá bản sáng đã lưu của hôm nay; lần đọc sau dựng lại theo hồ sơ mới (RPE)",
+  "result": "pass",
+  "notes": "recommendations ngày 15/12 trước PUT=1, sau PUT=0; GET morning: mode=rpe, safety=['hr_medication']. Sau ca: xoá dòng agent_profiles và chạy lại advice:run để sinh lại bản sáng thật.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:36:31+07:00"
+  }
+}

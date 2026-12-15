@@ -1,0 +1,37 @@
+{
+  "id": "MT-E8-WIN-18",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-16"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "evening",
+        "availableWindows": [
+          "evening"
+        ],
+        "headline": "Strain 2,9, dưới mục tiêu 12,7",
+        "source": "rules",
+        "sections": [],
+        "summary.present": true
+      }
+    }
+  },
+  "expected": "Giờ server 2026-12-16T00:00:00+07:00: khung mặc định evening, advice.date = 2026-12-15",
+  "result": "pass",
+  "notes": "KINETIQ_NOW=2026-12-16T00:00:00+07:00, GET date=2026-12-16 không kèm window → window=evening, date=2026-12-15, availableWindows=['evening'], sections=[]",
+  "serverTime": {
+    "fakeNow": "2026-12-16T00:00:00+07:00",
+    "wallClock": "2026-12-15T20:34:15+07:00"
+  }
+}

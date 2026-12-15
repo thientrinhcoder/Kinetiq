@@ -243,7 +243,11 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
 export async function ensureQueues(boss: PgBoss): Promise<QueueName[]> {
   const created: QueueName[] = [];
   for (const [name, options] of Object.entries(QUEUE_OPTIONS) as [QueueName, Omit<Queue, "name">][]) {
-    if (await boss.getQueue(name)) continue;
+    if (await boss.getQueue(name)) {
+      // Hàng đợi đã có vẫn nhận tuỳ chọn mới (thử lại, backoff, hạn), để đổi cấu hình không cần xoá hàng đợi.
+      await boss.updateQueue(name, options);
+      continue;
+    }
     await boss.createQueue(name, options);
     created.push(name);
   }

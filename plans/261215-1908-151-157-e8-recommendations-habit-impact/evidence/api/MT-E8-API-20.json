@@ -1,0 +1,136 @@
+{
+  "id": "MT-E8-API-20",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/habit-impacts",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "windowDays": 90,
+      "from": "2026-09-17",
+      "to": "2026-12-15",
+      "items": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "name": "Bia tối",
+          "category": "tracking",
+          "kind": "check",
+          "withCount": 8,
+          "withoutCount": 17,
+          "metrics": {
+            "recovery": {
+              "status": "clear",
+              "withCount": 8,
+              "withoutCount": 17,
+              "unit": "point",
+              "delta": -47.5,
+              "ci95": [
+                -58.9,
+                -37.2
+              ]
+            },
+            "hrv": {
+              "status": "clear",
+              "withCount": 8,
+              "withoutCount": 17,
+              "unit": "ms",
+              "delta": -14,
+              "ci95": [
+                -18.5,
+                -10.1
+              ]
+            },
+            "sleep": {
+              "status": "unclear",
+              "withCount": 8,
+              "withoutCount": 17,
+              "unit": "point"
+            }
+          },
+          "sentence": "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không)."
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000002",
+          "name": "Cà phê sau 14 giờ",
+          "category": "tracking",
+          "kind": "check",
+          "withCount": 3,
+          "withoutCount": 22,
+          "metrics": {
+            "recovery": {
+              "status": "insufficient",
+              "withCount": 3,
+              "withoutCount": 22,
+              "unit": "point"
+            },
+            "hrv": {
+              "status": "insufficient",
+              "withCount": 3,
+              "withoutCount": 22,
+              "unit": "ms"
+            },
+            "sleep": {
+              "status": "insufficient",
+              "withCount": 3,
+              "withoutCount": 22,
+              "unit": "point"
+            }
+          },
+          "sentence": null
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000004",
+          "name": "Đi bộ sau ăn tối",
+          "category": "activity",
+          "kind": "check",
+          "withCount": 10,
+          "withoutCount": 15,
+          "metrics": {
+            "recovery": {
+              "status": "clear",
+              "withCount": 10,
+              "withoutCount": 15,
+              "unit": "point",
+              "delta": 21.3,
+              "ci95": [
+                3.4,
+                37.3
+              ]
+            },
+            "hrv": {
+              "status": "clear",
+              "withCount": 10,
+              "withoutCount": 15,
+              "unit": "ms",
+              "delta": 6.4,
+              "ci95": [
+                0.9,
+                11.9
+              ]
+            },
+            "sleep": {
+              "status": "unclear",
+              "withCount": 10,
+              "withoutCount": 15,
+              "unit": "point"
+            }
+          },
+          "sentence": "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không)."
+        }
+      ]
+    }
+  },
+  "expected": "200, mỗi mục có withCount, withoutCount; chỉ mục bật, không riêng tư, kiểu check/dose/quantity",
+  "result": "pass",
+  "notes": "DB thử kinetiq_e8_qa (dữ liệu Garmin chép từ kinetiq, nhật ký gieo bằng SQL: 6 mục, 26 ngày 19/11–14/12, 06/12 là skipped). Trả 3 mục: Bia tối 8/17; Cà phê sau 14 giờ 3/22; Đi bộ sau ăn tối 10/15. 25 ngày filled = có + không cho mỗi mục (ngày skipped không vào nhóm nào). Không có 'Tâm trạng' (scale), 'Mục đã tắt' (enabled=false), 'Thuốc riêng tư' (riêng tư). Kiểm tay Δ Hồi phục của 'Bia tối': TB có 31,25 − TB không 78,65 = −47,4 (API −47,5 do làm tròn sau khi tính).",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:16+07:00"
+  }
+}

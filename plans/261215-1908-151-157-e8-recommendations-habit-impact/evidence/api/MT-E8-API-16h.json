@@ -1,0 +1,41 @@
+{
+  "id": "MT-E8-API-16h",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": {
+      "hrMedication": "none",
+      "conditions": []
+    },
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "injuries",
+            "message": "Tối đa 10 chấn thương, mỗi chấn thương chọn vùng trong danh sách."
+          },
+          {
+            "path": "pregnant",
+            "message": "Hãy chọn có hoặc không cho mục mang thai."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "thiếu trường → 400",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"injuries\", \"message\": \"Tối đa 10 chấn thương, mỗi chấn thương chọn vùng trong danh sách.\"}, {\"path\": \"pregnant\", \"",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:33:29+07:00"
+  }
+}

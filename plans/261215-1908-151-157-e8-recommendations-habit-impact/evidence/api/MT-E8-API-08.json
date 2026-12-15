@@ -1,0 +1,82 @@
+{
+  "id": "MT-E8-API-08",
+  "command": "cd apps/worker && node guard.mjs stored-rec.json  (stored-rec.json = payload + facts của recommendations ngày 15/12 trên DB kinetiq; client Claude giả)",
+  "output": {
+    "control_rewrite_same_numbers": {
+      "source": "llm",
+      "fallback": null,
+      "model": "fake-model",
+      "log": []
+    },
+    "strain_14_not_in_facts": {
+      "source": "llm",
+      "fallback": null,
+      "model": "fake-model",
+      "log": []
+    },
+    "duration_7g12p_not_in_facts": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ]
+    },
+    "thousands_8432_not_in_facts": {
+      "source": "rules",
+      "fallback": "unknown_number",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (unknown_number)"
+      ]
+    },
+    "forbidden_kcal": {
+      "source": "rules",
+      "fallback": "forbidden_word",
+      "model": null,
+      "log": [
+        "lời khuyên sáng dùng bản luật (forbidden_word)"
+      ]
+    },
+    "upstream_timeout": {
+      "source": "rules",
+      "fallback": "unavailable",
+      "log": [
+        "lời khuyên sáng dùng bản luật (unavailable, HTTP 408)"
+      ]
+    },
+    "no_key": {
+      "source": "rules",
+      "fallback": "no_api_key"
+    },
+    "extract": {
+      "7g12p": [
+        432
+      ],
+      "12,4": [
+        12.4
+      ],
+      "8.432": [
+        8432
+      ],
+      "22:30": [
+        1350
+      ],
+      "1–2": [
+        1,
+        2
+      ],
+      "58 → 49": [
+        58,
+        49
+      ]
+    }
+  },
+  "expected": "Bản do mô hình viết có số không có trong figures/facts thì bị loại, dùng bản luật (source = rules, fallback = unknown_number); log không kèm nội dung",
+  "result": "fail",
+  "notes": "Chạy composeMorningAdvice của @kinetiq/agent (bản build trên nhánh) với client Claude giả trả JSON, đầu vào là bản luật và facts thật đã lưu ngày 15/12/2026. Loại đúng: '7g12p' (432 phút), '8.432 ml', chữ 'kcal' (forbidden_word), Claude lỗi 408 (unavailable), không khoá (no_api_key). LỌT: dòng kê bài thêm ', nhắm Strain 14' vẫn được nhận (source = llm). Nguyên nhân: allowedNumbersOf duyệt sâu facts và đọc số trong chuỗi ngày intensityWeek.weekStart = '2026-12-14', nên 14 (và mọi số ngày/tháng 1–31, 12, 2026) thành số hợp lệ. Đổi weekStart thành '2026-12-07' thì cùng chữ bị loại (unknown_number). Log chỉ có lý do, không có chữ hay số sức khoẻ.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:37:49+07:00"
+  }
+}

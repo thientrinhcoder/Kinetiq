@@ -1,0 +1,36 @@
+{
+  "id": "MT-E8-WK-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/weekly-summaries",
+    "query": {
+      "limit": 0
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "limit",
+            "message": "limit phải là số nguyên từ 1 đến 12."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "limit 0 → 400",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"limit\", \"message\": \"limit phải là số nguyên từ 1 đến 12.\"}]}}",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

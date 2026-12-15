@@ -1,0 +1,40 @@
+{
+  "id": "MT-E8-API-16l",
+  "request": {
+    "method": "PUT",
+    "path": "/api/me/agent-profile",
+    "query": {},
+    "body": {
+      "hrMedication": "none",
+      "conditions": [],
+      "injuries": [],
+      "pregnant": true
+    },
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "pregnant",
+            "message": "Hồ sơ giới tính nam không đặt được thai kỳ"
+          }
+        ]
+      }
+    }
+  },
+  "command": "psql kinetiq_e8_qa: update profiles set birth_year = 1990, sex = 'male'",
+  "expected": "Hồ sơ giới tính nam + pregnant = true → 400 'Hồ sơ giới tính nam không đặt được thai kỳ'",
+  "result": "pass",
+  "notes": "DB thử: profiles.sex = male. HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"pregnant\", \"message\": \"Hồ sơ giới tính nam không đặt được thai kỳ\"}]}}. agent_profiles sau ca: 0 dòng.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:40+07:00"
+  }
+}

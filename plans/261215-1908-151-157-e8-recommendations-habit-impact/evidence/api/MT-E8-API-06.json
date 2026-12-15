@@ -1,0 +1,18 @@
+{
+  "id": "MT-E8-API-06",
+  "command": "pnpm --filter @kinetiq/worker advice:run -- --user <admin email> --date 2026-12-15   (2 lần); psql: select date, window, source, model, generated_at from recommendations",
+  "output": {
+    "run1": "┌────────────────┬──────────────┐\n│ (index)        │ Values       │\n├────────────────┼──────────────┤\n│ ngay           │ '2026-12-15' │\n│ nguon          │ 'rules'      │\n│ ly_do_ban_luat │ 'no_api_key' │\n│ canh_bao       │ ''           │\n└────────────────┴──────────────┘",
+    "run2": "┌────────────────┬──────────────┐\n│ (index)        │ Values       │\n├────────────────┼──────────────┤\n│ ngay           │ '2026-12-15' │\n│ nguon          │ 'rules'      │\n│ ly_do_ban_luat │ 'no_api_key' │\n│ canh_bao       │ ''           │\n└────────────────┴──────────────┘",
+    "rows_after_run1": "2026-12-15|morning|rules||2026-12-15 13:35:32+00",
+    "rows_after_run2": "2026-12-15|morning|rules||2026-12-15 13:35:37+00",
+    "proactive_alerts": 0
+  },
+  "expected": "Chạy job sinh bản sáng hai lần cùng ngày: 1 dòng recommendations, source = rules khi không có khoá",
+  "result": "pass",
+  "notes": "Hai lần advice:run cho 15/12/2026 trên DB kinetiq đều thoát 0, nguồn rules, lý do no_api_key, không mã cảnh báo. Sau mỗi lần: select ... from recommendations trả đúng 1 dòng (2026-12-15|morning|rules|model null), generated_at đổi theo lần chạy sau (13:35:32Z → 13:35:37Z). proactive_alerts vẫn 0 dòng vì hôm nay không có mã khuyên đi khám hay ốm.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:37:49+07:00"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "MT-E8-WK-04",
+  "response": {
+    "messageText": {
+      "2026-11-30": "Tổng kết tuần 30/11–06/12/2026\n\nHồi phục trung bình 57% (tuần trước 79%, −22)\nGiấc ngủ trung bình 81 điểm (tuần trước 76, +5)\nHRV trung bình 53 ms (tuần trước 58 ms, −5 ms)\nTổng Strain 35,4\nPhút cường độ 54/300 (còn 246)\nNgày đã ghi nhật ký: 6/7\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 53,5 điểm (7 lần có, 10 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 30,7 điểm (7 lần có, 10 lần không).\nCảnh báo: Lưu ý Nhiều chỉ số cùng lệch nền (06/12)\n\nXem trong Kinetiq, mục Nhật ký.",
+      "2026-12-07": "Tổng kết tuần 07/12–13/12/2026\n\nHồi phục trung bình 68% (tuần trước 57%, +11)\nGiấc ngủ trung bình 81 điểm (tuần trước 81, bằng)\nHRV trung bình 55 ms (tuần trước 53 ms, +2 ms)\nTổng Strain 51,8\nPhút cường độ 206/300 (còn 94)\nNgày đã ghi nhật ký: 7/7\nThói quen: Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,1 điểm (8 lần có, 16 lần không). Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 23,5 điểm (10 lần có, 14 lần không).\nCảnh báo: không có\n\nXem trong Kinetiq, mục Nhật ký."
+    }
+  },
+  "command": "weekly-run --user <admin email> --week 2026-11-30 / 2026-12-07 (DB thử)",
+  "expected": "Tin tổng kết tuần: thói quen dùng 'liên quan tới', ≤ 2 thói quen clear, không mục riêng tư, không calo, có cảnh báo §9 trong tuần, số ngày ghi nhật ký đúng (06/12 skipped → 6/7)",
+  "result": "pass",
+  "notes": "Từ cấm/lộ: không có.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:42:12+07:00"
+  }
+}

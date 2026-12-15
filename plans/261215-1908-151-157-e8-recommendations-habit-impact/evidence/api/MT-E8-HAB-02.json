@@ -1,0 +1,63 @@
+{
+  "id": "MT-E8-HAB-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "habitsSection": {
+        "kind": "habits",
+        "title": "Thói quen",
+        "lines": [
+          "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).",
+          "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không)."
+        ],
+        "reason": {
+          "text": "Chỉ nêu thói quen có liên quan rõ trong nhật ký gần đây.",
+          "figures": [
+            {
+              "label": "Bia tối: Hồi phục",
+              "value": -47.5,
+              "unit": "point",
+              "display": "−47,5 điểm"
+            },
+            {
+              "label": "Bia tối: số lần có",
+              "value": 8,
+              "unit": "count",
+              "display": "8/25"
+            },
+            {
+              "label": "Đi bộ sau ăn: Hồi phục",
+              "value": 21.3,
+              "unit": "point",
+              "display": "21,3 điểm"
+            },
+            {
+              "label": "Đi bộ sau ăn: số lần có",
+              "value": 10,
+              "unit": "count",
+              "display": "10/25"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "expected": "Phần Thói quen của bản sáng chỉ dùng mục clear, tối đa 2, không có mục riêng tư",
+  "result": "pass",
+  "notes": "lines=['Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).', 'Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không).']; figures=['Bia tối: Hồi phục −47,5 điểm', 'Bia tối: số lần có 8/25', 'Đi bộ sau ăn: Hồi phục 21,3 điểm', 'Đi bộ sau ăn: số lần có 10/25']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T20:40:16+07:00"
+  }
+}

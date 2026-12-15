@@ -1,0 +1,28 @@
+{
+  "id": "MT-E8-API-20a",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/journal/habit-impacts",
+    "query": {},
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "windowDays": 90,
+      "from": "2026-09-17",
+      "to": "2026-12-15",
+      "items": []
+    }
+  },
+  "expected": "200, mỗi mục có withCount, withoutCount (DB thật)",
+  "result": "pass",
+  "notes": "DB thật: HTTP 200, {\"windowDays\": 90, \"from\": \"2026-09-17\", \"to\": \"2026-12-15\", \"items\": []}. Nhật ký thật của admin đang trống (journal_items/days/entries = 0 dòng), nên danh sách rỗng; ca có dữ liệu chạy trên DB thử ở MT-E8-API-20.",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}

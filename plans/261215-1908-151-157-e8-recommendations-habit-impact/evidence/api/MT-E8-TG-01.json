@@ -1,0 +1,256 @@
+{
+  "id": "MT-E8-TG-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "morning"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "date": "2026-12-15",
+        "window": "morning",
+        "availableWindows": [
+          "morning",
+          "training"
+        ],
+        "source": "rules",
+        "generatedAt": "2026-12-15T20:35:47+07:00",
+        "algoVersion": "1.8.0",
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "alerts": [],
+        "safety": [],
+        "sections": [
+          {
+            "kind": "training",
+            "title": "Hoạt động",
+            "lines": [
+              "Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)",
+              "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút"
+            ],
+            "reason": {
+              "text": "Hồi phục cao và tải tập đang cân bằng.",
+              "figures": [
+                {
+                  "label": "Hồi phục",
+                  "value": 85,
+                  "unit": "pct",
+                  "display": "85%"
+                },
+                {
+                  "label": "Tải 7/28 ngày",
+                  "value": 0.8162481312673961,
+                  "unit": "ratio",
+                  "display": "0,82"
+                },
+                {
+                  "label": "Strain mục tiêu",
+                  "value": 15.7,
+                  "unit": "strain",
+                  "display": "12,7–15,7"
+                },
+                {
+                  "label": "Cường độ tuần",
+                  "value": 16,
+                  "unit": "min",
+                  "display": "16/300 phút"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "nutrition",
+            "title": "Dinh dưỡng và nước",
+            "lines": [
+              "Uống khoảng 2.025 ml nước",
+              "Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập",
+              "Bữa có đạm trong 1 giờ sau tập"
+            ],
+            "reason": {
+              "text": "Nước tính theo cân nặng và thời gian vận động hôm nay.",
+              "figures": [
+                {
+                  "label": "Nước trong ngày",
+                  "value": 2025,
+                  "unit": "ml",
+                  "display": "2.025 ml"
+                },
+                {
+                  "label": "Cân nặng",
+                  "value": 67.5,
+                  "unit": "kg",
+                  "display": "67,5 kg"
+                },
+                {
+                  "label": "Mỗi kg",
+                  "value": 30,
+                  "unit": "ml",
+                  "display": "30 ml"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "sleep",
+            "title": "Giấc ngủ",
+            "lines": [
+              "Đi ngủ lúc 22:18 để đủ 7g39p"
+            ],
+            "reason": {
+              "text": "Giấc ngủ đang đều.",
+              "figures": [
+                {
+                  "label": "Ngủ đêm qua",
+                  "value": 433,
+                  "unit": "min",
+                  "display": "7g13p"
+                },
+                {
+                  "label": "Điểm Giấc ngủ",
+                  "value": 94,
+                  "unit": "point",
+                  "display": "94"
+                },
+                {
+                  "label": "Nhu cầu ngủ",
+                  "value": 458.8130637421389,
+                  "unit": "min",
+                  "display": "7g39p"
+                },
+                {
+                  "label": "Độ đều",
+                  "value": 71.34233985169521,
+                  "unit": "point",
+                  "display": "71%"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "recovery",
+            "title": "Hồi phục",
+            "lines": [
+              "Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua"
+            ],
+            "reason": {
+              "text": "HRV đêm qua cao hơn nền của bạn.",
+              "figures": [
+                {
+                  "label": "HRV đêm qua",
+                  "value": 61,
+                  "unit": "ms",
+                  "display": "61 ms"
+                },
+                {
+                  "label": "Nền HRV",
+                  "value": 55,
+                  "unit": "ms",
+                  "display": "55 ms"
+                },
+                {
+                  "label": "Nhịp tim nghỉ",
+                  "value": 47,
+                  "unit": "bpm",
+                  "display": "47 bpm"
+                },
+                {
+                  "label": "Nền nhịp nghỉ",
+                  "value": 51,
+                  "unit": "bpm",
+                  "display": "51 bpm"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "stress",
+            "title": "Căng thẳng",
+            "lines": [
+              "Căng thẳng hôm qua thấp, chưa cần bài thở riêng"
+            ],
+            "reason": {
+              "text": "Căng thẳng hôm qua trong mức thường của bạn.",
+              "figures": [
+                {
+                  "label": "Căng thẳng hôm qua",
+                  "value": 27,
+                  "unit": "level",
+                  "display": "27"
+                },
+                {
+                  "label": "Ngưỡng 28 ngày",
+                  "value": 47,
+                  "unit": "level",
+                  "display": "47"
+                },
+                {
+                  "label": "Năng lượng 14:00",
+                  "value": 75.56807558984698,
+                  "unit": "level",
+                  "display": "76"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "habits",
+            "title": "Thói quen",
+            "lines": [
+              "Chưa có thói quen nào đủ dữ liệu để thấy liên quan. Ghi nhật ký tối nay để bắt đầu so sánh"
+            ],
+            "reason": {
+              "text": "Cần ít nhất 5 lần có và 5 lần không có một thói quen.",
+              "figures": [
+                {
+                  "label": "Ngày đã ghi, 90 ngày",
+                  "value": 0,
+                  "unit": "day",
+                  "display": "0"
+                }
+              ]
+            }
+          }
+        ],
+        "prescription": {
+          "sport": "running",
+          "label": "Chạy bộ",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 4,
+            "bpm": {
+              "min": 151,
+              "max": 169
+            }
+          },
+          "targetStrain": {
+            "min": 12.7,
+            "max": 15.7
+          },
+          "strainSoFar": null
+        },
+        "summary": null
+      }
+    }
+  },
+  "command": "pnpm --filter @kinetiq/worker advice:run -- --user <admin email> --date 2026-12-15 --print",
+  "output": "Sáng 15/12/2026 · Hồi phục 85%\nHồi phục tốt: tập vừa đến cao\n\nHoạt động: Chạy bộ 45–60 phút, vùng 4 (151–169 nhịp/phút), Strain mục tiêu 12,7–15,7. Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút.\nDinh dưỡng và nước: Uống khoảng 2.025 ml nước. Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập. Bữa có đạm trong 1 giờ sau tập.\nGiấc ngủ: Đi ngủ lúc 22:18 để đủ 7g39p.\nHồi phục: Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.\nCăng thẳng: Căng thẳng hôm qua thấp, chưa cần bài thở riêng.\nThói quen: Chưa có thói quen nào đủ dữ liệu để thấy liên quan. Ghi nhật ký tối nay để bắt đầu so sánh.\n\nViết theo luật. Không thay lời khuyên của bác sĩ.",
+  "expected": "Mọi số trong chữ tin Telegram (advice:run --print) có trong advice.figures của thẻ Hôm nay cùng ngày",
+  "result": "fail",
+  "notes": "Bản lưu: rules|2026-12-15 13:35:47+00. Tin có 22 số: ['15', '12', '2026', '85', '45', '60', '4', '151', '169', '12,7', '15,7', '284', '300', '5', '2', '60', '2.025', '1', '2', '1', '22:18', '7g39p']. Số KHÔNG có trong advice.figures (trừ ngày 15/12/2026): ['45', '60', '4', '151', '169', '284', '5', '2', '60', '2', '22:18']. Số không có trong thẻ (figures + dòng + prescription): không có. Các dòng phần 2–6 của thẻ xuất hiện nguyên văn trong tin: True. Figure không có nguyên giá trị trong recommendations.facts đã lưu (lấy từ đầu vào, không từ facts): ['Cân nặng=67.5', 'Mỗi kg=30', 'Ngủ đêm qua=433', 'Điểm Giấc ngủ=94', 'Nhu cầu ngủ=458.8130637421389', 'HRV đêm qua=61', 'Nền HRV=55', 'Nền nhịp nghỉ=51'].",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:36:15+07:00"
+  }
+}

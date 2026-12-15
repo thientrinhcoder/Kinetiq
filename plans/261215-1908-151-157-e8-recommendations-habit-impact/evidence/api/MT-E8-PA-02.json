@@ -1,0 +1,37 @@
+{
+  "id": "MT-E8-PA-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/me/proactive-alerts",
+    "query": {
+      "from": "2026-08-01",
+      "to": "2026-12-15"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "from",
+            "message": "Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 90 ngày."
+          }
+        ]
+      }
+    }
+  },
+  "expected": "khoảng > 90 ngày → 400",
+  "result": "pass",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"from\", \"message\": \"Khoảng ngày cần from và to dạng YYYY-MM-DD, from không sau to, tối đa 90 ng",
+  "serverTime": {
+    "fakeNow": null,
+    "wallClock": "2026-12-15T20:39:05+07:00"
+  }
+}
