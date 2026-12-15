@@ -61,6 +61,7 @@ function adviceInput(patch: Partial<BuildAdviceInput> = {}, rec: Partial<Recomme
     },
     habits: [],
     journalFilledDays: 0,
+    tileBaselines: { hrvMs: 55.4, restingHrBpm: 52.3 },
     evening: null,
     ...patch,
   };
@@ -176,6 +177,10 @@ describe("buildAdvice: khung morning", () => {
   it.todo("tiểu đường: dòng mang đồ ăn có đường nhanh nằm ở phần Dinh dưỡng");
   it.todo("beta_blocker: prescription.intensity.mode là rpe, không có bpm");
   it.todo("lỗi: tuổi âm thì ném RangeError từ lớp lọc an toàn");
+  it.todo("chip Nền HRV và Nền nhịp nghỉ lấy tileBaselines, một chữ số thập phân: 53,2 ms khớp chênh lệch của ô HRV");
+  it.todo("tileBaselines null (chưa đủ 14 ngày): không có chip nền, lý do nói chưa có HRV");
+  it.todo("thai kỳ cộng tăng huyết áp, mục tiêu gốc 13,7–16,7: chip Strain mục tiêu hiện ≤ 10,0, khớp prescription.targetStrain");
+  it.todo("tim mạch, mục tiêu gốc 10,3–13,3: chip hiện 10,3–12,0 (cận dưới dưới trần thì giữ)");
 });
 
 describe("buildAdvice: khung training", () => {
@@ -200,6 +205,7 @@ describe("buildAdvice: khung training", () => {
 
   it.todo("chưa có Strain hôm nay: strainSoFar null, headline nói tập theo kê bài sáng nay");
   it.todo("dưới 18 tuổi: không có chip Strain mục tiêu, không có chip Còn thiếu");
+  it.todo("thai kỳ, Strain đã đạt 9: chip Strain mục tiêu ≤ 10,0, còn thiếu 1,0; đạt 10 thì đổi sang giãn cơ");
 });
 
 describe("buildAdvice: khung evening", () => {
@@ -242,6 +248,8 @@ describe("buildAdvice: khung evening", () => {
 
   it.todo("tên buổi trống thì dùng tên môn tiếng Việt, môn lạ thì mã môn");
   it.todo("dưới 18 tuổi: summary.strain.target null, không có chip Strain mục tiêu");
+  it.todo("thai kỳ cộng tim mạch, Strain 11: summary.strain.target là tối đa 10, headline nói trên mục tiêu 10,0, không thúc tập thêm");
+  it.todo("tim mạch, Strain 11 với mục tiêu gốc 13,7–16,7: không có câu dưới mục tiêu 13,7");
 });
 
 describe("fitLines", () => {

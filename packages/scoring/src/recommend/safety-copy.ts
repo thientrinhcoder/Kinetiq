@@ -25,6 +25,7 @@ const EXTRA_SPORT_NAMES: Record<string, string> = {
   tennis: "quần vợt",
   badminton: "cầu lông",
   pickleball: "pickleball",
+  boxing: "quyền anh",
   strength_training: "tập sức mạnh",
 };
 

@@ -36,7 +36,7 @@ describe("applySafety: từng quy tắc", () => {
   it("hypertension: vùng 4 thành vùng 3, trần Strain 12, thêm dòng hỏi bác sĩ", () => {
     const r = applySafety(green, profile({ conditions: ["hypertension"] }), 50, ZONES);
     expect(r.prescription.intensity).toEqual({ mode: "hr", zone: 3, bpm: { min: 140, max: 160 } });
-    expect(r.prescription.targetStrain).toEqual({ min: 12, max: 12 });
+    expect(r.prescription.targetStrain).toEqual({ min: null, max: 12 });
     expect(r.applied.map((a) => a.code)).toEqual(["condition_cardio"]);
     expect(r.extraLines.some((l) => l.text.includes("hỏi bác sĩ trước khi tăng cường độ"))).toBe(true);
   });
@@ -44,7 +44,7 @@ describe("applySafety: từng quy tắc", () => {
   it("thai kỳ: trần Strain 10, không sức mạnh nặng (đổi sang đi bộ nhanh vùng 3)", () => {
     const strength = prescribeTraining(input({ topSport28d: "strength_training" }))!;
     const r = applySafety(strength, profile({ pregnant: true }), 30, ZONES);
-    expect(r.prescription.targetStrain).toEqual({ min: 10, max: 10 });
+    expect(r.prescription.targetStrain).toEqual({ min: null, max: 10 });
     expect(r.prescription.sport).toBe("walking");
     expect(r.prescription.intensity.zone).toBe(3);
     expect(r.prescription.label.startsWith("Đi bộ nhanh")).toBe(true);
@@ -104,4 +104,12 @@ describe("applySafety: lỗi", () => {
   it.todo("hrMedication lạ thì coi như có thuốc (an toàn hơn) và đổi sang RPE");
   it.todo("tuổi null: không áp quy tắc dưới 18");
   it.todo("tuổi âm hoặc không hữu hạn: ném RangeError");
+});
+
+describe("capStrainTarget", () => {
+  it.todo("không bệnh tim mạch, không thai kỳ: giữ nguyên mục tiêu, làm tròn một chữ số");
+  it.todo("cận dưới vượt trần: bỏ cận dưới, chỉ còn tối đa bằng trần (không có khoảng 10,0–10,0)");
+  it.todo("cận dưới bằng trần sau làm tròn: cũng chỉ còn một giá trị");
+  it.todo("tim mạch và thai kỳ cùng áp: lấy trần chặt nhất 10");
+  it.todo("mục tiêu null: trả null");
 });
