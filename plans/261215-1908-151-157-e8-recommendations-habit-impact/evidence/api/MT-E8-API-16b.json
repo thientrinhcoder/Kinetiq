@@ -48,7 +48,7 @@
           }
         ],
         "pregnant": false,
-        "updatedAt": "2026-12-15T13:33:29.634Z"
+        "updatedAt": "2026-12-15T14:06:04.940Z"
       }
     },
     "get": {
@@ -65,15 +65,15 @@
           }
         ],
         "pregnant": false,
-        "updatedAt": "2026-12-15T13:33:29.634Z"
+        "updatedAt": "2026-12-15T14:06:04.940Z"
       }
     }
   },
   "expected": "PUT 200, GET sau đó trả đúng hồ sơ vừa lưu, updatedAt khác null",
   "result": "pass",
-  "notes": "GET trả {\"hrMedication\": \"beta_blocker\", \"conditions\": [\"hypertension\"], \"injuries\": [{\"area\": \"knee\", \"note\": \"đầu gối phải\"}], \"pregnant\": false, \"updatedAt\": \"2026-12-15T13:33:29.634Z\"}",
+  "notes": "GET trả {\"hrMedication\": \"beta_blocker\", \"conditions\": [\"hypertension\"], \"injuries\": [{\"area\": \"knee\", \"note\": \"đầu gối phải\"}], \"pregnant\": false, \"updatedAt\": \"2026-12-15T14:06:04.940Z\"}",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

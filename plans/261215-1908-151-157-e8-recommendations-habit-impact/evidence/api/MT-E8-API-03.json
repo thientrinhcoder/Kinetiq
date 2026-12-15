@@ -108,36 +108,14 @@
             }
           ]
         }
-      },
-      "scores": {
-        "recovery": {
-          "value": 85,
-          "zone": "green",
-          "flags": []
-        },
-        "sleep": {
-          "value": 94,
-          "flags": [
-            "default_profile_used"
-          ]
-        },
-        "strain": {
-          "value": 2.9,
-          "flags": [
-            "low_wear_coverage"
-          ]
-        }
-      },
-      "metrics.steps": 3533,
-      "kinetiqEnergy.current": 62.06182489097675,
-      "activities": []
+      }
     }
   },
-  "expected": "summary đủ trường (Strain so với mục tiêu, bước, phút cường độ tuần, Căng thẳng TB, Năng lượng hiện tại, hoạt động trong ngày, nhật ký, giờ nên ngủ), sections = [], prescription = null, không calo",
+  "expected": "summary đủ trường, sections = [], prescription = null, không calo",
   "result": "pass",
-  "notes": "21:30: headline='Strain 2,9, dưới mục tiêu 12,7', strain={'value': 2.9, 'target': {'min': 12.7, 'max': 15.7}}, steps=3533 (ô bước 3533), intensityWeek={'weekStart': '2026-12-14', 'goalMin': 300, 'doneMin': 16, 'remainingMin': 284}, stressAvg=43, energyNow=62 (kinetiqEnergy.current 62.1), activities=0, journal=missing, bedtime=22:18, figures=['Strain 2,9', 'Strain mục tiêu 12,7–15,7', 'Bước 3.533', 'Cường độ tuần 16/300', 'Còn thiếu phút cường độ 284 phút', 'Căng thẳng trung bình 43', 'Năng lượng (Kinetiq) 62', 'Giờ nên đi ngủ 22:18', 'Nhu cầu ngủ 7g39p']",
+  "notes": "Chạy lại sau sửa, DB thử, 21:30, hồ sơ trống: headline='Strain 2,9, dưới mục tiêu 12,7', strain={'value': 2.9, 'target': {'min': 12.7, 'max': 15.7}}, figures=['Strain 2,9', 'Strain mục tiêu 12,7–15,7', 'Bước 3.533', 'Cường độ tuần 16/300', 'Còn thiếu phút cường độ 284 phút', 'Căng thẳng trung bình 43', 'Năng lượng (Kinetiq) 62', 'Giờ nên đi ngủ 22:18', 'Nhu cầu ngủ 7g39p']",
   "serverTime": {
     "fakeNow": "2026-12-15T21:30:00+07:00",
-    "wallClock": "2026-12-15T20:34:43+07:00"
+    "wallClock": "2026-12-15T21:09:27+07:00"
   }
 }

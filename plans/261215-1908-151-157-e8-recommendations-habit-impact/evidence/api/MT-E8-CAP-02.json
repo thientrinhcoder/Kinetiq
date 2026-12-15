@@ -1,0 +1,89 @@
+{
+  "id": "MT-E8-CAP-02",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-12",
+      "window": "evening"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": [
+      {
+        "profile": "mang thai + tăng huyết áp, 15/12",
+        "headline": "Strain 2,9, trong mức tối đa 10,0",
+        "strain": {
+          "value": 2.9,
+          "target": {
+            "min": null,
+            "max": 10
+          }
+        },
+        "figures": [
+          "Strain 2,9",
+          "Strain mục tiêu ≤ 10,0",
+          "Bước 3.533",
+          "Cường độ tuần 16/300",
+          "Còn thiếu phút cường độ 284 phút",
+          "Căng thẳng trung bình 43",
+          "Năng lượng (Kinetiq) 62",
+          "Giờ nên đi ngủ 22:18",
+          "Nhu cầu ngủ 7g39p"
+        ]
+      },
+      {
+        "profile": "mang thai, 12/12 (ngày đã qua)",
+        "headline": "Strain 11,2, trên mục tiêu 10,0",
+        "strain": {
+          "value": 11.2,
+          "target": {
+            "min": null,
+            "max": 10
+          }
+        },
+        "figures": [
+          "Strain 11,2",
+          "Strain mục tiêu ≤ 10,0",
+          "Bước 6.442",
+          "Cường độ tuần 175/300",
+          "Còn thiếu phút cường độ 125 phút",
+          "Căng thẳng trung bình 47",
+          "Năng lượng (Kinetiq) 42"
+        ]
+      },
+      {
+        "profile": "tăng huyết áp, 12/12",
+        "headline": "Strain 11,2, trong mức tối đa 12,0",
+        "strain": {
+          "value": 11.2,
+          "target": {
+            "min": null,
+            "max": 12
+          }
+        },
+        "figures": [
+          "Strain 11,2",
+          "Strain mục tiêu ≤ 12,0",
+          "Bước 6.442",
+          "Cường độ tuần 175/300",
+          "Còn thiếu phút cường độ 125 phút",
+          "Căng thẳng trung bình 47",
+          "Năng lượng (Kinetiq) 42"
+        ]
+      }
+    ]
+  },
+  "expected": "Tổng kết tối dùng mục tiêu Strain đã chặn trần: summary.strain.target = {null, trần}, headline so với trần (ví dụ 'trên mục tiêu 10,0' khi Strain 11,2), không còn 12,7–15,7",
+  "result": "pass",
+  "notes": "Giờ giả 21:30 ngày 15/12. mang thai + tăng huyết áp, 15/12: headline 'Strain 2,9, trong mức tối đa 10,0', summary.strain={'value': 2.9, 'target': {'min': None, 'max': 10}}, chip ['Strain 2,9', 'Strain mục tiêu ≤ 10,0', 'Bước 3.533', 'Cường độ tuần 16/300', 'Còn thiếu phút cường độ 284 phút', 'Căng thẳng trung bình 43', 'Năng lượng (Kinetiq) 62', 'Giờ nên đi ngủ 22:18', 'Nhu cầu ngủ 7g39p']; mang thai, 12/12 (ngày đã qua): headline 'Strain 11,2, trên mục tiêu 10,0', summary.strain={'value': 11.2, 'target': {'min': None, 'max': 10}}, chip ['Strain 11,2', 'Strain mục tiêu ≤ 10,0', 'Bước 6.442', 'Cường độ tuần 175/300', 'Còn thiếu phút cường độ 125 phút', 'Căng thẳng trung bình 47', 'Năng lượng (Kinetiq) 42']; tăng huyết áp, 12/12: headline 'Strain 11,2, trong mức tối đa 12,0', summary.strain={'value': 11.2, 'target': {'min': None, 'max': 12}}, chip ['Strain 11,2', 'Strain mục tiêu ≤ 12,0', 'Bước 6.442', 'Cường độ tuần 175/300', 'Còn thiếu phút cường độ 125 phút', 'Căng thẳng trung bình 47', 'Năng lượng (Kinetiq) 42']",
+  "serverTime": {
+    "fakeNow": "2026-12-15T21:30:00+07:00",
+    "wallClock": "2026-12-15T21:09:27+07:00"
+  }
+}

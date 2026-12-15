@@ -32,9 +32,9 @@
   },
   "expected": "Giờ server 2026-12-15T16:00:00+07:00: khung mặc định training, advice.date = 2026-12-15",
   "result": "pass",
-  "notes": "KINETIQ_NOW=2026-12-15T16:00:00+07:00, GET date=2026-12-15 không kèm window → window=training, date=2026-12-15, availableWindows=['morning', 'training'], sections=['training']",
+  "notes": "Chạy lại sau sửa, DB thử. KINETIQ_NOW=2026-12-15T16:00:00+07:00, GET date=2026-12-15 không kèm window → window=training, date=2026-12-15, availableWindows=['morning', 'training'], sections=['training']",
   "serverTime": {
     "fakeNow": "2026-12-15T16:00:00+07:00",
-    "wallClock": "2026-12-15T20:34:09+07:00"
+    "wallClock": "2026-12-15T21:09:54+07:00"
   }
 }

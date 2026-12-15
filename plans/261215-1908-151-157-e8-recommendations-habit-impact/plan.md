@@ -1,7 +1,7 @@
 ---
 title: "E8 F8.3 + F8.4: khuyến nghị theo khung giờ, kê bài tập, lọc an toàn, tác động thói quen, tổng kết tuần"
 description: "Màn Hôm nay đổi khuyến nghị theo ba khung giờ (sáng 07:00, bài tập 16:00, tổng kết 21:00); kê bài tập có khoảng nhịp tim hoặc thang gắng sức; lọc an toàn theo agent_profiles; tác động thói quen trong Nhật ký; tổng kết tuần Chủ nhật."
-status: in-progress
+status: completed
 priority: P1
 effort: "10–12 ngày công, chạy song song còn khoảng 4 ngày"
 branch: feat/e8-recommendations
@@ -141,15 +141,15 @@ cục bộ, không push, không PR khi chủ dự án chưa cho phép.
 
 | # | Phase | Ticket | Vai trò, skill | Nhánh | Phụ thuộc | Đợt | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | [Spec, hợp đồng, migration](./phase-01-spec-contracts-db.md) | #152, #158 (ghi quyết định), nền cho mọi story | BE `ak:backend-development` + `ak:databases` | `feat/e8-recommendations` | — | 1 | Pending |
-| 2 | [Thiết kế](./phase-02-design.md) | #153, #160 | DS `ak:frontend-design` + `ak:design` | `feat/e8-design` | 1 | 2 | Pending |
-| 3 | [Kê bài tập và lọc an toàn](./phase-03-prescription-safety.md) | #154 | BE `ak:backend-development` | `feat/e8-prescription` | 1 | 2 | Pending |
-| 4 | [Tác động thói quen](./phase-04-habit-impact.md) | #159 | BE `ak:backend-development` | `feat/e8-habit-impact` | 1 | 2 | Pending |
-| 5 | [Khuyến nghị theo khung giờ, sinh buổi sáng, hồ sơ an toàn API](./phase-05-daily-advice.md) | #155 | BE `ak:backend-development` | `feat/e8-daily-advice` | 1, 3, 4 | 3 | Pending |
-| 6 | [Tổng kết tuần và cảnh báo chủ động](./phase-06-weekly-summary.md) | #162 | BE `ak:backend-development` | `feat/e8-weekly-summary` | 1, 4 | 3 | Pending |
-| 7 | [Thẻ khuyến nghị Hôm nay và hồ sơ an toàn](./phase-07-today-advice-web.md) | #156 | FE `ak:frontend-development` | `feat/e8-today-web` | 2, 5 | 4 | Pending |
-| 8 | [Màn tác động thói quen và tổng kết tuần](./phase-08-habit-impact-web.md) | #161 | FE `ak:frontend-development` | `feat/e8-habit-web` | 2, 4, 6 | 4 | Pending |
-| 9 | [Hợp nhất, manual test, evidence, rà soát](./phase-09-verify-and-evidence.md) | tất cả | QA `ak:test` + `ak:web-testing` | `feat/e8-recommendations` | 2–8 | 5 | Pending |
+| 1 | [Spec, hợp đồng, migration](./phase-01-spec-contracts-db.md) | #152, #158 (ghi quyết định), nền cho mọi story | BE `ak:backend-development` + `ak:databases` | `feat/e8-recommendations` | — | 1 | Completed |
+| 2 | [Thiết kế](./phase-02-design.md) | #153, #160 | DS `ak:frontend-design` + `ak:design` | `feat/e8-design` | 1 | 2 | Completed |
+| 3 | [Kê bài tập và lọc an toàn](./phase-03-prescription-safety.md) | #154 | BE `ak:backend-development` | `feat/e8-prescription` | 1 | 2 | Completed |
+| 4 | [Tác động thói quen](./phase-04-habit-impact.md) | #159 | BE `ak:backend-development` | `feat/e8-habit-impact` | 1 | 2 | Completed |
+| 5 | [Khuyến nghị theo khung giờ, sinh buổi sáng, hồ sơ an toàn API](./phase-05-daily-advice.md) | #155 | BE `ak:backend-development` | `feat/e8-daily-advice` | 1, 3, 4 | 3 | Completed |
+| 6 | [Tổng kết tuần và cảnh báo chủ động](./phase-06-weekly-summary.md) | #162 | BE `ak:backend-development` | `feat/e8-weekly-summary` | 1, 4 | 3 | Completed |
+| 7 | [Thẻ khuyến nghị Hôm nay và hồ sơ an toàn](./phase-07-today-advice-web.md) | #156 | FE `ak:frontend-development` | `feat/e8-today-web` | 2, 5 | 4 | Completed |
+| 8 | [Màn tác động thói quen và tổng kết tuần](./phase-08-habit-impact-web.md) | #161 | FE `ak:frontend-development` | `feat/e8-habit-web` | 2, 4, 6 | 4 | Completed |
+| 9 | [Hợp nhất, manual test, evidence, rà soát](./phase-09-verify-and-evidence.md) | tất cả | QA `ak:test` + `ak:web-testing` | `feat/e8-recommendations` | 2–8 | 5 | Completed (2 ca UI hoãn) |
 
 Phase 1 chạy một mình vì nó giữ migration 0023, hợp đồng và Spec. Đợt 2 chạy 2, 3, 4 song song. Đợt 3 chạy 5, 6 song song.
 Đợt 4 chạy 7, 8 song song. Giữa các đợt, điều phối gộp nhánh vào `feat/e8-recommendations` và chạy cổng CI. Mỗi phase chỉ
@@ -182,3 +182,17 @@ sửa file trong danh sách của nó.
 
 - Danh mục bệnh nền và quy tắc ở mục A cần người có chuyên môn y tế duyệt trước khi mở cho người ngoài gia đình.
 - Thử bản viết bằng Claude thật được hoãn tới khi chủ dự án cấp khoá. Khi đó ghi "hoãn" trong evidence, không chặn tiến độ.
+- Hồ sơ mang thai: phần Hoạt động vẫn gợi ý bù phút cường độ tuần (vd "thêm 5 buổi vùng 2 × 60 phút"). Giữ hay thay bằng câu
+  vận động nhẹ theo hướng dẫn bác sĩ.
+- Cách viết trần Strain: khối kê bài ghi "Strain tối đa 12,0", chip "Vì sao" ghi "Strain mục tiêu ≤ 12,0". Chọn một cách.
+- `MT-E8-UI-10`, `MT-E8-UI-11` (màn thói quen có dữ liệu): DB thật chưa có nhật ký; chờ dữ liệu thật hay nhận kết quả phase 8 trên DB thử.
+
+## Kết quả (15/12/2026)
+
+- Gộp 9 phase và bản sửa rà soát vào `feat/e8-recommendations`. Build, typecheck, lint (1 cảnh báo cũ), test các gói xanh.
+- Migration 0023, 0024 đã chạy trên DB `kinetiq` (sao lưu `data/db-backups/kinetiq-261215-pre-0023.dump`, `…-pre-0024.dump`).
+- QA API: 106 ca, 105 đạt, 1 hoãn (`MT-E8-API-09`, Claude thật). [Báo cáo](../reports/qa-api-261215-e8-manual-test.md).
+- QA UI: 12 ca + 2 ca an toàn bổ sung, 12 đạt, 2 hoãn (UI-10, UI-11), 34 ảnh. [Báo cáo](../reports/qa-ui-261215-e8-manual-test.md).
+- Rà soát back-end: [báo cáo](../reports/code-reviewer-261215-e8-backend.md), [bản sửa](../reports/fullstack-dev-261215-e8-review-fixes.md).
+- Lệch nhỏ chưa sửa: dải an toàn không lặp ghi chú chấn thương của người dùng (cố ý); lúc 00:00–06:59 khối nhật ký vẫn ghi
+  "Ghi trước khi ngủ để sáng mai…"; Next server tính "hôm nay" theo đồng hồ máy, không theo `KINETIQ_NOW` (chỉ ảnh hưởng kiểm thử).

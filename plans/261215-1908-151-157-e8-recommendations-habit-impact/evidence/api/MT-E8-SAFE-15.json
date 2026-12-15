@@ -53,7 +53,7 @@
                   "label": "Strain mục tiêu",
                   "value": 10,
                   "unit": "strain",
-                  "display": "10,0–10,0"
+                  "display": "≤ 10,0"
                 }
               ]
             }
@@ -75,7 +75,7 @@
             }
           },
           "targetStrain": {
-            "min": 10,
+            "min": null,
             "max": 10
           },
           "strainSoFar": 11.2
@@ -90,9 +90,9 @@
   },
   "expected": "Khung training với hồ sơ mang thai: so Strain đã đạt với mục tiêu sau trần 10; Strain 11,2 ≥ 10 nên chuyển sang giãn cơ",
   "result": "pass",
-  "notes": "DB thử, giờ giả 12/12/2026 16:30, hồ sơ nữ + pregnant: headline='Đã đạt Strain mục tiêu', strainSoFar=11.2, targetStrain={'min': 10, 'max': 10}, lines=['Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút'], figures=['Strain đã đạt 11,2', 'Strain mục tiêu 10,0–10,0']",
+  "notes": "Chạy lại sau sửa. DB thử, giờ giả 16:30, pregnant: headline='Đã đạt Strain mục tiêu', strainSoFar=11.2, targetStrain={'min': None, 'max': 10}, lines=['Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút'], figures=['Strain đã đạt 11,2', 'Strain mục tiêu ≤ 10,0']",
   "serverTime": {
     "fakeNow": "2026-12-12T16:30:00+07:00",
-    "wallClock": "2026-12-15T20:40:41+07:00"
+    "wallClock": "2026-12-15T21:09:39+07:00"
   }
 }

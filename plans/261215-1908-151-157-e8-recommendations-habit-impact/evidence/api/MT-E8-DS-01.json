@@ -1,0 +1,55 @@
+{
+  "id": "MT-E8-DS-01",
+  "request": {
+    "method": "GET",
+    "path": "/api/today",
+    "query": {
+      "date": "2026-12-15",
+      "window": "morning"
+    },
+    "body": null,
+    "headers": {
+      "Cookie": "[redacted]"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "advice": {
+        "headline": "Hồi phục tốt: tập vừa đến cao",
+        "source": "rules",
+        "generatedAt": "2026-12-15T07:30:00+07:00",
+        "prescription": {
+          "sport": "running",
+          "label": "Chạy bộ",
+          "durationMin": {
+            "min": 45,
+            "max": 60
+          },
+          "intensity": {
+            "mode": "hr",
+            "zone": 4,
+            "bpm": {
+              "min": 151,
+              "max": 169
+            }
+          },
+          "targetStrain": {
+            "min": 12.7,
+            "max": 15.7
+          },
+          "strainSoFar": null
+        }
+      }
+    },
+    "storedRow": "insufficient_data|rules|2026-12-15 21:07:28|Bản lưu thử QA"
+  },
+  "command": "SQL trên recommendations/scores của DB thử + worker advice:run -- --user <admin id> --date 2026-12-15",
+  "expected": "Bản lưu data_status = insufficient_data (headline đã đổi thành 'Bản lưu thử QA'): API không dùng bản lưu mà dựng lại lúc đọc (headline theo luật, generatedAt = giờ đọc)",
+  "result": "pass",
+  "notes": "Dòng lưu: insufficient_data|rules|2026-12-15 21:07:28|Bản lưu thử QA. API trả headline='Hồi phục tốt: tập vừa đến cao', generatedAt=2026-12-15T07:30:00+07:00, source=rules.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:08:27+07:00"
+  }
+}

@@ -73,9 +73,9 @@
                 },
                 {
                   "label": "Strain mục tiêu",
-                  "value": 15.7,
+                  "value": 10,
                   "unit": "strain",
-                  "display": "12,7–15,7"
+                  "display": "≤ 10,0"
                 },
                 {
                   "label": "Cường độ tuần",
@@ -172,9 +172,9 @@
                 },
                 {
                   "label": "Nền HRV",
-                  "value": 55,
+                  "value": 53.2,
                   "unit": "ms",
-                  "display": "55 ms"
+                  "display": "53,2 ms"
                 },
                 {
                   "label": "Nhịp tim nghỉ",
@@ -184,9 +184,9 @@
                 },
                 {
                   "label": "Nền nhịp nghỉ",
-                  "value": 51,
+                  "value": 50.7,
                   "unit": "bpm",
-                  "display": "51 bpm"
+                  "display": "50,7 bpm"
                 }
               ]
             }
@@ -225,16 +225,35 @@
             "kind": "habits",
             "title": "Thói quen",
             "lines": [
-              "Chưa có thói quen nào đủ dữ liệu để thấy liên quan. Ghi nhật ký tối nay để bắt đầu so sánh"
+              "Bia tối liên quan tới Hồi phục sáng hôm sau thấp hơn trung bình 47,5 điểm (8 lần có, 17 lần không).",
+              "Đi bộ sau ăn tối liên quan tới Hồi phục sáng hôm sau cao hơn trung bình 21,3 điểm (10 lần có, 15 lần không)."
             ],
             "reason": {
-              "text": "Cần ít nhất 5 lần có và 5 lần không có một thói quen.",
+              "text": "Chỉ nêu thói quen có liên quan rõ trong nhật ký gần đây.",
               "figures": [
                 {
-                  "label": "Ngày đã ghi, 90 ngày",
-                  "value": 0,
-                  "unit": "day",
-                  "display": "0"
+                  "label": "Bia tối: Hồi phục",
+                  "value": -47.5,
+                  "unit": "point",
+                  "display": "−47,5 điểm"
+                },
+                {
+                  "label": "Bia tối: số lần có",
+                  "value": 8,
+                  "unit": "count",
+                  "display": "8/25"
+                },
+                {
+                  "label": "Đi bộ sau ăn: Hồi phục",
+                  "value": 21.3,
+                  "unit": "point",
+                  "display": "21,3 điểm"
+                },
+                {
+                  "label": "Đi bộ sau ăn: số lần có",
+                  "value": 10,
+                  "unit": "count",
+                  "display": "10/25"
                 }
               ]
             }
@@ -257,7 +276,7 @@
             "talkTest": false
           },
           "targetStrain": {
-            "min": 10,
+            "min": null,
             "max": 10
           },
           "strainSoFar": null
@@ -271,6 +290,6 @@
   "notes": "Từ cấm tìm thấy trong advice: không có",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

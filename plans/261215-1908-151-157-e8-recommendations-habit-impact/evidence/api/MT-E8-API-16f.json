@@ -39,6 +39,6 @@
   "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"injuries.0.note\", \"message\": \"Chấn thương vùng khác cần ghi chú.\"}]}}",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

@@ -1,7 +1,7 @@
 ---
 phase: 9
 title: "Hợp nhất, manual test, evidence, rà soát"
-status: pending
+status: completed
 priority: P1
 effort: "1 ngày"
 dependencies: [2, 3, 4, 5, 6, 7, 8]

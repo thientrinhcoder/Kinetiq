@@ -34,7 +34,7 @@
         "conditions": [],
         "injuries": [],
         "pregnant": true,
-        "updatedAt": "2026-12-15T13:33:29.385Z"
+        "updatedAt": "2026-12-15T14:06:04.660Z"
       }
     },
     "today": {
@@ -65,7 +65,7 @@
             }
           },
           "targetStrain": {
-            "min": 10,
+            "min": null,
             "max": 10
           },
           "strainSoFar": null
@@ -94,9 +94,9 @@
               },
               {
                 "label": "Strain mục tiêu",
-                "value": 15.7,
+                "value": 10,
                 "unit": "strain",
-                "display": "12,7–15,7"
+                "display": "≤ 10,0"
               },
               {
                 "label": "Cường độ tuần",
@@ -142,11 +142,11 @@
       }
     }
   },
-  "expected": "pregnant=true (giới tính không phải nam): trần Strain 10, vùng ≤ 3, không gợi ý sức mạnh nặng, không áp mục tiêu phút cường độ tuần (chỉ báo phần thiếu)",
+  "expected": "pregnant=true (giới tính không phải nam): trần Strain 10, vùng ≤ 3, không gợi ý sức mạnh nặng, không áp mục tiêu phút cường độ tuần (chỉ báo phần thiếu); chip Strain mục tiêu khớp trần",
   "result": "pass",
-  "notes": "sex=unspecified (chưa có dòng profiles). targetStrain={'min': 10, 'max': 10}, vùng 3, lines=['Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này']",
+  "notes": "sex=unspecified (chưa có dòng profiles). targetStrain={'min': None, 'max': 10}, chip Strain mục tiêu='≤ 10,0' (value 10), vùng 3, lines=['Chạy bộ 45–60 phút vùng 3 (138–151 nhịp/phút)', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này']",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

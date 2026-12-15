@@ -1,0 +1,11 @@
+{
+  "id": "MT-E8-DS-03",
+  "command": "SQL trên recommendations/scores của DB thử + worker advice:run -- --user <admin id> --date 2026-12-15",
+  "expected": "Lượt sinh trước tin sáng (replace) khi thiếu Hồi phục không hạ bản ready xuống insufficient_data: bỏ ghi (already_ready), dòng lưu giữ nguyên",
+  "result": "pass",
+  "notes": "Sinh lần đầu (đủ dữ liệu): {'du_lieu': 'ready', 'bo_ghi': '', 'nguon': 'rules'} → dòng ready|rules|2026-12-15 21:08:28|Hồi phục tốt: tập vừa đến cao. Bỏ điểm Hồi phục 15/12 rồi chạy lại: {'du_lieu': 'insufficient_data', 'bo_ghi': 'already_ready', 'nguon': 'rules'} → dòng ready|rules|2026-12-15 21:08:28|Hồi phục tốt: tập vừa đến cao.",
+  "serverTime": {
+    "fakeNow": "2026-12-15T07:30:00+07:00",
+    "wallClock": "2026-12-15T21:08:29+07:00"
+  }
+}

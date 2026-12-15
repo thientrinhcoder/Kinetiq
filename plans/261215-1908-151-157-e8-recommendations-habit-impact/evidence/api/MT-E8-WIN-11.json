@@ -29,9 +29,9 @@
   },
   "expected": "Giờ server 2026-12-15T06:59:00+07:00: khung mặc định evening, advice.date = 2026-12-14",
   "result": "pass",
-  "notes": "KINETIQ_NOW=2026-12-15T06:59:00+07:00, GET date=2026-12-15 không kèm window → window=evening, date=2026-12-14, availableWindows=['evening'], sections=[]",
+  "notes": "Chạy lại sau sửa, DB thử. KINETIQ_NOW=2026-12-15T06:59:00+07:00, GET date=2026-12-15 không kèm window → window=evening, date=2026-12-14, availableWindows=['evening'], sections=[]",
   "serverTime": {
     "fakeNow": "2026-12-15T06:59:00+07:00",
-    "wallClock": "2026-12-15T20:34:05+07:00"
+    "wallClock": "2026-12-15T21:09:51+07:00"
   }
 }

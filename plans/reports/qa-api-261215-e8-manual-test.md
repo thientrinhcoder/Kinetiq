@@ -1,15 +1,20 @@
 # QA API E8: khuyến nghị theo khung giờ, an toàn, tác động thói quen, tổng kết tuần (15/12/2026)
 
-Nhánh `feat/e8-recommendations`, commit `e092076`. Chạy từ 20:28 đến 20:45 giờ Asia/Saigon. Kế hoạch:
+Nhánh `feat/e8-recommendations`, commit `e092076`. Chạy từ 20:28 đến 20:45 giờ Asia/Saigon. Chạy lại sau sửa trên commit
+`4138df3` lúc khoảng 21:00–21:20 (xem mục "Chạy lại sau sửa"). Kế hoạch:
 [plan.md](../261215-1908-151-157-e8-recommendations-habit-impact/plan.md). Evidence nằm ở
 `plans/261215-1908-151-157-e8-recommendations-habit-impact/evidence/api/`, mỗi ca một tệp `MT-E8-*.json`.
 
 ## Kết quả
 
-Chạy 97 ca: 93 đạt, 3 không đạt, 1 hoãn (`MT-E8-API-09`, chưa có khoá Claude). Không ca nào làm API lỗi 5xx.
-Mọi ca `MT-E8-DB-*` và `MT-E8-API-*` có trong phase 1, 3, 4, 5, 6 đều đã chạy.
+Sau khi chạy lại trên `4138df3`, có 106 ca: 105 đạt, 0 không đạt, 1 hoãn (`MT-E8-API-09`, chưa có khoá Claude). Con số
+này gồm 97 ca của lần đầu và 9 ca mới. Không ca nào làm API lỗi 5xx. Mọi ca `MT-E8-DB-*` và `MT-E8-API-*` có trong phase
+1, 3, 4, 5, 6 đều đã chạy.
 
-- Ba ca không đạt cho thấy hai lỗi mức Trung bình và một chỗ lệch nhỏ giữa spec và code:
+Lần chạy đầu trên `e092076` có 93 ca đạt, 3 không đạt và 1 hoãn. Phần còn lại của mục này và các mục "Bảng ca", "Lỗi tìm
+thấy" giữ nguyên kết quả của lần đó.
+
+- Ba ca không đạt của lần đầu cho thấy hai lỗi mức Trung bình và một chỗ lệch nhỏ giữa spec và code:
   - Chip "Strain mục tiêu" bỏ qua trần an toàn.
   - Bộ kiểm số cho lọt số lấy từ chuỗi ngày.
   - Tin Telegram có số không nằm trong `advice.figures`.
@@ -110,6 +115,67 @@ nặng. Hiện chỉ unit test của `safety.ts` kiểm các trường hợp nà
    - Trong `isolation:check`, lượt HTTP của `proactive-alerts` và `PUT agent-profile` chỉ nhận 400. Phần cách ly dữ liệu
      của hai route này dựa vào lượt RLS.
 
+## Chạy lại sau sửa (15/12/2026, commit `4138df3`)
+
+Bản sửa được mô tả ở [fullstack-dev-261215-e8-review-fixes.md](fullstack-dev-261215-e8-review-fixes.md). Lần này chạy
+lại 3 ca không đạt, mọi lỗi Thấp, hồi quy khung giờ và an toàn mục A, cùng 9 ca mới. Tổng cộng 51 ca, cả 51 đều đạt.
+Evidence của các ca này đã được ghi đè hoặc thêm mới trong cùng thư mục. Ghi chú của mỗi ca bắt đầu bằng "Chạy lại sau
+sửa", trừ ca mới.
+
+### Môi trường
+
+- Worktree `.worktrees/qa-api`, detached ở `4138df3`. Đã chạy `pnpm install` và `pnpm -r build`, cả hai đều xanh. Không
+  sửa code sản phẩm.
+- Chỉ dùng DB thử `kinetiq_e8_qa`, migrate tới 25 migration và có cột `data_status`. Đã chạy `queue:migrate`.
+  - Hàng đợi `generate-advice` có `retry_limit` 8, `retry_delay` 15, `retry_backoff` và `retry_delay_max` 300.
+  - Script env dừng ngay nếu bất kỳ `KINETIQ_DATABASE*_URL` nào không trỏ tới `kinetiq_e8_qa`.
+  - Không đụng DB thật `kinetiq`.
+- API chạy ở cổng 5214, không có `ANTHROPIC_API_KEY`. Giờ được giả bằng `KINETIQ_NOW`, và mỗi mốc giờ khởi động lại API.
+- DB thử còn dữ liệu do lần trước chỉnh: nhịp nghỉ 64 bpm, SpO2 89 → 88, hồ sơ thuốc chẹn beta và dòng `profiles`.
+  - Ca `ALR-01` chạy trước, khi dữ liệu chỉnh còn đó.
+  - Sau đó trả số gốc lấy từ bản dump dữ liệu thật: nhịp nghỉ 48, 49, 47 và SpO2 97, 98. Đồng thời xoá dòng `profiles` và
+    `agent_profiles`, để bài gốc giống lần đầu: chạy bộ 45–60 phút vùng 4, Strain 12,7–15,7.
+- Unit test đều xanh: agent 31, scoring 240, worker 82, api 292.
+  - Phần lớn test mới của bản sửa là `it.todo`. Ví dụ, `advice.service.test.ts` và `habit-impacts.service.test.ts` có 0
+    test thật.
+  - Vì vậy, với `data_status` ở API và `KINETIQ_NOW` của thói quen, các ca thủ công dưới đây là bằng chứng duy nhất.
+
+### Bảng kết quả
+
+| Ca | Trước sửa | Sau sửa | Quan sát |
+|---|---|---|---|
+| SAFE-13 | Không đạt | Đạt | Chip của tăng huyết áp là `≤ 12,0`. Mang thai, và mang thai cộng tăng huyết áp, là `≤ 10,0`. `targetStrain = {min: null, max}`. Tin Telegram ghi "Strain tối đa 12,0" hoặc "10,0". Bản lưu và bản dựng khi đọc khớp nhau. |
+| API-08 | Không đạt | Đạt | Mô hình giờ chỉ trả `headline` và `reasonText`. Các chữ sau bị loại với lý do `unknown_number`: "nhắm Strain 14" (trước sửa lọt), "Strain mười bốn", "từ ngày 14", "chạy bộ vùng 5", "7g12p", "8.432 ml", "−9 ms". "đi bơi" bị loại với `changed_activity`, "kcal" với `forbidden_word`. Lỗi 408 cho `unavailable`, thiếu khoá cho `no_api_key`. Log chỉ có lý do. |
+| TG-01 | Không đạt | Đạt | Theo tiêu chí đã chốt (số trong tin phải có trên thẻ), chạy với 4 hồ sơ: trống, tăng huyết áp, mang thai, mang thai cộng tăng huyết áp. Không số nào nằm ngoài thẻ. Thẻ GET là bản lưu `ready` (`generatedAt` trùng bản lưu). |
+| API-12, SAFE-03, API-14, SAFE-11 (`12–12`) | Thấp | Đạt | Không còn khoảng suy biến. Khi cận dưới chạm trần thì chỉ hiện `≤ trần`. |
+| API-16h | Thấp | Đạt | Thiếu trường thì `details` có `{path: "injuries", message: "Thiếu trường injuries (chấn thương)."}`. Câu "Tối đa 10 chấn thương" không còn xuất hiện. |
+| ALR-01 | Thấp | Đạt | Mã cảnh báo vẫn có `spo2_low`, `rhr_very_high` và `rhr_high_streak`. Phần Hồi phục chỉ còn một dòng có "Nhịp tim nghỉ 64 → 64 → 64 bpm", cùng headline "Nên kiểm tra SpO2 với bác sĩ" và bài đi bộ nhẹ với Strain ≤ 8. |
+| API-01 (hai mức nền) | Thấp | Đạt | Ô HRV 61 (+7,8) cho nền 53,2, khớp chip "Nền HRV 53,2 ms". Ô nhịp nghỉ 47 (−3,7) cho nền 50,7, khớp chip "50,7 bpm". Đúng cho cả bản lưu `ready` lẫn bản dựng khi đọc. Thứ tự 6 phần đúng, không có calo. |
+| DS-01 (mới) | | Đạt | Bản lưu `insufficient_data` có headline đổi thành "Bản lưu thử QA". API không dùng bản này mà dựng lại, `generatedAt` là 07:30. |
+| DS-02 (mới) | | Đạt | Cùng dòng đó đổi sang `ready` thì API trả đúng bản lưu, kèm headline thử và `generatedAt` lúc sinh. |
+| DS-03 (mới) | | Đạt | Bỏ tạm điểm Hồi phục 15/12 rồi chạy `advice:run` (chế độ `replace`). Kết quả: `du_lieu = insufficient_data`, `bo_ghi = already_ready`. Dòng `ready` không bị hạ cấp. |
+| DS-04 (mới) | | Đạt | Sinh lúc thiếu Hồi phục thì dòng là `insufficient_data` và headline "Tập vừa sức tới khi có số đêm qua". Khi điểm về, GET dựng lại thành "Hồi phục tốt: tập vừa đến cao" dù dòng lưu chưa đổi. Lượt sinh sau đó nâng dòng lên `ready`, và API chuyển sang dùng bản lưu. |
+| LLM-01 (mới) | | Đạt | Client giả trả thêm `lines` "Chạy bộ 60 phút vùng 5, nhắm Strain 14". `lines`, figures, kê bài và an toàn giữ nguyên bản luật. Chỉ `headline` và `reason.text` lấy từ mô hình (`source = llm`). |
+| CAP-01 (mới) | | Đạt | 15/12 lúc 16:30, mang thai cộng tăng huyết áp: "Còn 7,1 Strain nữa là tới mục tiêu", chip "Strain mục tiêu ≤ 10,0" và "Còn thiếu 7,1", vùng 3. |
+| CAP-01b (mới) | | Đạt | 12/12 lúc 16:30, Strain 11,2. Với tăng huyết áp: "Còn 0,8 Strain", chip `≤ 12,0`. Với mang thai: "Đã đạt Strain mục tiêu", chuyển sang giãn cơ. |
+| CAP-02 (mới) | | Đạt | Tổng kết tối có `summary.strain.target = {null, trần}`. Các headline: "Strain 2,9, trong mức tối đa 10,0" (15/12); "Strain 11,2, trên mục tiêu 10,0" (12/12, mang thai); "Strain 11,2, trong mức tối đa 12,0" (12/12, tăng huyết áp). |
+| HAB-03 (mới) | | Đạt | Với `KINETIQ_NOW` 01/12 09:00: `from` 2026-09-03, `to` 2026-12-01; Bia tối 4/9 lần. Với 15/12 07:30: `to` 2026-12-15; Bia tối 8/17 lần. Đồng hồ máy lúc đó là 15/12. |
+| Khung giờ: WIN-11, 12, 14, 16, 18 | Đạt | Đạt | 06:59 trả `evening` của 14/12. 07:00 trả `morning`. 16:00 trả `training`. 21:00 trả `evening`. 16/12 lúc 00:00 trả `evening` của 15/12. |
+| API-02, API-03 | Đạt | Đạt | Lúc 16:30, `strainSoFar` 2,9 bằng `scores.strain`. Tổng kết lúc 21:30 đủ trường, không có calo. |
+| An toàn mục A: API-10, 11, 13, SAFE-01, 02, 04..10, 12, 15, 16 | Đạt | Đạt | Kết quả như lần đầu. Thuốc chuyển sang RPE 7–8. Đầu gối và cổ chân đổi sang đạp xe. Hen thêm khởi động. Tiểu đường thêm đồ ăn có đường. Không có tên thuốc hay tên bệnh. |
+| API-16a..k (trừ h) | Đạt | Đạt | Kết quả của GET mặc định, PUT/GET và các lỗi 400/401 không đổi. |
+
+Không chạy lại `MT-E8-API-09`: Claude thật vẫn hoãn vì chưa có khoá. Cũng không chạy lại `API-14b`, `API-15`, `API-16l`,
+`SAFE-14` và các nhóm DB, ISO, WK, ALR-02, PA.
+
+### Ghi chú sau khi chạy lại
+
+- Chưa chạy job hàng đợi `regenerate` sau lượt đồng bộ, vì việc này cần worker chạy nền và một lượt đồng bộ Garmin thật.
+  Ở DS-04, dùng `advice:run` để thay cho lượt sinh lại đó.
+- Mang thai vẫn giữ dòng "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút". Đây là
+  hành vi cũ (chỉ báo phần thiếu), không nằm trong phạm vi lần sửa này.
+- Đã tắt API ở cổng 5214 (theo PID). DB thử `kinetiq_e8_qa` đã bị xoá bằng `DROP DATABASE` sau khi chạy.
+
 ## Thay đổi trên DB thật `kinetiq` và hoàn nguyên
 
 | Thay đổi | Hoàn nguyên | Trạng thái cuối |
@@ -123,11 +189,10 @@ nặng. Hiện chỉ unit test của `safety.ts` kiểm các trường hợp nà
 - API cổng 5212 đã tắt và cổng 5212 đã trống.
 - Tệp cookie trong scratchpad đã xoá.
 - Tiến trình `node … main.js` ở cổng 5216 thuộc worktree `today-web`, không phải của tôi nên tôi không tắt.
-- DB thử `kinetiq_e8_qa` vẫn giữ (có bản chép dữ liệu sức khoẻ và nhật ký gieo). Có thể xoá bằng
-  `DROP DATABASE kinetiq_e8_qa`.
+- Sau lần đầu, DB thử `kinetiq_e8_qa` được giữ lại. Lần chạy lại dùng tiếp DB này rồi xoá nó.
 
 ## Câu hỏi còn mở
 
 - Đặt `birth_year = 2010` bằng SQL thì nhu cầu ngủ vẫn là 7g39p, giống người lớn. Có thể phải chạy tính lại điểm mới thấy
   đổi. Chưa kiểm qua route hồ sơ kèm worker, nên chưa kết luận quy tắc "nhu cầu ngủ theo tuổi".
-- Lỗi 3: thống nhất tiêu chí "số trong tin ⊂ figures" hay "⊂ thẻ (figures, dòng, kê bài)".
+- Lỗi 3 đã chốt tiêu chí: số trong tin phải nằm trên thẻ (chip, dòng, kê bài, an toàn).

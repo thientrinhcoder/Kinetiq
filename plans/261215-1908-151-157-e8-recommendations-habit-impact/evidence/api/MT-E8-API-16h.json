@@ -21,21 +21,21 @@
         "details": [
           {
             "path": "injuries",
-            "message": "Tối đa 10 chấn thương, mỗi chấn thương chọn vùng trong danh sách."
+            "message": "Thiếu trường injuries (chấn thương)."
           },
           {
             "path": "pregnant",
-            "message": "Hãy chọn có hoặc không cho mục mang thai."
+            "message": "Thiếu trường pregnant (mang thai)."
           }
         ]
       }
     }
   },
-  "expected": "thiếu trường → 400",
+  "expected": "thiếu trường → 400, câu báo thiếu trường (Thiếu trường injuries…), không phải câu giới hạn 'Tối đa 10 chấn thương'",
   "result": "pass",
-  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"injuries\", \"message\": \"Tối đa 10 chấn thương, mỗi chấn thương chọn vùng trong danh sách.\"}, {\"path\": \"pregnant\", \"",
+  "notes": "HTTP 400: {\"error\": {\"code\": \"VALIDATION_FAILED\", \"message\": \"Dữ liệu gửi lên không hợp lệ.\", \"details\": [{\"path\": \"injuries\", \"message\": \"Thiếu trường injuries (chấn thương).\"}, {\"path\": \"pregnant\", \"message\": \"Thiếu trường pregnant (mang thai).\"}]}}",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

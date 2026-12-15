@@ -91,11 +91,11 @@
       }
     }
   },
-  "expected": "1 phần training; prescription.strainSoFar khớp scores.strain.value của cùng phản hồi; còn thiếu thì kê buổi (loại, thời lượng, nhịp hoặc RPE); không calo",
+  "expected": "1 phần training; prescription.strainSoFar khớp scores.strain.value; còn thiếu thì kê buổi; không calo",
   "result": "pass",
-  "notes": "16:30, query={'date': '2026-12-15', 'window': 'training'}: headline='Còn 9,8 Strain nữa là tới mục tiêu', strainSoFar=2.9, scores.strain.value=2.9, lines=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)'], figures=['2,9', '12,7–15,7', '9,8']",
+  "notes": "Chạy lại sau sửa, DB thử, 16:30, hồ sơ trống: headline='Còn 9,8 Strain nữa là tới mục tiêu', strainSoFar=2.9, targetStrain={'min': 12.7, 'max': 15.7}, lines=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)']",
   "serverTime": {
     "fakeNow": "2026-12-15T16:30:00+07:00",
-    "wallClock": "2026-12-15T20:34:42+07:00"
+    "wallClock": "2026-12-15T21:09:37+07:00"
   }
 }

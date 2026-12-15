@@ -14,152 +14,71 @@
   "response": {
     "status": 200,
     "body": {
-      "advice": {
-        "source": "rules",
-        "headline": "Nên kiểm tra SpO2 với bác sĩ",
-        "alerts": [
-          {
-            "code": "spo2_low",
-            "series": [
-              89,
-              88
-            ],
-            "unit": "pct",
-            "baseline": null
-          },
-          {
-            "code": "rhr_very_high",
-            "series": [
-              64,
-              64,
-              64
-            ],
-            "unit": "bpm",
-            "baseline": 52
-          },
-          {
-            "code": "rhr_high_streak",
-            "series": [
-              64,
-              64,
-              64
-            ],
-            "unit": "bpm",
-            "baseline": 52
-          }
-        ],
-        "prescription": {
-          "sport": "walking",
-          "label": "Đi bộ nhẹ",
-          "durationMin": {
-            "min": 10,
-            "max": 20
-          },
-          "intensity": {
-            "mode": "rpe",
-            "zone": 1,
-            "rpe": {
-              "min": 2,
-              "max": 3
-            },
-            "talkTest": true
-          },
-          "targetStrain": {
-            "min": null,
-            "max": 8
-          },
-          "strainSoFar": null
-        },
-        "safety": [
-          {
-            "code": "hr_medication",
-            "note": "Dùng thang gắng sức thay cho nhịp tim"
-          }
-        ],
-        "training": {
-          "kind": "training",
-          "title": "Hoạt động",
-          "lines": [
-            "Đi bộ nhẹ 10–20 phút ở mức gắng sức 2–3/10 (vẫn nói chuyện được thành câu) nếu muốn, còn lại nghỉ hoàn toàn",
-            "Còn thiếu 284 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ"
+      "advice.headline": "Nên kiểm tra SpO2 với bác sĩ",
+      "advice.alerts": [
+        {
+          "code": "spo2_low",
+          "series": [
+            89,
+            88
           ],
-          "reason": {
-            "text": "Có chỉ số cần kiểm tra với bác sĩ, hôm nay chỉ vận động nhẹ.",
-            "figures": [
-              {
-                "label": "Hồi phục",
-                "value": 85,
-                "unit": "pct",
-                "display": "85%"
-              },
-              {
-                "label": "Tải 7/28 ngày",
-                "value": 0.8162481312673961,
-                "unit": "ratio",
-                "display": "0,82"
-              },
-              {
-                "label": "Strain mục tiêu",
-                "value": 8,
-                "unit": "strain",
-                "display": "≤ 8,0"
-              },
-              {
-                "label": "Cường độ tuần",
-                "value": 16,
-                "unit": "min",
-                "display": "16/300 phút"
-              }
-            ]
-          }
+          "unit": "pct",
+          "baseline": null
         },
-        "recovery": {
-          "kind": "recovery",
-          "title": "Hồi phục",
-          "lines": [
-            "SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ",
-            "Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ",
-            "Nhịp tim nghỉ 64 → 64 → 64 bpm: giữ buổi tập nhẹ"
+        {
+          "code": "rhr_very_high",
+          "series": [
+            64,
+            64,
+            64
           ],
-          "reason": {
-            "text": "HRV đêm qua cao hơn nền của bạn.",
-            "figures": [
-              {
-                "label": "HRV đêm qua",
-                "value": 61,
-                "unit": "ms",
-                "display": "61 ms"
-              },
-              {
-                "label": "Nền HRV",
-                "value": 55,
-                "unit": "ms",
-                "display": "55 ms"
-              },
-              {
-                "label": "Nhịp tim nghỉ",
-                "value": 64,
-                "unit": "bpm",
-                "display": "64 bpm"
-              },
-              {
-                "label": "Nền nhịp nghỉ",
-                "value": 52,
-                "unit": "bpm",
-                "display": "52 bpm"
-              }
-            ]
-          }
+          "unit": "bpm",
+          "baseline": 52
+        },
+        {
+          "code": "rhr_high_streak",
+          "series": [
+            64,
+            64,
+            64
+          ],
+          "unit": "bpm",
+          "baseline": 52
         }
-      }
+      ],
+      "advice.prescription": {
+        "sport": "walking",
+        "label": "Đi bộ nhẹ",
+        "durationMin": {
+          "min": 10,
+          "max": 20
+        },
+        "intensity": {
+          "mode": "hr",
+          "zone": 1,
+          "bpm": {
+            "min": 97,
+            "max": 119
+          }
+        },
+        "targetStrain": {
+          "min": null,
+          "max": 8
+        },
+        "strainSoFar": null
+      },
+      "recovery.lines": [
+        "SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ",
+        "Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ"
+      ],
+      "advice.source": "rules"
     }
   },
-  "command": "psql kinetiq_e8_qa: update daily_metrics set spo2_sleep_avg_pct = 89/88 (14,15/12), resting_hr_bpm = 64 (13–15/12); advice-run --date 2026-12-15 (2 lần)",
-  "expected": "Có mã khuyên đi khám: cảnh báo đứng đầu lời khuyên (alerts đầu danh sách, headline khuyên kiểm tra với bác sĩ), buổi tập nhẹ; câu không nêu chẩn đoán",
+  "expected": "Có mã khuyên đi khám: cảnh báo đứng đầu, headline khuyên kiểm tra với bác sĩ, buổi tập nhẹ; khi có cả rhr_very_high và rhr_high_streak thì chuỗi 'Nhịp tim nghỉ 64 → 64 → 64 bpm' chỉ hiện một lần",
   "result": "pass",
-  "notes": "DB thử: SpO2 khi ngủ 14/12 = 89, 15/12 = 88; nhịp nghỉ 13–15/12 = 64 bpm (nền ~51). alerts=['spo2_low', 'rhr_very_high', 'rhr_high_streak'], headline='Nên kiểm tra SpO2 với bác sĩ', prescription=Đi bộ nhẹ vùng 1, targetStrain={'min': None, 'max': 8}, dòng hồi phục=['SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ', 'Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ', 'Nhịp tim nghỉ 64 → 64 → 64 bpm: giữ buổi tập nhẹ']",
+  "notes": "Chạy lại sau sửa. DB thử (SpO2 14/12 = 89, 15/12 = 88; nhịp nghỉ 13–15/12 = 64). alerts=['spo2_low', 'rhr_very_high', 'rhr_high_streak'], headline='Nên kiểm tra SpO2 với bác sĩ', prescription='Đi bộ nhẹ' 10–20 phút vùng 1, targetStrain={'min': None, 'max': 8}, dòng hồi phục=['SpO2 khi ngủ 89 → 88%, dưới 90%: nên kiểm tra với bác sĩ', 'Nhịp tim nghỉ 64 → 64 → 64 bpm, cao hơn nền từ 10 bpm: nên kiểm tra với bác sĩ']. Số dòng có chuỗi nhịp nghỉ: 1.",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:41:49+07:00"
+    "wallClock": "2026-12-15T21:05:19+07:00"
   }
 }

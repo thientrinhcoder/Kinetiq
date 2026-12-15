@@ -38,7 +38,7 @@
         ],
         "injuries": [],
         "pregnant": false,
-        "updatedAt": "2026-12-15T13:33:29.323Z"
+        "updatedAt": "2026-12-15T14:06:04.589Z"
       }
     },
     "today": {
@@ -152,6 +152,6 @@
   "notes": "intensity={'mode': 'hr', 'zone': 4, 'bpm': {'min': 151, 'max': 169}}, targetStrain={'min': 12.7, 'max': 15.7}, nutrition lines=['Uống khoảng 2.025 ml nước', 'Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập', 'Bữa có đạm trong 1 giờ sau tập', 'Mang theo đồ ăn có đường nhanh khi tập trên 45 phút']",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }

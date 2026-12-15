@@ -44,7 +44,7 @@
           }
         ],
         "pregnant": false,
-        "updatedAt": "2026-12-15T13:33:29.509Z"
+        "updatedAt": "2026-12-15T14:06:04.804Z"
       }
     },
     "today": {
@@ -158,6 +158,6 @@
   "notes": "sport running → running, label='Chạy bộ', lines=['Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)', 'Vai đang đau: dừng nếu đau tăng', 'Còn thiếu 284 phút cường độ để đạt 300 phút tuần này: thêm 5 buổi vùng 2 × 60 phút'], ghi chú bị chép vào lời khuyên: False",
   "serverTime": {
     "fakeNow": "2026-12-15T07:30:00+07:00",
-    "wallClock": "2026-12-15T20:33:29+07:00"
+    "wallClock": "2026-12-15T21:06:04+07:00"
   }
 }
