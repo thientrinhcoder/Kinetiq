@@ -92,7 +92,7 @@ export function buildLabExtractForm({ file, fileName }: LabExtractUpload): FormD
 export function createApiDataSource(client: ApiClient = createApiClient()): DataSource {
   return {
     getHealth: () => client.call(endpoints.health),
-    getToday: ({ date } = {}) => client.call(endpoints.today, { searchParams: { date } }),
+    getToday: ({ date, window } = {}) => client.call(endpoints.today, { searchParams: { date, window } }),
     requestSync: (request = { source: "garmin" }) => client.call(endpoints.sync, { body: request }),
     getSyncStatus: () => client.call(endpoints.syncStatus),
     getSyncRun: (runId) => client.call(endpoints.syncRun(runId)),
