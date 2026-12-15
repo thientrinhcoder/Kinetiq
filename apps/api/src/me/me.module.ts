@@ -25,6 +25,8 @@ import { MeController } from "./me.controller.js";
 import { ProfileController } from "./profile.controller.js";
 import { RecomputeScoresQueueService } from "./recompute-scores-queue.service.js";
 import { ProfileService } from "./profile.service.js";
+import { WeeklySummariesController } from "./weekly-summaries.controller.js";
+import { WeeklySummariesService } from "./weekly-summaries.service.js";
 
 @Module({
   controllers: [
@@ -36,6 +38,7 @@ import { ProfileService } from "./profile.service.js";
     JournalItemsController,
     JournalDaysController,
     HabitImpactsController,
+    WeeklySummariesController,
   ],
   providers: [
     PasswordService,
@@ -45,6 +48,7 @@ import { ProfileService } from "./profile.service.js";
     JournalItemsService,
     JournalDaysService,
     HabitImpactsService,
+    WeeklySummariesService,
     RecomputeScoresQueueService,
     { provide: LAB_EXTRACT_CONFIG, useFactory: () => readLabExtractConfig() },
     {

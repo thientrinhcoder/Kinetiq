@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hôm nay · khung chiều · Kinetiq</title>
+<!-- Khung chiều lúc 18:10 ngày 12/12/2026. Strain đã đạt 11,2 (scores.strain 12/12), mục tiêu 13,7–16,7
+     (scores.strain.components.target), vùng 2 119–137 nhịp/phút (source_hr_profiles), phút cường độ tuần 175/300. -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+</head><body><main>
+<section class="card" id="khuyen-nghi" aria-labelledby="khuyen-nghi-tieu-de" data-slot="advice" data-window="training">
+  <div class="adv-head"><h2 id="khuyen-nghi-tieu-de">Khuyến nghị chiều nay</h2>
+    <span class="badge good"><i data-ic="circlecheck" class="s14"></i>Hồi phục tốt</span></div>
+  <nav class="seg" aria-label="Khung giờ của lời khuyên">
+    <a href="?khung=sang">Sáng <span class="t num">07:00</span></a>
+    <a href="?khung=chieu" aria-current="page">Chiều <span class="t num">16:00</span></a>
+    <span class="locked" role="link" aria-disabled="true" aria-label="Tối, mở lúc 21:00"><i data-ic="lock" class="s14"></i>Tối <span class="t num">21:00</span></span>
+  </nav>
+  <p class="headline">Còn 2,5 Strain nữa là tới mục tiêu</p>
+  <div class="stack" style="gap:8px" data-part="strain-progress">
+    <p class="row" style="align-items:baseline;gap:6px"><span class="title2 num c-strain">11,2</span><span class="footnote muted">Strain đã đạt · mục tiêu <span class="num">13,7–16,7</span></span></p>
+    <div class="progress" role="img" aria-label="Strain đã đạt 11,2 trên thang 21, mục tiêu từ 13,7 đến 16,7">
+      <span class="fill" style="width:53.3%;background:var(--strain)"></span>
+      <span class="band" style="left:65.2%;width:14.3%"></span></div>
+    <div class="scale-l" aria-hidden="true"><span class="num">0</span><span>khung là mục tiêu</span><span class="num">21</span></div>
+  </div>
+  <div class="sections">
+    <section class="sec" aria-labelledby="p-training"><span class="icbox"><i data-ic="dumbbell"></i></span><div class="body-col">
+      <h3 id="p-training">Tập luyện</h3>
+      <div class="rx" data-part="prescription">
+        <p class="rx-title">Đi bộ nhanh <span class="num">25–30</span> phút</p>
+        <dl><div class="wide"><dt>Cường độ</dt><dd class="num">Vùng 2 · 119–137 nhịp/phút</dd></div>
+            <div class="wide"><dt>Strain mục tiêu cả ngày</dt><dd class="num c-strain">13,7–16,7</dd></div></dl>
+      </div>
+      <ul class="lines body"><li>Còn thiếu <span class="num">125</span> phút cường độ để đạt <span class="num">300</span> phút tuần này.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Buổi sáng đã tập, Strain hôm nay vẫn dưới mục tiêu.</p>
+        <div class="figs"><span class="fig"><span class="l">Strength Training</span><span class="v num">8,2</span></span>
+          <span class="fig"><span class="l">Quan 2 Walking</span><span class="v num">0,7</span></span>
+          <span class="fig"><span class="l">Hồi phục sáng nay</span><span class="v num">93%</span></span>
+          <span class="fig"><span class="l">Cường độ tuần</span><span class="v num">175/300 phút</span></span></div></div>
+    </div></section>
+  </div>
+  <p class="adv-foot"><span>Viết theo luật · <span class="num">18:10</span></span><span>Không thay lời khuyên của bác sĩ</span></p>
+</section>
+</main>
+<script>
+Kit.todayTop({ dateLabel: "Hôm nay, 12/12", synced: "Cập nhật lúc 18:02", rings: [
+  { name: "Giấc ngủ", value: 90, display: "90", color: "#a68cff", band: "Rất tốt" },
+  { name: "Hồi phục", value: 93, display: "93", color: "#3ee08f", band: "Hồi phục tốt", link: true },
+  { name: "Năng lượng", value: 20, display: "20", color: "#ff5a5a", band: "Cần nghỉ" },
+  { name: "Strain", value: 11.2, max: 21, display: "11,2", color: "#4fa8ff", band: "Vừa", link: true } ] });
+Kit.frame({ time: "18:10", tab: "today" });
+</script></body></html>

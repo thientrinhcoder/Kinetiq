@@ -26,3 +26,5 @@ export function readAdviceWriterConfig(env: NodeJS.ProcessEnv = process.env): Ad
 export * from "./daily/number-guard.js";
 export * from "./daily/write-advice.js";
 export * from "./messages/morning-message.js";
+export * from "./weekly/build-weekly-summary.js";
+export * from "./messages/weekly-message.js";

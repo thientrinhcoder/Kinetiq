@@ -1,7 +1,7 @@
 ---
 phase: 6
 title: "Tổng kết tuần và cảnh báo chủ động"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [1, 4]
