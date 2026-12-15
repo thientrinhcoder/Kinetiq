@@ -29,3 +29,5 @@ export * from "./recommend/stress-energy.js";
 export * from "./recommend/prescription.js";
 export * from "./recommend/safety.js";
 export * from "./recommend/safety-copy.js";
+export * from "./habit-impact.js";
+export * from "./habit-impact-copy.js";

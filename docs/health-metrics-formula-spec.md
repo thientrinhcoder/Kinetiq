@@ -683,6 +683,8 @@ sau thấp hơn trung bình 9 ms." Không nói nhân quả.
 - Bỏ `sick` (là trạng thái, đã vào điểm trực tiếp ở §2, §4.3, §6.5). Bỏ kiểu `scale` và `note`.
 - Nhóm "Không" chỉ gồm ngày `journal_days.status = 'filled'` mà không có entry của mục đó. Ngày `skipped` hoặc chưa ghi
   không vào nhóm nào.
+- Nhóm "Không" của một mục chỉ gồm ngày không sớm hơn ngày tạo mục (`journal_items.created_at` theo ngày lịch
+  Asia/Ho_Chi_Minh); ngày `filled` trước đó không vào nhóm nào. Nhóm "Có" không đổi vì có entry tức là mục đã tồn tại.
 - Sáng D + 1: Hồi phục và Giấc ngủ lấy từ `scores` của ngày D + 1; HRV là HRV đêm của sáng D + 1. Sáng D + 1 thiếu số
   đo của chỉ số nào thì bỏ mẫu đó cho riêng chỉ số đó.
 - Hạt giống bootstrap: PRNG có hạt giống từ `(user_id, item_id, ngày tính)`, nên cùng đầu vào cho cùng khoảng tin cậy.
