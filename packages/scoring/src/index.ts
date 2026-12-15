@@ -31,3 +31,4 @@ export * from "./recommend/safety.js";
 export * from "./recommend/safety-copy.js";
 export * from "./habit-impact.js";
 export * from "./habit-impact-copy.js";
+export * from "./algo-version-pick.js";

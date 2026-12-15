@@ -13,3 +13,4 @@ export * from "./schedule/fan-out.js";
 export * from "./schedule/register.js";
 export * from "./schedule/slots.js";
 export * from "./sync/strain-input.js";
+export * from "./habits/habit-impact-input.js";

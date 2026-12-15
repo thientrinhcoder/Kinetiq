@@ -7,7 +7,7 @@ import {
   type ScoreRow,
 } from "@kinetiq/contracts";
 import type { scores } from "@kinetiq/db";
-import { ALGO_VERSION, calibrationStage } from "@kinetiq/scoring";
+import { ALGO_VERSION, calibrationStage, pickAlgoVersion } from "@kinetiq/scoring";
 
 /*
  * Hàm thuần dùng chung của `GET /api/scores/:date` và `GET /api/today`: chọn phiên bản công thức để đọc,
@@ -17,33 +17,8 @@ import { ALGO_VERSION, calibrationStage } from "@kinetiq/scoring";
 /** Cửa sổ đếm ngày có dữ liệu cho `calibration.daysCollected` (Spec §2: nền 28 ngày). */
 export const DATA_WINDOW_DAYS = 28;
 
-function semverParts(version: string): number[] {
-  return version.split(".").map((part) => Number.parseInt(part, 10) || 0);
-}
-
-/** So sánh semver theo từng số (`1.10.0` mới hơn `1.9.0`); âm khi `a` cũ hơn `b`. */
-export function compareSemver(a: string, b: string): number {
-  const x = semverParts(a);
-  const y = semverParts(b);
-  for (let index = 0; index < Math.max(x.length, y.length); index += 1) {
-    const diff = (x[index] ?? 0) - (y[index] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
-/**
- * Phiên bản để đọc trong các phiên bản đã có của một ngày: `current` nếu có, không thì phiên bản mới
- * nhất. Chưa có phiên bản nào thì `null`.
- */
-export function pickAlgoVersion(available: Iterable<string>, current: string): string | null {
-  let newest: string | null = null;
-  for (const version of available) {
-    if (version === current) return current;
-    if (newest === null || compareSemver(version, newest) > 0) newest = version;
-  }
-  return newest;
-}
+// Chọn phiên bản công thức dùng chung với worker, nằm ở `@kinetiq/scoring`.
+export { compareSemver, pickAlgoVersion } from "@kinetiq/scoring";
 
 const STAGE_RANGE = {
   learning: { min: 0, max: 6 },
