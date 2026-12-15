@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DayAdviceSchema, IntensityWeekSchema, RecommendationAlertSchema } from "./advice.js";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import {
   EnergyBandSchema,
@@ -9,6 +10,9 @@ import {
 } from "./derived.js";
 import { RecoveryZoneSchema, ScoreCalibrationSchema, recoveryZoneOf } from "./score-common.js";
 import { LoadBandSchema, ScoreFlagSchema } from "./scores.js";
+
+// `RecommendationAlertSchema` sống ở `advice.ts`; xuất lại ở đây cho các tệp đang import từ `./today.js`.
+export { RecommendationAlertSchema };
 
 const score100 = z.number().int().min(0).max(100);
 
@@ -213,42 +217,10 @@ export const RecommendationItemSchema = z
   .meta({ id: "RecommendationItem" });
 export type RecommendationItem = z.infer<typeof RecommendationItemSchema>;
 
-/** Cảnh báo đang bật (Spec §9) kèm chuỗi số đã kích hoạt, ví dụ HRV `[58, 52, 49]`; dấu hiệu ốm không có chuỗi. */
-export const RecommendationAlertSchema = z
-  .object({
-    code: z.enum(["illness", "hrv_low_streak", "rhr_high_streak", "resp_high"]),
-    series: z.array(z.number()),
-    unit: z.enum(["ms", "bpm", "brpm"]).nullable(),
-    /** Nền cá nhân cùng đơn vị với `series` (HRV theo ms, không phải ln); `null` với dấu hiệu ốm. */
-    baseline: z.number().nullable(),
-    /** Số dấu hiệu lệch nền cùng ngày của `illness` (2–4); vắng ở mã khác và ở phản hồi cũ. */
-    signCount: z.number().int().min(2).max(4).optional(),
-  })
-  .meta({ id: "RecommendationAlert" });
-
 /** Luật đã bỏ qua vì thiếu đầu vào, kèm lý do để E8 và người kiểm thử đọc được. */
 export const RecommendationSkippedSchema = z
   .object({ rule: z.string().min(1), reason: z.string().min(1) })
   .meta({ id: "RecommendationSkipped" });
-
-/**
- * Mục tiêu phút cường độ tuần của Garmin (Spec §10.5): `doneMin` = Σ (phút vừa + 2 × phút mạnh) từ đầu tuần
- * (thứ Hai) tới hết ngày đang xem; `remainingMin = max(0, goalMin − doneMin)`.
- */
-export const IntensityWeekSchema = z
-  .object({
-    /** Thứ Hai đầu tuần chứa ngày đang xem. */
-    weekStart: LocalDateSchema,
-    goalMin: z.number().int().positive(),
-    doneMin: z.number().int().nonnegative(),
-    remainingMin: z.number().int().nonnegative(),
-  })
-  .refine((w) => w.remainingMin === Math.max(0, w.goalMin - w.doneMin), {
-    message: "remainingMin phải bằng max(0, goalMin − doneMin)",
-    path: ["remainingMin"],
-  })
-  .meta({ id: "IntensityWeek" });
-export type IntensityWeek = z.infer<typeof IntensityWeekSchema>;
 
 /**
  * Dữ kiện luật thở chậm (Spec §10.6): Căng thẳng tự tính hôm qua so với nền 28 ngày (μ + 1σ). Ngưỡng
@@ -429,6 +401,12 @@ export const TodayResponseSchema = z
     kinetiqEnergy: TodayEnergySchema.nullable().optional(),
     /** Căng thẳng trung bình hôm qua; vắng ở API cũ, `null` khi hôm qua không có mẫu nào được tính. */
     stressYesterday: TodayStressYesterdaySchema.nullable().optional(),
+    /**
+     * Lời khuyên theo khung giờ (Spec §10.8); vắng ở API cũ, `null` khi chưa dựng được. `recommendation` giữ nguyên
+     * cho client cũ. Từ 00:00 tới 06:59 của hôm nay, `advice` là tổng kết `evening` của hôm qua nên `advice.date`
+     * có thể sớm hơn `date` một ngày.
+     */
+    advice: DayAdviceSchema.nullable().optional(),
   })
   .meta({ id: "TodayResponse" });
 export type TodayResponse = z.infer<typeof TodayResponseSchema>;

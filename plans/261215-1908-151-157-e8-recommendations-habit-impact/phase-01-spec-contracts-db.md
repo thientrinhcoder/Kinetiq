@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Spec, hợp đồng, migration"
-status: pending
+status: completed
 priority: P1
 effort: "1 ngày"
 dependencies: []
@@ -77,15 +77,15 @@ Các hợp đồng khác:
 - `notification_prefs.weekly_summary_time time not null default '21:00'`.
 
 ## Steps
-1. Viết `it.todo` cho từng schema (ca thường, biên, lỗi), ví dụ:
+- [x] 1. Viết `it.todo` cho từng schema (ca thường, biên, lỗi), ví dụ:
    - `it.todo("morning thiếu phần stress thì schema từ chối")`
    - `it.todo("intensity rpe không có bpm")`
    - `it.todo("injuries note 81 ký tự bị từ chối")`
-2. Viết Spec và tài liệu. Viết hợp đồng, schema DB, sinh migration, thêm khối RLS.
-3. Sao lưu DB thật trước khi áp migration (chỉ áp trên DB thử ở phase này):
+- [x] 2. Viết Spec và tài liệu. Viết hợp đồng, schema DB, sinh migration, thêm khối RLS.
+- [x] 3. Sao lưu DB thật trước khi áp migration (chỉ áp trên DB thử ở phase này):
    `docker exec kinetiq-postgres pg_dump -U postgres -Fc kinetiq > data/db-backups/kinetiq-261215-pre-0023.dump`.
-4. Tạo DB thử `kinetiq_e8_base`, chạy `migrate`, `rls:check`, rồi `isolation:check` (fixture bốn bảng mới).
-5. Chạy `pnpm -r typecheck test lint build`, rồi commit.
+- [x] 4. Tạo DB thử `kinetiq_e8_base`, chạy `migrate`, `rls:check`, rồi `isolation:check` (fixture bốn bảng mới).
+- [x] 5. Chạy `pnpm -r typecheck test lint build`, rồi commit.
 
 ## Kịch bản manual test
 | Mã | Ca | Mong đợi |
@@ -93,6 +93,11 @@ Các hợp đồng khác:
 | MT-E8-DB-01 | `rls:check` trên `kinetiq_e8_base` | 4 bảng mới có ENABLE + FORCE + 4 policy |
 | MT-E8-DB-02 | Ghi `agent_profiles.conditions = '{flu}'` bằng psql | CHECK từ chối |
 | MT-E8-DB-03 | Người A `select * from recommendations` khi chỉ người B có dòng | 0 dòng |
+
+## Trạng thái
+Xong 15/12/2026. DB thử `kinetiq_e8_base` (migrate 0000–0023, `rls:check` đạt 27 bảng, `isolation:check` 239/239);
+DB thật `kinetiq` chưa migrate, đã sao lưu ở `data/db-backups/kinetiq-261215-pre-0023.dump` của checkout chính.
+Tên export, lệnh đã chạy và quyết định nhỏ: [báo cáo](../reports/fullstack-dev-261215-e8-phase-01.md).
 
 ## Tiêu chí xong
 - Hợp đồng export từ `@kinetiq/contracts`.

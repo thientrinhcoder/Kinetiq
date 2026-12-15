@@ -1,0 +1,29 @@
+{
+  "name": "@kinetiq/agent",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Trợ lý viết lời khuyên, tổng kết tuần và chữ tin nhắn từ số do công thức tính",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@kinetiq/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@kinetiq/contracts": "workspace:*"
+  }
+}

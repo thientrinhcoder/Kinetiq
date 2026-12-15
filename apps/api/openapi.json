@@ -6305,6 +6305,16 @@
                 "type": "null"
               }
             ]
+          },
+          "advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -6956,13 +6966,7 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string",
-            "enum": [
-              "illness",
-              "hrv_low_streak",
-              "rhr_high_streak",
-              "resp_high"
-            ]
+            "$ref": "#/components/schemas/RecommendationAlertCode"
           },
           "series": {
             "type": "array",
@@ -6977,7 +6981,8 @@
                 "enum": [
                   "ms",
                   "bpm",
-                  "brpm"
+                  "brpm",
+                  "pct"
                 ]
               },
               {
@@ -7004,6 +7009,17 @@
           "baseline"
         ],
         "additionalProperties": false
+      },
+      "RecommendationAlertCode": {
+        "type": "string",
+        "enum": [
+          "illness",
+          "hrv_low_streak",
+          "rhr_high_streak",
+          "resp_high",
+          "rhr_very_high",
+          "spo2_low"
+        ]
       },
       "IntensityWeek": {
         "type": "object",
@@ -7306,6 +7322,606 @@
           "lowWear"
         ],
         "additionalProperties": false
+      },
+      "DayAdvice": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "window": {
+            "$ref": "#/components/schemas/AdviceWindow"
+          },
+          "availableWindows": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceWindow"
+            }
+          },
+          "source": {
+            "$ref": "#/components/schemas/AdviceSource"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "algoVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationAlert"
+            }
+          },
+          "safety": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafetyApplied"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceSection"
+            }
+          },
+          "prescription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPrescription"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EveningSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "window",
+          "availableWindows",
+          "source",
+          "generatedAt",
+          "algoVersion",
+          "headline",
+          "alerts",
+          "safety",
+          "sections",
+          "prescription",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "AdviceWindow": {
+        "type": "string",
+        "enum": [
+          "morning",
+          "training",
+          "evening"
+        ]
+      },
+      "AdviceSource": {
+        "type": "string",
+        "enum": [
+          "rules",
+          "llm"
+        ]
+      },
+      "SafetyApplied": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SafetyRuleCode"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyRuleCode": {
+        "type": "string",
+        "enum": [
+          "hr_medication",
+          "condition_cardio",
+          "condition_diabetes",
+          "condition_asthma",
+          "pregnancy",
+          "under_18",
+          "injury_knee",
+          "injury_ankle",
+          "injury_lower_back",
+          "injury_shoulder",
+          "injury_wrist",
+          "injury_other"
+        ]
+      },
+      "AdviceSection": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AdviceSectionKind"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reason": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "figures": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AdviceFigure"
+                }
+              }
+            },
+            "required": [
+              "text",
+              "figures"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "lines",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "AdviceSectionKind": {
+        "type": "string",
+        "enum": [
+          "training",
+          "nutrition",
+          "sleep",
+          "recovery",
+          "stress",
+          "habits"
+        ]
+      },
+      "AdviceFigure": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "unit",
+          "display"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingPrescription": {
+        "type": "object",
+        "properties": {
+          "sport": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "durationMin": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "max": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "intensity": {
+            "$ref": "#/components/schemas/TrainingIntensity"
+          },
+          "targetStrain": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 21
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 21
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strainSoFar": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 21
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sport",
+          "label",
+          "durationMin",
+          "intensity",
+          "targetStrain",
+          "strainSoFar"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingIntensity": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "hr"
+              },
+              "zone": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "bpm": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "mode",
+              "zone",
+              "bpm"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "const": "rpe"
+              },
+              "zone": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "rpe": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "additionalProperties": false
+              },
+              "talkTest": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mode",
+              "zone",
+              "rpe",
+              "talkTest"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "type": "object"
+      },
+      "EveningSummary": {
+        "type": "object",
+        "properties": {
+          "strain": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 21
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 21
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "max": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 21
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "target"
+            ],
+            "additionalProperties": false
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "intensityWeek": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntensityWeek"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stressAvg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "energyNow": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "durationMin": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "strain": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 21
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "durationMin",
+                "strain"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "journal": {
+            "$ref": "#/components/schemas/EveningJournalState"
+          },
+          "bedtime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "figures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceFigure"
+            }
+          }
+        },
+        "required": [
+          "strain",
+          "steps",
+          "intensityWeek",
+          "stressAvg",
+          "energyNow",
+          "activities",
+          "journal",
+          "bedtime",
+          "figures"
+        ],
+        "additionalProperties": false
+      },
+      "EveningJournalState": {
+        "type": "string",
+        "enum": [
+          "filled",
+          "skipped",
+          "missing"
+        ]
       },
       "MetricCatalogResponse": {
         "type": "object",
@@ -8313,13 +8929,7 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string",
-            "enum": [
-              "illness",
-              "hrv_low_streak",
-              "rhr_high_streak",
-              "resp_high"
-            ]
+            "$ref": "#/components/schemas/RecommendationAlertCode"
           },
           "series": {
             "type": "array",
@@ -8334,7 +8944,8 @@
                 "enum": [
                   "ms",
                   "bpm",
-                  "brpm"
+                  "brpm",
+                  "pct"
                 ]
               },
               {
