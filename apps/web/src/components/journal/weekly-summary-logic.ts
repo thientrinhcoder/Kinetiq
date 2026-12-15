@@ -16,8 +16,8 @@ import { fullDate, shortDate } from "./journal-logic";
 
 export const WEEKLY_SUMMARY_ANCHOR = "tong-ket-tuan";
 export const WEEKLY_SUMMARY_TITLE = "Tổng kết tuần";
-/** Chưa có tuần nào đã lưu: tổng kết chạy Chủ nhật theo giờ đặt, mặc định 21:00. */
-export const FIRST_WEEKLY_SUMMARY_NOTE = `Tổng kết đầu tiên vào Chủ nhật ${DEFAULT_WEEKLY_SUMMARY_TIME}`;
+/** Chưa có tuần nào đã lưu: tổng kết chạy Chủ Nhật theo giờ đặt, mặc định 21:00. */
+export const FIRST_WEEKLY_SUMMARY_NOTE = `Tổng kết đầu tiên vào Chủ Nhật ${DEFAULT_WEEKLY_SUMMARY_TIME}`;
 const DAYS_PER_WEEK = 7;
 
 /** `07/12–13/12/2026`; tuần vắt qua năm thì ghi năm ở cả hai đầu. */

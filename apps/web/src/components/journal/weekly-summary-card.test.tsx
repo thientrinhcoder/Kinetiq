@@ -40,10 +40,10 @@ describe("thẻ Tổng kết tuần", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Không có tuần sau"|aria-label="Không có tuần sau"[^>]*disabled=""/);
   });
 
-  it("chưa có tuần nào thì hiện `Tổng kết đầu tiên vào Chủ nhật 21:00`", () => {
+  it("chưa có tuần nào thì hiện `Tổng kết đầu tiên vào Chủ Nhật 21:00`", () => {
     const html = renderToStaticMarkup(<WeeklySummaryCard state={{ status: "ready", summaries: [] }} onRetry={noop} />);
     expect(text(html)).toContain("Tổng kết tuần");
-    expect(text(html)).toContain("Tổng kết đầu tiên vào Chủ nhật 21:00");
+    expect(text(html)).toContain("Tổng kết đầu tiên vào Chủ Nhật 21:00");
   });
 
   it("lỗi hiện `Không tải được tổng kết tuần` với nút Thử lại", () => {

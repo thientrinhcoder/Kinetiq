@@ -55,8 +55,8 @@ describe("đầu thẻ", () => {
       "07/12–13/12/2026 · lưu Chủ Nhật 21:00",
     );
   });
-  it("chưa có tuần nào thì hẹn tổng kết đầu tiên vào Chủ nhật 21:00", () => {
-    expect(FIRST_WEEKLY_SUMMARY_NOTE).toBe("Tổng kết đầu tiên vào Chủ nhật 21:00");
+  it("chưa có tuần nào thì hẹn tổng kết đầu tiên vào Chủ Nhật 21:00", () => {
+    expect(FIRST_WEEKLY_SUMMARY_NOTE).toBe("Tổng kết đầu tiên vào Chủ Nhật 21:00");
   });
 });
 
