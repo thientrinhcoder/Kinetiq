@@ -1,0 +1,269 @@
+{
+  "advice-morning@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 617,
+      "tabbarTop": 776
+    },
+    "cardHeight": 1874,
+    "pageHeight": 2380
+  },
+  "advice-training@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 670,
+    "pageHeight": 1176
+  },
+  "advice-evening@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 750,
+    "pageHeight": 1256
+  },
+  "advice-fallback@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 747,
+      "tabbarTop": 776
+    },
+    "cardHeight": 1476,
+    "pageHeight": 1982
+  },
+  "advice-alert-safety@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "cardHeight": 1654,
+    "pageHeight": 2160
+  },
+  "advice-states@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "pageHeight": 1941
+  },
+  "safety-profile-card@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1221
+  },
+  "safety-profile-form@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1876
+  },
+  "habit-impact@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1554
+  },
+  "habit-impact-insufficient@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1554
+  },
+  "habit-impact-empty@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 874
+  },
+  "weekly-summary@402": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1391
+  },
+  "advice-morning@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 617,
+      "tabbarTop": 776
+    },
+    "cardHeight": 1874,
+    "pageHeight": 2380
+  },
+  "advice-training@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 670,
+    "pageHeight": 1176
+  },
+  "advice-evening@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 750,
+    "pageHeight": 1256
+  },
+  "advice-fallback@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 747,
+      "tabbarTop": 776
+    },
+    "cardHeight": 1476,
+    "pageHeight": 1982
+  },
+  "advice-alert-safety@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "cardHeight": 1654,
+    "pageHeight": 2160
+  },
+  "advice-states@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "pageHeight": 1941
+  },
+  "safety-profile-card@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1221
+  },
+  "safety-profile-form@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1876
+  },
+  "habit-impact@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1554
+  },
+  "habit-impact-insufficient@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1554
+  },
+  "habit-impact-empty@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 874
+  },
+  "weekly-summary@402-reduced": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1391
+  },
+  "advice-morning@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 614,
+      "tabbarTop": 834
+    },
+    "cardHeight": 1838,
+    "pageHeight": 2341
+  },
+  "advice-training@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 670,
+    "pageHeight": 1173
+  },
+  "advice-evening@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "cardHeight": 750,
+    "pageHeight": 1253
+  },
+  "advice-fallback@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "firstSectionLineBottom": {
+      "y": 726,
+      "tabbarTop": 834
+    },
+    "cardHeight": 1404,
+    "pageHeight": 1907
+  },
+  "advice-alert-safety@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "cardHeight": 1636,
+    "pageHeight": 2139
+  },
+  "advice-states@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [
+      "sr-only"
+    ],
+    "pageHeight": 1893
+  },
+  "safety-profile-card@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1218
+  },
+  "safety-profile-form@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1839
+  },
+  "habit-impact@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1535
+  },
+  "habit-impact-insufficient@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1535
+  },
+  "habit-impact-empty@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 932
+  },
+  "weekly-summary@430": {
+    "hScroll": false,
+    "smallTargets": [],
+    "clipped": [],
+    "pageHeight": 1370
+  }
+}

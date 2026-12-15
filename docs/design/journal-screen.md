@@ -27,6 +27,9 @@ Cà phê 1 tách, Rượu bia, Giãn cơ, Ốm / mệt, Năng lượng, Nước)
 | Nút **Ghi nhật ký** cuối màn Hôm nay | `/nhat-ky` | Có sẵn ([`today-screen.md`](today-screen.md) mục 6.3), không đổi |
 | Lịch sử, chạm một ngày | `/nhat-ky?ngay=2026-12-12` | Form của ngày đó |
 | Màn Tôi, dòng **Danh mục nhật ký** | `/toi/nhat-ky` | Lối vào mới, mục 3.6 |
+| `/nhat-ky`, dòng **Thói quen và sức khoẻ** | `/nhat-ky/thoi-quen` | E8, mục 12 và [`habit-impact.md`](habit-impact.md) |
+| Thẻ khuyến nghị, phần Thói quen | `/nhat-ky/thoi-quen` | E8, [`advice-card.md`](advice-card.md) mục 4.1 |
+| Thẻ khuyến nghị khung tối, nút **Ghi ngay** | `/nhat-ky` | E8, [`evening-summary.md`](evening-summary.md) mục 4 |
 | `/nhat-ky`, nút **Danh mục** cạnh `h1` | `/toi/nhat-ky` | |
 | Tự hiện (`JournalPromptHost`) | Tấm trượt trên màn đang mở | Form tối (mục 4) hoặc điền bù (mục 5) |
 
@@ -503,3 +506,24 @@ thấy, nên vẫn lưu được không cần cuộn.
 - [ ] Mỗi màn một `h1`, một nút `primary` nhìn thấy; tấm có `role="dialog"` và tên.
 - [ ] Đang lưu, lỗi lưu, ngoại tuyến, danh mục trống, gợi ý danh mục mặc định đều có giao diện như mục 4.5, 4.2.
 - [ ] Giảm chuyển động: công tắc và tấm không trượt, nội dung đủ.
+
+## 12. Tổng kết tuần và tác động thói quen (E8, 15/12/2026)
+
+Thứ tự khối của `/nhat-ky` sau E8:
+
+| # | Khối | Đặc tả |
+|---|---|---|
+| 1 | `h1` **Nhật ký** + nút **Danh mục** | Mục 1 |
+| 2 | Thẻ điền bù (khi có) | Mục 5.2 |
+| 3 | Form nhật ký hôm nay + thanh Lưu dính | Mục 4 |
+| 4 | Thẻ **Tổng kết tuần** `#tong-ket-tuan` (khi có ít nhất một tuần) | [`weekly-summary.md`](weekly-summary.md) |
+| 5 | `ListGroup` một dòng **Thói quen và sức khoẻ** → `/nhat-ky/thoi-quen` | [`habit-impact.md`](habit-impact.md) mục 1 |
+| 6 | Lịch sử 14 ngày | Mục 6 |
+
+- Tổng kết tuần và dòng Thói quen nằm **sau** form để form vẫn là việc chính của trang (thanh Lưu dính không đổi), và
+  **trước** lịch sử vì chúng là kết quả của các ngày đã ghi. Thanh Lưu dính che đáy vùng nhìn thấy, nên khối 4–6 cần cuộn
+  qua form như lịch sử hiện nay.
+- Màn mới `/nhat-ky/thoi-quen`: `BackLink` `‹ Nhật ký`, `h1` **Thói quen và sức khoẻ**; không tự hiện tấm form tối (host
+  đã bỏ qua mọi đường dẫn bắt đầu bằng `/nhat-ky`, mục 1).
+- Thanh đáy giữ mục **Nhật ký** sáng ở cả `/nhat-ky/thoi-quen`.
+- Mục riêng tư không bao giờ xuất hiện ở màn tác động thói quen, tổng kết tuần hay tin Telegram.

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hôm nay · tổng kết ngày · Kinetiq</title>
+<!-- Khung tối lúc 21:30 ngày 12/12/2026, số thật: Strain 11,2 / mục tiêu 13,7–16,7; 6.442 bước; phút cường độ tuần
+     175/300; Căng thẳng TB 47 (derived_days stress); Năng lượng 34 (derived_days energy, atBed); hai buổi tập; chưa ghi
+     nhật ký (journal_days trống); giờ ngủ 22:30 cho nhu cầu 8g30p (scores.sleep 12/12). -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+</head><body><main>
+<section class="card" id="khuyen-nghi" aria-labelledby="khuyen-nghi-tieu-de" data-slot="advice" data-window="evening">
+  <div class="adv-head"><h2 id="khuyen-nghi-tieu-de">Tổng kết hôm nay</h2>
+    <span class="badge good"><i data-ic="circlecheck" class="s14"></i>Hồi phục tốt</span></div>
+  <nav class="seg" aria-label="Khung giờ của lời khuyên">
+    <a href="?khung=sang">Sáng <span class="t num">07:00</span></a>
+    <a href="?khung=chieu">Chiều <span class="t num">16:00</span></a>
+    <a href="?khung=toi" aria-current="page">Tối <span class="t num">21:00</span></a>
+  </nav>
+  <p class="headline">Strain 11,2, dưới mục tiêu 13,7</p>
+  <dl class="tiles" data-part="summary">
+    <div class="tile span2"><dt class="k">Strain</dt>
+      <dd class="row" style="align-items:baseline;gap:6px"><span class="n num c-strain">11,2</span><span class="footnote muted">mục tiêu <span class="num">13,7–16,7</span> · chưa đạt</span></dd>
+      <dd class="progress" style="margin-top:6px" role="img" aria-label="Strain 11,2 trên thang 21, mục tiêu từ 13,7 đến 16,7, chưa đạt"><span class="fill" style="width:53.3%;background:var(--strain)"></span><span class="band" style="left:65.2%;width:14.3%"></span></dd></div>
+    <div class="tile"><dt class="k">Bước</dt><dd class="n num">6.442</dd></div>
+    <div class="tile"><dt class="k">Phút cường độ tuần</dt><dd class="n num">175<span class="footnote muted">/300</span></dd><dd class="s">còn <span class="num">125</span> phút</dd></div>
+    <div class="tile"><dt class="k">Căng thẳng trung bình</dt><dd class="n num">47</dd><dd class="s">Thấp</dd></div>
+    <div class="tile"><dt class="k">Năng lượng (Kinetiq)</dt><dd class="n num">34</dd><dd class="s">Đang cạn</dd></div>
+  </dl>
+  <section class="stack" style="gap:6px" aria-labelledby="hd-tieu-de">
+    <h3 id="hd-tieu-de" class="footnote semi muted">Hoạt động trong ngày</h3>
+    <ul class="stack">
+      <li class="row" style="min-height:44px;gap:12px"><span class="icbox" style="width:32px;height:32px;border-radius:10px;background:var(--raised);color:var(--muted);display:flex;align-items:center;justify-content:center"><i data-ic="dumbbell"></i></span>
+        <span class="stack" style="flex:1"><span class="body">Strength Training</span><span class="footnote muted num">09:17 · 1g33p</span></span>
+        <span class="stack" style="align-items:flex-end"><span class="body semi num c-strain">8,2</span><span class="caption muted">Strain</span></span></li>
+      <li class="row" style="min-height:44px;gap:12px"><span class="icbox" style="width:32px;height:32px;border-radius:10px;background:var(--raised);color:var(--muted);display:flex;align-items:center;justify-content:center"><i data-ic="footprints"></i></span>
+        <span class="stack" style="flex:1"><span class="body">Quan 2 Walking</span><span class="footnote muted num">17:30 · 17p</span></span>
+        <span class="stack" style="align-items:flex-end"><span class="body semi num c-strain">0,7</span><span class="caption muted">Strain</span></span></li>
+    </ul>
+  </section>
+  <div class="row" style="gap:12px;align-items:flex-start;border-top:1px solid var(--border);padding-top:12px" data-part="bedtime">
+    <span style="width:32px;height:32px;border-radius:10px;background:var(--raised);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i data-ic="bed"></i></span>
+    <p class="body" style="padding-top:4px">Nên đi ngủ lúc <span class="num semi">22:30</span> để đủ <span class="num">8g30p</span>.</p></div>
+  <div class="notice neutral" data-part="journal" style="align-items:center">
+    <i data-ic="notebook"></i>
+    <div class="stack" style="flex:1"><p class="footnote semi">Chưa ghi nhật ký hôm nay</p><p class="footnote muted">Ghi trước khi ngủ để sáng mai có so sánh thói quen.</p></div>
+    <a class="btn secondary sm" href="/nhat-ky">Ghi ngay</a></div>
+  <p class="adv-foot"><span>Viết theo luật · <span class="num">21:30</span></span><span>Không thay lời khuyên của bác sĩ</span></p>
+</section>
+</main>
+<script>
+Kit.todayTop({ dateLabel: "Hôm nay, 12/12", synced: "Cập nhật lúc 21:24", rings: [
+  { name: "Giấc ngủ", value: 90, display: "90", color: "#a68cff", band: "Rất tốt" },
+  { name: "Hồi phục", value: 93, display: "93", color: "#3ee08f", band: "Hồi phục tốt", link: true },
+  { name: "Năng lượng", value: 20, display: "20", color: "#ff5a5a", band: "Cần nghỉ" },
+  { name: "Strain", value: 11.2, max: 21, display: "11,2", color: "#4fa8ff", band: "Vừa", link: true } ] });
+Kit.frame({ time: "21:30", tab: "today" });
+</script></body></html>

@@ -46,7 +46,7 @@ giống trang hiện tại và `app-frame.md`). Mỗi khối mang `data-slot` đ
 | 1 | Bộ chọn ngày, cũng là `h1` | `date-stepper` | `IconButton` hoặc `Link` tô như `IconButton` ×2, `h1` | `fe-rings` |
 | 2 | Hàng đồng bộ | `sync` | `TodaySync` → `SyncButton` (đã có) | có sẵn |
 | 3 | Bốn vòng: Giấc ngủ, Hồi phục, Năng lượng, Strain | `score-row` | `ScoreRing size="sm"` ×2 (Hồi phục, Strain) bọc `Link`; `GarminSleepRing size="sm"` (Sleep Score Garmin) và `EnergyRing size="sm"` (Body Battery Garmin) không phải liên kết | `fe-rings` |
-| 4 | Thẻ khuyến nghị | `recommendation` | `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
+| 4 | Thẻ khuyến nghị theo khung giờ khi có `advice`; thẻ cũ khi `advice` vắng hoặc `null` (mục 11) | `advice` / `recommendation` | [`advice-card.md`](advice-card.md); thẻ cũ: `Card` + `RecoveryBadge` / `Badge` | `fe-cards` |
 | 4a | Thẻ Năng lượng (Kinetiq, mục 10) | `energy` | `Link` tô `cardVariants({ interactive: true })` + vòng `sm` | `fe-stress-energy` |
 | 5 | Chỉ số chính, lưới hai cột chín ô | `metrics` | `SectionHeader` + `MetricTile` ×9 | `fe-cards` |
 | 6 | Hoạt động trong ngày | `activities` | `SectionHeader` + `ListGroup` + `ListRow` | `fe-cards` |
@@ -576,3 +576,33 @@ Thẻ là một liên kết; tên đọc đủ một câu bằng `aria-label` (b
 
 Với đồng bộ lúc 14:02 trên dữ liệu thật, dòng cuối là `Cập nhật lúc 14:02` (ví dụ trong AC của story FE). Số
 của thẻ và của màn Stress và năng lượng cùng ngày, cùng giờ cập nhật phải trùng nhau (cùng dòng `derived_days`).
+
+## 11. Thẻ khuyến nghị theo khung giờ (E8, 15/12/2026)
+
+Khối 4 đổi thành thẻ khuyến nghị theo khung giờ khi `TodayResponse.advice` có giá trị; đặc tả đầy đủ ở
+[`advice-card.md`](advice-card.md) (khung sáng, chiều, bộ chọn, kê bài, dải an toàn, cảnh báo chủ động, bản lùi) và
+[`evening-summary.md`](evening-summary.md) (khung tối). `advice` vắng hoặc `null` thì giữ thẻ cũ ở mục 3; hai thẻ không
+bao giờ cùng hiện. Vị trí khối không đổi (sau bốn vòng, trước thẻ Năng lượng Kinetiq).
+
+### 11.1 Ảnh hưởng tới phép tính màn đầu (mục 2)
+
+Thẻ mới thêm bộ chọn khung (khối 54 = 44 + đệm 2 × 4 + viền 2, cộng `gap-3` 12) giữa hàng `h2` và headline, và đổi
+"dòng đầu `items`" thành dòng đầu của phần đầu tiên (khối kê bài hoặc dòng việc). Đo bằng Playwright trên mockup
+(`plans/261215-1908-151-157-e8-recommendations-habit-impact/design/measurements.json`):
+
+| Ca | 402×874: đáy dòng đầu / đỉnh thanh đáy | 430×932 |
+|---|---|---|
+| Khung sáng 12/12 (kê bài là dòng đầu) | 617 / 776 | 614 / 834 |
+| Bản lùi 15/12 (thêm khối "Chưa có dữ liệu đêm qua") | 747 / 776 | 726 / 834 |
+| Khung chiều, khung tối | thẻ cao 686 và 750; headline và khối Strain luôn ở màn đầu | 670 và 750 |
+
+Ca xấu nhất cũ (ba cảnh báo §9) cộng bộ chọn và dải an toàn sẽ đẩy dòng đầu xuống dưới thanh đáy ở 402×874; chấp nhận
+được vì cảnh báo là thông tin ưu tiên hơn (cùng lý do với ngoại lệ ở mục 2.4).
+
+### 11.2 Khác biệt so với thẻ cũ
+
+- `h2` theo khung: `Khuyến nghị sáng nay`, `Khuyến nghị chiều nay`, `Tổng kết hôm nay`, `Tổng kết hôm qua`, `Tổng kết Thứ Sáu, 11/12`.
+- Khối cảnh báo §9 (mục 3.4) chuyển lên đầu thẻ, trên hàng `h2`, và có thêm mức "Nên kiểm tra với bác sĩ".
+- Ngày cũ (`?ngay=`) chỉ có tổng kết ngày; không còn "khuyến nghị tính lại cho ngày đó".
+- Lời đọc của thẻ theo [`advice-card.md`](advice-card.md) mục 11; bảng mục 7 ở trên vẫn đúng cho bốn vòng, ô chỉ số và
+  dòng hoạt động.

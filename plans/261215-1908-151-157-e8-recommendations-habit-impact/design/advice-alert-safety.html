@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hôm nay · cảnh báo chủ động và hồ sơ an toàn · Kinetiq</title>
+<!-- CA DỰNG trên nền số thật 12/12/2026: admin chưa có hồ sơ an toàn và chưa từng có SpO2 khi ngủ dưới 90%.
+     Hồ sơ giả định: thuốc nhóm chẹn beta + chấn thương đầu gối ghi chú "đầu gối phải". Cảnh báo spo2_low giả định [89, 88].
+     Mục đích: cho FE thấy cảnh báo "khuyên đi khám" ở đầu thẻ, dải an toàn và kê bài theo thang gắng sức (RPE). -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+</head><body><main>
+<section class="card" id="khuyen-nghi" aria-labelledby="khuyen-nghi-tieu-de" data-slot="advice" data-window="morning">
+  <div class="notice doctor" data-part="alert"><i data-ic="stethoscope"></i>
+    <div class="stack" style="gap:2px"><p class="footnote semi">Nên kiểm tra với bác sĩ</p>
+      <p class="footnote" aria-hidden="true">SpO2 khi ngủ <span class="num">89% → 88%</span> hai đêm liền, dưới mức <span class="num">90%</span>.</p>
+      <p class="sr-only">SpO2 khi ngủ hai đêm gần nhất: 89 phần trăm, rồi 88 phần trăm, dưới mức 90.</p>
+      <p class="footnote">Đồng hồ đo ở cổ tay có sai số; hôm nay chỉ vận động nhẹ.</p></div></div>
+  <div class="adv-head"><h2 id="khuyen-nghi-tieu-de">Khuyến nghị sáng nay</h2>
+    <span class="badge good"><i data-ic="circlecheck" class="s14"></i>Hồi phục tốt</span></div>
+  <nav class="seg" aria-label="Khung giờ của lời khuyên">
+    <a href="?khung=sang" aria-current="page">Sáng <span class="t num">07:00</span></a>
+    <span class="locked" role="link" aria-disabled="true" aria-label="Chiều, mở lúc 16:00"><i data-ic="lock" class="s14"></i>Chiều <span class="t num">16:00</span></span>
+    <span class="locked" role="link" aria-disabled="true" aria-label="Tối, mở lúc 21:00"><i data-ic="lock" class="s14"></i>Tối <span class="t num">21:00</span></span>
+  </nav>
+  <p class="headline">Nên kiểm tra SpO2 với bác sĩ</p>
+  <div class="safety" data-part="safety"><i data-ic="shield"></i>
+    <div class="stack" style="flex:1"><p class="footnote semi">Đã điều chỉnh theo hồ sơ: đầu gối, thuốc ảnh hưởng nhịp tim</p>
+      <ul class="footnote muted"><li>Đầu gối phải: không chạy, nhảy; dừng nếu đau tăng.</li>
+        <li>Dùng mức gắng sức thay cho nhịp/phút.</li></ul>
+      <a class="btn ghost sm" style="align-self:flex-start;margin-left:-14px;margin-bottom:-10px" href="/toi#gioi-han">Xem hồ sơ an toàn<i data-ic="right" class="s16"></i></a></div></div>
+  <div class="sections">
+    <section class="sec" aria-labelledby="p-training"><span class="icbox"><i data-ic="dumbbell"></i></span><div class="body-col">
+      <h3 id="p-training">Hoạt động</h3>
+      <div class="rx" data-part="prescription"><p class="rx-title">Đi bộ nhẹ <span class="num">20–30</span> phút</p>
+        <dl><div class="wide"><dt>Cường độ</dt><dd>Gắng sức <span class="num">2–3/10</span> · vẫn nói chuyện được thành câu</dd></div>
+          <div><dt>Strain tối đa</dt><dd class="num c-strain">8,0</dd></div></dl></div>
+      <ul class="lines body"><li>Nghỉ tập cường độ tới khi đã hỏi bác sĩ.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Cảnh báo SpO2 đứng trước mọi luật tập.</p>
+        <div class="figs"><span class="fig"><span class="l">SpO2 đêm qua</span><span class="v num">88%</span></span>
+          <span class="fig"><span class="l">Đêm trước</span><span class="v num">89%</span></span>
+          <span class="fig"><span class="l">Hồi phục</span><span class="v num">93%</span></span></div></div>
+    </div></section>
+    <section class="sec" aria-labelledby="p-nutrition"><span class="icbox"><i data-ic="utensils"></i></span><div class="body-col">
+      <h3 id="p-nutrition">Dinh dưỡng và nước</h3>
+      <ul class="lines body"><li>Uống khoảng <span class="num">2.025</span> ml nước.</li><li>Ưu tiên bữa sáng đủ đạm.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Nước tính theo cân nặng, hôm nay không có buổi tập.</p>
+        <div class="figs"><span class="fig"><span class="l">Cân nặng 29/11</span><span class="v num">67,5 kg</span></span></div></div>
+    </div></section>
+    <section class="sec" aria-labelledby="p-sleep"><span class="icbox"><i data-ic="bed"></i></span><div class="body-col">
+      <h3 id="p-sleep">Giấc ngủ</h3>
+      <ul class="lines body"><li>Nên đi ngủ lúc <span class="num">22:30</span> để đủ <span class="num">8g30p</span>.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Nhu cầu ngủ cộng nợ ngủ.</p>
+        <div class="figs"><span class="fig"><span class="l">Ngủ đêm qua</span><span class="v num">9g05p</span></span><span class="fig"><span class="l">Nợ ngủ</span><span class="v num">1g33p</span></span></div></div>
+    </div></section>
+    <section class="sec" aria-labelledby="p-recovery"><span class="icbox"><i data-ic="battery"></i></span><div class="body-col">
+      <h3 id="p-recovery">Hồi phục</h3>
+      <ul class="lines body"><li>Hồi phục tốt, nhưng cảnh báo SpO2 vẫn được ưu tiên.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> HRV cao hơn nền 28 ngày.</p>
+        <div class="figs"><span class="fig"><span class="l">HRV đêm qua</span><span class="v num">64 ms</span></span><span class="fig"><span class="l">Nền HRV</span><span class="v num">54 ms</span></span></div></div>
+    </div></section>
+    <section class="sec" aria-labelledby="p-stress"><span class="icbox"><i data-ic="wind"></i></span><div class="body-col">
+      <h3 id="p-stress">Căng thẳng</h3>
+      <ul class="lines body"><li>Khung tập trung tốt <span class="num">10:14–13:14</span>.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Tính từ giờ dậy.</p>
+        <div class="figs"><span class="fig"><span class="l">Dậy lúc</span><span class="v num">08:14</span></span></div></div>
+    </div></section>
+    <section class="sec" aria-labelledby="p-habits"><span class="icbox"><i data-ic="listchecks"></i></span><div class="body-col">
+      <h3 id="p-habits">Thói quen</h3>
+      <ul class="lines body"><li>Chưa có thói quen nào đủ dữ liệu để thấy liên quan.</li></ul>
+      <div class="why"><p class="lead"><b>Vì sao:</b> Chưa có ngày nào ghi nhật ký.</p>
+        <div class="figs"><span class="fig"><span class="l">Ngày đã ghi, 90 ngày</span><span class="v num">0</span></span></div></div>
+    </div></section>
+  </div>
+  <p class="adv-foot"><span class="row" style="gap:4px"><i data-ic="sparkles" class="s14"></i>Viết bởi trợ lý · <span class="num">08:32</span></span><span>Không thay lời khuyên của bác sĩ</span></p>
+</section>
+</main>
+<script>
+Kit.todayTop({ dateLabel: "Hôm nay, 12/12", synced: "Cập nhật lúc 08:31", rings: [
+  { name: "Giấc ngủ", value: 90, display: "90", color: "#a68cff", band: "Rất tốt" },
+  { name: "Hồi phục", value: 93, display: "93", color: "#3ee08f", band: "Hồi phục tốt", link: true },
+  { name: "Năng lượng", value: 100, display: "100", color: "#2fa84f", band: "Dồi dào" },
+  { name: "Strain", value: 11.2, max: 21, display: "11,2", color: "#4fa8ff", band: "Vừa", link: true } ] });
+Kit.frame({ time: "08:40", tab: "today" });
+</script></body></html>
