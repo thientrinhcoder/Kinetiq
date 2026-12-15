@@ -26,3 +26,6 @@ export * from "./stress/stress.js";
 export * from "./energy/energy.js";
 export * from "./baseline-deviation.js";
 export * from "./recommend/stress-energy.js";
+export * from "./recommend/prescription.js";
+export * from "./recommend/safety.js";
+export * from "./recommend/safety-copy.js";
