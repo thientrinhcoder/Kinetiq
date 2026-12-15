@@ -7,6 +7,7 @@ import {
   ChangePasswordRequestSchema,
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
+  HabitImpactListResponseSchema,
   CreateJournalItemRequestSchema,
   CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
@@ -421,6 +422,15 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "409": errorResponse("CONFLICT: ngày đã có nhật ký nên không bỏ qua được"),
             ...journalCommon,
           },
+        },
+      },
+      "/api/me/journal/habit-impacts": {
+        get: {
+          operationId: "listHabitImpacts",
+          summary:
+            "Tác động thói quen 90 ngày kết thúc hôm nay (giờ Việt Nam): Hồi phục, HRV, Giấc ngủ sáng hôm sau giữa ngày có và không có mục; mục riêng tư không bao giờ có",
+          security: sessionSecurity,
+          responses: { "200": { description: "Mỗi mục được xét một dòng", ...json(HabitImpactListResponseSchema) }, ...journalCommon },
         },
       },
       "/api/me/journal/days/{date}/suggestion": {

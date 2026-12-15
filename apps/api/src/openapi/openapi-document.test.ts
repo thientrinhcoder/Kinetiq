@@ -57,7 +57,7 @@ describe("OpenAPI: kết quả xét nghiệm", () => {
 });
 
 describe("OpenAPI: nhật ký", () => {
-  it("có đủ 13 route /api/me/journal/*, đều yêu cầu phiên", async () => {
+  it("có đủ 14 route /api/me/journal/*, đều yêu cầu phiên", async () => {
     const { buildOpenApiDocument } = await import("./openapi-document.js");
     const paths = buildOpenApiDocument().paths ?? {};
     const operations = Object.entries(paths)
@@ -80,6 +80,7 @@ describe("OpenAPI: nhật ký", () => {
         "PUT /api/me/journal/days/{date}",
         "POST /api/me/journal/days/{date}/skip",
         "GET /api/me/journal/days/{date}/suggestion",
+        "GET /api/me/journal/habit-impacts",
       ].sort(),
     );
     for (const { op } of operations) expect(op.security?.length).toBeGreaterThan(0);

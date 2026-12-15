@@ -35,6 +35,7 @@ async function readItems(tx: UserTransaction, userId: string): Promise<HabitImpa
       kind: journalItems.kind,
       enabled: journalItems.enabled,
       isPrivate: journalItems.isPrivate,
+      createdAt: journalItems.createdAt,
     })
     .from(journalItems)
     .where(
@@ -48,7 +49,14 @@ async function readItems(tx: UserTransaction, userId: string): Promise<HabitImpa
     )
     .orderBy(asc(journalItems.sortOrder), asc(journalItems.createdAt), asc(journalItems.id));
   // Cột `category`, `kind` có CHECK theo đúng tập giá trị của hợp đồng; kết quả cuối vẫn qua schema.
-  return rows.map((r) => ({ ...r, category: r.category as JournalCategory, kind: r.kind as JournalItemKind, archived: false }));
+  // `createdOn`: ngày lịch giờ Việt Nam của lúc tạo mục, mốc bắt đầu của nhóm Không.
+  return rows.map(({ createdAt, ...r }) => ({
+    ...r,
+    category: r.category as JournalCategory,
+    kind: r.kind as JournalItemKind,
+    archived: false,
+    createdOn: todayInVietnam(createdAt),
+  }));
 }
 
 /**

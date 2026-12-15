@@ -25,7 +25,7 @@ habitImpacts(input: HabitImpactsInput): HabitImpactListResponse
 interface HabitImpactsInput {
   userId: string;
   today: string;                       // YYYY-MM-DD giờ Việt Nam; cửa sổ [today − 89, today]
-  items: HabitImpactItemInput[];       // { id, key, name, category, kind, enabled, isPrivate, archived }
+  items: HabitImpactItemInput[];       // { id, key, name, category, kind, enabled, isPrivate, archived, createdOn }
   days: HabitImpactDayInput[];         // { date, status: "filled" | "skipped" }
   entries: HabitImpactEntryInput[];    // { date, itemId }
   mornings: HabitImpactMorningInput[]; // { date (= D + 1), recovery, hrv, sleep }, null khi thiếu
@@ -54,14 +54,11 @@ interface HabitImpactsInput {
   `sql/grant-app-privileges.sql`), cổng 5214: 101 route, 241 lượt, tất cả đạt. Với route mới, A nhận 200 và thân không
   có dữ liệu của B; khách nhận 401. DB `kinetiq` thật không bị chạm.
 
-## Còn thiếu, ngoài phần file được giao
+## Bổ sung theo quyết định của điều phối
 
-- `apps/api/src/openapi/openapi-document.ts` chưa khai báo route mới, và test OpenAPI vẫn đếm 13 route nhật ký. Phase
-  hợp nhất cần thêm `GET /api/me/journal/habit-impacts` với `HabitImpactListResponseSchema`.
-- Manual test MT-E8-API-20…23 với nhật ký thật để lại cho phase kiểm chứng.
-
-## Câu hỏi còn mở
-
-- Ngày `filled` trước khi mục được tạo vẫn được tính vào nhóm Không, đúng như Spec. Với mục mới thêm, nhóm Không có thể
-  chứa cả những ngày người dùng chưa thể ghi mục đó. Có nên chỉ tính từ `journal_items.created_at` không? Việc này cần
-  chủ dự án quyết.
+- Nhóm Không của mỗi mục chỉ tính ngày `filled` từ ngày tạo mục trở đi. Ngày tạo là `journal_items.created_at` đổi sang
+  ngày lịch giờ Việt Nam, truyền vào trường `items[].createdOn` của `habitImpacts`; `readHabitImpactInput` đã điền
+  trường này. Nhóm Có giữ nguyên. Spec §10.7 có thêm một gạch đầu dòng ghi quy tắc này.
+- `openapi-document.ts` đã khai báo `GET /api/me/journal/habit-impacts` với `HabitImpactListResponseSchema`; test
+  OpenAPI giờ đếm 14 route nhật ký.
+- Còn lại: manual test MT-E8-API-20…23 với nhật ký thật để lại cho phase kiểm chứng.

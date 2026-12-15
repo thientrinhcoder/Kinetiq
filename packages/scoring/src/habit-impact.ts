@@ -30,6 +30,11 @@ export interface HabitImpactItemInput {
   enabled: boolean;
   isPrivate: boolean;
   archived: boolean;
+  /**
+   * Ngày tạo mục `YYYY-MM-DD` theo giờ Việt Nam. Ngày `filled` trước ngày này không vào nhóm Không: lúc đó người dùng
+   * chưa thể ghi mục. Nhóm Có không cần mốc này vì có entry tức là mục đã tồn tại.
+   */
+  createdOn: string;
 }
 
 /** Một ngày nhật ký đã có dòng; ngày không có dòng là chưa ghi. */
@@ -228,14 +233,17 @@ export function habitImpacts(input: HabitImpactsInput): HabitImpactListResponse 
   for (const item of input.items) {
     if (!isHabitImpactItem(item)) continue;
     const withDates = datesByItem.get(item.id) ?? new Set<string>();
+    let withoutDays = 0;
     const values = Object.fromEntries(HABIT_METRICS.map((m) => [m, { with: [] as number[], without: [] as number[] }])) as Record<
       HabitMetric,
       { with: number[]; without: number[] }
     >;
     for (const date of filledDates) {
+      const group = withDates.has(date) ? "with" : date >= item.createdOn ? "without" : null;
+      if (group === null) continue;
+      if (group === "without") withoutDays++;
       const morning = nextMorning.get(date);
       if (!morning) continue;
-      const group = withDates.has(date) ? "with" : "without";
       for (const metric of HABIT_METRICS) {
         const value = morning[metric];
         if (value !== null && Number.isFinite(value)) values[metric][group].push(value);
@@ -255,7 +263,7 @@ export function habitImpacts(input: HabitImpactsInput): HabitImpactListResponse 
       category: item.category,
       kind: item.kind,
       withCount: withDates.size,
-      withoutCount: filledDates.length - withDates.size,
+      withoutCount: withoutDays,
       metrics,
       sentence:
         strongest && top?.status === "clear"

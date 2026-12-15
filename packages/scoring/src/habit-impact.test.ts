@@ -23,6 +23,7 @@ const item = (over: Partial<HabitImpactItemInput> = {}): HabitImpactItemInput =>
   enabled: true,
   isPrivate: false,
   archived: false,
+  createdOn: "2026-01-05",
   ...over,
 });
 
@@ -96,6 +97,8 @@ describe("habitImpacts", () => {
   it.todo("biên: 4 mẫu Có thì insufficient, withCount = 4, không có delta, không có ci95");
   it.todo("biên: ngày skipped không vào nhóm Không, withoutCount không đổi khi thêm ngày skipped");
   it.todo("biên: ngày chưa ghi (không có dòng journal_days) không vào nhóm nào");
+  it.todo("biên: ngày filled trước ngày tạo mục không vào nhóm Không");
+  it.todo("biên: ngày filled đúng ngày tạo mục (createdOn) vào nhóm Không khi không có entry");
   it.todo("biên: entry ngày D nhưng sáng D + 1 chưa có điểm thì bỏ mẫu đó; withCount của mục vẫn đếm ngày D");
   it.todo("biên: sáng D + 1 thiếu HRV nhưng có Hồi phục thì chỉ HRV mất mẫu");
   it.todo("biên: nhật ký hôm nay chưa có sáng mai nên không vào mẫu của chỉ số nào");
