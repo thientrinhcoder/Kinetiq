@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thói quen và sức khoẻ · Kinetiq</title>
+<!-- /nhat-ky/thoi-quen. CA DỰNG: admin chưa có mục nhật ký nào (journal_items rỗng ngày 15/12/2026), nên số lần dưới
+     đây là ví dụ, dựng cho 55 ngày đã ghi trong cửa sổ 90 ngày 16/09–14/12/2026; nền HRV 54 ms là số thật.
+     Ba trạng thái theo HabitMetricImpact: clear (Giãn cơ, Cà phê), unclear (Magie), insufficient (Kẽm, Nước). -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+</head><body><main style="gap:12px">
+<a class="back" href="/nhat-ky"><i data-ic="left"></i>Nhật ký</a>
+<h1 class="title2" id="h1">Thói quen và sức khoẻ</h1>
+<p class="footnote muted">So Hồi phục, HRV và Giấc ngủ sáng hôm sau giữa ngày có và ngày không có thói quen, trong 90 ngày (<span class="num">16/09–14/12/2026</span>). Đây là liên quan, không phải nguyên nhân. Mục riêng tư không được phân tích.</p>
+
+<section class="habit" aria-labelledby="h-gian-co" data-status="clear">
+  <div class="top"><h2 id="h-gian-co" class="headline">Giãn cơ</h2><span class="counts num">Có 12 lần · Không 43 lần</span></div>
+  <span class="badge" style="align-self:flex-start"><i data-ic="circlecheck" class="s14"></i>Có liên quan rõ</span>
+  <p class="body">Những ngày giãn cơ đi kèm Hồi phục sáng hôm sau cao hơn trung bình <span class="num">7</span> điểm.</p>
+  <dl class="mrows">
+    <div class="mrow"><dt class="k">Hồi phục</dt><dd class="d"><span class="delta"><i data-ic="up" class="s16"></i><span>Cao hơn <span class="num">7</span> điểm</span></span><span class="footnote subtle">Khoảng tin cậy 95%: <span class="num">3</span> đến <span class="num">11</span> điểm · <span class="num">12</span> lần có, <span class="num">41</span> lần không</span></dd></div>
+    <div class="mrow"><dt class="k">HRV</dt><dd class="d"><span class="body muted">Chưa thấy liên quan rõ</span></dd></div>
+    <div class="mrow"><dt class="k">Giấc ngủ</dt><dd class="d"><span class="body muted">Chưa thấy liên quan rõ</span></dd></div>
+  </dl>
+</section>
+
+<section class="habit" aria-labelledby="h-ca-phe" data-status="clear">
+  <div class="top"><h2 id="h-ca-phe" class="headline">Cà phê</h2><span class="counts num">Có 21 lần · Không 34 lần</span></div>
+  <span class="badge" style="align-self:flex-start"><i data-ic="circlecheck" class="s14"></i>Có liên quan rõ</span>
+  <p class="body">Những ngày uống cà phê liên quan tới HRV sáng hôm sau thấp hơn trung bình <span class="num">6</span> ms.</p>
+  <dl class="mrows">
+    <div class="mrow"><dt class="k">Hồi phục</dt><dd class="d"><span class="body muted">Chưa thấy liên quan rõ</span></dd></div>
+    <div class="mrow"><dt class="k">HRV</dt><dd class="d"><span class="delta"><i data-ic="downtrend" class="s16"></i><span>Thấp hơn <span class="num">6</span> ms</span></span><span class="footnote subtle">Khoảng tin cậy 95%: <span class="num">−9</span> đến <span class="num">−3</span> ms · <span class="num">20</span> lần có, <span class="num">33</span> lần không</span></dd></div>
+    <div class="mrow"><dt class="k">Giấc ngủ</dt><dd class="d"><span class="body muted">Chưa thấy liên quan rõ</span></dd></div>
+  </dl>
+</section>
+
+<section class="habit" aria-labelledby="h-magie" data-status="unclear">
+  <div class="top"><h2 id="h-magie" class="headline">Magie</h2><span class="counts num">Có 9 lần · Không 46 lần</span></div>
+  <span class="badge" style="align-self:flex-start"><i data-ic="circleminus" class="s14"></i>Chưa thấy liên quan rõ</span>
+  <p class="footnote muted">Đã đủ số lần để so, nhưng chênh lệch của cả ba chỉ số còn nằm trong mức dao động thường ngày.</p>
+</section>
+
+<section class="habit" aria-labelledby="h-kem" data-status="insufficient">
+  <div class="top"><h2 id="h-kem" class="headline">Kẽm</h2><span class="counts num">Có 3 lần · Không 52 lần</span></div>
+  <span class="badge" style="align-self:flex-start"><i data-ic="calendarclock" class="s14"></i>Đang thu thập</span>
+  <div class="stack" style="gap:6px"><div class="row" style="justify-content:space-between"><span class="footnote muted">Cần ít nhất 5 lần có Kẽm để so</span><span class="footnote semi num">3/5 lần</span></div>
+    <div class="mini" style="max-width:none" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-label="Kẽm: 3 trên 5 lần có"><i style="width:60%"></i></div></div>
+</section>
+
+<section class="habit" aria-labelledby="h-nuoc" data-status="insufficient">
+  <div class="top"><h2 id="h-nuoc" class="headline">Nước</h2><span class="counts num">Có 55 lần · Không 0 lần</span></div>
+  <span class="badge" style="align-self:flex-start"><i data-ic="calendarclock" class="s14"></i>Đang thu thập</span>
+  <div class="stack" style="gap:6px"><div class="row" style="justify-content:space-between"><span class="footnote muted">Cần ít nhất 5 ngày không ghi Nước để so</span><span class="footnote semi num">0/5 lần</span></div>
+    <div class="mini" style="max-width:none" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Nước: 0 trên 5 lần không có"><i style="width:0"></i></div></div>
+</section>
+<p class="caption subtle">Tính lúc <span class="num">07:40</span>, <span class="num">15/12/2026</span>. Kết quả đổi khi bạn ghi thêm nhật ký.</p>
+</main>
+<script>Kit.frame({ time: "07:40", tab: "journal" });</script></body></html>

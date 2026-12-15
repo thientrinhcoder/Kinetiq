@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nhật ký · tổng kết tuần · Kinetiq</title>
+<!-- Tuần 07/12–13/12/2026, số thật của admin: Hồi phục TB 68,63 → 69 (tuần trước 57,40 → 57), Giấc ngủ TB 84,09 → 84
+     (87,06 → 87), HRV TB 55,4 → 55 ms (52,86 → 53 ms), tổng Strain 44,15 → 44,1. Ngày 13/12 không có phút cường độ nên
+     intensityWeek = null (Spec §10.5 không cộng 0). 0 ngày nhật ký, không thói quen clear, không cảnh báo §9 trong tuần.
+     Dưới thẻ là mẫu chữ tin Telegram dựng từ cùng số (chưa gửi). -->
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+<style>
+.wk dl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--border);align-items:baseline}
+.wk dt{font-size:16px;line-height:24px;color:var(--muted)}
+.wk dd.v{font-size:17px;line-height:24px;font-weight:600;text-align:right}
+.wk dd.c{grid-column:1 / -1;font-size:13px;line-height:18px;color:var(--muted);display:flex;gap:6px;align-items:center}
+</style>
+</head><body><main>
+<div class="row" style="justify-content:space-between"><h1 class="title2">Nhật ký</h1><a class="btn ghost sm"><i data-ic="listchecks" class="s16"></i>Danh mục</a></div>
+<section class="card" style="gap:6px" aria-label="Nhật ký hôm nay"><p class="headline">Nhật ký hôm nay · <span class="num">15/12/2026</span></p><p class="footnote muted">Form ghi nhật ký (không đổi, xem journal-screen.md mục 4).</p></section>
+
+<section class="card wk" id="tong-ket-tuan" aria-labelledby="tk-tieu-de" data-slot="weekly-summary">
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div class="stack"><h2 id="tk-tieu-de" class="title3">Tổng kết tuần</h2>
+      <p class="footnote muted"><span class="num">07/12–13/12/2026</span> · lưu Chủ Nhật <span class="num">21:00</span></p></div>
+    <div class="row" style="gap:0;margin-right:-10px"><a class="iconbtn" aria-label="Tuần trước, 30/11–06/12/2026"><i data-ic="left"></i></a>
+      <button class="iconbtn" disabled aria-label="Không có tuần sau"><i data-ic="right"></i></button></div></div>
+  <dl>
+    <div><dt>Hồi phục trung bình</dt><dd class="v num">69%</dd><dd class="c"><i data-ic="up" class="s16"></i><span>Cao hơn <span class="num">12</span> so với tuần trước (<span class="num">57%</span>)</span></dd></div>
+    <div><dt>Giấc ngủ trung bình</dt><dd class="v num">84 điểm</dd><dd class="c"><i data-ic="downtrend" class="s16"></i><span>Thấp hơn <span class="num">3</span> so với tuần trước (<span class="num">87</span>)</span></dd></div>
+    <div><dt>HRV trung bình</dt><dd class="v num">55 ms</dd><dd class="c"><i data-ic="up" class="s16"></i><span>Cao hơn <span class="num">2</span> ms so với tuần trước (<span class="num">53 ms</span>)</span></dd></div>
+    <div><dt>Tổng Strain</dt><dd class="v num c-strain">44,1</dd></div>
+    <div><dt>Phút cường độ</dt><dd class="v subtle">—</dd><dd class="c">Chưa đủ số ngày để tính tổng tuần.</dd></div>
+    <div><dt>Ngày đã ghi nhật ký</dt><dd class="v num">0/7</dd></div>
+  </dl>
+  <div class="stack" style="gap:4px;border-top:1px solid var(--border);padding-top:10px">
+    <h3 class="footnote semi muted">Thói quen</h3><p class="body">Chưa có thói quen nào liên quan rõ.</p>
+    <h3 class="footnote semi muted" style="margin-top:6px">Cảnh báo trong tuần</h3><p class="body">Không có cảnh báo nào.</p></div>
+</section>
+
+<ul class="group"><li><a class="lrow" href="/nhat-ky/thoi-quen"><span class="muted"><i data-ic="listchecks"></i></span><span class="t"><span class="body">Thói quen và sức khoẻ</span><span class="footnote muted">Chưa có thói quen nào đủ dữ liệu</span></span><span class="muted"><i data-ic="right"></i></span></a></li></ul>
+
+<section class="tgwrap" aria-labelledby="tg-tieu-de" style="margin-top:8px">
+  <h2 id="tg-tieu-de" class="footnote semi muted row"><i data-ic="send" class="s16"></i>Mẫu tin Telegram, chưa gửi (chữ thường, không định dạng)</h2>
+  <pre class="tg num">Tổng kết tuần 07/12–13/12/2026
+
+Hồi phục trung bình 69% (tuần trước 57%, +12)
+Giấc ngủ trung bình 84 điểm (tuần trước 87, −3)
+HRV trung bình 55 ms (tuần trước 53 ms, +2 ms)
+Tổng Strain 44,1
+Phút cường độ: chưa đủ số ngày để tính
+Ngày đã ghi nhật ký: 0/7
+Thói quen: chưa có thói quen nào liên quan rõ
+Cảnh báo: không có
+
+Xem trong Kinetiq, mục Nhật ký.</pre>
+</section>
+</main>
+<script>Kit.frame({ time: "07:40", tab: "journal" });</script></body></html>

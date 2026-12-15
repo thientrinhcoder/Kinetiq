@@ -1,7 +1,7 @@
 ---
 phase: 2
 title: "Thiết kế thẻ khuyến nghị theo khung giờ, hồ sơ an toàn, tác động thói quen, tổng kết tuần"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [1]
