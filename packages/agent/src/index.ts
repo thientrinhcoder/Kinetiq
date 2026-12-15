@@ -22,3 +22,6 @@ export function readAdviceWriterConfig(env: NodeJS.ProcessEnv = process.env): Ad
   if (!apiKey) return null;
   return { apiKey, model: env.ADVICE_MODEL?.trim() || DEFAULT_ADVICE_MODEL };
 }
+
+export * from "./weekly/build-weekly-summary.js";
+export * from "./messages/weekly-message.js";

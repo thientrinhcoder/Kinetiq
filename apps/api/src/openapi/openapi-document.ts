@@ -8,6 +8,8 @@ import {
   ConnectionCheckResultSchema,
   GarminConnectRequestSchema,
   HabitImpactListResponseSchema,
+  ProactiveAlertListResponseSchema,
+  WeeklySummaryListResponseSchema,
   CreateJournalItemRequestSchema,
   CreateLabResultsRequestSchema,
   CreateMemberRequestSchema,
@@ -51,6 +53,7 @@ import {
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
 import { API_VERSION } from "../config.js";
+import { NotificationPrefsSchema, PatchNotificationPrefsRequestSchema } from "../me/weekly-summaries-body.pipe.js";
 
 const json = <T>(schema: T) => ({ content: { "application/json": { schema } } });
 const errorResponse = (description: string) => ({ description, ...json(ApiErrorSchema) });
@@ -431,6 +434,61 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "Tác động thói quen 90 ngày kết thúc hôm nay (giờ Việt Nam): Hồi phục, HRV, Giấc ngủ sáng hôm sau giữa ngày có và không có mục; mục riêng tư không bao giờ có",
           security: sessionSecurity,
           responses: { "200": { description: "Mỗi mục được xét một dòng", ...json(HabitImpactListResponseSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/weekly-summaries": {
+        get: {
+          operationId: "listWeeklySummaries",
+          summary:
+            "Tổng kết tuần Thứ Hai–Chủ nhật đã lưu (sinh Chủ nhật đúng giờ tổng kết tuần), tuần mới nhất ở đầu; không có xét nghiệm, ghi chú tự do hay mục riêng tư",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              limit: z.string().optional().meta({ description: "Số tuần, 1–12, mặc định 4", example: "4" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Các tuần, mới nhất trước", ...json(WeeklySummaryListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: limit không phải số nguyên 1–12"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/proactive-alerts": {
+        get: {
+          operationId: "listProactiveAlerts",
+          summary: "Cảnh báo chủ động (khuyên đi khám, dấu hiệu ốm) from…to, tối đa 90 ngày, mới nhất trước, kèm chữ tin dựng sẵn",
+          security: sessionSecurity,
+          requestParams: {
+            query: z.object({
+              from: z.string().meta({ description: "Ngày đầu YYYY-MM-DD", example: "2026-11-15" }),
+              to: z.string().meta({ description: "Ngày cuối YYYY-MM-DD, không trước from", example: "2026-12-14" }),
+            }),
+          },
+          responses: {
+            "200": { description: "Cảnh báo trong khoảng", ...json(ProactiveAlertListResponseSchema) },
+            "400": errorResponse("VALIDATION_FAILED: thiếu from hoặc to, from sau to, hoặc quá 90 ngày"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/notification-prefs": {
+        get: {
+          operationId: "getNotificationPrefs",
+          summary: "Giờ sinh tổng kết tuần vào Chủ nhật (giờ Việt Nam); chưa lưu thì mặc định 21:00",
+          security: sessionSecurity,
+          responses: { "200": { description: "Cài đặt hiện tại", ...json(NotificationPrefsSchema) }, ...journalCommon },
+        },
+        patch: {
+          operationId: "patchNotificationPrefs",
+          summary: "Đổi giờ tổng kết tuần; 18:00–23:30, bước 15 phút",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PatchNotificationPrefsRequestSchema) },
+          responses: {
+            "200": { description: "Cài đặt sau khi lưu", ...json(NotificationPrefsSchema) },
+            "400": errorResponse("VALIDATION_FAILED: giờ ngoài 18:00–23:30, lệch bước 15 phút, hoặc trường lạ"),
+            ...journalCommon,
+          },
         },
       },
       "/api/me/journal/days/{date}/suggestion": {
