@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Kê bài tập và lớp lọc an toàn theo hồ sơ"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [1]
