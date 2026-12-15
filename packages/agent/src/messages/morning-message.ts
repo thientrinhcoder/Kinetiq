@@ -35,7 +35,8 @@ export function renderMorningMessage(advice: DayAdvice): string {
   lines.push("");
   for (const s of advice.sections) {
     const body = s.lines.map(sentence);
-    if (s.kind === "training" && advice.prescription !== null) body.unshift(sentence(describePrescription(advice.prescription)));
+    // Dòng đầu phần Hoạt động là câu kê bài; tin thay bằng câu đủ (kèm Strain mục tiêu) để khỏi lặp.
+    if (s.kind === "training" && advice.prescription !== null) body[0] = sentence(describePrescription(advice.prescription));
     lines.push(`${s.title}: ${body.join(" ")}`);
   }
   lines.push("", advice.source === "llm" ? "Viết bởi trợ lý. Không thay lời khuyên của bác sĩ." : "Viết theo luật. Không thay lời khuyên của bác sĩ.");

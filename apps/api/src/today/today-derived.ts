@@ -7,15 +7,12 @@ import {
 } from "@kinetiq/contracts";
 import type { UserTransaction } from "@kinetiq/db";
 import type { RecommendEnergyDay, RecommendStressDay } from "@kinetiq/scoring";
-import { readDerivedDays } from "../metrics/derived-days.js";
+import { readStressEnergyDays, type StressEnergyDays } from "@kinetiq/worker";
 import { shiftDate, todayInVietnam } from "./today-date.js";
 import { readBodyBatteryLatest } from "./today-reads.js";
 
-/**
- * Số ngày Căng thẳng trước `date` đưa vào luật thở chậm (Spec §10.6): nền 28 ngày của hôm qua cộng
- * hôm qua, và 7 ngày gần nhất cho khung giờ; 35 ngày phủ cả hai.
- */
-export const STRESS_HISTORY_DAYS = 35;
+/** Số ngày Căng thẳng trước `date` đưa vào luật thở chậm (Spec §10.6); xem `@kinetiq/worker`. */
+export { STRESS_HISTORY_DAYS } from "@kinetiq/worker";
 
 /** Căng thẳng và Năng lượng tự tính của một ngày xem, dạng dùng chung cho `GET /api/today`, khuyến nghị và công cụ trợ lý. */
 export interface StressEnergySummary {
@@ -62,28 +59,34 @@ export function buildTodayEnergy(
 }
 
 /**
- * Đọc `derived_days` (đã kiểm schema, RLS của `tx`) và `daily_metrics` của `date`, dựng phần Căng thẳng,
- * Năng lượng cho tóm tắt ngày. Dòng chưa tính hoặc hỏng cho `null`/vắng, không bao giờ 0.
+ * Dựng phần Căng thẳng, Năng lượng cho tóm tắt ngày từ `derived_days` đã đọc (`readStressEnergyDays` của
+ * `@kinetiq/worker`, đã kiểm schema, RLS của `tx`) cộng Body Battery Garmin của `date`. Dòng chưa tính hoặc hỏng cho
+ * `null`/vắng, không bao giờ 0.
  */
+export async function stressEnergyFrom(
+  tx: UserTransaction,
+  userId: string,
+  date: string,
+  days: StressEnergyDays,
+  now: Date = new Date(),
+): Promise<StressEnergySummary> {
+  const energyDay = days.derived.get(date)?.energy ?? null;
+  const vendorBodyBattery = energyDay === null ? null : await readBodyBatteryLatest(tx, userId, date);
+  return {
+    stressDays: days.stressDays,
+    energyDay: days.energyDay,
+    energy: buildTodayEnergy(date, todayInVietnam(now), energyDay, vendorBodyBattery),
+    stressYesterday: buildStressYesterday(days.derived.get(shiftDate(date, -1))?.stress ?? null),
+    stressToday: days.derived.get(date)?.stress ?? null,
+  };
+}
+
+/** Đọc `derived_days` quanh `date` rồi dựng phần Căng thẳng, Năng lượng (công cụ trợ lý, tóm tắt ngày). */
 export async function readStressEnergy(
   tx: UserTransaction,
   userId: string,
   date: string,
   now: Date = new Date(),
 ): Promise<StressEnergySummary> {
-  const derived = await readDerivedDays(tx, userId, shiftDate(date, -STRESS_HISTORY_DAYS), date);
-  const stressDays: RecommendStressDay[] = [];
-  for (const [day, entry] of derived) {
-    if (day >= date || entry.stress === null || entry.stress.avg === null) continue;
-    stressDays.push({ date: day, avg: entry.stress.avg, durations: entry.stress.durations, series: entry.stress.series });
-  }
-  const energyDay = derived.get(date)?.energy ?? null;
-  const vendorBodyBattery = energyDay === null ? null : await readBodyBatteryLatest(tx, userId, date);
-  return {
-    stressDays,
-    energyDay: energyDay === null ? null : { date: energyDay.date, series: energyDay.series },
-    energy: buildTodayEnergy(date, todayInVietnam(now), energyDay, vendorBodyBattery),
-    stressYesterday: buildStressYesterday(derived.get(shiftDate(date, -1))?.stress ?? null),
-    stressToday: derived.get(date)?.stress ?? null,
-  };
+  return stressEnergyFrom(tx, userId, date, await readStressEnergyDays(tx, userId, date), now);
 }

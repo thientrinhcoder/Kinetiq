@@ -556,11 +556,7 @@ function eveningSummary(ctx: Context): { summary: EveningSummary; headline: stri
   }
   if (e.stressAvg !== null) figures.push(fig("Căng thẳng trung bình", Math.round(e.stressAvg), "level", fmtInt(e.stressAvg)));
   if (e.energyNow !== null) figures.push(fig("Năng lượng (Kinetiq)", Math.round(e.energyNow), "level", fmtInt(e.energyNow)));
-  for (const a of activities) {
-    figures.push(fig(`${a.label.slice(0, 16)}: thời lượng`, a.durationMin, "min", fmtDuration(a.durationMin)));
-    figures.push(fig(`${a.label.slice(0, 16)}: giờ`, clockMinutes(a.startTime), "clock", a.startTime));
-    if (a.strain !== null) figures.push(fig(`${a.label.slice(0, 16)}: Strain`, a.strain, "strain", fmt1(a.strain)));
-  }
+  // Số của từng buổi tập nằm ở `activities` (giờ, thời lượng, Strain), không lặp thành chip.
   if (bedtime !== null) {
     figures.push(fig("Giờ nên đi ngủ", clockMinutes(bedtime), "clock", bedtime));
     if (input.input.sleepNeedMin !== null) figures.push(fig("Nhu cầu ngủ", input.input.sleepNeedMin, "min", fmtDuration(input.input.sleepNeedMin)));

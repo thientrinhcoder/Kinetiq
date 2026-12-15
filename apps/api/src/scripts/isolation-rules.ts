@@ -69,6 +69,8 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/me/proactive-alerts": { access: "session", note: "query mang mã của B, không có from và to nên 400; không thấy cảnh báo chủ động của B" },
   "GET /api/me/notification-prefs": { access: "session", note: "giờ tổng kết tuần của chính mình; A nhận mặc định 21:00, không thấy giờ 20:47 của B" },
   "PATCH /api/me/notification-prefs": { access: "session", note: "thân mang userId của B và trường lạ nên 400; notification_prefs của B còn nguyên" },
+  "GET /api/me/agent-profile": { access: "session", note: "hồ sơ an toàn của chính mình; A nhận mặc định, không thấy thuốc, bệnh nền hay ghi chú chấn thương của B" },
+  "PUT /api/me/agent-profile": { access: "session", note: "thân mang userId của B và trường lạ nên 400; agent_profiles của B còn nguyên" },
   "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
   "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
   "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },

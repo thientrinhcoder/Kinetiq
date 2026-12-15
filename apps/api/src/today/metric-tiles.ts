@@ -2,30 +2,9 @@ import { BASELINE_DAYS_REQUIRED, METRIC_TILE_KEYS, type MetricTile, type MetricT
 import { DATA_WINDOW_DAYS } from "../scores/score-day.js";
 import { shiftDate } from "./today-date.js";
 
-/** Số đo theo ngày của người dùng (`daily_metrics`). */
-export interface DailyMetricRow {
-  date: string;
-  hrvNightMs: number | null;
-  restingHrBpm: number | null;
-  steps: number | null;
-  /** Calo tiêu hao cả ngày và phần vận động, kcal. */
-  caloriesTotal: number | null;
-  caloriesActive: number | null;
-  /** Nhịp tim thấp nhất và cao nhất trong ngày, bpm. */
-  minHrBpm: number | null;
-  maxHrBpm: number | null;
-  /** Phút cường độ vừa và mạnh của ngày, và mục tiêu tuần của Garmin. */
-  intensityMinutesModerate: number | null;
-  intensityMinutesVigorous: number | null;
-  intensityMinutesGoal: number | null;
-}
-
-/** Giấc ngủ chính của đêm (`sleeps`). */
-export interface SleepRow {
-  date: string;
-  asleepSeconds: number;
-  respirationBrpm: number | null;
-}
+// Dòng `daily_metrics` và `sleeps` đọc chung với worker (lời khuyên buổi sáng).
+import type { DailyMetricRow, SleepRow } from "@kinetiq/worker";
+export type { DailyMetricRow, SleepRow } from "@kinetiq/worker";
 
 /** VO2 max gần nhất không muộn hơn ngày xem (`daily_vo2max`), ml/kg/phút; `date` là ngày Garmin ước lượng. */
 export interface Vo2MaxReading {

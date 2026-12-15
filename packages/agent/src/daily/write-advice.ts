@@ -1,7 +1,7 @@
 // Trợ lý viết lại lời khuyên buổi sáng (Spec §10.8). Mô hình chỉ diễn đạt lại dòng và lý do của bản luật: cấu trúc
 // (phần, tiêu đề, chip số, kê bài, cảnh báo, an toàn) giữ nguyên từ bản luật. Kết quả phải qua hợp đồng, bộ kiểm số
 // và danh sách chữ cấm; không qua thì dùng bản luật. Không log chữ lời khuyên hay số sức khoẻ, chỉ log lý do.
-import type Anthropic from "@anthropic-ai/sdk";
+import Anthropic from "@anthropic-ai/sdk";
 import { ADVICE_SECTION_KINDS, DayAdviceSchema, type DayAdvice } from "@kinetiq/contracts";
 import { hasForbiddenWord } from "@kinetiq/scoring";
 import { z } from "zod";
@@ -26,6 +26,21 @@ export interface AdviceWriterClient {
   messages: {
     create(params: Anthropic.MessageCreateParamsNonStreaming, options: { timeout: number }): PromiseLike<AdviceWriterReply>;
   };
+}
+
+/** Bộ viết dùng được: cấu hình đã đọc từ env và client Anthropic. */
+export interface AdviceWriter {
+  config: AdviceWriterConfig;
+  client: AdviceWriterClient;
+}
+
+/**
+ * Bộ viết từ cấu hình (`readAdviceWriterConfig`); `null` khi không có khoá. Client thử lại một lần cho lỗi mạng hoặc
+ * 5xx, mỗi lượt có hạn `ADVICE_WRITE_TIMEOUT_MS`.
+ */
+export function createAdviceWriter(config: AdviceWriterConfig | null): AdviceWriter | null {
+  if (config === null) return null;
+  return { config, client: new Anthropic({ apiKey: config.apiKey, maxRetries: 1, timeout: ADVICE_WRITE_TIMEOUT_MS }) };
 }
 
 /** Lý do dùng bản luật, chỉ để log và đếm; không mang chữ hay số. */
@@ -177,7 +192,7 @@ export interface ComposedAdvice {
 export async function composeMorningAdvice(
   rules: DayAdvice,
   facts: unknown,
-  writer: { config: AdviceWriterConfig; client: AdviceWriterClient } | null,
+  writer: AdviceWriter | null,
   log: (message: string) => void = () => {},
 ): Promise<ComposedAdvice> {
   if (writer === null) return { advice: rules, model: null, fallback: "no_api_key" };
