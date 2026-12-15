@@ -1,11 +1,13 @@
 // Khuyến nghị trong ngày bằng luật cố định (Spec §10). Hàm thuần: cùng đầu vào cho cùng kết quả.
-// Phạm vi: §10.1 không có "khuyên đi khám" và hồ sơ trợ lý; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5 (nước và mục tiêu
+// Phạm vi: §10.1 (hồ sơ an toàn áp sau, ở `safety.ts`); mã khuyên đi khám (`rhr_very_high`, `spo2_low`) đi cùng dòng
+// "Khuyên đi khám hoặc ốm" của §10.2 nên driver là `illness`, tiêu đề lấy từ `SEE_DOCTOR_HEADLINES`; §10.2 đủ sáu dòng; §10.3, §10.4, §10.5 (nước và mục tiêu
 // phút cường độ tuần của Garmin); §10.6 thở chậm và Năng lượng 14:00 khi người gọi truyền Căng thẳng, Năng lượng tự
 // tính (không truyền thì bỏ và ghi `facts.skipped`). §10.7 (thói quen) bị bỏ và ghi vào `facts.skipped`. Luật §10.6
 // không đổi driver nên không đổi thứ tự ưu tiên §10.1; Năng lượng 14:00 thấp chỉ hạ dòng tập cường độ cao.
-// Thứ tự ưu tiên của driver: ốm (nhật ký "Ốm / mệt" hoặc dấu hiệu sắp ốm) → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
+// Thứ tự ưu tiên của driver: khuyên đi khám, ốm (nhật ký "Ốm / mệt" hoặc dấu hiệu sắp ốm) → HRV → nhịp nghỉ → nhịp thở → dải đỏ → chuỗi Strain cao (chỉ dải xanh) →
 // dải vàng → xanh với ACWR cao → xanh.
 import {
+  SEE_DOCTOR_ALERT_CODES,
   recoveryZoneOf,
   type Recommendation,
   type RecommendationDriver,
@@ -20,6 +22,7 @@ import {
   HEADLINES,
   JOURNAL_SICK_HEADLINE,
   RECOVERY_ITEMS,
+  SEE_DOCTOR_HEADLINES,
   SKIPPED_REASONS,
   SLEEP_ITEMS,
   STRESS_ENERGY_ITEMS,
@@ -78,7 +81,7 @@ function highStrainStreak(strains: readonly (number | null)[]): number {
 }
 
 /** Số ngày còn lại của tuần Thứ Hai–Chủ nhật tính từ `date` (kể cả `date`): Thứ Hai 7, Chủ nhật 1. */
-function daysLeftInWeek(date: string): number {
+export function daysLeftInWeek(date: string): number {
   const [y, m, d] = date.split("-").map(Number) as [number, number, number];
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Chủ nhật
   return weekday === 0 ? 1 : 8 - weekday;
@@ -97,7 +100,7 @@ export function intensityMakeUp(remainingMin: number, daysLeft: number): { count
 }
 
 /** Driver mà hôm nay không bù cường độ: ốm, cảnh báo §9, dải đỏ, ngày nhẹ sau chuỗi Strain cao. */
-const HOLD_BACK_DRIVERS: ReadonlySet<RecommendationDriver> = new Set([
+export const HOLD_BACK_DRIVERS: ReadonlySet<RecommendationDriver> = new Set([
   "illness",
   "hrv_low_streak",
   "rhr_high_streak",
@@ -185,7 +188,9 @@ export function recommend(input: RecommendInput): Recommendation {
   const highLoad = input.load !== null && input.load.acwr > RECOMMEND.acwrHigh;
   let driver: RecommendationDriver;
   const sickJournal = input.sickJournal === true;
-  if (sickJournal || has("illness")) driver = "illness";
+  // Khuyên đi khám (§10.1 mục 1) dùng chung dòng "Khuyên đi khám hoặc ốm" của §10.2: nghỉ, Strain mục tiêu ≤ 8.
+  const seeDoctor = alerts.filter((a) => (SEE_DOCTOR_ALERT_CODES as readonly string[]).includes(a.code));
+  if (seeDoctor.length > 0 || sickJournal || has("illness")) driver = "illness";
   else if (has("hrv_low_streak")) driver = "hrv_low_streak";
   else if (has("rhr_high_streak")) driver = "rhr_high_streak";
   else if (has("resp_high")) driver = "resp_high";
@@ -274,7 +279,13 @@ export function recommend(input: RecommendInput): Recommendation {
     items.push({ kind: "sleep", text: SLEEP_ITEMS.consistency(input.sleepConsistency) });
   }
 
-  // §10.4 hồi phục.
+  // §10.4 hồi phục; mã khuyên đi khám đứng đầu phần này.
+  for (const alert of seeDoctor) {
+    items.push({
+      kind: "recovery",
+      text: alert.code === "rhr_very_high" ? RECOVERY_ITEMS.rhrVeryHigh(alert.series) : RECOVERY_ITEMS.spo2Low(alert.series),
+    });
+  }
   const hrv = has("hrv_low_streak");
   if (hrv) items.push({ kind: "recovery", text: RECOVERY_ITEMS.hrvLow(hrv.series) });
   const rhr = has("rhr_high_streak");
@@ -324,7 +335,10 @@ export function recommend(input: RecommendInput): Recommendation {
   facts.waterMl = waterMl;
   if (stressFacts !== undefined) facts.stress = stressFacts;
   if (energyFactsOut !== undefined) facts.energy = energyFactsOut;
-  const headline = lowEnergyHighIntensity
+  const firstSeeDoctor = seeDoctor[0]?.code as keyof typeof SEE_DOCTOR_HEADLINES | undefined;
+  const headline = firstSeeDoctor !== undefined
+    ? SEE_DOCTOR_HEADLINES[firstSeeDoctor]
+    : lowEnergyHighIntensity
     ? STRESS_ENERGY_ITEMS.lowEnergyHeadline
     : sickJournal
       ? JOURNAL_SICK_HEADLINE

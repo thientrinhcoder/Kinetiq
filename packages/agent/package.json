@@ -24,6 +24,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@kinetiq/contracts": "workspace:*"
+    "@kinetiq/contracts": "workspace:*",
+    "@kinetiq/scoring": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

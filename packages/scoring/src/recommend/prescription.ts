@@ -120,7 +120,7 @@ export function rpeIntensity(zone: number): TrainingIntensity {
 }
 
 /** Tên hoạt động đứng đầu câu kê bài, dựng từ môn và vùng. */
-function activityName(sport: string | null, zone: number): string {
+export function activityName(sport: string | null, zone: number): string {
   const { activity } = PRESCRIPTION_COPY;
   if (sport === null) {
     if (zone === 1) return activity.stretch;

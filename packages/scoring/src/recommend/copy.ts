@@ -1,6 +1,7 @@
 // Mẫu câu tiếng Việt cố định của khuyến nghị (Spec §10) và định dạng số kiểu Việt Nam
 // (`10,5`, `2.550 ml`, `14:45`, `7g30p`, `58 → 49 ms`). Không sinh câu từ nguồn khác: trợ lý AI chỉ viết lời từ `facts`.
 import type { RecommendationDriver } from "@kinetiq/contracts";
+import { ALERTS } from "../params/v1.js";
 import { RECOMMEND } from "./params.js";
 
 const { recovery, sleep } = RECOMMEND;
@@ -42,6 +43,15 @@ export const HEADLINES: Record<RecommendationDriver, string> = {
  */
 export const JOURNAL_SICK_HEADLINE = "Bạn ghi ốm / mệt trong nhật ký: nên nghỉ";
 
+/**
+ * Tiêu đề khi có mã khuyên đi khám (Spec §9): ưu tiên cao nhất (§10.1 mục 1), mã đứng đầu (`spo2_low` trước
+ * `rhr_very_high`) quyết định câu. Chỉ nói "nên kiểm tra với bác sĩ", không nêu bệnh.
+ */
+export const SEE_DOCTOR_HEADLINES = {
+  spo2_low: "Nên kiểm tra SpO2 với bác sĩ",
+  rhr_very_high: "Nên kiểm tra nhịp tim nghỉ với bác sĩ",
+} as const;
+
 /** Tên môn tiếng Việt cho môn hợp với buổi vùng 4–5 hoặc vùng 2 dài; môn khác không nêu tên. */
 const SPORT_NAMES: Record<string, string> = {
   running: "chạy bộ",
@@ -80,6 +90,10 @@ export const RECOVERY_ITEMS = {
     `HRV đêm ${fmtSeries(series, 0)} ms: giãn cơ ${recovery.stretchMin} phút, không tập cường độ cao`,
   rhrHigh: (series: readonly number[]) => `Nhịp tim nghỉ ${fmtSeries(series, 0)} bpm: giữ buổi tập nhẹ`,
   respHigh: (series: readonly number[]) => `Nhịp thở khi ngủ ${fmtSeries(series, 1)} nhịp/phút: giữ buổi tập nhẹ`,
+  rhrVeryHigh: (series: readonly number[]) =>
+    `Nhịp tim nghỉ ${fmtSeries(series, 0)} bpm, cao hơn nền từ ${ALERTS.rhrVeryHigh.deltaBpm} bpm: nên kiểm tra với bác sĩ`,
+  spo2Low: (series: readonly number[]) =>
+    `SpO2 khi ngủ ${fmtSeries(series, 0)}%, dưới ${ALERTS.spo2Low.belowPct}%: nên kiểm tra với bác sĩ`,
   nap: `Ngủ trưa ${recovery.napMin} phút trước ${recovery.napBeforeHour}:00 để bù giấc ngủ`,
 };
 
