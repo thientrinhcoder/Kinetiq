@@ -169,6 +169,13 @@
       "when": 1797337644141,
       "tag": "0023_e8_advice",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797342645808,
+      "tag": "0024_advice_data_status",
+      "breakpoints": true
     }
   ]
 }
