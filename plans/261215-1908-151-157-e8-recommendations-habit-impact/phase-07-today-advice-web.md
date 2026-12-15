@@ -1,7 +1,7 @@
 ---
 phase: 7
 title: "Thẻ khuyến nghị theo khung giờ trên Hôm nay và mục Giới hạn khi tập ở /toi"
-status: pending
+status: completed
 priority: P1
 effort: "2 ngày"
 dependencies: [2, 5]
@@ -56,3 +56,8 @@ Cổng thử: web 5312 nối API 5212 của nhánh tích hợp đã gộp phase 
 | MT-E8-UI-06 | Đầu gối chấn thương thì môn đổi và có dải an toàn |
 | MT-E8-UI-07 | 430×932 không cuộn ngang |
 | MT-E8-UI-08 | Số trên thẻ khớp chữ tin sáng dựng từ API |
+
+## Kết quả (15/12/2026)
+Xong. Chi tiết, cách QA mở từng khung và các điểm lệch ở
+[báo cáo](../reports/fullstack-dev-261215-e8-phase-07.md). Mục "Giới hạn khi tập" sửa ngay trong thẻ `/toi` (không
+tạo trang `/toi/gioi-han-khi-tap`) để giữ trong danh sách tệp của phase.
