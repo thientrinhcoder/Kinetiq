@@ -142,6 +142,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@kinetiq/agent':
+        specifier: workspace:*
+        version: link:../../packages/agent
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -179,6 +182,9 @@ importers:
       '@kinetiq/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@kinetiq/scoring':
+        specifier: workspace:*
+        version: link:../scoring
 
   packages/contracts:
     dependencies:

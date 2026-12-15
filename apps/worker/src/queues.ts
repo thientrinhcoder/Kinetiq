@@ -1,6 +1,7 @@
 import type { SyncTarget } from "@kinetiq/db";
 import type { PgBoss, Queue, SendOptions } from "pg-boss";
 import { jobIdFromKey, syncUserKey } from "./job-keys.js";
+import { weeklySummaryJobKey } from "./schedule/weekly-slots.js";
 
 /** Tên hàng đợi; đổi tên là đổi hợp đồng giữa API (gửi job) và worker (xử lý job). */
 export const QUEUES = {
@@ -12,6 +13,8 @@ export const QUEUES = {
   recomputeHistory: "recompute-history",
   /** Căng thẳng và Năng lượng tự tính (`derived_days`); xếp sau `recompute-scores` vì Năng lượng đọc Hồi phục. */
   recomputeDerived: "recompute-derived",
+  /** Tổng kết tuần của một người, sinh Chủ nhật đúng `weekly_summary_time`; xem `schedule/weekly-slots.ts`. */
+  weeklySummary: "weekly-summary",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -94,6 +97,13 @@ export interface RecomputeDerivedJob {
   full?: boolean;
 }
 
+/** Job tổng kết tuần Thứ Hai–Chủ nhật của một người. */
+export interface WeeklySummaryJob {
+  userId: string;
+  /** Thứ Hai đầu tuần `YYYY-MM-DD`. */
+  weekStart: string;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
@@ -101,6 +111,7 @@ export interface QueuePayloads {
   [QUEUES.historyBackfill]: HistoryBackfillJob;
   [QUEUES.recomputeHistory]: RecomputeHistoryJob;
   [QUEUES.recomputeDerived]: RecomputeDerivedJob;
+  [QUEUES.weeklySummary]: WeeklySummaryJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -126,6 +137,9 @@ export const MANUAL_SYNC_PRIORITY = 10;
  *   `<user>:<id job recompute-scores>` (xem `sendRecomputeDerived`). Hai job của cùng người không chạy chồng
  *   nhờ khoá giao dịch theo người dùng trong `recomputeUserDerived`; job sau chờ khoá rồi đọc số dư mới.
  *   Thử lại 3 lần, lùi luỹ thừa từ 30 giây; ghi lại an toàn vì upsert theo khoá tự nhiên.
+ * - `weekly-summary`: policy `standard`, id cố định từ `<user>:<Thứ Hai>:weekly` (xem `sendWeeklySummary`), nên
+ *   các nhịp mỗi phút sau giờ đặt không sinh job thứ hai; thử lại 3 lần, lùi luỹ thừa từ 60 giây; upsert theo
+ *   `(user_id, week_start)` nên chạy lại an toàn. Giữ 30 ngày để tra lại lần chạy của bốn tuần gần nhất.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -179,6 +193,14 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     retryBackoff: true,
     expireInSeconds: 600,
     deleteAfterSeconds: 7 * 24 * 3600,
+  },
+  [QUEUES.weeklySummary]: {
+    policy: "standard",
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 30 * 24 * 3600,
   },
 };
 
@@ -412,4 +434,23 @@ export async function sendRecomputeDerived(
   if (!options.afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
   const key = `${job.userId}:${options.afterJobId}`;
   return boss.send(QUEUES.recomputeDerived, job, { id: jobIdFromKey(QUEUES.recomputeDerived, key) });
+}
+
+/** Kiểm dữ liệu job `weekly-summary`; sai thì ném lỗi tiếng Việt. */
+export function assertWeeklySummaryJob(data: unknown): asserts data is WeeklySummaryJob {
+  const job = data as Partial<WeeklySummaryJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) throw new TypeError("Job tổng kết tuần thiếu userId");
+  if (!isCalendarDate(job.weekStart) || new Date(`${job.weekStart}T00:00:00Z`).getUTCDay() !== 1) {
+    throw new TypeError(`weekStart "${String(job.weekStart)}" của job tổng kết tuần phải là Thứ Hai YYYY-MM-DD`);
+  }
+}
+
+/**
+ * Xếp job tổng kết tuần với `id = jobIdFromKey("weekly-summary", <user>:<Thứ Hai>:weekly)`: gửi lại cùng tuần (nhịp
+ * phút sau, job nhịp thử lại) trả `null` thay vì sinh job thứ hai.
+ */
+export async function sendWeeklySummary(boss: JobSender, job: WeeklySummaryJob): Promise<string | null> {
+  assertWeeklySummaryJob(job);
+  const key = weeklySummaryJobKey(job.userId, job.weekStart);
+  return boss.send(QUEUES.weeklySummary, job, { id: jobIdFromKey(QUEUES.weeklySummary, key), singletonKey: key });
 }

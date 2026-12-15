@@ -11,3 +11,12 @@ describe("worker: fan-out của lịch đồng bộ", () => {
   it.todo("lỗi: list_sync_targets lỗi thì ném lại để pg-boss thử lại job nhịp, không gửi job nào");
   it.todo("lỗi: gửi job lỗi giữa chừng thì ném lại; lần thử lại chỉ gửi phần còn thiếu nhờ id cố định");
 });
+
+describe("worker: nhánh tổng kết tuần của nhịp mỗi phút", () => {
+  it.todo("nhịp morning ngày khác Chủ nhật trả weekly { due: [], sent: 0 } và không đọc DB");
+  it.todo("nhịp mốc cố định trả weekly null, không gửi job weekly-summary");
+  it.todo("Chủ nhật 21:00 gửi một job weekly-summary id = jobIdFromKey('weekly-summary', '<user>:2026-12-07:weekly')");
+  it.todo("Chủ nhật 21:01 khi job 21:00 chưa xong: gửi lại trả null, sent 0, không có job trùng");
+  it.todo("Chủ nhật 21:05 khi đã có dòng weekly_summaries: không gửi");
+  it.todo("lỗi: đọc notification_prefs lỗi thì ném lại; job sync-user của nhịp đã gửi không bị gửi trùng khi thử lại");
+});

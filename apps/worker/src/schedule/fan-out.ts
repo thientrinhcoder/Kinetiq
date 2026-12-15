@@ -2,8 +2,10 @@ import type { Database } from "@kinetiq/db";
 import type { PgBoss } from "pg-boss";
 import { jobIdFromKey } from "../job-keys.js";
 import { loadSyncTargets } from "../list-sync-targets.js";
-import { QUEUES, sendSyncUser, type SyncScheduleJob, type SyncUserJob } from "../queues.js";
+import { QUEUES, sendSyncUser, sendWeeklySummary, type SyncScheduleJob, type SyncUserJob } from "../queues.js";
+import { readWeeklySummaryState } from "../weekly/weekly-summary-store.js";
 import { dueMorningSlots, fixedSlotJobs, nominalFixedSlot, plannedJobKey, type PlannedSlot } from "./slots.js";
+import { dueWeeklySummaries, weeklySummaryWeekStart, type DueWeeklySummary } from "./weekly-slots.js";
 
 export interface FanOutDeps {
   boss: PgBoss;
@@ -17,6 +19,37 @@ export interface FanOutResult {
   sent: number;
   /** Số job đã có từ trước (cùng id cố định), bỏ qua. */
   skipped: number;
+  /** Tổng kết tuần đến hạn ở nhịp mỗi phút (chỉ Chủ nhật); `null` ở nhịp mốc cố định. */
+  weekly: WeeklyFanOutResult | null;
+}
+
+export interface WeeklyFanOutResult {
+  due: DueWeeklySummary[];
+  /** Số job `weekly-summary` mới gửi. */
+  sent: number;
+}
+
+/**
+ * Tổng kết tuần đến hạn ở nhịp `at` (Spec §10.10). Ngày khác Chủ nhật trả ngay, không đọc DB. Chủ nhật: lấy người từ
+ * `list_sync_targets()`, đọc giờ đặt và tổng kết đã có của từng người trong ngữ cảnh của chính họ (RLS), rồi gửi job
+ * với id cố định cho người đã tới giờ mà chưa có dòng, nên worker lỡ nhịp vẫn bù trong cùng Chủ nhật. Lỗi được ném
+ * lại để pg-boss thử lại job nhịp; job đã gửi không bị gửi trùng.
+ */
+export async function runWeeklySummaryTick(deps: FanOutDeps, at: Date): Promise<WeeklyFanOutResult> {
+  const weekStart = weeklySummaryWeekStart(at);
+  if (weekStart === null) return { due: [], sent: 0 };
+  const userIds = [...new Set((await loadSyncTargets(deps.db)).map((t) => t.userId))];
+  const candidates = [];
+  for (const userId of userIds) {
+    candidates.push({ userId, ...(await readWeeklySummaryState(deps.db, userId, weekStart)) });
+  }
+  const due = dueWeeklySummaries(candidates, at);
+  let sent = 0;
+  for (const item of due) {
+    if (await sendWeeklySummary(deps.boss, item)) sent += 1;
+  }
+  if (sent > 0) console.log(`[worker] lịch tổng kết tuần ${weekStart}: ${sent} job mới`);
+  return { due, sent };
 }
 
 /**
@@ -51,5 +84,6 @@ export async function runScheduleTick(deps: FanOutDeps, tick: SyncScheduleJob, a
   for (const item of planned) {
     if (await sendPlannedSync(deps.boss, item)) sent += 1;
   }
-  return { planned, sent, skipped: planned.length - sent };
+  const weekly = tick.kind === "morning" ? await runWeeklySummaryTick(deps, at) : null;
+  return { planned, sent, skipped: planned.length - sent, weekly };
 }
