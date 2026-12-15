@@ -26,3 +26,5 @@ export * from "./stress/stress.js";
 export * from "./energy/energy.js";
 export * from "./baseline-deviation.js";
 export * from "./recommend/stress-energy.js";
+export * from "./habit-impact.js";
+export * from "./habit-impact-copy.js";

@@ -1,7 +1,7 @@
 ---
 phase: 4
 title: "Tính tác động thói quen kèm độ tin cậy"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [1]

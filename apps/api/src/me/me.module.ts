@@ -4,6 +4,8 @@ import { PasswordService } from "../auth/password.service.js";
 import { LAB_EXTRACT_CONFIG, readLabExtractConfig, type LabExtractConfig } from "./lab-extract.config.js";
 import { BodyMeasurementsController } from "./body-measurements.controller.js";
 import { BodyMeasurementsService } from "./body-measurements.service.js";
+import { HabitImpactsController } from "./habit-impacts.controller.js";
+import { HabitImpactsService } from "./habit-impacts.service.js";
 import { JournalDaysController } from "./journal-days.controller.js";
 import { JournalDaysService } from "./journal-days.service.js";
 import { JournalItemsController } from "./journal-items.controller.js";
@@ -33,6 +35,7 @@ import { ProfileService } from "./profile.service.js";
     BodyMeasurementsController,
     JournalItemsController,
     JournalDaysController,
+    HabitImpactsController,
   ],
   providers: [
     PasswordService,
@@ -41,6 +44,7 @@ import { ProfileService } from "./profile.service.js";
     BodyMeasurementsService,
     JournalItemsService,
     JournalDaysService,
+    HabitImpactsService,
     RecomputeScoresQueueService,
     { provide: LAB_EXTRACT_CONFIG, useFactory: () => readLabExtractConfig() },
     {
