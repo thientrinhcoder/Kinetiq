@@ -8,7 +8,7 @@ import {
   type RecommendationAlert,
   type RecommendationFacts,
 } from "@kinetiq/contracts";
-import { proactiveAlerts, recommendations, type UserTransaction } from "@kinetiq/db";
+import { proactiveAlerts, recommendations, type AdviceDataStatusValue, type UserTransaction } from "@kinetiq/db";
 import { renderProactiveAlertMessage } from "@kinetiq/agent";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -19,11 +19,20 @@ export interface StoredMorningAdvice {
   advice: DayAdvice;
   facts: Record<string, unknown>;
   model: string | null;
+  /** `ready`: sinh lúc đã có Hồi phục đêm qua, giữ cố định cả ngày; `insufficient_data`: bản lùi. */
+  dataStatus: AdviceDataStatusValue;
 }
 
 /**
+ * Cách ghi đè dòng đã có: `replace` (lượt trước tin sáng) ghi đè trừ khi làm bản `ready` lùi về bản thiếu dữ liệu;
+ * `upgrade` (sinh lại khi dữ liệu về muộn) chỉ ghi đè bản thiếu dữ liệu, bản `ready` giữ cố định.
+ */
+export type SaveMorningMode = "replace" | "upgrade";
+
+/**
  * Upsert bản sáng theo `(user_id, date, 'morning')`: sinh lại cùng ngày thì ghi đè, không thêm dòng. `facts` là
- * `Recommendation.facts` cùng ngày, để tin Telegram và bộ kiểm số dùng đúng số đã dựng thẻ.
+ * `Recommendation.facts` cùng ngày, để tin Telegram và bộ kiểm số dùng đúng số đã dựng thẻ. Trả `false` khi dòng đã
+ * có được giữ nguyên theo `mode`.
  */
 export async function saveMorningAdvice(
   tx: UserTransaction,
@@ -31,7 +40,9 @@ export async function saveMorningAdvice(
   advice: DayAdvice,
   facts: RecommendationFacts,
   model: string | null,
-): Promise<void> {
+  dataStatus: AdviceDataStatusValue,
+  mode: SaveMorningMode = "replace",
+): Promise<boolean> {
   if (advice.window !== MORNING) throw new Error("Chỉ lưu bản lời khuyên khung morning");
   if ((advice.source === "llm") !== (model !== null)) throw new Error("Bản llm cần model, bản rules không có model");
   const row = {
@@ -44,8 +55,10 @@ export async function saveMorningAdvice(
     facts: facts as unknown as Record<string, unknown>,
     algoVersion: advice.algoVersion,
     generatedAt: new Date(advice.generatedAt),
+    dataStatus,
   };
-  await tx
+  const existingInsufficient = eq(recommendations.dataStatus, "insufficient_data");
+  const written = await tx
     .insert(recommendations)
     .values(row)
     .onConflictDoUpdate({
@@ -57,14 +70,23 @@ export async function saveMorningAdvice(
         facts: row.facts,
         algoVersion: row.algoVersion,
         generatedAt: row.generatedAt,
+        dataStatus: row.dataStatus,
       },
-    });
+      where: mode === "upgrade" || dataStatus !== "ready" ? existingInsufficient : undefined,
+    })
+    .returning({ date: recommendations.date });
+  return written.length > 0;
 }
 
 /** Bản sáng đã lưu của `date`; `null` khi chưa có hoặc dòng không qua hợp đồng (ghi cảnh báo, không in nội dung). */
 export async function readMorningAdvice(tx: UserTransaction, userId: string, date: string): Promise<StoredMorningAdvice | null> {
   const [row] = await tx
-    .select({ payload: recommendations.payload, facts: recommendations.facts, model: recommendations.model })
+    .select({
+      payload: recommendations.payload,
+      facts: recommendations.facts,
+      model: recommendations.model,
+      dataStatus: recommendations.dataStatus,
+    })
     .from(recommendations)
     .where(and(eq(recommendations.userId, userId), eq(recommendations.date, date), eq(recommendations.window, MORNING)));
   if (!row) return null;
@@ -73,7 +95,17 @@ export async function readMorningAdvice(tx: UserTransaction, userId: string, dat
     console.warn(`[advice] Bỏ bản sáng ${date} không qua hợp đồng DayAdvice.`);
     return null;
   }
-  return { advice: parsed.data, facts: row.facts, model: row.model };
+  return { advice: parsed.data, facts: row.facts, model: row.model, dataStatus: row.dataStatus === "ready" ? "ready" : "insufficient_data" };
+}
+
+/** Trạng thái dữ liệu của bản sáng đã lưu ngày `date`; `null` khi chưa có bản. Chỉ đọc một cột, không đọc nội dung. */
+export async function readMorningAdviceStatus(tx: UserTransaction, userId: string, date: string): Promise<AdviceDataStatusValue | null> {
+  const [row] = await tx
+    .select({ dataStatus: recommendations.dataStatus })
+    .from(recommendations)
+    .where(and(eq(recommendations.userId, userId), eq(recommendations.date, date), eq(recommendations.window, MORNING)));
+  if (!row) return null;
+  return row.dataStatus === "ready" ? "ready" : "insufficient_data";
 }
 
 const isProactive = (alert: RecommendationAlert): alert is RecommendationAlert & { code: ProactiveAlertCode } =>

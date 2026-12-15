@@ -73,4 +73,6 @@ describe("deviationInputsFrom: ngày ốm theo nhật ký", () => {
     expect(sickBands).toEqual(bands(deviationInputsFrom(missing.metrics, missing.nights)));
     expect(bands(deviationInputsFrom(sick.metrics, sick.nights))).not.toEqual(sickBands);
   });
+  it.todo("SpO2 khi ngủ 89 rồi 88 hai đêm liền: lịch sử cảnh báo màn Hồi phục có spo2_low như màn Hôm nay");
+  it.todo("SpO2 không vào nền: dải HRV, nhịp nghỉ, nhịp thở không đổi khi thêm SpO2");
 });

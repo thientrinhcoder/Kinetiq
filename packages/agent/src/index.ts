@@ -1,6 +1,6 @@
 // Trợ lý của Kinetiq: viết lời cho lời khuyên buổi sáng, tổng kết tuần và chữ tin nhắn Telegram từ số do công thức
-// tính (`@kinetiq/scoring`, Spec §10). Mô hình chỉ diễn đạt; mọi số phải có trong `figures` hoặc `facts`, bản có số
-// lạ bị loại và dùng bản luật. Claude API là tuỳ chọn: thiếu `ANTHROPIC_API_KEY` thì mọi chữ dựng bằng luật.
+// tính (`@kinetiq/scoring`, Spec §10). Mô hình chỉ viết lại headline và câu lý do; mọi số phải có trong bản luật,
+// đúng dấu và đơn vị, bản có số lạ bị loại và dùng bản luật. Claude API là tuỳ chọn: thiếu `ANTHROPIC_API_KEY` thì mọi chữ dựng bằng luật.
 //   src/daily/     lời khuyên buổi sáng và bộ kiểm số
 //   src/weekly/    tổng kết tuần
 //   src/messages/  chữ tin Telegram dựng từ cùng bản đã lưu

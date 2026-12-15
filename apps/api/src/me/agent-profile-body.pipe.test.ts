@@ -44,6 +44,9 @@ describe("AgentProfileBodyPipe", () => {
     expect(detailsOf({ hrMedication: "none" }).map((d) => d.path)).toEqual(["conditions", "injuries", "pregnant"]);
   });
 
+  it.todo("thiếu trường injuries và pregnant: câu nói đúng Thiếu trường injuries (chấn thương), không nói giới hạn 10 chấn thương");
+  it.todo("trường có mặt nhưng sai kiểu (injuries là chuỗi): vẫn dùng câu theo trường, không nói thiếu trường");
+
   it("lỗi: thuốc ngoài danh mục, bệnh nền trùng thì 400 với câu theo trường", () => {
     expect(detailsOf({ ...valid, hrMedication: "metoprolol" })[0]?.path).toBe("hrMedication");
     expect(detailsOf({ ...valid, conditions: ["diabetes", "diabetes"] })[0]?.path).toBe("conditions");
@@ -54,6 +57,6 @@ describe("AgentProfileService", () => {
   it.todo("get chưa có dòng trả DEFAULT_AGENT_PROFILE với updatedAt null, không ghi gì");
   it.todo("PUT rồi GET thì khớp, updatedAt là thời điểm lưu");
   it.todo("lỗi: pregnant khi hồ sơ giới tính nam thì 400 path pregnant, không ghi dòng nào");
-  it.todo("PUT xoá bản lời khuyên buổi sáng đã lưu của hôm nay trong cùng giao dịch");
+  it.todo("PUT xoá bản lời khuyên buổi sáng đã lưu của hôm nay và ngày mai (tin sáng 00:00–00:14 thuộc ngày mai) trong cùng giao dịch");
   it.todo("cách ly: người A không đọc hay ghi được hồ sơ của người B (isolation:check)");
 });

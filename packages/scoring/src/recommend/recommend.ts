@@ -288,7 +288,8 @@ export function recommend(input: RecommendInput): Recommendation {
   }
   const hrv = has("hrv_low_streak");
   if (hrv) items.push({ kind: "recovery", text: RECOVERY_ITEMS.hrvLow(hrv.series) });
-  const rhr = has("rhr_high_streak");
+  // Nhịp nghỉ rất cao (khuyên đi khám) đã nêu cùng chuỗi số ở dòng trên: không lặp dòng nhịp nghỉ cao.
+  const rhr = has("rhr_very_high") ? undefined : has("rhr_high_streak");
   if (rhr) items.push({ kind: "recovery", text: RECOVERY_ITEMS.rhrHigh(rhr.series) });
   const resp = has("resp_high");
   if (resp) items.push({ kind: "recovery", text: RECOVERY_ITEMS.respHigh(resp.series) });

@@ -50,6 +50,7 @@ export function fixtureMorningAdvice(): DayAdvice {
     },
     habits: [],
     journalFilledDays: 12,
+    tileBaselines: { hrvMs: 55.4, restingHrBpm: 52.3 },
     evening: null,
   });
 }

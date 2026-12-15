@@ -8,11 +8,11 @@ import {
   type PutAgentProfileRequest,
 } from "@kinetiq/contracts";
 import { agentProfiles, profiles, recommendations, type UserTransaction } from "@kinetiq/db";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { serverNow } from "../advice/advice-window.js";
 import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
-import { todayInVietnam } from "../today/today-date.js";
+import { shiftDate, todayInVietnam } from "../today/today-date.js";
 
 const columns = {
   hrMedication: agentProfiles.hrMedication,
@@ -42,8 +42,9 @@ export class AgentProfileService {
 
   /**
    * Thay cả hồ sơ (upsert). Hồ sơ giới tính nam mà `pregnant = true` thì 400 với câu tiếng Việt. Trong cùng giao dịch
-   * xoá bản lời khuyên buổi sáng đã lưu của hôm nay: màn Hôm nay dựng lại bản luật với hồ sơ mới ngay lần đọc sau,
-   * không giữ bài tập đã kê theo hồ sơ cũ tới sáng mai.
+   * xoá bản lời khuyên buổi sáng đã lưu của hôm nay (và ngày mai): màn Hôm nay dựng lại bản luật với hồ sơ mới ngay
+   * lần đọc sau, không giữ bài tập đã kê theo hồ sơ cũ. `updated_at` đổi theo mỗi lần lưu là phiên bản hồ sơ: job sáng
+   * đang chạy dở với hồ sơ cũ thấy phiên bản đã đổi thì bỏ ghi.
    */
   async put(session: UserContextSession, body: PutAgentProfileRequest): Promise<AgentProfile> {
     const userId = session.user.id;
@@ -55,12 +56,14 @@ export class AgentProfileService {
         .values({ userId, ...values })
         .onConflictDoUpdate({ target: agentProfiles.userId, set: { ...values, updatedAt: new Date() } })
         .returning(columns);
+      // Tin sáng 00:00–00:14 có mốc đồng bộ từ tối hôm trước nên bản sáng của ngày mai có thể đã sinh: xoá cả hai.
+      const today = todayInVietnam(serverNow());
       await tx
         .delete(recommendations)
         .where(
           and(
             eq(recommendations.userId, userId),
-            eq(recommendations.date, todayInVietnam(serverNow())),
+            inArray(recommendations.date, [today, shiftDate(today, 1)]),
             eq(recommendations.window, "morning"),
           ),
         );

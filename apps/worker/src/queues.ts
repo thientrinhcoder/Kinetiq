@@ -116,6 +116,11 @@ export interface GenerateAdviceJob {
    * điểm, để bản sáng dùng điểm vừa tính. Vắng khi lượt đồng bộ không có dữ liệu đổi.
    */
   afterJobId?: string;
+  /**
+   * Lượt sinh lại khi dữ liệu sau ngủ về muộn: chỉ thay bản sáng đã lưu đang thiếu dữ liệu, bản đủ dữ liệu giữ cố
+   * định. Cần `afterJobId` (id của lần đồng bộ có dữ liệu mới), dùng làm khoá chống trùng của lượt này.
+   */
+  regenerate?: true;
 }
 
 export interface QueuePayloads {
@@ -155,9 +160,12 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `weekly-summary`: policy `standard`, id cố định từ `<user>:<Thứ Hai>:weekly` (xem `sendWeeklySummary`), nên
  *   các nhịp mỗi phút sau giờ đặt không sinh job thứ hai; thử lại 3 lần, lùi luỹ thừa từ 60 giây; upsert theo
  *   `(user_id, week_start)` nên chạy lại an toàn. Giữ 30 ngày để tra lại lần chạy của bốn tuần gần nhất.
- * - `generate-advice`: policy `standard`, id cố định từ `<user>:<ngày>:morning` (xem `sendGenerateAdvice`). Job chờ
- *   `recompute-scores` cùng lượt bằng cách ném lỗi rồi được thử lại sau 30 giây (tối đa 10 lần); gọi Claude có hạn
- *   30 giây nên job hết hạn sau 5 phút. Upsert theo khoá tự nhiên nên chạy lại an toàn.
+ * - `generate-advice`: policy `standard`, id cố định từ `<user>:<ngày>:morning` cho lượt trước tin sáng, và
+ *   `<user>:<ngày>:morning:<id job tính điểm>` cho mỗi lượt sinh lại khi dữ liệu về muộn (xem `sendGenerateAdvice`).
+ *   Job chờ `recompute-scores` rồi `recompute-derived` cùng lượt bằng cách ném lỗi; thử lại 8 lần, lùi luỹ thừa từ 15
+ *   giây, trần 5 phút (lỗi tạm của DB cũng được thử lại như vậy). Lần thử cuối không chờ nữa mà sinh từ dữ liệu đang
+ *   có, để ngày nào cũng có bản sáng và cảnh báo chủ động. Gọi Claude có hạn 30 giây nên job hết hạn sau 5 phút.
+ *   Upsert theo khoá tự nhiên nên chạy lại an toàn.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -222,8 +230,10 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   },
   [QUEUES.generateAdvice]: {
     policy: "standard",
-    retryLimit: 10,
-    retryDelay: 30,
+    retryLimit: 8,
+    retryDelay: 15,
+    retryBackoff: true,
+    retryDelayMax: 300,
     expireInSeconds: 300,
     deleteAfterSeconds: 7 * 24 * 3600,
   },
@@ -456,9 +466,16 @@ export async function sendRecomputeDerived(
   options: { afterJobId: string },
 ): Promise<string | null> {
   assertRecomputeDerivedJob(job);
-  if (!options.afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
-  const key = `${job.userId}:${options.afterJobId}`;
-  return boss.send(QUEUES.recomputeDerived, job, { id: jobIdFromKey(QUEUES.recomputeDerived, key) });
+  return boss.send(QUEUES.recomputeDerived, job, { id: recomputeDerivedJobId(job.userId, options.afterJobId) });
+}
+
+/**
+ * Id cố định của job `recompute-derived` xếp sau job điểm `afterJobId` của người `userId`; job lời khuyên dùng id này
+ * để chờ Căng thẳng và Năng lượng của cùng lượt.
+ */
+export function recomputeDerivedJobId(userId: string, afterJobId: string): string {
+  if (!afterJobId.trim()) throw new Error("Khoá tính lại Căng thẳng và Năng lượng cần id job điểm vừa xong");
+  return jobIdFromKey(QUEUES.recomputeDerived, `${userId}:${afterJobId}`);
 }
 
 /** Kiểm dữ liệu job `weekly-summary`; sai thì ném lỗi tiếng Việt. */
@@ -496,14 +513,19 @@ export function assertGenerateAdviceJob(data: unknown): asserts data is Generate
   if (job.afterJobId !== undefined && (typeof job.afterJobId !== "string" || !job.afterJobId.trim())) {
     throw new TypeError("afterJobId của job lời khuyên buổi sáng, nếu có, phải là chuỗi không rỗng");
   }
+  if (job.regenerate !== undefined && (job.regenerate !== true || job.afterJobId === undefined)) {
+    throw new TypeError("regenerate của job lời khuyên buổi sáng chỉ nhận true và cần afterJobId");
+  }
 }
 
 /**
  * Xếp job lời khuyên buổi sáng với id cố định từ `generateAdviceKey`: lượt đồng bộ buổi sáng chạy lại (thử lại sau 429,
- * worker khởi động lại) không sinh job thứ hai, trả `null`.
+ * worker khởi động lại) không sinh job thứ hai, trả `null`. Lượt sinh lại (`regenerate`) khoá theo thêm id job tính
+ * điểm của lần đồng bộ, nên mỗi lần dữ liệu mới về có thể sinh lại một lần.
  */
 export async function sendGenerateAdvice(boss: JobSender, job: GenerateAdviceJob): Promise<string | null> {
   assertGenerateAdviceJob(job);
-  const key = generateAdviceKey(job.userId, job.date);
+  const base = generateAdviceKey(job.userId, job.date);
+  const key = job.regenerate ? `${base}:${job.afterJobId}` : base;
   return boss.send(QUEUES.generateAdvice, job, { id: jobIdFromKey(QUEUES.generateAdvice, key), singletonKey: key });
 }

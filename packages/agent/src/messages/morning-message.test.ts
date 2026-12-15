@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURE_RECOMMENDATION, fixtureMorningAdvice } from "../daily/advice.fixtures.js";
-import { allowedNumbersOf, extractNumbers, unknownNumbers } from "../daily/number-guard.js";
+import { fixtureMorningAdvice } from "../daily/advice.fixtures.js";
+import { cardNumbersOf, extractNumbers, unknownNumbers } from "../daily/number-guard.js";
 import { renderMorningMessage, renderProactiveAlertMessage } from "./morning-message.js";
 
 describe("renderMorningMessage", () => {
-  it("mọi số trong tin có trong figures, prescription hoặc facts của cùng bản lời khuyên", () => {
+  it("mọi số trong tin thấy được trên thẻ của cùng bản lời khuyên (chip, dòng, kê bài, an toàn), không lấy từ facts", () => {
     const advice = fixtureMorningAdvice();
     const text = renderMorningMessage(advice);
-    expect(unknownNumbers([text], allowedNumbersOf(advice, FIXTURE_RECOMMENDATION.facts))).toEqual([]);
+    expect(unknownNumbers([text], cardNumbersOf(advice))).toEqual([]);
   });
 
   it("thẻ và tin cùng ngày cho cùng số: mọi chip số của thẻ xuất hiện trong tin hoặc nằm ở chip", () => {
@@ -25,6 +25,9 @@ describe("renderMorningMessage", () => {
     expect(text).not.toMatch(/[*_`#]|\p{Extended_Pictographic}/u);
     expect(text.endsWith("Viết theo luật. Không thay lời khuyên của bác sĩ.")).toBe(true);
   });
+
+  it.todo("thai kỳ cộng tim mạch: tin ghi Strain tối đa 10,0, đúng số của chip Strain mục tiêu ≤ 10,0");
+  it.todo("hai cận Strain mục tiêu trùng nhau: tin chỉ nêu một số, không có khoảng 10,0–10,0");
 
   it("lỗi: khung khác morning thì ném lỗi", () => {
     expect(() => renderMorningMessage({ ...fixtureMorningAdvice(), window: "training" })).toThrow();

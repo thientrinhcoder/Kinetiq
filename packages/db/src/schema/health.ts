@@ -1143,6 +1143,12 @@ export type AdviceSourceValue = (typeof adviceSources)[number];
 
 /** Khung giờ được lưu sẵn: chỉ bản sáng; bản 16:00 và 21:00 tính khi đọc. */
 export const storedAdviceWindows = ["morning"] as const;
+/**
+ * Trạng thái dữ liệu lúc sinh bản sáng, cùng tập với `Recommendation.status`: `ready` là đã có Hồi phục đêm qua,
+ * `insufficient_data` là bản lùi (thiếu số đêm qua). Bản lùi không được giữ cố định cả ngày.
+ */
+export const adviceDataStatuses = ["ready", "insufficient_data"] as const;
+export type AdviceDataStatusValue = (typeof adviceDataStatuses)[number];
 export type StoredAdviceWindowValue = (typeof storedAdviceWindows)[number];
 
 /** Mã cảnh báo chủ động; trùng `PROACTIVE_ALERT_CODES` của `@kinetiq/contracts`. */
@@ -1188,7 +1194,9 @@ export const agentProfiles = pgTable(
 /**
  * Lời khuyên buổi sáng đã sinh (Spec §10.8): mỗi (người, ngày, khung) một dòng, worker ghi đè khi sinh lại. `payload`
  * là `DayAdvice` của `@kinetiq/contracts`; `facts` là ảnh chụp đầu vào (`Recommendation.facts` cùng số của kê bài) để
- * tin Telegram và thẻ dựng từ cùng số. `model` chỉ có khi `source = 'llm'`.
+ * tin Telegram và thẻ dựng từ cùng số. `model` chỉ có khi `source = 'llm'`. `data_status` cho biết bản sinh lúc đã đủ
+ * dữ liệu sau ngủ (`ready`, giữ cố định trong ngày) hay là bản lùi (`insufficient_data`: API dựng lại khi đọc, worker
+ * được sinh lại khi dữ liệu về).
  */
 export const recommendations = pgTable(
   "recommendations",
@@ -1202,9 +1210,11 @@ export const recommendations = pgTable(
     facts: jsonb("facts").$type<Record<string, unknown>>().notNull(),
     algoVersion: text("algo_version").notNull(),
     generatedAt: timestamptz("generated_at").notNull().defaultNow(),
+    dataStatus: text("data_status").notNull().default("insufficient_data"),
   },
   (t) => [
     primaryKey({ name: "recommendations_pkey", columns: [t.userId, t.date, t.window] }),
+    check("recommendations_data_status_check", oneOf(t.dataStatus, adviceDataStatuses)),
     check("recommendations_window_check", oneOf(t.window, storedAdviceWindows)),
     check("recommendations_source_check", oneOf(t.source, adviceSources)),
     check("recommendations_model_check", sql`(${t.source} = 'llm') = (${t.model} is not null)`),

@@ -59,6 +59,32 @@ const KNOWN_AREAS: ReadonlySet<string> = new Set(INJURY_AREAS);
 const KNOWN_CONDITIONS: ReadonlySet<string> = new Set(HEALTH_CONDITIONS);
 const round1 = (v: number): number => Math.min(STRAIN.scale.max, Math.max(0, Math.round(v * 10) / 10));
 
+/** Trần Strain chặt nhất của hồ sơ: tim mạch hay tăng huyết áp 12, thai kỳ 10; `null` khi không quy tắc nào đặt trần. */
+export function strainCapOf(profile: SafetyProfile): number | null {
+  const conditions = profile.conditions as readonly string[];
+  const caps: number[] = [];
+  if (conditions.includes("cardiovascular") || conditions.includes("hypertension")) caps.push(SAFETY.cardio.strainCap);
+  if (profile.pregnant === true) caps.push(SAFETY.pregnancy.strainCap);
+  return caps.length > 0 ? Math.min(...caps) : null;
+}
+
+/**
+ * Strain mục tiêu sau trần an toàn của hồ sơ, làm tròn một chữ số. Đây là nguồn duy nhất cho mọi nơi hiện Strain mục
+ * tiêu (kê bài, chip, tổng kết tối, tin Telegram), để không nơi nào vượt trần. Khi cận dưới chạm hay vượt trần thì bỏ
+ * cận dưới: chỉ còn "tối đa <trần>", không hiện khoảng suy biến kiểu `10,0–10,0`. Không xét tuổi: dưới 18 tuổi vẫn so
+ * ngưỡng bằng số này, chỉ không hiện số.
+ */
+export function capStrainTarget(
+  target: { min: number | null; max: number } | null,
+  profile: SafetyProfile,
+): { min: number | null; max: number } | null {
+  if (target === null) return null;
+  const cap = strainCapOf(profile);
+  const max = round1(cap === null ? target.max : Math.min(target.max, cap));
+  const min = target.min === null ? null : round1(target.min);
+  return { min: min !== null && min < max ? min : null, max };
+}
+
 /**
  * Áp quy tắc an toàn lên buổi tập đã kê. `age` là tuổi tính từ `profiles.birth_year` (`null` khi chưa có thì không
  * áp `under_18`); `zonesInput` là cùng đầu vào vùng nhịp tim đã đưa cho `prescribeTraining`, để dựng lại khoảng
@@ -106,16 +132,9 @@ export function applySafety(
 
   // Giới hạn chặt nhất của mọi quy tắc đang áp.
   const zoneCaps: number[] = [];
-  const strainCaps: number[] = [];
-  if (cardio) {
-    zoneCaps.push(SAFETY.cardio.maxZone);
-    strainCaps.push(SAFETY.cardio.strainCap);
-  }
+  if (cardio) zoneCaps.push(SAFETY.cardio.maxZone);
   if (asthma) zoneCaps.push(SAFETY.asthma.maxZone);
-  if (pregnant) {
-    zoneCaps.push(SAFETY.pregnancy.maxZone);
-    strainCaps.push(SAFETY.pregnancy.strainCap);
-  }
+  if (pregnant) zoneCaps.push(SAFETY.pregnancy.maxZone);
   const legImpact = areas.has("knee") || areas.has("ankle");
   const upperBody = areas.has("shoulder") || areas.has("wrist");
   const noHeavyStrength = pregnant || under18 || areas.has("lower_back");
@@ -154,9 +173,7 @@ export function applySafety(
   }
 
   // Strain mục tiêu: trần chặt nhất; dưới 18 tuổi không nêu số.
-  const t = prescription.targetStrain;
-  const cap = strainCaps.length > 0 ? Math.min(...strainCaps) : null;
-  const capped = t === null || cap === null ? t : { min: t.min === null ? null : round1(Math.min(t.min, cap)), max: round1(Math.min(t.max, cap)) };
+  const capped = capStrainTarget(prescription.targetStrain, profile);
   next = { ...next, targetStrain: under18 ? null : capped };
   if (next.strainSoFar !== null && capped !== null && next.strainSoFar >= capped.max && !isStretch(next)) {
     next = stretchSession(next, zones);

@@ -215,7 +215,11 @@ ngoài gia đình.
 (mặc định và CHECK chỉ `morning`: bản 16:00 và 21:00 tính khi đọc; `window` là từ khoá SQL nên câu lệnh viết tay phải
 đặt trong ngoặc kép); `source` (CHECK `rules`, `llm`); `model text` (CHECK `recommendations_model_check`: có khi và chỉ
 khi `source = 'llm'`); `payload jsonb` (`DayAdvice` của contracts, CHECK object); `facts jsonb` (ảnh chụp đầu vào để
-tin Telegram và thẻ dùng cùng số, CHECK object); `algo_version`; `generated_at`. Sinh lại cùng khoá thì ghi đè.
+tin Telegram và thẻ dùng cùng số, CHECK object); `algo_version`; `generated_at`; `data_status text` (mặc định
+`insufficient_data`, CHECK `recommendations_data_status_check`: `ready` khi sinh lúc đã có Hồi phục đêm qua,
+`insufficient_data` khi là bản lùi). Sinh lại cùng khoá thì ghi đè, trừ hai trường hợp: bản `ready` không bị thay bằng
+bản thiếu dữ liệu, và lượt sinh lại khi dữ liệu về muộn chỉ thay bản thiếu dữ liệu. API chỉ dùng bản `ready`; bản thiếu
+dữ liệu thì dựng lại khi đọc.
 
 **`weekly_summaries`**: tổng kết tuần (Spec §10.10). `week_start date` (CHECK `weekly_summaries_week_start_check`: Thứ
 Hai, `extract(isodow) = 1`); `payload jsonb` (`WeeklySummary` của contracts, CHECK object); `message_text` (chữ tin
@@ -680,6 +684,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0020_scores_training_status_readiness_kinds.sql` | `scores_kind_check` nhận thêm `training_status` và `readiness` (năm loại điểm); chỉ nới ràng buộc, không đụng dòng đã có. Lấp lịch sử: `scores:recompute` trên khoảng đã đồng bộ; lùi lại: xoá dòng hai loại mới rồi trả ràng buộc về ba loại |
 | `0022_journal.sql` | Ba bảng nhật ký `journal_items`, `journal_days`, `journal_entries` (CHECK nhóm, kiểu, đơn vị, liều 0–100000, thang 1–5, ghi chú ≤ 500, mục có sẵn không lưu trữ; khoá ngoại ghép theo `user_id`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0014; `notification_prefs` thêm `journal_reminder_time` (mặc định `22:00`) và `journal_auto_prompt` (mặc định `true`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop ba bảng (entries, days, items), drop hai cột, xoá dòng 0022 trong `drizzle.__drizzle_migrations` |
 | `0023_e8_advice.sql` | Bốn bảng `agent_profiles` (CHECK thuốc nhịp tim, bệnh nền, chấn thương), `recommendations` (CHECK khung `morning`, nguồn, model đi với `llm`), `weekly_summaries` (CHECK tuần bắt đầu Thứ Hai), `proactive_alerts` (CHECK mã cảnh báo chủ động) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0022; `notification_prefs` thêm `weekly_summary_time` (mặc định `21:00`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop bốn bảng (proactive_alerts, weekly_summaries, recommendations, agent_profiles), drop cột, xoá dòng 0023 trong `drizzle.__drizzle_migrations` |
+| `0024_advice_data_status.sql` | `recommendations` thêm `data_status` (mặc định `insufficient_data`, CHECK `ready`, `insufficient_data`). Dòng cũ nhận mặc định vì RLS FORCE không cho chủ bảng cập nhật dữ liệu cũ: bản sáng của hôm nay được dựng lại khi đọc, không mất dữ liệu. Lùi lại: drop constraint và cột, xoá dòng 0024 trong `drizzle.__drizzle_migrations` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

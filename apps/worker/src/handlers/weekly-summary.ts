@@ -3,6 +3,7 @@ import type { Database } from "@kinetiq/db";
 import type { Job } from "pg-boss";
 import { assertWeeklySummaryJob, QUEUES, type WeeklySummaryJob } from "../queues.js";
 import { generateWeeklySummary } from "../weekly/weekly-summary-store.js";
+import { errorText } from "../error-text.js";
 import { defineHandler } from "./define-handler.js";
 
 /**
@@ -22,7 +23,8 @@ export const weeklySummaryHandler = defineHandler<WeeklySummaryJob>(QUEUES.weekl
         const s = await processWeeklySummaryJob(database.db, job.data);
         console.log(`[worker] weekly-summary: job ${job.id} lưu tuần ${s.weekStart}…${s.weekEnd}`);
       } catch (err) {
-        console.error(`[worker] weekly-summary: job ${job.id} lỗi: ${err instanceof Error ? err.message : String(err)}`);
+        // Không ghi `message`: lỗi upsert kèm tham số (số sức khoẻ, chữ tin).
+        console.error(`[worker] weekly-summary: job ${job.id} lỗi: ${errorText(err)}`);
         throw err;
       }
     }

@@ -22,5 +22,7 @@ export * from "./advice/recommend-input.js";
 export * from "./advice/derived-days.js";
 export * from "./advice/day-facts.js";
 export * from "./advice/day-advice.js";
+export * from "./advice/tile-baseline.js";
+export * from "./advice/deviation-inputs.js";
 export * from "./advice/advice-store.js";
 export * from "./advice/morning-advice.js";

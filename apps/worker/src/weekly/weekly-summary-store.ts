@@ -8,7 +8,6 @@ import {
   journalDays,
   notificationPrefs,
   proactiveAlerts,
-  readSickDates,
   scores,
   sleeps,
   weeklySummaries,
@@ -16,8 +15,9 @@ import {
   type Database,
   type UserTransaction,
 } from "@kinetiq/db";
-import { ALGO_VERSION, BASELINE, pickAlgoVersion, validateDay, type BaselineDeviationDayInput } from "@kinetiq/scoring";
+import { ALGO_VERSION, pickAlgoVersion } from "@kinetiq/scoring";
 import { and, between, eq, inArray, isNotNull } from "drizzle-orm";
+import { readDeviationInputs } from "../advice/deviation-inputs.js";
 import { readHabitImpactInput } from "../habits/habit-impact-input.js";
 
 const MEMBER = "member" as const;
@@ -96,38 +96,6 @@ async function readDays(tx: UserTransaction, userId: string, from: string, to: s
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/**
- * Số đo đã lọc hợp lệ (`validateDay`) của `[from − 28, to]` cho cảnh báo §9, cùng luật với lịch sử cảnh báo của màn
- * Hồi phục: ngày có mục nhật ký "Ốm / mệt" vẫn giữ số đo nhưng không vào nền.
- */
-async function readDeviationDays(tx: UserTransaction, userId: string, from: string, to: string): Promise<BaselineDeviationDayInput[]> {
-  const start = shiftDate(from, -BASELINE.windowDays);
-  const metrics = await tx
-    .select({ date: dailyMetrics.metricDate, hrv: dailyMetrics.hrvNightAvgMs, rhr: dailyMetrics.restingHrBpm })
-    .from(dailyMetrics)
-    .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, start, to)));
-  const nights = await tx
-    .select({ date: sleeps.sleepDate, asleepSeconds: sleeps.asleepSeconds, resp: sleeps.avgRespirationBrpm })
-    .from(sleeps)
-    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, start, to)));
-  const sickDates = await readSickDates(tx, userId, start, to);
-  const metricByDate = new Map(metrics.map((m) => [m.date, m]));
-  const sleepByDate = new Map(nights.map((s) => [s.date, s]));
-  const dates = [...new Set([...metricByDate.keys(), ...sleepByDate.keys()])].sort();
-  return dates.map((date) => {
-    const m = metricByDate.get(date);
-    const s = sleepByDate.get(date);
-    const v = validateDay({
-      mainSleep: s ? { asleepMin: s.asleepSeconds / 60 } : null,
-      hrvNightMs: m?.hrv ?? null,
-      restingHrBpm: m?.rhr ?? null,
-      respirationBrpm: s?.resp ?? null,
-      sick: sickDates.has(date),
-    });
-    return { date, hrvNightMs: v.hrvNightMs, restingHrBpm: v.restingHrBpm, respirationBrpm: v.respirationBrpm, baseline: v.baseline };
-  });
-}
-
 /** Đầu vào của `buildWeeklySummary` cho tuần `weekStart`, đọc trên `tx` của chính người `userId`. */
 export async function readWeeklySummaryInput(
   tx: UserTransaction,
@@ -143,7 +111,7 @@ export async function readWeeklySummaryInput(
     .from(journalDays)
     .where(and(eq(journalDays.userId, userId), eq(journalDays.status, "filled"), between(journalDays.date, weekStart, weekEnd)));
   const habitInput = await readHabitImpactInput(tx, userId, weekEnd);
-  const deviationDays = await readDeviationDays(tx, userId, weekStart, weekEnd);
+  const deviationDays = await readDeviationInputs(tx, userId, weekStart, weekEnd);
   const stored = await tx
     .select({ date: proactiveAlerts.date, code: proactiveAlerts.code })
     .from(proactiveAlerts)

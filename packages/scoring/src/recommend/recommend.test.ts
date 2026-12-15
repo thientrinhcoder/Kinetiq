@@ -71,4 +71,5 @@ describe("recommend: thiếu đầu vào và lỗi", () => {
 describe("recommend: tính xác định", () => {
   it.todo("cùng đầu vào hai lần cho cùng JSON");
   it.todo("không đổi đầu vào của người gọi");
+  it.todo("có cả rhr_very_high và rhr_high_streak: phần hồi phục chỉ có một dòng nhịp tim nghỉ (dòng khuyên đi khám)");
 });

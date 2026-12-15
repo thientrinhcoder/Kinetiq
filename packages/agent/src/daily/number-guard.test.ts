@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURE_RECOMMENDATION, fixtureMorningAdvice } from "./advice.fixtures.js";
-import { AllowedNumbers, adviceTexts, allowedNumbersOf, checkAdviceNumbers, extractNumbers, unknownNumbers } from "./number-guard.js";
+import { fixtureMorningAdvice } from "./advice.fixtures.js";
+import { AllowedNumbers, adviceTexts, cardNumbersOf, checkAdviceNumbers, extractNumbers, unknownNumbers } from "./number-guard.js";
 
 describe("extractNumbers", () => {
   it("đọc số kiểu Việt Nam: 7g12p là 432 phút, 22:30 là 1350 phút, 12,4 thập phân, 8.432 là tám nghìn", () => {
@@ -40,23 +40,29 @@ describe("AllowedNumbers", () => {
 describe("checkAdviceNumbers", () => {
   it("bản luật luôn qua bộ kiểm số của chính nó", () => {
     const rules = fixtureMorningAdvice();
-    expect(checkAdviceNumbers(rules, rules, FIXTURE_RECOMMENDATION.facts)).toEqual({ ok: true, unknown: [] });
+    expect(checkAdviceNumbers(rules, rules)).toEqual({ ok: true, unknown: [] });
   });
 
   it("thêm một số lạ vào một dòng thì bị loại", () => {
     const rules = fixtureMorningAdvice();
     const tampered = { ...rules, sections: rules.sections.map((s, i) => (i === 1 ? { ...s, lines: [...s.lines.slice(0, 3), "Uống 3.333 ml nước"] } : s)) };
-    const result = checkAdviceNumbers(tampered, rules, FIXTURE_RECOMMENDATION.facts);
+    const result = checkAdviceNumbers(tampered, rules);
     expect(result.ok).toBe(false);
     expect(result.unknown.map((n) => n.value)).toEqual([3333]);
   });
 
   it("ngày của lời khuyên được phép trong chữ tin", () => {
     const rules = fixtureMorningAdvice();
-    expect(unknownNumbers(["Sáng 11/12/2026"], allowedNumbersOf(rules, {}))).toEqual([]);
+    expect(unknownNumbers(["Sáng 11/12/2026"], cardNumbersOf(rules))).toEqual([]);
     expect(adviceTexts(rules).length).toBeGreaterThan(6);
   });
 
-  it.todo("số âm −9 so theo độ lớn với Δ thói quen −9");
+  it.todo("số âm: −9 ms khớp Δ thói quen −9; 9 ms không dấu thì là số lạ khi bản luật chỉ có −9");
+  it.todo("đơn vị: 93% có trong chip Hồi phục, 93 bpm thì là số lạ");
+  it.todo("vùng: bản luật kê vùng 3, chữ mô hình ghi vùng 5 thì là số lạ dù 5 có ở chỗ khác không kèm đơn vị");
+  it.todo("chữ số toàn chiều rộng ２５ đọc thành 25 sau NFKC; chữ số hệ khác luôn là số lạ");
+  it.todo("số viết bằng chữ: bảy giờ, hai buổi, hai mươi lăm, mười hai, một trăm là số và phải có trong bản luật");
+  it.todo("bản luật có câu hai đêm liền thì chữ mô hình nói hai đêm vẫn đạt");
+  it.todo("facts có ngày ISO 2026-12-14 hay khoá date, weekStart, id, skipped: không mở rộng tập số được phép, Strain 14 vẫn là số lạ");
   it.todo("biên: chữ không có số nào luôn đạt");
 });

@@ -713,7 +713,7 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 
 | Khung | Giờ | Nội dung |
 |---|---|---|
-| `morning` | 07:00–15:59 | Sáu phần theo thứ tự: Hoạt động, Dinh dưỡng và nước, Giấc ngủ, Hồi phục, Căng thẳng, Thói quen. Lý do dẫn Giấc ngủ, Hồi phục, HRV đêm qua. Đọc bản đã lưu ở `recommendations`; chưa có thì tính bằng luật với cùng `facts`. |
+| `morning` | 07:00–15:59 | Sáu phần theo thứ tự: Hoạt động, Dinh dưỡng và nước, Giấc ngủ, Hồi phục, Căng thẳng, Thói quen. Lý do dẫn Giấc ngủ, Hồi phục, HRV đêm qua. Đọc bản đã lưu ở `recommendations` khi bản đó sinh lúc đã đủ dữ liệu sau ngủ (`data_status = 'ready'`); chưa có bản, hay bản lưu là bản lùi thiếu số đêm qua, thì tính bằng luật khi đọc. |
 | `training` | 16:00–20:59 | Chỉ phần tập luyện: Strain đã đạt so với mục tiêu. Còn thiếu thì kê buổi (loại, thời lượng, nhịp/phút hoặc RPE); đã đạt thì `Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút`. Tính khi đọc. |
 | `evening` | 21:00–23:59, và 00:00–06:59 hiện của hôm qua | Tổng kết ngày: Strain so với mục tiêu, bước, phút cường độ tuần, Căng thẳng trung bình, Năng lượng hiện tại, hoạt động trong ngày, nhật ký đã ghi chưa, giờ nên đi ngủ tối nay. Tính khi đọc. |
 
@@ -722,14 +722,29 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 - API nhận tham số `window` tuỳ chọn; khung chưa tới trả 400 kèm câu tiếng Việt.
 - Bản `morning` lưu bảng để tin Telegram và thẻ cùng một bản; hai bản sau cần Strain mới nhất nên tính khi đọc.
   Worker không chạy buổi sáng thì API tính bản luật với cùng `facts`, nên vẫn khớp chữ dựng bằng luật.
+- Bản `morning` đủ dữ liệu (`ready`) giữ cố định cả ngày. Bản lùi (lượt đồng bộ trước tin sáng chưa có giấc ngủ đêm
+  qua) không bị giữ: lượt đồng bộ sau đó trong ngày có dữ liệu mới (theo lịch hay thủ công) xếp một lượt sinh lại, chỉ
+  thay bản lùi, không thay bản `ready`. Job sinh lời khuyên chờ tính điểm và tính Căng thẳng, Năng lượng của cùng lượt;
+  lần thử cuối thì sinh từ dữ liệu đang có để ngày nào cũng có bản sáng và cảnh báo chủ động.
+- Hồ sơ an toàn đổi trong lúc job sáng đang chạy thì job không ghi bản dựng theo hồ sơ cũ (so `agent_profiles.updated_at`).
 - **Dinh dưỡng buổi sáng** gồm nước theo §10.5 và giờ ăn quanh buổi tập: `Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi
   tập`, `Bữa có đạm trong 1 giờ sau tập`. Ngày dải đỏ hoặc ốm thì thay bằng `Ưu tiên bữa sáng đủ đạm, uống đủ nước`.
   Không số calo, không thực đơn, không thực phẩm bổ sung, không liều (§10.5 giữ nguyên, chủ dự án xác nhận 15/12/2026).
 - **Kê bài** gồm môn, thời lượng, cường độ và Strain mục tiêu. Môn, thời lượng và vùng theo §10.2; nhịp/phút theo §8
   (vùng Garmin, không có thì Karvonen). Khung `training`: phần còn lại = Strain mục tiêu − Strain đã đạt; đã đạt thì kê
   giãn cơ 10 phút vùng 1.
-- Mỗi phần có `reason.figures` (ít nhất một số) lấy từ `facts` hoặc đầu vào; bộ kiểm số so mọi số trong chữ (kể cả
-  dạng `7g12p`, `12,4`, `8.432`) với `figures` và `facts`.
+- Mỗi phần có `reason.figures` (ít nhất một số) lấy từ `facts` hoặc đầu vào. Chip "Nền HRV" và "Nền nhịp nghỉ" dùng
+  cùng nền với chênh lệch của ô HRV đêm và ô nhịp tim nghỉ trên màn Hôm nay (trung bình 28 ngày trước), một chữ số
+  thập phân.
+- **Trợ lý (Claude) chỉ viết lại `headline` và câu lý do (`reason.text`) của từng phần.** Dòng việc nên làm (`lines`,
+  gồm câu kê bài, dòng an toàn, "nên kiểm tra với bác sĩ"), chip số, kê bài và ghi chú an toàn luôn lấy nguyên văn từ
+  bản luật. Bộ kiểm số so mọi số trong chữ mô hình viết với số của bản luật mà mô hình được xem, **đúng dấu và đúng
+  đơn vị đi kèm** (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`, `vùng 5` khác `vùng 3`); đọc được `7g12p`, `12,4`,
+  `8.432`, chữ số toàn chiều rộng (chuẩn hoá NFKC) và số viết bằng chữ tiếng Việt thông dụng (`bảy`, `mười hai`,
+  `hai mươi lăm`, `trăm`, `nghìn`). Chữ mô hình viết cũng không được nêu môn hay mức cường độ không có trong bản luật.
+  Không qua thì dùng bản luật.
+- **Số trong tin Telegram** phải thấy được ở đâu đó trên thẻ của cùng bản lời khuyên: chip `figures`, dòng `lines`, kê
+  bài `prescription`, ghi chú an toàn, cảnh báo hay ngày. Không lấy số từ `facts` mà thẻ không hiện.
 
 Hợp đồng: `DayAdvice` trong [`advice.ts`](../packages/contracts/src/advice.ts) (`refine` bắt buộc sáu phần đúng thứ tự
 ở `morning`, một phần `training` ở `training`, `summary` ở `evening`); trường `advice` của `TodayResponse`, trường
@@ -746,8 +761,14 @@ Hồ sơ an toàn (`agent_profiles`) mỗi người một dòng, chỉ có các 
 | `injuries` | `[{ area, note }]`; `area` ∈ `knee`, `ankle`, `lower_back`, `shoulder`, `wrist`, `other`; `note` ≤ 80 ký tự |
 | `pregnant` | mặc định `false`; chỉ đặt được khi `profiles.sex` khác `male` |
 
-Tuổi dưới 18 tính từ `profiles.birth_year`. Quy tắc áp theo thứ tự ưu tiên §10.1 mục 3, sau "khuyên đi khám" và
-"ốm". Nhiều quy tắc cùng áp thì lấy giới hạn chặt nhất.
+Tuổi dưới 18 tính từ `profiles.birth_year`. Chỉ có năm sinh nên kiểm bảo thủ: `năm của ngày − birth_year ≤ 18` là dưới
+18 tuổi (coi như chưa tới sinh nhật). Quy tắc áp theo thứ tự ưu tiên §10.1 mục 3, sau "khuyên đi khám" và "ốm". Nhiều
+quy tắc cùng áp thì lấy giới hạn chặt nhất.
+
+Trần Strain mục tiêu (tim mạch 12, thai kỳ 10) áp lên **mọi nơi hiện Strain mục tiêu** từ một nguồn: kê bài, chip
+"Strain mục tiêu" của khung `morning` và `training`, tổng kết tối (headline và `summary.strain.target`, không thúc tập
+thêm quá trần) và tin Telegram. Cận dưới chạm hay vượt trần thì bỏ cận dưới: chỉ hiện một giá trị (`≤ 10,0`, `Strain
+tối đa 10,0`), không hiện `10,0–10,0`.
 
 | Mã quy tắc | Khi | Quy tắc |
 |---|---|---|

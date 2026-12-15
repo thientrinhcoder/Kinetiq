@@ -1,6 +1,8 @@
 // Chữ tin Telegram (chưa gửi) dựng từ cùng bản lời khuyên đã lưu, cùng số và cùng định dạng với thẻ Hôm nay
-// (docs/design/advice-card.md mục 12). Chữ thường: không Markdown, không emoji, không liên kết. Mọi số trong tin lấy
-// từ `figures`, `prescription`, cảnh báo hoặc chữ của chính bản lời khuyên.
+// (docs/design/advice-card.md mục 12). Chữ thường: không Markdown, không emoji, không liên kết. Bất biến: mọi số trong
+// tin đều thấy được ở đâu đó trên thẻ của cùng bản lời khuyên (chip `figures`, dòng `lines`, kê bài `prescription`,
+// ghi chú an toàn, cảnh báo, ngày); không lấy số từ `facts` mà thẻ không hiện. Strain mục tiêu là số đã qua trần an
+// toàn, nên tin và chip luôn cùng một số.
 import type { DayAdvice, ProactiveAlertCode, RecommendationAlert, TrainingPrescription } from "@kinetiq/contracts";
 import { fmt1, fmtInt, fmtSeries } from "@kinetiq/scoring";
 
@@ -18,7 +20,8 @@ export function describePrescription(p: TrainingPrescription): string {
       : `gắng sức ${range(i.rpe.min, i.rpe.max)}/10${i.talkTest ? " (vẫn nói chuyện được thành câu)" : ""}`;
   const parts = [`${p.label} ${range(p.durationMin.min, p.durationMin.max)} phút`, effort];
   const t = p.targetStrain;
-  if (t !== null) parts.push(t.min === null ? `Strain tối đa ${fmt1(t.max)}` : `Strain mục tiêu ${fmt1(t.min)}–${fmt1(t.max)}`);
+  // Hai cận trùng nhau (trần an toàn ép cận dưới) thì chỉ nêu một số, không viết `10,0–10,0`.
+  if (t !== null) parts.push(t.min === null || t.min >= t.max ? `Strain tối đa ${fmt1(t.max)}` : `Strain mục tiêu ${fmt1(t.min)}–${fmt1(t.max)}`);
   return parts.join(", ");
 }
 

@@ -18,5 +18,9 @@ describe("worker: nhánh tổng kết tuần của nhịp mỗi phút", () => {
   it.todo("Chủ nhật 21:00 gửi một job weekly-summary id = jobIdFromKey('weekly-summary', '<user>:2026-12-07:weekly')");
   it.todo("Chủ nhật 21:01 khi job 21:00 chưa xong: gửi lại trả null, sent 0, không có job trùng");
   it.todo("Chủ nhật 21:05 khi đã có dòng weekly_summaries: không gửi");
-  it.todo("lỗi: đọc notification_prefs lỗi thì ném lại; job sync-user của nhịp đã gửi không bị gửi trùng khi thử lại");
+  it.todo("lỗi đọc trạng thái hay gửi job của một người: log tên và mã lỗi (không message), vòng vẫn chạy cho người sau, người lỗi được thử lại ở nhịp sau");
+  it.todo("lỗi đọc list_sync_targets: ném lại để pg-boss thử lại job nhịp");
+  it.todo("người đã có tổng kết hay đã gửi job: các nhịp sau trong cùng Chủ nhật không mở transaction cho người đó");
+  it.todo("người chưa tới giờ: giờ đặt đọc lại sau 10 phút, các nhịp giữa dùng giờ đã nhớ");
+  it.todo("sang tuần mới: bộ nhớ của tuần cũ bị xoá");
 });

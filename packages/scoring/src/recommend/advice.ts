@@ -28,7 +28,7 @@ import { fmt1, fmtDuration, fmtInt, intensityGoalItem, STRESS_ENERGY_ITEMS } fro
 import { RECOMMEND } from "./params.js";
 import { activityName, prescribeTraining, stretchSession } from "./prescription.js";
 import { HOLD_BACK_DRIVERS, daysLeftInWeek, intensityMakeUp } from "./recommend.js";
-import { applySafety, type SafetyProfile, type SafetyResult } from "./safety.js";
+import { applySafety, capStrainTarget, SAFETY, type SafetyProfile, type SafetyResult } from "./safety.js";
 import { PRESCRIPTION_COPY, capitalize, sportLabel } from "./safety-copy.js";
 import type { RecommendInput } from "./types.js";
 
@@ -85,6 +85,11 @@ export interface BuildAdviceInput {
   habits: readonly HabitImpact[];
   /** Số ngày đã ghi nhật ký trong 90 ngày gần nhất. */
   journalFilledDays: number;
+  /**
+   * Nền của ô HRV đêm và ô nhịp tim nghỉ trên màn Hôm nay (trung bình 28 ngày trước, `baselineMean`), để chip "Nền HRV"
+   * và "Nền nhịp nghỉ" cùng số với chênh lệch của ô. `null` khi chưa đủ ngày.
+   */
+  tileBaselines: { hrvMs: number | null; restingHrBpm: number | null };
   /** Chỉ cần ở khung `evening`. */
   evening: AdviceEveningInput | null;
 }
@@ -168,9 +173,9 @@ const signed = (v: number, body: string): string => (v < 0 ? `${MINUS}${body}` :
 
 const fig = (label: string, value: number, unit: string | null, display: string): AdviceFigure => ({ label, value, unit, display });
 
-/** Khoảng Strain mục tiêu: `13,7–16,7`, hoặc `tối đa 8,0` khi chỉ có trần. */
+/** Khoảng Strain mục tiêu: `13,7–16,7`, hoặc `tối đa 8,0` khi chỉ có trần (hay hai cận trùng nhau). */
 export const fmtTarget = (t: { min: number | null; max: number }): string =>
-  t.min === null ? `tối đa ${fmt1(t.max)}` : `${fmt1(t.min)}–${fmt1(t.max)}`;
+  t.min === null || t.min >= t.max ? `tối đa ${fmt1(t.max)}` : `${fmt1(t.min)}–${fmt1(t.max)}`;
 
 const MAX_LINES = 4;
 const MAX_FIGURES = 4;
@@ -195,6 +200,11 @@ interface Context {
   seeDoctor: boolean;
   /** Đêm qua chưa có Hồi phục mà có số gần nhất: dùng bản lùi. */
   fallback: boolean;
+  /**
+   * Strain mục tiêu đã qua trần an toàn của hồ sơ (`capStrainTarget`), dùng chung cho chip, khung chiều và tổng kết
+   * tối; `null` ở bản lùi hay khi chưa có mục tiêu. Dưới 18 tuổi vẫn giữ số để so ngưỡng, nhưng không hiện.
+   */
+  target: { min: number | null; max: number } | null;
 }
 
 /** Chip thay thế khi phần không có số riêng: Hồi phục, số gần nhất kèm ngày, hoặc số ngày dữ liệu đã có. */
@@ -251,9 +261,11 @@ function intensityLine(ctx: Context): string | null {
   });
 }
 
-function targetFigure(ctx: Context, target: { min: number | null; max: number } | null, label = "Strain mục tiêu"): AdviceFigure[] {
+function targetFigure(ctx: Context, label = "Strain mục tiêu"): AdviceFigure[] {
+  const target = ctx.target;
   if (target === null || ctx.under18) return [];
-  return [fig(label, target.max, "strain", target.min === null ? `≤ ${fmt1(target.max)}` : `${fmt1(target.min)}–${fmt1(target.max)}`)];
+  const display = target.min === null || target.min >= target.max ? `≤ ${fmt1(target.max)}` : `${fmt1(target.min)}–${fmt1(target.max)}`;
+  return [fig(label, target.max, "strain", display)];
 }
 
 function trainingSection(ctx: Context, safe: SafetyResult | null): AdviceSection {
@@ -265,7 +277,7 @@ function trainingSection(ctx: Context, safe: SafetyResult | null): AdviceSection
 
   const figures: AdviceFigure[] = [...anchorFigures(ctx)];
   if (!ctx.fallback && rec.facts.acwr !== null) figures.push(fig("Tải 7/28 ngày", rec.facts.acwr, "ratio", fmt2(rec.facts.acwr)));
-  if (!ctx.fallback) figures.push(...targetFigure(ctx, rec.targetStrain));
+  figures.push(...targetFigure(ctx));
   const w = rec.facts.intensityWeek;
   if (w !== null) figures.push(fig("Cường độ tuần", w.doneMin, "min", `${fmtInt(w.doneMin)}/${fmtInt(w.goalMin)} phút`));
 
@@ -352,23 +364,21 @@ function recoverySection(ctx: Context): AdviceSection {
 
   const figures: AdviceFigure[] = [];
   const today = lastReading(input.input);
-  const lnHrv = input.input.baselines.lnHrv;
-  const hrvBase = lnHrv.mu !== null && lnHrv.stage !== "learning" ? Math.round(Math.exp(lnHrv.mu)) : null;
-  const rhrBase = input.input.baselines.restingHr;
+  // Cùng nền và cùng cách làm tròn (một chữ số) với ô HRV đêm và ô nhịp tim nghỉ của màn Hôm nay.
+  const base1 = (v: number | null): number | null => (v === null ? null : Math.round(v * 10) / 10);
+  const hrvBase = base1(input.tileBaselines.hrvMs);
+  const rhrBase = base1(input.tileBaselines.restingHrBpm);
   if (today?.hrvMs != null) figures.push(fig("HRV đêm qua", Math.round(today.hrvMs), "ms", `${Math.round(today.hrvMs)} ms`));
   else if (ctx.fallback && input.lastKnown?.hrvMs != null) {
     const v = Math.round(input.lastKnown.hrvMs);
     figures.push(fig(`HRV gần nhất ${shortDate(input.lastKnown.date)}`, v, "ms", `${v} ms`));
   }
-  if (hrvBase !== null) figures.push(fig("Nền HRV", hrvBase, "ms", `${hrvBase} ms`));
+  if (hrvBase !== null) figures.push(fig("Nền HRV", hrvBase, "ms", `${fmt1(hrvBase)} ms`));
   if (today?.restingHrBpm != null) {
     const v = Math.round(today.restingHrBpm);
     figures.push(fig("Nhịp tim nghỉ", v, "bpm", `${v} bpm`));
   }
-  if (rhrBase.mu !== null && rhrBase.stage !== "learning") {
-    const v = Math.round(rhrBase.mu);
-    figures.push(fig("Nền nhịp nghỉ", v, "bpm", `${v} bpm`));
-  }
+  if (rhrBase !== null) figures.push(fig("Nền nhịp nghỉ", rhrBase, "bpm", `${fmt1(rhrBase)} bpm`));
   const text =
     today?.hrvMs == null || hrvBase === null
       ? ADVICE_COPY.reasons.hrvMissing
@@ -471,8 +481,8 @@ interface TrainingWindowResult {
 function trainingWindow(ctx: Context, safe: SafetyResult | null): TrainingWindowResult {
   const { rec, input } = ctx;
   const soFar = input.training.strainSoFar;
-  // Strain mục tiêu sau lớp lọc (trần thai kỳ, tim mạch); dưới 18 tuổi so bằng trần trước khi bỏ số.
-  const target = safe?.prescription.targetStrain ?? (ctx.fallback ? null : rec.targetStrain);
+  // Strain mục tiêu sau trần an toàn (thai kỳ, tim mạch); dưới 18 tuổi vẫn so bằng số này nhưng không hiện.
+  const target = ctx.target;
   const threshold = target === null ? null : (target.min ?? target.max);
   const reached = soFar !== null && threshold !== null && soFar >= threshold;
 
@@ -493,7 +503,7 @@ function trainingWindow(ctx: Context, safe: SafetyResult | null): TrainingWindow
   const figures: AdviceFigure[] = [];
   if (soFar !== null) figures.push(fig("Strain đã đạt", soFar, "strain", fmt1(soFar)));
   if (!ctx.under18 && target !== null) {
-    figures.push(...targetFigure(ctx, target));
+    figures.push(...targetFigure(ctx));
     if (soFar !== null && !reached && threshold !== null) {
       const remaining = Math.round((threshold - soFar) * 10) / 10;
       figures.push(fig("Còn thiếu", remaining, "strain", fmt1(remaining)));
@@ -535,7 +545,8 @@ function eveningSummary(ctx: Context): { summary: EveningSummary; headline: stri
   const { rec, input } = ctx;
   const e = input.evening ?? { strain: null, steps: null, stressAvg: null, energyNow: null, activities: [], journal: "missing" as const };
   const isToday = input.date === input.today;
-  const target = ctx.under18 || rec.targetStrain === null ? null : { min: rec.targetStrain.min, max: rec.targetStrain.max };
+  // Cùng mục tiêu đã qua trần an toàn như kê bài sáng: tổng kết không được thúc tập thêm quá trần.
+  const target = ctx.under18 ? null : ctx.target;
   const bedtime = isToday ? rec.facts.bedtime : null;
   const activities = e.activities.map((a) => ({
     label: a.name?.trim() || capitalize(sportLabel(a.sport) ?? a.sport ?? "Hoạt động"),
@@ -547,7 +558,7 @@ function eveningSummary(ctx: Context): { summary: EveningSummary; headline: stri
 
   const figures: AdviceFigure[] = [];
   if (e.strain !== null) figures.push(fig("Strain", e.strain, "strain", fmt1(e.strain)));
-  if (target !== null) figures.push(...targetFigure(ctx, target));
+  figures.push(...targetFigure(ctx));
   if (e.steps !== null) figures.push(fig("Bước", e.steps, "steps", fmtInt(e.steps)));
   const w = rec.facts.intensityWeek;
   if (w !== null) {
@@ -585,15 +596,18 @@ export function buildAdvice(input: BuildAdviceInput): DayAdvice {
   const seeDoctor = rec.facts.alerts.some((a) => (SEE_DOCTOR_ALERT_CODES as readonly string[]).includes(a.code));
   const fallback = rec.status === "insufficient_data" && input.lastKnown !== null;
   const window = input.window;
-  const safe = window === "evening" ? null : safePrescription({ input, rec, under18: false, pregnant: false, seeDoctor, fallback }, window);
+  const target = fallback ? null : capStrainTarget(rec.targetStrain, input.training.profile);
+  const safe =
+    window === "evening" ? null : safePrescription({ input, rec, under18: false, pregnant: false, seeDoctor, fallback, target }, window);
   const applied: SafetyApplied[] = safe?.applied ?? [];
   const ctx: Context = {
     input,
     rec,
-    under18: (input.training.age !== null && input.training.age < 18) || applied.some((a) => a.code === "under_18"),
+    under18: (input.training.age !== null && input.training.age < SAFETY.adultAge) || applied.some((a) => a.code === "under_18"),
     pregnant: applied.some((a) => a.code === "pregnancy"),
     seeDoctor,
     fallback,
+    target,
   };
 
   let headline = fallback && !seeDoctor ? ADVICE_COPY.fallbackHeadline : rec.headline;
