@@ -49,6 +49,9 @@ import {
   UpdateJournalItemRequestSchema,
   UpdateLabResultRequestSchema,
   UpdateProfileRequestSchema,
+  AgentProfileSchema,
+  PutAgentProfileRequestSchema,
+  ADVICE_WINDOWS,
 } from "@kinetiq/contracts";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
@@ -491,6 +494,28 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
+      "/api/me/agent-profile": {
+        get: {
+          operationId: "getAgentProfile",
+          summary: "Hồ sơ an toàn của trợ lý (thuốc nhịp tim, bệnh nền, chấn thương, thai kỳ); chưa lưu thì mặc định, updatedAt null",
+          security: sessionSecurity,
+          responses: { "200": { description: "Hồ sơ hiện tại", ...json(AgentProfileSchema) }, ...journalCommon },
+        },
+        put: {
+          operationId: "putAgentProfile",
+          summary:
+            "Thay cả hồ sơ an toàn; lời khuyên buổi sáng đã lưu của hôm nay bị bỏ để màn Hôm nay dựng lại theo hồ sơ mới",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PutAgentProfileRequestSchema) },
+          responses: {
+            "200": { description: "Hồ sơ sau khi lưu", ...json(AgentProfileSchema) },
+            "400": errorResponse(
+              "VALIDATION_FAILED: giá trị ngoài danh mục, ghi chú chấn thương quá 80 ký tự, trường lạ, hoặc pregnant với hồ sơ nam",
+            ),
+            ...journalCommon,
+          },
+        },
+      },
       "/api/me/journal/days/{date}/suggestion": {
         get: {
           operationId: "getJournalDaySuggestion",
@@ -725,7 +750,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
         get: {
           operationId: "getToday",
           summary:
-            "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
+            "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, lời khuyên theo khung giờ (advice), bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
           security: sessionSecurity,
           requestParams: {
             query: z.object({
@@ -733,6 +758,11 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
                 .string()
                 .optional()
                 .meta({ description: "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay", example: "2026-12-11" }),
+              window: z.enum(ADVICE_WINDOWS).optional().meta({
+                description:
+                  "Khung lời khuyên: morning từ 07:00, training từ 16:00, evening từ 21:00 (giờ Việt Nam). Bỏ trống là khung hiện tại; trước 07:00 là tổng kết evening của hôm qua; ngày đã qua chỉ có evening",
+                example: "training",
+              }),
             }),
           },
           responses: {
@@ -741,7 +771,9 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
                 "Tóm tắt ngày. Ngày chưa có dữ liệu: ba điểm null, calibration.stage = learning, khuyến nghị insufficient_data",
               ...json(TodayResponseSchema),
             },
-            "400": errorResponse("VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)"),
+            "400": errorResponse(
+              "VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date); window lạ hoặc chưa tới (details.path = window)",
+            ),
             "401": unauthenticated,
             "403": passwordChangeRequired,
             "429": rateLimited,

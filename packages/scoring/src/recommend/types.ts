@@ -13,6 +13,8 @@ export interface RecommendDailyReading {
   restingHrBpm: number | null;
   /** Nhịp thở khi ngủ, nhịp/phút. */
   respirationBrpm: number | null;
+  /** SpO2 trung bình khi ngủ, % (`daily_metrics.spo2_sleep_avg_pct`); vắng hoặc `null` khi thiếu số đo. */
+  spo2SleepAvgPct?: number | null;
 }
 
 export interface RecommendInput {
@@ -28,7 +30,7 @@ export interface RecommendInput {
   hrvZ: number | null;
   /** Nền 28 ngày (μ, σ) của nhịp tim nghỉ và nhịp thở, và của ln HRV. */
   baselines: { lnHrv: BaselineStats; restingHr: BaselineStats; respiration: BaselineStats };
-  /** Số đo của 3 ngày gần nhất, cũ trước, ngày đang xét ở cuối; dùng cho chuỗi cảnh báo §9. */
+  /** Số đo của 3 ngày gần nhất, cũ trước, ngày đang xét ở cuối; dùng cho chuỗi cảnh báo §9 (kể cả SpO2 hai đêm cuối). */
   recentReadings: readonly RecommendDailyReading[];
   /** Ngày đang xét có từ 2 dấu hiệu sắp ốm trở lên (`illnessSignsForDay`). */
   illnessSigns: boolean;

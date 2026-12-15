@@ -220,10 +220,16 @@ export const EveningSummarySchema = z
     intensityWeek: IntensityWeekSchema.nullable(),
     stressAvg: z.number().min(0).max(100).nullable(),
     energyNow: z.number().min(0).max(100).nullable(),
+    /**
+     * Buổi tập trong ngày, sắp theo giờ bắt đầu: `label` là tên buổi (tên Garmin, không có thì tên môn), `sport` là
+     * mã môn của nguồn (`strength_training`, `null` khi nguồn không ghi), `startTime` là giờ bắt đầu `HH:mm` giờ Việt Nam.
+     */
     activities: z.array(
       z
         .object({
           label: z.string().min(1),
+          sport: z.string().min(1).nullable(),
+          startTime: clockTime,
           durationMin: z.number().nonnegative(),
           strain: strainValue.nullable(),
         })

@@ -1,4 +1,5 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { evaluateAlerts } from "./alerts.js";
 
 // Test case cho `evaluateAlerts` (Spec §9). Thân test chưa viết; kiểm chứng bằng `pnpm --filter @kinetiq/scoring recommend:demo`.
 describe("evaluateAlerts: hrv_low_streak", () => {
@@ -30,4 +31,45 @@ describe("evaluateAlerts: illness và thứ tự", () => {
   it.todo("trả cảnh báo theo thứ tự illness, hrv_low_streak, rhr_high_streak, resp_high");
   it.todo("không trả rhr_very_high, spo2_low, temp_high và không có lời khuyên đi khám");
   it.todo("cùng đầu vào cho cùng kết quả");
+});
+
+describe("evaluateAlerts: mức khuyên đi khám", () => {
+  const stats = { n: 28, stage: "full" as const, mu: 52, sigma: 2 };
+  const baselines = { lnHrv: { ...stats, mu: Math.log(60), sigma: 0.1 }, restingHr: stats, respiration: { ...stats, mu: 15, sigma: 0.5 } };
+  const day = (date: string, restingHrBpm: number, spo2SleepAvgPct: number | null) => ({
+    date,
+    hrvMs: 60,
+    restingHrBpm,
+    respirationBrpm: 15,
+    spo2SleepAvgPct,
+  });
+  const run = (readings: ReturnType<typeof day>[]) =>
+    evaluateAlerts({ date: "2026-12-11", recentReadings: readings, baselines, illnessSigns: false });
+
+  it("rhr_very_high bật khi nhịp tim nghỉ ≥ μ + 10 ba ngày liền, đứng trước rhr_high_streak", () => {
+    const r = run([day("2026-12-09", 62, 95), day("2026-12-10", 63, 95), day("2026-12-11", 66, 95)]);
+    expect(r.alerts.map((a) => a.code)).toEqual(["rhr_very_high", "rhr_high_streak"]);
+    expect(r.alerts[0]).toEqual({ code: "rhr_very_high", series: [62, 63, 66], unit: "bpm", baseline: 52 });
+  });
+
+  it("biên: một ngày chỉ μ + 9 thì không bật rhr_very_high", () => {
+    const r = run([day("2026-12-09", 62, 95), day("2026-12-10", 61, 95), day("2026-12-11", 66, 95)]);
+    expect(r.alerts.map((a) => a.code)).not.toContain("rhr_very_high");
+  });
+
+  it("spo2_low bật khi SpO2 khi ngủ dưới 90% hai đêm cuối, đứng đầu danh sách, đơn vị pct", () => {
+    const r = run([day("2026-12-09", 52, 95), day("2026-12-10", 52, 89), day("2026-12-11", 52, 88)]);
+    expect(r.alerts[0]).toEqual({ code: "spo2_low", series: [89, 88], unit: "pct", baseline: null });
+  });
+
+  it("biên: SpO2 đúng 90% không bật; thiếu một đêm thì ghi skipped", () => {
+    expect(run([day("2026-12-09", 52, 95), day("2026-12-10", 52, 90), day("2026-12-11", 52, 88)]).alerts).toEqual([]);
+    const missing = run([day("2026-12-09", 52, 95), day("2026-12-10", 52, null), day("2026-12-11", 52, 88)]);
+    expect(missing.skipped.map((s) => s.rule)).toContain("spo2_low");
+  });
+
+  it("temp_high luôn ghi skipped vì chưa có số đo nhiệt độ da", () => {
+    const r = run([day("2026-12-09", 52, 95), day("2026-12-10", 52, 95), day("2026-12-11", 52, 95)]);
+    expect(r.skipped.find((s) => s.rule === "temp_high")?.reason).toBe("Chưa có số đo nhiệt độ da");
+  });
 });

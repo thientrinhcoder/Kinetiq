@@ -2085,6 +2085,136 @@
         }
       }
     },
+    "/api/me/agent-profile": {
+      "get": {
+        "operationId": "getAgentProfile",
+        "summary": "Hồ sơ an toàn của trợ lý (thuốc nhịp tim, bệnh nền, chấn thương, thai kỳ); chưa lưu thì mặc định, updatedAt null",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hồ sơ hiện tại",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putAgentProfile",
+        "summary": "Thay cả hồ sơ an toàn; lời khuyên buổi sáng đã lưu của hôm nay bị bỏ để màn Hôm nay dựng lại theo hồ sơ mới",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutAgentProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hồ sơ sau khi lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: giá trị ngoài danh mục, ghi chú chấn thương quá 80 ký tự, trường lạ, hoặc pregnant với hồ sơ nam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Không có phiên hợp lệ (UNAUTHENTICATED)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PASSWORD_CHANGE_REQUIRED (tài khoản cũ đang dùng mật khẩu tạm) hoặc PASSKEY_REQUIRED (thành viên chưa tạo passkey)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Vượt giới hạn tần suất (RATE_LIMITED), kèm header Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/me/journal/days/{date}/suggestion": {
       "get": {
         "operationId": "getJournalDaySuggestion",
@@ -3099,7 +3229,7 @@
     "/api/today": {
       "get": {
         "operationId": "getToday",
-        "summary": "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
+        "summary": "Màn Hôm nay của chính mình trong một request: ba điểm đã làm tròn kèm cờ lý do, khuyến nghị, lời khuyên theo khung giờ (advice), bốn ô chỉ số, hoạt động, trạng thái hiệu chỉnh và thời điểm cập nhật",
         "security": [
           {
             "sessionCookie": []
@@ -3118,6 +3248,21 @@
               "type": "string"
             },
             "description": "Ngày YYYY-MM-DD theo giờ Việt Nam; bỏ trống là hôm nay"
+          },
+          {
+            "in": "query",
+            "name": "window",
+            "schema": {
+              "description": "Khung lời khuyên: morning từ 07:00, training từ 16:00, evening từ 21:00 (giờ Việt Nam). Bỏ trống là khung hiện tại; trước 07:00 là tổng kết evening của hôm qua; ngày đã qua chỉ có evening",
+              "example": "training",
+              "type": "string",
+              "enum": [
+                "morning",
+                "training",
+                "evening"
+              ]
+            },
+            "description": "Khung lời khuyên: morning từ 07:00, training từ 16:00, evening từ 21:00 (giờ Việt Nam). Bỏ trống là khung hiện tại; trước 07:00 là tổng kết evening của hôm qua; ngày đã qua chỉ có evening"
           }
         ],
         "responses": {
@@ -3132,7 +3277,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date)",
+            "description": "VALIDATION_FAILED: date sai dạng, không phải ngày có thật hoặc ở tương lai (details.path = date); window lạ hoặc chưa tới (details.path = window)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4154,6 +4299,93 @@
           "weeklySummaryTime"
         ],
         "additionalProperties": false
+      },
+      "PutAgentProfileRequest": {
+        "type": "object",
+        "properties": {
+          "hrMedication": {
+            "$ref": "#/components/schemas/HrMedication"
+          },
+          "conditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthCondition"
+            }
+          },
+          "injuries": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentInjury"
+            }
+          },
+          "pregnant": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hrMedication",
+          "conditions",
+          "injuries",
+          "pregnant"
+        ],
+        "additionalProperties": false
+      },
+      "HrMedication": {
+        "type": "string",
+        "enum": [
+          "none",
+          "beta_blocker",
+          "other_rate_control",
+          "unspecified"
+        ]
+      },
+      "HealthCondition": {
+        "type": "string",
+        "enum": [
+          "cardiovascular",
+          "hypertension",
+          "diabetes",
+          "asthma",
+          "other"
+        ]
+      },
+      "AgentInjury": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "$ref": "#/components/schemas/InjuryArea"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "area",
+          "note"
+        ],
+        "additionalProperties": false
+      },
+      "InjuryArea": {
+        "type": "string",
+        "enum": [
+          "knee",
+          "ankle",
+          "lower_back",
+          "shoulder",
+          "wrist",
+          "other"
+        ]
       },
       "CreateMemberRequest": {
         "type": "object",
@@ -5562,6 +5794,51 @@
         },
         "required": [
           "weeklySummaryTime"
+        ],
+        "additionalProperties": false
+      },
+      "AgentProfile": {
+        "type": "object",
+        "properties": {
+          "hrMedication": {
+            "$ref": "#/components/schemas/HrMedication"
+          },
+          "conditions": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HealthCondition"
+            }
+          },
+          "injuries": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentInjury"
+            }
+          },
+          "pregnant": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "hrMedication",
+          "conditions",
+          "injuries",
+          "pregnant",
+          "updatedAt"
         ],
         "additionalProperties": false
       },
@@ -8675,6 +8952,21 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "sport": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "startTime": {
+                  "type": "string",
+                  "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                },
                 "durationMin": {
                   "type": "number",
                   "minimum": 0
@@ -8694,6 +8986,8 @@
               },
               "required": [
                 "label",
+                "sport",
+                "startTime",
                 "durationMin",
                 "strain"
               ],

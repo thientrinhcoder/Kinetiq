@@ -185,6 +185,9 @@ importers:
       '@kinetiq/scoring':
         specifier: workspace:*
         version: link:../scoring
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/contracts:
     dependencies:

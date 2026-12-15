@@ -1,5 +1,6 @@
 import { Controller, Get, Inject, Query } from "@nestjs/common";
-import type { TodayResponse } from "@kinetiq/contracts";
+import type { AdviceWindow, TodayResponse } from "@kinetiq/contracts";
+import { AdviceWindowPipe, serverNow } from "../advice/advice-window.js";
 import { CurrentSession, type AuthSession } from "../auth/auth-decorators.js";
 import { TodayDatePipe } from "./today-date.pipe.js";
 import { TodayService } from "./today.service.js";
@@ -14,10 +15,15 @@ export class TodayController {
 
   /**
    * `date` bỏ trống là hôm nay giờ Việt Nam. Ngày chưa có dữ liệu vẫn 200 với điểm null và
-   * `calibration.stage = learning`; ngày sai dạng hoặc ở tương lai thì 400.
+   * `calibration.stage = learning`; ngày sai dạng hoặc ở tương lai thì 400. `window` (`morning`, `training`,
+   * `evening`) bỏ trống là khung hiện tại; khung chưa tới thì 400, ngày đã qua chỉ có `evening`.
    */
   @Get()
-  day(@CurrentSession() session: AuthSession, @Query("date", new TodayDatePipe()) date: string): Promise<TodayResponse> {
-    return this.today.getDay(session, date);
+  day(
+    @CurrentSession() session: AuthSession,
+    @Query("date", new TodayDatePipe(() => serverNow())) date: string,
+    @Query("window", new AdviceWindowPipe()) window: AdviceWindow | undefined,
+  ): Promise<TodayResponse> {
+    return this.today.getDay(session, date, window);
   }
 }

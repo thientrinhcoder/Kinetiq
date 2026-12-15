@@ -15,6 +15,8 @@ export const QUEUES = {
   recomputeDerived: "recompute-derived",
   /** Tổng kết tuần của một người, sinh Chủ nhật đúng `weekly_summary_time`; xem `schedule/weekly-slots.ts`. */
   weeklySummary: "weekly-summary",
+  /** Lời khuyên buổi sáng của một người, sau lượt đồng bộ `morning`; xem `handlers/generate-advice.ts`. */
+  generateAdvice: "generate-advice",
 } as const;
 
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
@@ -104,6 +106,18 @@ export interface WeeklySummaryJob {
   weekStart: string;
 }
 
+/** Job sinh lời khuyên buổi sáng của một người cho một ngày (Spec §10.8). */
+export interface GenerateAdviceJob {
+  userId: string;
+  /** Ngày `YYYY-MM-DD` giờ Việt Nam của lời khuyên. */
+  date: string;
+  /**
+   * Id job `recompute-scores` của cùng lượt đồng bộ: handler chờ job đó xong (ném lỗi để pg-boss thử lại) rồi mới đọc
+   * điểm, để bản sáng dùng điểm vừa tính. Vắng khi lượt đồng bộ không có dữ liệu đổi.
+   */
+  afterJobId?: string;
+}
+
 export interface QueuePayloads {
   [QUEUES.syncUser]: SyncUserJob;
   [QUEUES.recomputeScores]: RecomputeScoresJob;
@@ -112,6 +126,7 @@ export interface QueuePayloads {
   [QUEUES.recomputeHistory]: RecomputeHistoryJob;
   [QUEUES.recomputeDerived]: RecomputeDerivedJob;
   [QUEUES.weeklySummary]: WeeklySummaryJob;
+  [QUEUES.generateAdvice]: GenerateAdviceJob;
 }
 
 /** Ưu tiên của job thủ công: worker lấy job có `priority` cao trước job theo lịch (0). */
@@ -140,6 +155,9 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `weekly-summary`: policy `standard`, id cố định từ `<user>:<Thứ Hai>:weekly` (xem `sendWeeklySummary`), nên
  *   các nhịp mỗi phút sau giờ đặt không sinh job thứ hai; thử lại 3 lần, lùi luỹ thừa từ 60 giây; upsert theo
  *   `(user_id, week_start)` nên chạy lại an toàn. Giữ 30 ngày để tra lại lần chạy của bốn tuần gần nhất.
+ * - `generate-advice`: policy `standard`, id cố định từ `<user>:<ngày>:morning` (xem `sendGenerateAdvice`). Job chờ
+ *   `recompute-scores` cùng lượt bằng cách ném lỗi rồi được thử lại sau 30 giây (tối đa 10 lần); gọi Claude có hạn
+ *   30 giây nên job hết hạn sau 5 phút. Upsert theo khoá tự nhiên nên chạy lại an toàn.
  */
 export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   [QUEUES.syncUser]: {
@@ -201,6 +219,13 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
     retryBackoff: true,
     expireInSeconds: 300,
     deleteAfterSeconds: 30 * 24 * 3600,
+  },
+  [QUEUES.generateAdvice]: {
+    policy: "standard",
+    retryLimit: 10,
+    retryDelay: 30,
+    expireInSeconds: 300,
+    deleteAfterSeconds: 7 * 24 * 3600,
   },
 };
 
@@ -453,4 +478,32 @@ export async function sendWeeklySummary(boss: JobSender, job: WeeklySummaryJob):
   assertWeeklySummaryJob(job);
   const key = weeklySummaryJobKey(job.userId, job.weekStart);
   return boss.send(QUEUES.weeklySummary, job, { id: jobIdFromKey(QUEUES.weeklySummary, key), singletonKey: key });
+}
+
+/** Khoá chống trùng của job lời khuyên buổi sáng: `<user>:<ngày>:morning` (mỗi người mỗi ngày một job). */
+export function generateAdviceKey(userId: string, date: string): string {
+  if (!userId.trim() || !isCalendarDate(date)) throw new Error("Khoá lời khuyên buổi sáng cần userId và ngày YYYY-MM-DD");
+  return `${userId}:${date}:morning`;
+}
+
+/** Kiểm dữ liệu job `generate-advice`; sai thì ném lỗi tiếng Việt. */
+export function assertGenerateAdviceJob(data: unknown): asserts data is GenerateAdviceJob {
+  const job = data as Partial<GenerateAdviceJob> | null;
+  if (typeof job?.userId !== "string" || !job.userId.trim()) throw new TypeError("Job lời khuyên buổi sáng thiếu userId");
+  if (!isCalendarDate(job.date)) {
+    throw new TypeError(`Ngày "${String(job.date)}" của job lời khuyên buổi sáng phải là ngày YYYY-MM-DD có thật`);
+  }
+  if (job.afterJobId !== undefined && (typeof job.afterJobId !== "string" || !job.afterJobId.trim())) {
+    throw new TypeError("afterJobId của job lời khuyên buổi sáng, nếu có, phải là chuỗi không rỗng");
+  }
+}
+
+/**
+ * Xếp job lời khuyên buổi sáng với id cố định từ `generateAdviceKey`: lượt đồng bộ buổi sáng chạy lại (thử lại sau 429,
+ * worker khởi động lại) không sinh job thứ hai, trả `null`.
+ */
+export async function sendGenerateAdvice(boss: JobSender, job: GenerateAdviceJob): Promise<string | null> {
+  assertGenerateAdviceJob(job);
+  const key = generateAdviceKey(job.userId, job.date);
+  return boss.send(QUEUES.generateAdvice, job, { id: jobIdFromKey(QUEUES.generateAdvice, key), singletonKey: key });
 }

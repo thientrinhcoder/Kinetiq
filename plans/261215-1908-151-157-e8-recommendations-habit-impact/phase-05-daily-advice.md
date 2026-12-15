@@ -1,7 +1,7 @@
 ---
 phase: 5
 title: "Khuyến nghị theo khung giờ, sinh buổi sáng, lớp lọc an toàn, API hồ sơ an toàn"
-status: pending
+status: completed
 priority: P1
 effort: "2,5 ngày"
 dependencies: [1, 3, 4]

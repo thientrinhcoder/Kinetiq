@@ -1,51 +1,23 @@
-import { activities, dailyMetrics, fitnessMetrics, rawPayloads, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
-import { vietnamDayBounds } from "@kinetiq/sources";
-import { and, asc, between, desc, eq, gte, lt, lte, sql } from "drizzle-orm";
+import { dailyMetrics, fitnessMetrics, rawPayloads, sleeps, type UserTransaction } from "@kinetiq/db";
+import { and, desc, eq, lte, sql } from "drizzle-orm";
 import type { BodyBatteryRow } from "./energy.js";
-import type { ActivityRow } from "./today-activities.js";
-import type { DailyMetricRow, FitnessAgeReading, SleepRow, Vo2MaxReading } from "./metric-tiles.js";
+import type { FitnessAgeReading, Vo2MaxReading } from "./metric-tiles.js";
+
+// Truy vấn dùng chung với lời khuyên buổi sáng của worker sống ở `@kinetiq/worker`, để hai nơi có cùng `facts`.
+export {
+  readDailyMetrics,
+  readDayActivities,
+  readScoreRows,
+  readSleeps,
+  readStrainByDate,
+  readTopSport,
+  readWeightKg,
+} from "@kinetiq/worker";
 
 /*
  * Các truy vấn của tóm tắt ngày. Mọi truy vấn chạy trên `tx` của `withUserContext` (RLS) và lọc theo mã
  * người dùng, nên Admin cũng chỉ nhận dữ liệu của chính mình.
  */
-
-export function readScoreRows(tx: UserTransaction, userId: string, date: string) {
-  return tx
-    .select({
-      kind: scores.kind,
-      value: scores.value,
-      confidence: scores.confidence,
-      algoVersion: scores.algoVersion,
-      components: scores.components,
-    })
-    .from(scores)
-    .where(and(eq(scores.userId, userId), eq(scores.scoreDate, date)));
-}
-
-/** Strain đã lưu trong `[from, to]` theo ngày, chỉ phiên bản công thức `algoVersion`. */
-export async function readStrainByDate(
-  tx: UserTransaction,
-  userId: string,
-  from: string,
-  to: string,
-  algoVersion: string,
-): Promise<Map<string, number>> {
-  const rows = await tx
-    .select({ date: scores.scoreDate, value: scores.value })
-    .from(scores)
-    .where(
-      and(
-        eq(scores.userId, userId),
-        eq(scores.kind, "strain"),
-        eq(scores.algoVersion, algoVersion),
-        between(scores.scoreDate, from, to),
-      ),
-    );
-  const out = new Map<string, number>();
-  for (const row of rows) if (row.value !== null) out.set(row.date, row.value);
-  return out;
-}
 
 /** VO2 max Garmin gần nhất có ngày không muộn hơn `date` (`fitness_metrics.vo2max`); `null` khi chưa có lần ước lượng nào. */
 export async function readLatestVo2Max(tx: UserTransaction, userId: string, date: string): Promise<Vo2MaxReading | null> {
@@ -92,27 +64,6 @@ export async function readLatestFitnessAge(
   return { date: row.date, fitnessAge: row.fitnessAge, chronologicalAge: row.chronologicalAge };
 }
 
-export function readDailyMetrics(tx: UserTransaction, userId: string, from: string, to: string): Promise<DailyMetricRow[]> {
-  return tx
-    .select({
-      date: dailyMetrics.metricDate,
-      hrvNightMs: dailyMetrics.hrvNightAvgMs,
-      restingHrBpm: dailyMetrics.restingHrBpm,
-      steps: dailyMetrics.steps,
-      stressAvg: dailyMetrics.stressAvg,
-      stressQualifier: dailyMetrics.stressQualifier,
-      caloriesTotal: dailyMetrics.kcalTotal,
-      caloriesActive: dailyMetrics.kcalActive,
-      minHrBpm: dailyMetrics.minHrBpm,
-      maxHrBpm: dailyMetrics.maxHrBpm,
-      intensityMinutesModerate: dailyMetrics.intensityMinutesModerate,
-      intensityMinutesVigorous: dailyMetrics.intensityMinutesVigorous,
-      intensityMinutesGoal: dailyMetrics.intensityMinutesGoal,
-    })
-    .from(dailyMetrics)
-    .where(and(eq(dailyMetrics.userId, userId), between(dailyMetrics.metricDate, from, to)));
-}
-
 /**
  * Body Battery Garmin của đúng ngày `date` kèm thời điểm dữ liệu của dòng (`fetched_at` của bản thô,
  * dự phòng `updated_at`); `undefined` khi ngày chưa có dòng `daily_metrics`.
@@ -143,55 +94,6 @@ export async function readGarminSleepScore(tx: UserTransaction, userId: string, 
     .from(sleeps)
     .where(and(eq(sleeps.userId, userId), eq(sleeps.source, "garmin"), eq(sleeps.sleepDate, date)));
   return row?.vendorScore;
-}
-
-export function readSleeps(tx: UserTransaction, userId: string, from: string, to: string): Promise<SleepRow[]> {
-  return tx
-    .select({
-      date: sleeps.sleepDate,
-      asleepSeconds: sleeps.asleepSeconds,
-      respirationBrpm: sleeps.avgRespirationBrpm,
-    })
-    .from(sleeps)
-    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, from, to)));
-}
-
-/** Cân nặng mới nhất không sau `date`, của Garmin hoặc lần khám tự nhập (trùng ngày thì lần khám). */
-export async function readWeightKg(tx: UserTransaction, userId: string, date: string): Promise<number | null> {
-  return (await readLatestBody(tx, userId, date)).weightKg?.value ?? null;
-}
-
-/** Buổi tập của ngày giờ Việt Nam `date`, sắp theo giờ bắt đầu. */
-export function readDayActivities(tx: UserTransaction, userId: string, date: string): Promise<ActivityRow[]> {
-  const { start, end } = vietnamDayBounds({ from: date, to: date });
-  return tx
-    .select({
-      sourceActivityId: activities.sourceActivityId,
-      activityType: activities.activityType,
-      name: activities.name,
-      startAt: activities.startAt,
-      durationSeconds: activities.durationSeconds,
-    })
-    .from(activities)
-    .where(and(eq(activities.userId, userId), gte(activities.startAt, start), lt(activities.startAt, end)))
-    .orderBy(asc(activities.startAt));
-}
-
-/**
- * Môn tập nhiều nhất trong `[from, to]` (ngày giờ Việt Nam): nhiều buổi nhất, hòa thì tổng thời lượng
- * dài hơn, hòa nữa thì theo tên loại, để cùng dữ liệu cho cùng kết quả.
- */
-export async function readTopSport(tx: UserTransaction, userId: string, from: string, to: string): Promise<string | null> {
-  const { start } = vietnamDayBounds({ from, to: from });
-  const { end } = vietnamDayBounds({ from: to, to });
-  const [row] = await tx
-    .select({ type: activities.activityType })
-    .from(activities)
-    .where(and(eq(activities.userId, userId), gte(activities.startAt, start), lt(activities.startAt, end)))
-    .groupBy(activities.activityType)
-    .orderBy(desc(sql`count(*)`), desc(sql`sum(${activities.durationSeconds})`), asc(activities.activityType))
-    .limit(1);
-  return row?.type ?? null;
 }
 
 /**

@@ -33,7 +33,8 @@
     "scores:calibration": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/score-calibration-report.js",
     "scores:recompute-all": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/scores-recompute-all.js",
     "derived:recompute": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/derived-recompute.js",
-    "weekly:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/weekly-run.js"
+    "weekly:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/weekly-run.js",
+    "advice:run": "pnpm --filter \"@kinetiq/worker^...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=../../.env --env-file-if-exists=../api/.env --env-file-if-exists=.env dist/scripts/advice-run.js"
   },
   "dependencies": {
     "@kinetiq/agent": "workspace:*",

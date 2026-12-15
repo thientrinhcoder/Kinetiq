@@ -60,6 +60,40 @@ describe("advice: DayAdvice khung training và evening", () => {
   it.todo("biên: summary có steps, stressAvg, energyNow, intensityWeek, bedtime đều null vẫn hợp lệ");
 });
 
+describe("advice: hoạt động trong tổng kết ngày", () => {
+  const evening = (activity: Record<string, unknown>): unknown => ({
+    ...morning,
+    window: "evening",
+    availableWindows: ["morning", "training", "evening"],
+    headline: "Strain 11,2, dưới mục tiêu 13,7",
+    sections: [],
+    summary: {
+      strain: { value: 11.2, target: { min: 13.7, max: 16.7 } },
+      steps: 6442,
+      intensityWeek: null,
+      stressAvg: 47,
+      energyNow: 34,
+      activities: [activity],
+      journal: "missing",
+      bedtime: "22:30",
+      figures: [],
+    },
+  });
+  const strength = { label: "Strength Training", sport: "strength_training", startTime: "09:17", durationMin: 93, strain: 8.2 };
+
+  it("nhận buổi tập có giờ bắt đầu HH:mm và mã môn", () => {
+    expect(DayAdviceSchema.safeParse(evening(strength)).success).toBe(true);
+  });
+  it("biên: mã môn null vẫn hợp lệ", () => {
+    expect(DayAdviceSchema.safeParse(evening({ ...strength, sport: null })).success).toBe(true);
+  });
+  it("lỗi: thiếu startTime hoặc giờ 9:17 không đủ hai chữ số thì bị từ chối", () => {
+    const { startTime: _drop, ...noStart } = strength;
+    expect(DayAdviceSchema.safeParse(evening(noStart)).success).toBe(false);
+    expect(DayAdviceSchema.safeParse(evening({ ...strength, startTime: "9:17" })).success).toBe(false);
+  });
+});
+
 describe("advice: availableWindows và nguồn", () => {
   it.todo("availableWindows phải chứa window đang xem; ['morning'] mà window training thì từ chối");
   it.todo("availableWindows trùng khung bị từ chối");

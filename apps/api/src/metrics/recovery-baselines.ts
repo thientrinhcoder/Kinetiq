@@ -146,9 +146,9 @@ export function alertMessage(alert: RecommendationAlert, date: string, today: st
       return `Nhịp thở khi ngủ cao hơn mức nền ${ALERTS.respHigh.nights} đêm liên tiếp.`;
     // Mức "khuyên đi khám" (Spec §9): chỉ nói nên kiểm tra với bác sĩ, không nêu bệnh.
     case "rhr_very_high":
-      return `Nhịp tim nghỉ cao hơn mức nền từ 10 bpm trở lên trong ${alert.series.length || 3} ngày liên tiếp. Nên kiểm tra với bác sĩ.`;
+      return `Nhịp tim nghỉ cao hơn mức nền từ ${ALERTS.rhrVeryHigh.deltaBpm} bpm trở lên trong ${alert.series.length || ALERTS.rhrVeryHigh.days} ngày liên tiếp. Nên kiểm tra với bác sĩ.`;
     case "spo2_low":
-      return `SpO2 khi ngủ dưới 90% trong ${alert.series.length || 2} đêm liên tiếp. Nên kiểm tra với bác sĩ.`;
+      return `SpO2 khi ngủ dưới ${ALERTS.spo2Low.belowPct}% trong ${alert.series.length || ALERTS.spo2Low.nights} đêm liên tiếp. Nên kiểm tra với bác sĩ.`;
     case "illness": {
       const n = alert.signCount ?? ALERTS.illnessSigns.minSigns;
       return date === today

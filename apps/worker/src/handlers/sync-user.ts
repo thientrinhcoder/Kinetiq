@@ -6,6 +6,7 @@ import { MESSAGE_RETRY_NOT_QUEUED, planRateLimitRetry } from "../sync/rate-limit
 import { failStaleRuns } from "../sync/run-status.js";
 import { syncUser, type RateLimitedOutcome, type SyncJobQueue, type SyncUserResult } from "../sync/sync-user.js";
 import { defineHandler } from "./define-handler.js";
+import { queueMorningAdvice } from "./generate-advice.js";
 
 /** Cửa sổ đồng bộ thường: hôm nay và hai ngày trước theo giờ Việt Nam, để dữ liệu về muộn được kéo lại. */
 export const SYNC_WINDOW_DAYS = 3;
@@ -108,9 +109,15 @@ async function scheduleRateLimitRetry(
 
 const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
-/** Handler `sync-user`; `priority: true` để job thủ công (`MANUAL_SYNC_PRIORITY`) chạy trước job theo lịch. */
+/**
+ * Handler `sync-user`; `priority: true` để job thủ công (`MANUAL_SYNC_PRIORITY`) chạy trước job theo lịch. Lượt trước
+ * tin sáng xếp thêm job lời khuyên buổi sáng, chờ job tính điểm của cùng lượt.
+ */
 export const syncUserHandler = defineHandler<SyncUserJob>(QUEUES.syncUser, { priority: true }, ({ boss, database }) =>
   async (jobs: Job<SyncUserJob>[]) => {
-    for (const job of jobs) await processSyncUserJob(database.db, job.data, { jobId: job.id, queue: boss });
+    for (const job of jobs) {
+      const result = await processSyncUserJob(database.db, job.data, { jobId: job.id, queue: boss });
+      await queueMorningAdvice(database.db, boss, job.data, result);
+    }
   },
 );
