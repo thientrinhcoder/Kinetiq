@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { JournalBackfillCard } from "@/components/journal/journal-backfill";
 import { JournalForm, type JournalPrefill } from "@/components/journal/journal-form";
 import { JournalHistory, type JournalHistoryState } from "@/components/journal/journal-history";
+import { HabitImpactEntry, type HabitImpactEntryState } from "@/components/journal/habit-impact-entry";
+import { WeeklySummaryCard, type WeeklySummaryState } from "@/components/journal/weekly-summary-card";
 import {
   currentJournalDate,
   describeJournalFailure,
@@ -21,6 +23,7 @@ import { ErrorState, LoadingState } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiClientError } from "@/lib/api";
+import { habitImpacts, weeklySummaries } from "@/lib/api/journal-insights";
 import { useSession } from "@/lib/auth/session-context";
 import { getDataSource, resolveMockScenario } from "@/lib/data-source";
 import { cn } from "@/lib/utils";
@@ -62,7 +65,7 @@ function PageSkeleton() {
   );
 }
 
-/** Nội dung `/nhat-ky`: thẻ điền bù, form của ngày đang mở và lịch sử 14 ngày. */
+/** Nội dung `/nhat-ky`: thẻ điền bù, form của ngày đang mở, tổng kết tuần, lối vào tác động thói quen và lịch sử 14 ngày. */
 export function JournalPagePanel({ rawDate, reuse, scenario }: JournalPagePanelProps) {
   const { refresh } = useSession();
   const dataSource = useMemo(() => getDataSource({ scenario: resolveMockScenario(scenario) }), [scenario]);
@@ -77,6 +80,9 @@ export function JournalPagePanel({ rawDate, reuse, scenario }: JournalPagePanelP
   const [notice, setNotice] = useState<string | null>(null);
   const [backfillSkipping, setBackfillSkipping] = useState(false);
   const [backfillProblem, setBackfillProblem] = useState<string | null>(null);
+  const [weekly, setWeekly] = useState<WeeklySummaryState>({ status: "loading" });
+  const [weeklyAttempt, setWeeklyAttempt] = useState(0);
+  const [habitEntry, setHabitEntry] = useState<HabitImpactEntryState>({ status: "loading" });
 
   const onUnauthorized = useCallback(() => void refresh(), [refresh]);
 
@@ -130,6 +136,38 @@ export function JournalPagePanel({ rawDate, reuse, scenario }: JournalPagePanelP
       cancelled = true;
     };
   }, [dataSource, journalDate, historyAttempt]);
+
+  // Tổng kết tuần và tác động thói quen luôn đọc API thật (kết quả tính từ dữ liệu đã lưu, không có bản mẫu).
+  useEffect(() => {
+    let cancelled = false;
+    weeklySummaries().then(
+      (summaries) => {
+        if (!cancelled) setWeekly({ status: "ready", summaries });
+      },
+      () => {
+        if (!cancelled) setWeekly({ status: "error", retrying: false });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [weeklyAttempt]);
+
+  // Đọc lại sau mỗi lần lưu ngày (`formVersion` đổi) để mô tả dòng Thói quen theo nhật ký mới nhất.
+  useEffect(() => {
+    let cancelled = false;
+    habitImpacts().then(
+      (response) => {
+        if (!cancelled) setHabitEntry({ status: "ready", items: response.items });
+      },
+      () => {
+        if (!cancelled) setHabitEntry({ status: "error" });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [formVersion]);
 
   const replaceHistoryDay = (day: JournalDay) =>
     setHistory((current) =>
@@ -235,6 +273,15 @@ export function JournalPagePanel({ rawDate, reuse, scenario }: JournalPagePanelP
           </section>
         </>
       )}
+
+      <WeeklySummaryCard
+        state={weekly}
+        onRetry={() => {
+          setWeekly({ status: "error", retrying: true });
+          setWeeklyAttempt((value) => value + 1);
+        }}
+      />
+      <HabitImpactEntry state={habitEntry} />
 
       <JournalHistory
         state={history}

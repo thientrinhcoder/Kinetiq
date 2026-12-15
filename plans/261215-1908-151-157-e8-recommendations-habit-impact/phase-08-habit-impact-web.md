@@ -1,7 +1,7 @@
 ---
 phase: 8
 title: "Màn tác động thói quen và tổng kết tuần trong Nhật ký"
-status: pending
+status: completed
 priority: P1
 effort: "1,5 ngày"
 dependencies: [2, 4, 6]
