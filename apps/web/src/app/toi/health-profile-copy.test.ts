@@ -19,6 +19,9 @@ const empty: Profile = {
   heightCm: null,
   smokingStatus: "unspecified",
   smokingQuitYear: null,
+  weeklyIntensityGoalMin: null,
+  trainingGoal: "maintain",
+  morningTime: "06:25",
 };
 
 describe("defaultSleepNeedMin", () => {
@@ -101,6 +104,9 @@ describe("buildProfileRows", () => {
         heightCm: 172,
         smokingStatus: "former",
         smokingQuitYear: 2019,
+        weeklyIntensityGoalMin: null,
+        trainingGoal: "maintain",
+        morningTime: "06:25",
       },
       YEAR,
     );
