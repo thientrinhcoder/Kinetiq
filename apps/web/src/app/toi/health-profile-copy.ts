@@ -1,10 +1,20 @@
-import type { Profile, Sex, SmokingStatus } from "@kinetiq/contracts";
+import { DEFAULT_WEEKLY_INTENSITY_GOAL_MIN } from "@kinetiq/contracts";
+import type { Profile, Sex, SmokingStatus, TrainingGoal } from "@kinetiq/contracts";
+import { TRAINING_GOAL_LABELS } from "@kinetiq/scoring";
 import { formatDuration, formatNumber } from "@/lib/format";
 
 // Lời văn của hồ sơ sức khoẻ ở một chỗ cho thẻ trên `/toi` và trang sửa `/toi/ho-so`, theo
 // docs/design/health-profile.md §2. Dòng giải thích khớp đặc tả công thức; thẻ và gợi ý dưới ô dùng cùng câu.
 
-export type ProfileRowKey = "birthYear" | "sex" | "heightCm" | "sleepNeedBaseMin" | "smokingStatus";
+export type ProfileRowKey =
+  | "birthYear"
+  | "sex"
+  | "heightCm"
+  | "sleepNeedBaseMin"
+  | "smokingStatus"
+  | "weeklyIntensityGoalMin"
+  | "trainingGoal"
+  | "morningTime";
 
 export const HEALTH_PROFILE_FIELDS = {
   birthYear: {
@@ -24,6 +34,18 @@ export const HEALTH_PROFILE_FIELDS = {
     label: "Hút thuốc",
     explanation: "Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq.",
   },
+  weeklyIntensityGoalMin: {
+    label: "Mục tiêu phút vận động mỗi tuần",
+    explanation: "Tính phút ở vùng tim 2 trở lên trong các buổi tập, từ Thứ Hai tới Chủ Nhật.",
+  },
+  trainingGoal: {
+    label: "Mục tiêu thể lực",
+    explanation: "Quyết định khuyến nghị nên tập vùng tim nào trong tuần.",
+  },
+  morningTime: {
+    label: "Giờ đồng bộ và khuyến nghị buổi sáng",
+    explanation: "Kinetiq đồng bộ Garmin và gửi khuyến nghị buổi sáng vào giờ này.",
+  },
 } as const satisfies Record<ProfileRowKey, { label: string; explanation: string }>;
 
 export const NOT_ENTERED = "Chưa nhập";
@@ -36,6 +58,26 @@ export const SMOKING_LABELS: Record<SmokingStatus, string> = {
   current: "Đang hút",
   unspecified: "Chưa trả lời",
 };
+
+/** Gợi ý dưới ô mục tiêu phút khi để trống. */
+export const INTENSITY_GOAL_DEFAULT_HINT = `Để trống: ${formatNumber(DEFAULT_WEEKLY_INTENSITY_GOAL_MIN)} phút (mức WHO)`;
+
+/** Ba mục tiêu thể lực theo thứ tự hiển thị, mỗi mục một câu nói phân bố vùng tim Kinetiq sẽ khuyên. */
+export const TRAINING_GOAL_OPTIONS: ReadonlyArray<{ value: TrainingGoal; label: string; description: string }> = [
+  { value: "maintain", label: TRAINING_GOAL_LABELS.maintain, description: "Giữ thể trạng: chủ yếu vùng 2, thêm vùng 3." },
+  { value: "improve", label: TRAINING_GOAL_LABELS.improve, description: "80/20: nền vùng 2 và các buổi vùng 4–5." },
+  {
+    value: "biohack",
+    label: TRAINING_GOAL_LABELS.biohack,
+    description: "Nhiều vùng 2, mỗi tuần một buổi vùng 5 kiểu 4 × 4 phút.",
+  },
+];
+
+/** Mục tiêu phút đang dùng và câu nói số đó từ đâu ra: chưa đặt thì dùng mức WHO. */
+export function describeIntensityGoal(goalMin: number | null): { value: string; origin: string } {
+  if (goalMin !== null) return { value: `${formatNumber(goalMin)} phút`, origin: "Bạn tự đặt." };
+  return { value: `${formatNumber(DEFAULT_WEEKLY_INTENSITY_GOAL_MIN)} phút`, origin: "Mặc định theo mức tối thiểu của WHO." };
+}
 
 /** Nhu cầu ngủ nền theo tuổi (công thức §5.1): ≤ 17 tuổi 8g30p, 18–64 tuổi 7g30p, ≥ 65 tuổi 7g. */
 export function defaultSleepNeedMin(birthYear: number | null, currentYear: number): number {
@@ -80,25 +122,35 @@ export interface ProfileRow {
   explanation: string;
 }
 
-/** Năm dòng của thẻ, theo thứ tự cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc. */
+/**
+ * Tám dòng của thẻ, theo thứ tự cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc, Mục tiêu phút vận
+ * động, Mục tiêu thể lực, Giờ buổi sáng. Ba dòng cuối luôn có giá trị (mặc định 150 phút, Duy trì, 06:25).
+ */
 export function buildProfileRows(profile: Profile, currentYear: number): ProfileRow[] {
   const sleep = describeSleepNeed(profile, currentYear);
+  const intensity = describeIntensityGoal(profile.weeklyIntensityGoalMin);
+  const goal = TRAINING_GOAL_OPTIONS.find((option) => option.value === profile.trainingGoal);
   const values: Record<ProfileRowKey, string | null> = {
     birthYear: profile.birthYear === null ? null : String(profile.birthYear),
     sex: profile.sex === "unspecified" ? null : SEX_LABELS[profile.sex],
     heightCm: profile.heightCm === null ? null : formatMeasure(profile.heightCm, "cm"),
     sleepNeedBaseMin: sleep.value,
     smokingStatus: formatSmoking(profile.smokingStatus, profile.smokingQuitYear),
+    weeklyIntensityGoalMin: intensity.value,
+    trainingGoal: TRAINING_GOAL_LABELS[profile.trainingGoal],
+    morningTime: profile.morningTime,
+  };
+  const explanations: Partial<Record<ProfileRowKey, string>> = {
+    sleepNeedBaseMin: `${sleep.origin} ${HEALTH_PROFILE_FIELDS.sleepNeedBaseMin.explanation}`,
+    weeklyIntensityGoalMin: `${intensity.origin} ${HEALTH_PROFILE_FIELDS.weeklyIntensityGoalMin.explanation}`,
+    trainingGoal: goal?.description ?? HEALTH_PROFILE_FIELDS.trainingGoal.explanation,
   };
   const keys = Object.keys(HEALTH_PROFILE_FIELDS) as ProfileRowKey[];
   return keys.map((key) => ({
     key,
     label: HEALTH_PROFILE_FIELDS[key].label,
     value: values[key],
-    explanation:
-      key === "sleepNeedBaseMin"
-        ? `${sleep.origin} ${HEALTH_PROFILE_FIELDS[key].explanation}`
-        : HEALTH_PROFILE_FIELDS[key].explanation,
+    explanation: explanations[key] ?? HEALTH_PROFILE_FIELDS[key].explanation,
   }));
 }
 

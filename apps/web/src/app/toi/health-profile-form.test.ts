@@ -44,7 +44,15 @@ describe("profileToFormState", () => {
       sleepNeedBaseMin: "",
       smokingStatus: "unspecified",
       smokingQuitYear: "",
+      weeklyIntensityGoalMin: "",
+      trainingGoal: "maintain",
+      morningTime: "06:25",
     });
+  });
+
+  it("mục tiêu phút 180 hiện '180', mục tiêu thể lực và giờ sáng giữ nguyên", () => {
+    const state = profileToFormState({ ...filled, weeklyIntensityGoalMin: 180, trainingGoal: "biohack", morningTime: "06:40" });
+    expect(state).toMatchObject({ weeklyIntensityGoalMin: "180", trainingGoal: "biohack", morningTime: "06:40" });
   });
 
   it("chiều cao 172.5 hiện '172,5' với dấu phẩy", () => {
@@ -93,6 +101,35 @@ describe("validateProfileForm", () => {
     );
     expect(validateProfileForm({ ...base, smokingQuitYear: "1988" }, YEAR)).toEqual({});
     expect(validateProfileForm({ ...base, smokingQuitYear: "" }, YEAR)).toEqual({});
+  });
+});
+
+describe("validateProfileForm: mục tiêu phút và giờ buổi sáng", () => {
+  const RANGE_ERROR = "Mục tiêu phút vận động phải là số nguyên từ 30 đến 1.500 phút mỗi tuần.";
+
+  it("để trống hợp lệ (dùng 150 phút); biên 30 và 1.500 hợp lệ, kể cả viết '1.500'", () => {
+    const base = profileToFormState(empty);
+    for (const weeklyIntensityGoalMin of ["", "30", "1500", "1.500", " 180 "]) {
+      expect(validateProfileForm({ ...base, weeklyIntensityGoalMin }, YEAR)).toEqual({});
+    }
+  });
+
+  it("ngoài khoảng, số lẻ hoặc chữ báo cùng một câu", () => {
+    const base = profileToFormState(empty);
+    for (const weeklyIntensityGoalMin of ["29", "1501", "30.5", "30,5", "0", "-60", "abc", "1.50"]) {
+      expect(validateProfileForm({ ...base, weeklyIntensityGoalMin }, YEAR).weeklyIntensityGoalMin).toBe(RANGE_ERROR);
+    }
+  });
+
+  it("giờ buổi sáng phải dạng HH:MM", () => {
+    const base = profileToFormState(empty);
+    expect(validateProfileForm({ ...base, morningTime: "05:00" }, YEAR)).toEqual({});
+    expect(validateProfileForm({ ...base, morningTime: "23:59" }, YEAR)).toEqual({});
+    for (const morningTime of ["", "6:25", "24:00", "06:60", "06:25:00"]) {
+      expect(validateProfileForm({ ...base, morningTime }, YEAR).morningTime).toBe(
+        "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25.",
+      );
+    }
   });
 });
 
@@ -149,6 +186,27 @@ describe("buildProfilePatch", () => {
   it("trạng thái không phải 'Đã bỏ' và hồ sơ chưa có năm bỏ thuốc thì không gửi smokingQuitYear", () => {
     const state = { ...profileToFormState(empty), smokingStatus: "current" as const, smokingQuitYear: "2020" };
     expect(buildProfilePatch(empty, state, YEAR)).toEqual({ smokingStatus: "current" });
+  });
+});
+
+describe("buildProfilePatch: mục tiêu phút, mục tiêu thể lực và giờ buổi sáng", () => {
+  it("chỉ gửi trường đã đổi; '1.200' gửi 1200", () => {
+    const state = { ...profileToFormState(filled), weeklyIntensityGoalMin: "1.200", trainingGoal: "improve" as const };
+    expect(buildProfilePatch(filled, state, YEAR)).toEqual({ weeklyIntensityGoalMin: 1200, trainingGoal: "improve" });
+    expect(buildProfilePatch(filled, { ...profileToFormState(filled), morningTime: "06:40" }, YEAR)).toEqual({
+      morningTime: "06:40",
+    });
+  });
+
+  it("xoá trống mục tiêu phút gửi null (về 150 phút)", () => {
+    const profile = { ...filled, weeklyIntensityGoalMin: 180 };
+    expect(buildProfilePatch(profile, { ...profileToFormState(profile), weeklyIntensityGoalMin: "" }, YEAR)).toEqual({
+      weeklyIntensityGoalMin: null,
+    });
+  });
+
+  it("ba trường mới không kéo theo tính lại điểm", () => {
+    expect(patchRecalculatesScores({ weeklyIntensityGoalMin: 180, trainingGoal: "biohack", morningTime: "06:40" })).toBe(false);
   });
 });
 
@@ -215,6 +273,16 @@ describe("mapApiFieldErrors", () => {
     ]);
     expect(fields).toEqual({});
     expect(unmapped).toEqual(["Thân yêu cầu phải là một đối tượng JSON.", "Lạ"]);
+  });
+
+  it("lỗi 400 của ba trường mới gắn đúng ô", () => {
+    const { fields, unmapped } = mapApiFieldErrors([
+      { path: "weeklyIntensityGoalMin", message: "Mục tiêu phút cường độ phải là số nguyên từ 30 đến 1.500 phút mỗi tuần." },
+      { path: "trainingGoal", message: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking." },
+      { path: "morningTime", message: "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25." },
+    ]);
+    expect(Object.keys(fields)).toEqual(["weeklyIntensityGoalMin", "trainingGoal", "morningTime"]);
+    expect(unmapped).toEqual([]);
   });
 
   it("hai lỗi cùng một ô giữ câu đầu tiên", () => {

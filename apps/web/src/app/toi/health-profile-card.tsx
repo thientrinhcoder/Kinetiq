@@ -36,7 +36,7 @@ function ProfileSkeleton() {
   return (
     <LoadingState title="Đang tải hồ sơ sức khoẻ…" className="border-t border-border">
       <div className="divide-y divide-border">
-        {Array.from({ length: 5 }, (_, index) => (
+        {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className="flex flex-col gap-2 px-4 py-3">
             <div className="flex items-center justify-between gap-3">
               <Skeleton className="w-2/5" />
@@ -61,7 +61,7 @@ function SavedStrip({ notice, onClose }: { notice: SavedProfileNotice; onClose: 
 }
 
 /**
- * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: năm dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ,
+ * Thẻ "Hồ sơ sức khoẻ" trên `/toi`: tám dòng đọc từ `GET /api/me/profile`, một liên kết **Sửa** cho cả thẻ,
  * mục **Giới hạn khi tập** (hồ sơ an toàn) và hai dòng vào **Số đo cơ thể** và **Kết quả xét nghiệm**, hiện cả khi
  * hồ sơ không tải được.
  */
@@ -133,7 +133,7 @@ export function HealthProfileCard({
           )}
         </div>
         <p className="mt-1 text-footnote text-text-muted">
-          Chỉ bạn sửa được hồ sơ này. Kinetiq dùng nó để tính điểm cho đúng với bạn.
+          Chỉ bạn sửa được hồ sơ này. Kinetiq dùng nó để tính điểm và khuyến nghị cho đúng với bạn.
         </p>
         {state.status === "ready" && needsBirthYearOrSex(state.profile) ? (
           <p className="mt-2 flex items-start gap-2 text-footnote text-text">
