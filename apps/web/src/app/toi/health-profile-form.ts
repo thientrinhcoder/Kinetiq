@@ -1,6 +1,6 @@
-import { HEIGHT_CM_RANGE, SLEEP_NEED_BASE_RANGE } from "@kinetiq/contracts";
-import type { Profile, Sex, SmokingStatus, UpdateProfileRequest } from "@kinetiq/contracts";
-import { formatDuration, parseDecimalInput } from "@/lib/format";
+import { HEIGHT_CM_RANGE, SLEEP_NEED_BASE_RANGE, WEEKLY_INTENSITY_GOAL_RANGE } from "@kinetiq/contracts";
+import type { Profile, Sex, SmokingStatus, TrainingGoal, UpdateProfileRequest } from "@kinetiq/contracts";
+import { formatDuration, formatNumber, parseDecimalInput } from "@/lib/format";
 import { defaultSleepNeedMin } from "./health-profile-copy";
 
 // Logic thuần của biểu mẫu sửa hồ sơ: trạng thái ô nhập, kiểm ở client, trường đã đổi và ánh xạ lỗi 400 của
@@ -12,7 +12,10 @@ export type ProfileFieldKey =
   | "heightCm"
   | "sleepNeedBaseMin"
   | "smokingStatus"
-  | "smokingQuitYear";
+  | "smokingQuitYear"
+  | "weeklyIntensityGoalMin"
+  | "trainingGoal"
+  | "morningTime";
 
 export const PROFILE_FIELD_KEYS: readonly ProfileFieldKey[] = [
   "birthYear",
@@ -21,6 +24,9 @@ export const PROFILE_FIELD_KEYS: readonly ProfileFieldKey[] = [
   "sleepNeedBaseMin",
   "smokingStatus",
   "smokingQuitYear",
+  "weeklyIntensityGoalMin",
+  "trainingGoal",
+  "morningTime",
 ];
 
 /** Nhãn ô trong khối tóm tắt lỗi. */
@@ -31,6 +37,9 @@ export const PROFILE_FIELD_LABELS: Record<ProfileFieldKey, string> = {
   sleepNeedBaseMin: "Nhu cầu ngủ",
   smokingStatus: "Hút thuốc",
   smokingQuitYear: "Năm bỏ thuốc",
+  weeklyIntensityGoalMin: "Mục tiêu phút vận động mỗi tuần",
+  trainingGoal: "Mục tiêu thể lực",
+  morningTime: "Giờ đồng bộ và khuyến nghị buổi sáng",
 };
 
 /** Mã (`id`) của phần tử để liên kết tóm tắt nhảy tới ô. */
@@ -41,11 +50,17 @@ export const PROFILE_FIELD_IDS: Record<ProfileFieldKey, string> = {
   sleepNeedBaseMin: "nhu-cau-ngu",
   smokingStatus: "hut-thuoc",
   smokingQuitYear: "nam-bo-thuoc",
+  weeklyIntensityGoalMin: "muc-tieu-phut",
+  trainingGoal: "muc-tieu-the-luc",
+  morningTime: "gio-buoi-sang",
 };
 
 export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
 
-/** Ô nhập ở dạng chữ để người dùng gõ tự do; `sleepNeedBaseMin` rỗng nghĩa là "Mặc định theo tuổi". */
+/**
+ * Ô nhập ở dạng chữ để người dùng gõ tự do; `sleepNeedBaseMin` rỗng nghĩa là "Mặc định theo tuổi",
+ * `weeklyIntensityGoalMin` rỗng nghĩa là mặc định 150 phút, `morningTime` là `HH:MM` của ô giờ.
+ */
 export interface ProfileFormState {
   birthYear: string;
   sex: Sex;
@@ -53,6 +68,9 @@ export interface ProfileFormState {
   sleepNeedBaseMin: string;
   smokingStatus: SmokingStatus;
   smokingQuitYear: string;
+  weeklyIntensityGoalMin: string;
+  trainingGoal: TrainingGoal;
+  morningTime: string;
 }
 
 const MIN_YEAR = 1900;
@@ -70,8 +88,26 @@ export function profileToFormState(profile: Profile): ProfileFormState {
     sleepNeedBaseMin: profile.sleepNeedBaseMin === null ? "" : String(profile.sleepNeedBaseMin),
     smokingStatus: profile.smokingStatus,
     smokingQuitYear: profile.smokingQuitYear === null ? "" : String(profile.smokingQuitYear),
+    weeklyIntensityGoalMin: profile.weeklyIntensityGoalMin === null ? "" : String(profile.weeklyIntensityGoalMin),
+    trainingGoal: profile.trainingGoal,
+    morningTime: profile.morningTime,
   };
 }
+
+/**
+ * Mục tiêu phút là số nguyên trong khoảng cho phép, `null` khi ô rỗng, `NaN` khi sai. Chấp nhận dấu chấm ngăn
+ * hàng nghìn kiểu Việt (`1.200`); số lẻ như `30.5` hay `30,5` là sai.
+ */
+function parseIntensityGoal(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  const digits = /^\d{1,3}(\.\d{3})+$/.test(trimmed) ? trimmed.replace(/\./g, "") : trimmed;
+  if (!/^\d+$/.test(digits)) return Number.NaN;
+  const value = Number(digits);
+  return value >= WEEKLY_INTENSITY_GOAL_RANGE.min && value <= WEEKLY_INTENSITY_GOAL_RANGE.max ? value : Number.NaN;
+}
+
+const MORNING_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Năm 4 chữ số trong khoảng cho phép, hoặc `null` khi ô rỗng, hoặc `NaN` khi sai. */
 function parseYear(text: string, currentYear: number): number | null {
@@ -119,6 +155,16 @@ export function validateProfileForm(state: ProfileFormState, currentYear: number
     }
   }
 
+  if (Number.isNaN(parseIntensityGoal(state.weeklyIntensityGoalMin))) {
+    errors.weeklyIntensityGoalMin = `Mục tiêu phút vận động phải là số nguyên từ ${formatNumber(
+      WEEKLY_INTENSITY_GOAL_RANGE.min,
+    )} đến ${formatNumber(WEEKLY_INTENSITY_GOAL_RANGE.max)} phút mỗi tuần.`;
+  }
+
+  if (!MORNING_TIME_PATTERN.test(state.morningTime)) {
+    errors.morningTime = "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25.";
+  }
+
   return errors;
 }
 
@@ -145,6 +191,11 @@ export function buildProfilePatch(profile: Profile, state: ProfileFormState, cur
   } else if (profile.smokingQuitYear !== null) {
     patch.smokingQuitYear = null;
   }
+
+  const intensityGoal = parseIntensityGoal(state.weeklyIntensityGoalMin);
+  if (intensityGoal !== profile.weeklyIntensityGoalMin) patch.weeklyIntensityGoalMin = intensityGoal;
+  if (state.trainingGoal !== profile.trainingGoal) patch.trainingGoal = state.trainingGoal;
+  if (state.morningTime !== profile.morningTime) patch.morningTime = state.morningTime;
 
   return patch;
 }

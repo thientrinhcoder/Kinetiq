@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatWeekRange, renderWeeklySummary, WEEKLY_MESSAGE_FOOTER, type WeeklyMessageInput } from "./weekly-message.js";
+import { checklistLines, formatWeekRange, renderWeeklySummary, WEEKLY_MESSAGE_FOOTER, type WeeklyMessageInput } from "./weekly-message.js";
 
 const summary: WeeklyMessageInput = {
   weekStart: "2026-12-07",
@@ -11,7 +11,20 @@ const summary: WeeklyMessageInput = {
     hrv: { thisWeek: 58, lastWeek: 61 },
   },
   strainTotal: 12.4,
-  intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 120, remainingMin: 30 },
+  intensityWeek: {
+    weekStart: "2026-12-07",
+    goalMin: 150,
+    doneMin: 120,
+    remainingMin: 30,
+    zones: { z1: 42, z2: 70, z3: 30, z4: 15, z5: 5 },
+  },
+  zoneGuidance: {
+    goal: "improve",
+    targetPct: { easy: 80, tempo: 5, hard: 15 },
+    actualPct: { easy: 69, tempo: 19, hard: 12 },
+    focusZone: 2,
+    reason: "base_deficit",
+  },
   journalDaysFilled: 5,
   habits: [],
   alerts: [{ code: "hrv_low_streak", dates: ["2026-12-09", "2026-12-10"] }],
@@ -28,6 +41,8 @@ describe("renderWeeklySummary", () => {
         "HRV trung bình 58 ms (tuần trước 61 ms, \u22123 ms)",
         "Tổng Strain 12,4",
         "Phút cường độ 120/150 (còn 30)",
+        "Theo vùng tim: Z1 42 · Z2 70 · Z3 30 · Z4 15 · Z5 5 phút",
+        "Tuần sau (mục tiêu Tăng cường): thêm buổi Z2; Z1–Z2 tuần này 69%, cần 80%",
         "Ngày đã ghi nhật ký: 5/7",
         "Thói quen: chưa có thói quen nào liên quan rõ",
         "Cảnh báo: Lưu ý HRV thấp hơn mức nền (09/12, 10/12)",
@@ -37,10 +52,56 @@ describe("renderWeeklySummary", () => {
     );
   });
 
-  it("tuần thiếu ngày phút cường độ, không cảnh báo: ghi 'chưa đủ số ngày để tính' và 'Cảnh báo: không có'", () => {
-    const text = renderWeeklySummary({ ...summary, intensityWeek: null, alerts: [] });
-    expect(text).toContain("Phút cường độ: chưa đủ số ngày để tính");
+  it("tổng kết cũ không có phút cường độ, vùng tim hay lời khuyên vùng: ghi 'chưa có số', không có dòng vùng tim", () => {
+    const { zoneGuidance: _drop, ...old } = summary;
+    const text = renderWeeklySummary({ ...old, intensityWeek: null, alerts: [] });
+    expect(text).toContain("Phút cường độ: tuần này chưa có số");
+    expect(text).not.toContain("Theo vùng tim");
+    expect(text).not.toContain("Tuần sau");
     expect(text).toContain("Cảnh báo: không có");
+  });
+
+  it("bảng kiểm Biohacking: mỗi mục một dòng đạt / chưa đạt, buổi nặng sát giờ ngủ chỉ ghi số, VO2max kèm xu hướng", () => {
+    expect(
+      checklistLines({
+        goal: "biohack",
+        weekStart: "2026-12-07",
+        items: [
+          { code: "zone2_minutes", done: 185, target: 180, unit: "min", met: true },
+          { code: "zone2_long_sessions", done: 3, target: 3, unit: "session", met: true },
+          { code: "vo2max_sessions", done: 1, target: 1, unit: "session", met: true },
+          { code: "strength_sessions", done: 2, target: 2, unit: "session", met: true },
+          { code: "hard_late_sessions", done: 1, target: 0, unit: "session", met: false },
+        ],
+        vo2max: { value: 54.5, trend: "flat" },
+      }),
+    ).toEqual([
+      "Liều tập tuần này (Biohacking):",
+      "Z2 185/180 phút: đạt",
+      "Buổi Z2 dài 3/3: đạt",
+      "Buổi VO2max 1/1: đạt",
+      "Buổi sức mạnh 2/2: đạt",
+      "Buổi nặng sát giờ ngủ 1: chưa đạt",
+      "VO2max 54,5 (ổn định)",
+    ]);
+  });
+
+  it("bảng kiểm Tăng cường: bỏ mục phút cường độ (đã có dòng riêng); xu hướng chưa biết thì chỉ ghi số", () => {
+    const text = renderWeeklySummary({
+      ...summary,
+      checklist: {
+        goal: "improve",
+        weekStart: "2026-12-07",
+        items: [
+          { code: "intensity_minutes", done: 120, target: 150, unit: "min", met: false },
+          { code: "strength_sessions", done: 0, target: 2, unit: "session", met: false },
+        ],
+        vo2max: { value: 54.5, trend: "unknown" },
+      },
+    });
+    expect(text).toContain(
+      "Theo vùng tim: Z1 42 · Z2 70 · Z3 30 · Z4 15 · Z5 5 phút\nLiều tập tuần này (Tăng cường):\nBuổi sức mạnh 0/2: chưa đạt\nVO2max 54,5\nTuần sau",
+    );
   });
 
   it("biên: tuần vắt qua năm ghi năm ở cả hai đầu", () => {

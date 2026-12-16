@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import {
   adviceHeading,
   fallbackNotice,
+  morningZoneLine,
   safetyTitle,
   showsWindowSwitch,
   sourceLabel,
@@ -44,7 +45,8 @@ const TITLE_ID = "khuyen-nghi-tieu-de";
 
 export interface AdviceCardProps {
   advice: DayAdvice;
-  data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt">;
+  /** `recommendation.facts.zoneGuidance` và `checklist` cho dòng vì sao chọn vùng tim của bản sáng. */
+  data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt" | "recommendation">;
   /** Ngày đang xem (`?ngay=`) và hôm nay theo giờ Việt Nam. */
   viewedDate: string;
   today: string;
@@ -155,6 +157,8 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, className }:
   const alert = buildAlertBlock(advice.alerts);
   const fallback = fallbackNotice(advice, data.scores.recovery, data.updatedAt, today);
   const { prescription } = advice;
+  const { zoneGuidance, checklist } = data.recommendation.facts;
+  const zoneLine = morningZoneLine(advice, zoneGuidance, viewedDate, fallback !== null, checklist);
 
   return (
     <section
@@ -191,7 +195,11 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, className }:
                   key={section.kind}
                   section={section}
                   first={index === 0}
-                  lines={visibleSectionLines(section, advice)}
+                  lines={
+                    section.kind === "training" && zoneLine !== null
+                      ? [...visibleSectionLines(section, advice), zoneLine]
+                      : visibleSectionLines(section, advice)
+                  }
                   lead={
                     section.kind === "training" && prescription ? (
                       <TrainingPrescription prescription={prescription} window={advice.window} />

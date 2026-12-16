@@ -17,6 +17,7 @@ import {
 } from "@kinetiq/db";
 import { ALGO_VERSION, pickAlgoVersion } from "@kinetiq/scoring";
 import { and, between, eq, inArray, isNotNull } from "drizzle-orm";
+import { checklistSessionOf, readActivityZones, readSleepStarts, readTrainingGoals, readVo2Max } from "../advice/day-reads.js";
 import { readDeviationInputs } from "../advice/deviation-inputs.js";
 import { readHabitImpactInput } from "../habits/habit-impact-input.js";
 
@@ -36,7 +37,7 @@ export function assertWeekStart(weekStart: string): void {
 /**
  * Số đo từng ngày của `[from, to]`: Hồi phục, Strain từ `scores` (mỗi ngày một phiên bản công thức, ưu tiên bản hiện
  * hành như màn điểm); Giấc ngủ là Sleep Score của Garmin (`sleeps.vendor_score`), đúng số vòng Giấc ngủ trên màn Hôm
- * nay; HRV đêm và phút cường độ từ `daily_metrics` của Garmin.
+ * nay; HRV đêm từ `daily_metrics` của Garmin.
  */
 async function readDays(tx: UserTransaction, userId: string, from: string, to: string): Promise<WeeklyDayReading[]> {
   const scoreRows = await tx
@@ -51,13 +52,7 @@ async function readDays(tx: UserTransaction, userId: string, from: string, to: s
       ),
     );
   const metricRows = await tx
-    .select({
-      date: dailyMetrics.metricDate,
-      hrv: dailyMetrics.hrvNightAvgMs,
-      moderate: dailyMetrics.intensityMinutesModerate,
-      vigorous: dailyMetrics.intensityMinutesVigorous,
-      goal: dailyMetrics.intensityMinutesGoal,
-    })
+    .select({ date: dailyMetrics.metricDate, hrv: dailyMetrics.hrvNightAvgMs })
     .from(dailyMetrics)
     .where(and(eq(dailyMetrics.userId, userId), eq(dailyMetrics.source, "garmin"), between(dailyMetrics.metricDate, from, to)));
   const sleepRows = await tx
@@ -69,7 +64,7 @@ async function readDays(tx: UserTransaction, userId: string, from: string, to: s
   const dayOf = (date: string): WeeklyDayReading => {
     let d = byDate.get(date);
     if (!d) {
-      d = { date, recovery: null, sleep: null, hrvMs: null, strain: null, intensityModerateMin: null, intensityVigorousMin: null, intensityGoalMin: null };
+      d = { date, recovery: null, sleep: null, hrvMs: null, strain: null };
       byDate.set(date, d);
     }
     return d;
@@ -86,13 +81,7 @@ async function readDays(tx: UserTransaction, userId: string, from: string, to: s
   for (const row of sleepRows) {
     if (row.score !== null && Number.isFinite(row.score) && row.score >= 0 && row.score <= 100) dayOf(row.date).sleep = row.score;
   }
-  for (const row of metricRows) {
-    const d = dayOf(row.date);
-    d.hrvMs = row.hrv;
-    d.intensityModerateMin = row.moderate;
-    d.intensityVigorousMin = row.vigorous;
-    d.intensityGoalMin = row.goal;
-  }
+  for (const row of metricRows) dayOf(row.date).hrvMs = row.hrv;
   return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -112,6 +101,11 @@ export async function readWeeklySummaryInput(
     .where(and(eq(journalDays.userId, userId), eq(journalDays.status, "filled"), between(journalDays.date, weekStart, weekEnd)));
   const habitInput = await readHabitImpactInput(tx, userId, weekEnd);
   const deviationDays = await readDeviationInputs(tx, userId, weekStart, weekEnd);
+  const activities = await readActivityZones(tx, userId, weekStart, weekEnd);
+  const goals = await readTrainingGoals(tx, userId);
+  // Đêm Chủ nhật có `sleep_date` là Thứ Hai tuần sau; VO2 max 28 ngày tới Chủ nhật (Spec §19.1).
+  const sleepStarts = await readSleepStarts(tx, userId, weekStart, shiftDate(weekEnd, 1));
+  const vo2Max = await readVo2Max(tx, userId, shiftDate(weekEnd, -27), weekEnd);
   const stored = await tx
     .select({ date: proactiveAlerts.date, code: proactiveAlerts.code })
     .from(proactiveAlerts)
@@ -125,6 +119,11 @@ export async function readWeeklySummaryInput(
     deviationDays,
     // Cột `code` có CHECK theo đúng tập mã cảnh báo chủ động của hợp đồng.
     storedAlerts: stored.map((r): WeeklyStoredAlert => ({ date: r.date, code: r.code as RecommendationAlertCode })),
+    activities: activities.map(checklistSessionOf),
+    sleepStartsMs: sleepStarts.map((d) => d.getTime()),
+    vo2Max,
+    intensityGoalMin: goals.weeklyIntensityGoalMin,
+    trainingGoal: goals.trainingGoal,
   };
 }
 

@@ -7,7 +7,10 @@
 // - dải đỏ: đi bộ 30 phút vùng 1, sau đó giãn cơ 15 phút;
 // - chuỗi Strain cao, dải vàng: vùng 2, 30–45 phút (dải vàng với môn sức mạnh: sức mạnh kỹ thuật nhẹ);
 // - xanh, ACWR > 1,3: vùng 2 dài 60–75 phút;
-// - xanh: buổi chất lượng vùng 4, 45–60 phút theo môn quen, hoặc sức mạnh nặng.
+// - xanh: theo vùng của mục tiêu thể lực (`zoneGuidance.focusZone`): vùng 2 dài 60–75 phút, vùng 3 tempo 30–45 phút,
+//   buổi chất lượng vùng 4 45–60 phút theo môn quen (hoặc sức mạnh nặng), hoặc 4 × 4 phút vùng 5 (Biohacking, khởi
+//   động 10 phút, nghỉ 3 phút vùng 1–2 giữa hiệp); chưa có vùng thì buổi chất lượng vùng 4. Biohacking ở vùng 2 kê
+//   45–60 phút (buổi vùng 2 liên tục của bảng kiểm); Tăng cường với tải thấp (`build_load`) kê vùng 2 75–90 phút.
 // Buổi vùng 1–2 cần môn sức bền: môn quen không phải sức bền (bóng, sức mạnh, môn lạ) thì đổi sang đi bộ.
 import type {
   AdviceWindow,
@@ -15,9 +18,11 @@ import type {
   RecoveryZone,
   TrainingIntensity,
   TrainingPrescription,
+  ZoneGuidance,
 } from "@kinetiq/contracts";
 import { hrZones, type HrZonesInput, type HrZonesResult } from "../hr-zones.js";
 import { STRAIN } from "../params/v1.js";
+import { RECOMMEND } from "./params.js";
 import type { HrZoneRange } from "../types.js";
 import { PRESCRIPTION_COPY, capitalize, sportLabel } from "./safety-copy.js";
 
@@ -69,6 +74,13 @@ export const PRESCRIPTION = {
   zone2: { zone: 2, duration: { min: 30, max: 45 } },
   longZone2: { zone: 2, duration: { min: 60, max: 75 } },
   quality: { zone: 4, duration: { min: 45, max: 60 } },
+  tempo: { zone: 3, duration: { min: 30, max: 45 } },
+  /** 4 × 4 phút vùng 5, nghỉ 3 phút giữa hiệp, kèm khởi động và thả lỏng. */
+  intervals: { zone: 5, duration: { min: 40, max: 45 } },
+  /** Biohacking: buổi vùng 2 liên tục, đủ dài để tính là buổi vùng 2 dài của bảng kiểm (≥ 45 phút). */
+  biohackZone2: { zone: 2, duration: RECOMMEND.checklist.zone2SessionMin },
+  /** Tăng cường với tải 7/28 ngày thấp: vùng 2 dài hơn thường lệ để kéo tải lên. */
+  buildLoad: { zone: 2, duration: RECOMMEND.zoneGuidance.buildLoadSessionMin },
   stretch: { zone: 1, duration: { min: 10, max: 10 } },
   /** Môn sức mạnh từ vùng này trở lên là sức mạnh nặng. */
   heavyStrengthFromZone: 4,
@@ -98,6 +110,10 @@ export interface PrescribeTrainingInput {
   /** Strain đã đạt từ sáng tới lúc xem; chỉ đọc ở khung `training`. */
   strainSoFar?: number | null;
   window: AdviceWindow;
+  /** Vùng nên tập theo mục tiêu thể lực (`facts.zoneGuidance.focusZone`); chỉ đọc ở driver `recovery_green`. */
+  focusZone?: number | null;
+  /** Mục tiêu và lý do của `facts.zoneGuidance`: chọn độ dài buổi vùng 2 (Biohacking, `build_load`). */
+  zoneGuidance?: Pick<ZoneGuidance, "goal" | "reason"> | null;
 }
 
 const round1 = (v: number): number => Math.min(STRAIN.scale.max, Math.max(0, Math.round(v * 10) / 10));
@@ -176,7 +192,33 @@ function steadySport(top: string | null): string {
   return top !== null && (kind === "endurance" || kind === "impact" || kind === "swim") ? top : PRESCRIPTION.walkingSport;
 }
 
-function planFor(driver: Exclude<RecommendationDriver, "none">, top: string | null): Plan {
+/** Buổi dải xanh theo vùng của mục tiêu thể lực; vùng 5 là buổi hiệp ngắn nên môn quen không phải sức bền thì đạp xe. */
+function greenPlan(top: string | null, focusZone: number | null | undefined, guidance: PrescribeTrainingInput["zoneGuidance"]): Plan {
+  const { suffix } = PRESCRIPTION_COPY;
+  switch (focusZone) {
+    case 1:
+    case 2:
+      if (guidance?.reason === "build_load") return { sport: steadySport(top), ...PRESCRIPTION.buildLoad, suffix: suffix.buildLoad };
+      if (guidance?.goal === "biohack") return { sport: steadySport(top), ...PRESCRIPTION.biohackZone2, suffix: suffix.base };
+      return { sport: steadySport(top), ...PRESCRIPTION.longZone2, suffix: suffix.base };
+    case 3:
+      return { sport: steadySport(top), ...PRESCRIPTION.tempo, suffix: suffix.tempo };
+    case 5: {
+      const sport = steadySport(top) === PRESCRIPTION.walkingSport ? PRESCRIPTION.cyclingSport : steadySport(top);
+      return { sport, ...PRESCRIPTION.intervals, suffix: suffix.intervals };
+    }
+    default:
+      // Buổi chất lượng theo môn quen (kể cả môn chưa có tên tiếng Việt), hoặc sức mạnh nặng khi môn quen là sức mạnh.
+      return { sport: top, ...PRESCRIPTION.quality, suffix: "" };
+  }
+}
+
+function planFor(
+  driver: Exclude<RecommendationDriver, "none">,
+  top: string | null,
+  focusZone: number | null | undefined,
+  guidance: PrescribeTrainingInput["zoneGuidance"],
+): Plan {
   const { suffix } = PRESCRIPTION_COPY;
   switch (driver) {
     case "illness":
@@ -194,12 +236,15 @@ function planFor(driver: Exclude<RecommendationDriver, "none">, top: string | nu
     case "recovery_green_high_load":
       return { sport: steadySport(top), ...PRESCRIPTION.longZone2, suffix: suffix.longZone2 };
     case "recovery_green":
-      // Buổi chất lượng theo môn quen (kể cả môn chưa có tên tiếng Việt), hoặc sức mạnh nặng khi môn quen là sức mạnh.
-      return { sport: top, ...PRESCRIPTION.quality, suffix: "" };
+      return greenPlan(top, focusZone, guidance);
   }
 }
 
 function validate(input: PrescribeTrainingInput): void {
+  const f = input.focusZone;
+  if (f !== undefined && f !== null && !(Number.isInteger(f) && f >= 1 && f <= 5)) {
+    throw new RangeError(`Vùng nên tập phải là số nguyên 1–5, nhận ${f}.`);
+  }
   const s = input.strainSoFar;
   if (s !== undefined && s !== null && !(Number.isFinite(s) && s >= 0 && s <= STRAIN.scale.max)) {
     throw new RangeError(`Strain đã đạt phải nằm trong 0–${STRAIN.scale.max}, nhận ${s}.`);
@@ -224,7 +269,7 @@ export function prescribeTraining(input: PrescribeTrainingInput): TrainingPrescr
   if (input.recoveryZone === null || input.driver === "none" || input.window === "evening") return null;
 
   const zones = hrZones(input.hrZones);
-  const plan = planFor(input.driver, input.topSport28d);
+  const plan = planFor(input.driver, input.topSport28d, input.focusZone, input.zoneGuidance);
   const soFar = input.window === "training" ? (input.strainSoFar ?? null) : null;
   const t = input.target;
   const targetStrain = t === null ? null : { min: t.min === null ? null : round1(t.min), max: round1(t.max) };

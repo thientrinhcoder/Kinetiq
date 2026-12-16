@@ -176,6 +176,13 @@
       "when": 1797342645808,
       "tag": "0024_advice_data_status",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797425444601,
+      "tag": "0025_profiles_training_goal",
+      "breakpoints": true
     }
   ]
 }

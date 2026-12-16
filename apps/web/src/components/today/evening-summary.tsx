@@ -2,14 +2,18 @@ import { stressBandOf, type EveningSummary as Summary } from "@kinetiq/contracts
 import { BedDouble, CircleCheck, CircleMinus, Dumbbell, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HrZoneBars } from "@/components/charts/hr-zone-bars";
 import { energyBand, formatEnergy } from "@/components/score/energy-bands";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { EMPTY_VALUE, formatDuration, formatNumber } from "@/lib/format";
+import { hrZoneTimes } from "@/lib/metrics/hr-zone-minutes";
 import { stressBandLabel } from "@/lib/metrics/labels";
 import { cn } from "@/lib/utils";
 import {
+  activityZoneCaption,
   eveningStrainCaption,
   formatStrain,
+  INTENSITY_WEEK_LABEL,
   intensityWeekCaption,
   journalNotice,
   sleepNeedDisplay,
@@ -18,8 +22,9 @@ import {
 import { StrainBar } from "./training-prescription";
 
 /*
- * Thân thẻ khuyến nghị ở khung tối (docs/design/evening-summary.md): ô số, hoạt động trong ngày, giờ nên đi ngủ và
- * nhật ký. Mọi số lấy từ `advice.summary`; trường `null` hiện `—` kèm chữ, không bỏ trống.
+ * Thân thẻ khuyến nghị ở khung tối (docs/design/evening-summary.md): ô số, hoạt động trong ngày, phút theo vùng tim
+ * của ngày, giờ nên đi ngủ và nhật ký. Mọi số lấy từ `advice.summary`; trường `null` hiện `—` kèm chữ, không bỏ
+ * trống. Phần vùng tim chỉ hiện khi ngày có buổi tập ghi số vùng (`hrZones`; tổng kết cũ không có thì ẩn).
  */
 
 function Tile({
@@ -60,6 +65,7 @@ export function EveningSummary({ summary, day }: EveningSummaryProps) {
   const energy = energyBand(energyNow);
   const sleepNeed = sleepNeedDisplay(summary);
   const journal = journalNotice(summary.journal, day);
+  const dayZones = hrZoneTimes(summary.hrZones);
 
   return (
     <div data-part="summary" className="flex min-w-0 flex-col gap-3">
@@ -75,7 +81,7 @@ export function EveningSummary({ summary, day }: EveningSummaryProps) {
         </Tile>
         <Tile label="Bước" value={steps === null ? <Empty /> : formatNumber(steps)} />
         <Tile
-          label="Phút cường độ tuần"
+          label={INTENSITY_WEEK_LABEL}
           value={
             intensityWeek === null ? (
               <Empty />
@@ -119,7 +125,9 @@ export function EveningSummary({ summary, day }: EveningSummaryProps) {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="truncate text-body text-text">{activity.label}</p>
                   <p className="text-footnote text-text-muted tabular-nums">
-                    {activity.startTime} · {formatDuration(activity.durationMin)}
+                    {[activity.startTime, formatDuration(activity.durationMin), activityZoneCaption(activity)]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
                 {activity.strain === null ? null : (
@@ -135,6 +143,12 @@ export function EveningSummary({ summary, day }: EveningSummaryProps) {
           </ul>
         )}
       </section>
+
+      {dayZones === null ? null : (
+        <div data-part="hr-zones" className="min-w-0 border-t border-border pt-3">
+          <HrZoneBars zones={dayZones} title="Vùng nhịp tim trong ngày" id="tong-ket-vung-tim" headingLevel={3} embedded />
+        </div>
+      )}
 
       {bedtime !== null ? (
         <div data-part="bedtime" className="flex min-w-0 items-start gap-3 border-t border-border pt-3">

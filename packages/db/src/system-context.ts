@@ -6,7 +6,7 @@ import { dataSources, type DataSource } from "./schema/health.js";
 export interface SyncTarget {
   userId: string;
   source: DataSource;
-  /** Giờ tin sáng `HH:MM:SS` (giờ Asia/Saigon); `06:30:00` khi người dùng chưa có cài đặt. */
+  /** Giờ đồng bộ và sinh khuyến nghị buổi sáng `HH:MM:SS` (giờ Asia/Saigon); `06:25:00` khi người dùng chưa có cài đặt. */
   morningTime: string;
 }
 

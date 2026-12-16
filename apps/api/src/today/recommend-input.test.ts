@@ -41,9 +41,6 @@ function sources(override: Record<string, Partial<DailyMetricRow & SleepRow>> = 
       caloriesActive: 486,
       minHrBpm: 48,
       maxHrBpm: 162,
-      intensityMinutesModerate: 22,
-      intensityMinutesVigorous: 9,
-      intensityMinutesGoal: 150,
     });
     sleeps.push({
       date,
@@ -68,8 +65,62 @@ function sources(override: Record<string, Partial<DailyMetricRow & SleepRow>> = 
     topSport28d: "running",
     stressDays: [],
     energyToday: null,
+    weekActivities: [
+      {
+        date: "2026-12-08",
+        zoneSeconds: [272.488, 517.955, 348.951, 241.608, 0],
+        activityType: "running",
+        startAt: new Date("2026-12-08T11:56:34Z"),
+        durationSeconds: 1409.377,
+      },
+    ],
+    sleepStarts: [new Date("2026-12-08T16:17:37Z")],
+    vo2Max: [{ date: "2026-12-08", value: 53.1 }],
+    intensityGoalMin: 150,
+    trainingGoal: "improve",
   };
 }
+
+describe("buildRecommendInput: phút cường độ và mục tiêu thể lực", () => {
+  it("phút cường độ tuần từ giây vùng tim của buổi tập, mục tiêu và mục tiêu thể lực lấy từ hồ sơ", () => {
+    const input = buildRecommendInput(sources());
+    expect(input.intensityWeek).toEqual({
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 18,
+      zones: { z1: 5, z2: 9, z3: 6, z4: 4, z5: 0 },
+    });
+    expect(input.trainingGoal).toBe("improve");
+  });
+
+  it("bảng kiểm liều tập theo mục tiêu thể lực: phút cường độ, buổi sức mạnh, VO2 max gần nhất; hôm qua không có buổi nặng", () => {
+    const input = buildRecommendInput(sources());
+    expect(input.checklist).toEqual({
+      goal: "improve",
+      weekStart: "2026-12-07",
+      items: [
+        { code: "intensity_minutes", done: 18, target: 150, unit: "min", met: false },
+        { code: "strength_sessions", done: 0, target: 2, unit: "session", met: false },
+      ],
+      vo2max: { value: 53.1, trend: "unknown" },
+    });
+    expect(input.hardSessionYesterday).toBe(false);
+  });
+
+  it("Biohacking: bảng kiểm năm mục; buổi ≥ 10 phút vùng 4–5 hôm qua thì hardSessionYesterday", () => {
+    const base = sources();
+    const hard = { ...base.weekActivities[0]!, date: "2026-12-10", startAt: new Date("2026-12-10T11:00:00Z"), zoneSeconds: [300, 900, 600, 480, 180] as const };
+    const input = buildRecommendInput({ ...base, trainingGoal: "biohack", weekActivities: [...base.weekActivities, hard] });
+    expect(input.checklist?.items.map((i) => i.code)).toEqual([
+      "zone2_minutes",
+      "zone2_long_sessions",
+      "vo2max_sessions",
+      "strength_sessions",
+      "hard_late_sessions",
+    ]);
+    expect(input.hardSessionYesterday).toBe(true);
+  });
+});
 
 describe("buildRecommendInput: ngày ốm theo nhật ký", () => {
   it("không có nhật ký: sickDates rỗng cho đầu vào y hệt khi không truyền sickDates", () => {

@@ -3,17 +3,21 @@ import {
   ALERTS,
   BASELINE,
   computeBaseline,
+  hadHardSessionOn,
   illnessSignsForDay,
   targetStrain,
+  trainingChecklist,
   validateDay,
   type BaselineValue,
   type DayValidationResult,
   type RecommendEnergyDay,
   type RecommendInput,
   type RecommendStressDay,
+  type Vo2MaxMeasure,
 } from "@kinetiq/scoring";
-import type { DailyMetricRow, SleepRow } from "./day-reads.js";
-import { lastDays } from "./day-dates.js";
+import type { TrainingGoal } from "@kinetiq/contracts";
+import { checklistSessionOf, type ActivityZoneRow, type DailyMetricRow, type SleepRow } from "./day-reads.js";
+import { lastDays, shiftDate } from "./day-dates.js";
 import { buildIntensityWeek } from "./intensity-week.js";
 
 export interface RecommendSources {
@@ -38,6 +42,19 @@ export interface RecommendSources {
    * `date` ốm thì Strain mục tiêu trần 8. Thiếu thì coi như không có ngày ốm nào.
    */
   sickDates?: ReadonlySet<string>;
+  /**
+   * Buổi tập có số giây vùng tim, môn, giờ bắt đầu và thời lượng, phủ ít nhất hôm qua và Thứ Hai tới `date` (phút cường
+   * độ tuần, bảng kiểm liều tập, buổi nặng hôm qua).
+   */
+  weekActivities: readonly Pick<ActivityZoneRow, "date" | "zoneSeconds" | "activityType" | "startAt" | "durationSeconds">[];
+  /** Giờ bắt đầu giấc ngủ chính các đêm từ Thứ Hai tới `date` (buổi nặng sát giờ ngủ). */
+  sleepStarts: readonly Date[];
+  /** VO2 max Garmin của 28 ngày tới `date`. */
+  vo2Max: readonly Vo2MaxMeasure[];
+  /** Mục tiêu phút cường độ tuần trong hồ sơ (chưa đặt thì 150). */
+  intensityGoalMin: number;
+  /** Mục tiêu thể lực trong hồ sơ. */
+  trainingGoal: TrainingGoal;
 }
 
 const round1 = (value: number): number => Math.round(value * 10) / 10;
@@ -97,6 +114,9 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
     if (t) target = { min: t.range.min, max: t.range.max, cap: t.cap };
   }
 
+  const intensityWeek = buildIntensityWeek(date, src.intensityGoalMin, src.weekActivities);
+  const sessions = src.weekActivities.map(checklistSessionOf);
+
   return {
     date,
     recovery: recovery.value === null ? null : { value: recovery.value, zone: recoveryZoneOf(Math.round(recovery.value)) },
@@ -126,7 +146,17 @@ export function buildRecommendInput(src: RecommendSources): RecommendInput {
     sleepDebtMin: hasSleep ? sleep.secondary.debtMin : null,
     sleepConsistency: hasSleep ? sleep.secondary.consistency : null,
     bedtime: sleep.bedtime,
-    intensityWeek: buildIntensityWeek(date, src.metrics),
+    intensityWeek,
+    trainingGoal: src.trainingGoal,
+    checklist: trainingChecklist({
+      goal: src.trainingGoal,
+      date,
+      intensityWeek,
+      sessions,
+      sleepStartsMs: src.sleepStarts.map((d) => d.getTime()),
+      vo2Max: src.vo2Max,
+    }),
+    hardSessionYesterday: hadHardSessionOn(sessions, shiftDate(date, -1)),
     weightKg: src.weightKg,
     exerciseHoursToday: src.exerciseMinutesToday / 60,
     topSport28d: src.topSport28d,

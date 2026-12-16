@@ -47,12 +47,41 @@ const morning: DayAdvice = DayAdviceSchema.parse({
   summary: null,
 });
 
-const data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt"> = {
+/** Vùng tim theo mục tiêu Tăng cường: tuần này vùng 4–5 mới 6%, cần 15%, nên hôm nay tập vùng 4. */
+const improveGuidance = {
+  goal: "improve",
+  targetPct: { easy: 80, tempo: 5, hard: 15 },
+  actualPct: { easy: 79, tempo: 15, hard: 6 },
+  focusZone: 4,
+  reason: "hard_deficit",
+} as const;
+
+const data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt" | "recommendation"> = {
   scores: {
     recovery: { value: 85, zone: "green", flags: [] },
   } as unknown as TodayResponse["scores"],
   calibration: { stage: "ready" } as unknown as TodayResponse["calibration"],
   updatedAt: "2026-12-15T00:20:00.000Z",
+  recommendation: { facts: { zoneGuidance: null } } as unknown as TodayResponse["recommendation"],
+};
+
+const withGuidance = (zoneGuidance: unknown, checklist?: unknown): typeof data => ({
+  ...data,
+  recommendation: { facts: { zoneGuidance, checklist } } as unknown as TodayResponse["recommendation"],
+});
+
+/** Bảng kiểm Biohacking giữa tuần 07/12–13/12/2026: vùng 2 30/180 phút, chưa có buổi dài hay buổi VO2max. */
+const biohackChecklist = {
+  goal: "biohack",
+  weekStart: "2026-12-14",
+  items: [
+    { code: "zone2_minutes", done: 30, target: 180, unit: "min", met: false },
+    { code: "zone2_long_sessions", done: 0, target: 3, unit: "session", met: false },
+    { code: "vo2max_sessions", done: 0, target: 1, unit: "session", met: false },
+    { code: "strength_sessions", done: 0, target: 2, unit: "session", met: false },
+    { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true },
+  ],
+  vo2max: { value: 54.5, trend: "unknown" },
 };
 
 const render = (advice: DayAdvice, viewedDate = "2026-12-15", scores = data) =>
@@ -83,6 +112,39 @@ describe("thẻ khuyến nghị theo khung giờ", () => {
     const visible = text(render(morning));
     expect(visible).toContain("Chạy bộ 45–60 phút");
     expect(visible).not.toContain("Chạy bộ 45–60 phút vùng 4 (151–169 nhịp/phút)");
+  });
+
+  it("có zoneGuidance thì phần Hoạt động thêm dòng vì sao chọn vùng tim", () => {
+    const html = text(render(morning, "2026-12-15", withGuidance(improveGuidance)));
+    expect(html).toContain("Mục tiêu Tăng cường: vùng 4–5 tuần này 6%, cần 15%; hôm nay ưu tiên vùng 4");
+  });
+
+  it("phần Hoạt động đã có dòng mục tiêu thì không lặp lại", () => {
+    const line = "Mục tiêu Tăng cường: vùng 4–5 tuần này 6%, cần 15%; hôm nay ưu tiên vùng 4";
+    const withLine = DayAdviceSchema.parse({
+      ...morning,
+      sections: morning.sections.map((s) => (s.kind === "training" ? { ...s, lines: [...s.lines, line] } : s)),
+    });
+    const html = text(render(withLine, "2026-12-15", withGuidance(improveGuidance)));
+    expect(html.split("Mục tiêu Tăng cường").length - 1).toBe(1);
+  });
+
+  it("Biohacking chưa có buổi VO2max: dòng 4 × 4 vùng 5; thiếu nền vùng 2: dòng theo liều tập", () => {
+    const vo2 = { ...improveGuidance, goal: "biohack", focusZone: 5, reason: "vo2max_due" };
+    expect(text(render(morning, "2026-12-15", withGuidance(vo2, biohackChecklist)))).toContain(
+      "Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5",
+    );
+    const base = { ...vo2, focusZone: 2, reason: "base_deficit" };
+    expect(text(render(morning, "2026-12-15", withGuidance(base, biohackChecklist)))).toContain(
+      "Mục tiêu Biohacking: vùng 2 tuần này 30/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2",
+    );
+  });
+
+  it("lý do an toàn (hồi phục) hoặc thiếu zoneGuidance thì không có dòng vùng tim", () => {
+    expect(text(render(morning, "2026-12-15", withGuidance({ ...improveGuidance, focusZone: 1, reason: "recovery" })))).not.toContain(
+      "Mục tiêu Tăng cường",
+    );
+    expect(text(render(morning))).not.toContain("Mục tiêu");
   });
 
   it("có safety thì hiện dải Đã điều chỉnh theo hồ sơ kèm liên kết tới hồ sơ", () => {
@@ -133,6 +195,55 @@ describe("thẻ khuyến nghị theo khung giờ", () => {
     expect(html).not.toContain('data-part="windows"');
     expect(text(html)).toContain("8.145");
     expect(text(html)).toContain("18:39 · 29p");
+    expect(text(html)).toContain("Phút vùng tim 2+ tuần này");
+    // Tổng kết dựng trước khi có `hrZones`: không có thanh vùng tim.
+    expect(html).not.toContain('data-part="hr-zones"');
+  });
+
+  it("tối có hrZones: thanh vùng tim của ngày và phút vùng 2+ của từng buổi", () => {
+    const evening = DayAdviceSchema.parse({
+      ...morning,
+      date: "2026-12-07",
+      window: "evening",
+      availableWindows: ["evening"],
+      headline: "Strain 14,2, trong mục tiêu",
+      sections: [],
+      prescription: null,
+      summary: {
+        strain: { value: 14.2, target: { min: 11.1, max: 14.1 } },
+        steps: 9312,
+        intensityWeek: {
+          weekStart: "2026-12-07",
+          goalMin: 150,
+          doneMin: 59,
+          remainingMin: 91,
+          zones: { z1: 8, z2: 21, z3: 17, z4: 14, z5: 7 },
+        },
+        stressAvg: 31,
+        energyNow: 44,
+        hrZones: { z1: 8, z2: 21, z3: 17, z4: 14, z5: 7 },
+        activities: [
+          {
+            label: "Boxing",
+            sport: "boxing",
+            startTime: "18:24",
+            durationMin: 67,
+            strain: 12.6,
+            hrZones: { z1: 8, z2: 21, z3: 17, z4: 14, z5: 7 },
+          },
+          { label: "Đi bộ", sport: "walking", startTime: "07:10", durationMin: 20, strain: 2.1, hrZones: null },
+        ],
+        journal: "filled",
+        bedtime: null,
+        figures: [],
+      },
+    });
+    const html = render(evening, "2026-12-07");
+    expect(html).toContain('data-part="hr-zones"');
+    expect(text(html)).toContain("Vùng nhịp tim trong ngày");
+    expect(text(html)).toContain("Tổng 1g07p trong năm vùng");
+    expect(text(html)).toContain("18:24 · 1g07p · 59p vùng 2+");
+    expect(text(html)).toContain("07:10 · 20p 2,1 Strain");
   });
 
   it.todo("16:30: thẻ Chiều chỉ có phần Tập luyện, khối Strain đã đạt 2,9 · mục tiêu 12,7–15,7 và Sáng là liên kết xem lại");

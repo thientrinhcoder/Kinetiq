@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IntensityWeekSchema, RecommendationAlertCodeSchema } from "./advice.js";
+import { IntensityWeekSchema, RecommendationAlertCodeSchema, TrainingChecklistSchema, ZoneGuidanceSchema } from "./advice.js";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import { HABIT_IMPACT, HABIT_METRICS, HabitImpactSchema } from "./habit-impact.js";
 import { JournalTimeOfDaySchema } from "./journal.js";
@@ -43,7 +43,8 @@ export type WeeklyAlert = z.infer<typeof WeeklyAlertSchema>;
 
 /**
  * Tổng kết một tuần. `averages` là Hồi phục, Giấc ngủ (điểm) và HRV (ms). `strainTotal` là tổng Strain bảy ngày,
- * `null` khi không ngày nào có điểm. `intensityWeek` là phút cường độ tuần tính tới Chủ nhật. `habits` chỉ gồm tối
+ * `null` khi không ngày nào có điểm. `intensityWeek` là phút cường độ tuần (vùng 2–5) tính tới Chủ nhật, kèm phút
+ * từng vùng. `habits` chỉ gồm tối
  * đa hai thói quen có chỉ số `clear`.
  */
 export const WeeklySummarySchema = z
@@ -56,6 +57,10 @@ export const WeeklySummarySchema = z
       .strict(),
     strainTotal: z.number().nonnegative().nullable(),
     intensityWeek: IntensityWeekSchema.nullable(),
+    /** Vùng tim nên tập tuần sau theo mục tiêu thể lực và phân bố vùng của tuần này; vắng ở tổng kết cũ. */
+    zoneGuidance: ZoneGuidanceSchema.nullable().optional(),
+    /** Bảng kiểm liều tập của cả tuần theo mục tiêu thể lực; vắng ở tổng kết cũ. */
+    checklist: TrainingChecklistSchema.nullable().optional(),
     journalDaysFilled: z.number().int().min(0).max(7),
     habits: z
       .array(HabitImpactSchema)
@@ -78,6 +83,9 @@ export const WeeklySummarySchema = z
     }
     if (s.intensityWeek !== null && s.intensityWeek.weekStart !== s.weekStart) {
       ctx.addIssue({ code: "custom", path: ["intensityWeek", "weekStart"], message: "intensityWeek phải cùng tuần" });
+    }
+    if (s.checklist != null && s.checklist.weekStart !== s.weekStart) {
+      ctx.addIssue({ code: "custom", path: ["checklist", "weekStart"], message: "checklist phải cùng tuần" });
     }
     for (const [i, alert] of s.alerts.entries()) {
       if (alert.dates.some((d) => d < s.weekStart || d > s.weekEnd)) {

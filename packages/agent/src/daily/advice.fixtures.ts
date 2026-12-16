@@ -21,7 +21,9 @@ export const FIXTURE_INPUT: RecommendInput = {
   sleepDebtMin: 93,
   sleepConsistency: 25,
   bedtime: "22:30",
-  intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 144 },
+  // Tăng cường, vùng 4–5 mới 4 phút: dải xanh kê buổi chất lượng vùng 4.
+  intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 144, zones: { z1: 50, z2: 110, z3: 30, z4: 4, z5: 0 } },
+  trainingGoal: "improve",
   weightKg: 67.5,
   exerciseHoursToday: 0,
   topSport28d: "running",

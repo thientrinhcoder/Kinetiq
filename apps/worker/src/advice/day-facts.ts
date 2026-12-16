@@ -6,17 +6,23 @@ import { ALGO_VERSION, pickAlgoVersion, recommend, type RecommendEnergyDay, type
 import { pickTodayActivities } from "./day-activities.js";
 import { shiftDate } from "./day-dates.js";
 import {
+  readActivityZones,
   readDailyMetrics,
   readDayActivities,
   readScoreRows,
   readSleeps,
   readStrainByDate,
   readTopSport,
+  readSleepStarts,
+  readTrainingGoals,
+  readVo2Max,
   readWeightKg,
+  type ActivityZoneRow,
   type DailyMetricRow,
   type SleepRow,
 } from "./day-reads.js";
 import { readDerivedDays, type DerivedDay } from "./derived-days.js";
+import { mondayOf } from "./intensity-week.js";
 import { buildRecommendInput } from "./recommend-input.js";
 import { DATA_WINDOW_DAYS, inScoreDay, scoreDayFromStoredRows } from "./score-day.js";
 
@@ -24,6 +30,8 @@ import { DATA_WINDOW_DAYS, inScoreDay, scoreDayFromStoredRows } from "./score-da
 const STRAIN_DAYS = 7;
 /** Cửa sổ môn tập nhiều nhất: 28 ngày kết thúc ở ngày xem. */
 const SPORT_DAYS = 28;
+/** Cửa sổ VO2 max của bảng kiểm liều tập: 28 ngày kết thúc ở ngày xem (Spec §19.1). */
+const VO2_DAYS = 28;
 /**
  * Số ngày Căng thẳng trước `date` đưa vào luật thở chậm (Spec §10.6): nền 28 ngày của hôm qua cộng hôm qua, và 7 ngày
  * gần nhất cho khung giờ; 35 ngày phủ cả hai.
@@ -60,6 +68,11 @@ export interface DayFacts {
   scoreDay: ScoreDay;
   /** Hoạt động trong ngày, sắp theo giờ bắt đầu (như `TodayResponse.activities`). */
   activities: TodayActivity[];
+  /**
+   * Buổi tập kèm số giây vùng tim từ ngày trước Thứ Hai tới `date` (phút cường độ tuần; tổng kết tối ghép theo mã buổi,
+   * kể cả buổi bắt đầu tối hôm trước mà Strain tính vào ngày này).
+   */
+  activityZones: ActivityZoneRow[];
   stressEnergy: StressEnergyDays;
   recommendInput: RecommendInput;
   recommendation: Recommendation;
@@ -89,6 +102,10 @@ export async function readDayFacts(tx: UserTransaction, userId: string, date: st
   const topSport28d = await readTopSport(tx, userId, shiftDate(date, 1 - SPORT_DAYS), date);
   const stressEnergy = await readStressEnergyDays(tx, userId, date);
   const sickDates = await readSickDates(tx, userId, rangeFrom, date);
+  const goals = await readTrainingGoals(tx, userId);
+  const activityZones = await readActivityZones(tx, userId, shiftDate(mondayOf(date), -1), date);
+  const sleepStarts = await readSleepStarts(tx, userId, mondayOf(date), shiftDate(date, 1));
+  const vo2Max = await readVo2Max(tx, userId, shiftDate(date, 1 - VO2_DAYS), date);
 
   const recommendInput = buildRecommendInput({
     date,
@@ -102,6 +119,11 @@ export async function readDayFacts(tx: UserTransaction, userId: string, date: st
     stressDays: stressEnergy.stressDays,
     energyToday: stressEnergy.energyDay,
     sickDates,
+    weekActivities: activityZones,
+    sleepStarts,
+    vo2Max,
+    intensityGoalMin: goals.weeklyIntensityGoalMin,
+    trainingGoal: goals.trainingGoal,
   });
   return {
     date,
@@ -109,6 +131,7 @@ export async function readDayFacts(tx: UserTransaction, userId: string, date: st
     sleeps,
     scoreDay,
     activities,
+    activityZones,
     stressEnergy,
     recommendInput,
     recommendation: recommend(recommendInput),

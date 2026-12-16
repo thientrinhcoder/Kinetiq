@@ -19,6 +19,9 @@ const empty: Profile = {
   heightCm: null,
   smokingStatus: "unspecified",
   smokingQuitYear: null,
+  weeklyIntensityGoalMin: null,
+  trainingGoal: "maintain",
+  morningTime: "06:25",
 };
 
 describe("defaultSleepNeedMin", () => {
@@ -77,7 +80,7 @@ describe("formatSmoking", () => {
 });
 
 describe("buildProfileRows", () => {
-  it("hồ sơ trống: năm dòng đúng thứ tự, giá trị trống là null, nhu cầu ngủ vẫn có số", () => {
+  it("hồ sơ trống: tám dòng đúng thứ tự, giá trị trống là null, nhu cầu ngủ và ba mục tiêu vẫn có số", () => {
     const rows = buildProfileRows(empty, YEAR);
     expect(rows.map((row) => row.label)).toEqual([
       "Năm sinh",
@@ -85,8 +88,11 @@ describe("buildProfileRows", () => {
       "Chiều cao",
       "Nhu cầu ngủ",
       "Hút thuốc",
+      "Mục tiêu phút vận động mỗi tuần",
+      "Mục tiêu thể lực",
+      "Giờ đồng bộ và khuyến nghị buổi sáng",
     ]);
-    expect(rows.map((row) => row.value)).toEqual([null, null, null, "7g30p", null]);
+    expect(rows.map((row) => row.value)).toEqual([null, null, null, "7g30p", null, "150 phút", "Duy trì", "06:25"]);
     expect(rows[3]?.explanation).toBe(
       "Mặc định vì chưa có năm sinh. Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ.",
     );
@@ -101,11 +107,41 @@ describe("buildProfileRows", () => {
         heightCm: 172,
         smokingStatus: "former",
         smokingQuitYear: 2019,
+        weeklyIntensityGoalMin: null,
+        trainingGoal: "maintain",
+        morningTime: "06:25",
       },
       YEAR,
     );
-    expect(rows.map((row) => row.value)).toEqual(["1988", "Nữ", "172 cm", "7g30p", "Đã bỏ từ 2019"]);
+    expect(rows.map((row) => row.value)).toEqual([
+      "1988",
+      "Nữ",
+      "172 cm",
+      "7g30p",
+      "Đã bỏ từ 2019",
+      "150 phút",
+      "Duy trì",
+      "06:25",
+    ]);
     expect(rows[3]?.explanation.startsWith("Mặc định theo tuổi. ")).toBe(true);
+    expect(rows[5]?.label).toBe("Mục tiêu phút vận động mỗi tuần");
+    expect(rows[5]?.explanation.startsWith("Mặc định theo mức tối thiểu của WHO. ")).toBe(true);
+    expect(rows[6]?.explanation).toBe("Đủ phút vùng tim 2+ và 2 buổi sức mạnh mỗi tuần (chuẩn WHO).");
+    expect(rows[7]?.label).toBe("Giờ đồng bộ và khuyến nghị buổi sáng");
+  });
+
+  it("mục tiêu tự đặt 1.200 phút, Biohacking, 06:40", () => {
+    const rows = buildProfileRows({ ...empty, weeklyIntensityGoalMin: 1200, trainingGoal: "biohack", morningTime: "06:40" }, YEAR);
+    expect(rows.slice(5).map((row) => row.value)).toEqual(["1.200 phút", "Biohacking", "06:40"]);
+    expect(rows[5]?.explanation.startsWith("Bạn tự đặt. ")).toBe(true);
+    expect(rows[6]?.explanation).toBe(
+      "Liều tập vì tuổi thọ: 180 phút vùng 2, 1 buổi VO2max 4 × 4, 2 buổi sức mạnh, không tập nặng sát giờ ngủ.",
+    );
+  });
+
+  it("Tăng cường nói phân cực 80/20 và tăng tải dần", () => {
+    const rows = buildProfileRows({ ...empty, trainingGoal: "improve" }, YEAR);
+    expect(rows[6]?.explanation).toBe("Phân cực 80/20: nền vùng 2, buổi vùng 4–5, tăng tải dần.");
   });
 });
 

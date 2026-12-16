@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { INJURY_AREAS } from "./agent-profile.js";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
+import { Vo2TrendSchema } from "./training-status.js";
 
 // Lời khuyên theo khung giờ của màn Hôm nay (trường `advice` của `GET /api/today`, Spec §10.8): buổi sáng sáu phần,
 // buổi chiều chỉ phần tập luyện, buổi tối tổng kết ngày. Mọi số do công thức tính và nằm trong `figures`; bản do
@@ -56,9 +57,38 @@ export const RecommendationAlertSchema = z
   .meta({ id: "RecommendationAlert" });
 export type RecommendationAlert = z.infer<typeof RecommendationAlertSchema>;
 
+/** Mục tiêu phút cường độ tuần khi người dùng chưa đặt trong hồ sơ: mức tối thiểu của WHO (150 phút/tuần). */
+export const DEFAULT_WEEKLY_INTENSITY_GOAL_MIN = 150;
+
 /**
- * Mục tiêu phút cường độ tuần của Garmin (Spec §10.5): `doneMin` = Σ (phút vừa + 2 × phút mạnh) từ đầu tuần
- * (thứ Hai) tới hết ngày đang xem; `remainingMin = max(0, goalMin − doneMin)`.
+ * Phút theo vùng nhịp tim 1–5, làm tròn từ tổng số giây vùng Garmin ghi cho các buổi tập (`activities.hr_zone_*_seconds`).
+ * Ví dụ `{ z1: 42, z2: 118, z3: 35, z4: 12, z5: 4 }`.
+ */
+export const HrZoneMinutesSchema = z
+  .object({
+    z1: z.number().int().nonnegative(),
+    z2: z.number().int().nonnegative(),
+    z3: z.number().int().nonnegative(),
+    z4: z.number().int().nonnegative(),
+    z5: z.number().int().nonnegative(),
+  })
+  .strict()
+  .meta({ id: "HrZoneMinutes" });
+export type HrZoneMinutes = z.infer<typeof HrZoneMinutesSchema>;
+
+/**
+ * Mục tiêu thể lực người dùng chọn trong hồ sơ: `maintain` Duy trì, `improve` Tăng cường, `biohack` Biohacking. Quyết
+ * định phân bố vùng tim mục tiêu của tuần (`ZoneGuidance.targetPct`).
+ */
+export const TRAINING_GOALS = ["maintain", "improve", "biohack"] as const;
+export const TrainingGoalSchema = z.enum(TRAINING_GOALS).meta({ id: "TrainingGoal" });
+export type TrainingGoal = z.infer<typeof TrainingGoalSchema>;
+export const DEFAULT_TRAINING_GOAL: TrainingGoal = "maintain";
+
+/**
+ * Phút cường độ tuần (Spec §10.5): `doneMin` = round(Σ giây ở vùng 2–5 của các buổi tập từ Thứ Hai tới hết ngày đang
+ * xem / 60), mỗi phút tính một lần; `goalMin` là mục tiêu trong hồ sơ (chưa đặt thì 150); `remainingMin = max(0,
+ * goalMin − doneMin)`. `zones` là phút từng vùng 1–5 của cùng các buổi (vắng ở dữ liệu cũ tính theo Garmin).
  */
 export const IntensityWeekSchema = z
   .object({
@@ -67,6 +97,7 @@ export const IntensityWeekSchema = z
     goalMin: z.number().int().positive(),
     doneMin: z.number().int().nonnegative(),
     remainingMin: z.number().int().nonnegative(),
+    zones: HrZoneMinutesSchema.optional(),
   })
   .refine((w) => w.remainingMin === Math.max(0, w.goalMin - w.doneMin), {
     message: "remainingMin phải bằng max(0, goalMin − doneMin)",
@@ -125,6 +156,129 @@ export const AdviceSectionSchema = z
 export type AdviceSection = z.infer<typeof AdviceSectionSchema>;
 
 const zone = z.number().int().min(1).max(5);
+
+/**
+ * Lý do chọn vùng: an toàn trước (`recovery`, `load_high`, `yellow`), rồi nhóm vùng thiếu nhiều nhất so với mục tiêu.
+ * `build_load` (Tăng cường): tải 7/28 ngày dưới 0,8 nên tập buổi vùng 2 dài hơn để kéo tải lên. `vo2max_due`
+ * (Biohacking): tuần chưa có buổi VO2max nên hôm nay tập 4 × 4 phút vùng 5. Với Biohacking, `base_deficit` nghĩa là
+ * phút vùng 2 hay số buổi vùng 2 dài của tuần chưa đạt bảng kiểm, `balanced` là bảng kiểm vùng 2 và VO2max đã đạt.
+ */
+export const ZONE_GUIDANCE_REASONS = [
+  "recovery",
+  "load_high",
+  "yellow",
+  "base_deficit",
+  "tempo_deficit",
+  "hard_deficit",
+  "balanced",
+  "vo2max_due",
+  "build_load",
+] as const;
+export const ZoneGuidanceReasonSchema = z.enum(ZONE_GUIDANCE_REASONS).meta({ id: "ZoneGuidanceReason" });
+export type ZoneGuidanceReason = z.infer<typeof ZoneGuidanceReasonSchema>;
+
+const pct = z.number().int().min(0).max(100);
+
+/** Tỷ lệ phút tập theo nhóm vùng, phần trăm nguyên: `easy` vùng 1–2, `tempo` vùng 3, `hard` vùng 4–5. */
+export const ZoneSharePctSchema = z.object({ easy: pct, tempo: pct, hard: pct }).strict().meta({ id: "ZoneSharePct" });
+export type ZoneSharePct = z.infer<typeof ZoneSharePctSchema>;
+
+/**
+ * Khuyến nghị vùng tim theo mục tiêu thể lực: `targetPct` là phân bố mục tiêu của `goal`, `actualPct` là phân bố đã
+ * tập trong tuần (`null` khi tuần chưa có phút nào), `focusZone` là vùng nên tập (hôm nay ở bản sáng, tuần sau ở tổng
+ * kết tuần). `reason` là mã; chữ do lớp copy dựng.
+ */
+export const ZoneGuidanceSchema = z
+  .object({
+    goal: TrainingGoalSchema,
+    targetPct: ZoneSharePctSchema,
+    actualPct: ZoneSharePctSchema.nullable(),
+    focusZone: zone,
+    reason: ZoneGuidanceReasonSchema,
+  })
+  .strict()
+  .meta({ id: "ZoneGuidance" });
+export type ZoneGuidance = z.infer<typeof ZoneGuidanceSchema>;
+
+/**
+ * Mục của bảng kiểm liều tập tuần, đúng thứ tự hiển thị. Duy trì và Tăng cường: `intensity_minutes` (phút vùng 2–5 so với
+ * mục tiêu phút tuần) và `strength_sessions`. Biohacking: `zone2_minutes` (phút vùng 2 của Garmin), `zone2_long_sessions`
+ * (buổi ≥ 45 phút có ≥ 50% thời lượng ở vùng 2), `vo2max_sessions` (buổi có ≥ 10 phút vùng 5), `strength_sessions` (buổi
+ * môn sức mạnh) và `hard_late_sessions` (buổi có ≥ 10 phút vùng 4–5 kết thúc chưa tới 3 giờ trước giấc ngủ chính đêm đó).
+ */
+export const TRAINING_CHECKLIST_CODES = [
+  "intensity_minutes",
+  "zone2_minutes",
+  "zone2_long_sessions",
+  "vo2max_sessions",
+  "strength_sessions",
+  "hard_late_sessions",
+] as const;
+export const TrainingChecklistCodeSchema = z.enum(TRAINING_CHECKLIST_CODES).meta({ id: "TrainingChecklistCode" });
+export type TrainingChecklistCode = z.infer<typeof TrainingChecklistCodeSchema>;
+
+/** Các mục của bảng kiểm theo mục tiêu thể lực, đúng thứ tự trong `TrainingChecklist.items`. */
+export const TRAINING_CHECKLIST_ITEMS: Record<TrainingGoal, readonly TrainingChecklistCode[]> = {
+  maintain: ["intensity_minutes", "strength_sessions"],
+  improve: ["intensity_minutes", "strength_sessions"],
+  biohack: ["zone2_minutes", "zone2_long_sessions", "vo2max_sessions", "strength_sessions", "hard_late_sessions"],
+};
+
+/** Mục đếm theo phút (`min`); các mục còn lại đếm theo buổi (`session`). */
+const MINUTE_CHECKLIST_CODES: ReadonlySet<TrainingChecklistCode> = new Set(["intensity_minutes", "zone2_minutes"]);
+/** Mục là giới hạn trên (đạt khi `done ≤ target`); các mục còn lại đạt khi `done ≥ target`. */
+const CEILING_CHECKLIST_CODES: ReadonlySet<TrainingChecklistCode> = new Set(["hard_late_sessions"]);
+
+/** Đơn vị của mục bảng kiểm. */
+export const trainingChecklistUnit = (code: TrainingChecklistCode): "min" | "session" =>
+  MINUTE_CHECKLIST_CODES.has(code) ? "min" : "session";
+
+/** Mục đã đạt chưa: `hard_late_sessions` đạt khi không vượt mục tiêu (0 buổi), mục khác khi đủ mục tiêu. */
+export const trainingChecklistMet = (code: TrainingChecklistCode, done: number, target: number): boolean =>
+  CEILING_CHECKLIST_CODES.has(code) ? done <= target : done >= target;
+
+/** Một mục bảng kiểm, ví dụ `{ code: "zone2_minutes", done: 54, target: 180, unit: "min", met: false }`. */
+export const TrainingChecklistItemSchema = z
+  .object({
+    code: TrainingChecklistCodeSchema,
+    done: z.number().int().nonnegative(),
+    target: z.number().int().nonnegative(),
+    unit: z.enum(["min", "session"]),
+    met: z.boolean(),
+  })
+  .strict()
+  .superRefine((item, ctx) => {
+    if (item.unit !== trainingChecklistUnit(item.code)) {
+      ctx.addIssue({ code: "custom", path: ["unit"], message: `unit của ${item.code} phải là ${trainingChecklistUnit(item.code)}` });
+    }
+    if (item.met !== trainingChecklistMet(item.code, item.done, item.target)) {
+      ctx.addIssue({ code: "custom", path: ["met"], message: "met không khớp done và target" });
+    }
+  })
+  .meta({ id: "TrainingChecklistItem" });
+export type TrainingChecklistItem = z.infer<typeof TrainingChecklistItemSchema>;
+
+/**
+ * Bảng kiểm liều tập của tuần Thứ Hai–Chủ nhật chứa ngày đang xem, tính tới hết ngày đó (tổng kết tuần: tới Chủ nhật).
+ * `items` theo `TRAINING_CHECKLIST_ITEMS[goal]`. `vo2max.value` là VO2 max Garmin gần nhất trong 28 ngày tới ngày xem
+ * (`null` khi không có), `trend` là xu hướng 28 ngày như trạng thái tập luyện (Spec §19.1).
+ */
+export const TrainingChecklistSchema = z
+  .object({
+    goal: TrainingGoalSchema,
+    weekStart: LocalDateSchema,
+    items: z.array(TrainingChecklistItemSchema),
+    vo2max: z.object({ value: z.number().positive().nullable(), trend: Vo2TrendSchema }).strict(),
+  })
+  .strict()
+  .superRefine((c, ctx) => {
+    const expected = TRAINING_CHECKLIST_ITEMS[c.goal];
+    if (c.items.length !== expected.length || c.items.some((item, i) => item.code !== expected[i])) {
+      ctx.addIssue({ code: "custom", path: ["items"], message: `items của ${c.goal} phải là ${expected.join(", ")} theo đúng thứ tự` });
+    }
+  })
+  .meta({ id: "TrainingChecklist" });
+export type TrainingChecklist = z.infer<typeof TrainingChecklistSchema>;
 
 const orderedRange = (bound: z.ZodNumber) =>
   z
@@ -221,8 +375,14 @@ export const EveningSummarySchema = z
     stressAvg: z.number().min(0).max(100).nullable(),
     energyNow: z.number().min(0).max(100).nullable(),
     /**
+     * Phút theo vùng tim của mọi buổi tập trong ngày; `null` khi ngày không có buổi nào có số vùng tim, vắng ở tổng
+     * kết dựng trước khi có trường này.
+     */
+    hrZones: HrZoneMinutesSchema.nullable().optional(),
+    /**
      * Buổi tập trong ngày, sắp theo giờ bắt đầu: `label` là tên buổi (tên Garmin, không có thì tên môn), `sport` là
      * mã môn của nguồn (`strength_training`, `null` khi nguồn không ghi), `startTime` là giờ bắt đầu `HH:mm` giờ Việt Nam.
+     * `hrZones` là phút theo vùng tim của buổi (`null` khi nguồn không ghi, vắng ở dữ liệu cũ).
      */
     activities: z.array(
       z
@@ -232,6 +392,7 @@ export const EveningSummarySchema = z
           startTime: clockTime,
           durationMin: z.number().nonnegative(),
           strain: strainValue.nullable(),
+          hrZones: HrZoneMinutesSchema.nullable().optional(),
         })
         .strict(),
     ),

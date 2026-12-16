@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TrainingGoalSchema } from "./advice.js";
 import { DEFAULT_TIMEZONE, LocalDateSchema } from "./common.js";
 import { RecoveryZoneSchema, ScoreCalibrationSchema, type ScoreCalibration } from "./score-common.js";
 
@@ -35,6 +36,18 @@ export const HEIGHT_CM_RANGE = { min: 100, max: 230 } as const;
 export const SmokingStatusSchema = z.enum(["never", "former", "current", "unspecified"]).meta({ id: "SmokingStatus" });
 export type SmokingStatus = z.infer<typeof SmokingStatusSchema>;
 
+/** Mục tiêu phút cường độ tuần người dùng tự đặt, phút (vùng 2–5 của buổi tập). */
+export const WEEKLY_INTENSITY_GOAL_RANGE = { min: 30, max: 1500 } as const;
+
+/**
+ * Giờ đồng bộ và sinh khuyến nghị buổi sáng mặc định (giờ Việt Nam), dùng khi người dùng chưa có dòng
+ * `notification_prefs`; trùng mặc định của cột `notification_prefs.morning_time`.
+ */
+export const DEFAULT_MORNING_TIME = "06:25";
+
+/** Giờ buổi sáng `HH:MM` (00:00–23:59), giờ Việt Nam. */
+export const MorningTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Giờ phải có dạng HH:MM, từ 00:00 tới 23:59");
+
 const ProfileFieldsSchema = z.object({
   birthYear: BirthYearSchema.nullable(),
   sex: SexSchema,
@@ -48,6 +61,17 @@ const ProfileFieldsSchema = z.object({
   smokingStatus: SmokingStatusSchema,
   /** Năm bỏ thuốc (lưu năm, không lưu "số năm đã bỏ" để khỏi phải sửa theo thời gian). */
   smokingQuitYear: QuitYearSchema.nullable(),
+  /** Mục tiêu phút cường độ tuần; `null` là chưa đặt, công thức dùng `DEFAULT_WEEKLY_INTENSITY_GOAL_MIN` (150). */
+  weeklyIntensityGoalMin: z
+    .number()
+    .int()
+    .min(WEEKLY_INTENSITY_GOAL_RANGE.min)
+    .max(WEEKLY_INTENSITY_GOAL_RANGE.max)
+    .nullable(),
+  /** Mục tiêu thể lực, quyết định vùng tim được khuyên tập; mặc định `maintain`. */
+  trainingGoal: TrainingGoalSchema,
+  /** Giờ đồng bộ và sinh khuyến nghị buổi sáng (lưu ở `notification_prefs.morning_time`); mặc định `06:25`. */
+  morningTime: MorningTimeSchema,
 });
 
 type SmokingFields = { birthYear?: number | null; smokingStatus?: SmokingStatus; smokingQuitYear?: number | null };

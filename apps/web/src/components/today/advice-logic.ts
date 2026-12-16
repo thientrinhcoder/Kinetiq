@@ -11,8 +11,12 @@ import {
   type TodayResponse,
   type TrainingIntensity,
   type TrainingPrescription,
+  type TrainingChecklist,
+  type ZoneGuidance,
 } from "@kinetiq/contracts";
-import { formatNumber, formatRange, formatTime, getVnDateParts, toVnDateKey } from "@/lib/format";
+import { TRAINING_GOAL_LABELS, zoneGuidanceTodayLine } from "@kinetiq/scoring";
+import { zone2PlusMinutes } from "@/lib/metrics/hr-zone-minutes";
+import { formatDuration, formatNumber, formatRange, formatTime, getVnDateParts, toVnDateKey } from "@/lib/format";
 
 /*
  * Logic thuần của thẻ khuyến nghị theo khung giờ (docs/design/advice-card.md, evening-summary.md): khung theo giờ
@@ -372,6 +376,37 @@ export function spokenFigure(figure: Pick<AdviceFigure, "label" | "display">): s
 /** Nhu cầu ngủ để ghép câu giờ đi ngủ của tổng kết (`Nhu cầu ngủ` trong `figures`). */
 export function sleepNeedDisplay(summary: Pick<EveningSummary, "figures">): string | null {
   return summary.figures.find((figure) => figure.label === "Nhu cầu ngủ")?.display ?? null;
+}
+
+/** Nhãn ô phút vận động tuần: phút ở vùng tim 2 trở lên của các buổi tập từ Thứ Hai. */
+export const INTENSITY_WEEK_LABEL = "Phút vùng tim 2+ tuần này";
+
+/** Chữ thêm vào dòng giờ của một buổi tập: `21p vùng 2+`; `null` khi buổi không có số vùng tim. */
+export function activityZoneCaption(activity: EveningSummary["activities"][number]): string | null {
+  const minutes = zone2PlusMinutes(activity.hrZones);
+  return minutes === null ? null : `${formatDuration(minutes)} vùng 2+`;
+}
+
+/**
+ * Dòng giải thích vì sao bản sáng chọn vùng tim này, dựng từ `recommendation.facts.zoneGuidance` của ngày đang xem
+ * (cùng câu `@kinetiq/scoring` đưa vào phần Hoạt động). `null` khi không phải bản sáng của ngày đang xem, đang dùng
+ * bản lùi, lý do là an toàn, hoặc phần Hoạt động đã có câu này (bản lưu dựng sau khi có trường này). `checklist`
+ * (`facts.checklist`) cho Biohacking nói theo liều tập (`vùng 2 tuần này 54/180 phút`); vắng thì câu theo tỷ lệ vùng.
+ */
+export function morningZoneLine(
+  advice: Pick<DayAdvice, "window" | "date" | "sections">,
+  zoneGuidance: ZoneGuidance | null | undefined,
+  viewedDate: string,
+  fallback: boolean,
+  checklist?: TrainingChecklist | null,
+): string | null {
+  if (zoneGuidance == null || fallback || advice.window !== "morning" || advice.date !== viewedDate) return null;
+  const line = zoneGuidanceTodayLine(zoneGuidance, checklist);
+  if (line === null) return null;
+  const lead = `Mục tiêu ${TRAINING_GOAL_LABELS[zoneGuidance.goal]}`;
+  const training = advice.sections.find((section) => section.kind === "training");
+  if (training === undefined) return null;
+  return training.lines.some((existing) => existing.startsWith(lead)) ? null : line;
 }
 
 /** Dòng phụ ô phút cường độ tuần. */

@@ -16,7 +16,13 @@ import { TextField } from "@/components/ui/text-field";
 import { isApiClientError } from "@/lib/api";
 import { useSession } from "@/lib/auth/session-context";
 import { getDataSource, type MockScenario } from "@/lib/data-source";
-import { HEALTH_PROFILE_FIELDS, SEX_LABELS, SMOKING_LABELS } from "../health-profile-copy";
+import {
+  HEALTH_PROFILE_FIELDS,
+  INTENSITY_GOAL_DEFAULT_HINT,
+  SEX_LABELS,
+  SMOKING_LABELS,
+  TRAINING_GOAL_OPTIONS,
+} from "../health-profile-copy";
 import {
   buildProfilePatch,
   mapApiFieldErrors,
@@ -38,6 +44,17 @@ const SEX_OPTIONS = (["male", "female", "unspecified"] as const satisfies readon
   label: SEX_LABELS[value],
 }));
 
+/** Mỗi mục tiêu thể lực một dòng nhãn và một dòng giải thích phân bố vùng tim. */
+const TRAINING_GOAL_CHOICES = TRAINING_GOAL_OPTIONS.map(({ value, label, description }) => ({
+  value,
+  label: (
+    <span className="flex flex-col gap-0.5 py-1.5">
+      <span>{label}</span>
+      <span className="text-footnote text-text-muted">{description}</span>
+    </span>
+  ),
+}));
+
 const SMOKING_ORDER = ["never", "former", "current", "unspecified"] as const satisfies readonly SmokingStatus[];
 
 /** Câu của API khi 503; dùng lại nguyên câu đó nếu thân lỗi không mang `message`. */
@@ -52,7 +69,7 @@ function FormSkeleton() {
   return (
     <LoadingState title="Đang tải hồ sơ sức khoẻ…">
       <Card className="gap-5 p-4">
-        {Array.from({ length: 6 }, (_, index) => (
+        {Array.from({ length: 9 }, (_, index) => (
           <Skeleton key={index} shape="block" className="h-19" />
         ))}
       </Card>
@@ -318,6 +335,44 @@ function EditForm({ profile, scenario }: { profile: Profile; scenario?: MockScen
             onChange={(value) => update("smokingStatus", value)}
           />
         </div>
+
+        <TextField
+          id={PROFILE_FIELD_IDS.weeklyIntensityGoalMin}
+          label={HEALTH_PROFILE_FIELDS.weeklyIntensityGoalMin.label}
+          hint={`${INTENSITY_GOAL_DEFAULT_HINT}. ${HEALTH_PROFILE_FIELDS.weeklyIntensityGoalMin.explanation}`}
+          error={errors.weeklyIntensityGoalMin}
+          inputMode="numeric"
+          maxLength={5}
+          suffix="phút"
+          value={state.weeklyIntensityGoalMin}
+          readOnly={saving}
+          onChange={(event) => update("weeklyIntensityGoalMin", event.target.value)}
+        />
+
+        <div id={PROFILE_FIELD_IDS.trainingGoal}>
+          <ChoiceGroup
+            legend={HEALTH_PROFILE_FIELDS.trainingGoal.label}
+            name="muc-tieu-the-luc"
+            hint={HEALTH_PROFILE_FIELDS.trainingGoal.explanation}
+            error={errors.trainingGoal}
+            options={TRAINING_GOAL_CHOICES}
+            value={state.trainingGoal}
+            readOnly={saving}
+            onChange={(value) => update("trainingGoal", value)}
+          />
+        </div>
+
+        <TextField
+          id={PROFILE_FIELD_IDS.morningTime}
+          label={HEALTH_PROFILE_FIELDS.morningTime.label}
+          hint={`${HEALTH_PROFILE_FIELDS.morningTime.explanation} Theo giờ Việt Nam.`}
+          error={errors.morningTime}
+          type="time"
+          step={60}
+          value={state.morningTime}
+          readOnly={saving}
+          onChange={(event) => update("morningTime", event.target.value)}
+        />
 
         <div className="flex flex-col gap-2">
           <Button type="submit" loading={saving} loadingText="Đang lưu…" className="w-full">

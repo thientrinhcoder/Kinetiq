@@ -3,6 +3,7 @@ import {
   DEFAULT_TIMEZONE,
   HEIGHT_CM_RANGE,
   UpdateProfileRequestSchema,
+  WEEKLY_INTENSITY_GOAL_RANGE,
   type UpdateProfileRequest,
 } from "@kinetiq/contracts";
 import type { z } from "zod";
@@ -12,6 +13,9 @@ import { ApiException } from "../common/api-exception.js";
 function currentVietnamYear(now: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat("en-CA", { timeZone: DEFAULT_TIMEZONE, year: "numeric" }).format(now));
 }
+
+/** Số nguyên có dấu chấm nghìn kiểu Việt Nam: `1.500`. */
+const groupThousands = (v: number): string => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /**
  * Câu lỗi người dùng đọc được cho từng trường, đúng câu ở docs/design/health-profile.md; màn sửa hồ sơ
@@ -25,11 +29,15 @@ export function profileFieldMessages(year: number = currentVietnamYear()): Reado
     heightCm: `Chiều cao phải từ ${HEIGHT_CM_RANGE.min} đến ${HEIGHT_CM_RANGE.max} cm.`,
     smokingStatus: "Hãy chọn Chưa từng hút, Đã bỏ, Đang hút hoặc Chưa trả lời.",
     smokingQuitYear: `Năm bỏ thuốc phải từ 1900 đến ${year}.`,
+    weeklyIntensityGoalMin: `Mục tiêu phút vận động phải là số nguyên từ ${WEEKLY_INTENSITY_GOAL_RANGE.min} đến ${groupThousands(WEEKLY_INTENSITY_GOAL_RANGE.max)} phút mỗi tuần.`,
+    trainingGoal: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking.",
+    morningTime: "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25.",
   };
 }
 
 export const PROFILE_EMPTY_BODY_MESSAGE =
-  "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, heightCm, smokingStatus hoặc smokingQuitYear.";
+  "Cần gửi ít nhất một trường: birthYear, sex, sleepNeedBaseMin, heightCm, smokingStatus, smokingQuitYear, " +
+  "weeklyIntensityGoalMin, trainingGoal hoặc morningTime.";
 export const PROFILE_NOT_OBJECT_MESSAGE = "Thân yêu cầu phải là một đối tượng JSON.";
 /** Cân nặng không còn nằm trong hồ sơ: nhập theo từng lần khám (`/api/me/body-measurements`). */
 export const PROFILE_WEIGHT_MOVED_MESSAGE = "Cân nặng nay nhập theo từng lần khám ở mục Số đo cơ thể.";

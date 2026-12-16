@@ -12,7 +12,7 @@ import { ProfileService } from "./profile.service.js";
 export class ProfileController {
   constructor(@Inject(ProfileService) private readonly profiles: ProfileService) {}
 
-  /** Chưa lưu lần nào thì trả mặc định `{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null }`. */
+  /** Chưa lưu lần nào thì trả `DEFAULT_PROFILE` (mục tiêu phút null, mục tiêu thể lực `maintain`, giờ buổi sáng `06:25`). */
   @Get()
   get(@CurrentSession() session: AuthSession): Promise<Profile> {
     return this.profiles.get(session);

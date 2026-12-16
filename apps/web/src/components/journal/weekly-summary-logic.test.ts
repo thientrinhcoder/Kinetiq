@@ -7,12 +7,15 @@ import {
   NO_HABITS_TEXT,
   averageRow,
   habitSentences,
+  nextWeekGuidance,
   summaryRows,
   weekAnnouncement,
   weekNavigation,
   weekRangeLabel,
   weekSubtitle,
   weeklyAlertLines,
+  weeklyChecklist,
+  weeklyZoneTimes,
 } from "./weekly-summary-logic";
 
 /** Tuần 07/12–13/12/2026 như API trả trên bản sao dữ liệu thật của admin (lưu lúc 20:11 Thứ Ba 15/12). */
@@ -160,5 +163,153 @@ describe("đổi tuần", () => {
   });
   it("vùng aria-live đọc khoảng tuần mới", () => {
     expect(weekAnnouncement(week1130)).toBe("Tổng kết tuần 30/11–06/12/2026");
+  });
+});
+
+describe("vùng tim của tuần", () => {
+  /** Tuần 07/12–13/12/2026 sau khi có phút theo vùng (`weekly:run --week 2026-12-07` trên DB thật). */
+  const withZones = WeeklySummarySchema.parse({
+    ...week1207,
+    intensityWeek: {
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 122,
+      remainingMin: 28,
+      zones: { z1: 80, z2: 54, z3: 36, z4: 25, z5: 7 },
+    },
+    zoneGuidance: {
+      goal: "maintain",
+      targetPct: { easy: 75, tempo: 20, hard: 5 },
+      actualPct: { easy: 66, tempo: 18, hard: 16 },
+      focusZone: 2,
+      reason: "base_deficit",
+    },
+  });
+
+  it("phút Z1–Z5 thành năm hàng vùng", () => {
+    expect(weeklyZoneTimes(withZones)?.map((z) => z.minutes)).toEqual([80, 54, 36, 25, 7]);
+  });
+
+  it("tổng kết cũ không có zones hoặc chưa tính tuần thì ẩn thanh vùng", () => {
+    expect(weeklyZoneTimes(week1207)).toBeNull();
+    expect(weeklyZoneTimes(week1130)).toBeNull();
+  });
+
+  it("khối Tuần sau nên tập: câu giống tin Telegram và bảng tuần này so với mục tiêu", () => {
+    const guidance = nextWeekGuidance(withZones);
+    expect(guidance?.sentence).toBe("Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%");
+    expect(guidance?.rows).toEqual([
+      { key: "easy", label: "Z1–Z2 · nền hiếu khí", actual: "66%", target: "75%", focus: true },
+      { key: "tempo", label: "Z3 · tempo", actual: "18%", target: "20%", focus: false },
+      { key: "hard", label: "Z4–Z5 · cường độ cao", actual: "16%", target: "5%", focus: false },
+    ]);
+  });
+
+  it("tuần chưa có phút thì tỷ lệ tuần này là `—`; lý do cân đối không đánh dấu nhóm nào", () => {
+    const empty = nextWeekGuidance({
+      zoneGuidance: { ...withZones.zoneGuidance!, actualPct: null, reason: "balanced" },
+    });
+    expect(empty?.sentence).toBe("Tuần sau (mục tiêu Duy trì): giữ phân bố vùng tim như tuần này");
+    expect(empty?.rows.map((row) => [row.actual, row.focus])).toEqual([
+      ["—", false],
+      ["—", false],
+      ["—", false],
+    ]);
+  });
+
+  it("tổng kết không có zoneGuidance thì không có khối", () => {
+    expect(nextWeekGuidance(week1207)).toBeNull();
+    expect(nextWeekGuidance({ zoneGuidance: null })).toBeNull();
+  });
+});
+
+describe("liều tập tuần này", () => {
+  /** Bảng kiểm Biohacking tuần 07/12–13/12/2026 trên dữ liệu thật (báo cáo backend, khớp ví dụ của đặc tả). */
+  const biohackChecklist = {
+    goal: "biohack" as const,
+    weekStart: "2026-12-07",
+    items: [
+      { code: "zone2_minutes" as const, done: 54, target: 180, unit: "min" as const, met: false },
+      { code: "zone2_long_sessions" as const, done: 0, target: 3, unit: "session" as const, met: false },
+      { code: "vo2max_sessions" as const, done: 0, target: 1, unit: "session" as const, met: false },
+      { code: "strength_sessions" as const, done: 1, target: 2, unit: "session" as const, met: false },
+      { code: "hard_late_sessions" as const, done: 0, target: 0, unit: "session" as const, met: true },
+    ],
+    vo2max: { value: 54.5, trend: "up" as const },
+  };
+  const biohackGuidance = {
+    goal: "biohack" as const,
+    targetPct: { easy: 80, tempo: 5, hard: 15 },
+    actualPct: { easy: 66, tempo: 18, hard: 16 },
+    focusZone: 5 as const,
+    reason: "vo2max_due" as const,
+  };
+  const biohackWeek = WeeklySummarySchema.parse({ ...week1207, zoneGuidance: biohackGuidance, checklist: biohackChecklist });
+
+  it("Biohacking: mỗi mục một hàng có số và chữ đạt/chưa đạt, VO2max kèm xu hướng", () => {
+    const checklist = weeklyChecklist(biohackWeek);
+    expect(checklist?.rows.map((row) => [row.label, row.value, row.status])).toEqual([
+      ["Vùng 2", "54/180 phút", "chưa đạt"],
+      ["Buổi vùng 2 dài", "0/3", "chưa đạt"],
+      ["Buổi VO2max", "0/1", "chưa đạt"],
+      ["Buổi sức mạnh", "1/2", "chưa đạt"],
+      ["Buổi nặng sát giờ ngủ", "0", "đạt"],
+    ]);
+    expect(checklist?.vo2max).toBe("54,5 · đang tăng");
+  });
+
+  it("VO2max xu hướng chưa rõ chỉ ghi số; chưa có số đo thì `—`", () => {
+    const unknown = weeklyChecklist({ checklist: { ...biohackChecklist, vo2max: { value: 54.5, trend: "unknown" } } });
+    expect(unknown?.vo2max).toBe("54,5");
+    const none = weeklyChecklist({ checklist: { ...biohackChecklist, vo2max: { value: null, trend: "unknown" } } });
+    expect(none?.vo2max).toBe("—");
+  });
+
+  it("Duy trì: bỏ phút cường độ (đã có ở dòng trên), còn buổi sức mạnh", () => {
+    const checklist = weeklyChecklist({
+      checklist: {
+        goal: "maintain",
+        weekStart: "2026-12-07",
+        items: [
+          { code: "intensity_minutes", done: 160, target: 150, unit: "min", met: true },
+          { code: "strength_sessions", done: 1, target: 2, unit: "session", met: false },
+        ],
+        vo2max: { value: 54.5, trend: "flat" },
+      },
+    });
+    expect(checklist?.rows.map((row) => [row.label, row.value, row.met, row.status])).toEqual([
+      ["Buổi sức mạnh", "1/2", false, "chưa đạt"],
+    ]);
+    expect(checklist?.vo2max).toBe("54,5 · ổn định");
+  });
+
+  it("tổng kết cũ không có bảng kiểm thì không có khối", () => {
+    expect(weeklyChecklist(week1207)).toBeNull();
+    expect(weeklyChecklist({ checklist: null })).toBeNull();
+  });
+
+  it("Biohacking có bảng kiểm: câu tuần sau theo liều tập, bỏ bảng tỷ lệ", () => {
+    const guidance = nextWeekGuidance(biohackWeek);
+    expect(guidance?.sentence).toBe("Tuần sau (mục tiêu Biohacking): thêm buổi hiệp ngắn Z5, tuần này chưa có buổi VO2max");
+    expect(guidance?.rows).toEqual([]);
+    const base = nextWeekGuidance({ ...biohackWeek, zoneGuidance: { ...biohackGuidance, focusZone: 2, reason: "base_deficit" } });
+    expect(base?.sentence).toBe("Tuần sau (mục tiêu Biohacking): thêm buổi Z2 dài liên tục");
+  });
+
+  it("Biohacking chưa có bảng kiểm (tổng kết cũ) giữ bảng tỷ lệ; Duy trì có bảng kiểm vẫn giữ bảng tỷ lệ", () => {
+    expect(nextWeekGuidance({ zoneGuidance: biohackGuidance })?.rows).toHaveLength(3);
+    const maintain = nextWeekGuidance({
+      zoneGuidance: { ...biohackGuidance, goal: "maintain", targetPct: { easy: 75, tempo: 20, hard: 5 }, reason: "balanced" },
+      checklist: { ...biohackChecklist, goal: "maintain", items: [] },
+    });
+    expect(maintain?.rows).toHaveLength(3);
+  });
+
+  it("Tăng cường tải giảm: tăng dần thời lượng buổi Z2", () => {
+    const guidance = nextWeekGuidance({
+      zoneGuidance: { ...biohackGuidance, goal: "improve", targetPct: { easy: 80, tempo: 0, hard: 20 }, focusZone: 2, reason: "build_load" },
+    });
+    expect(guidance?.sentence).toBe("Tuần sau (mục tiêu Tăng cường): tăng dần thời lượng buổi Z2 để kéo tải lên");
+    expect(guidance?.rows.some((row) => row.focus)).toBe(false);
   });
 });

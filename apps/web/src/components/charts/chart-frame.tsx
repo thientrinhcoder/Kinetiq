@@ -63,16 +63,19 @@ export function ChartTitle({
   children,
   aside,
   level = 3,
+  className,
 }: {
   id: string;
   children: ReactNode;
   aside?: ReactNode;
   level?: ChartHeadingLevel;
+  /** Đổi kiểu chữ tiêu đề khi thẻ biểu đồ nằm lồng trong thẻ khác (theo kiểu tiêu đề mục của thẻ chứa). */
+  className?: string;
 }) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
     <div className="flex min-h-6 min-w-0 items-baseline justify-between gap-3">
-      <Heading id={id} className="min-w-0 text-headline text-text">
+      <Heading id={id} className={cn("min-w-0 text-headline text-text", className)}>
         {children}
       </Heading>
       {aside ? <span className="shrink-0 text-caption text-text-subtle">{aside}</span> : null}

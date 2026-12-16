@@ -135,3 +135,42 @@ describe("recommend: dinh dưỡng chỉ còn nước", () => {
     expect(recommend(input({ weightKg: null })).items.some((i) => i.kind === "nutrition")).toBe(false);
   });
 });
+
+describe("recommend: phút theo vùng tim và vùng nên tập", () => {
+  const zones = { z1: 40, z2: 120, z3: 10, z4: 8, z5: 2 };
+
+  it("facts giữ phút từng vùng của tuần và zoneGuidance theo mục tiêu thể lực", () => {
+    const r = recommend(input({ intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 140, zones }, trainingGoal: "maintain" }));
+    expect(r.facts.intensityWeek).toEqual({ weekStart: "2026-12-07", goalMin: 150, doneMin: 140, remainingMin: 10, zones });
+    expect(r.facts.zoneGuidance).toMatchObject({ goal: "maintain", focusZone: 3, reason: "tempo_deficit" });
+    expect(r.items[0]!.text).toBe("Vùng 3 tempo 30–45 phút môn chạy bộ");
+    expect(() => RecommendationSchema.parse(r)).not.toThrow();
+  });
+
+  it("không truyền mục tiêu thể lực thì dùng Duy trì", () => {
+    expect(recommend(input()).facts.zoneGuidance?.goal).toBe("maintain");
+  });
+
+  it("dải đỏ: vùng 1 lý do recovery, dòng tập giữ nguyên câu dải đỏ", () => {
+    const r = recommend(input({ recovery: { value: 25, zone: "red" }, intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 0, zones } }));
+    expect(r.facts.zoneGuidance).toMatchObject({ focusZone: 1, reason: "recovery" });
+    expect(r.driver).toBe("recovery_red");
+  });
+
+  it("chưa có Hồi phục: zoneGuidance null", () => {
+    expect(recommend(input({ recovery: null, sleepScore: null })).facts.zoneGuidance).toBeNull();
+  });
+
+  it("chưa có Hồi phục: facts vẫn giữ phút vùng tim tuần nhưng không thêm dòng gợi ý bù", () => {
+    const r = recommend(input({ recovery: null, sleepScore: null, intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 59, zones } }));
+    expect(r.status).toBe("insufficient_data");
+    expect(r.facts.intensityWeek).toEqual({ weekStart: "2026-12-07", goalMin: 150, doneMin: 59, remainingMin: 91, zones });
+    expect(r.items.some((i) => i.text.includes("cường độ"))).toBe(false);
+    expect(() => RecommendationSchema.parse(r)).not.toThrow();
+  });
+
+  it("lỗi: phút vùng âm ném RangeError", () => {
+    const bad = { ...zones, z3: -1 };
+    expect(() => recommend(input({ intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 0, zones: bad } }))).toThrow(RangeError);
+  });
+});

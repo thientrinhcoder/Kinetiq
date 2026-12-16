@@ -132,7 +132,7 @@ Phần `habits` thêm một liên kết cuối cột: `Link href="/nhat-ky/thoi-
 
 | Phần | Dòng | Lý do (`reason.text`) | `figures` (`label` · `display`) |
 |---|---|---|---|
-| Hoạt động | Kê bài `Boxing 45–60 phút`, `Vùng 4 · 151–168 nhịp/phút`, `Strain mục tiêu 13,7–16,7`; `Được tập buổi chất lượng, có quãng vùng 4–5.`; `Còn thiếu 156 phút cường độ để đạt 300 phút tuần này.` | Hồi phục cao và tải tập đang cân bằng. | Hồi phục · 93% · Tải 7/28 ngày · 1,04 · Boxing 28 ngày · 5 buổi · Cường độ tuần · 144/300 phút |
+| Hoạt động | Kê bài `Boxing 45–60 phút`, `Vùng 4 · 151–168 nhịp/phút`, `Strain mục tiêu 13,7–16,7`; `Được tập buổi chất lượng, có quãng vùng 4–5.`; `Còn thiếu 6 phút cường độ để đạt 150 phút tuần này.` | Hồi phục cao và tải tập đang cân bằng. | Hồi phục · 93% · Tải 7/28 ngày · 1,04 · Boxing 28 ngày · 5 buổi · Cường độ tuần · 144/150 phút |
 | Dinh dưỡng và nước | `Uống khoảng 2.025 ml nước.` `Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập.` `Bữa có đạm trong 1 giờ sau tập.` | Nước tính theo cân nặng, chưa cộng giờ tập hôm nay. | Cân nặng 29/11 · 67,5 kg · Mỗi kg · 30 ml |
 | Giấc ngủ | `Nên đi ngủ lúc 22:30 để đủ 8g30p.` `Nợ ngủ 1g33p: lên giường sớm hơn 30 phút trong 3 đêm.` `Giữ giờ dậy cố định, kể cả cuối tuần.` | Đêm qua ngủ dài nhưng giờ ngủ các đêm còn lệch nhau. | Ngủ đêm qua · 9g05p · Garmin · 90 · Độ đều · 25% · Nợ ngủ · 1g33p |
 | Hồi phục | `Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.` | HRV và nhịp tim nghỉ đều tốt hơn nền 28 ngày. | HRV đêm qua · 64 ms · Nền HRV · 54 ms · Nhịp tim nghỉ · 46 bpm · Nền · 52 bpm |
@@ -158,6 +158,39 @@ dòng thói quen theo mẫu ở [`habit-impact.md`](habit-impact.md) mục 4.
 | Số chip mỗi phần | 1–4 | Nhiều hơn 4 làm khối lý do cao hơn dòng việc |
 
 Giao diện không cắt chữ; vượt giới hạn chỉ làm thẻ cao hơn.
+
+### 4.4 Dòng vùng tim theo mục tiêu thể lực (khung sáng)
+
+Phần Hoạt động của bản sáng có một dòng nói vì sao hôm nay chọn vùng tim này, dựng từ
+`recommendation.facts.zoneGuidance` (`ZoneGuidance`, [`packages/contracts/src/advice.ts`](../../packages/contracts/src/advice.ts))
+bằng `zoneGuidanceTodayLine` của `@kinetiq/scoring`; luật chọn vùng ở [Spec công thức](../health-metrics-formula-spec.md)
+§10.5a, mục tiêu thể lực đặt ở hồ sơ ([`health-profile.md`](health-profile.md) §4.2). Kê bài (mục 6.1) dùng cùng
+`focusZone` nên vùng trong dòng này khớp vùng của kê bài. Dòng là một `lines[i]` thường, nằm cuối phần, mở bằng
+`Mục tiêu {Duy trì | Tăng cường | Biohacking}`:
+
+| `reason` | Câu mẫu |
+|---|---|
+| `base_deficit`, `tempo_deficit`, `hard_deficit` | `Mục tiêu Duy trì: vùng 1–2 tuần này 67%, cần 75%; hôm nay ưu tiên vùng 2` (12/12/2026, số thật). Biohacking thiếu nhóm cao: `…; hôm nay ưu tiên 4 × 4 phút vùng 5`. Nhóm đủ tỷ lệ nhưng thiếu phút: `Mục tiêu Duy trì: vùng 1–2 chưa đủ 75% số phút mục tiêu tuần; hôm nay ưu tiên vùng 2` |
+| Lý do thiếu, tuần chưa có phút (`actualPct = null`) | `Mục tiêu Duy trì: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
+| `yellow` | `Mục tiêu Tăng cường: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh` |
+| `vo2max_due` (Biohacking, tuần chưa có buổi ≥ 10 phút vùng 5, hôm qua không tập nặng) | `Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5` |
+| `build_load` (Tăng cường, ACWR < 0,8) | `Mục tiêu Tăng cường: tải tập đang giảm, buổi vùng 2 dài hơn để kéo tải lên` |
+| `base_deficit` của Biohacking có bảng kiểm | Nói theo liều tập thay cho tỷ lệ: `Mục tiêu Biohacking: vùng 2 tuần này 54/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2` |
+| `balanced` | `Mục tiêu Duy trì: phân bố vùng tim tuần này đã cân đối, giữ vùng 2`; Biohacking có bảng kiểm: `Mục tiêu Biohacking: đã đủ liều vùng 2 và VO2max tuần này, giữ buổi vùng 2 duy trì` |
+| `recovery`, `load_high` | Không có dòng: dải an toàn và kê bài đã nói việc cần làm |
+
+Câu Biohacking theo liều tập cần `recommendation.facts.checklist` (`TrainingChecklist`, cùng tệp hợp đồng); web truyền
+`zoneGuidanceTodayLine(zoneGuidance, checklist)`. Bản lưu chưa có `checklist` thì Biohacking nói theo tỷ lệ vùng như các
+mục tiêu khác. Ngày `vo2max_due`, phần Hoạt động của bản dựng mới còn có `Kết thúc trước 19:30 để không ảnh hưởng giấc
+ngủ`, Biohacking vùng 2 có `Nói chuyện được thành câu, thở bằng mũi`, và Thứ Sáu–Chủ nhật có `Tuần này còn thiếu 1 buổi
+sức mạnh`; ba dòng này do `@kinetiq/scoring` đưa vào `lines`, web không dựng lại.
+
+Khi nào có dòng: khung sáng của đúng ngày đang xem, không phải bản lùi (mục 8.2), `zoneGuidance ≠ null` và lý do không
+phải an toàn. Khung chiều, khung tối và ngày đã qua không có dòng.
+
+Không lặp: bản sáng dựng từ luật đã có sẵn dòng này trong `lines` của phần Hoạt động. Web
+(`morningZoneLine` ở `components/today/advice-logic.ts`) chỉ thêm dòng khi phần Hoạt động chưa có dòng nào mở bằng
+`Mục tiêu {nhãn}`: bản lưu dựng trước khi có `zoneGuidance`, hoặc dòng bị bỏ vì phần đã đủ số dòng tối đa.
 
 ## 5. Khối "Vì sao" (lý do kèm số)
 
@@ -329,7 +362,7 @@ so khớp từng số).
 Sáng 12/12/2026 · Hồi phục 93% (Hồi phục tốt)
 Hồi phục tốt: được tập chất lượng
 
-Hoạt động: Boxing 45–60 phút, vùng 4 (151–168 nhịp/phút), Strain mục tiêu 13,7–16,7. Còn thiếu 156 phút cường độ để đạt 300 phút tuần này.
+Hoạt động: Boxing 45–60 phút, vùng 4 (151–168 nhịp/phút), Strain mục tiêu 13,7–16,7. Còn thiếu 6 phút cường độ để đạt 150 phút tuần này.
 Dinh dưỡng và nước: uống khoảng 2.025 ml nước; ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập; bữa có đạm trong 1 giờ sau tập.
 Giấc ngủ: nên đi ngủ lúc 22:30 để đủ 8g30p. Nợ ngủ 1g33p: lên giường sớm hơn 30 phút trong 3 đêm.
 Hồi phục: HRV đêm qua 64 ms, nền 54 ms; nhịp tim nghỉ 46 bpm, nền 52 bpm.

@@ -9,6 +9,9 @@ trạng thái tải, lỗi dùng chung với [`advice-card.md`](advice-card.md).
 Ảnh: `advice-evening-402.png`, `-430.png`, `-402-full.png` (21:30 ngày 12/12/2026, số thật) và khối 4 của
 `advice-states-402-full.png` (ngày đã qua 11/12/2026, số thật) ở
 [`plans/261215-1908-151-157-e8-recommendations-habit-impact/design/`](../../plans/261215-1908-151-157-e8-recommendations-habit-impact/design/).
+Phút vùng tim: `today-evening-2026-12-07.png` (Boxing, thanh vùng `8/21/17/14/7`), `-12-12.png` (hai buổi),
+`-12-14.png`, `-12-15-no-workout.png` (không có thanh vùng) ở
+[`plans/261216-1942-hr-zone-goals-and-guidance/evidence/`](../../plans/261216-1942-hr-zone-goals-and-guidance/evidence/).
 
 ## 1. Giải phẫu
 
@@ -20,16 +23,22 @@ Strain 11,2, dưới mục tiêu 13,7                                   headline
 │ 11,2  mục tiêu 13,7–16,7 · chưa đạt                    │
 │ ████████████████░░░░░[▭▭▭▭]░░░░░░                       │
 └────────────────────────────────────────────────────────┘
-┌ Bước ─────────┐ ┌ Phút cường độ tuần ┐
-│ 6.442         │ │ 175/300            │
-│               │ │ còn 125 phút       │
-└───────────────┘ └────────────────────┘
+┌ Bước ─────────┐ ┌ Phút vùng tim 2+ tuần này ┐
+│ 6.442         │ │ 102/150                   │
+│               │ │ còn 48 phút               │
+└───────────────┘ └───────────────────────────┘
 ┌ Căng thẳng TB ┐ ┌ Năng lượng (Kinetiq)┐
 │ 47  Thấp      │ │ 34  Đang cạn        │
 └───────────────┘ └────────────────────┘
 Hoạt động trong ngày
-[T] Strength Training   09:17 · 1g33p            8,2 Strain
-[B] Quan 2 Walking      17:30 · 17p              0,7 Strain
+[T] Strength Training   09:17 · 1g33p · 24p vùng 2+   8,2 Strain
+[T] Quan 2 Walking      17:30 · 17p · 0p vùng 2+      0,7 Strain
+──────────────────────────────────────────────
+Vùng nhịp tim trong ngày                                          chỉ khi có hrZones
+Tổng 1g22p trong năm vùng
+Vùng 1 ████████████████  58p
+Vùng 2 ████░░░░░░░░░░░░  15p
+…      (vùng 3–5)
 ──────────────────────────────────────────────
 [N] Nên đi ngủ lúc 22:30 để đủ 8g30p.
 ┌ [sổ] Chưa ghi nhật ký hôm nay                  [Ghi ngay] ┐
@@ -47,12 +56,15 @@ Mỗi ô `div rounded-md bg-surface-raised px-3 py-2.5 flex flex-col gap-0.5 min
 |---|---|---|---|
 | Strain (trải hai cột) | `strain.value`, `strain.target` | Số `text-strain` `11,2`; dòng `mục tiêu 13,7–16,7 · chưa đạt` (hoặc `· đã đạt`); thanh như [`advice-card.md`](advice-card.md) mục 6.2 | `value = null`: số `—` `text-text-subtle`, không thanh. `target = null`: bỏ phần `mục tiêu …` và thanh chỉ có phần đã đạt |
 | Bước | `steps` | `6.442` (`formatNumber`) | `—` |
-| Phút cường độ tuần | `intensityWeek` | `175` + `span text-footnote text-text-muted` `/300`; dòng `còn 125 phút`, hoặc `đã đạt mục tiêu tuần` khi `remainingMin = 0` | `—`, dòng `Chưa đủ số ngày để tính` |
+| Phút vùng tim 2+ tuần này | `intensityWeek` | `102` + `span text-footnote text-text-muted` `/150`; dòng `còn 48 phút`, hoặc `đã đạt mục tiêu tuần` khi `remainingMin = 0` | `—`, dòng `Chưa đủ số ngày để tính` |
 | Căng thẳng trung bình | `stressAvg` | `47` (làm tròn), dòng nhãn dải `Thấp` (dải §16.2: Nghỉ, Thấp, Vừa, Cao) | `—` |
 | Năng lượng (Kinetiq) | `energyNow` | `34`, dòng nhãn dải `Đang cạn` | `—` |
 
 - Tên ô Năng lượng ghi rõ `(Kinetiq)`: vòng Năng lượng trên đầu màn là Body Battery của Garmin (12/12 lúc 21:30: 20) nên
   hai số khác nhau là đúng, nhãn phải nói nguồn.
+- Ô phút tuần đếm phút ở vùng tim 2 trở lên của các buổi tập từ Thứ Hai tới ngày xem (`doneMin`, Spec §10.5); mẫu số
+  là mục tiêu phút trong hồ sơ, chưa đặt thì 150 ([`health-profile.md`](health-profile.md) §2). Nhãn ô là
+  `INTENSITY_WEEK_LABEL`; tổng kết tuần và tin Telegram vẫn gọi là `Phút cường độ`.
 - Màu dải Căng thẳng và Năng lượng **không** dùng trong ô; nhãn chữ mang dải (tránh thêm cặp màu trên `surface-raised`).
 - Đọc ô: "Bước, 6.442". Thanh Strain có `aria-label` như mục 6.2 của `advice-card.md`.
 
@@ -61,14 +73,24 @@ Mỗi ô `div rounded-md bg-surface-raised px-3 py-2.5 flex flex-col gap-0.5 min
 `section aria-labelledby` với `h3 text-footnote font-semibold text-text-muted` `Hoạt động trong ngày`, rồi `ul`; mỗi
 `summary.activities[i]` một `li flex items-center gap-3 min-h-touch`: ô biểu tượng 32 theo loại (bảng ở
 [`today-screen.md`](today-screen.md) mục 6.2; hợp đồng chỉ có `label` nên FE chọn `Dumbbell` khi không biết loại, hoặc
-luồng BE thêm loại sau); tên `text-body`; dòng phụ `text-footnote text-text-muted` giờ bắt đầu và thời lượng
-(`09:17 · 1g33p`); bên phải Strain `text-body font-semibold text-strain` + `text-caption text-text-muted` `Strain`.
-Dòng không bấm được.
+luồng BE thêm loại sau); tên `text-body`; dòng phụ `text-footnote text-text-muted tabular-nums` nối bằng ` · ` giờ bắt
+đầu (`startTime`), thời lượng và phút vùng 2+ của buổi (`09:17 · 1g33p · 24p vùng 2+`; buổi đi bộ nhẹ có thể là
+`17:30 · 17p · 0p vùng 2+`). Phần `…p vùng 2+` là tổng z2–z5 của `activities[i].hrZones` (`activityZoneCaption`); buổi có
+`hrZones` `null` hoặc vắng thì bỏ phần này, chỉ còn giờ và thời lượng. Bên phải Strain `text-body font-semibold
+text-strain` + `text-caption text-text-muted` `Strain`. Dòng không bấm được.
 
 `activities = []`: thay danh sách bằng `p text-footnote text-text-muted` `Không có buổi tập nào.`
 
-Lưu ý hợp đồng: `EveningSummary.activities` hiện chỉ có `label`, `durationMin`, `strain`. Ảnh có giờ bắt đầu lấy từ
-`TodayResponse.activities` cùng ngày (ghép theo thứ tự); nếu luồng FE không ghép được thì bỏ giờ, giữ `1g33p`.
+### 3.1 Vùng nhịp tim trong ngày
+
+Ngay dưới danh sách hoạt động, `div data-part="hr-zones" border-t border-border pt-3` chứa `HrZoneBars` bản `embedded`
+(bỏ nền và lề của thẻ biểu đồ, tiêu đề theo kiểu `h3` của mục: `text-footnote font-semibold text-text-muted`), tiêu đề
+`Vùng nhịp tim trong ngày`, `headingLevel={3}`. Năm hàng `Vùng 1`…`Vùng 5` lấy từ `summary.hrZones` (z1–z5, phút, cộng mọi
+buổi tập trong ngày); dòng tổng mặc định `Tổng 1g22p trong năm vùng` (12/12; ngày 07/12 một buổi Boxing: `8/21/17/14/7` phút); hành vi chọn một vùng và lời đọc như thanh vùng ở
+màn chi tiết buổi tập (`components/charts/hr-zone-bars.tsx`).
+
+Ẩn cả khối (không có đường kẻ, không có tiêu đề) khi `hrZones` là `null`, vắng (tổng kết lưu trước khi có trường này)
+hoặc năm vùng đều 0: ngày không có buổi tập, hoặc buổi tập không ghi số giây vùng (`hrZoneTimes` trả `null`).
 
 ## 4. Giờ đi ngủ và nhật ký
 
@@ -96,18 +118,18 @@ Lưu ý hợp đồng: `EveningSummary.activities` hiện chỉ có `label`, `du
 ## 6. Trạng thái và trình đọc
 
 Tải, lỗi, ngoại tuyến: [`advice-card.md`](advice-card.md) mục 10. Ngày đã qua: `h2` `Tổng kết Thứ Sáu, 11/12`, không bộ
-chọn, không hàng giờ ngủ (khối 4 ảnh `advice-states`: Strain 1,2 / 11,7–14,7, 2.911 bước, 144/300, Căng thẳng 20 Nghỉ,
+chọn, không hàng giờ ngủ (khối 4 ảnh `advice-states`: Strain 1,2 / 11,7–14,7, 2.911 bước, 144/150, Căng thẳng 20 Nghỉ,
 Năng lượng 86 Dồi dào, không buổi tập, chưa ghi nhật ký). 00:00–06:59: `h2` `Tổng kết hôm qua` + `Khuyến nghị sáng nay
 mở lúc 07:00`.
 
-Thứ tự đọc: headline → ô số (cặp `dt`/`dd`) → "Hoạt động trong ngày, danh sách 2 mục" → giờ ngủ → nhật ký → chân thẻ.
+Thứ tự đọc: headline → ô số (cặp `dt`/`dd`) → "Hoạt động trong ngày, danh sách 2 mục" → vùng nhịp tim (nếu có) → giờ ngủ → nhật ký → chân thẻ.
 
 ## 7. Mẫu tin Telegram (chưa gửi)
 
 ```text
 Tổng kết 12/12/2026
 Strain 11,2, dưới mục tiêu 13,7–16,7
-Bước 6.442 · phút cường độ tuần 175/300 (còn 125)
+Bước 6.442 · phút cường độ tuần 102/150 (còn 48)
 Căng thẳng trung bình 47 (Thấp) · Năng lượng Kinetiq 34 (Đang cạn)
 Hoạt động: Strength Training 1g33p (Strain 8,2); Quan 2 Walking 17p (Strain 0,7)
 Nên đi ngủ lúc 22:30 để đủ 8g30p.

@@ -63,14 +63,64 @@ describe("ProfileBodyPipe: chiều cao và hút thuốc", () => {
   it("thân chỉ có smokingQuitYear qua pipe; API kiểm tiếp trên hồ sơ sau khi gộp", () => {
     expect(pipe.transform({ smokingQuitYear: 2019 })).toEqual({ smokingQuitYear: 2019 });
   });
-  it("thân rỗng nhận câu liệt kê đủ sáu trường", () => {
+  it("thân rỗng nhận câu liệt kê đủ chín trường", () => {
     expect(detailsOf({})).toEqual([{ path: "", message: PROFILE_EMPTY_BODY_MESSAGE }]);
-    for (const field of ["birthYear", "sex", "sleepNeedBaseMin", "heightCm", "smokingStatus", "smokingQuitYear"]) {
+    for (const field of [
+      "birthYear",
+      "sex",
+      "sleepNeedBaseMin",
+      "heightCm",
+      "smokingStatus",
+      "smokingQuitYear",
+      "weeklyIntensityGoalMin",
+      "trainingGoal",
+      "morningTime",
+    ]) {
       expect(PROFILE_EMPTY_BODY_MESSAGE).toContain(field);
     }
     expect(PROFILE_EMPTY_BODY_MESSAGE).not.toContain("weightKg");
   });
   it("thân còn weightKg (bản cũ) trả 400 chỉ chỗ nhập lần khám, kể cả khi có trường hợp lệ khác", () => {
     expect(detailsOf({ weightKg: 68.5, heightCm: 172 })).toEqual([{ path: "weightKg", message: PROFILE_WEIGHT_MOVED_MESSAGE }]);
+  });
+});
+
+describe("ProfileBodyPipe: mục tiêu phút cường độ, mục tiêu thể lực và giờ buổi sáng", () => {
+  const pipe = new ProfileBodyPipe();
+  const messages = profileFieldMessages();
+
+  it("nhận ba trường hợp lệ cùng lúc và null để bỏ mục tiêu phút đã đặt", () => {
+    expect(pipe.transform({ weeklyIntensityGoalMin: 180, trainingGoal: "biohack", morningTime: "06:25" })).toEqual({
+      weeklyIntensityGoalMin: 180,
+      trainingGoal: "biohack",
+      morningTime: "06:25",
+    });
+    expect(pipe.transform({ weeklyIntensityGoalMin: null })).toEqual({ weeklyIntensityGoalMin: null });
+  });
+  it("biên: mục tiêu phút 30 và 1.500 được nhận", () => {
+    expect(pipe.transform({ weeklyIntensityGoalMin: 30 })).toEqual({ weeklyIntensityGoalMin: 30 });
+    expect(pipe.transform({ weeklyIntensityGoalMin: 1500 })).toEqual({ weeklyIntensityGoalMin: 1500 });
+  });
+  it("lỗi: mục tiêu phút 29, 1.501, số lẻ hay chuỗi nhận câu tiếng Việt của trường", () => {
+    expect(messages.weeklyIntensityGoalMin).toBe("Mục tiêu phút vận động phải là số nguyên từ 30 đến 1.500 phút mỗi tuần.");
+    for (const bad of [29, 1501, 150.5, "150"]) {
+      expect(detailsOf({ weeklyIntensityGoalMin: bad })).toEqual([{ path: "weeklyIntensityGoalMin", message: messages.weeklyIntensityGoalMin }]);
+    }
+  });
+  it("lỗi: mục tiêu thể lực ngoài danh sách", () => {
+    expect(detailsOf({ trainingGoal: "giam_can" })).toEqual([
+      { path: "trainingGoal", message: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking." },
+    ]);
+  });
+  it("lỗi: giờ buổi sáng sai dạng 6:25, 24:00 hay 06:25:00", () => {
+    for (const bad of ["6:25", "24:00", "06:25:00"]) {
+      expect(detailsOf({ morningTime: bad })).toEqual([{ path: "morningTime", message: messages.morningTime }]);
+    }
+  });
+  it("biên: nhiều trường sai cùng lúc thì mỗi trường một mục", () => {
+    expect(detailsOf({ weeklyIntensityGoalMin: 10, morningTime: "25:00" }).map((d) => d.path)).toEqual([
+      "weeklyIntensityGoalMin",
+      "morningTime",
+    ]);
   });
 });

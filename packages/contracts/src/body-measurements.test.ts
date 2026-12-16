@@ -47,6 +47,9 @@ describe("hồ sơ không còn cân nặng", () => {
       heightCm: 172,
       smokingStatus: "never",
       smokingQuitYear: null,
+      weeklyIntensityGoalMin: null,
+      trainingGoal: "maintain",
+      morningTime: "06:25",
     });
     expect("weightKg" in profile).toBe(false);
     expect(UpdateProfileRequestSchema.safeParse({ weightKg: 68 }).success).toBe(false);

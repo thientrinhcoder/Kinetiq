@@ -12,13 +12,13 @@ import {
 import { localDateOf } from "../schedule/slots.js";
 
 /**
- * Ba người thử của lịch: tin 06:30 (mặc định), tin 07:00, và tin 06:15 (mốc trước tin sáng trùng mốc
- * cố định 06:00 nên được gộp, còn 6 job).
+ * Ba người thử của lịch: giờ buổi sáng 06:25 (mặc định), 07:00, và 06:00 (mốc buổi sáng trùng mốc cố định 06:00 nên
+ * được gộp, còn 6 job).
  */
 export const SCHEDULE_TEST_USERS = [
-  { id: "schedule-test-0630", name: "Người thử lịch 06:30", morningTime: "06:30" },
+  { id: "schedule-test-0625", name: "Người thử lịch 06:25", morningTime: "06:25" },
   { id: "schedule-test-0700", name: "Người thử lịch 07:00", morningTime: "07:00" },
-  { id: "schedule-test-0615", name: "Người thử lịch 06:15", morningTime: "06:15" },
+  { id: "schedule-test-0600", name: "Người thử lịch 06:00", morningTime: "06:00" },
 ] as const;
 
 /** Key giả của người thử: không phải key Garmin thật, chỉ để có kết nối `active` đã mã hoá. */

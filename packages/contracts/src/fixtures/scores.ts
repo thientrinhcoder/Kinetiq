@@ -9,6 +9,9 @@ export const profileFixture = ProfileSchema.parse({
   heightCm: 168,
   smokingStatus: "former",
   smokingQuitYear: 2019,
+  weeklyIntensityGoalMin: 150,
+  trainingGoal: "improve",
+  morningTime: "06:25",
 });
 
 const sleepTestVector = {

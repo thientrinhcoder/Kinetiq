@@ -1,5 +1,5 @@
-// In bảng job đồng bộ dự kiến của một ngày cho mỗi người (6 mốc cố định + mốc trước tin sáng).
-// Mặc định tạo ba người thử (tin 06:30, 07:00 và 06:15) trước khi đọc `list_sync_targets()`; `--no-seed` để bỏ.
+// In bảng job đồng bộ dự kiến của một ngày cho mỗi người (6 mốc cố định + mốc buổi sáng).
+// Mặc định tạo ba người thử (giờ buổi sáng 06:25, 07:00 và 06:00) trước khi đọc `list_sync_targets()`; `--no-seed` để bỏ.
 // Chạy: pnpm --filter @kinetiq/worker schedule:preview -- --date 2026-12-09 (đọc apps/worker/.env).
 import { pathToFileURL } from "node:url";
 import { createDatabase, type SyncTarget } from "@kinetiq/db";
@@ -16,7 +16,7 @@ export function formatPlanTable(date: string, targets: readonly SyncTarget[], pl
     p.source,
     morning.get(`${p.userId}:${p.source}`) ?? "",
     p.slot,
-    p.trigger === "morning" ? "morning (trước tin sáng)" : "schedule",
+    p.trigger === "morning" ? "morning (buổi sáng)" : "schedule",
     plannedJobKey(p),
   ]);
   const widths = header.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i]!.length)));
