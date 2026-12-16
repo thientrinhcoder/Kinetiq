@@ -172,7 +172,9 @@ ngủ, Sẵn sàng tập trong 0–100, Strain trong 0–21, Trạng thái tập
 luôn khớp điểm đã lưu, hình dạng do `@kinetiq/scoring` quyết định. Khác `algo_version` thì lưu song
 song.
 
-**`notification_prefs`**: `morning_time time` (mặc định `06:30`, giờ Asia/Saigon);
+**`notification_prefs`**: `morning_time time` (mặc định `06:25` từ 0025, trước đó `06:30`; giờ Asia/Saigon): giờ đồng
+bộ và sinh khuyến nghị buổi sáng, lượt đồng bộ chạy đúng giờ này rồi job sinh khuyến nghị xếp ngay sau, người dùng
+sửa ở `PUT /api/me/profile` (`morningTime`);
 `telegram_enabled` (mặc định `false`); `journal_reminder_time time` (mặc định `22:00`, giờ Asia/Ho_Chi_Minh: từ giờ
 này tới 03:59 form nhật ký tự hiện) và `journal_auto_prompt boolean` (mặc định `true`), cả hai thêm ở 0022;
 `weekly_summary_time time` (mặc định `21:00`, giờ Asia/Ho_Chi_Minh, chạy Chủ nhật) thêm ở 0023.
@@ -234,10 +236,15 @@ giá trị chặn trên chỉ tăng nên dòng đã ghi không thành sai); `sex
 mặc định `unspecified`); `sleep_need_base_min integer` (null được, CHECK 390–570 phút);
 `height_cm real` (null được, CHECK 100–230 cm); `smoking_status` (`never`,
 `former`, `current`, `unspecified`, mặc định `unspecified`); `smoking_quit_year integer` (null được, CHECK `1900`
-đến năm hiện tại giờ Asia/Ho_Chi_Minh, và CHECK chỉ có giá trị khi `smoking_status = 'former'`). Chiều cao dùng để tính BMI cho lần khám tự nhập;
+đến năm hiện tại giờ Asia/Ho_Chi_Minh, và CHECK chỉ có giá trị khi `smoking_status = 'former'`);
+`weekly_intensity_goal_min integer` (null được, CHECK 30–1500 phút: mục tiêu phút cường độ tuần, null thì công thức
+dùng 150); `training_goal text` (`maintain`, `improve`, `biohack`, mặc định `maintain`: mục tiêu thể lực quyết định
+vùng tim được khuyên tập). Chiều cao dùng để tính BMI cho lần khám tự nhập;
 hút thuốc chưa vào công thức nào. Cân nặng không còn ở `profiles` (từ 0021): nó là dòng `source = 'manual'` của
 `body_measurements`. Chưa có dòng thì `GET /api/me/profile` trả mặc định
-`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, heightCm: null, smokingStatus: "unspecified", smokingQuitYear: null }`;
+`{ birthYear: null, sex: "unspecified", sleepNeedBaseMin: null, heightCm: null, smokingStatus: "unspecified", smokingQuitYear: null,
+weeklyIntensityGoalMin: null, trainingGoal: "maintain", morningTime: "06:25" }` (`morningTime` đọc và ghi ở
+`notification_prefs.morning_time` bằng upsert, thân chỉ có `morningTime` không tạo dòng `profiles`);
 `PUT` upsert trong `withUserContext` của chính người gọi, kiểm lại hồ sơ sau khi gộp (năm bỏ thuốc chỉ đi với
 `former` và không trước năm sinh, sai thì 400), và chỉ xếp tính lại 28 ngày gần nhất khi thân có `birthYear`,
 `sex` hoặc `sleepNeedBaseMin`; thân còn gửi `weightKg` thì 400. Chính sách RLS của `profiles` lọc theo dòng nên phủ cả các cột này.
@@ -564,7 +571,8 @@ list_sync_targets() returns table (user_id text, source text, morning_time time)
   trong thân hàm ghi kèm schema `public`.
 - Trả người không đang bị khoá và có kết nối `source_connections.status = 'active'` (kết nối
   `unverified`, `invalid` và `needs_reauth` không được đồng bộ), kèm
-  `notification_prefs.morning_time` (mặc định `06:30` khi chưa có dòng), sắp theo `user_id`, `source`.
+  `notification_prefs.morning_time` (mặc định `06:25` khi chưa có dòng, từ 0025; trước đó `06:30`), sắp theo
+  `user_id`, `source`.
 - "Đang bị khoá" là `banned = true` và `ban_expires` trống hoặc còn ở tương lai. Khoá có hạn đã qua
   thì người đó được đồng bộ lại, dù Better Auth chỉ gỡ cờ `banned` ở lần đăng nhập kế tiếp
   ([`0005_scheduler_ban_expiry.sql`](../packages/db/drizzle/0005_scheduler_ban_expiry.sql)).
@@ -685,6 +693,7 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0022_journal.sql` | Ba bảng nhật ký `journal_items`, `journal_days`, `journal_entries` (CHECK nhóm, kiểu, đơn vị, liều 0–100000, thang 1–5, ghi chú ≤ 500, mục có sẵn không lưu trữ; khoá ngoại ghép theo `user_id`) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0014; `notification_prefs` thêm `journal_reminder_time` (mặc định `22:00`) và `journal_auto_prompt` (mặc định `true`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop ba bảng (entries, days, items), drop hai cột, xoá dòng 0022 trong `drizzle.__drizzle_migrations` |
 | `0023_e8_advice.sql` | Bốn bảng `agent_profiles` (CHECK thuốc nhịp tim, bệnh nền, chấn thương), `recommendations` (CHECK khung `morning`, nguồn, model đi với `llm`), `weekly_summaries` (CHECK tuần bắt đầu Thứ Hai), `proactive_alerts` (CHECK mã cảnh báo chủ động) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0022; `notification_prefs` thêm `weekly_summary_time` (mặc định `21:00`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop bốn bảng (proactive_alerts, weekly_summaries, recommendations, agent_profiles), drop cột, xoá dòng 0023 trong `drizzle.__drizzle_migrations` |
 | `0024_advice_data_status.sql` | `recommendations` thêm `data_status` (mặc định `insufficient_data`, CHECK `ready`, `insufficient_data`). Dòng cũ nhận mặc định vì RLS FORCE không cho chủ bảng cập nhật dữ liệu cũ: bản sáng của hôm nay được dựng lại khi đọc, không mất dữ liệu. Lùi lại: drop constraint và cột, xoá dòng 0024 trong `drizzle.__drizzle_migrations` |
+| `0025_profiles_training_goal.sql` | `profiles` thêm `weekly_intensity_goal_min` (null được, CHECK 30–1500) và `training_goal` (mặc định `maintain`, CHECK `maintain`, `improve`, `biohack`); `notification_prefs.morning_time` đổi mặc định sang `06:25` và dòng đang `06:30` (mặc định cũ, chưa có màn sửa giờ) chuyển sang `06:25`: câu UPDATE tạm tắt FORCE RLS trong chính transaction của migration rồi bật lại; `list_sync_targets()` đổi giờ lùi sang `06:25` (giữ chủ hàm `kinetiq_scheduler`, SECURITY DEFINER, quyền EXECUTE). Lùi lại: drop hai constraint và hai cột của `profiles`, đặt lại mặc định `06:30`, tạo lại `list_sync_targets()` như 0005, xoá dòng 0025 trong `drizzle.__drizzle_migrations` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

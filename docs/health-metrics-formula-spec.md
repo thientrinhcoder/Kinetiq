@@ -1,6 +1,6 @@
 # Kinetiq: đặc tả công thức chỉ số và khuyến nghị
 
-Phiên bản thuật toán: **`algo_version` 1.8.0** · Soạn 14/11/2026, cập nhật 15/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
+Phiên bản thuật toán: **`algo_version` 1.8.0** · Soạn 14/11/2026, cập nhật 16/12/2026 · Trạng thái: bản thiết kế, chờ hiệu
 chỉnh bằng dữ liệu thật của giai đoạn 1.
 
 > **Đã áp dụng (13/12/2026):** mục 19 (Trạng thái tập luyện, `algo_version` 1.4.0) và mục 20
@@ -126,7 +126,7 @@ Một tài khoản Garmin có thể dùng nhiều thiết bị; Garmin đã gộ
 | `stress.avg`, `stress.durations` | 0–100, ms | `daily-summaries: data[].stress.avgLevel`, `.*DurationInMillis` (không có chuỗi theo giờ) | Không | Căng thẳng |
 | `body_battery.{max,min,events[],samples[]}` | 0–100 | `daily-summaries: data[].bodyBattery.*`; chuỗi thưa `body-battery: [].bodyBatteryValuesArray` | Không | Năng lượng trong ngày |
 | `steps` | bước | `daily-summaries: data[].movement.steps.value` | Không | Tuổi Kinetiq |
-| `intensity_min.{moderate,vigorous,goal}` | phút | `daily-summaries: data[].intensityMinutes.*` (`goal` là mục tiêu theo tuần) | Không | Tuổi Kinetiq, khuyến nghị (§10.5) |
+| `intensity_min.{moderate,vigorous,goal}` | phút | `daily-summaries: data[].intensityMinutes.*` (`goal` là mục tiêu theo tuần) | Không | Tuổi Kinetiq (khuyến nghị §10.5 dùng giây theo vùng của buổi tập) |
 | `calories.{total,active,resting}` | kcal | `daily-summaries: data[].calories.{burnedTotal, burnedActive, burnedResting}` | Không | Chỉ số chính (hiển thị) |
 | `vo2max` | ml/kg/phút | `vo2max: [].generic.vo2MaxPreciseValue` | Không | Tuổi Kinetiq |
 | `weight_kg` | kg | `weight` của Garmin hoặc lần khám tự nhập (`body_measurements.source = 'manual'`); lấy lần đo mới nhất tính đến ngày đang xét, trùng ngày thì lần khám thắng | Không | Nước, Strain (hiệp không tạ) |
@@ -584,7 +584,7 @@ dùng bản luật. Thiếu khoá Claude thì mọi chữ dựng bằng luật (
 | Khuyên đi khám hoặc ốm | Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn | ≤ 8 |
 | Đỏ | Hồi phục chủ động: đi bộ 30 phút vùng 1 + giãn cơ 15 phút | ≤ 10 |
 | Vàng | Vùng 2, 30–45 phút, hoặc sức mạnh kỹ thuật nhẹ | theo 6.5 |
-| Xanh, ACWR ≤ 1,3 | Được phép buổi chất lượng: vùng 4–5 theo môn quen, hoặc sức mạnh nặng | theo 6.5 |
+| Xanh, ACWR ≤ 1,3 | Buổi theo vùng trọng tâm của §10.5a: vùng 2 dài 60–75 phút, vùng 3 tempo 30–45 phút, vùng 4 theo môn quen hoặc sức mạnh nặng, hay vùng 5 4 hiệp × 4 phút nghỉ 3 phút | theo 6.5 |
 | Xanh, ACWR > 1,3 | Vùng 2 dài thay vì cường độ cao | theo 6.5 |
 | Đã ≥ 2 ngày liên tiếp Strain ≥ 14 | Chèn ngày nhẹ dù dải xanh | ≤ 12 |
 
@@ -617,36 +617,79 @@ thì không gợi ý nước.
 Không gợi ý calo, thực đơn, thực phẩm bổ sung hay liều lượng nào. Hạn cà phê và hạn ăn tối đã bỏ khỏi
 luật (13/12/2026); `facts` không còn `caffeineCutoff` và `dinnerCutoff`.
 
-**Mục tiêu phút cường độ tuần của Garmin.** Nguồn: `daily-summaries: data[].intensityMinutes.{goal, moderate,
-vigorous}` (cột `daily_metrics.intensity_minutes_goal`, `intensity_minutes_moderate`, `intensity_minutes_vigorous`).
+**Mục tiêu phút cường độ tuần.** Phút cường độ tính từ giây theo vùng tim của từng buổi tập
+(`activities.hr_zone{1..5}_seconds`, Garmin chia vùng theo nhịp tối đa của người dùng), không dùng
+`daily_metrics.intensity_minutes_*` nữa (16/12/2026). Mục tiêu là `profiles.weekly_intensity_goal_min` người dùng tự
+đặt (30–1.500 phút), chưa đặt thì 150 phút theo khuyến nghị WHO.
 
 ```
-Tuần           = Thứ Hai … Chủ nhật chứa ngày đang xem
-Đã đạt         = Σ (vừa + 2 × mạnh) từ Thứ Hai tới hết ngày đang xem      (phút mạnh tính gấp đôi như Garmin)
-Còn thiếu      = max(0, Mục tiêu − Đã đạt)          Mục tiêu = intensityMinutes.goal của ngày đang xem
+Tuần           = Thứ Hai … Chủ nhật chứa ngày đang xem (ngày của buổi tập theo giờ Việt Nam)
+Phút vùng k    = round(Σ giây vùng k của các buổi trong tuần / 60)          k = 1 … 5
+Đã đạt         = round(Σ giây vùng 2–5 của các buổi trong tuần / 60)        (không nhân đôi phút mạnh)
+Còn thiếu      = max(0, Mục tiêu − Đã đạt)          Mục tiêu = hồ sơ, mặc định 150
 Ngày còn lại   = số ngày từ ngày đang xem tới Chủ nhật, kể cả ngày đang xem (Thứ Hai 7 … Chủ nhật 1)
 Số buổi        = ceil(Còn thiếu / 60)
 Phút mỗi buổi  = max(20, ceil(Còn thiếu / Số buổi / 5) × 5)
 ```
 
+Buổi không có giây vùng nào thì bỏ qua; buổi có một phần vùng thiếu hoặc âm thì phần đó tính 0 (cùng quy ước với
+Strain). Tuần chưa có buổi nào có vùng thì Đã đạt = 0 và các vùng bằng 0, không bỏ dòng.
+
 | Điều kiện | Dòng `training` thêm sau dòng tập luyện chính |
 |---|---|
-| Còn thiếu > 0, driver là xanh (kể cả tải cao) hoặc vàng, Số buổi ≤ Ngày còn lại | `Còn thiếu 96 phút cường độ để đạt 300 phút tuần này: thêm 2 buổi vùng 2 × 50 phút` |
-| Còn thiếu > 0, driver là xanh hoặc vàng, Số buổi > Ngày còn lại | `Còn thiếu 181 phút cường độ để đạt 300 phút tuần này` (không lập kế hoạch buổi) |
-| Còn thiếu > 0, driver là ốm, cảnh báo §9, dải đỏ hoặc ngày nhẹ sau chuỗi Strain cao | `Còn thiếu 154 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ` |
+| Còn thiếu > 0, driver là xanh (kể cả tải cao) hoặc vàng, Số buổi ≤ Ngày còn lại | `Còn thiếu 46 phút cường độ để đạt 150 phút tuần này: thêm 1 buổi vùng 2 × 50 phút` |
+| Còn thiếu > 0, driver là xanh hoặc vàng, Số buổi > Ngày còn lại | `Còn thiếu 134 phút cường độ để đạt 150 phút tuần này` (không lập kế hoạch buổi) |
+| Còn thiếu > 0, driver là ốm, cảnh báo §9, dải đỏ hoặc ngày nhẹ sau chuỗi Strain cao | `Còn thiếu 134 phút cường độ để đạt 150 phút tuần này; hôm nay chưa nên bù cường độ` |
 | Đã đạt mục tiêu (Còn thiếu = 0) | Không có dòng; `facts.intensityWeek.remainingMin = 0` |
-| Thiếu mục tiêu của ngày đang xem, hoặc một ngày trong tuần chưa có phút vừa hoặc mạnh | Không có dòng; `facts.skipped` ghi `intensity_goal`; không cộng 0 cho ngày thiếu vì sẽ báo thiếu quá tay |
 
-Gợi ý bù chỉ dùng buổi vùng 2 (phút vừa), không bao giờ cường độ cao; thứ tự ưu tiên §10.1 đặt dải
+Gợi ý bù chỉ dùng buổi vùng 2, không bao giờ cường độ cao; thứ tự ưu tiên §10.1 đặt dải
 Hồi phục trên mục tiêu cá nhân nên Hồi phục thấp thì chỉ báo phần thiếu. Khi đã đạt, không hiện dòng:
 khuyến nghị chỉ nêu việc cần làm, một dòng "đã đạt" mỗi sáng không đổi hành động nào của người dùng.
+`facts.intensityWeek` mang thêm `zones` `{ z1, z2, z3, z4, z5 }` (phút). Mã nguồn:
+`apps/worker/src/advice/intensity-week.ts`.
 
-*Bằng chứng về tuần và mục tiêu (dữ liệu thật 84 ngày 19/09–11/12/2026):* `goal` là 300 ở cả 84 ngày, lớn hơn mọi
-tổng phút một ngày nên là mục tiêu theo tuần. `moderate` và `vigorous` là số của riêng từng ngày, không cộng dồn
-(07/12: 30 và 43; 08/12: 10 và 9; 09/12: 0 và 0). Payload không có tổng tuần và không có ngày bắt đầu tuần, nên
-việc tuần chạy Thứ Hai–Chủ nhật và quy ước vừa + 2 × mạnh là theo quy ước công bố của Garmin chứ chưa đối chiếu
-được với một tổng tuần của Garmin; nếu người dùng đặt tuần Garmin bắt đầu ngày khác, đổi `mondayOf` trong
-`apps/api/src/today/intensity-week.ts`.
+### 10.5a Phân bố vùng tim theo mục tiêu thể lực
+
+Người dùng chọn `profiles.training_goal`: `maintain` (Duy trì, mặc định), `improve` (Tăng cường), `biohack`
+(Biohacking). Mỗi mục tiêu có tỷ lệ phút mong muốn cho ba nhóm vùng:
+
+| Mục tiêu | Nhẹ (Z1–Z2) | Tempo (Z3) | Nặng (Z4–Z5) | Vùng nặng được khuyên |
+|---|---|---|---|---|
+| `maintain` | 75% | 20% | 5% | 4 |
+| `improve` | 80% | 5% | 15% | 4 |
+| `biohack` | 80% | 5% | 15% | 5 |
+
+```
+Tổng           = Σ phút Z1–Z5 của tuần
+Tỷ lệ thực     = round(100 × phút nhóm / Tổng)               (null khi Tổng = 0)
+Nền            = max(Mục tiêu phút tuần, Tổng)
+Thiếu nhóm     = Nền × tỷ lệ mục tiêu / 100 − phút nhóm
+```
+
+Vùng trọng tâm (`facts.zoneGuidance.focusZone`) xét theo thứ tự:
+
+| Điều kiện | `reason` | Vùng |
+|---|---|---|
+| Driver ốm, cảnh báo §9, chuỗi Strain cao, hoặc dải đỏ | `recovery` | 1 |
+| ACWR > 1,3 | `load_high` | 2 |
+| Dải vàng | `yellow` | 2 |
+| Thiếu lớn nhất ≤ 10 phút | `balanced` | 2 |
+| Nhóm thiếu nhiều nhất (hoà thì Nhẹ, Tempo, Nặng) là Nhẹ / Tempo / Nặng | `base_deficit` / `tempo_deficit` / `hard_deficit` | 2 / 3 / 4 (5 với `biohack`) |
+
+Dải xanh thì buổi chính của §10.2 theo vùng trọng tâm; lớp an toàn §10.9 vẫn kẹp trần vùng sau đó. Dòng thêm sau
+dòng phút cường độ (không có với `recovery`, `load_high`):
+
+| `reason` | Ví dụ |
+|---|---|
+| thiếu, nhóm dưới tỷ lệ | `Mục tiêu Duy trì: vùng 1–2 tuần này 67%, cần 75%; hôm nay ưu tiên vùng 2` |
+| thiếu, nhóm đã đủ tỷ lệ nhưng thiếu phút (đầu tuần) | `Mục tiêu Duy trì: vùng 1–2 chưa đủ 75% số phút mục tiêu tuần; hôm nay ưu tiên vùng 2` |
+| `yellow` | `Mục tiêu Duy trì: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh` |
+| `balanced` | `Mục tiêu Tăng cường: phân bố vùng tim tuần này đã cân đối, giữ vùng 2` |
+| Tổng = 0 | `Mục tiêu Biohacking: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
+
+Tổng kết tuần (§10.10) dùng cùng công thức cho cả tuần nhưng chỉ theo phân bố (không xét dải, ACWR, driver), dòng
+tin: `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`. Mã nguồn:
+`packages/scoring/src/recommend/zone-guidance.ts`, tham số `RECOMMEND.zoneGuidance` trong `params.ts`.
 
 ### 10.6 Căng thẳng
 
@@ -798,7 +841,8 @@ lưu tổng kết tuần Thứ Hai–Chủ nhật vào `weekly_summaries`, khoá
 trùng. Worker lỡ nhịp thì Chủ nhật sau giờ đặt mà chưa có dòng vẫn sinh. Nội dung:
 
 - trung bình Hồi phục, Giấc ngủ, HRV tuần này so với tuần trước (tuần đầu thì tuần trước là null);
-- tổng Strain; phút cường độ tuần so với mục tiêu (§10.5);
+- tổng Strain; phút cường độ tuần so với mục tiêu và phút theo từng vùng Z1–Z5 (§10.5), kèm một câu khuyên vùng cho
+  tuần sau (§10.5a), ví dụ `Theo vùng tim: Z1 80 · Z2 54 · Z3 36 · Z4 25 · Z5 7 phút`;
 - số ngày đã ghi nhật ký;
 - tối đa 2 thói quen `clear` (§10.7);
 - cảnh báo §9 xuất hiện trong tuần, nhóm theo mã kèm danh sách ngày.
@@ -966,16 +1010,20 @@ Strain ngày      = 6,5 × ln(1 + 111,77/25) = 11,05 (11,046) → 11,0
 
 **Nước**: 30 × 72 + 600 × 0,75 = 2.610 ml → "khoảng 2,6 lít".
 
-**Mục tiêu phút cường độ**: Thứ Sáu 11/12/2026, mục tiêu 300; Thứ Hai 07/12 vừa 30, mạnh 43; Thứ Ba 08/12 vừa 10,
-mạnh 9; Thứ Tư đến Thứ Sáu 0.
+**Mục tiêu phút cường độ và vùng tim** (dữ liệu thật tuần 07/12–13/12/2026, mục tiêu chưa đặt nên 150, mục tiêu thể
+lực `maintain`): tổng giây theo vùng của 7 buổi đổi ra phút là Z1 80 · Z2 54 · Z3 36 · Z4 25 · Z5 7.
 
 ```
-Đã đạt = (30 + 2·43) + (10 + 2·9) = 116 + 28 = 144     Còn thiếu = 156
-Ngày còn lại = 3 (Thứ Sáu, Bảy, Chủ nhật)   Số buổi = ceil(156/60) = 3   Phút mỗi buổi = ceil(156/3/5)·5 = 55
-→ "Còn thiếu 156 phút cường độ để đạt 300 phút tuần này: thêm 3 buổi vùng 2 × 55 phút" (dải xanh hoặc vàng)
-Dải đỏ → "Còn thiếu 156 phút cường độ để đạt 300 phút tuần này; hôm nay chưa nên bù cường độ"
+Đã đạt = round(giây Z2–Z5 / 60) = 122     Còn thiếu = 28
+Tổng = 202   Tỷ lệ thực: nhẹ round(100·134/202) = 66, tempo 18, nặng 16
+Nền = max(150, 202) = 202
+Thiếu: nhẹ 202·0,75 − 134 = 17,5   tempo 202·0,20 − 36 = 4,4   nặng 202·0,05 − 32 = −21,9
+→ focusZone 2, reason base_deficit
+→ tin tuần: "Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%"
+Thứ Bảy 12/12 (dải xanh, đến hết ngày đó Đã đạt 102): "Còn thiếu 48 phút cường độ để đạt 150 phút tuần này:
+thêm 1 buổi vùng 2 × 50 phút"; buổi chính "… 60–75 phút vùng 2 … để xây nền hiếu khí"
 Còn thiếu 180 → 3 × 60 vừa đủ 3 ngày; còn thiếu 181 → 4 buổi > 3 ngày nên chỉ báo phần thiếu
-Còn thiếu 1 → 1 buổi × 20 phút; Đã đạt ≥ 300 → không có dòng
+Còn thiếu 1 → 1 buổi × 20 phút; Đã đạt ≥ mục tiêu → không có dòng
 ```
 
 Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút ±1.
@@ -997,6 +1045,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.7.0 (gộp với bản có Căng thẳng tự tính) | 13/12/2026 | MINOR. Nhánh Trạng thái tập luyện, Sẵn sàng tập và nhánh có Căng thẳng, Năng lượng tự tính (mục 16, 17, `algo_version` 1.2.0 trên `main`) được gộp. Mục 16 giữ đúng một bản, của `main`: Căng thẳng lưu ở `derived_days` (`kind = 'stress'`, `summary.avg`), không phải loại điểm của `scores`, nhịp nghỉ nền dưới 7 ngày dùng `profile.hr_rest_used` (gắn nhãn Tạm tính), ngưỡng vận động `STRESS.motionReserve` 0,30 tách khỏi ngưỡng TRIMP 0,20 của Strain. Bản Căng thẳng trùng lặp của nhánh (loại điểm `stress`, `GET /api/stress/:date`, trang `/chi-so/cang-thang`) bị bỏ. Thành phần "căng thẳng hôm qua" của Sẵn sàng tập (20.2) đọc `StressDay.avg` của ngày D − 1 từ `derived_days`; ngữ nghĩa không đổi. `scores.kind` còn năm loại: `recovery`, `sleep`, `strain`, `training_status`, `readiness` (migration `0020`). `ALGO_VERSION` lên `1.7.0` theo 12.1: số mới hơn cả `1.2.0` của `main` lẫn `1.6.0` của nhánh, đổi nguồn của một thành phần Sẵn sàng tập nên phải tính lại lịch sử để dòng cũ không trộn trên một biểu đồ. |
 | 1.8.0 (ngày ốm theo nhật ký) | 14/12/2026 | MINOR. Chủ dự án duyệt: mục nhật ký "Ốm / mệt" của ngày D làm D là ngày ốm. D không vào nền 28 ngày (mục 2, cả nền nhịp nghỉ của chuỗi TRIMP dài 19.1, nền của màn chỉ số và nền `μ_rhr` của Căng thẳng 16.1, Năng lượng 17), Hồi phục D có trần 50 với cờ `cap_journal_sick` (4.3), Strain mục tiêu D có trần 8 (6.5), khuyến nghị D có driver `illness` cùng mức ưu tiên với dấu hiệu sắp ốm (10.1 mục 2): nghỉ hoàn toàn, Strain mục tiêu ≤ 8 (10.2), tiêu đề `Bạn ghi ốm / mệt trong nhật ký: nên nghỉ` (không nói "hôm nay" vì Today xem được cả ngày cũ). `ALGO_VERSION` lên `1.8.0`. Lý do theo 12.1: nhật ký ốm là đầu vào tuỳ chọn mới làm đổi kết quả khi có dữ liệu ("thêm thành phần tuỳ chọn", MINOR), nên tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Không có nhật ký thì điểm và khuyến nghị y hệt 1.7.0 (test so sánh cùng đầu vào có và không có tập ngày ốm rỗng). Ghi hoặc bỏ mục ốm của một ngày (trong cửa sổ ghi 60 ngày) thì xếp tính lại điểm, Căng thẳng và Năng lượng từ ngày đó tới hôm nay, ít nhất 28 ngày: ngày ốm D đổi nền của D + 1 … D + 28, nên D cũ hơn 28 ngày vẫn phải tính lại cả khoảng. |
 | 1.8.0 (làm rõ) | 15/12/2026 | PATCH tài liệu, không tăng `algo_version`: chủ dự án duyệt lời khuyên theo khung giờ và tác động thói quen. §9 đưa `rhr_very_high`, `spo2_low` vào hợp đồng cảnh báo (đơn vị `pct` cho SpO2) và thêm cảnh báo chủ động; §10.1 mục 3 trỏ tới bảng quy tắc an toàn; §10.7 ghi thói quen được xét (bỏ mục riêng tư, `sick`, `scale`, `note`), nhóm "Không" chỉ gồm ngày đã ghi, ba trạng thái `insufficient`, `unclear`, `clear` và chuỗi cấm nói nhân quả; thêm §10.8 (ba khung giờ sáng 07:00, bài tập 16:00, tổng kết 21:00), §10.9 (hồ sơ an toàn `agent_profiles` và bảng quy tắc, cần người có chuyên môn y tế duyệt trước khi mở cho người ngoài gia đình), §10.10 (tổng kết tuần, cảnh báo chủ động). Lý do không tăng theo 12.1: công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Năng lượng, Trạng thái tập luyện, Sẵn sàng tập và tham số mục 11 không đổi, không điểm nào lưu ở `scores` hay `derived_days` đổi; lời khuyên, tác động thói quen và tổng kết tuần được tính từ điểm đã lưu và lưu ở bảng riêng (`recommendations`, `weekly_summaries`, `proactive_alerts`, migration `0023`) kèm `algo_version` của điểm dùng để tính, nên không có lịch sử điểm cần tính lại. Khi luật `rhr_very_high`, `spo2_low` được cài vào `recommend()`, chúng chỉ thêm cảnh báo và đổi lời khuyên của ngày có cảnh báo, không đổi điểm. |
+| 1.8.0 (làm rõ) | 16/12/2026 | PATCH, không tăng `algo_version`: phút cường độ tuần (§10.5) tính từ giây vùng 2–5 của buổi tập thay cho `intensityMinutes` của Garmin (không còn nhân đôi phút mạnh), mục tiêu là `profiles.weekly_intensity_goal_min` (mặc định 150 thay cho 300 của Garmin); thêm §10.5a phân bố vùng tim theo mục tiêu thể lực (`maintain`, `improve`, `biohack`) quyết định buổi chính của ngày xanh và câu khuyên vùng ở tổng kết tuần; tổng kết tối có phút theo vùng của ngày và từng buổi. Lý do không tăng theo 12.1: khuyến nghị tính khi đọc, không lưu trong `scores`, công thức điểm không đổi nên không có điểm lịch sử cần tính lại. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
