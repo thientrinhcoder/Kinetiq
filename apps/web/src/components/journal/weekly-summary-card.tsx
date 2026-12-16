@@ -6,6 +6,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  CircleCheck,
+  CircleDashed,
   HeartPulse,
   Stethoscope,
   TrendingDown,
@@ -21,6 +23,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
+  CHECKLIST_TITLE,
   FIRST_WEEKLY_SUMMARY_NOTE,
   NEXT_WEEK_TITLE,
   NO_ALERTS_TEXT,
@@ -34,8 +37,10 @@ import {
   weekNavigation,
   weekSubtitle,
   weeklyAlertLines,
+  weeklyChecklist,
   weeklyZoneTimes,
   type NextWeekGuidance,
+  type WeeklyChecklist,
   type WeeklyAlertLevel,
 } from "./weekly-summary-logic";
 
@@ -52,6 +57,49 @@ const ALERT_ICONS: Record<WeeklyAlertLevel, { icon: LucideIcon; className: strin
   notice: { icon: CircleAlert, className: "text-recovery-fair" },
 };
 
+/**
+ * Khối `Liều tập tuần này`: mỗi mục bảng kiểm một hàng (biểu tượng đạt/chưa đạt, nhãn, số, chữ trạng thái), cuối là
+ * hàng VO2max. Chữ `đạt` / `chưa đạt` mang nghĩa, biểu tượng chỉ nhắc lại.
+ */
+function ChecklistBlock({ checklist }: { checklist: WeeklyChecklist }) {
+  return (
+    <section aria-labelledby="tk-lieu-tap" data-part="checklist" className="flex flex-col gap-1.5 border-t border-border py-2.5">
+      <h3 id="tk-lieu-tap" className="text-footnote font-semibold text-text-muted">
+        {CHECKLIST_TITLE}
+      </h3>
+      <ul className="flex flex-col">
+        {checklist.rows.map((row) => {
+          const Icon = row.met ? CircleCheck : CircleDashed;
+          return (
+            <li
+              key={row.code}
+              data-met={row.met}
+              className="flex items-start gap-2 border-t border-border py-1.5 text-body first:border-t-0"
+            >
+              <Icon
+                aria-hidden="true"
+                className={cn("mt-0.5 size-5 shrink-0", row.met ? "text-success" : "text-text-subtle")}
+              />
+              <span className="min-w-0 flex-1">{row.label}</span>
+              <span className="text-right whitespace-nowrap tabular-nums">
+                {row.value}
+                <span className={cn("text-footnote", row.met ? "text-text-muted" : "font-semibold text-text")}>
+                  {` · ${row.status}`}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+        <li data-part="vo2max" className="flex items-start gap-2 border-t border-border py-1.5 text-body">
+          <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-text-subtle" />
+          <span className="min-w-0 flex-1">VO2max</span>
+          <span className="text-right whitespace-nowrap tabular-nums">{checklist.vo2max}</span>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 /** Khối `Tuần sau nên tập`: câu của tin Telegram và bảng tỷ lệ tuần này so với mục tiêu của ba nhóm vùng. */
 function NextWeekBlock({ guidance }: { guidance: NextWeekGuidance }) {
   return (
@@ -63,34 +111,36 @@ function NextWeekBlock({ guidance }: { guidance: NextWeekGuidance }) {
         <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-strain" />
         <span className="min-w-0">{guidance.sentence}</span>
       </p>
-      <table className="w-full text-footnote tabular-nums">
-        <caption className="sr-only">Tỷ lệ phút theo nhóm vùng tim tuần này so với mục tiêu</caption>
-        <thead>
-          <tr className="text-text-muted">
-            <th scope="col" className="py-1 text-left font-normal">
-              Nhóm vùng
-            </th>
-            <th scope="col" className="py-1 text-right font-normal">
-              Tuần này
-            </th>
-            <th scope="col" className="py-1 pl-3 text-right font-normal">
-              Mục tiêu
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {guidance.rows.map((row) => (
-            <tr key={row.key} data-focus={row.focus || undefined} className="border-t border-border">
-              <th scope="row" className={cn("py-1.5 text-left font-normal", row.focus ? "text-text" : "text-text-muted")}>
-                {row.label}
-                {row.focus ? <span className="font-semibold"> · nên bù</span> : null}
+      {guidance.rows.length === 0 ? null : (
+        <table className="w-full text-footnote tabular-nums">
+          <caption className="sr-only">Tỷ lệ phút theo nhóm vùng tim tuần này so với mục tiêu</caption>
+          <thead>
+            <tr className="text-text-muted">
+              <th scope="col" className="py-1 text-left font-normal">
+                Nhóm vùng
               </th>
-              <td className={cn("py-1.5 text-right", row.focus ? "font-semibold text-text" : "text-text")}>{row.actual}</td>
-              <td className="py-1.5 pl-3 text-right text-text-muted">{row.target}</td>
+              <th scope="col" className="py-1 text-right font-normal">
+                Tuần này
+              </th>
+              <th scope="col" className="py-1 pl-3 text-right font-normal">
+                Mục tiêu
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {guidance.rows.map((row) => (
+              <tr key={row.key} data-focus={row.focus || undefined} className="border-t border-border">
+                <th scope="row" className={cn("py-1.5 text-left font-normal", row.focus ? "text-text" : "text-text-muted")}>
+                  {row.label}
+                  {row.focus ? <span className="font-semibold"> · nên bù</span> : null}
+                </th>
+                <td className={cn("py-1.5 text-right", row.focus ? "font-semibold text-text" : "text-text")}>{row.actual}</td>
+                <td className="py-1.5 pl-3 text-right text-text-muted">{row.target}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }
@@ -147,6 +197,7 @@ function WeeklySummaryWeeks({ summaries }: { summaries: WeeklySummary[] }) {
   const alerts = weeklyAlertLines(current.alerts);
   const zones = weeklyZoneTimes(current);
   const guidance = nextWeekGuidance(current);
+  const checklist = weeklyChecklist(current);
 
   return (
     <section className={cardVariants()} id={WEEKLY_SUMMARY_ANCHOR} aria-labelledby={TITLE_ID} data-slot="weekly-summary">
@@ -210,6 +261,7 @@ function WeeklySummaryWeeks({ summaries }: { summaries: WeeklySummary[] }) {
             <HrZoneBars zones={zones} title="Phút theo vùng tim" id="tk-vung-tim" headingLevel={3} embedded />
           </div>
         )}
+        {checklist === null ? null : <ChecklistBlock checklist={checklist} />}
         {guidance === null ? null : <NextWeekBlock guidance={guidance} />}
 
         <div className="flex flex-col gap-1 border-t border-border pt-2.5">

@@ -2,6 +2,8 @@ import {
   DEFAULT_WEEKLY_SUMMARY_TIME,
   SEE_DOCTOR_ALERT_CODES,
   type RecommendationAlertCode,
+  type TrainingChecklist,
+  type TrainingChecklistCode,
   type WeeklyAverage,
   type WeeklyAlert,
   type WeeklySummary,
@@ -9,7 +11,7 @@ import {
   type ZoneSharePct,
   type ZoneTime,
 } from "@kinetiq/contracts";
-import { zoneGuidanceNextWeekLine } from "@kinetiq/scoring";
+import { TRAINING_CHECKLIST_LABELS, VO2_TREND_LABELS, zoneGuidanceNextWeekLine } from "@kinetiq/scoring";
 import { hrZoneTimes } from "@/lib/metrics/hr-zone-minutes";
 import { EMPTY_VALUE, formatNumber, formatPercent, formatTime, formatWeekday } from "@/lib/format";
 import { fullDate, shortDate } from "./journal-logic";
@@ -156,16 +158,27 @@ export interface ZoneShareRow {
 export interface NextWeekGuidance {
   /** Cùng câu với tin Telegram: `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`. */
   sentence: string;
+  /** Bảng tỷ lệ ba nhóm vùng; rỗng khi Biohacking có bảng kiểm (liều tập thay cho tỷ lệ). */
   rows: ZoneShareRow[];
 }
 
-/** Khối `Tuần sau nên tập`; `null` khi tổng kết không có `zoneGuidance` (dựng trước khi có trường này). */
-export function nextWeekGuidance(summary: Pick<WeeklySummary, "zoneGuidance">): NextWeekGuidance | null {
+/** Bảng kiểm của tổng kết, chỉ khi có (tổng kết lưu trước khi có trường này thì `null`). */
+const summaryChecklist = (summary: Pick<WeeklySummary, "checklist">): TrainingChecklist | null =>
+  summary.checklist ?? null;
+
+/**
+ * Khối `Tuần sau nên tập`; `null` khi tổng kết không có `zoneGuidance` (dựng trước khi có trường này). Câu truyền kèm
+ * bảng kiểm để Biohacking nói theo liều tập, giống tin Telegram.
+ */
+export function nextWeekGuidance(summary: Pick<WeeklySummary, "zoneGuidance" | "checklist">): NextWeekGuidance | null {
   const g = summary.zoneGuidance;
   if (g == null) return null;
+  const checklist = summaryChecklist(summary);
+  const sentence = zoneGuidanceNextWeekLine(g, checklist);
+  if (g.goal === "biohack" && checklist?.goal === "biohack") return { sentence, rows: [] };
   const focusGroup = DEFICIT_GROUP[g.reason];
   return {
-    sentence: zoneGuidanceNextWeekLine(g),
+    sentence,
     rows: ZONE_GROUPS.map((key) => ({
       key,
       label: ZONE_GROUP_LABELS[key],
@@ -173,6 +186,52 @@ export function nextWeekGuidance(summary: Pick<WeeklySummary, "zoneGuidance">): 
       target: formatPercent(g.targetPct[key]),
       focus: key === focusGroup,
     })),
+  };
+}
+
+export const CHECKLIST_TITLE = "Liều tập tuần này";
+
+export interface ChecklistRow {
+  code: TrainingChecklistCode;
+  /** `Vùng 2`, cùng nhãn với tin Telegram và bản sáng. */
+  label: string;
+  /** `54/180 phút`, `0/3`; mục giới hạn trên (`hard_late_sessions`, mục tiêu 0) chỉ ghi số đã làm: `0`. */
+  value: string;
+  met: boolean;
+  /** `đạt` / `chưa đạt`: trạng thái nằm trong chữ, không chỉ ở màu hay biểu tượng. */
+  status: string;
+}
+
+export interface WeeklyChecklist {
+  rows: ChecklistRow[];
+  /** `54,5 · đang tăng`; xu hướng chưa rõ thì chỉ số; chưa có số đo trong 28 ngày thì `—`. */
+  vo2max: string;
+}
+
+function checklistValue(item: TrainingChecklist["items"][number]): string {
+  if (item.target === 0) return formatNumber(item.done);
+  const count = `${formatNumber(item.done)}/${formatNumber(item.target)}`;
+  return item.unit === "min" ? `${count} phút` : count;
+}
+
+/** Khối `Liều tập tuần này`; `null` khi tổng kết không có bảng kiểm (lưu trước khi có trường này). */
+export function weeklyChecklist(summary: Pick<WeeklySummary, "checklist">): WeeklyChecklist | null {
+  const checklist = summaryChecklist(summary);
+  if (checklist === null) return null;
+  const { value, trend } = checklist.vo2max;
+  const trendLabel = VO2_TREND_LABELS[trend];
+  return {
+    rows: checklist.items.map((item) => ({
+      code: item.code,
+      label: TRAINING_CHECKLIST_LABELS[item.code],
+      value: checklistValue(item),
+      met: item.met,
+      status: item.met ? "đạt" : "chưa đạt",
+    })),
+    vo2max:
+      value === null
+        ? EMPTY_VALUE
+        : `${formatNumber(value, { fractionDigits: 1 })}${trendLabel === null ? "" : ` · ${trendLabel}`}`,
   };
 }
 
