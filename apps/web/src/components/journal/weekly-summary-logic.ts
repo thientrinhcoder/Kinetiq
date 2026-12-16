@@ -214,14 +214,17 @@ function checklistValue(item: TrainingChecklist["items"][number]): string {
   return item.unit === "min" ? `${count} phút` : count;
 }
 
-/** Khối `Liều tập tuần này`; `null` khi tổng kết không có bảng kiểm (lưu trước khi có trường này). */
+/**
+ * Khối `Liều tập tuần này`; `null` khi tổng kết không có bảng kiểm (lưu trước khi có trường này). Bỏ mục
+ * `intensity_minutes` vì dòng `Phút cường độ` phía trên đã có cùng số, như tin Telegram.
+ */
 export function weeklyChecklist(summary: Pick<WeeklySummary, "checklist">): WeeklyChecklist | null {
   const checklist = summaryChecklist(summary);
   if (checklist === null) return null;
   const { value, trend } = checklist.vo2max;
   const trendLabel = VO2_TREND_LABELS[trend];
   return {
-    rows: checklist.items.map((item) => ({
+    rows: checklist.items.filter((item) => item.code !== "intensity_minutes").map((item) => ({
       code: item.code,
       label: TRAINING_CHECKLIST_LABELS[item.code],
       value: checklistValue(item),

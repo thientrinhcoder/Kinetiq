@@ -118,8 +118,8 @@ tabular-nums` (`caption sr-only` `Tỷ lệ phút theo nhóm vùng tim tuần n�
 - `đạt` / `chưa đạt` theo `item.met` của backend, nằm trong chữ; màu và hình biểu tượng chỉ nhắc lại.
 - VO2max: `formatNumber(value, { fractionDigits: 1 })` kèm ` · ` và `VO2_TREND_LABELS` (`đang tăng`, `ổn định`, `đang
   giảm`); `trend = unknown` chỉ ghi số; `value = null` (chưa đo trong 28 ngày) ghi `—`.
-- Mục theo mục tiêu: Duy trì và Tăng cường có `Phút cường độ` (`122/150 phút`, cùng số với dòng Phút cường độ ở mục 3) và
-  `Buổi sức mạnh`; Biohacking có năm mục ở bảng trên.
+- Mục theo mục tiêu: Duy trì và Tăng cường chỉ hiện `Buổi sức mạnh` (mục `intensity_minutes` bị bỏ vì dòng Phút cường
+  độ ở mục 3 đã có cùng số, như tin Telegram); Biohacking có năm mục ở bảng trên.
 - Ẩn cả khối khi `checklist` vắng hoặc `null` (tổng kết lưu trước khi có trường này).
 
 Ảnh (render từ dữ liệu tuần 07–13/12 với mục tiêu Biohacking và Duy trì, vì tổng kết đã lưu chưa có `checklist`):

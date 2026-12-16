@@ -265,7 +265,7 @@ describe("liều tập tuần này", () => {
     expect(none?.vo2max).toBe("—");
   });
 
-  it("Duy trì: phút cường độ và buổi sức mạnh, mục đã đạt ghi `đạt`", () => {
+  it("Duy trì: bỏ phút cường độ (đã có ở dòng trên), còn buổi sức mạnh", () => {
     const checklist = weeklyChecklist({
       checklist: {
         goal: "maintain",
@@ -278,7 +278,6 @@ describe("liều tập tuần này", () => {
       },
     });
     expect(checklist?.rows.map((row) => [row.label, row.value, row.met, row.status])).toEqual([
-      ["Phút cường độ", "160/150 phút", true, "đạt"],
       ["Buổi sức mạnh", "1/2", false, "chưa đạt"],
     ]);
     expect(checklist?.vo2max).toBe("54,5 · ổn định");

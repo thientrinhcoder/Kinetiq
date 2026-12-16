@@ -136,7 +136,7 @@ describe("thẻ Tổng kết tuần", () => {
     });
     const html = renderToStaticMarkup(<WeeklySummaryCard state={{ status: "ready", summaries: [summary] }} onRetry={noop} />);
     const body = text(html);
-    expect(body).toContain("Phút cường độ 122/150 phút · chưa đạt");
+    expect(body).not.toContain("Phút cường độ 122/150 phút · chưa đạt");
     expect(body).toContain("Buổi sức mạnh 2/2 · đạt");
     expect(body).toContain("VO2max —");
     expect(html).toContain("<table");
