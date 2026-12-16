@@ -3838,6 +3838,25 @@
                 "type": "null"
               }
             ]
+          },
+          "weeklyIntensityGoalMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainingGoal": {
+            "$ref": "#/components/schemas/TrainingGoal"
+          },
+          "morningTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
           }
         }
       },
@@ -3856,6 +3875,14 @@
           "former",
           "current",
           "unspecified"
+        ]
+      },
+      "TrainingGoal": {
+        "type": "string",
+        "enum": [
+          "maintain",
+          "improve",
+          "biohack"
         ]
       },
       "CreateLabResultsRequest": {
@@ -4724,6 +4751,25 @@
                 "type": "null"
               }
             ]
+          },
+          "weeklyIntensityGoalMin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trainingGoal": {
+            "$ref": "#/components/schemas/TrainingGoal"
+          },
+          "morningTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
           }
         },
         "required": [
@@ -4732,7 +4778,10 @@
           "sleepNeedBaseMin",
           "heightCm",
           "smokingStatus",
-          "smokingQuitYear"
+          "smokingQuitYear",
+          "weeklyIntensityGoalMin",
+          "trainingGoal",
+          "morningTime"
         ],
         "additionalProperties": false
       },
@@ -5556,6 +5605,16 @@
               }
             ]
           },
+          "zoneGuidance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneGuidance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "journalDaysFilled": {
             "type": "integer",
             "minimum": 0,
@@ -5637,6 +5696,9 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "zones": {
+            "$ref": "#/components/schemas/HrZoneMinutes"
           }
         },
         "required": [
@@ -5646,6 +5708,119 @@
           "remainingMin"
         ],
         "additionalProperties": false
+      },
+      "HrZoneMinutes": {
+        "type": "object",
+        "properties": {
+          "z1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "z2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "z3": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "z4": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "z5": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "z1",
+          "z2",
+          "z3",
+          "z4",
+          "z5"
+        ],
+        "additionalProperties": false
+      },
+      "ZoneGuidance": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/TrainingGoal"
+          },
+          "targetPct": {
+            "$ref": "#/components/schemas/ZoneSharePct"
+          },
+          "actualPct": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneSharePct"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "focusZone": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ZoneGuidanceReason"
+          }
+        },
+        "required": [
+          "goal",
+          "targetPct",
+          "actualPct",
+          "focusZone",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ZoneSharePct": {
+        "type": "object",
+        "properties": {
+          "easy": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "tempo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "hard": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "easy",
+          "tempo",
+          "hard"
+        ],
+        "additionalProperties": false
+      },
+      "ZoneGuidanceReason": {
+        "type": "string",
+        "enum": [
+          "recovery",
+          "load_high",
+          "yellow",
+          "base_deficit",
+          "tempo_deficit",
+          "hard_deficit",
+          "balanced"
+        ]
       },
       "WeeklyAlert": {
         "type": "object",
@@ -8130,6 +8305,16 @@
                 "type": "null"
               }
             ]
+          },
+          "zoneGuidance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneGuidance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -8943,6 +9128,16 @@
               }
             ]
           },
+          "hrZones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HrZoneMinutes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "activities": {
             "type": "array",
             "items": {
@@ -8977,6 +9172,16 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 21
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hrZones": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/HrZoneMinutes"
                     },
                     {
                       "type": "null"

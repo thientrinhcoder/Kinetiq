@@ -31,9 +31,6 @@ function metricRow(patch: Partial<DailyMetricRow> = {}): DailyMetricRow {
     caloriesActive: null,
     minHrBpm: null,
     maxHrBpm: null,
-    intensityMinutesModerate: null,
-    intensityMinutesVigorous: null,
-    intensityMinutesGoal: null,
     ...patch,
   };
 }

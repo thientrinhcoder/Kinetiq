@@ -1,30 +1,16 @@
+import type { ZoneSecondsRow } from "@kinetiq/scoring";
 import { describe, expect, it } from "vitest";
 import { buildIntensityWeek, mondayOf } from "./intensity-week.js";
-import type { DailyMetricRow } from "./metric-tiles.js";
 
-function row(date: string, moderate: number | null, vigorous: number | null, goal: number | null = 300): DailyMetricRow {
-  return {
-    date,
-    hrvNightMs: null,
-    restingHrBpm: null,
-    steps: null,
-    caloriesTotal: null,
-    caloriesActive: null,
-    minHrBpm: null,
-    maxHrBpm: null,
-    intensityMinutesModerate: moderate,
-    intensityMinutesVigorous: vigorous,
-    intensityMinutesGoal: goal,
-  };
-}
+const act = (date: string, zoneSeconds: ZoneSecondsRow) => ({ date, zoneSeconds });
 
-// Số thật của tuần 07–13/12/2026 trong kinetiq_e3_real: 07/12 vừa 30, mạnh 43; 08/12 vừa 10, mạnh 9; còn lại 0.
+// Số giây vùng tim thật của các buổi tuần 07–13/12/2026 (Garmin), cộng một buổi Chủ nhật tuần trước.
 const WEEK = [
-  row("2026-12-07", 30, 43),
-  row("2026-12-08", 10, 9),
-  row("2026-12-09", 0, 0),
-  row("2026-12-10", 0, 0),
-  row("2026-12-11", 0, 0),
+  act("2026-12-06", [600, 1200, 600, 300, 0]),
+  act("2026-12-07", [453.001, 1279.996, 1042.959, 828.004, 442]),
+  act("2026-12-08", [272.488, 517.955, 348.951, 241.608, 0]),
+  act("2026-12-12", [3466.983, 892.997, 471, 58, 0]),
+  act("2026-12-12", [0, 0, 0, 0, 0]),
 ];
 
 describe("mondayOf", () => {
@@ -41,32 +27,32 @@ describe("mondayOf", () => {
 });
 
 describe("buildIntensityWeek", () => {
-  it("cộng phút vừa và hai lần phút mạnh từ thứ Hai tới ngày xem: 116 + 28 = 144", () => {
-    expect(buildIntensityWeek("2026-12-11", WEEK)).toEqual({ weekStart: "2026-12-07", goalMin: 300, doneMin: 144 });
+  it("phút cường độ là giây vùng 2–5 từ Thứ Hai tới ngày xem / 60, làm tròn một lần; kèm phút từng vùng", () => {
+    expect(buildIntensityWeek("2026-12-13", 150, WEEK)).toEqual({
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 102,
+      zones: { z1: 70, z2: 45, z3: 31, z4: 19, z5: 7 },
+    });
   });
 
-  it("chỉ tính tới ngày xem, không cộng ngày sau đó", () => {
-    expect(buildIntensityWeek("2026-12-07", WEEK)).toEqual({ weekStart: "2026-12-07", goalMin: 300, doneMin: 116 });
-    expect(buildIntensityWeek("2026-12-08", WEEK)).toEqual({ weekStart: "2026-12-07", goalMin: 300, doneMin: 144 });
+  it("chỉ tính tới ngày xem, không cộng buổi tuần trước hay sau ngày xem", () => {
+    expect(buildIntensityWeek("2026-12-07", 150, WEEK)).toEqual({
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 60,
+      zones: { z1: 8, z2: 21, z3: 17, z4: 14, z5: 7 },
+    });
   });
 
-  it("tuần mới bắt đầu thứ Hai: không cộng phút của tuần trước", () => {
-    const rows = [row("2026-12-13", 90, 90), row("2026-12-14", 20, 5)];
-    expect(buildIntensityWeek("2026-12-14", rows)).toEqual({ weekStart: "2026-12-14", goalMin: 300, doneMin: 30 });
+  it("tuần chưa có buổi nào có số vùng tim: 0 phút, không null; buổi thiếu số vùng bị bỏ qua", () => {
+    const empty = { weekStart: "2026-12-14", goalMin: 180, doneMin: 0, zones: { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 } };
+    expect(buildIntensityWeek("2026-12-14", 180, WEEK)).toEqual(empty);
+    expect(buildIntensityWeek("2026-12-14", 180, [act("2026-12-14", [null, null, null, null, null])])).toEqual(empty);
   });
 
-  it("ngày xem chưa có mục tiêu hoặc mục tiêu 0: null", () => {
-    expect(buildIntensityWeek("2026-12-11", [...WEEK.slice(0, 4), row("2026-12-11", 0, 0, null)])).toBeNull();
-    expect(buildIntensityWeek("2026-12-11", [...WEEK.slice(0, 4), row("2026-12-11", 0, 0, 0)])).toBeNull();
-  });
-
-  it("thiếu dòng hoặc thiếu số phút của một ngày trong tuần: null, không coi là 0", () => {
-    expect(buildIntensityWeek("2026-12-11", WEEK.filter((r) => r.date !== "2026-12-09"))).toBeNull();
-    expect(buildIntensityWeek("2026-12-11", WEEK.map((r) => (r.date === "2026-12-08" ? row(r.date, null, 9) : r)))).toBeNull();
-    expect(buildIntensityWeek("2026-12-11", WEEK.map((r) => (r.date === "2026-12-10" ? row(r.date, 0, null) : r)))).toBeNull();
-  });
-
-  it("ngày xem không có dòng nào: null", () => {
-    expect(buildIntensityWeek("2026-12-12", WEEK)).toBeNull();
+  it("lỗi: mục tiêu phút 0 hoặc số lẻ ném RangeError", () => {
+    expect(() => buildIntensityWeek("2026-12-11", 0, WEEK)).toThrow(RangeError);
+    expect(() => buildIntensityWeek("2026-12-11", 150.5, WEEK)).toThrow(RangeError);
   });
 });

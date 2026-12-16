@@ -41,9 +41,6 @@ function sources(override: Record<string, Partial<DailyMetricRow & SleepRow>> = 
       caloriesActive: 486,
       minHrBpm: 48,
       maxHrBpm: 162,
-      intensityMinutesModerate: 22,
-      intensityMinutesVigorous: 9,
-      intensityMinutesGoal: 150,
     });
     sleeps.push({
       date,
@@ -68,8 +65,24 @@ function sources(override: Record<string, Partial<DailyMetricRow & SleepRow>> = 
     topSport28d: "running",
     stressDays: [],
     energyToday: null,
+    weekActivities: [{ date: "2026-12-08", zoneSeconds: [272.488, 517.955, 348.951, 241.608, 0] }],
+    intensityGoalMin: 150,
+    trainingGoal: "improve",
   };
 }
+
+describe("buildRecommendInput: phút cường độ và mục tiêu thể lực", () => {
+  it("phút cường độ tuần từ giây vùng tim của buổi tập, mục tiêu và mục tiêu thể lực lấy từ hồ sơ", () => {
+    const input = buildRecommendInput(sources());
+    expect(input.intensityWeek).toEqual({
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 18,
+      zones: { z1: 5, z2: 9, z3: 6, z4: 4, z5: 0 },
+    });
+    expect(input.trainingGoal).toBe("improve");
+  });
+});
 
 describe("buildRecommendInput: ngày ốm theo nhật ký", () => {
   it("không có nhật ký: sickDates rỗng cho đầu vào y hệt khi không truyền sickDates", () => {
