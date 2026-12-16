@@ -308,6 +308,39 @@ describe("vùng tim trong thẻ khuyến nghị", () => {
     );
   });
 
+  it("lý do mới: Biohacking chưa có buổi VO2max, Tăng cường tải giảm", () => {
+    const checklist = {
+      goal: "biohack" as const,
+      weekStart: "2026-12-07",
+      items: [
+        { code: "zone2_minutes" as const, done: 54, target: 180, unit: "min" as const, met: false },
+        { code: "zone2_long_sessions" as const, done: 0, target: 3, unit: "session" as const, met: false },
+        { code: "vo2max_sessions" as const, done: 0, target: 1, unit: "session" as const, met: false },
+        { code: "strength_sessions" as const, done: 1, target: 2, unit: "session" as const, met: false },
+        { code: "hard_late_sessions" as const, done: 0, target: 0, unit: "session" as const, met: true },
+      ],
+      vo2max: { value: 54.5, trend: "up" as const },
+    };
+    const biohack = { ...maintain, goal: "biohack" as const, targetPct: { easy: 80, tempo: 5, hard: 15 } };
+    expect(morningZoneLine(morning, { ...biohack, focusZone: 5, reason: "vo2max_due" }, "2026-12-12", false, checklist)).toBe(
+      "Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5",
+    );
+    expect(morningZoneLine(morning, biohack, "2026-12-12", false, checklist)).toBe(
+      "Mục tiêu Biohacking: vùng 2 tuần này 54/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2",
+    );
+    expect(morningZoneLine(morning, { ...biohack, reason: "balanced" }, "2026-12-12", false, checklist)).toBe(
+      "Mục tiêu Biohacking: đã đủ liều vùng 2 và VO2max tuần này, giữ buổi vùng 2 duy trì",
+    );
+    expect(morningZoneLine(morning, { ...maintain, goal: "improve", reason: "build_load" }, "2026-12-12", false)).toBe(
+      "Mục tiêu Tăng cường: tải tập đang giảm, buổi vùng 2 dài hơn để kéo tải lên",
+    );
+    const already = {
+      ...morning,
+      sections: [{ ...training, lines: [...training.lines, "Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5"] }],
+    };
+    expect(morningZoneLine(already, { ...biohack, focusZone: 5, reason: "vo2max_due" }, "2026-12-12", false, checklist)).toBeNull();
+  });
+
   it("không có dòng khi: thiếu zoneGuidance, lý do an toàn, bản lùi, khung khác, ngày khác, đã có sẵn", () => {
     expect(morningZoneLine(morning, undefined, "2026-12-12", false)).toBeNull();
     expect(morningZoneLine(morning, null, "2026-12-12", false)).toBeNull();

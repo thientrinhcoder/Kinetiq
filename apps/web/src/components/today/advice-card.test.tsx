@@ -65,10 +65,24 @@ const data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt" | "recomm
   recommendation: { facts: { zoneGuidance: null } } as unknown as TodayResponse["recommendation"],
 };
 
-const withGuidance = (zoneGuidance: unknown): typeof data => ({
+const withGuidance = (zoneGuidance: unknown, checklist?: unknown): typeof data => ({
   ...data,
-  recommendation: { facts: { zoneGuidance } } as unknown as TodayResponse["recommendation"],
+  recommendation: { facts: { zoneGuidance, checklist } } as unknown as TodayResponse["recommendation"],
 });
+
+/** Bảng kiểm Biohacking giữa tuần 07/12–13/12/2026: vùng 2 30/180 phút, chưa có buổi dài hay buổi VO2max. */
+const biohackChecklist = {
+  goal: "biohack",
+  weekStart: "2026-12-14",
+  items: [
+    { code: "zone2_minutes", done: 30, target: 180, unit: "min", met: false },
+    { code: "zone2_long_sessions", done: 0, target: 3, unit: "session", met: false },
+    { code: "vo2max_sessions", done: 0, target: 1, unit: "session", met: false },
+    { code: "strength_sessions", done: 0, target: 2, unit: "session", met: false },
+    { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true },
+  ],
+  vo2max: { value: 54.5, trend: "unknown" },
+};
 
 const render = (advice: DayAdvice, viewedDate = "2026-12-15", scores = data) =>
   renderToStaticMarkup(<AdviceCard advice={advice} data={scores} viewedDate={viewedDate} today="2026-12-15" />);
@@ -113,6 +127,17 @@ describe("thẻ khuyến nghị theo khung giờ", () => {
     });
     const html = text(render(withLine, "2026-12-15", withGuidance(improveGuidance)));
     expect(html.split("Mục tiêu Tăng cường").length - 1).toBe(1);
+  });
+
+  it("Biohacking chưa có buổi VO2max: dòng 4 × 4 vùng 5; thiếu nền vùng 2: dòng theo liều tập", () => {
+    const vo2 = { ...improveGuidance, goal: "biohack", focusZone: 5, reason: "vo2max_due" };
+    expect(text(render(morning, "2026-12-15", withGuidance(vo2, biohackChecklist)))).toContain(
+      "Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5",
+    );
+    const base = { ...vo2, focusZone: 2, reason: "base_deficit" };
+    expect(text(render(morning, "2026-12-15", withGuidance(base, biohackChecklist)))).toContain(
+      "Mục tiêu Biohacking: vùng 2 tuần này 30/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2",
+    );
   });
 
   it("lý do an toàn (hồi phục) hoặc thiếu zoneGuidance thì không có dòng vùng tim", () => {

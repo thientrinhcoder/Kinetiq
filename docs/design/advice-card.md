@@ -173,8 +173,17 @@ bằng `zoneGuidanceTodayLine` của `@kinetiq/scoring`; luật chọn vùng ở
 | `base_deficit`, `tempo_deficit`, `hard_deficit` | `Mục tiêu Duy trì: vùng 1–2 tuần này 67%, cần 75%; hôm nay ưu tiên vùng 2` (12/12/2026, số thật). Biohacking thiếu nhóm cao: `…; hôm nay ưu tiên 4 × 4 phút vùng 5`. Nhóm đủ tỷ lệ nhưng thiếu phút: `Mục tiêu Duy trì: vùng 1–2 chưa đủ 75% số phút mục tiêu tuần; hôm nay ưu tiên vùng 2` |
 | Lý do thiếu, tuần chưa có phút (`actualPct = null`) | `Mục tiêu Duy trì: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
 | `yellow` | `Mục tiêu Tăng cường: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh` |
-| `balanced` | `Mục tiêu Biohacking: phân bố vùng tim tuần này đã cân đối, giữ vùng 2` |
+| `vo2max_due` (Biohacking, tuần chưa có buổi ≥ 10 phút vùng 5, hôm qua không tập nặng) | `Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5` |
+| `build_load` (Tăng cường, ACWR < 0,8) | `Mục tiêu Tăng cường: tải tập đang giảm, buổi vùng 2 dài hơn để kéo tải lên` |
+| `base_deficit` của Biohacking có bảng kiểm | Nói theo liều tập thay cho tỷ lệ: `Mục tiêu Biohacking: vùng 2 tuần này 54/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2` |
+| `balanced` | `Mục tiêu Duy trì: phân bố vùng tim tuần này đã cân đối, giữ vùng 2`; Biohacking có bảng kiểm: `Mục tiêu Biohacking: đã đủ liều vùng 2 và VO2max tuần này, giữ buổi vùng 2 duy trì` |
 | `recovery`, `load_high` | Không có dòng: dải an toàn và kê bài đã nói việc cần làm |
+
+Câu Biohacking theo liều tập cần `recommendation.facts.checklist` (`TrainingChecklist`, cùng tệp hợp đồng); web truyền
+`zoneGuidanceTodayLine(zoneGuidance, checklist)`. Bản lưu chưa có `checklist` thì Biohacking nói theo tỷ lệ vùng như các
+mục tiêu khác. Ngày `vo2max_due`, phần Hoạt động của bản dựng mới còn có `Kết thúc trước 19:30 để không ảnh hưởng giấc
+ngủ`, Biohacking vùng 2 có `Nói chuyện được thành câu, thở bằng mũi`, và Thứ Sáu–Chủ nhật có `Tuần này còn thiếu 1 buổi
+sức mạnh`; ba dòng này do `@kinetiq/scoring` đưa vào `lines`, web không dựng lại.
 
 Khi nào có dòng: khung sáng của đúng ngày đang xem, không phải bản lùi (mục 8.2), `zoneGuidance ≠ null` và lý do không
 phải an toàn. Khung chiều, khung tối và ngày đã qua không có dòng.

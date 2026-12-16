@@ -11,6 +11,7 @@ import {
   type TodayResponse,
   type TrainingIntensity,
   type TrainingPrescription,
+  type TrainingChecklist,
   type ZoneGuidance,
 } from "@kinetiq/contracts";
 import { TRAINING_GOAL_LABELS, zoneGuidanceTodayLine } from "@kinetiq/scoring";
@@ -389,16 +390,18 @@ export function activityZoneCaption(activity: EveningSummary["activities"][numbe
 /**
  * Dòng giải thích vì sao bản sáng chọn vùng tim này, dựng từ `recommendation.facts.zoneGuidance` của ngày đang xem
  * (cùng câu `@kinetiq/scoring` đưa vào phần Hoạt động). `null` khi không phải bản sáng của ngày đang xem, đang dùng
- * bản lùi, lý do là an toàn, hoặc phần Hoạt động đã có câu này (bản lưu dựng sau khi có trường này).
+ * bản lùi, lý do là an toàn, hoặc phần Hoạt động đã có câu này (bản lưu dựng sau khi có trường này). `checklist`
+ * (`facts.checklist`) cho Biohacking nói theo liều tập (`vùng 2 tuần này 54/180 phút`); vắng thì câu theo tỷ lệ vùng.
  */
 export function morningZoneLine(
   advice: Pick<DayAdvice, "window" | "date" | "sections">,
   zoneGuidance: ZoneGuidance | null | undefined,
   viewedDate: string,
   fallback: boolean,
+  checklist?: TrainingChecklist | null,
 ): string | null {
   if (zoneGuidance == null || fallback || advice.window !== "morning" || advice.date !== viewedDate) return null;
-  const line = zoneGuidanceTodayLine(zoneGuidance);
+  const line = zoneGuidanceTodayLine(zoneGuidance, checklist);
   if (line === null) return null;
   const lead = `Mục tiêu ${TRAINING_GOAL_LABELS[zoneGuidance.goal]}`;
   const training = advice.sections.find((section) => section.kind === "training");

@@ -45,7 +45,7 @@ const TITLE_ID = "khuyen-nghi-tieu-de";
 
 export interface AdviceCardProps {
   advice: DayAdvice;
-  /** `recommendation.facts.zoneGuidance` cho dòng vì sao chọn vùng tim của bản sáng. */
+  /** `recommendation.facts.zoneGuidance` và `checklist` cho dòng vì sao chọn vùng tim của bản sáng. */
   data: Pick<TodayResponse, "scores" | "calibration" | "updatedAt" | "recommendation">;
   /** Ngày đang xem (`?ngay=`) và hôm nay theo giờ Việt Nam. */
   viewedDate: string;
@@ -157,7 +157,8 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, className }:
   const alert = buildAlertBlock(advice.alerts);
   const fallback = fallbackNotice(advice, data.scores.recovery, data.updatedAt, today);
   const { prescription } = advice;
-  const zoneLine = morningZoneLine(advice, data.recommendation.facts.zoneGuidance, viewedDate, fallback !== null);
+  const { zoneGuidance, checklist } = data.recommendation.facts;
+  const zoneLine = morningZoneLine(advice, zoneGuidance, viewedDate, fallback !== null, checklist);
 
   return (
     <section
