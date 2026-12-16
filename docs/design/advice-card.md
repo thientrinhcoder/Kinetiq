@@ -159,6 +159,30 @@ dòng thói quen theo mẫu ở [`habit-impact.md`](habit-impact.md) mục 4.
 
 Giao diện không cắt chữ; vượt giới hạn chỉ làm thẻ cao hơn.
 
+### 4.4 Dòng vùng tim theo mục tiêu thể lực (khung sáng)
+
+Phần Hoạt động của bản sáng có một dòng nói vì sao hôm nay chọn vùng tim này, dựng từ
+`recommendation.facts.zoneGuidance` (`ZoneGuidance`, [`packages/contracts/src/advice.ts`](../../packages/contracts/src/advice.ts))
+bằng `zoneGuidanceTodayLine` của `@kinetiq/scoring`; luật chọn vùng ở [Spec công thức](../health-metrics-formula-spec.md)
+§10.5a, mục tiêu thể lực đặt ở hồ sơ ([`health-profile.md`](health-profile.md) §4.2). Kê bài (mục 6.1) dùng cùng
+`focusZone` nên vùng trong dòng này khớp vùng của kê bài. Dòng là một `lines[i]` thường, nằm cuối phần, mở bằng
+`Mục tiêu {Duy trì | Tăng cường | Biohacking}`:
+
+| `reason` | Câu mẫu |
+|---|---|
+| `base_deficit`, `tempo_deficit`, `hard_deficit` | `Mục tiêu Duy trì: vùng 1–2 tuần này 67%, cần 75%; hôm nay ưu tiên vùng 2` (12/12/2026, số thật). Biohacking thiếu nhóm cao: `…; hôm nay ưu tiên 4 × 4 phút vùng 5`. Nhóm đủ tỷ lệ nhưng thiếu phút: `Mục tiêu Duy trì: vùng 1–2 chưa đủ 75% số phút mục tiêu tuần; hôm nay ưu tiên vùng 2` |
+| Lý do thiếu, tuần chưa có phút (`actualPct = null`) | `Mục tiêu Duy trì: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
+| `yellow` | `Mục tiêu Tăng cường: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh` |
+| `balanced` | `Mục tiêu Biohacking: phân bố vùng tim tuần này đã cân đối, giữ vùng 2` |
+| `recovery`, `load_high` | Không có dòng: dải an toàn và kê bài đã nói việc cần làm |
+
+Khi nào có dòng: khung sáng của đúng ngày đang xem, không phải bản lùi (mục 8.2), `zoneGuidance ≠ null` và lý do không
+phải an toàn. Khung chiều, khung tối và ngày đã qua không có dòng.
+
+Không lặp: bản sáng dựng từ luật đã có sẵn dòng này trong `lines` của phần Hoạt động. Web
+(`morningZoneLine` ở `components/today/advice-logic.ts`) chỉ thêm dòng khi phần Hoạt động chưa có dòng nào mở bằng
+`Mục tiêu {nhãn}`: bản lưu dựng trước khi có `zoneGuidance`, hoặc dòng bị bỏ vì phần đã đủ số dòng tối đa.
+
 ## 5. Khối "Vì sao" (lý do kèm số)
 
 `div data-part="reason"` `flex flex-col gap-1.5 border-l-2 border-border-strong pl-2.5`:

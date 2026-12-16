@@ -7,7 +7,10 @@ chưa gửi thật (E7); `messageText` do BE dựng, thẻ và tin phải cùng 
 
 Ảnh `weekly-summary-402.png`, `-430.png`, `-402-full.png` ở
 [`plans/261215-1908-151-157-e8-recommendations-habit-impact/design/`](../../plans/261215-1908-151-157-e8-recommendations-habit-impact/design/):
-tuần Thứ Hai 07/12 – Chủ Nhật 13/12/2026, **số thật** của admin.
+tuần Thứ Hai 07/12 – Chủ Nhật 13/12/2026, **số thật** của admin. Phút theo vùng tim và khối `Tuần sau nên tập`:
+`weekly-summary-top.png`, `weekly-summary-zones.png` ở
+[`plans/261216-1942-hr-zone-goals-and-guidance/evidence/`](../../plans/261216-1942-hr-zone-goals-and-guidance/evidence/)
+(cùng tuần, dựng lại sau khi phút cường độ tính từ giây vùng tim của buổi tập).
 
 | Trường | Tính từ DB `kinetiq` | Hiển thị |
 |---|---|---|
@@ -15,7 +18,8 @@ tuần Thứ Hai 07/12 – Chủ Nhật 13/12/2026, **số thật** của admin.
 | `averages.sleep` | `scores.sleep` (điểm Kinetiq): 84,09; tuần trước 87,06 | `84 điểm`, `Thấp hơn 3 so với tuần trước (87)` |
 | `averages.hrv` | `daily_metrics.hrv_night_avg_ms`: 55,4; tuần trước 52,86 | `55 ms`, `Cao hơn 2 ms so với tuần trước (53 ms)` |
 | `strainTotal` | Σ `scores.strain` 6 ngày = 44,15 | `44,1` |
-| `intensityWeek` | `null`: 13/12 không có phút vừa, mạnh (Spec §10.5 không cộng 0) | `—`, `Chưa đủ số ngày để tính tổng tuần.` |
+| `intensityWeek` | Phút vùng 2–5 của các buổi tập trong tuần (Spec §10.5): 122, mục tiêu 150; `zones` z1–z5 = 80, 54, 36, 25, 7 | `122/150 phút`, `còn 28 phút`; thanh vùng mục 3a |
+| `zoneGuidance` | Mục tiêu Duy trì; Z1–Z2 66% / 75%, Z3 18% / 20%, Z4–Z5 16% / 5%; `reason = base_deficit` | Khối `Tuần sau nên tập` (mục 3a) |
 | `journalDaysFilled` | 0 (`journal_days` rỗng) | `0/7` |
 | `habits` | `[]` | `Chưa có thói quen nào liên quan rõ.` |
 | `alerts` | `[]` (z HRV 04–06/12 là −1,22, −0,64, −1,11: không đủ ba ngày liền ≤ −1,0; tuần này không mã nào) | `Không có cảnh báo nào.` |
@@ -36,6 +40,7 @@ Chưa có tuần nào (`summaries = []`): không hiện thẻ; dòng Thói quen 
 |---|---|---|
 | Đầu thẻ | `flex justify-between items-start`; trái `h2#tk-tieu-de text-title-3` `Tổng kết tuần` + `p text-footnote text-text-muted` `07/12–13/12/2026 · lưu Chủ Nhật 21:00` (`weekStart`, `weekEnd`, giờ của `generatedAt`); phải hai `IconButton` ghost 44×44 `ChevronLeft`, `ChevronRight`, `-mr-2.5` | `‹`: `aria-label="Tuần trước, 30/11–06/12/2026"`, tắt khi đang ở tuần cũ nhất trong 4 tuần đã tải; `›`: tắt ở tuần mới nhất, `aria-label="Không có tuần sau"` |
 | Dòng số | `dl`; mỗi dòng `div grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 py-2.5 border-t border-border`; `dt text-body text-text-muted`; `dd` số `text-headline text-right tabular-nums`; `dd` so sánh `col-span-2 text-footnote text-text-muted flex gap-1.5` | Mục 3 |
+| Phút theo vùng tim, tuần sau nên tập | Mục 3a; mỗi khối có `border-t border-border py-2.5`, chỉ hiện khi có số | Mục 3a |
 | Thói quen, cảnh báo | `div border-t border-border pt-2.5 flex flex-col gap-1`, hai `h3 text-footnote font-semibold text-text-muted` | Mục 4 |
 
 Đổi tuần là đổi state trong trang (4 tuần đã có trong một lần gọi), không đổi URL; nội dung `animate-fade-in`, vùng
@@ -49,11 +54,41 @@ Chưa có tuần nào (`summaries = []`): không hiện thẻ; dòng Thói quen 
 | Giấc ngủ trung bình | `84 điểm` | `Thấp hơn 3 so với tuần trước (87)` | như trên |
 | HRV trung bình | `55 ms` | `Cao hơn 2 ms so với tuần trước (53 ms)` | như trên |
 | Tổng Strain | `formatNumber(strainTotal, { fractionDigits: 1 })` `text-strain` `44,1` | — | `—` |
-| Phút cường độ | `175/300 phút` | `còn 125 phút` hoặc `đã đạt mục tiêu tuần` | `—`, `Chưa đủ số ngày để tính tổng tuần.` |
+| Phút cường độ | `122/150 phút` (phút vùng 2–5 / mục tiêu trong hồ sơ, mặc định 150) | `còn 28 phút` hoặc `đã đạt mục tiêu tuần` | `—`, `Chưa đủ số ngày để tính tổng tuần.` |
 | Ngày đã ghi nhật ký | `0/7` | — | — |
 
 Chênh lệch tính trên hai số **đã làm tròn** hiển thị (69 − 57 = 12), để người đọc tự trừ ra đúng số. Không tô màu tăng,
 giảm; mũi tên và chữ mang nghĩa.
+
+## 3a. Phút theo vùng tim và tuần sau nên tập
+
+Hai khối nằm giữa dòng số và Thói quen, theo thứ tự dưới đây.
+
+**Phút theo vùng tim** (`div data-part="hr-zones"`): `HrZoneBars` bản `embedded` (bỏ nền và lề thẻ biểu đồ, tiêu đề kiểu
+`h3` của thẻ: `text-footnote font-semibold text-text-muted`), tiêu đề `Phút theo vùng tim`, năm hàng `Vùng 1`…`Vùng 5`
+từ `intensityWeek.zones` (`weeklyZoneTimes`), dòng tổng mặc định `Tổng 3g22p trong năm vùng`, mỗi hàng ghi phút
+(`1g20p`, `54p`, `36p`, `25p`, `7p`). Ẩn khi `intensityWeek = null`, khi `zones` vắng (tổng kết lưu trước khi có trường
+này) hoặc năm vùng đều 0.
+
+**Tuần sau nên tập** (`section aria-labelledby="tk-tuan-sau"`): `h3` `Tuần sau nên tập`; câu `text-body` có
+`HeartPulse` 20px `text-strain` `aria-hidden`, đúng câu của tin Telegram (`zoneGuidanceNextWeekLine`):
+`Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`. Dưới câu là bảng `text-footnote
+tabular-nums` (`caption sr-only` `Tỷ lệ phút theo nhóm vùng tim tuần này so với mục tiêu`):
+
+| Nhóm vùng | Tuần này | Mục tiêu |
+|---|---|---|
+| `Z1–Z2 · nền hiếu khí · nên bù` | `66%` | `75%` |
+| `Z3 · tempo` | `18%` | `20%` |
+| `Z4–Z5 · cường độ cao` | `16%` | `5%` |
+
+- `Tuần này` từ `zoneGuidance.actualPct`, tuần chưa có phút nào (`actualPct = null`) thì `—`; `Mục tiêu` từ `targetPct`
+  theo mục tiêu thể lực (Spec §10.5a).
+- Dấu ` · nên bù` (`font-semibold`) chỉ ở nhóm ứng với lý do thiếu (`base_deficit` → Z1–Z2, `tempo_deficit` → Z3,
+  `hard_deficit` → Z4–Z5); hàng đó nhãn `text`, số tuần này `font-semibold`, các hàng khác nhãn `text-muted`. Lý do
+  khác (`balanced`, `recovery`, `load_high`, `yellow`) không đánh dấu hàng nào. Màu không mang nghĩa: chữ `nên bù` mang.
+- Câu theo lý do: `…: giữ phân bố vùng tim như tuần này` (`balanced`), `…: ưu tiên Z1–Z2 để hồi phục` (an toàn, vàng),
+  `…: bắt đầu bằng các buổi Z2` (chưa có phút), `…: thêm buổi hiệp ngắn Z5; …` (Biohacking thiếu nhóm cao).
+- Ẩn cả khối khi `zoneGuidance` vắng hoặc `null` (tổng kết lưu trước khi có trường này).
 
 ## 4. Thói quen và cảnh báo
 
@@ -92,7 +127,9 @@ Cảnh báo: không có
 Xem trong Kinetiq, mục Nhật ký.
 ```
 
-Khi có đủ dữ liệu, các dòng đổi thành `Phút cường độ 175/300 (còn 125)`, `Thói quen: trong 21 lần uống cà phê, HRV sáng hôm
+Khi có đủ dữ liệu, các dòng đổi thành `Phút cường độ 122/150 (còn 28)`, ngay sau đó `Theo vùng tim: Z1 80 · Z2 54 ·
+Z3 36 · Z4 25 · Z5 7 phút` (khi có `zones`) và `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`
+(khi có `zoneGuidance`), `Thói quen: trong 21 lần uống cà phê, HRV sáng hôm
 sau thấp hơn trung bình 6 ms (21 lần có, 34 lần không)`, `Cảnh báo: Lưu ý HRV thấp 3 ngày liền (09/12, 10/12, 11/12)`.
 Tuần đầu bỏ phần `(tuần trước …)`. Tin không có xét nghiệm, ghi chú tự do hay mục riêng tư. Dấu trừ U+2212.
 

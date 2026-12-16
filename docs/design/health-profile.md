@@ -8,7 +8,7 @@ bước soát. Tệp này không lặp lại hợp đồng dữ liệu, chỉ n�
 |---|---|
 | Trường hồ sơ, giới hạn, ràng buộc hút thuốc | `packages/contracts/src/scores.ts` (`ProfileSchema`, `HEIGHT_CM_RANGE`, `SmokingStatusSchema`, sau khi áp `profile-contract.patch`) |
 | Danh mục 13 chỉ số, đơn vị, giới hạn đọc phiếu, câu đồng ý | [`lab-results-catalog.md`](../lab-results-catalog.md), `packages/contracts/src/lab-results.ts` |
-| Chỉ số nào dùng trường hồ sơ nào | [đặc tả công thức](../health-metrics-formula-spec.md) §3, §5.1, §5.4, §6.1–6.2, §10.5, §15.2 |
+| Chỉ số nào dùng trường hồ sơ nào | [đặc tả công thức](../health-metrics-formula-spec.md) §3, §5.1, §5.4, §6.1–6.2, §10.5, §10.5a, §15.2 |
 | Khung, safe-area, thanh đáy | [`app-frame.md`](app-frame.md) |
 | Token, thành phần, bốn trạng thái dữ liệu, lời văn | [`design-guidelines.md`](../design-guidelines.md) |
 | Chuyển động | [`motion.md`](motion.md) |
@@ -41,7 +41,7 @@ tắc "vàng chỉ cho hồi phục"; chi tiết và các thành phần còn thi
                             └─bấm một dòng─────▶ /toi/xet-nghiem/[id] ──Lưu thay đổi / Xoá kết quả này──▶ /toi/xet-nghiem
 ```
 
-**Vì sao chọn trang riêng, không dùng tấm trượt (sheet) cho biểu mẫu.** Biểu mẫu hồ sơ có sáu điều
+**Vì sao chọn trang riêng, không dùng tấm trượt (sheet) cho biểu mẫu.** Biểu mẫu hồ sơ có tám điều
 khiển và một ô hiện theo điều kiện; biểu mẫu xét nghiệm có tới 40 dòng. Trong PWA trên iOS, bàn phím
 ảo đẩy tấm trượt lên và che nút **Lưu**, còn trang thường cuộn tự nhiên, có nút Quay lại của hệ thống,
 có địa chỉ riêng để QA mở thẳng, và dùng lại mẫu liên kết `‹ Tôi` của `/toi/garmin`. Tấm trượt chỉ dùng
@@ -64,6 +64,9 @@ khớp đặc tả công thức; thẻ và gợi ý dưới ô dùng **cùng m�
 | `heightCm` | Chiều cao | `172 cm` | `Chưa nhập` | Dùng để tính BMI từ cân nặng của lần khám. Sau này dùng cho Tuổi Kinetiq. | BMI của lần khám tự nhập; §15.2 chưa làm (#238) |
 | `sleepNeedBaseMin` | Nhu cầu ngủ | `7g30p` | không bao giờ trống, xem dưới | Dùng để chấm điểm Giấc ngủ và gợi ý giờ đi ngủ. | §5.1, §5.4 |
 | `smokingStatus` + `smokingQuitYear` | Hút thuốc | `Chưa từng hút`, `Đã bỏ từ 2019`, `Đã bỏ`, `Đang hút` | `Chưa nhập` (`unspecified`) | Chưa dùng cho chỉ số nào. Sau này dùng cho Tuổi Kinetiq. | §15.2, chưa làm |
+| `weeklyIntensityGoalMin` | Mục tiêu phút vận động mỗi tuần | `180 phút` | không bao giờ trống: `null` hiện `150 phút` | Tính phút ở vùng tim 2 trở lên trong các buổi tập, từ Thứ Hai tới Chủ Nhật. | §10.5 |
+| `trainingGoal` | Mục tiêu thể lực | `Duy trì`, `Tăng cường`, `Biohacking` | không bao giờ trống: mặc định `Duy trì` | Thẻ: câu mô tả của lựa chọn đang lưu (§4.2). Gợi ý dưới ô: Quyết định khuyến nghị nên tập vùng tim nào trong tuần. | §10.5a |
+| `morningTime` | Giờ đồng bộ và khuyến nghị buổi sáng | `06:25` | không bao giờ trống: mặc định `06:25` | Kinetiq đồng bộ Garmin và gửi khuyến nghị buổi sáng vào giờ này. | lịch đồng bộ, [`database-schema.md`](../database-schema.md) `notification_prefs` |
 
 Nhu cầu ngủ luôn có số vì công thức luôn có nền:
 
@@ -73,6 +76,9 @@ Nhu cầu ngủ luôn có số vì công thức luôn có nền:
 | `null`, có năm sinh, 18–64 tuổi | `7g30p` | `Mặc định theo tuổi.` |
 | `null`, có năm sinh, ≤ 17 tuổi / ≥ 65 tuổi | `8g30p` / `7g00p` | `Mặc định theo tuổi.` |
 | `null`, chưa có năm sinh | `7g30p` | `Mặc định vì chưa có năm sinh.` |
+
+Mục tiêu phút có cùng kiểu câu nguồn đứng trước dòng giải thích: `Bạn tự đặt.` khi có số, `Mặc định theo mức
+tối thiểu của WHO.` khi `null` (giá trị `150 phút`, `DEFAULT_WEEKLY_INTENSITY_GOAL_MIN`).
 
 Ví dụ dòng đầy đủ: **Nhu cầu ngủ** `7g30p` · *Mặc định theo tuổi. Dùng để chấm điểm Giấc ngủ và gợi ý
 giờ đi ngủ.* Tuổi tính theo năm hiện tại giờ Việt Nam (2026 − 1988 = 38 tuổi → 7g30p). Thời lượng qua
@@ -93,14 +99,17 @@ hiện có: `<section aria-labelledby="tieu-de-ho-so-suc-khoe">` nền `surface`
 | Phần | Thành phần, lớp | Nội dung |
 |---|---|---|
 | Đầu thẻ | `div p-4 pb-3` + `CardHeader` | `h2#tieu-de-ho-so-suc-khoe` `text-headline` "Hồ sơ sức khoẻ"; bên phải `Link` tô `buttonVariants({ variant: "ghost", size: "sm" })` biểu tượng `Pencil` chữ **Sửa**, `href="/toi/ho-so"`, `aria-label="Sửa hồ sơ sức khoẻ"` |
-| Mô tả | `p` `text-footnote text-text-muted` mt-1 | "Chỉ bạn sửa được hồ sơ này. Kinetiq dùng nó để tính điểm cho đúng với bạn." |
+| Mô tả | `p` `text-footnote text-text-muted` mt-1 | "Chỉ bạn sửa được hồ sơ này. Kinetiq dùng nó để tính điểm và khuyến nghị cho đúng với bạn." |
 | Lời nhắc khi thiếu | `p` `text-footnote text-text` có biểu tượng `Info` 16px, chỉ hiện khi `birthYear = null` **hoặc** `sex = unspecified` | "Nhập năm sinh và giới tính để điểm Strain và Giấc ngủ chính xác hơn." |
-| Năm dòng | `<dl>` `border-t border-border divide-y divide-border`; mỗi dòng `div px-4 py-3` | Hàng 1: `dt` nhãn `text-body text-text-muted` bên trái, `dd` giá trị `text-headline text-text font-numeric tabular-nums` bên phải (hoặc `Chưa nhập`). Hàng 2: `dd` thứ hai `text-footnote text-text-subtle` là dòng giải thích, xuống dòng tự do |
+| Tám dòng | `<dl>` `border-t border-border divide-y divide-border`; mỗi dòng `div px-4 py-3` | Hàng 1: `dt` nhãn `text-body text-text-muted` bên trái, `dd` giá trị `text-headline text-text font-numeric tabular-nums` bên phải (hoặc `Chưa nhập`). Hàng 2: `dd` thứ hai `text-footnote text-text-subtle` là dòng giải thích, xuống dòng tự do |
 | Dòng liên kết | `ul border-t border-border divide-y divide-border` > hai `li` > `ListRow` | `icon={<Scale />}`, `title="Số đo cơ thể"`, `description="Cân nặng, tỷ lệ mỡ, khối lượng cơ theo từng lần khám"`, `href="/toi/so-do-co-the"` (§12); rồi `icon={<FlaskConical />}`, `title="Kết quả xét nghiệm"`, `description="Nhập tay hoặc chụp phiếu khám"`, `href="/toi/xet-nghiem"` |
 
-Thứ tự năm dòng cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc. Cân nặng không còn ở hồ
+Thứ tự tám dòng cố định: Năm sinh, Giới tính, Chiều cao, Nhu cầu ngủ, Hút thuốc, Mục tiêu phút vận động mỗi
+tuần, Mục tiêu thể lực, Giờ đồng bộ và khuyến nghị buổi sáng; ba dòng cuối luôn có giá trị (ảnh
+`toi-health-profile-card.png` ở
+[`plans/261216-1942-hr-zone-goals-and-guidance/evidence/`](../../plans/261216-1942-hr-zone-goals-and-guidance/evidence/): `150 phút`, `Duy trì`, `06:25`). Cân nặng không còn ở hồ
 sơ: nó đổi theo từng lần khám nên nằm ở **Số đo cơ thể** (§12). Dòng không bấm được (một liên kết **Sửa** cho cả
-thẻ, tránh năm điểm dừng Tab cùng đích).
+thẻ, tránh tám điểm dừng Tab cùng đích).
 
 ### 3.2 Bố cục 402×874
 
@@ -150,8 +159,8 @@ thích về một dòng nên thẻ khoảng 540 pt, kết thúc khoảng y = 705
 
 | Trạng thái | Khi nào | Thể hiện |
 |---|---|---|
-| Đang tải | Lần đầu, chưa có hồ sơ (máy chủ render chậm hoặc client tải lại) | Giữ đầu thẻ thật; năm dòng thay bằng `LoadingState` có `children`: mỗi dòng `Skeleton shape="text"` rộng 40% bên trái + 25% bên phải, dưới là `Skeleton` cao 13px rộng 80%; `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
-| Trống hoàn toàn | Hồ sơ mặc định (mọi trường `null`/`unspecified`) | Không dùng `EmptyState`: vẫn hiện năm dòng với `Chưa nhập`, nhu cầu ngủ `7g30p` "Mặc định vì chưa có năm sinh."; lời nhắc thiếu năm sinh, giới tính hiện |
+| Đang tải | Lần đầu, chưa có hồ sơ (máy chủ render chậm hoặc client tải lại) | Giữ đầu thẻ thật; tám dòng thay bằng `LoadingState` có `children`: mỗi dòng `Skeleton shape="text"` rộng 40% bên trái + 25% bên phải, dưới là `Skeleton` cao 13px rộng 80%; `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
+| Trống hoàn toàn | Hồ sơ mặc định (mọi trường `null`/`unspecified`) | Không dùng `EmptyState`: vẫn hiện tám dòng với `Chưa nhập`, nhu cầu ngủ `7g30p` "Mặc định vì chưa có năm sinh.", ba dòng cuối `150 phút`, `Duy trì`, `06:25`; lời nhắc thiếu năm sinh, giới tính hiện |
 | Có dữ liệu | | Như §3.2 |
 | Lỗi tải | `GET /api/me/profile` lỗi | Thay `dl` bằng `ErrorState layout="section"` `headingLevel={3}`, tiêu đề "Không tải được hồ sơ sức khoẻ", mô tả mặc định, nút **Thử lại**. Nút **Sửa** ẩn (chưa biết giá trị hiện tại). Dòng **Kết quả xét nghiệm** vẫn hiện |
 | Vừa lưu | Quay về từ `/toi/ho-so` với `?da-luu=ho-so` | Dải `role="status"` trên đầu thẻ (trong section), nền `surface-raised`, biểu tượng `CircleCheck` màu `success`, chữ `text` (không dùng nền `recovery-*` cho việc không phải hồi phục): xem §4.5. Gỡ tham số bằng `router.replace` để tải lại không hiện lại |
@@ -192,6 +201,9 @@ Gợi ý (`hint`) dưới mỗi ô là đúng dòng giải thích ở §2.
 | Nhu cầu ngủ | `SelectField` (§9) | Lựa chọn đầu `Mặc định theo tuổi (7g30p)` gửi `null`; nhãn mặc định tính lại theo năm sinh đang nhập. Sau đó 13 mức từ `6g30p` tới `9g30p`, bước 15 phút (390…570). Nếu giá trị đang lưu không chia hết cho 15 (ví dụ 455), thêm lựa chọn `7g35p (đang dùng)` đúng vị trí | không có lỗi (chỉ chọn được giá trị hợp lệ) |
 | Hút thuốc | `ChoiceGroup`, 4 lựa chọn | `Chưa từng hút` (`never`), `Đã bỏ` (`former`), `Đang hút` (`current`), `Chưa trả lời` (`unspecified`) | không có lỗi |
 | Năm bỏ thuốc | `TextField`, **chỉ hiện khi chọn Đã bỏ**, thụt vào dưới lựa chọn `Đã bỏ` (trong cùng `fieldset`) | `inputMode="numeric"`, `maxLength={4}`, không bắt buộc. Gợi ý: "Không bắt buộc. Kinetiq lưu năm bỏ thuốc nên không phải sửa lại mỗi năm." | "Năm bỏ thuốc phải từ 1900 đến 2026." · "Năm bỏ thuốc không được trước năm sinh." |
+| Mục tiêu phút vận động mỗi tuần | `TextField` | `inputMode="numeric"`, `maxLength={5}`, `suffix="phút"`; rỗng gửi `null` (dùng 150). Nhận `1.200` (dấu chấm ngăn nghìn); số lẻ `30,5` là sai. Gợi ý: "Để trống: 150 phút (mức WHO). Tính phút ở vùng tim 2 trở lên trong các buổi tập, từ Thứ Hai tới Chủ Nhật." | Client: "Mục tiêu phút vận động phải là số nguyên từ 30 đến 1.500 phút mỗi tuần." · API 400: "Mục tiêu phút cường độ phải là số nguyên từ 30 đến 1.500 phút mỗi tuần." |
+| Mục tiêu thể lực | `ChoiceGroup`, 3 lựa chọn, mỗi lựa chọn hai dòng (nhãn + mô tả `text-footnote text-text-muted`) | `Duy trì` (`maintain`) "Giữ thể trạng: chủ yếu vùng 2, thêm vùng 3." · `Tăng cường` (`improve`) "80/20: nền vùng 2 và các buổi vùng 4–5." · `Biohacking` (`biohack`) "Nhiều vùng 2, mỗi tuần một buổi vùng 5 kiểu 4 × 4 phút." Gợi ý: "Quyết định khuyến nghị nên tập vùng tim nào trong tuần." | Client không có lỗi; API 400: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking." |
+| Giờ đồng bộ và khuyến nghị buổi sáng | `TextField` `type="time"`, `step={60}` | Giá trị `HH:MM` 00:00–23:59, mặc định `06:25`. Gợi ý: "Kinetiq đồng bộ Garmin và gửi khuyến nghị buổi sáng vào giờ này. Theo giờ Việt Nam." | "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25." (client và API cùng câu) |
 
 Quy tắc gửi (cho `fe-profile`):
 
@@ -208,8 +220,8 @@ Quy tắc gửi (cho `fe-profile`):
 
 | Trạng thái | Thể hiện |
 |---|---|
-| Đang tải giá trị hiện tại | `LoadingState` có `children`: sáu khối `Skeleton shape="block"` cao 76 (nhãn + ô), `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
-| Trống | Ô số trống, giới tính và hút thuốc chọn `Chưa trả lời`, nhu cầu ngủ chọn `Mặc định theo tuổi (7g30p)` |
+| Đang tải giá trị hiện tại | `LoadingState` có `children`: chín khối `Skeleton shape="block"` cao 76 (nhãn + ô), `title` ẩn "Đang tải hồ sơ sức khoẻ…" |
+| Trống | Ô số trống (kể cả mục tiêu phút), giới tính và hút thuốc chọn `Chưa trả lời`, nhu cầu ngủ chọn `Mặc định theo tuổi (7g30p)`, mục tiêu thể lực chọn `Duy trì`, ô giờ `06:25` |
 | Đang lưu | Nút thành `loading` với `loadingText="Đang lưu…"` (`aria-busy`); các ô `readOnly` (không `disabled`, để không nhảy màu); **Huỷ** vẫn bấm được nhưng không huỷ request đã gửi |
 | Lỗi kiểm tra (client hoặc 400) | Trên đầu `Card` một khối `role="alert"` `tabIndex={-1}` nhận focus: biểu tượng `CircleAlert` màu `danger`, chữ `text` "Có 2 ô cần sửa. Hồ sơ của bạn chưa thay đổi." Mỗi ô lỗi có `error` (viền `danger`, biểu tượng, chữ). Khối tóm tắt liệt kê nhãn ô thành liên kết nhảy tới ô (`href="#nam-sinh"`) |
 | Lỗi 503 | `ErrorState layout="banner"` trên đầu `Card`, `role="alert"`, tiêu đề "Hệ thống đang bận", mô tả **đúng câu API**: "Chưa lưu được hồ sơ vì hệ thống tạm chưa tính lại được điểm. Hồ sơ của bạn chưa thay đổi, hãy thử lại sau ít phút." Không có nút trong dải; giữ nguyên mọi giá trị đã nhập, nút **Lưu hồ sơ** dùng để thử lại |
@@ -245,12 +257,19 @@ Quy tắc gửi (cho `fe-profile`):
  │ │     [ 2019                       ] │ │
  │ │ ( ) Đang hút                       │ │
  │ │ ( ) Chưa trả lời                   │ │
+ │ │ Mục tiêu phút vận động mỗi tuần    │ │
+ │ │ [                           phút ] │ │      trống = 150
+ │ │ Mục tiêu thể lực                   │ │
+ │ │ (•) Duy trì / ( ) Tăng cường / ( ) │ │      mỗi lựa chọn nhãn + mô tả
+ │ │     Biohacking                     │ │
+ │ │ Giờ đồng bộ và khuyến nghị buổi …  │ │
+ │ │ [ 06:25                        ◷ ] │ │      type="time"
  │ │ [         Lưu hồ sơ              ] │ │      primary 48
  │ │ [            Huỷ                 ] │ │      ghost 48
- │ └────────────────────────────────────┘ │ ≈1.300 (cuộn)
+ │ └────────────────────────────────────┘ │ ≈1.800 (cuộn)
 ```
 
-Trang cao khoảng 1.300 pt nên cuộn; ở 430×932 không đổi bố cục, chỉ rộng thêm 28. Lề đáy vùng nội dung
+Trang cao khoảng 1.800 pt nên cuộn (ảnh `toi-ho-so-form.png`, `toi-ho-so-validation-error.png`); ở 430×932 không đổi bố cục, chỉ rộng thêm 28. Lề đáy vùng nội dung
 đã có `--tabbar-total + 16px` nên nút **Huỷ** không bị thanh đáy che.
 
 ### 4.5 Dải "vừa lưu" trên `/toi`
@@ -258,7 +277,7 @@ Trang cao khoảng 1.300 pt nên cuộn; ở 430×932 không đổi bố cục, 
 | Trường đã đổi | Câu |
 |---|---|
 | Có ít nhất một trong năm sinh, giới tính, cân nặng, nhu cầu ngủ | "Đã lưu hồ sơ sức khoẻ. Kinetiq đang tính lại điểm 28 ngày gần nhất, có thể mất vài phút." |
-| Chỉ chiều cao hoặc hút thuốc | "Đã lưu hồ sơ sức khoẻ." |
+| Chỉ chiều cao, hút thuốc, mục tiêu phút, mục tiêu thể lực hoặc giờ buổi sáng | "Đã lưu hồ sơ sức khoẻ." (ba trường sau chỉ đổi khuyến nghị và lịch, không tính lại điểm) |
 
 Biết nhóm nào đã đổi bằng tham số `?da-luu=ho-so&tinh-lai=1` (trang sửa biết trường nào đã gửi). Dải có
 nút `IconButton` `X` nhãn "Đóng thông báo" để ẩn.
