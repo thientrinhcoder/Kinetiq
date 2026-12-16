@@ -41,7 +41,15 @@ export interface HrZoneBarsProps {
   headingLevel?: ChartHeadingLevel;
   /** Chọn sẵn một vùng (1–5) cho ảnh chụp trang mẫu; màn thật không truyền. */
   demoSelected?: number;
+  /**
+   * Nằm lồng trong một thẻ khác (tổng kết tối, tổng kết tuần): bỏ nền và lề của thẻ biểu đồ, tiêu đề theo kiểu
+   * tiêu đề mục `text-footnote` của thẻ chứa.
+   */
+  embedded?: boolean;
 }
+
+const EMBEDDED_FIGURE = "bg-transparent p-0";
+const EMBEDDED_TITLE = "text-footnote font-semibold text-text-muted";
 
 /** Khoảng nhịp của vùng `zone` (1–5) từ năm mốc dưới: vùng n là mốc n tới mốc n+1 − 1; vùng 5 từ mốc 5. */
 export function zoneBpmRange(floors: ReadonlyArray<number> | null | undefined, zone: number): string | null {
@@ -63,19 +71,21 @@ export function HrZoneBars({
   id,
   headingLevel = 3,
   demoSelected,
+  embedded = false,
 }: HrZoneBarsProps) {
+  const figureClass = embedded ? EMBEDDED_FIGURE : undefined;
   const heading = title ?? TITLES[kind];
   const idBase = id ?? (kind === "hr" ? "vung-nhip-tim" : "vung-cong-suat");
   const ids = chartIds(idBase);
   const header = (
-    <ChartTitle id={ids.title} level={headingLevel}>
+    <ChartTitle id={ids.title} level={headingLevel} className={embedded ? EMBEDDED_TITLE : undefined}>
       {heading}
     </ChartTitle>
   );
 
   if (unsupported) {
     return (
-      <ChartFigure chart="hr-zones" state="unsupported" idBase={idBase} summary={`${heading}: thiết bị không hỗ trợ.`}>
+      <ChartFigure className={figureClass} chart="hr-zones" state="unsupported" idBase={idBase} summary={`${heading}: thiết bị không hỗ trợ.`}>
         {header}
         <ChartStateBlock
           height={BODY_HEIGHT}
@@ -89,7 +99,7 @@ export function HrZoneBars({
 
   if (error) {
     return (
-      <ChartFigure chart="hr-zones" state="error" idBase={idBase} summary={`${heading}: không tải được dữ liệu.`}>
+      <ChartFigure className={figureClass} chart="hr-zones" state="error" idBase={idBase} summary={`${heading}: không tải được dữ liệu.`}>
         {header}
         <ChartErrorBlock height={BODY_HEIGHT} />
       </ChartFigure>
@@ -99,7 +109,7 @@ export function HrZoneBars({
   if (loading) {
     const loadingTitle = `Đang tải ${heading.toLowerCase()}…`;
     return (
-      <ChartFigure chart="hr-zones" state="loading" idBase={idBase} summary={loadingTitle}>
+      <ChartFigure className={figureClass} chart="hr-zones" state="loading" idBase={idBase} summary={loadingTitle}>
         {header}
         <LoadingState title={loadingTitle} className="flex flex-col" style={{ height: BODY_HEIGHT }}>
           <span className="mb-3 flex h-12 flex-col justify-center gap-2">
@@ -121,7 +131,7 @@ export function HrZoneBars({
   if (zones === null || zones.length === 0) {
     const noun = kind === "hr" ? "vùng nhịp tim" : "vùng công suất";
     return (
-      <ChartFigure chart="hr-zones" state="empty" idBase={idBase} summary={`${heading}: không có dữ liệu.`}>
+      <ChartFigure className={figureClass} chart="hr-zones" state="empty" idBase={idBase} summary={`${heading}: không có dữ liệu.`}>
         {header}
         <ChartStateBlock height={BODY_HEIGHT} icon={<HeartPulse strokeWidth={1.75} />} title={`Không có dữ liệu ${noun}`} />
       </ChartFigure>
@@ -142,7 +152,7 @@ export function HrZoneBars({
   });
 
   return (
-    <ChartFigure chart="hr-zones" state="full" idBase={idBase} summary={describeZones(kind, zones)}>
+    <ChartFigure className={figureClass} chart="hr-zones" state="full" idBase={idBase} summary={describeZones(kind, zones)}>
       <figcaption className="flex min-w-0 flex-col gap-3">{header}</figcaption>
       <ZoneRows kind={kind} rows={rows} defaultTitle={`Tổng ${formatDuration(total)} trong năm vùng`} demoSelected={demoSelected} />
     </ChartFigure>

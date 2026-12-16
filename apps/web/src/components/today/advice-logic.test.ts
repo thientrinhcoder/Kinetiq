@@ -1,6 +1,7 @@
 import type { DayAdvice, TrainingPrescription } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import {
+  activityZoneCaption,
   adviceHeading,
   adviceWindowAt,
   eveningStrainCaption,
@@ -9,6 +10,7 @@ import {
   formatTargetStrain,
   intensityWeekCaption,
   journalNotice,
+  morningZoneLine,
   openWindowsAt,
   parseKhungParam,
   prescriptionTitle,
@@ -270,5 +272,58 @@ describe("tổng kết ngày", () => {
     expect(journalNotice("missing", "last-night")).toMatchObject({ kind: "prompt", title: "Chưa ghi nhật ký hôm qua" });
     expect(journalNotice("missing", "past")).toMatchObject({ kind: "line", text: "Chưa ghi nhật ký ngày này." });
     expect(journalNotice("filled", "today")).toMatchObject({ kind: "line", text: "Đã ghi nhật ký hôm nay." });
+  });
+});
+
+describe("vùng tim trong thẻ khuyến nghị", () => {
+  const training = { kind: "training" as const, title: "Hoạt động", lines: ["Đi bộ 60–75 phút vùng 2 (119–138 nhịp/phút)"], reason: { text: "x", figures: [] } };
+  const morning = { window: "morning" as const, date: "2026-12-12", sections: [training] };
+  const maintain = {
+    goal: "maintain" as const,
+    targetPct: { easy: 75, tempo: 20, hard: 5 },
+    actualPct: { easy: 67, tempo: 21, hard: 12 },
+    focusZone: 2 as const,
+    reason: "base_deficit" as const,
+  };
+
+  it("bản sáng của ngày đang xem có dòng mục tiêu (số thật 12/12/2026)", () => {
+    expect(morningZoneLine(morning, maintain, "2026-12-12", false)).toBe(
+      "Mục tiêu Duy trì: vùng 1–2 tuần này 67%, cần 75%; hôm nay ưu tiên vùng 2",
+    );
+  });
+
+  it("dải vàng giữ vùng 2; Biohacking thiếu cường độ cao gợi ý 4 × 4 phút vùng 5", () => {
+    expect(morningZoneLine(morning, { ...maintain, reason: "yellow" }, "2026-12-12", false)).toBe(
+      "Mục tiêu Duy trì: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh",
+    );
+    const biohack = {
+      goal: "biohack" as const,
+      targetPct: { easy: 80, tempo: 5, hard: 15 },
+      actualPct: { easy: 90, tempo: 6, hard: 4 },
+      focusZone: 5 as const,
+      reason: "hard_deficit" as const,
+    };
+    expect(morningZoneLine(morning, biohack, "2026-12-12", false)).toBe(
+      "Mục tiêu Biohacking: vùng 4–5 tuần này 4%, cần 15%; hôm nay ưu tiên 4 × 4 phút vùng 5",
+    );
+  });
+
+  it("không có dòng khi: thiếu zoneGuidance, lý do an toàn, bản lùi, khung khác, ngày khác, đã có sẵn", () => {
+    expect(morningZoneLine(morning, undefined, "2026-12-12", false)).toBeNull();
+    expect(morningZoneLine(morning, null, "2026-12-12", false)).toBeNull();
+    expect(morningZoneLine(morning, { ...maintain, focusZone: 1, reason: "recovery" }, "2026-12-12", false)).toBeNull();
+    expect(morningZoneLine(morning, { ...maintain, reason: "load_high" }, "2026-12-12", false)).toBeNull();
+    expect(morningZoneLine(morning, maintain, "2026-12-12", true)).toBeNull();
+    expect(morningZoneLine({ ...morning, window: "training" }, maintain, "2026-12-12", false)).toBeNull();
+    expect(morningZoneLine(morning, maintain, "2026-12-13", false)).toBeNull();
+    const already = { ...morning, sections: [{ ...training, lines: [...training.lines, "Mục tiêu Duy trì: đã có"] }] };
+    expect(morningZoneLine(already, maintain, "2026-12-12", false)).toBeNull();
+  });
+
+  it("phút vùng 2+ của một buổi; buổi không có số vùng thì không thêm chữ", () => {
+    const boxing = { label: "Boxing", sport: "boxing", startTime: "18:24", durationMin: 67, strain: 12.6 };
+    expect(activityZoneCaption({ ...boxing, hrZones: { z1: 8, z2: 21, z3: 17, z4: 14, z5: 7 } })).toBe("59p vùng 2+");
+    expect(activityZoneCaption({ ...boxing, hrZones: null })).toBeNull();
+    expect(activityZoneCaption(boxing)).toBeNull();
   });
 });
