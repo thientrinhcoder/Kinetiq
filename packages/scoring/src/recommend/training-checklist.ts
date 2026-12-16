@@ -146,7 +146,9 @@ export function trainingChecklist(input: TrainingChecklistInput): TrainingCheckl
   });
 
   const vo2 = vo2Trend(input.vo2Max, input.date);
-  return { goal: input.goal, weekStart, items, vo2max: { value: vo2.last?.value ?? null, trend: vo2.trend } };
+  // Garmin ghi VO2 max một chữ số thập phân; làm tròn để số hiển thị (`54,5`) có nguyên văn trong bảng kiểm.
+  const value = vo2.last === null ? null : Math.round(vo2.last.value * 10) / 10;
+  return { goal: input.goal, weekStart, items, vo2max: { value, trend: vo2.trend } };
 }
 
 /** Mục `code` của bảng kiểm; `undefined` khi mục tiêu thể lực không có mục đó. */
