@@ -142,6 +142,13 @@ function sleepIsWorstComponent(input: RecommendInput): boolean | null {
   return others.every((z) => zSleep <= z);
 }
 
+/** Phút cường độ tuần của facts: chỉ là số đếm từ vùng tim buổi tập, không phụ thuộc dải Hồi phục. */
+function intensityWeekFacts(week: RecommendInput["intensityWeek"]): RecommendationFacts["intensityWeek"] {
+  if (week === null) return null;
+  const { weekStart, goalMin, doneMin, zones } = week;
+  return { weekStart, goalMin, doneMin, remainingMin: Math.max(0, goalMin - doneMin), ...(zones === undefined ? {} : { zones: { ...zones } }) };
+}
+
 export function recommend(input: RecommendInput): Recommendation {
   validate(input);
   const { alerts, skipped: alertSkipped } = evaluateAlerts({
@@ -166,7 +173,7 @@ export function recommend(input: RecommendInput): Recommendation {
     sleepDebtMin: input.sleepDebtMin,
     sleepConsistency: input.sleepConsistency,
     bedtime: input.bedtime,
-    intensityWeek: null,
+    intensityWeek: intensityWeekFacts(input.intensityWeek),
     waterMl: null,
     topSport28d: input.topSport28d,
     skipped,
@@ -271,9 +278,8 @@ export function recommend(input: RecommendInput): Recommendation {
   let intensityWeek: RecommendationFacts["intensityWeek"] = null;
   if (input.intensityWeek === null) skipped.push({ rule: "intensity_goal", reason: SKIPPED_REASONS.intensityGoal });
   else {
-    const { weekStart, goalMin, doneMin, zones } = input.intensityWeek;
-    const remainingMin = Math.max(0, goalMin - doneMin);
-    intensityWeek = { weekStart, goalMin, doneMin, remainingMin, ...(zones === undefined ? {} : { zones: { ...zones } }) };
+    intensityWeek = intensityWeekFacts(input.intensityWeek)!;
+    const { goalMin, remainingMin } = intensityWeek;
     if (remainingMin > 0) {
       const holdBack = HOLD_BACK_DRIVERS.has(driver);
       items.push({

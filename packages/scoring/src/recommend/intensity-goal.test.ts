@@ -161,6 +161,14 @@ describe("recommend: phút theo vùng tim và vùng nên tập", () => {
     expect(recommend(input({ recovery: null, sleepScore: null })).facts.zoneGuidance).toBeNull();
   });
 
+  it("chưa có Hồi phục: facts vẫn giữ phút vùng tim tuần nhưng không thêm dòng gợi ý bù", () => {
+    const r = recommend(input({ recovery: null, sleepScore: null, intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 59, zones } }));
+    expect(r.status).toBe("insufficient_data");
+    expect(r.facts.intensityWeek).toEqual({ weekStart: "2026-12-07", goalMin: 150, doneMin: 59, remainingMin: 91, zones });
+    expect(r.items.some((i) => i.text.includes("cường độ"))).toBe(false);
+    expect(() => RecommendationSchema.parse(r)).not.toThrow();
+  });
+
   it("lỗi: phút vùng âm ném RangeError", () => {
     const bad = { ...zones, z3: -1 };
     expect(() => recommend(input({ intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 0, zones: bad } }))).toThrow(RangeError);
