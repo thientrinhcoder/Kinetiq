@@ -1,6 +1,6 @@
 // Đầu vào và chữ ký của `recommend()` (Spec §10). Hàm thuần, không I/O: cùng đầu vào cho cùng kết quả.
 // Kết quả là `Recommendation` của `@kinetiq/contracts`; câu tiếng Việt dựng theo mẫu cố định từ `facts`.
-import type { EnergyDay, Recommendation, RecoveryZone, StressDay } from "@kinetiq/contracts";
+import type { EnergyDay, HrZoneMinutes, Recommendation, RecoveryZone, StressDay, TrainingGoal } from "@kinetiq/contracts";
 import type { BaselineStats, LoadBand } from "../types.js";
 
 /** Một điểm của chuỗi ba ngày gần nhất cho cảnh báo §9; `null` khi ngày đó thiếu số đo. */
@@ -57,10 +57,13 @@ export interface RecommendInput {
   bedtime: string | null;
 
   /**
-   * Phút cường độ của tuần Garmin (thứ Hai–Chủ nhật) chứa `date`, tính tới hết `date`: `doneMin` = Σ (phút vừa +
-   * 2 × phút mạnh); `null` khi thiếu mục tiêu hoặc thiếu số của một ngày trong tuần.
+   * Phút cường độ của tuần Thứ Hai–Chủ nhật chứa `date`, tính tới hết `date`: `doneMin` = round(Σ giây vùng 2–5 của
+   * các buổi tập / 60); `goalMin` là mục tiêu trong hồ sơ (chưa đặt thì 150); `zones` là phút từng vùng của cùng các
+   * buổi. `null` thì bỏ luật §10.5 và ghi `facts.skipped`.
    */
-  intensityWeek: { weekStart: string; goalMin: number; doneMin: number } | null;
+  intensityWeek: { weekStart: string; goalMin: number; doneMin: number; zones?: HrZoneMinutes } | null;
+  /** Mục tiêu thể lực trong hồ sơ; vắng thì `maintain`. Quyết định vùng tim ở dải xanh (`facts.zoneGuidance`). */
+  trainingGoal?: TrainingGoal;
 
   /** Cân nặng, kg; `null` thì bỏ dòng nước và ghi vào `facts.skipped`. */
   weightKg: number | null;

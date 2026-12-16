@@ -1,6 +1,6 @@
 // Mẫu câu tiếng Việt cố định của khuyến nghị (Spec §10) và định dạng số kiểu Việt Nam
 // (`10,5`, `2.550 ml`, `14:45`, `7g30p`, `58 → 49 ms`). Không sinh câu từ nguồn khác: trợ lý AI chỉ viết lời từ `facts`.
-import type { RecommendationDriver } from "@kinetiq/contracts";
+import type { RecommendationDriver, TrainingGoal, ZoneGuidance } from "@kinetiq/contracts";
 import { ALERTS } from "../params/v1.js";
 import { RECOMMEND } from "./params.js";
 
@@ -67,9 +67,21 @@ export const TRAINING = {
   illness: () => "Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn",
   red: () => `Đi bộ 30 phút vùng 1, giãn cơ ${recovery.stretchMin} phút`,
   yellow: () => "Vùng 2, 30–45 phút, hoặc sức mạnh nhẹ",
-  green: (sport: string | null) => {
+  /** Dải xanh: theo vùng `zoneGuidance.focusZone` (mặc định vùng 4 như trước khi có mục tiêu thể lực). */
+  green: (sport: string | null, focusZone: number = 4) => {
     const name = sportName(sport);
-    return `Vùng 4–5 ${name === null ? "theo môn quen" : `môn ${name}`} hoặc sức mạnh nặng`;
+    const { count, workMin, restMin } = RECOMMEND.zoneGuidance.intervals;
+    switch (focusZone) {
+      case 1:
+      case 2:
+        return "Vùng 2 dài 60–75 phút để xây nền hiếu khí";
+      case 3:
+        return `Vùng 3 tempo 30–45 phút ${name === null ? "theo môn quen" : `môn ${name}`}`;
+      case 5:
+        return `Vùng 5: ${count} hiệp × ${workMin} phút, nghỉ ${restMin} phút giữa hiệp`;
+      default:
+        return `Vùng 4 ${name === null ? "theo môn quen" : `môn ${name}`} hoặc sức mạnh nặng`;
+    }
   },
   greenHighLoad: () => "Vùng 2 dài thay vì cường độ cao",
   strainStreak: () => "Chèn ngày nhẹ, vùng 1–2 hoặc giãn cơ",
@@ -101,7 +113,7 @@ export const nutritionItem = (waterMl: number | null): string | null =>
   waterMl === null ? null : `Uống khoảng ${fmtInt(waterMl)} ml nước`;
 
 /**
- * Mục tiêu phút cường độ tuần của Garmin (§10.5). `sessions` là kế hoạch buổi vùng 2 bù phần thiếu, `null` khi
+ * Mục tiêu phút cường độ tuần (§10.5): phút ở vùng 2–5 của buổi tập, mục tiêu trong hồ sơ (mặc định 150). `sessions` là kế hoạch buổi vùng 2 bù phần thiếu, `null` khi
  * không bù được trong số ngày còn lại; `holdBack` là hôm nay chưa nên bù cường độ (dải đỏ, ốm, cảnh báo, chuỗi Strain cao).
  */
 export function intensityGoalItem(
@@ -139,5 +151,86 @@ export const SKIPPED_REASONS = {
   load: "Chưa có tải 7/28 ngày",
   target: "Chưa có Strain mục tiêu",
   sleepScore: "Chưa có điểm Giấc ngủ",
-  intensityGoal: "Chưa có mục tiêu phút cường độ tuần của Garmin hoặc thiếu số phút của một ngày trong tuần",
+  intensityGoal: "Chưa có phút cường độ của tuần",
 };
+
+/** Tên mục tiêu thể lực hiển thị. */
+export const TRAINING_GOAL_LABELS: Record<TrainingGoal, string> = {
+  maintain: "Duy trì",
+  improve: "Tăng cường",
+  biohack: "Biohacking",
+};
+
+/** Tên nhóm vùng tim: nền vùng 1–2, tempo vùng 3, cường độ cao vùng 4–5. */
+const GROUP_LABELS = { easy: "vùng 1–2", tempo: "vùng 3", hard: "vùng 4–5" } as const;
+/**
+ * Tên nhóm vùng trong tin tổng kết tuần, cùng cách gọi với dòng `Theo vùng tim: Z1 …`; số vùng dính chữ `Z` nên không
+ * bị đọc thành số đo (mọi số trong tin phải có trong tổng kết).
+ */
+const GROUP_LABELS_SHORT = { easy: "Z1–Z2", tempo: "Z3", hard: "Z4–Z5" } as const;
+
+/** Nhóm vùng ứng với lý do thiếu; `null` với lý do khác. */
+const deficitGroup = (reason: ZoneGuidance["reason"]): keyof typeof GROUP_LABELS | null =>
+  reason === "base_deficit" ? "easy" : reason === "tempo_deficit" ? "tempo" : reason === "hard_deficit" ? "hard" : null;
+
+/** Việc nên tập cho vùng `focusZone`: `vùng 2`, hay buổi 4 × 4 phút vùng 5. */
+function focusText(focusZone: number): string {
+  const { count, workMin } = RECOMMEND.zoneGuidance.intervals;
+  return focusZone === 5 ? `${count} × ${workMin} phút vùng 5` : `vùng ${focusZone}`;
+}
+
+/**
+ * Phần so sánh với mục tiêu; `null` khi không có lý do thiếu. Nhóm có tỷ lệ dưới mục tiêu: `vùng 3 tuần này 6%, cần 20%`.
+ * Nhóm đã đủ tỷ lệ nhưng thiếu phút (đầu tuần, tập ít): `vùng 1–2 chưa đủ 75% số phút mục tiêu tuần`, vì phút mục tiêu
+ * của nhóm tính trên mục tiêu phút tuần.
+ */
+function deficitText(g: ZoneGuidance, labels: Record<keyof typeof GROUP_LABELS, string> = GROUP_LABELS): string | null {
+  const group = deficitGroup(g.reason);
+  if (group === null) return null;
+  const target = g.targetPct[group];
+  const actual = g.actualPct === null ? 0 : g.actualPct[group];
+  if (actual < target) return `${labels[group]} tuần này ${fmtInt(actual)}%, cần ${fmtInt(target)}%`;
+  return `${labels[group]} chưa đủ ${fmtInt(target)}% số phút mục tiêu tuần`;
+}
+
+/**
+ * Dòng vùng tim theo mục tiêu thể lực của bản sáng, ví dụ `Mục tiêu Duy trì: vùng 1–2 tuần này 60%, cần 75%; hôm nay
+ * ưu tiên vùng 2`. `null` khi lý do là an toàn (ốm, cảnh báo, dải đỏ, tải cao): dòng kê bài đã nói việc cần làm.
+ */
+export function zoneGuidanceTodayLine(g: ZoneGuidance): string | null {
+  const lead = `Mục tiêu ${TRAINING_GOAL_LABELS[g.goal]}`;
+  switch (g.reason) {
+    case "recovery":
+    case "load_high":
+      return null;
+    case "yellow":
+      return `${lead}: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh`;
+    case "balanced":
+      return `${lead}: phân bố vùng tim tuần này đã cân đối, giữ vùng 2`;
+    default: {
+      if (g.actualPct === null) return `${lead}: tuần này chưa có phút tập, bắt đầu bằng vùng 2`;
+      return `${lead}: ${deficitText(g)}; hôm nay ưu tiên ${focusText(g.focusZone)}`;
+    }
+  }
+}
+
+/**
+ * Câu khuyên vùng tim cho tuần sau của tổng kết tuần, ví dụ `Tuần sau (mục tiêu Duy trì): thêm buổi Z3; Z3 tuần này
+ * 12%, cần 20%`. Vùng viết dạng `Z3` như dòng phút theo vùng của tin; số phần trăm lấy từ `zoneGuidance` đã lưu.
+ */
+export function zoneGuidanceNextWeekLine(g: ZoneGuidance): string {
+  const lead = `Tuần sau (mục tiêu ${TRAINING_GOAL_LABELS[g.goal]})`;
+  switch (g.reason) {
+    case "recovery":
+    case "load_high":
+    case "yellow":
+      return `${lead}: ưu tiên Z1–Z2 để hồi phục`;
+    case "balanced":
+      return `${lead}: giữ phân bố vùng tim như tuần này`;
+    default: {
+      if (g.actualPct === null) return `${lead}: bắt đầu bằng các buổi Z2`;
+      const focus = g.focusZone === 5 ? "hiệp ngắn Z5" : `Z${g.focusZone}`;
+      return `${lead}: thêm buổi ${focus}; ${deficitText(g, GROUP_LABELS_SHORT)}`;
+    }
+  }
+}

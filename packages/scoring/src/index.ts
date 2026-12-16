@@ -33,4 +33,14 @@ export * from "./habit-impact.js";
 export * from "./habit-impact-copy.js";
 export * from "./algo-version-pick.js";
 export * from "./recommend/advice.js";
-export { fmt1, fmtDuration, fmtInt, fmtSeries } from "./recommend/copy.js";
+export * from "./recommend/hr-zone-minutes.js";
+export * from "./recommend/zone-guidance.js";
+export {
+  fmt1,
+  fmtDuration,
+  fmtInt,
+  fmtSeries,
+  TRAINING_GOAL_LABELS,
+  zoneGuidanceNextWeekLine,
+  zoneGuidanceTodayLine,
+} from "./recommend/copy.js";

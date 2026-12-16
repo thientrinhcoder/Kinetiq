@@ -64,6 +64,9 @@ export const PRESCRIPTION_COPY = {
     red: `, sau đó giãn cơ ${RECOMMEND.recovery.stretchMin} phút`,
     strainStreak: ": ngày nhẹ sau chuỗi Strain cao",
     longZone2: " thay vì cường độ cao",
+    base: " để xây nền hiếu khí",
+    tempo: ", nhịp đều ở mức tempo",
+    intervals: `: ${RECOMMEND.zoneGuidance.intervals.count} hiệp × ${RECOMMEND.zoneGuidance.intervals.workMin} phút, nghỉ ${RECOMMEND.zoneGuidance.intervals.restMin} phút giữa hiệp`,
   },
   /** Khung `training` khi Strain đã đạt trần mục tiêu. */
   targetReached: "Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút",

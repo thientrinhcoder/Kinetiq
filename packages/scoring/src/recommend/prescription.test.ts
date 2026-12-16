@@ -80,3 +80,36 @@ describe("prescribeTraining: lỗi và bản lùi", () => {
     expect(remainingStrain({ min: null, max: 8 }, 9)).toBe(0);
   });
 });
+
+describe("prescribeTraining: dải xanh theo vùng của mục tiêu thể lực", () => {
+  it("vùng 2: buổi vùng 2 dài 60–75 phút để xây nền", () => {
+    const p = prescribeTraining(base({ focusZone: 2 }))!;
+    expect(p.intensity).toEqual({ mode: "hr", zone: 2, bpm: { min: 120, max: 140 } });
+    expect(p.durationMin).toEqual({ min: 60, max: 75 });
+    expect(p.label).toBe("Chạy bộ 60–75 phút vùng 2 (120–140 nhịp/phút) để xây nền hiếu khí");
+  });
+  it("vùng 3: tempo 30–45 phút", () => {
+    const p = prescribeTraining(base({ focusZone: 3 }))!;
+    expect(p.intensity.zone).toBe(3);
+    expect(p.label).toBe("Chạy bộ 30–45 phút vùng 3 (140–160 nhịp/phút), nhịp đều ở mức tempo");
+  });
+  it("vùng 4 hoặc chưa có vùng: buổi chất lượng vùng 4 như trước", () => {
+    expect(prescribeTraining(base({ focusZone: 4 }))!.label).toBe("Chạy bộ 45–60 phút vùng 4 (160–175 nhịp/phút)");
+    expect(prescribeTraining(base({ focusZone: null }))!.label).toBe("Chạy bộ 45–60 phút vùng 4 (160–175 nhịp/phút)");
+  });
+  it("vùng 5: 4 hiệp × 4 phút; môn quen là sức mạnh thì đạp xe", () => {
+    const p = prescribeTraining(base({ focusZone: 5 }))!;
+    expect(p.intensity.zone).toBe(5);
+    expect(p.label).toBe("Chạy bộ 40–45 phút vùng 5 (175–188 nhịp/phút): 4 hiệp × 4 phút, nghỉ 3 phút giữa hiệp");
+    expect(prescribeTraining(base({ focusZone: 5, topSport28d: "strength_training" }))!.sport).toBe("cycling");
+  });
+  it("vùng của mục tiêu chỉ áp ở dải xanh: dải vàng vẫn vùng 2, 30–45 phút", () => {
+    const p = prescribeTraining(base({ driver: "recovery_yellow", recoveryZone: "yellow", focusZone: 5 }))!;
+    expect(p.intensity.zone).toBe(2);
+    expect(p.durationMin).toEqual({ min: 30, max: 45 });
+  });
+  it("lỗi: vùng 0 hoặc 6 ném RangeError", () => {
+    expect(() => prescribeTraining(base({ focusZone: 0 }))).toThrow(RangeError);
+    expect(() => prescribeTraining(base({ focusZone: 6 }))).toThrow(RangeError);
+  });
+});

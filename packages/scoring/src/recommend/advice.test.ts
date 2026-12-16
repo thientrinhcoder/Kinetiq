@@ -208,6 +208,23 @@ describe("buildAdvice: khung training", () => {
   it.todo("thai kỳ, Strain đã đạt 9: chip Strain mục tiêu ≤ 10,0, còn thiếu 1,0; đạt 10 thì đổi sang giãn cơ");
 });
 
+describe("buildAdvice: vùng tim theo mục tiêu thể lực", () => {
+  const week = { weekStart: "2026-12-07", goalMin: 150, doneMin: 140, zones: { z1: 40, z2: 120, z3: 10, z4: 8, z5: 2 } };
+
+  it("dải xanh: kê buổi vùng 3 tempo và thêm dòng vùng tim của mục tiêu", () => {
+    const a = buildAdvice(adviceInput({}, { intensityWeek: week, trainingGoal: "maintain" }));
+    const training = a.sections[0]!;
+    expect(a.prescription?.intensity.zone).toBe(3);
+    expect(training.lines[0]).toBe("Chạy bộ 30–45 phút vùng 3 (138–151 nhịp/phút), nhịp đều ở mức tempo");
+    expect(training.lines).toContain("Mục tiêu Duy trì: vùng 3 tuần này 6%, cần 20%; hôm nay ưu tiên vùng 3");
+  });
+
+  it("dải đỏ: không có dòng vùng tim theo mục tiêu", () => {
+    const a = buildAdvice(adviceInput({}, { intensityWeek: week, recovery: { value: 25, zone: "red" } }));
+    expect(a.sections[0]!.lines.some((l) => l.startsWith("Mục tiêu"))).toBe(false);
+  });
+});
+
 describe("buildAdvice: khung evening", () => {
   const evening = (patch: Partial<BuildAdviceInput> = {}) =>
     buildAdvice(
@@ -244,6 +261,27 @@ describe("buildAdvice: khung evening", () => {
     expect(eveningHeadline(13.9, { min: 13.7, max: 16.7 }, true)).toBe("Strain 13,9, đúng mục tiêu");
     expect(eveningHeadline(17.4, { min: 13.7, max: 16.7 }, true)).toBe("Strain 17,4, trên mục tiêu 16,7");
     expect(eveningHeadline(null, null, true)).toBe("Chưa có Strain hôm nay");
+  });
+
+  it("phút theo vùng tim của ngày và của từng buổi đi vào tổng kết; thiếu thì null", () => {
+    const zones = { z1: 58, z2: 15, z3: 8, z4: 1, z5: 0 };
+    const a = evening({
+      evening: {
+        strain: 11.2,
+        steps: 6442,
+        stressAvg: 47.3,
+        energyNow: 34,
+        activities: [
+          { name: "Strength Training", sport: "strength_training", startTime: "09:17", durationMin: 93, strain: 8.2, hrZones: zones },
+          { name: null, sport: "walking", startTime: "17:30", durationMin: 17, strain: null },
+        ],
+        hrZones: zones,
+        journal: "missing",
+      },
+    });
+    expect(a.summary?.hrZones).toEqual(zones);
+    expect(a.summary?.activities.map((x) => x.hrZones)).toEqual([zones, null]);
+    expect(evening().summary?.hrZones).toBeNull();
   });
 
   it.todo("tên buổi trống thì dùng tên môn tiếng Việt, môn lạ thì mã môn");

@@ -48,6 +48,10 @@ const reading = (date: string, hrvMs: number, restingHrBpm: number, respirationB
 });
 
 /** Người khoẻ: xanh, ACWR 1,05, đủ dữ liệu, không cảnh báo. */
+/** Phút theo vùng tim của tuần trong ca gốc: vùng 2–5 cộng 204 phút. */
+const BASE_ZONES = { z1: 40, z2: 180, z3: 20, z4: 4, z5: 0 };
+
+
 function base(): RecommendInput {
   return {
     date: DATE,
@@ -68,7 +72,9 @@ function base(): RecommendInput {
     sleepDebtMin: 25,
     sleepConsistency: 86,
     bedtime: "22:30",
-    intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204 },
+    // Tăng cường, vùng 4–5 mới 4 phút: dải xanh kê buổi chất lượng vùng 4.
+    intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204, zones: BASE_ZONES },
+    trainingGoal: "improve",
     weightKg: 70,
     exerciseHoursToday: 1,
     topSport28d: "running",
@@ -164,7 +170,7 @@ const CASES: Case[] = [
   {
     name: "10.2 dòng 4: xanh, ACWR ≤ 1,3, môn chạy bộ",
     input: base(),
-    expect: { driver: "recovery_green", target: { min: 11.9, max: 14.9 }, items: ["Vùng 4–5 môn chạy bộ"] },
+    expect: { driver: "recovery_green", target: { min: 11.9, max: 14.9 }, items: ["Vùng 4 môn chạy bộ"] },
   },
   {
     name: "10.2 dòng 5: xanh, ACWR 1,45 (> 1,3)",
@@ -347,7 +353,7 @@ const CASES: Case[] = [
     expect: {
       driver: "recovery_green",
       items: ["Còn thiếu 96 phút cường độ để đạt 300 phút tuần này: thêm 2 buổi vùng 2 × 50 phút"],
-      facts: { intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204, remainingMin: 96 } },
+      facts: { intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 204, remainingMin: 96, zones: BASE_ZONES } },
     },
   },
   {
@@ -557,7 +563,7 @@ const CASES: Case[] = [
       driver: "recovery_green",
       headline: "Năng lượng thấp: hôm nay tập nhẹ",
       items: ["Năng lượng lúc 14:00 còn 27: nghỉ 10–20 phút", "không tập cường độ cao"],
-      absent: ["Vùng 4–5"],
+      absent: ["Vùng 4 môn"],
       facts: { energy: { at1400: 27.4, low: true } },
     },
   },
@@ -569,12 +575,12 @@ const CASES: Case[] = [
   {
     name: "10.6 biên: Năng lượng 14:00 đúng 30 thì không thấp",
     input: with_({ energyToday: energyDay(30) }),
-    expect: { driver: "recovery_green", items: ["Vùng 4–5"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 30, low: false } } },
+    expect: { driver: "recovery_green", items: ["Vùng 4 môn"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 30, low: false } } },
   },
   {
     name: "10.6 biên: Năng lượng 14:00 29,6 hiển thị 30 nên không thấp",
     input: with_({ energyToday: energyDay(29.6) }),
-    expect: { driver: "recovery_green", items: ["Vùng 4–5"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 29.6, low: false } } },
+    expect: { driver: "recovery_green", items: ["Vùng 4 môn"], absent: ["nghỉ 10–20 phút"], facts: { energy: { at1400: 29.6, low: false } } },
   },
   {
     name: "10.6 biên: Năng lượng 14:00 29,4 hiển thị 29 thì thấp",

@@ -39,6 +39,23 @@ export const RECOMMEND = {
   },
   /** §10.6 Năng lượng: E lúc `atMinute` (14:00) dưới `lowBelow` thì nghỉ `restMin`–`restMax` phút, không tập cường độ cao. */
   energy: { atMinute: 14 * 60, lowBelow: 30, restMin: 10, restMax: 20 },
+  /**
+   * Phân bố vùng tim mục tiêu theo mục tiêu thể lực (phần trăm phút tập của tuần): `easy` vùng 1–2, `tempo` vùng 3,
+   * `hard` vùng 4–5. Duy trì 75/20/5; Tăng cường phân cực 80/5/15 (Seiler); Biohacking cùng tỷ lệ nhưng ưu tiên vùng 2
+   * và buổi cường độ cao là 4 × 4 phút vùng 5. Nhóm thiếu nhiều nhất (phút mục tiêu − phút đã tập, phút mục tiêu tính
+   * trên max(mục tiêu phút tuần, phút đã tập)) quyết định vùng; mọi nhóm thiếu không quá `balancedToleranceMin` phút
+   * thì coi là cân đối.
+   */
+  zoneGuidance: {
+    targets: {
+      maintain: { easy: 75, tempo: 20, hard: 5 },
+      improve: { easy: 80, tempo: 5, hard: 15 },
+      biohack: { easy: 80, tempo: 5, hard: 15 },
+    },
+    balancedToleranceMin: 10,
+    /** Buổi 4 × 4 phút vùng 5 (Biohacking): số hiệp, phút mỗi hiệp, phút nghỉ giữa hiệp. */
+    intervals: { count: 4, workMin: 4, restMin: 3 },
+  },
   /** Độ dài tối đa hiển thị (docs/design/today-screen.md mục 3.3). */
   maxLength: { headline: 36, firstItem: 70 },
 } as const;
