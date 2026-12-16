@@ -56,9 +56,38 @@ export const RecommendationAlertSchema = z
   .meta({ id: "RecommendationAlert" });
 export type RecommendationAlert = z.infer<typeof RecommendationAlertSchema>;
 
+/** Mục tiêu phút cường độ tuần khi người dùng chưa đặt trong hồ sơ: mức tối thiểu của WHO (150 phút/tuần). */
+export const DEFAULT_WEEKLY_INTENSITY_GOAL_MIN = 150;
+
 /**
- * Mục tiêu phút cường độ tuần của Garmin (Spec §10.5): `doneMin` = Σ (phút vừa + 2 × phút mạnh) từ đầu tuần
- * (thứ Hai) tới hết ngày đang xem; `remainingMin = max(0, goalMin − doneMin)`.
+ * Phút theo vùng nhịp tim 1–5, làm tròn từ tổng số giây vùng Garmin ghi cho các buổi tập (`activities.hr_zone_*_seconds`).
+ * Ví dụ `{ z1: 42, z2: 118, z3: 35, z4: 12, z5: 4 }`.
+ */
+export const HrZoneMinutesSchema = z
+  .object({
+    z1: z.number().int().nonnegative(),
+    z2: z.number().int().nonnegative(),
+    z3: z.number().int().nonnegative(),
+    z4: z.number().int().nonnegative(),
+    z5: z.number().int().nonnegative(),
+  })
+  .strict()
+  .meta({ id: "HrZoneMinutes" });
+export type HrZoneMinutes = z.infer<typeof HrZoneMinutesSchema>;
+
+/**
+ * Mục tiêu thể lực người dùng chọn trong hồ sơ: `maintain` Duy trì, `improve` Tăng cường, `biohack` Biohacking. Quyết
+ * định phân bố vùng tim mục tiêu của tuần (`ZoneGuidance.targetPct`).
+ */
+export const TRAINING_GOALS = ["maintain", "improve", "biohack"] as const;
+export const TrainingGoalSchema = z.enum(TRAINING_GOALS).meta({ id: "TrainingGoal" });
+export type TrainingGoal = z.infer<typeof TrainingGoalSchema>;
+export const DEFAULT_TRAINING_GOAL: TrainingGoal = "maintain";
+
+/**
+ * Phút cường độ tuần (Spec §10.5): `doneMin` = round(Σ giây ở vùng 2–5 của các buổi tập từ Thứ Hai tới hết ngày đang
+ * xem / 60), mỗi phút tính một lần; `goalMin` là mục tiêu trong hồ sơ (chưa đặt thì 150); `remainingMin = max(0,
+ * goalMin − doneMin)`. `zones` là phút từng vùng 1–5 của cùng các buổi (vắng ở dữ liệu cũ tính theo Garmin).
  */
 export const IntensityWeekSchema = z
   .object({
@@ -67,6 +96,7 @@ export const IntensityWeekSchema = z
     goalMin: z.number().int().positive(),
     doneMin: z.number().int().nonnegative(),
     remainingMin: z.number().int().nonnegative(),
+    zones: HrZoneMinutesSchema.optional(),
   })
   .refine((w) => w.remainingMin === Math.max(0, w.goalMin - w.doneMin), {
     message: "remainingMin phải bằng max(0, goalMin − doneMin)",
@@ -125,6 +155,42 @@ export const AdviceSectionSchema = z
 export type AdviceSection = z.infer<typeof AdviceSectionSchema>;
 
 const zone = z.number().int().min(1).max(5);
+
+/** Lý do chọn vùng: an toàn trước (`recovery`, `load_high`, `yellow`), rồi nhóm vùng thiếu nhiều nhất so với mục tiêu. */
+export const ZONE_GUIDANCE_REASONS = [
+  "recovery",
+  "load_high",
+  "yellow",
+  "base_deficit",
+  "tempo_deficit",
+  "hard_deficit",
+  "balanced",
+] as const;
+export const ZoneGuidanceReasonSchema = z.enum(ZONE_GUIDANCE_REASONS).meta({ id: "ZoneGuidanceReason" });
+export type ZoneGuidanceReason = z.infer<typeof ZoneGuidanceReasonSchema>;
+
+const pct = z.number().int().min(0).max(100);
+
+/** Tỷ lệ phút tập theo nhóm vùng, phần trăm nguyên: `easy` vùng 1–2, `tempo` vùng 3, `hard` vùng 4–5. */
+export const ZoneSharePctSchema = z.object({ easy: pct, tempo: pct, hard: pct }).strict().meta({ id: "ZoneSharePct" });
+export type ZoneSharePct = z.infer<typeof ZoneSharePctSchema>;
+
+/**
+ * Khuyến nghị vùng tim theo mục tiêu thể lực: `targetPct` là phân bố mục tiêu của `goal`, `actualPct` là phân bố đã
+ * tập trong tuần (`null` khi tuần chưa có phút nào), `focusZone` là vùng nên tập (hôm nay ở bản sáng, tuần sau ở tổng
+ * kết tuần). `reason` là mã; chữ do lớp copy dựng.
+ */
+export const ZoneGuidanceSchema = z
+  .object({
+    goal: TrainingGoalSchema,
+    targetPct: ZoneSharePctSchema,
+    actualPct: ZoneSharePctSchema.nullable(),
+    focusZone: zone,
+    reason: ZoneGuidanceReasonSchema,
+  })
+  .strict()
+  .meta({ id: "ZoneGuidance" });
+export type ZoneGuidance = z.infer<typeof ZoneGuidanceSchema>;
 
 const orderedRange = (bound: z.ZodNumber) =>
   z
@@ -221,8 +287,14 @@ export const EveningSummarySchema = z
     stressAvg: z.number().min(0).max(100).nullable(),
     energyNow: z.number().min(0).max(100).nullable(),
     /**
+     * Phút theo vùng tim của mọi buổi tập trong ngày; `null` khi ngày không có buổi nào có số vùng tim, vắng ở tổng
+     * kết dựng trước khi có trường này.
+     */
+    hrZones: HrZoneMinutesSchema.nullable().optional(),
+    /**
      * Buổi tập trong ngày, sắp theo giờ bắt đầu: `label` là tên buổi (tên Garmin, không có thì tên môn), `sport` là
      * mã môn của nguồn (`strength_training`, `null` khi nguồn không ghi), `startTime` là giờ bắt đầu `HH:mm` giờ Việt Nam.
+     * `hrZones` là phút theo vùng tim của buổi (`null` khi nguồn không ghi, vắng ở dữ liệu cũ).
      */
     activities: z.array(
       z
@@ -232,6 +304,7 @@ export const EveningSummarySchema = z
           startTime: clockTime,
           durationMin: z.number().nonnegative(),
           strain: strainValue.nullable(),
+          hrZones: HrZoneMinutesSchema.nullable().optional(),
         })
         .strict(),
     ),

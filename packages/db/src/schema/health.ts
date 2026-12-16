@@ -88,6 +88,13 @@ export const heightCmRange = { min: 100, max: 230 } as const;
 export const smokingStatuses = ["never", "former", "current", "unspecified"] as const;
 export type SmokingStatusValue = (typeof smokingStatuses)[number];
 
+/** Mục tiêu phút cường độ tuần người dùng đặt, phút; trùng `WEEKLY_INTENSITY_GOAL_RANGE` của contracts. */
+export const weeklyIntensityGoalRange = { min: 30, max: 1500 } as const;
+
+/** Mục tiêu thể lực trong hồ sơ; trùng `TrainingGoal` của `@kinetiq/contracts`. */
+export const trainingGoals = ["maintain", "improve", "biohack"] as const;
+export type TrainingGoalValue = (typeof trainingGoals)[number];
+
 /** Mã chỉ số xét nghiệm trong danh mục; trùng `LabAnalyte` của `@kinetiq/contracts`. */
 export const labAnalytes = [
   "glucose_fasting",
@@ -503,8 +510,11 @@ export const notificationPrefs = pgTable("notification_prefs", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  /** Giờ nhận tin sáng (giờ Asia/Saigon); đồng bộ chạy trước 15 phút. */
-  morningTime: time("morning_time").notNull().default("06:30"),
+  /**
+   * Giờ đồng bộ và sinh khuyến nghị buổi sáng (giờ Asia/Saigon): lượt đồng bộ chạy đúng giờ này, job sinh khuyến nghị
+   * xếp ngay sau lượt đó và tin Telegram gửi khi sinh xong. Trùng `DEFAULT_MORNING_TIME` của contracts.
+   */
+  morningTime: time("morning_time").notNull().default("06:25"),
   telegramEnabled: boolean("telegram_enabled").notNull().default(false),
   /** Giờ nhắc ghi nhật ký cuối ngày (giờ Asia/Ho_Chi_Minh); từ giờ này tới 03:59 form tự hiện. */
   journalReminderTime: time("journal_reminder_time").notNull().default("22:00"),
@@ -535,6 +545,10 @@ export const profiles = pgTable(
     smokingStatus: text("smoking_status").notNull().default("unspecified"),
     /** Năm bỏ thuốc; chỉ có khi `smoking_status = 'former'`. Lưu năm để khỏi phải sửa theo thời gian. */
     smokingQuitYear: integer("smoking_quit_year"),
+    /** Mục tiêu phút cường độ tuần (vùng 2–5 của buổi tập); null khi chưa đặt, công thức dùng 150 phút. */
+    weeklyIntensityGoalMin: integer("weekly_intensity_goal_min"),
+    /** Mục tiêu thể lực, quyết định vùng tim được khuyên tập. */
+    trainingGoal: text("training_goal").notNull().default("maintain"),
     ...timestamps(),
   },
   (t) => [
@@ -560,6 +574,11 @@ export const profiles = pgTable(
       "profiles_smoking_quit_year_former_check",
       sql`${t.smokingQuitYear} is null or ${t.smokingStatus} = 'former'`,
     ),
+    check(
+      "profiles_weekly_intensity_goal_min_check",
+      sql`${t.weeklyIntensityGoalMin} between ${sql.raw(String(weeklyIntensityGoalRange.min))} and ${sql.raw(String(weeklyIntensityGoalRange.max))}`,
+    ),
+    check("profiles_training_goal_check", oneOf(t.trainingGoal, trainingGoals)),
   ],
 );
 

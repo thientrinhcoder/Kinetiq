@@ -84,6 +84,16 @@ describe("advice: hoạt động trong tổng kết ngày", () => {
   it("nhận buổi tập có giờ bắt đầu HH:mm và mã môn", () => {
     expect(DayAdviceSchema.safeParse(evening(strength)).success).toBe(true);
   });
+  it("nhận phút theo vùng tim của ngày và của buổi; bản cũ không có hrZones vẫn hợp lệ", () => {
+    const zones = { z1: 58, z2: 15, z3: 8, z4: 1, z5: 0 };
+    const advice = evening({ ...strength, hrZones: zones }) as { summary: Record<string, unknown> };
+    expect(DayAdviceSchema.safeParse({ ...advice, summary: { ...advice.summary, hrZones: zones } }).success).toBe(true);
+    expect(DayAdviceSchema.safeParse(evening({ ...strength, hrZones: null })).success).toBe(true);
+  });
+  it("lỗi: phút vùng âm hoặc số lẻ bị từ chối", () => {
+    expect(DayAdviceSchema.safeParse(evening({ ...strength, hrZones: { z1: -1, z2: 0, z3: 0, z4: 0, z5: 0 } })).success).toBe(false);
+    expect(DayAdviceSchema.safeParse(evening({ ...strength, hrZones: { z1: 1.5, z2: 0, z3: 0, z4: 0, z5: 0 } })).success).toBe(false);
+  });
   it("biên: mã môn null vẫn hợp lệ", () => {
     expect(DayAdviceSchema.safeParse(evening({ ...strength, sport: null })).success).toBe(true);
   });

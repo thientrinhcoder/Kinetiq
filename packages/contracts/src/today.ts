@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DayAdviceSchema, IntensityWeekSchema, RecommendationAlertSchema } from "./advice.js";
+import { DayAdviceSchema, IntensityWeekSchema, RecommendationAlertSchema, ZoneGuidanceSchema } from "./advice.js";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import {
   EnergyBandSchema,
@@ -269,7 +269,7 @@ export const RecommendationFactsSchema = z
     sleepDebtMin: z.number().nonnegative().nullable(),
     sleepConsistency: z.number().nullable(),
     bedtime: clockTime.nullable(),
-    /** Phút cường độ của tuần Garmin chứa ngày xem, tính tới hết ngày đó; `null` khi thiếu mục tiêu hoặc số của ngày nào đó trong tuần. */
+    /** Phút cường độ (vùng 2–5) của tuần Thứ Hai–Chủ nhật chứa ngày xem, tính tới hết ngày đó; `null` ở bản chưa đủ dữ liệu. */
     intensityWeek: IntensityWeekSchema.nullable(),
     /** Nước nên uống trong ngày, ml; null khi chưa có cân nặng. */
     waterMl: z.number().int().nonnegative().nullable(),
@@ -280,6 +280,8 @@ export const RecommendationFactsSchema = z
     stress: RecommendationStressFactsSchema.nullable().optional(),
     /** Luật Năng lượng 14:00 (Spec §10.6); `null` khi bỏ luật (lý do ở `skipped`), vắng ở dữ liệu trước E5. */
     energy: RecommendationEnergyFactsSchema.nullable().optional(),
+    /** Vùng tim nên tập theo mục tiêu thể lực; `null` khi chưa có Hồi phục, vắng ở dữ liệu trước khi có trường này. */
+    zoneGuidance: ZoneGuidanceSchema.nullable().optional(),
   })
   .meta({ id: "RecommendationFacts" });
 export type RecommendationFacts = z.infer<typeof RecommendationFactsSchema>;

@@ -11,7 +11,20 @@ const week = {
     hrv: { thisWeek: 52.4, lastWeek: null },
   },
   strainTotal: 71.6,
-  intensityWeek: { weekStart: "2026-12-07", goalMin: 300, doneMin: 246, remainingMin: 54 },
+  intensityWeek: {
+    weekStart: "2026-12-07",
+    goalMin: 150,
+    doneMin: 169,
+    remainingMin: 0,
+    zones: { z1: 42, z2: 118, z3: 35, z4: 12, z5: 4 },
+  },
+  zoneGuidance: {
+    goal: "maintain",
+    targetPct: { easy: 75, tempo: 20, hard: 5 },
+    actualPct: { easy: 76, tempo: 17, hard: 7 },
+    focusZone: 3,
+    reason: "tempo_deficit",
+  },
   journalDaysFilled: 6,
   habits: [],
   alerts: [{ code: "hrv_low_streak", dates: ["2026-12-10", "2026-12-11"] }],
@@ -22,6 +35,16 @@ describe("weekly-summary: tuần", () => {
   it("tuần 07/12–13/12/2026 hợp lệ; weekStart không phải Thứ Hai bị từ chối", () => {
     expect(WeeklySummarySchema.safeParse(week).success).toBe(true);
     expect(WeeklySummarySchema.safeParse({ ...week, weekStart: "2026-12-08", weekEnd: "2026-12-14" }).success).toBe(false);
+  });
+  it("tổng kết cũ không có zones và zoneGuidance vẫn hợp lệ", () => {
+    const { zoneGuidance: _drop, ...old } = week;
+    const { zones: _zones, ...intensityWeek } = week.intensityWeek;
+    expect(WeeklySummarySchema.safeParse({ ...old, intensityWeek }).success).toBe(true);
+  });
+  it("lỗi: focusZone 6 hoặc phần trăm 101 bị từ chối", () => {
+    expect(WeeklySummarySchema.safeParse({ ...week, zoneGuidance: { ...week.zoneGuidance, focusZone: 6 } }).success).toBe(false);
+    const actualPct = { easy: 101, tempo: 0, hard: 0 };
+    expect(WeeklySummarySchema.safeParse({ ...week, zoneGuidance: { ...week.zoneGuidance, actualPct } }).success).toBe(false);
   });
   it.todo("weekEnd khác weekStart + 6 ngày bị từ chối");
   it.todo("biên: tuần đầu chưa có tuần trước thì lastWeek null ở cả ba chỉ số");

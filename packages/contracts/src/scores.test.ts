@@ -5,7 +5,13 @@ import {
   scoreDayLowRecoveryFixture,
   scoreDayReadyFixture,
 } from "./fixtures/scores.js";
-import { ProfileSchema, ScoreDaySchema, UpdateProfileRequestSchema } from "./scores.js";
+import {
+  DEFAULT_MORNING_TIME,
+  ProfileSchema,
+  ScoreDaySchema,
+  UpdateProfileRequestSchema,
+  WEEKLY_INTENSITY_GOAL_RANGE,
+} from "./scores.js";
 
 describe("ScoreDaySchema", () => {
   it("nhận đủ bốn fixture theo test vector", () => {
@@ -37,7 +43,16 @@ describe("ProfileSchema: cân nặng", () => {
 });
 
 describe("ProfileSchema: chiều cao và hút thuốc", () => {
-  const base = { birthYear: 1988, sex: "male", sleepNeedBaseMin: null, weightKg: null, heightCm: 168 } as const;
+  const base = {
+    birthYear: 1988,
+    sex: "male",
+    sleepNeedBaseMin: null,
+    weightKg: null,
+    heightCm: 168,
+    weeklyIntensityGoalMin: null,
+    trainingGoal: "maintain",
+    morningTime: "06:25",
+  } as const;
 
   it("nhận người đã bỏ thuốc năm 2019", () => {
     expect(ProfileSchema.safeParse({ ...base, smokingStatus: "former", smokingQuitYear: 2019 }).success).toBe(true);
@@ -55,4 +70,43 @@ describe("ProfileSchema: chiều cao và hút thuốc", () => {
   it.todo("nhận đủ bốn giá trị never, former, current, unspecified; từ chối \"quit\"");
   it.todo("PUT { smokingStatus: \"never\", smokingQuitYear: 2019 } bị từ chối ở path smokingQuitYear");
   it.todo("biên: năm bỏ thuốc bằng năm sinh được nhận; năm bỏ thuốc ở tương lai theo giờ Việt Nam bị từ chối");
+});
+
+describe("ProfileSchema: mục tiêu phút cường độ, mục tiêu thể lực và giờ buổi sáng", () => {
+  const base = {
+    birthYear: 1988,
+    sex: "male",
+    sleepNeedBaseMin: null,
+    heightCm: 168,
+    smokingStatus: "never",
+    smokingQuitYear: null,
+    weeklyIntensityGoalMin: 180,
+    trainingGoal: "improve",
+    morningTime: "06:25",
+  } as const;
+
+  it("nhận hồ sơ đủ ba trường mới, mục tiêu phút null là chưa đặt", () => {
+    expect(ProfileSchema.safeParse(base).success).toBe(true);
+    expect(ProfileSchema.safeParse({ ...base, weeklyIntensityGoalMin: null }).success).toBe(true);
+  });
+  it("mục tiêu phút nhận hai biên 30 và 1.500, từ chối 29, 1.501 và số lẻ", () => {
+    expect(UpdateProfileRequestSchema.safeParse({ weeklyIntensityGoalMin: WEEKLY_INTENSITY_GOAL_RANGE.min }).success).toBe(true);
+    expect(UpdateProfileRequestSchema.safeParse({ weeklyIntensityGoalMin: WEEKLY_INTENSITY_GOAL_RANGE.max }).success).toBe(true);
+    expect(UpdateProfileRequestSchema.safeParse({ weeklyIntensityGoalMin: 29 }).success).toBe(false);
+    expect(UpdateProfileRequestSchema.safeParse({ weeklyIntensityGoalMin: 1501 }).success).toBe(false);
+    expect(UpdateProfileRequestSchema.safeParse({ weeklyIntensityGoalMin: 150.5 }).success).toBe(false);
+  });
+  it("mục tiêu thể lực chỉ nhận maintain, improve, biohack", () => {
+    for (const goal of ["maintain", "improve", "biohack"]) {
+      expect(UpdateProfileRequestSchema.safeParse({ trainingGoal: goal }).success).toBe(true);
+    }
+    expect(UpdateProfileRequestSchema.safeParse({ trainingGoal: "lose_weight" }).success).toBe(false);
+  });
+  it("giờ buổi sáng cần dạng HH:MM", () => {
+    expect(UpdateProfileRequestSchema.safeParse({ morningTime: DEFAULT_MORNING_TIME }).success).toBe(true);
+    expect(UpdateProfileRequestSchema.safeParse({ morningTime: "23:59" }).success).toBe(true);
+    for (const bad of ["6:25", "24:00", "06:25:00", "06h25"]) {
+      expect(UpdateProfileRequestSchema.safeParse({ morningTime: bad }).success).toBe(false);
+    }
+  });
 });

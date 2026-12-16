@@ -32,7 +32,7 @@ export const todayReadyFixture = TodayResponseSchema.parse({
     headline: "Hồi phục tốt: hôm nay tập cường độ vừa đến cao",
     items: [
       { kind: "training", text: "Sức bền hoặc sức mạnh, 45–60 phút" },
-      { kind: "training", text: "Còn thiếu 96 phút cường độ để đạt 300 phút tuần này: thêm 2 buổi vùng 2 × 50 phút" },
+      { kind: "training", text: "Còn thiếu 46 phút cường độ để đạt 150 phút tuần này: thêm 1 buổi vùng 2 × 50 phút" },
       { kind: "sleep", text: "Đi ngủ lúc 22:30 để đủ 7g30p" },
       { kind: "recovery", text: "Giãn cơ 10 phút sau buổi tập" },
       { kind: "nutrition", text: "Uống khoảng 2.450 ml nước" },
@@ -48,13 +48,26 @@ export const todayReadyFixture = TodayResponseSchema.parse({
       sleepDebtMin: 25,
       sleepConsistency: 86,
       bedtime: "22:30",
-      intensityWeek: { weekStart: "2026-11-30", goalMin: 300, doneMin: 204, remainingMin: 96 },
+      intensityWeek: {
+        weekStart: "2026-11-30",
+        goalMin: 150,
+        doneMin: 104,
+        remainingMin: 46,
+        zones: { z1: 38, z2: 71, z3: 22, z4: 9, z5: 2 },
+      },
       waterMl: 2450,
       topSport28d: "running",
       skipped: [
         { rule: "stress_energy", reason: "Chưa có điểm Căng thẳng và Năng lượng" },
         { rule: "journal_habits", reason: "Chưa có nhật ký" },
       ],
+      zoneGuidance: {
+        goal: "improve",
+        targetPct: { easy: 80, tempo: 5, hard: 15 },
+        actualPct: { easy: 77, tempo: 15, hard: 8 },
+        focusZone: 4,
+        reason: "hard_deficit",
+      },
     },
   },
   activities: [

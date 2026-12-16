@@ -163,7 +163,7 @@ describe("schema health: sync_runs trigger backfill", () => {
 
 describe("schema health: notification_prefs", () => {
   it.todo("user_id là khoá chính: mỗi người một dòng cài đặt");
-  it.todo("morning_time mặc định 06:30, telegram_enabled mặc định false");
+  it.todo("morning_time mặc định 06:25, telegram_enabled mặc định false");
   it("có journal_reminder_time mặc định 22:00 và journal_auto_prompt mặc định true, đều not null", () => {
     const columns = getTableConfig(notificationPrefs).columns;
     const reminder = columns.find((c) => c.name === "journal_reminder_time");
