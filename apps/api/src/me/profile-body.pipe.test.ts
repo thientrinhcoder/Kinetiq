@@ -102,7 +102,7 @@ describe("ProfileBodyPipe: mục tiêu phút cường độ, mục tiêu thể l
     expect(pipe.transform({ weeklyIntensityGoalMin: 1500 })).toEqual({ weeklyIntensityGoalMin: 1500 });
   });
   it("lỗi: mục tiêu phút 29, 1.501, số lẻ hay chuỗi nhận câu tiếng Việt của trường", () => {
-    expect(messages.weeklyIntensityGoalMin).toBe("Mục tiêu phút cường độ phải là số nguyên từ 30 đến 1.500 phút mỗi tuần.");
+    expect(messages.weeklyIntensityGoalMin).toBe("Mục tiêu phút vận động phải là số nguyên từ 30 đến 1.500 phút mỗi tuần.");
     for (const bad of [29, 1501, 150.5, "150"]) {
       expect(detailsOf({ weeklyIntensityGoalMin: bad })).toEqual([{ path: "weeklyIntensityGoalMin", message: messages.weeklyIntensityGoalMin }]);
     }

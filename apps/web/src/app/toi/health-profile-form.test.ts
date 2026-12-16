@@ -277,7 +277,7 @@ describe("mapApiFieldErrors", () => {
 
   it("lỗi 400 của ba trường mới gắn đúng ô", () => {
     const { fields, unmapped } = mapApiFieldErrors([
-      { path: "weeklyIntensityGoalMin", message: "Mục tiêu phút cường độ phải là số nguyên từ 30 đến 1.500 phút mỗi tuần." },
+      { path: "weeklyIntensityGoalMin", message: "Mục tiêu phút vận động phải là số nguyên từ 30 đến 1.500 phút mỗi tuần." },
       { path: "trainingGoal", message: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking." },
       { path: "morningTime", message: "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25." },
     ]);

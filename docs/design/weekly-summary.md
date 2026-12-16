@@ -119,7 +119,7 @@ Hồi phục trung bình 69% (tuần trước 57%, +12)
 Giấc ngủ trung bình 84 điểm (tuần trước 87, −3)
 HRV trung bình 55 ms (tuần trước 53 ms, +2 ms)
 Tổng Strain 44,1
-Phút cường độ: chưa đủ số ngày để tính
+Phút cường độ: tuần này chưa có số
 Ngày đã ghi nhật ký: 0/7
 Thói quen: chưa có thói quen nào liên quan rõ
 Cảnh báo: không có

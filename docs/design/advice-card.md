@@ -132,7 +132,7 @@ Phần `habits` thêm một liên kết cuối cột: `Link href="/nhat-ky/thoi-
 
 | Phần | Dòng | Lý do (`reason.text`) | `figures` (`label` · `display`) |
 |---|---|---|---|
-| Hoạt động | Kê bài `Boxing 45–60 phút`, `Vùng 4 · 151–168 nhịp/phút`, `Strain mục tiêu 13,7–16,7`; `Được tập buổi chất lượng, có quãng vùng 4–5.`; `Còn thiếu 156 phút cường độ để đạt 300 phút tuần này.` | Hồi phục cao và tải tập đang cân bằng. | Hồi phục · 93% · Tải 7/28 ngày · 1,04 · Boxing 28 ngày · 5 buổi · Cường độ tuần · 144/300 phút |
+| Hoạt động | Kê bài `Boxing 45–60 phút`, `Vùng 4 · 151–168 nhịp/phút`, `Strain mục tiêu 13,7–16,7`; `Được tập buổi chất lượng, có quãng vùng 4–5.`; `Còn thiếu 6 phút cường độ để đạt 150 phút tuần này.` | Hồi phục cao và tải tập đang cân bằng. | Hồi phục · 93% · Tải 7/28 ngày · 1,04 · Boxing 28 ngày · 5 buổi · Cường độ tuần · 144/150 phút |
 | Dinh dưỡng và nước | `Uống khoảng 2.025 ml nước.` `Ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập.` `Bữa có đạm trong 1 giờ sau tập.` | Nước tính theo cân nặng, chưa cộng giờ tập hôm nay. | Cân nặng 29/11 · 67,5 kg · Mỗi kg · 30 ml |
 | Giấc ngủ | `Nên đi ngủ lúc 22:30 để đủ 8g30p.` `Nợ ngủ 1g33p: lên giường sớm hơn 30 phút trong 3 đêm.` `Giữ giờ dậy cố định, kể cả cuối tuần.` | Đêm qua ngủ dài nhưng giờ ngủ các đêm còn lệch nhau. | Ngủ đêm qua · 9g05p · Garmin · 90 · Độ đều · 25% · Nợ ngủ · 1g33p |
 | Hồi phục | `Chưa cần ngày nghỉ; giữ nhịp sinh hoạt như hôm qua.` | HRV và nhịp tim nghỉ đều tốt hơn nền 28 ngày. | HRV đêm qua · 64 ms · Nền HRV · 54 ms · Nhịp tim nghỉ · 46 bpm · Nền · 52 bpm |
@@ -353,7 +353,7 @@ so khớp từng số).
 Sáng 12/12/2026 · Hồi phục 93% (Hồi phục tốt)
 Hồi phục tốt: được tập chất lượng
 
-Hoạt động: Boxing 45–60 phút, vùng 4 (151–168 nhịp/phút), Strain mục tiêu 13,7–16,7. Còn thiếu 156 phút cường độ để đạt 300 phút tuần này.
+Hoạt động: Boxing 45–60 phút, vùng 4 (151–168 nhịp/phút), Strain mục tiêu 13,7–16,7. Còn thiếu 6 phút cường độ để đạt 150 phút tuần này.
 Dinh dưỡng và nước: uống khoảng 2.025 ml nước; ăn bữa có tinh bột và đạm 1–2 giờ trước buổi tập; bữa có đạm trong 1 giờ sau tập.
 Giấc ngủ: nên đi ngủ lúc 22:30 để đủ 8g30p. Nợ ngủ 1g33p: lên giường sớm hơn 30 phút trong 3 đêm.
 Hồi phục: HRV đêm qua 64 ms, nền 54 ms; nhịp tim nghỉ 46 bpm, nền 52 bpm.

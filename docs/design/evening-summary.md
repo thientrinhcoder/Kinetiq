@@ -118,7 +118,7 @@ hoặc năm vùng đều 0: ngày không có buổi tập, hoặc buổi tập k
 ## 6. Trạng thái và trình đọc
 
 Tải, lỗi, ngoại tuyến: [`advice-card.md`](advice-card.md) mục 10. Ngày đã qua: `h2` `Tổng kết Thứ Sáu, 11/12`, không bộ
-chọn, không hàng giờ ngủ (khối 4 ảnh `advice-states`: Strain 1,2 / 11,7–14,7, 2.911 bước, 144/300, Căng thẳng 20 Nghỉ,
+chọn, không hàng giờ ngủ (khối 4 ảnh `advice-states`: Strain 1,2 / 11,7–14,7, 2.911 bước, 144/150, Căng thẳng 20 Nghỉ,
 Năng lượng 86 Dồi dào, không buổi tập, chưa ghi nhật ký). 00:00–06:59: `h2` `Tổng kết hôm qua` + `Khuyến nghị sáng nay
 mở lúc 07:00`.
 
@@ -129,7 +129,7 @@ Thứ tự đọc: headline → ô số (cặp `dt`/`dd`) → "Hoạt động tr
 ```text
 Tổng kết 12/12/2026
 Strain 11,2, dưới mục tiêu 13,7–16,7
-Bước 6.442 · phút cường độ tuần 175/300 (còn 125)
+Bước 6.442 · phút cường độ tuần 102/150 (còn 48)
 Căng thẳng trung bình 47 (Thấp) · Năng lượng Kinetiq 34 (Đang cạn)
 Hoạt động: Strength Training 1g33p (Strain 8,2); Quan 2 Walking 17p (Strain 0,7)
 Nên đi ngủ lúc 22:30 để đủ 8g30p.

@@ -29,7 +29,7 @@ export function profileFieldMessages(year: number = currentVietnamYear()): Reado
     heightCm: `Chiều cao phải từ ${HEIGHT_CM_RANGE.min} đến ${HEIGHT_CM_RANGE.max} cm.`,
     smokingStatus: "Hãy chọn Chưa từng hút, Đã bỏ, Đang hút hoặc Chưa trả lời.",
     smokingQuitYear: `Năm bỏ thuốc phải từ 1900 đến ${year}.`,
-    weeklyIntensityGoalMin: `Mục tiêu phút cường độ phải là số nguyên từ ${WEEKLY_INTENSITY_GOAL_RANGE.min} đến ${groupThousands(WEEKLY_INTENSITY_GOAL_RANGE.max)} phút mỗi tuần.`,
+    weeklyIntensityGoalMin: `Mục tiêu phút vận động phải là số nguyên từ ${WEEKLY_INTENSITY_GOAL_RANGE.min} đến ${groupThousands(WEEKLY_INTENSITY_GOAL_RANGE.max)} phút mỗi tuần.`,
     trainingGoal: "Hãy chọn Duy trì, Tăng cường hoặc Biohacking.",
     morningTime: "Giờ buổi sáng phải có dạng HH:MM, ví dụ 06:25.",
   };
