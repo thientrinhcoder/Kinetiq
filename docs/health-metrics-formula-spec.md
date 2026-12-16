@@ -584,7 +584,7 @@ dùng bản luật. Thiếu khoá Claude thì mọi chữ dựng bằng luật (
 | Khuyên đi khám hoặc ốm | Nghỉ hoàn toàn, đi bộ nhẹ nếu muốn | ≤ 8 |
 | Đỏ | Hồi phục chủ động: đi bộ 30 phút vùng 1 + giãn cơ 15 phút | ≤ 10 |
 | Vàng | Vùng 2, 30–45 phút, hoặc sức mạnh kỹ thuật nhẹ | theo 6.5 |
-| Xanh, ACWR ≤ 1,3 | Buổi theo vùng trọng tâm của §10.5a: vùng 2 dài 60–75 phút, vùng 3 tempo 30–45 phút, vùng 4 theo môn quen hoặc sức mạnh nặng, hay vùng 5 4 hiệp × 4 phút nghỉ 3 phút | theo 6.5 |
+| Xanh, ACWR ≤ 1,3 | Buổi theo vùng trọng tâm của §10.5a: vùng 2 dài 60–75 phút (Biohacking 45–60 phút liên tục; Tăng cường với `build_load` 75–90 phút), vùng 3 tempo 30–45 phút, vùng 4 theo môn quen hoặc sức mạnh nặng, hay vùng 5 40–45 phút gồm khởi động 10 phút, 4 hiệp × 4 phút, nghỉ 3 phút vùng 1–2 giữa hiệp | theo 6.5 |
 | Xanh, ACWR > 1,3 | Vùng 2 dài thay vì cường độ cao | theo 6.5 |
 | Đã ≥ 2 ngày liên tiếp Strain ≥ 14 | Chèn ngày nhẹ dù dải xanh | ≤ 12 |
 
@@ -648,10 +648,18 @@ khuyến nghị chỉ nêu việc cần làm, một dòng "đã đạt" mỗi s�
 `facts.intensityWeek` mang thêm `zones` `{ z1, z2, z3, z4, z5 }` (phút). Mã nguồn:
 `apps/worker/src/advice/intensity-week.ts`.
 
-### 10.5a Phân bố vùng tim theo mục tiêu thể lực
+### 10.5a Mục tiêu thể lực: phân bố vùng tim và bảng kiểm liều tập
 
 Người dùng chọn `profiles.training_goal`: `maintain` (Duy trì, mặc định), `improve` (Tăng cường), `biohack`
-(Biohacking). Mỗi mục tiêu có tỷ lệ phút mong muốn cho ba nhóm vùng:
+(Biohacking). Ba mục tiêu đo khác nhau:
+
+| Mục tiêu | Cách đo | Chọn vùng hôm nay (dải xanh) |
+|---|---|---|
+| `maintain` Duy trì (WHO/ACSM) | Bảng kiểm: phút cường độ tuần đạt mục tiêu (§10.5); 2 buổi sức mạnh. Phân bố 75/20/5. | Nhóm vùng thiếu nhiều nhất. |
+| `improve` Tăng cường (phân cực, Seiler) | Bảng kiểm như Duy trì. Phân bố 80/5/15. Tải mạn tính tăng dần. | Như Duy trì; ACWR < 0,8 thì `build_load`: vùng 2 dài 75–90 phút để kéo tải lên (ACWR mục tiêu 1,0–1,3). |
+| `biohack` Biohacking (healthspan) | Bảng kiểm bốn liều tập và buổi nặng sát giờ ngủ, kèm xu hướng VO2 max. Không dùng % mục tiêu. | Theo bảng kiểm (dưới). |
+
+Tỷ lệ phút mong muốn cho ba nhóm vùng (Biohacking vẫn tính để giữ hợp đồng, web không hiện bảng % cho Biohacking):
 
 | Mục tiêu | Nhẹ (Z1–Z2) | Tempo (Z3) | Nặng (Z4–Z5) | Vùng nặng được khuyên |
 |---|---|---|---|---|
@@ -673,11 +681,18 @@ Vùng trọng tâm (`facts.zoneGuidance.focusZone`) xét theo thứ tự:
 | Driver ốm, cảnh báo §9, chuỗi Strain cao, hoặc dải đỏ | `recovery` | 1 |
 | ACWR > 1,3 | `load_high` | 2 |
 | Dải vàng | `yellow` | 2 |
+| `biohack`, chưa có buổi VO2max trong tuần và hôm qua không có buổi ≥ 10 phút vùng 4–5 | `vo2max_due` | 5 |
+| `biohack`, phút vùng 2 hoặc buổi vùng 2 dài chưa đạt | `base_deficit` | 2 |
+| `biohack`, còn lại | `balanced` | 2 |
+| `improve`, ACWR < 0,8 | `build_load` | 2 |
 | Thiếu lớn nhất ≤ 10 phút | `balanced` | 2 |
 | Nhóm thiếu nhiều nhất (hoà thì Nhẹ, Tempo, Nặng) là Nhẹ / Tempo / Nặng | `base_deficit` / `tempo_deficit` / `hard_deficit` | 2 / 3 / 4 (5 với `biohack`) |
 
+Ba dòng `biohack` chỉ áp khi có bảng kiểm (luôn có ở bản sáng và tổng kết tuần); thiếu bảng kiểm thì Biohacking theo
+phân bố như hai mục tiêu kia. Hai dòng phân bố cuối áp cho `maintain`, `improve`.
+
 Dải xanh thì buổi chính của §10.2 theo vùng trọng tâm; lớp an toàn §10.9 vẫn kẹp trần vùng sau đó. Dòng thêm sau
-dòng phút cường độ (không có với `recovery`, `load_high`):
+dòng phút cường độ (không có với `recovery`, `load_high`; Biohacking đặt dòng vùng tim trước dòng phút cường độ):
 
 | `reason` | Ví dụ |
 |---|---|
@@ -685,10 +700,43 @@ dòng phút cường độ (không có với `recovery`, `load_high`):
 | thiếu, nhóm đã đủ tỷ lệ nhưng thiếu phút (đầu tuần) | `Mục tiêu Duy trì: vùng 1–2 chưa đủ 75% số phút mục tiêu tuần; hôm nay ưu tiên vùng 2` |
 | `yellow` | `Mục tiêu Duy trì: hồi phục vừa nên giữ vùng 2, để buổi nặng cho ngày xanh` |
 | `balanced` | `Mục tiêu Tăng cường: phân bố vùng tim tuần này đã cân đối, giữ vùng 2` |
-| Tổng = 0 | `Mục tiêu Biohacking: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
+| Tổng = 0 | `Mục tiêu Duy trì: tuần này chưa có phút tập, bắt đầu bằng vùng 2` |
+| `vo2max_due` | `Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5` |
+| `base_deficit` (Biohacking) | `Mục tiêu Biohacking: vùng 2 tuần này 54/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2` |
+| `balanced` (Biohacking) | `Mục tiêu Biohacking: đã đủ liều vùng 2 và VO2max tuần này, giữ buổi vùng 2 duy trì` |
+| `build_load` | `Mục tiêu Tăng cường: tải tập đang giảm, buổi vùng 2 dài hơn để kéo tải lên` |
 
-Tổng kết tuần (§10.10) dùng cùng công thức cho cả tuần nhưng chỉ theo phân bố (không xét dải, ACWR, driver), dòng
-tin: `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`. Mã nguồn:
+Dòng thêm của bản sáng (dải xanh, không ở bản lùi):
+
+- `vo2max_due`, buổi kê vẫn là vùng 5 sau lớp an toàn và có giờ nên đi ngủ: dòng bắt buộc `Kết thúc trước 19:30 để
+  không ảnh hưởng giấc ngủ` (giờ nên đi ngủ − 3 giờ).
+- Biohacking `base_deficit` hoặc `balanced`, buổi vùng 2: `Nói chuyện được thành câu, thở bằng mũi` (bỏ khi buổi theo
+  RPE đã kèm câu nói chuyện được).
+- Mọi mục tiêu, `strength_sessions` chưa đạt, tuần còn ≤ 3 ngày (Thứ Sáu, Thứ Bảy, Chủ nhật), driver không phải giữ
+  sức: `Tuần này còn thiếu 1 buổi sức mạnh` (số buổi = mục tiêu − đã có). Không thay buổi kê chính.
+
+**Bảng kiểm liều tập tuần** (`facts.checklist`, `WeeklySummary.checklist`): tuần Thứ Hai–Chủ nhật chứa ngày xem, tính
+các buổi bắt đầu từ Thứ Hai tới hết ngày xem (tổng kết tuần: tới Chủ nhật). Vùng là số giây Garmin ghi cho từng buổi
+(`activities.hr_zone_{1..5}_seconds`), không ước lượng lại vùng 2 sinh lý; vùng thiếu hay âm tính 0.
+
+| `code` | Mục tiêu | Cách đếm | Mục tiêu | Căn cứ |
+|---|---|---|---|---|
+| `intensity_minutes` | Duy trì, Tăng cường | `intensityWeek.doneMin` (§10.5) | mục tiêu phút tuần | WHO 2020 |
+| `zone2_minutes` | Biohacking | round(Σ giây vùng 2 / 60) | 180 phút | San Millán; Attia (~3–4 giờ vùng 2/tuần, 80% vùng 2 / 20% VO2max) |
+| `zone2_long_sessions` | Biohacking | buổi ≥ 45 phút có giây vùng 2 ≥ 50% thời lượng | 3 buổi | Attia (buổi vùng 2 liên tục ≥ 45 phút) |
+| `vo2max_sessions` | Biohacking | buổi có ≥ 10 phút vùng 5 | 1 buổi | Helgerud 2007 (4 × 4 phút 90–95% HRmax: +7,2% VO2max sau 8 tuần) |
+| `strength_sessions` | mọi mục tiêu | buổi có `activity_type` thuộc nhóm `strength` của `prescription.ts` | 2 buổi | Momma 2022 (30–60 phút/tuần, tử vong thấp nhất) |
+| `hard_late_sessions` | Biohacking | buổi ≥ 10 phút vùng 4–5 mà giấc ngủ chính đầu tiên bắt đầu sau khi buổi kết thúc (trong 24 giờ) cách giờ kết thúc < 3 giờ; chưa có giấc ngủ đó thì không đếm | 0 (đạt khi = 0) | Stutz 2019; Frimpong 2021 (cường độ cao 0,5–4 giờ trước ngủ giảm REM) |
+
+Mỗi mục là `{ code, done, target, unit: "min" | "session", met }`, thứ tự cố định theo bảng. `vo2max` là
+`{ value, trend }`: `value` là VO2 max Garmin gần nhất trong 28 ngày tới ngày xem, làm tròn 0,1 (`null` khi không có),
+`trend` là xu hướng 28 ngày của §19.1 (cần hai lần đo cách nhau ≥ 7 ngày, ±0,5). Mã nguồn:
+`packages/scoring/src/recommend/training-checklist.ts`, tham số `RECOMMEND.checklist`.
+
+Tổng kết tuần (§10.10) dùng cùng công thức cho cả tuần nhưng chỉ theo phân bố và bảng kiểm cả tuần (không xét dải,
+ACWR, driver, buổi nặng hôm qua), dòng tin: `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`;
+Biohacking: `Tuần sau (mục tiêu Biohacking): thêm buổi hiệp ngắn Z5, tuần này chưa có buổi VO2max`, `… thêm buổi Z2
+dài liên tục`, `… giữ liều tập như tuần này`. Mã nguồn:
 `packages/scoring/src/recommend/zone-guidance.ts`, tham số `RECOMMEND.zoneGuidance` trong `params.ts`.
 
 ### 10.6 Căng thẳng
@@ -843,6 +891,9 @@ trùng. Worker lỡ nhịp thì Chủ nhật sau giờ đặt mà chưa có dòn
 - trung bình Hồi phục, Giấc ngủ, HRV tuần này so với tuần trước (tuần đầu thì tuần trước là null);
 - tổng Strain; phút cường độ tuần so với mục tiêu và phút theo từng vùng Z1–Z5 (§10.5), kèm một câu khuyên vùng cho
   tuần sau (§10.5a), ví dụ `Theo vùng tim: Z1 80 · Z2 54 · Z3 36 · Z4 25 · Z5 7 phút`;
+- bảng kiểm liều tập của cả tuần (§10.5a): tin có dòng `Liều tập tuần này (Biohacking):`, mỗi mục một dòng (`Z2 54/180
+  phút: chưa đạt`, `Buổi nặng sát giờ ngủ 0: đạt`; bỏ `intensity_minutes` vì đã có dòng phút cường độ) và
+  `VO2max 54,5 (đang tăng)` khi có số;
 - số ngày đã ghi nhật ký;
 - tối đa 2 thói quen `clear` (§10.7);
 - cảnh báo §9 xuất hiện trong tuần, nhóm theo mã kèm danh sách ngày.
@@ -1026,6 +1077,21 @@ Còn thiếu 180 → 3 × 60 vừa đủ 3 ngày; còn thiếu 181 → 4 buổi 
 Còn thiếu 1 → 1 buổi × 20 phút; Đã đạt ≥ mục tiêu → không có dòng
 ```
 
+**Bảng kiểm Biohacking** (cùng tuần thật, mục tiêu `biohack`; giây và giờ thật ở
+`packages/scoring/src/recommend/training-checklist.test.ts`):
+
+```
+zone2_minutes        round((1279,996 + 517,955 + 892,997 + 0 + 522,019) / 60) = 54 / 180   chưa đạt
+zone2_long_sessions  Boxing 65 phút chỉ 21 phút vùng 2 (< 50%), Strength 93 phút 15 phút vùng 2 → 0 / 3   chưa đạt
+vo2max_sessions      nhiều nhất 7 phút vùng 5 (Boxing 07/12) → 0 / 1   chưa đạt
+strength_sessions    12/12 strength_training 93 phút → 1 / 2   chưa đạt
+hard_late_sessions   Boxing 07/12 (21 phút vùng 4–5) kết thúc 19:29, ngủ 00:21 → cách 4,9 giờ → 0   đạt
+vo2max               54,5 (13/12); 16/11 51,7 → Δ 2,8 ≥ 0,5 → trend up
+→ tổng kết tuần: zoneGuidance vo2max_due, focusZone 5
+→ tin: "Z2 54/180 phút: chưa đạt" … "VO2max 54,5 (đang tăng)"
+Bản sáng xanh chưa có buổi VO2max, giờ nên đi ngủ 22:30 → 4 × 4 vùng 5, "Kết thúc trước 19:30 để không ảnh hưởng giấc ngủ"
+```
+
 Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút ±1.
 
 ## 14. Changelog
@@ -1046,6 +1112,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.8.0 (ngày ốm theo nhật ký) | 14/12/2026 | MINOR. Chủ dự án duyệt: mục nhật ký "Ốm / mệt" của ngày D làm D là ngày ốm. D không vào nền 28 ngày (mục 2, cả nền nhịp nghỉ của chuỗi TRIMP dài 19.1, nền của màn chỉ số và nền `μ_rhr` của Căng thẳng 16.1, Năng lượng 17), Hồi phục D có trần 50 với cờ `cap_journal_sick` (4.3), Strain mục tiêu D có trần 8 (6.5), khuyến nghị D có driver `illness` cùng mức ưu tiên với dấu hiệu sắp ốm (10.1 mục 2): nghỉ hoàn toàn, Strain mục tiêu ≤ 8 (10.2), tiêu đề `Bạn ghi ốm / mệt trong nhật ký: nên nghỉ` (không nói "hôm nay" vì Today xem được cả ngày cũ). `ALGO_VERSION` lên `1.8.0`. Lý do theo 12.1: nhật ký ốm là đầu vào tuỳ chọn mới làm đổi kết quả khi có dữ liệu ("thêm thành phần tuỳ chọn", MINOR), nên tính lại toàn bộ lịch sử để một biểu đồ không trộn hai phiên bản. Không có nhật ký thì điểm và khuyến nghị y hệt 1.7.0 (test so sánh cùng đầu vào có và không có tập ngày ốm rỗng). Ghi hoặc bỏ mục ốm của một ngày (trong cửa sổ ghi 60 ngày) thì xếp tính lại điểm, Căng thẳng và Năng lượng từ ngày đó tới hôm nay, ít nhất 28 ngày: ngày ốm D đổi nền của D + 1 … D + 28, nên D cũ hơn 28 ngày vẫn phải tính lại cả khoảng. |
 | 1.8.0 (làm rõ) | 15/12/2026 | PATCH tài liệu, không tăng `algo_version`: chủ dự án duyệt lời khuyên theo khung giờ và tác động thói quen. §9 đưa `rhr_very_high`, `spo2_low` vào hợp đồng cảnh báo (đơn vị `pct` cho SpO2) và thêm cảnh báo chủ động; §10.1 mục 3 trỏ tới bảng quy tắc an toàn; §10.7 ghi thói quen được xét (bỏ mục riêng tư, `sick`, `scale`, `note`), nhóm "Không" chỉ gồm ngày đã ghi, ba trạng thái `insufficient`, `unclear`, `clear` và chuỗi cấm nói nhân quả; thêm §10.8 (ba khung giờ sáng 07:00, bài tập 16:00, tổng kết 21:00), §10.9 (hồ sơ an toàn `agent_profiles` và bảng quy tắc, cần người có chuyên môn y tế duyệt trước khi mở cho người ngoài gia đình), §10.10 (tổng kết tuần, cảnh báo chủ động). Lý do không tăng theo 12.1: công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Năng lượng, Trạng thái tập luyện, Sẵn sàng tập và tham số mục 11 không đổi, không điểm nào lưu ở `scores` hay `derived_days` đổi; lời khuyên, tác động thói quen và tổng kết tuần được tính từ điểm đã lưu và lưu ở bảng riêng (`recommendations`, `weekly_summaries`, `proactive_alerts`, migration `0023`) kèm `algo_version` của điểm dùng để tính, nên không có lịch sử điểm cần tính lại. Khi luật `rhr_very_high`, `spo2_low` được cài vào `recommend()`, chúng chỉ thêm cảnh báo và đổi lời khuyên của ngày có cảnh báo, không đổi điểm. |
 | 1.8.0 (làm rõ) | 16/12/2026 | PATCH, không tăng `algo_version`: phút cường độ tuần (§10.5) tính từ giây vùng 2–5 của buổi tập thay cho `intensityMinutes` của Garmin (không còn nhân đôi phút mạnh), mục tiêu là `profiles.weekly_intensity_goal_min` (mặc định 150 thay cho 300 của Garmin); thêm §10.5a phân bố vùng tim theo mục tiêu thể lực (`maintain`, `improve`, `biohack`) quyết định buổi chính của ngày xanh và câu khuyên vùng ở tổng kết tuần; tổng kết tối có phút theo vùng của ngày và từng buổi. Lý do không tăng theo 12.1: khuyến nghị tính khi đọc, không lưu trong `scores`, công thức điểm không đổi nên không có điểm lịch sử cần tính lại. |
+| 1.8.0 (làm rõ) | 16/12/2026 | PATCH, không tăng `algo_version`: chủ dự án duyệt tách ba mục tiêu thể lực (§10.5a). Biohacking đo bằng bảng kiểm liều tập tuần (phút vùng 2 Garmin, buổi vùng 2 dài, buổi VO2max, buổi sức mạnh, buổi nặng sát giờ ngủ) và xu hướng VO2 max, chọn vùng theo bảng kiểm (`vo2max_due`, rồi `base_deficit`, rồi `balanced`) sau luật an toàn; Tăng cường thêm `build_load` khi ACWR < 0,8; Duy trì và Tăng cường có bảng kiểm phút cường độ và buổi sức mạnh. Buổi 4 × 4 ghi khởi động 10 phút, nghỉ vùng 1–2 và giờ kết thúc trước giờ ngủ − 3 giờ; nhắc buổi sức mạnh còn thiếu khi tuần còn ≤ 3 ngày. `facts.checklist`, `WeeklySummary.checklist` là trường tuỳ chọn. Gắng sức ngắn trong ngày (VILPA) để sau. Lý do không tăng theo 12.1: khuyến nghị và tổng kết tuần tính từ dữ liệu đã lưu, không đổi điểm nào ở `scores`. |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 
