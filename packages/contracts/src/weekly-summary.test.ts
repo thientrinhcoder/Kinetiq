@@ -46,6 +46,24 @@ describe("weekly-summary: tuần", () => {
     const actualPct = { easy: 101, tempo: 0, hard: 0 };
     expect(WeeklySummarySchema.safeParse({ ...week, zoneGuidance: { ...week.zoneGuidance, actualPct } }).success).toBe(false);
   });
+  it("bảng kiểm liều tập: tuần thật Biohacking hợp lệ; tổng kết cũ không có checklist vẫn hợp lệ; tuần khác bị từ chối", () => {
+    const checklist = {
+      goal: "biohack",
+      weekStart: "2026-12-07",
+      items: [
+        { code: "zone2_minutes", done: 54, target: 180, unit: "min", met: false },
+        { code: "zone2_long_sessions", done: 0, target: 3, unit: "session", met: false },
+        { code: "vo2max_sessions", done: 0, target: 1, unit: "session", met: false },
+        { code: "strength_sessions", done: 1, target: 2, unit: "session", met: false },
+        { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true },
+      ],
+      vo2max: { value: 54.5, trend: "up" },
+    };
+    expect(WeeklySummarySchema.safeParse({ ...week, checklist }).success).toBe(true);
+    expect(WeeklySummarySchema.safeParse({ ...week, checklist: null }).success).toBe(true);
+    expect(WeeklySummarySchema.safeParse(week).success).toBe(true);
+    expect(WeeklySummarySchema.safeParse({ ...week, checklist: { ...checklist, weekStart: "2026-11-30" } }).success).toBe(false);
+  });
   it.todo("weekEnd khác weekStart + 6 ngày bị từ chối");
   it.todo("biên: tuần đầu chưa có tuần trước thì lastWeek null ở cả ba chỉ số");
   it.todo("journalDaysFilled 8 bị từ chối, 0 và 7 được nhận");

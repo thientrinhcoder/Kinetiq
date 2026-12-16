@@ -3,7 +3,10 @@ import {
   ADVICE_SECTION_KINDS,
   DayAdviceSchema,
   RecommendationAlertSchema,
+  TrainingChecklistItemSchema,
+  TrainingChecklistSchema,
   TrainingIntensitySchema,
+  ZoneGuidanceSchema,
   type AdviceSection,
   type DayAdvice,
 } from "./advice.js";
@@ -150,4 +153,35 @@ describe("advice: cảnh báo chủ động", () => {
   it.todo("ProactiveAlert nhận illness, rhr_very_high, spo2_low; hrv_low_streak bị từ chối");
   it.todo("alert.code khác code bị từ chối");
   it.todo("messageText rỗng bị từ chối");
+});
+
+describe("advice: bảng kiểm liều tập tuần", () => {
+  const maintain = {
+    goal: "maintain",
+    weekStart: "2026-12-07",
+    items: [
+      { code: "intensity_minutes", done: 122, target: 150, unit: "min", met: false },
+      { code: "strength_sessions", done: 2, target: 2, unit: "session", met: true },
+    ],
+    vo2max: { value: null, trend: "unknown" },
+  };
+  it("Duy trì hợp lệ; thiếu mục hay sai thứ tự theo mục tiêu bị từ chối", () => {
+    expect(TrainingChecklistSchema.safeParse(maintain).success).toBe(true);
+    expect(TrainingChecklistSchema.safeParse({ ...maintain, items: [...maintain.items].reverse() }).success).toBe(false);
+    expect(TrainingChecklistSchema.safeParse({ ...maintain, goal: "biohack" }).success).toBe(false);
+  });
+  it("mục: met phải khớp số đã đạt và mục tiêu (buổi nặng sát giờ ngủ đạt khi 0), unit theo mã", () => {
+    const ok = { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true };
+    expect(TrainingChecklistItemSchema.safeParse(ok).success).toBe(true);
+    expect(TrainingChecklistItemSchema.safeParse({ ...ok, done: 1 }).success).toBe(false);
+    expect(TrainingChecklistItemSchema.safeParse({ ...ok, unit: "min" }).success).toBe(false);
+    expect(TrainingChecklistItemSchema.safeParse({ code: "zone2_minutes", done: 54, target: 180, unit: "min", met: true }).success).toBe(false);
+    expect(TrainingChecklistItemSchema.safeParse({ code: "zone2_minutes", done: -1, target: 180, unit: "min", met: false }).success).toBe(false);
+  });
+  it("VO2max âm bị từ chối; lý do vùng mới vo2max_due, build_load được nhận", () => {
+    expect(TrainingChecklistSchema.safeParse({ ...maintain, vo2max: { value: -1, trend: "up" } }).success).toBe(false);
+    const g = { goal: "biohack", targetPct: { easy: 80, tempo: 5, hard: 15 }, actualPct: null, focusZone: 5 };
+    expect(ZoneGuidanceSchema.safeParse({ ...g, reason: "vo2max_due" }).success).toBe(true);
+    expect(ZoneGuidanceSchema.safeParse({ ...g, goal: "improve", focusZone: 2, reason: "build_load" }).success).toBe(true);
+  });
 });

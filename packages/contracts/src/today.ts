@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { DayAdviceSchema, IntensityWeekSchema, RecommendationAlertSchema, ZoneGuidanceSchema } from "./advice.js";
+import {
+  DayAdviceSchema,
+  IntensityWeekSchema,
+  RecommendationAlertSchema,
+  TrainingChecklistSchema,
+  ZoneGuidanceSchema,
+} from "./advice.js";
 import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import {
   EnergyBandSchema,
@@ -282,6 +288,11 @@ export const RecommendationFactsSchema = z
     energy: RecommendationEnergyFactsSchema.nullable().optional(),
     /** Vùng tim nên tập theo mục tiêu thể lực; `null` khi chưa có Hồi phục, vắng ở dữ liệu trước khi có trường này. */
     zoneGuidance: ZoneGuidanceSchema.nullable().optional(),
+    /**
+     * Bảng kiểm liều tập của tuần chứa ngày xem, tính tới hết ngày đó, theo mục tiêu thể lực; `null` khi chưa đọc được,
+     * vắng ở dữ liệu trước khi có trường này.
+     */
+    checklist: TrainingChecklistSchema.nullable().optional(),
   })
   .meta({ id: "RecommendationFacts" });
 export type RecommendationFacts = z.infer<typeof RecommendationFactsSchema>;
