@@ -13,7 +13,9 @@ import {
   readSleeps,
   readStrainByDate,
   readTopSport,
+  readSleepStarts,
   readTrainingGoals,
+  readVo2Max,
   readWeightKg,
   type ActivityZoneRow,
   type DailyMetricRow,
@@ -28,6 +30,8 @@ import { DATA_WINDOW_DAYS, inScoreDay, scoreDayFromStoredRows } from "./score-da
 const STRAIN_DAYS = 7;
 /** Cửa sổ môn tập nhiều nhất: 28 ngày kết thúc ở ngày xem. */
 const SPORT_DAYS = 28;
+/** Cửa sổ VO2 max của bảng kiểm liều tập: 28 ngày kết thúc ở ngày xem (Spec §19.1). */
+const VO2_DAYS = 28;
 /**
  * Số ngày Căng thẳng trước `date` đưa vào luật thở chậm (Spec §10.6): nền 28 ngày của hôm qua cộng hôm qua, và 7 ngày
  * gần nhất cho khung giờ; 35 ngày phủ cả hai.
@@ -100,6 +104,8 @@ export async function readDayFacts(tx: UserTransaction, userId: string, date: st
   const sickDates = await readSickDates(tx, userId, rangeFrom, date);
   const goals = await readTrainingGoals(tx, userId);
   const activityZones = await readActivityZones(tx, userId, shiftDate(mondayOf(date), -1), date);
+  const sleepStarts = await readSleepStarts(tx, userId, mondayOf(date), shiftDate(date, 1));
+  const vo2Max = await readVo2Max(tx, userId, shiftDate(date, 1 - VO2_DAYS), date);
 
   const recommendInput = buildRecommendInput({
     date,
@@ -114,6 +120,8 @@ export async function readDayFacts(tx: UserTransaction, userId: string, date: st
     energyToday: stressEnergy.energyDay,
     sickDates,
     weekActivities: activityZones,
+    sleepStarts,
+    vo2Max,
     intensityGoalMin: goals.weeklyIntensityGoalMin,
     trainingGoal: goals.trainingGoal,
   });

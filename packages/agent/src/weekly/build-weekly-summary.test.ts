@@ -1,7 +1,14 @@
 import type { HabitImpactItemInput, HabitImpactsInput } from "@kinetiq/scoring";
 import { describe, expect, it } from "vitest";
 import type { WeeklySummary } from "@kinetiq/contracts";
-import { buildWeeklySummary, shiftDate, weekStartOf, type WeeklyDayReading, type WeeklySummaryInput } from "./build-weekly-summary.js";
+import {
+  buildWeeklySummary,
+  shiftDate,
+  weekStartOf,
+  type WeeklyActivityZones,
+  type WeeklyDayReading,
+  type WeeklySummaryInput,
+} from "./build-weekly-summary.js";
 
 const WEEK_START = "2026-12-07";
 const WEEK_END = "2026-12-13";
@@ -52,6 +59,15 @@ function habitInput(items: HabitImpactItemInput[]): HabitImpactsInput {
   };
 }
 
+/** Buổi tập thật (Garmin): ngày giờ Việt Nam, giờ bắt đầu UTC, môn, thời lượng giây, giây vùng 1–5. */
+const activity = (
+  date: string,
+  startIso: string,
+  activityType: string,
+  durationSec: number,
+  zoneSeconds: WeeklyActivityZones["zoneSeconds"],
+): WeeklyActivityZones => ({ date, activityType, startMs: Date.parse(startIso), durationSec, zoneSeconds });
+
 function input(over: Partial<WeeklySummaryInput> = {}): WeeklySummaryInput {
   const days: WeeklyDayReading[] = [];
   for (let i = 0; i < 7; i++) days.push(day(shiftDate(WEEK_START, -7 + i), { recovery: 60, sleep: 75, hrvMs: 61 }));
@@ -66,11 +82,17 @@ function input(over: Partial<WeeklySummaryInput> = {}): WeeklySummaryInput {
     storedAlerts: [],
     // Ba buổi trong tuần (giây vùng 1–5 thật của Garmin), một buổi tuần trước và một buổi không có số vùng tim.
     activities: [
-      { date: "2026-12-06", zoneSeconds: [600, 1200, 600, 300, 0] },
-      { date: "2026-12-07", zoneSeconds: [453.001, 1279.996, 1042.959, 828.004, 442] },
-      { date: "2026-12-08", zoneSeconds: [272.488, 517.955, 348.951, 241.608, 0] },
-      { date: "2026-12-12", zoneSeconds: [3466.983, 892.997, 471, 58, 0] },
-      { date: "2026-12-12", zoneSeconds: [null, null, null, null, null] },
+      activity("2026-12-06", "2026-12-06T11:00:00Z", "running", 2700, [600, 1200, 600, 300, 0]),
+      activity("2026-12-07", "2026-12-07T11:24:59Z", "boxing", 3872, [453.001, 1279.996, 1042.959, 828.004, 442]),
+      activity("2026-12-08", "2026-12-08T11:56:34Z", "running", 1409.377, [272.488, 517.955, 348.951, 241.608, 0]),
+      activity("2026-12-12", "2026-12-12T02:17:33Z", "strength_training", 5607, [3466.983, 892.997, 471, 58, 0]),
+      activity("2026-12-12", "2026-12-12T10:30:20Z", "walking", 1007, [null, null, null, null, null]),
+    ],
+    sleepStartsMs: ["2026-12-07T17:21:44Z", "2026-12-08T16:17:37Z", "2026-12-12T17:10:58Z"].map((iso) => Date.parse(iso)),
+    vo2Max: [
+      { date: "2026-11-16", value: 51.7 },
+      { date: "2026-12-08", value: 53.1 },
+      { date: "2026-12-13", value: 54.5 },
     ],
     intensityGoalMin: 150,
     trainingGoal: "maintain",
@@ -229,4 +251,63 @@ describe("buildWeeklySummary", () => {
   it.todo("Giấc ngủ trung bình là Sleep Score Garmin của các đêm trong tuần, không phải điểm Kinetiq");
   it.todo("tin không có xét nghiệm, ghi chú tự do hay tên mục riêng tư dù đầu vào có mục kiểu note");
   it.todo("lỗi: generatedAt không có độ lệch múi giờ thì schema ném lỗi, không trả tổng kết");
+});
+
+describe("buildWeeklySummary: bảng kiểm liều tập tuần thật 07/12–13/12/2026", () => {
+  // Đủ các buổi thật của tuần, kể cả buổi chạy Chủ nhật 13/12.
+  const realWeek = (goal: WeeklySummaryInput["trainingGoal"]) =>
+    input({
+      trainingGoal: goal,
+      activities: [
+        ...input().activities,
+        activity("2026-12-13", "2026-12-13T10:24:18Z", "running", 1804.14, [606.812, 522.019, 297.985, 349.916, 0]),
+      ],
+    });
+
+  it("Biohacking: Z2 54/180, buổi dài 0/3, VO2max 0/1, sức mạnh 1/2, buổi nặng sát giờ ngủ 0; VO2max 54,5; tuần sau thêm hiệp ngắn Z5", () => {
+    const s = buildWeeklySummary(realWeek("biohack"));
+    expect(s.checklist).toEqual({
+      goal: "biohack",
+      weekStart: WEEK_START,
+      items: [
+        { code: "zone2_minutes", done: 54, target: 180, unit: "min", met: false },
+        { code: "zone2_long_sessions", done: 0, target: 3, unit: "session", met: false },
+        { code: "vo2max_sessions", done: 0, target: 1, unit: "session", met: false },
+        { code: "strength_sessions", done: 1, target: 2, unit: "session", met: false },
+        { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true },
+      ],
+      vo2max: { value: 54.5, trend: "up" },
+    });
+    expect(s.zoneGuidance).toMatchObject({ goal: "biohack", focusZone: 5, reason: "vo2max_due" });
+    expect(s.messageText).toContain(
+      [
+        "Liều tập tuần này (Biohacking):",
+        "Z2 54/180 phút: chưa đạt",
+        "Buổi Z2 dài 0/3: chưa đạt",
+        "Buổi VO2max 0/1: chưa đạt",
+        "Buổi sức mạnh 1/2: chưa đạt",
+        "Buổi nặng sát giờ ngủ 0: đạt",
+        "VO2max 54,5 (đang tăng)",
+        "Tuần sau (mục tiêu Biohacking): thêm buổi hiệp ngắn Z5, tuần này chưa có buổi VO2max",
+      ].join("\n"),
+    );
+    const known = allowedNumbers(s);
+    expect(numbersIn(s.messageText).filter((n) => !known.has(n))).toEqual([]);
+  });
+
+  it("Duy trì: bảng kiểm phút cường độ và sức mạnh; tin chỉ thêm dòng sức mạnh và VO2max", () => {
+    const s = buildWeeklySummary(realWeek("maintain"));
+    expect(s.checklist?.items).toEqual([
+      { code: "intensity_minutes", done: 122, target: 150, unit: "min", met: false },
+      { code: "strength_sessions", done: 1, target: 2, unit: "session", met: false },
+    ]);
+    expect(s.messageText).toContain("Liều tập tuần này (Duy trì):\nBuổi sức mạnh 1/2: chưa đạt\nVO2max 54,5 (đang tăng)\n");
+    expect(s.messageText).toContain("Tuần sau (mục tiêu Duy trì): thêm buổi Z2");
+  });
+
+  it("chưa có VO2 max trong 28 ngày: không có dòng VO2max", () => {
+    const s = buildWeeklySummary(input({ vo2Max: [{ date: "2026-11-01", value: 50.2 }] }));
+    expect(s.checklist?.vo2max).toEqual({ value: null, trend: "unknown" });
+    expect(s.messageText).not.toContain("VO2max ");
+  });
 });

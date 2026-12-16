@@ -17,7 +17,7 @@ import {
 } from "@kinetiq/db";
 import { ALGO_VERSION, pickAlgoVersion } from "@kinetiq/scoring";
 import { and, between, eq, inArray, isNotNull } from "drizzle-orm";
-import { readActivityZones, readTrainingGoals } from "../advice/day-reads.js";
+import { checklistSessionOf, readActivityZones, readSleepStarts, readTrainingGoals, readVo2Max } from "../advice/day-reads.js";
 import { readDeviationInputs } from "../advice/deviation-inputs.js";
 import { readHabitImpactInput } from "../habits/habit-impact-input.js";
 
@@ -103,6 +103,9 @@ export async function readWeeklySummaryInput(
   const deviationDays = await readDeviationInputs(tx, userId, weekStart, weekEnd);
   const activities = await readActivityZones(tx, userId, weekStart, weekEnd);
   const goals = await readTrainingGoals(tx, userId);
+  // Đêm Chủ nhật có `sleep_date` là Thứ Hai tuần sau; VO2 max 28 ngày tới Chủ nhật (Spec §19.1).
+  const sleepStarts = await readSleepStarts(tx, userId, weekStart, shiftDate(weekEnd, 1));
+  const vo2Max = await readVo2Max(tx, userId, shiftDate(weekEnd, -27), weekEnd);
   const stored = await tx
     .select({ date: proactiveAlerts.date, code: proactiveAlerts.code })
     .from(proactiveAlerts)
@@ -116,7 +119,9 @@ export async function readWeeklySummaryInput(
     deviationDays,
     // Cột `code` có CHECK theo đúng tập mã cảnh báo chủ động của hợp đồng.
     storedAlerts: stored.map((r): WeeklyStoredAlert => ({ date: r.date, code: r.code as RecommendationAlertCode })),
-    activities: activities.map(({ date, zoneSeconds }) => ({ date, zoneSeconds })),
+    activities: activities.map(checklistSessionOf),
+    sleepStartsMs: sleepStarts.map((d) => d.getTime()),
+    vo2Max,
     intensityGoalMin: goals.weeklyIntensityGoalMin,
     trainingGoal: goals.trainingGoal,
   };

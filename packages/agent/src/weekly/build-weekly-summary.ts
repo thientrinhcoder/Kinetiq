@@ -5,7 +5,8 @@
 //   như khi hiển thị, để số trong chữ tin có nguyên văn trong `summary` (chênh lệch tính trên chính hai số đó).
 // - Tổng Strain bảy ngày, một chữ số thập phân. Phút cường độ tuần theo luật §10.5 tính tới Chủ nhật: phút vùng 2–5
 //   của các buổi tập trong tuần, mục tiêu trong hồ sơ, kèm phút từng vùng 1–5 và vùng tim nên tập tuần sau theo mục
-//   tiêu thể lực (`zoneGuidance`, chỉ xét phân bố vùng của tuần; an toàn từng ngày do bản sáng quyết định).
+//   tiêu thể lực (`zoneGuidance`, chỉ xét phân bố vùng và bảng kiểm của tuần; an toàn từng ngày do bản sáng quyết định).
+// - Bảng kiểm liều tập của cả tuần (`trainingChecklist`, §10.5a) theo mục tiêu thể lực, kèm VO2 max gần nhất và xu hướng.
 // - Thói quen: chỉ `clear` (§10.7), tối đa 2, xếp theo |Δ| chia ngưỡng của chỉ số rõ nhất. Mục riêng tư bị
 //   `habitImpacts` loại trước khi tính.
 // - Cảnh báo §9: tính lại bằng `baselineDeviation` cho từng ngày của tuần, gộp với cảnh báo chủ động đã lưu
@@ -28,10 +29,12 @@ import {
   habitImpacts,
   strongestClearMetric,
   sumHrZones,
+  trainingChecklist,
   zoneGuidance,
   type BaselineDeviationDayInput,
+  type ChecklistSession,
   type HabitImpactsInput,
-  type ZoneSecondsRow,
+  type Vo2MaxMeasure,
 } from "@kinetiq/scoring";
 import { renderWeeklySummary } from "../messages/weekly-message.js";
 
@@ -48,12 +51,11 @@ export interface WeeklyDayReading {
   strain: number | null;
 }
 
-/** Một buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`). */
-export interface WeeklyActivityZones {
-  /** Ngày bắt đầu buổi `YYYY-MM-DD` giờ Việt Nam. */
-  date: string;
-  zoneSeconds: ZoneSecondsRow;
-}
+/**
+ * Một buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`), môn, giờ bắt đầu và thời lượng; `date` là
+ * ngày bắt đầu buổi `YYYY-MM-DD` giờ Việt Nam.
+ */
+export type WeeklyActivityZones = ChecklistSession;
 
 /** Cảnh báo chủ động đã lưu (`proactive_alerts`) của một ngày. */
 export interface WeeklyStoredAlert {
@@ -78,6 +80,10 @@ export interface WeeklySummaryInput {
   storedAlerts: readonly WeeklyStoredAlert[];
   /** Buổi tập kèm số giây vùng tim; buổi ngoài tuần bị bỏ qua. */
   activities: readonly WeeklyActivityZones[];
+  /** Giờ bắt đầu giấc ngủ chính (mili giây epoch) các đêm của tuần và đêm Chủ nhật, cho mục buổi nặng sát giờ ngủ. */
+  sleepStartsMs: readonly number[];
+  /** VO2 max Garmin của 28 ngày tới Chủ nhật. */
+  vo2Max: readonly Vo2MaxMeasure[];
   /** Mục tiêu phút cường độ tuần trong hồ sơ (chưa đặt thì 150). */
   intensityGoalMin: number;
   /** Mục tiêu thể lực trong hồ sơ. */
@@ -190,6 +196,14 @@ export function buildWeeklySummary(input: WeeklySummaryInput): WeeklySummary {
   const journalDays = new Set(input.journalFilledDates.filter((d) => d >= weekStart && d <= weekEnd));
 
   const intensityWeek = intensityWeekOf(weekStart, input.intensityGoalMin, input.activities);
+  const checklist = trainingChecklist({
+    goal: input.trainingGoal,
+    date: weekEnd,
+    intensityWeek,
+    sessions: input.activities,
+    sleepStartsMs: input.sleepStartsMs,
+    vo2Max: input.vo2Max,
+  });
   const body: WeeklySummaryBody = {
     weekStart,
     weekEnd,
@@ -208,7 +222,9 @@ export function buildWeeklySummary(input: WeeklySummaryInput): WeeklySummary {
       recoveryZone: null,
       acwr: null,
       holdBack: false,
+      checklist,
     }),
+    checklist,
     journalDaysFilled: journalDays.size,
     habits: pickWeeklyHabits(habitImpacts(input.habitInput).items),
     alerts: weeklyAlerts(weekStart, input.deviationDays, input.storedAlerts),

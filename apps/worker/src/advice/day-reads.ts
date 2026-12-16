@@ -7,10 +7,10 @@ import {
   TRAINING_GOALS,
   type TrainingGoal,
 } from "@kinetiq/contracts";
-import { activities, dailyMetrics, profiles, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
-import type { ZoneSecondsRow } from "@kinetiq/scoring";
+import { activities, dailyMetrics, fitnessMetrics, profiles, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import type { ChecklistSession, Vo2MaxMeasure, ZoneSecondsRow } from "@kinetiq/scoring";
 import { vietnamDayBounds } from "@kinetiq/sources";
-import { and, asc, between, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, isNotNull, lt, sql } from "drizzle-orm";
 import { localDateOf } from "../schedule/slots.js";
 
 /** Số đo theo ngày của người dùng (`daily_metrics`). */
@@ -150,13 +150,31 @@ export async function readTopSport(tx: UserTransaction, userId: string, from: st
   return row?.type ?? null;
 }
 
-/** Buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`), cho phút cường độ và tổng kết tối. */
+/**
+ * Buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`), môn, giờ bắt đầu và thời lượng, cho phút
+ * cường độ, bảng kiểm liều tập tuần và tổng kết tối.
+ */
 export interface ActivityZoneRow {
   sourceActivityId: string;
   /** Ngày bắt đầu buổi, `YYYY-MM-DD` giờ Việt Nam. */
   date: string;
   zoneSeconds: ZoneSecondsRow;
+  /** Mã môn của nguồn, ví dụ `strength_training`. */
+  activityType: string;
+  startAt: Date;
+  durationSeconds: number;
 }
+
+/** Buổi tập dạng bảng kiểm liều tập (`trainingChecklist`) của `@kinetiq/scoring`. */
+export const checklistSessionOf = (
+  row: Pick<ActivityZoneRow, "date" | "zoneSeconds" | "activityType" | "startAt" | "durationSeconds">,
+): ChecklistSession => ({
+  date: row.date,
+  activityType: row.activityType,
+  startMs: row.startAt.getTime(),
+  durationSec: row.durationSeconds,
+  zoneSeconds: row.zoneSeconds,
+});
 
 /** Buổi tập bắt đầu trong các ngày giờ Việt Nam `[from, to]`, kèm số giây vùng tim, sắp theo giờ bắt đầu. */
 export async function readActivityZones(tx: UserTransaction, userId: string, from: string, to: string): Promise<ActivityZoneRow[]> {
@@ -165,7 +183,9 @@ export async function readActivityZones(tx: UserTransaction, userId: string, fro
   const rows = await tx
     .select({
       sourceActivityId: activities.sourceActivityId,
+      activityType: activities.activityType,
       startAt: activities.startAt,
+      durationSeconds: activities.durationSeconds,
       z1: activities.hrZone1Seconds,
       z2: activities.hrZone2Seconds,
       z3: activities.hrZone3Seconds,
@@ -179,7 +199,33 @@ export async function readActivityZones(tx: UserTransaction, userId: string, fro
     sourceActivityId: r.sourceActivityId,
     date: localDateOf(r.startAt),
     zoneSeconds: [r.z1, r.z2, r.z3, r.z4, r.z5],
+    activityType: r.activityType,
+    startAt: r.startAt,
+    durationSeconds: r.durationSeconds,
   }));
+}
+
+/**
+ * Giờ bắt đầu giấc ngủ chính của các đêm có `sleep_date` trong `[from, to]` (mọi nguồn), cho mục buổi nặng sát giờ ngủ
+ * của bảng kiểm liều tập.
+ */
+export async function readSleepStarts(tx: UserTransaction, userId: string, from: string, to: string): Promise<Date[]> {
+  const rows = await tx
+    .select({ start: sleeps.sleepStart })
+    .from(sleeps)
+    .where(and(eq(sleeps.userId, userId), between(sleeps.sleepDate, from, to)))
+    .orderBy(asc(sleeps.sleepStart));
+  return rows.map((r) => r.start);
+}
+
+/** Các lần đo VO2 max (chạy) của Garmin trong `[from, to]`, cũ trước; ngày không có số thì không có dòng. */
+export async function readVo2Max(tx: UserTransaction, userId: string, from: string, to: string): Promise<Vo2MaxMeasure[]> {
+  const rows = await tx
+    .select({ date: fitnessMetrics.metricDate, value: fitnessMetrics.vo2max })
+    .from(fitnessMetrics)
+    .where(and(eq(fitnessMetrics.userId, userId), between(fitnessMetrics.metricDate, from, to), isNotNull(fitnessMetrics.vo2max)))
+    .orderBy(asc(fitnessMetrics.metricDate));
+  return rows.flatMap((r) => (r.value === null ? [] : [{ date: r.date, value: r.value }]));
 }
 
 /** Phần hồ sơ cho phút cường độ và vùng tim: mục tiêu phút tuần (chưa đặt thì 150) và mục tiêu thể lực. */
