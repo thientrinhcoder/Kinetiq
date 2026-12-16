@@ -15,6 +15,7 @@ import {
   habitImpacts,
   pickAlgoVersion,
   resolveHrMax,
+  sumHrZones,
   type AdviceEveningInput,
   type HrZonesInput,
   type SafetyProfile,
@@ -187,18 +188,29 @@ export async function buildDayAdvice(
     const derived = day.stressEnergy.derived.get(date);
     const energy = derived?.energy ?? null;
     const energyNow = energy === null ? null : date === request.today ? energy.current : (energy.atBed ?? energy.current);
+    // Vùng tim từng buổi ghép theo mã buổi của nguồn; buổi không có số vùng thì `null`, không cộng 0 giả.
+    const zonesById = new Map(day.activityZones.map((z) => [z.sourceActivityId, z.zoneSeconds]));
+    const dayZoneRows = day.activities.flatMap((a) => {
+      const row = zonesById.get(a.activityId);
+      return row === undefined ? [] : [row];
+    });
     evening = {
       strain: strainNow,
       steps: day.metrics.find((m) => m.date === date)?.steps ?? null,
       stressAvg: derived?.stress?.avg ?? null,
       energyNow,
-      activities: day.activities.map((a) => ({
-        name: a.name,
-        sport: a.type,
-        startTime: vietnamClock(a.startAt),
-        durationMin: a.durationMin,
-        strain: a.strain,
-      })),
+      activities: day.activities.map((a) => {
+        const row = zonesById.get(a.activityId);
+        return {
+          name: a.name,
+          sport: a.type,
+          startTime: vietnamClock(a.startAt),
+          durationMin: a.durationMin,
+          strain: a.strain,
+          hrZones: row === undefined ? null : (sumHrZones([row])?.zones ?? null),
+        };
+      }),
+      hrZones: sumHrZones(dayZoneRows)?.zones ?? null,
       journal: await readJournalState(tx, userId, date),
     };
   }

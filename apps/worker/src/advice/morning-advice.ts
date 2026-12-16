@@ -47,7 +47,7 @@ export interface MorningAdviceOptions {
 
 /**
  * Sinh và upsert bản sáng của `date`. Chạy lại cùng ngày ghi đè một dòng `recommendations` (theo `mode`) và mỗi mã một
- * dòng `proactive_alerts`. Ngày lời khuyên là ngày của tin sáng, có thể khác ngày giờ server (tin 00:10, mốc 23:55).
+ * dòng `proactive_alerts`. Ngày lời khuyên là ngày của mốc buổi sáng.
  * Cảnh báo chủ động luôn được ghi (chỉ phụ thuộc số đo), kể cả khi bản sáng bị bỏ ghi.
  */
 export async function generateMorningAdvice(

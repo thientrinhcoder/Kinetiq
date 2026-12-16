@@ -1,7 +1,7 @@
 // Chạy lịch đồng bộ của một ngày bằng đồng hồ giả: đi từng phút trong cửa sổ của ngày, gọi đúng hàm
-// fan-out của handler `sync-schedule` (mốc cố định ở 6 giờ chẵn, nhịp trước tin sáng mỗi phút), gửi
+// fan-out của handler `sync-schedule` (mốc cố định ở 6 giờ chẵn, nhịp buổi sáng mỗi phút), gửi
 // job vào pg-boss thật của database trong apps/worker/.env, rồi đếm job `sync-user` trong `pgboss.job`
-// theo người. Đạt khi mỗi người đủ job đúng như `plannedSlotsForDay` (7, hoặc 6 khi mốc trước tin sáng trùng mốc cố định); chạy lại không tăng số job.
+// theo người. Đạt khi mỗi người đủ job đúng như `plannedSlotsForDay` (7, hoặc 6 khi mốc buổi sáng trùng mốc cố định); chạy lại không tăng số job.
 // Chạy: pnpm --filter @kinetiq/worker schedule:simulate -- --date 2026-12-09
 import { pathToFileURL } from "node:url";
 import { createDatabase, type Database } from "@kinetiq/db";
@@ -26,13 +26,16 @@ const MINUTE_MS = 60_000;
 const TICK_DELAY_MS = 3_000;
 
 /**
- * Cửa sổ của ngày `date`: `[hôm trước 23:45, date 23:45)`. Gồm 6 mốc cố định của `date` và mọi mốc
- * trước tin sáng của tin ngày `date` (tin 00:00 → mốc 23:45 hôm trước), không lấn sang tin ngày sau.
+ * Cửa sổ của ngày `date`: `[date 00:00 − MORNING_LEAD_MINUTES, ngày sau 00:00 − MORNING_LEAD_MINUTES)`; với mốc buổi
+ * sáng đúng giờ `morning_time` (lùi 0 phút) là cả ngày `date`. Gồm 6 mốc cố định của `date` và mọi mốc buổi sáng của
+ * ngày `date`, không lấn sang ngày sau.
  */
 export function simulationWindow(date: string): { from: Date; to: Date } {
-  const minutes = 24 * 60 - MORNING_LEAD_MINUTES;
-  const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-  return { from: zonedInstant(addDays(date, -1), time), to: zonedInstant(date, time) };
+  const lead = MORNING_LEAD_MINUTES * MINUTE_MS;
+  return {
+    from: new Date(zonedInstant(date, "00:00").getTime() - lead),
+    to: new Date(zonedInstant(addDays(date, 1), "00:00").getTime() - lead),
+  };
 }
 
 export interface SimulationRun {
@@ -112,7 +115,7 @@ async function main(): Promise<void> {
       const morning = mine.filter((r) => r.run_trigger === "morning").map((r) => r.slot.slice(11, 16));
       console.log(
         `  ${userId}: ${mine.length} job (đúng kế hoạch ${matched}/${expected}), ` +
-          `trước tin sáng: ${morning.join(", ") || "không có"}`,
+          `buổi sáng: ${morning.join(", ") || "không có"}`,
       );
       if (mine.length !== expected || matched !== expected) {
         failures.push(`${userId} có ${mine.length} job, ${matched}/${expected} đúng kế hoạch`);

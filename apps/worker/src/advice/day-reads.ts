@@ -1,9 +1,17 @@
 // Truy vấn dữ liệu của một ngày cho khuyến nghị và lời khuyên theo khung giờ, dùng chung giữa API (`GET /api/today`)
 // và worker (sinh lời khuyên buổi sáng) để hai nơi có cùng `facts`. Mọi truy vấn chạy trên `tx` của `withUserContext`
 // (RLS) và lọc theo mã người dùng, nên Admin cũng chỉ nhận dữ liệu của chính mình.
-import { activities, dailyMetrics, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import {
+  DEFAULT_TRAINING_GOAL,
+  DEFAULT_WEEKLY_INTENSITY_GOAL_MIN,
+  TRAINING_GOALS,
+  type TrainingGoal,
+} from "@kinetiq/contracts";
+import { activities, dailyMetrics, profiles, readLatestBody, scores, sleeps, type UserTransaction } from "@kinetiq/db";
+import type { ZoneSecondsRow } from "@kinetiq/scoring";
 import { vietnamDayBounds } from "@kinetiq/sources";
 import { and, asc, between, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { localDateOf } from "../schedule/slots.js";
 
 /** Số đo theo ngày của người dùng (`daily_metrics`). */
 export interface DailyMetricRow {
@@ -17,10 +25,6 @@ export interface DailyMetricRow {
   /** Nhịp tim thấp nhất và cao nhất trong ngày, bpm. */
   minHrBpm: number | null;
   maxHrBpm: number | null;
-  /** Phút cường độ vừa và mạnh của ngày, và mục tiêu tuần của Garmin. */
-  intensityMinutesModerate: number | null;
-  intensityMinutesVigorous: number | null;
-  intensityMinutesGoal: number | null;
   /** SpO2 trung bình khi ngủ, % (cảnh báo `spo2_low`, Spec §9); vắng ở dòng đọc trước khi có cột này. */
   spo2SleepAvgPct?: number | null;
 }
@@ -91,9 +95,6 @@ export function readDailyMetrics(tx: UserTransaction, userId: string, from: stri
       caloriesActive: dailyMetrics.kcalActive,
       minHrBpm: dailyMetrics.minHrBpm,
       maxHrBpm: dailyMetrics.maxHrBpm,
-      intensityMinutesModerate: dailyMetrics.intensityMinutesModerate,
-      intensityMinutesVigorous: dailyMetrics.intensityMinutesVigorous,
-      intensityMinutesGoal: dailyMetrics.intensityMinutesGoal,
       spo2SleepAvgPct: dailyMetrics.spo2SleepAvgPct,
     })
     .from(dailyMetrics)
@@ -147,4 +148,57 @@ export async function readTopSport(tx: UserTransaction, userId: string, from: st
     .orderBy(desc(sql`count(*)`), desc(sql`sum(${activities.durationSeconds})`), asc(activities.activityType))
     .limit(1);
   return row?.type ?? null;
+}
+
+/** Buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`), cho phút cường độ và tổng kết tối. */
+export interface ActivityZoneRow {
+  sourceActivityId: string;
+  /** Ngày bắt đầu buổi, `YYYY-MM-DD` giờ Việt Nam. */
+  date: string;
+  zoneSeconds: ZoneSecondsRow;
+}
+
+/** Buổi tập bắt đầu trong các ngày giờ Việt Nam `[from, to]`, kèm số giây vùng tim, sắp theo giờ bắt đầu. */
+export async function readActivityZones(tx: UserTransaction, userId: string, from: string, to: string): Promise<ActivityZoneRow[]> {
+  const { start } = vietnamDayBounds({ from, to: from });
+  const { end } = vietnamDayBounds({ from: to, to });
+  const rows = await tx
+    .select({
+      sourceActivityId: activities.sourceActivityId,
+      startAt: activities.startAt,
+      z1: activities.hrZone1Seconds,
+      z2: activities.hrZone2Seconds,
+      z3: activities.hrZone3Seconds,
+      z4: activities.hrZone4Seconds,
+      z5: activities.hrZone5Seconds,
+    })
+    .from(activities)
+    .where(and(eq(activities.userId, userId), gte(activities.startAt, start), lt(activities.startAt, end)))
+    .orderBy(asc(activities.startAt));
+  return rows.map((r) => ({
+    sourceActivityId: r.sourceActivityId,
+    date: localDateOf(r.startAt),
+    zoneSeconds: [r.z1, r.z2, r.z3, r.z4, r.z5],
+  }));
+}
+
+/** Phần hồ sơ cho phút cường độ và vùng tim: mục tiêu phút tuần (chưa đặt thì 150) và mục tiêu thể lực. */
+export interface TrainingGoals {
+  weeklyIntensityGoalMin: number;
+  trainingGoal: TrainingGoal;
+}
+
+/** Mục tiêu phút cường độ tuần và mục tiêu thể lực của người dùng; chưa có dòng hồ sơ thì mặc định (150, Duy trì). */
+export async function readTrainingGoals(tx: UserTransaction, userId: string): Promise<TrainingGoals> {
+  const [row] = await tx
+    .select({ goalMin: profiles.weeklyIntensityGoalMin, trainingGoal: profiles.trainingGoal })
+    .from(profiles)
+    .where(eq(profiles.userId, userId))
+    .limit(1);
+  // Cột có CHECK theo đúng tập giá trị của hợp đồng; giá trị lạ (không thể có) thì dùng mặc định thay vì ném.
+  const goal = row?.trainingGoal;
+  return {
+    weeklyIntensityGoalMin: row?.goalMin ?? DEFAULT_WEEKLY_INTENSITY_GOAL_MIN,
+    trainingGoal: goal !== undefined && (TRAINING_GOALS as readonly string[]).includes(goal) ? (goal as TrainingGoal) : DEFAULT_TRAINING_GOAL,
+  };
 }

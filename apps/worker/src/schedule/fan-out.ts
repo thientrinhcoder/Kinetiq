@@ -126,7 +126,7 @@ export async function runWeeklySummaryTick(deps: FanOutDeps, at: Date, memo: Wee
 
 /**
  * Gửi một job đồng bộ theo lịch với id cố định từ `plannedJobKey`. Mốc cố định đi qua `sendSyncUser`
- * (khoá `<user>:<mốc>`); mốc trước tin sáng dùng khoá `<user>:<mốc>:morning` cùng cách gửi. Trả id
+ * (khoá `<user>:<mốc>`); mốc buổi sáng dùng khoá `<user>:<mốc>:morning` cùng cách gửi. Trả id
  * job, hoặc `null` khi job đã có.
  */
 export async function sendPlannedSync(boss: PgBoss, planned: PlannedSlot): Promise<string | null> {

@@ -6,8 +6,14 @@ import { formatSlot, syncUserKey } from "../job-keys.js";
 /** Sáu mốc cố định mỗi ngày, giờ Việt Nam. */
 export const FIXED_SLOT_TIMES = ["02:00", "06:00", "10:00", "14:00", "18:00", "22:00"] as const;
 
-/** Đồng bộ trước giờ tin sáng bao nhiêu phút. */
-export const MORNING_LEAD_MINUTES = 15;
+/**
+ * Lượt đồng bộ buổi sáng chạy trước `morning_time` bao nhiêu phút. `morning_time` là giờ đồng bộ và sinh khuyến nghị
+ * buổi sáng (mặc định 06:25), nên lượt chạy đúng giờ đó; job sinh khuyến nghị xếp ngay sau lượt đồng bộ.
+ */
+export const MORNING_LEAD_MINUTES = 0;
+
+/** Nhịp mỗi phút còn gửi job buổi sáng muộn tối đa bao nhiêu phút sau mốc (nhịp bù, lần thử lại muộn). */
+export const MORNING_CATCH_UP_MINUTES = 15;
 
 /** `sync_runs.trigger` của job theo lịch. */
 export type PlannedTrigger = "schedule" | "morning";
@@ -75,8 +81,8 @@ export function addDays(date: string, days: number): string {
 }
 
 /**
- * Mốc trước tin sáng của tin ngày `date`: `date` + `morningTime` − 15 phút. Tin 06:30 → 06:15,
- * 07:00 → 06:45; tin 00:10 → 23:55 của ngày hôm trước.
+ * Mốc đồng bộ buổi sáng của ngày `date`: `date` + `morningTime` − `MORNING_LEAD_MINUTES` (hiện 0), tức đúng giờ người
+ * dùng đặt: 06:25 → 06:25, 07:00 → 07:00.
  */
 export function morningSlotFor(morningTime: string, date: string): Date {
   return new Date(zonedInstant(date, morningTime).getTime() - MORNING_LEAD_MINUTES * MINUTE_MS);
@@ -101,10 +107,9 @@ export function isFixedSlotInstant(at: Date): boolean {
 }
 
 /**
- * Job dự kiến cho tin sáng và 6 mốc của ngày `date`: mỗi người 7 job, sắp theo người rồi theo mốc.
- * Mốc trước tin sáng thuộc ngày của tin, nên tin 00:10 cho mốc 23:55 ngày hôm trước. Mốc trước tin
- * sáng trùng một mốc cố định (tin 06:15 → 06:00) được gộp vào job mốc cố định: người đó còn 6 job,
- * để không có hai lần đồng bộ cùng lúc.
+ * Job dự kiến cho buổi sáng và 6 mốc của ngày `date`: mỗi người 7 job, sắp theo người rồi theo mốc. Mốc buổi sáng
+ * trùng một mốc cố định (giờ 06:00) được gộp vào job mốc cố định: người đó còn 6 job, để không có hai lần đồng bộ
+ * cùng lúc.
  */
 export function plannedSlotsForDay(targets: readonly SyncTarget[], date: string): PlannedSlot[] {
   parseDate(date);
@@ -128,18 +133,17 @@ export function plannedSlotsForDay(targets: readonly SyncTarget[], date: string)
 }
 
 /**
- * Job trước tin sáng đến hạn ở nhịp `at`: người có mốc `morning_time − 15 phút` nằm trong
- * `(at − 15 phút, at]` (tính tới phút). Nhịp mỗi phút gửi đúng phút của mốc; cửa sổ 15 phút để nhịp
- * bù (`missed: 'once'`) hay lần thử lại muộn vẫn gửi được, tới trước giờ tin. Gửi lại trong cửa sổ
- * không sinh job trùng nhờ id cố định.
+ * Job buổi sáng đến hạn ở nhịp `at`: người có mốc buổi sáng (`morningSlotFor`) nằm trong
+ * `(at − MORNING_CATCH_UP_MINUTES, at]` (tính tới phút). Nhịp mỗi phút gửi đúng phút của mốc; cửa sổ 15 phút để nhịp
+ * bù (`missed: 'once'`) hay lần thử lại muộn vẫn gửi được. Gửi lại trong cửa sổ không sinh job trùng nhờ id cố định.
  */
 export function dueMorningSlots(targets: readonly SyncTarget[], at: Date): PlannedSlot[] {
   if (Number.isNaN(at.getTime())) throw new Error("Mốc không hợp lệ");
   const now = Math.floor(at.getTime() / MINUTE_MS) * MINUTE_MS;
-  const earliest = now - MORNING_LEAD_MINUTES * MINUTE_MS;
+  const earliest = now - MORNING_CATCH_UP_MINUTES * MINUTE_MS;
   const today = localDateOf(at);
-  // Tin của hôm nay, hoặc tin 00:00–00:14 ngày mai có mốc 23:45–23:59 hôm nay.
-  const dates = [today, addDays(today, 1)];
+  // Mốc của hôm qua (giờ 23:46–23:59 bù sau nửa đêm), hôm nay, hoặc ngày mai khi mốc lùi qua nửa đêm.
+  const dates = [addDays(today, -1), today, addDays(today, 1)];
   const due: PlannedSlot[] = [];
   for (const target of targets) {
     for (const date of dates) {
@@ -160,8 +164,8 @@ export function fixedSlotJobs(targets: readonly SyncTarget[], slotAt: Date): Pla
 }
 
 /**
- * Khoá chống trùng của job theo lịch: `<user>:<mốc>` cho mốc cố định, `<user>:<mốc>:morning` cho mốc
- * trước tin sáng (mốc trước tin sáng trùng mốc cố định không sinh job, xem `plannedSlotsForDay`).
+ * Khoá chống trùng của job theo lịch: `<user>:<mốc>` cho mốc cố định, `<user>:<mốc>:morning` cho mốc buổi sáng
+ * (mốc buổi sáng trùng mốc cố định không sinh job, xem `plannedSlotsForDay`).
  */
 export function plannedJobKey(planned: Pick<PlannedSlot, "userId" | "slot" | "trigger">): string {
   const key = syncUserKey(planned.userId, planned.slot);

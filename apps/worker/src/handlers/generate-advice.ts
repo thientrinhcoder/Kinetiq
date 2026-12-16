@@ -1,4 +1,5 @@
 import { createAdviceWriter, readAdviceWriterConfig, type AdviceWriter } from "@kinetiq/agent";
+import { DEFAULT_MORNING_TIME } from "@kinetiq/contracts";
 import { notificationPrefs, withUserContext, type Database } from "@kinetiq/db";
 import { eq } from "drizzle-orm";
 import type { JobWithMetadata, PgBoss } from "pg-boss";
@@ -68,9 +69,9 @@ export async function processGenerateAdviceJob(
 }
 
 /**
- * Ngày tin sáng của lượt đồng bộ `job`, hoặc `null` khi lượt đó không phải lượt trước tin sáng. Lượt `morning` luôn là;
- * lượt mốc cố định là lượt trước tin sáng khi mốc trước tin của người đó trùng mốc cố định (tin 06:15, mốc 06:00): khi
- * đó `morningTime` của người phải cho đúng mốc. Ngày tin là ngày của mốc + 15 phút (tin 00:10 có mốc 23:55 hôm trước).
+ * Ngày khuyến nghị buổi sáng của lượt đồng bộ `job`, hoặc `null` khi lượt đó không phải lượt buổi sáng. Lượt `morning`
+ * luôn là; lượt mốc cố định là lượt buổi sáng khi mốc buổi sáng của người đó trùng mốc cố định (`morning_time` 06:00):
+ * khi đó `morningTime` của người phải cho đúng mốc. Ngày khuyến nghị là ngày của mốc + `MORNING_LEAD_MINUTES`.
  */
 export function morningAdviceDate(job: Pick<SyncUserJob, "slot" | "runTrigger">, morningTime: string | null): string | null {
   if (!job.slot) return null;
@@ -86,8 +87,8 @@ async function readMorningTime(db: Database, userId: string): Promise<string | n
   const [row] = await withUserContext(db, { userId, role: "member" }, (tx) =>
     tx.select({ morningTime: notificationPrefs.morningTime }).from(notificationPrefs).where(eq(notificationPrefs.userId, userId)),
   );
-  // Chưa có dòng thì dùng mặc định của cột (06:30).
-  return row?.morningTime ?? "06:30";
+  // Chưa có dòng thì dùng mặc định của cột (06:25).
+  return row?.morningTime ?? DEFAULT_MORNING_TIME;
 }
 
 /**

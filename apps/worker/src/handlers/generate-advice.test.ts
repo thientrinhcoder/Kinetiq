@@ -41,25 +41,27 @@ describe("handler generate-advice", () => {
 });
 
 describe("morningAdviceDate", () => {
-  it("lượt morning: ngày của tin là ngày của mốc + 15 phút", () => {
-    expect(morningAdviceDate({ slot: "2026-12-12T06:15+07:00", runTrigger: "morning" }, null)).toBe("2026-12-12");
-    // Tin 00:10 ngày 13/12 có mốc 23:55 ngày 12/12.
-    expect(morningAdviceDate({ slot: "2026-12-12T23:55+07:00", runTrigger: "morning" }, null)).toBe("2026-12-13");
+  it("lượt morning: ngày khuyến nghị là ngày của mốc (đồng bộ đúng giờ buổi sáng, 06:25 mặc định)", () => {
+    expect(morningAdviceDate({ slot: "2026-12-12T06:25+07:00", runTrigger: "morning" }, null)).toBe("2026-12-12");
+    // Giờ buổi sáng 23:55 cho khuyến nghị của chính ngày 12/12, không lùi sang ngày sau.
+    expect(morningAdviceDate({ slot: "2026-12-12T23:55+07:00", runTrigger: "morning" }, null)).toBe("2026-12-12");
+    expect(morningAdviceDate({ slot: "2026-12-13T00:10+07:00", runTrigger: "morning" }, null)).toBe("2026-12-13");
   });
 
-  it("lượt mốc cố định trùng mốc trước tin sáng (tin 06:15, mốc 06:00): là lượt buổi sáng", () => {
-    expect(morningAdviceDate({ slot: "2026-12-12T06:00+07:00", runTrigger: "schedule" }, "06:15:00")).toBe("2026-12-12");
+  it("lượt mốc cố định trùng giờ buổi sáng (06:00): là lượt buổi sáng", () => {
+    expect(morningAdviceDate({ slot: "2026-12-12T06:00+07:00", runTrigger: "schedule" }, "06:00:00")).toBe("2026-12-12");
   });
 
-  it("lượt mốc cố định không trùng giờ tin sáng: không sinh lời khuyên", () => {
-    expect(morningAdviceDate({ slot: "2026-12-12T06:00+07:00", runTrigger: "schedule" }, "06:30:00")).toBeNull();
+  it("lượt mốc cố định không trùng giờ buổi sáng: không sinh lời khuyên", () => {
+    expect(morningAdviceDate({ slot: "2026-12-12T06:00+07:00", runTrigger: "schedule" }, "06:25:00")).toBeNull();
+    expect(morningAdviceDate({ slot: "2026-12-12T06:00+07:00", runTrigger: "schedule" }, "06:15:00")).toBeNull();
     expect(morningAdviceDate({ slot: "2026-12-12T10:00+07:00", runTrigger: "schedule" }, null)).toBeNull();
     expect(morningAdviceDate({ runTrigger: "morning" }, null)).toBeNull();
   });
 });
 
 describe("queueMorningAdvice", () => {
-  const morningJob = { userId: "u1", source: "garmin", trigger: "scheduled", slot: "2026-12-12T06:15+07:00", runTrigger: "morning" } as const;
+  const morningJob = { userId: "u1", source: "garmin", trigger: "scheduled", slot: "2026-12-12T06:25+07:00", runTrigger: "morning" } as const;
 
   it("lượt morning thành công: xếp job chờ job tính điểm cùng lượt", async () => {
     const send = vi.fn(async () => "job-advice");

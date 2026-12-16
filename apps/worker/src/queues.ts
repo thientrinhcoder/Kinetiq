@@ -33,7 +33,7 @@ export interface SyncUserJob {
   runId?: string;
   /**
    * Loại lần chạy theo lịch, khớp `sync_runs.trigger`: `schedule` (6 mốc cố định) hoặc `morning`
-   * (15 phút trước tin sáng). Job thủ công và job cũ không có trường này.
+   * (đúng giờ `morning_time`, đồng bộ rồi sinh khuyến nghị buổi sáng). Job thủ công và job cũ không có trường này.
    */
   runTrigger?: "schedule" | "morning";
   /**
