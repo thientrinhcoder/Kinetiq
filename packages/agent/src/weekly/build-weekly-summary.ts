@@ -3,7 +3,9 @@
 //
 // - Trung bình Hồi phục, Giấc ngủ (Sleep Score Garmin) và HRV (ms) của tuần này và tuần trước, làm tròn tới số nguyên
 //   như khi hiển thị, để số trong chữ tin có nguyên văn trong `summary` (chênh lệch tính trên chính hai số đó).
-// - Tổng Strain bảy ngày, một chữ số thập phân. Phút cường độ tuần theo luật §10.5 tính tới Chủ nhật.
+// - Tổng Strain bảy ngày, một chữ số thập phân. Phút cường độ tuần theo luật §10.5 tính tới Chủ nhật: phút vùng 2–5
+//   của các buổi tập trong tuần, mục tiêu trong hồ sơ, kèm phút từng vùng 1–5 và vùng tim nên tập tuần sau theo mục
+//   tiêu thể lực (`zoneGuidance`, chỉ xét phân bố vùng của tuần; an toàn từng ngày do bản sáng quyết định).
 // - Thói quen: chỉ `clear` (§10.7), tối đa 2, xếp theo |Δ| chia ngưỡng của chỉ số rõ nhất. Mục riêng tư bị
 //   `habitImpacts` loại trước khi tính.
 // - Cảnh báo §9: tính lại bằng `baselineDeviation` cho từng ngày của tuần, gộp với cảnh báo chủ động đã lưu
@@ -15,16 +17,21 @@ import {
   type HabitImpact,
   type IntensityWeek,
   type RecommendationAlertCode,
+  type TrainingGoal,
   type WeeklyAlert,
   type WeeklyAverage,
   type WeeklySummary,
 } from "@kinetiq/contracts";
 import {
   baselineDeviation,
+  EMPTY_HR_ZONES,
   habitImpacts,
   strongestClearMetric,
+  sumHrZones,
+  zoneGuidance,
   type BaselineDeviationDayInput,
   type HabitImpactsInput,
+  type ZoneSecondsRow,
 } from "@kinetiq/scoring";
 import { renderWeeklySummary } from "../messages/weekly-message.js";
 
@@ -39,10 +46,13 @@ export interface WeeklyDayReading {
   hrvMs: number | null;
   /** Strain 0–21. */
   strain: number | null;
-  /** Phút cường độ vừa, mạnh và mục tiêu tuần của Garmin trong ngày. */
-  intensityModerateMin: number | null;
-  intensityVigorousMin: number | null;
-  intensityGoalMin: number | null;
+}
+
+/** Một buổi tập kèm số giây năm vùng tim (`activities.hr_zone_{1..5}_seconds`). */
+export interface WeeklyActivityZones {
+  /** Ngày bắt đầu buổi `YYYY-MM-DD` giờ Việt Nam. */
+  date: string;
+  zoneSeconds: ZoneSecondsRow;
 }
 
 /** Cảnh báo chủ động đã lưu (`proactive_alerts`) của một ngày. */
@@ -66,6 +76,12 @@ export interface WeeklySummaryInput {
   deviationDays: readonly BaselineDeviationDayInput[];
   /** Cảnh báo chủ động đã lưu; ngày ngoài tuần bị bỏ qua. */
   storedAlerts: readonly WeeklyStoredAlert[];
+  /** Buổi tập kèm số giây vùng tim; buổi ngoài tuần bị bỏ qua. */
+  activities: readonly WeeklyActivityZones[];
+  /** Mục tiêu phút cường độ tuần trong hồ sơ (chưa đặt thì 150). */
+  intensityGoalMin: number;
+  /** Mục tiêu thể lực trong hồ sơ. */
+  trainingGoal: TrainingGoal;
 }
 
 /** Phần tổng kết không gồm chữ tin; chữ tin dựng từ đúng phần này. */
@@ -107,24 +123,15 @@ function weeklyAverage(thisWeek: readonly WeeklyDayReading[], lastWeek: readonly
 }
 
 /**
- * Phút cường độ tuần tính tới Chủ nhật theo §10.5: Σ (phút vừa + 2 × phút mạnh) từ Thứ Hai, mục tiêu là mục tiêu
- * của Chủ nhật. `null` khi Chủ nhật chưa có mục tiêu hoặc có ngày trong tuần chưa có số phút (cộng 0 cho ngày chưa
- * đồng bộ sẽ báo thiếu quá tay), cùng luật với màn Hôm nay.
+ * Phút cường độ tuần tính tới Chủ nhật theo §10.5: round(Σ giây vùng 2–5 / 60) của các buổi tập Thứ Hai–Chủ nhật, mục
+ * tiêu trong hồ sơ, kèm phút từng vùng. Buổi không có số vùng tim bị bỏ qua; tuần không có buổi nào thì 0 phút.
  */
-function intensityWeekOf(weekStart: string, byDate: ReadonlyMap<string, WeeklyDayReading>): IntensityWeek | null {
+function intensityWeekOf(weekStart: string, goalMin: number, activities: readonly WeeklyActivityZones[]): IntensityWeek {
+  if (!(Number.isInteger(goalMin) && goalMin > 0)) throw new RangeError(`Mục tiêu phút cường độ phải là số nguyên dương, nhận ${goalMin}.`);
   const weekEnd = shiftDate(weekStart, 6);
-  const goalMin = byDate.get(weekEnd)?.intensityGoalMin ?? null;
-  if (goalMin === null || !Number.isInteger(goalMin) || goalMin <= 0) return null;
-  let doneMin = 0;
-  for (let i = 0; i < 7; i++) {
-    const day = byDate.get(shiftDate(weekStart, i));
-    const moderate = day?.intensityModerateMin ?? null;
-    const vigorous = day?.intensityVigorousMin ?? null;
-    if (moderate === null || vigorous === null) return null;
-    doneMin += moderate + 2 * vigorous;
-  }
-  doneMin = Math.round(doneMin);
-  return { weekStart, goalMin, doneMin, remainingMin: Math.max(0, goalMin - doneMin) };
+  const totals = sumHrZones(activities.filter((a) => a.date >= weekStart && a.date <= weekEnd).map((a) => a.zoneSeconds));
+  const doneMin = totals?.intensityMin ?? 0;
+  return { weekStart, goalMin, doneMin, remainingMin: Math.max(0, goalMin - doneMin), zones: totals?.zones ?? { ...EMPTY_HR_ZONES } };
 }
 
 /** Tối đa hai thói quen có chỉ số `clear`, xếp theo |Δ| chia ngưỡng của chỉ số rõ nhất (giảm dần). */
@@ -176,13 +183,13 @@ export function buildWeeklySummary(input: WeeklySummaryInput): WeeklySummary {
     throw new RangeError(`habitInput.today "${input.habitInput.today}" phải là Chủ nhật ${weekEnd} của tuần.`);
   }
   const lastWeekStart = shiftDate(weekStart, -7);
-  const byDate = new Map(input.days.map((d) => [d.date, d]));
   const thisWeek = input.days.filter((d) => d.date >= weekStart && d.date <= weekEnd);
   const lastWeek = input.days.filter((d) => d.date >= lastWeekStart && d.date < weekStart);
 
   const strains = thisWeek.map((d) => d.strain).filter((v): v is number => v !== null && Number.isFinite(v));
   const journalDays = new Set(input.journalFilledDates.filter((d) => d >= weekStart && d <= weekEnd));
 
+  const intensityWeek = intensityWeekOf(weekStart, input.intensityGoalMin, input.activities);
   const body: WeeklySummaryBody = {
     weekStart,
     weekEnd,
@@ -193,7 +200,15 @@ export function buildWeeklySummary(input: WeeklySummaryInput): WeeklySummary {
       hrv: weeklyAverage(thisWeek, lastWeek, (d) => d.hrvMs),
     },
     strainTotal: strains.length === 0 ? null : round1(strains.reduce((sum, v) => sum + v, 0)),
-    intensityWeek: intensityWeekOf(weekStart, byDate),
+    intensityWeek,
+    zoneGuidance: zoneGuidance({
+      goal: input.trainingGoal,
+      zones: intensityWeek.zones ?? null,
+      goalMin: intensityWeek.goalMin,
+      recoveryZone: null,
+      acwr: null,
+      holdBack: false,
+    }),
     journalDaysFilled: journalDays.size,
     habits: pickWeeklyHabits(habitImpacts(input.habitInput).items),
     alerts: weeklyAlerts(weekStart, input.deviationDays, input.storedAlerts),

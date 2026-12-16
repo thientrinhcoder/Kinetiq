@@ -11,7 +11,20 @@ const summary: WeeklyMessageInput = {
     hrv: { thisWeek: 58, lastWeek: 61 },
   },
   strainTotal: 12.4,
-  intensityWeek: { weekStart: "2026-12-07", goalMin: 150, doneMin: 120, remainingMin: 30 },
+  intensityWeek: {
+    weekStart: "2026-12-07",
+    goalMin: 150,
+    doneMin: 120,
+    remainingMin: 30,
+    zones: { z1: 42, z2: 70, z3: 30, z4: 15, z5: 5 },
+  },
+  zoneGuidance: {
+    goal: "improve",
+    targetPct: { easy: 80, tempo: 5, hard: 15 },
+    actualPct: { easy: 69, tempo: 19, hard: 12 },
+    focusZone: 2,
+    reason: "base_deficit",
+  },
   journalDaysFilled: 5,
   habits: [],
   alerts: [{ code: "hrv_low_streak", dates: ["2026-12-09", "2026-12-10"] }],
@@ -28,6 +41,8 @@ describe("renderWeeklySummary", () => {
         "HRV trung bình 58 ms (tuần trước 61 ms, \u22123 ms)",
         "Tổng Strain 12,4",
         "Phút cường độ 120/150 (còn 30)",
+        "Theo vùng tim: Z1 42 · Z2 70 · Z3 30 · Z4 15 · Z5 5 phút",
+        "Tuần sau (mục tiêu Tăng cường): thêm buổi Z2; Z1–Z2 tuần này 69%, cần 80%",
         "Ngày đã ghi nhật ký: 5/7",
         "Thói quen: chưa có thói quen nào liên quan rõ",
         "Cảnh báo: Lưu ý HRV thấp hơn mức nền (09/12, 10/12)",
@@ -37,9 +52,12 @@ describe("renderWeeklySummary", () => {
     );
   });
 
-  it("tuần thiếu ngày phút cường độ, không cảnh báo: ghi 'chưa đủ số ngày để tính' và 'Cảnh báo: không có'", () => {
-    const text = renderWeeklySummary({ ...summary, intensityWeek: null, alerts: [] });
-    expect(text).toContain("Phút cường độ: chưa đủ số ngày để tính");
+  it("tổng kết cũ không có phút cường độ, vùng tim hay lời khuyên vùng: ghi 'chưa có số', không có dòng vùng tim", () => {
+    const { zoneGuidance: _drop, ...old } = summary;
+    const text = renderWeeklySummary({ ...old, intensityWeek: null, alerts: [] });
+    expect(text).toContain("Phút cường độ: tuần này chưa có số");
+    expect(text).not.toContain("Theo vùng tim");
+    expect(text).not.toContain("Tuần sau");
     expect(text).toContain("Cảnh báo: không có");
   });
 

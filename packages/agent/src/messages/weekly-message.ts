@@ -3,7 +3,14 @@
 // Số duy nhất không lưu nguyên văn là chênh lệch với tuần trước, tính trên hai số đã làm tròn trong `summary`
 // (69 − 57 = 12) để người đọc tự trừ ra đúng số; mẫu số `/7` là số ngày của tuần. Không có xét nghiệm, ghi chú tự
 // do hay mục nhật ký riêng tư; câu thói quen dùng nguyên câu "liên quan tới" của §10.7.
-import { SEE_DOCTOR_ALERT_CODES, type RecommendationAlertCode, type WeeklyAverage, type WeeklySummary } from "@kinetiq/contracts";
+import {
+  SEE_DOCTOR_ALERT_CODES,
+  type HrZoneMinutes,
+  type RecommendationAlertCode,
+  type WeeklyAverage,
+  type WeeklySummary,
+} from "@kinetiq/contracts";
+import { zoneGuidanceNextWeekLine } from "@kinetiq/scoring";
 
 /** Phần tổng kết dùng để dựng tin (không cần `messageText`). */
 export type WeeklyMessageInput = Omit<WeeklySummary, "messageText">;
@@ -61,6 +68,12 @@ function averageLine(label: string, avg: WeeklyAverage, valueUnit: string, lastU
   return `${head} (tuần trước ${formatNumber(avg.lastWeek)}${lastUnit}, ${formatDiff(avg.thisWeek, avg.lastWeek, diffUnit)})`;
 }
 
+/** `Theo vùng tim: Z1 42 · Z2 118 · Z3 35 · Z4 12 · Z5 4 phút`. */
+export function zoneLine(z: HrZoneMinutes): string {
+  const parts = [z.z1, z.z2, z.z3, z.z4, z.z5].map((v, i) => `Z${i + 1} ${formatNumber(v)}`);
+  return `Theo vùng tim: ${parts.join(" · ")} phút`;
+}
+
 /**
  * Chữ tin tổng kết tuần, ví dụ tuần đủ dữ liệu:
  * ```
@@ -70,7 +83,9 @@ function averageLine(label: string, avg: WeeklyAverage, valueUnit: string, lastU
  * Giấc ngủ trung bình 84 điểm (tuần trước 87, −3)
  * HRV trung bình 55 ms (tuần trước 53 ms, +2 ms)
  * Tổng Strain 44,1
- * Phút cường độ 175/300 (còn 125)
+ * Phút cường độ 171/150 (đã đạt mục tiêu tuần)
+ * Theo vùng tim: Z1 42 · Z2 118 · Z3 35 · Z4 12 · Z5 4 phút
+ * Tuần sau (mục tiêu Duy trì): thêm buổi Z3; Z3 tuần này 17%, cần 20%
  * Ngày đã ghi nhật ký: 5/7
  * Thói quen: Bia liên quan tới HRV sáng hôm sau thấp hơn trung bình 9 ms (7 lần có, 21 lần không).
  * Cảnh báo: Lưu ý HRV thấp hơn mức nền (09/12, 10/12, 11/12)
@@ -87,11 +102,13 @@ export function renderWeeklySummary(summary: WeeklyMessageInput): string {
   lines.push(summary.strainTotal === null ? "Tổng Strain: tuần này chưa có số" : `Tổng Strain ${formatNumber(summary.strainTotal, 1)}`);
 
   const w = summary.intensityWeek;
-  if (w === null) lines.push("Phút cường độ: chưa đủ số ngày để tính");
+  if (w === null) lines.push("Phút cường độ: tuần này chưa có số");
   else {
     const status = w.remainingMin === 0 ? "đã đạt mục tiêu tuần" : `còn ${formatNumber(w.remainingMin)}`;
     lines.push(`Phút cường độ ${formatNumber(w.doneMin)}/${formatNumber(w.goalMin)} (${status})`);
+    if (w.zones !== undefined) lines.push(zoneLine(w.zones));
   }
+  if (summary.zoneGuidance) lines.push(zoneGuidanceNextWeekLine(summary.zoneGuidance));
   lines.push(`Ngày đã ghi nhật ký: ${formatNumber(summary.journalDaysFilled)}/${DAYS_PER_WEEK}`);
 
   const habitSentences = summary.habits.flatMap((h) => (h.sentence === null ? [] : [h.sentence]));

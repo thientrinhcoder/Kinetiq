@@ -13,9 +13,6 @@ const day = (date: string, over: Partial<WeeklyDayReading> = {}): WeeklyDayReadi
   sleep: 80,
   hrvMs: 58,
   strain: 9.2,
-  intensityModerateMin: 20,
-  intensityVigorousMin: 5,
-  intensityGoalMin: 150,
   ...over,
 });
 
@@ -67,6 +64,16 @@ function input(over: Partial<WeeklySummaryInput> = {}): WeeklySummaryInput {
     habitInput: habitInput([item(BIA, "Bia")]),
     deviationDays: [],
     storedAlerts: [],
+    // Ba buổi trong tuần (giây vùng 1–5 thật của Garmin), một buổi tuần trước và một buổi không có số vùng tim.
+    activities: [
+      { date: "2026-12-06", zoneSeconds: [600, 1200, 600, 300, 0] },
+      { date: "2026-12-07", zoneSeconds: [453.001, 1279.996, 1042.959, 828.004, 442] },
+      { date: "2026-12-08", zoneSeconds: [272.488, 517.955, 348.951, 241.608, 0] },
+      { date: "2026-12-12", zoneSeconds: [3466.983, 892.997, 471, 58, 0] },
+      { date: "2026-12-12", zoneSeconds: [null, null, null, null, null] },
+    ],
+    intensityGoalMin: 150,
+    trainingGoal: "maintain",
     ...over,
   };
 }
@@ -115,7 +122,22 @@ describe("buildWeeklySummary", () => {
       hrv: { thisWeek: 58, lastWeek: 61 },
     });
     expect(s.strainTotal).toBe(72.8);
-    expect(s.intensityWeek).toEqual({ weekStart: WEEK_START, goalMin: 150, doneMin: 210, remainingMin: 0 });
+    expect(s.intensityWeek).toEqual({
+      weekStart: WEEK_START,
+      goalMin: 150,
+      doneMin: 102,
+      remainingMin: 48,
+      zones: { z1: 70, z2: 45, z3: 31, z4: 19, z5: 7 },
+    });
+    expect(s.zoneGuidance).toEqual({
+      goal: "maintain",
+      targetPct: { easy: 75, tempo: 20, hard: 5 },
+      actualPct: { easy: 67, tempo: 18, hard: 15 },
+      focusZone: 2,
+      reason: "base_deficit",
+    });
+    expect(s.messageText).toContain("Phút cường độ 102/150 (còn 48)\nTheo vùng tim: Z1 70 · Z2 45 · Z3 31 · Z4 19 · Z5 7 phút\n");
+    expect(s.messageText).toContain("Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 67%, cần 75%");
     expect(s.journalDaysFilled).toBe(5);
     expect(s.messageText.split("\n")[0]).toBe("Tổng kết tuần 07/12–13/12/2026");
   });
@@ -184,7 +206,22 @@ describe("buildWeeklySummary", () => {
   });
 
   it.todo("tuần không có điểm nào: ba trung bình thisWeek null, strainTotal null, tin ghi 'tuần này chưa có số'");
-  it.todo("biên: có một ngày trong tuần thiếu số phút cường độ thì intensityWeek null và tin không có dòng phút cường độ");
+  it("tuần không có buổi tập nào: 0 phút, mục tiêu trong hồ sơ, khuyên bắt đầu bằng vùng 2", () => {
+    const s = buildWeeklySummary(input({ activities: [], intensityGoalMin: 180, trainingGoal: "improve" }));
+    expect(s.intensityWeek).toEqual({
+      weekStart: WEEK_START,
+      goalMin: 180,
+      doneMin: 0,
+      remainingMin: 180,
+      zones: { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 },
+    });
+    expect(s.zoneGuidance).toMatchObject({ goal: "improve", actualPct: null, focusZone: 2, reason: "base_deficit" });
+    expect(s.messageText).toContain("Tuần sau (mục tiêu Tăng cường): bắt đầu bằng các buổi Z2");
+  });
+
+  it("lỗi: mục tiêu phút 0 ném RangeError", () => {
+    expect(() => buildWeeklySummary(input({ intensityGoalMin: 0 }))).toThrow(RangeError);
+  });
   it.todo("biên: phút cường độ chưa đạt thì tin ghi 'còn thiếu N phút' với N bằng remainingMin");
   it.todo("ba thói quen clear thì chỉ giữ hai thói quen có |Δ| chia ngưỡng lớn nhất");
   it.todo("cảnh báo hrv_low_streak tính lại từ số đo khi HRV 3 ngày liền dưới nền, có ngày trong danh sách");
