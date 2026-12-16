@@ -7,12 +7,14 @@ import {
   NO_HABITS_TEXT,
   averageRow,
   habitSentences,
+  nextWeekGuidance,
   summaryRows,
   weekAnnouncement,
   weekNavigation,
   weekRangeLabel,
   weekSubtitle,
   weeklyAlertLines,
+  weeklyZoneTimes,
 } from "./weekly-summary-logic";
 
 /** Tuần 07/12–13/12/2026 như API trả trên bản sao dữ liệu thật của admin (lưu lúc 20:11 Thứ Ba 15/12). */
@@ -160,5 +162,62 @@ describe("đổi tuần", () => {
   });
   it("vùng aria-live đọc khoảng tuần mới", () => {
     expect(weekAnnouncement(week1130)).toBe("Tổng kết tuần 30/11–06/12/2026");
+  });
+});
+
+describe("vùng tim của tuần", () => {
+  /** Tuần 07/12–13/12/2026 sau khi có phút theo vùng (`weekly:run --week 2026-12-07` trên DB thật). */
+  const withZones = WeeklySummarySchema.parse({
+    ...week1207,
+    intensityWeek: {
+      weekStart: "2026-12-07",
+      goalMin: 150,
+      doneMin: 122,
+      remainingMin: 28,
+      zones: { z1: 80, z2: 54, z3: 36, z4: 25, z5: 7 },
+    },
+    zoneGuidance: {
+      goal: "maintain",
+      targetPct: { easy: 75, tempo: 20, hard: 5 },
+      actualPct: { easy: 66, tempo: 18, hard: 16 },
+      focusZone: 2,
+      reason: "base_deficit",
+    },
+  });
+
+  it("phút Z1–Z5 thành năm hàng vùng", () => {
+    expect(weeklyZoneTimes(withZones)?.map((z) => z.minutes)).toEqual([80, 54, 36, 25, 7]);
+  });
+
+  it("tổng kết cũ không có zones hoặc chưa tính tuần thì ẩn thanh vùng", () => {
+    expect(weeklyZoneTimes(week1207)).toBeNull();
+    expect(weeklyZoneTimes(week1130)).toBeNull();
+  });
+
+  it("khối Tuần sau nên tập: câu giống tin Telegram và bảng tuần này so với mục tiêu", () => {
+    const guidance = nextWeekGuidance(withZones);
+    expect(guidance?.sentence).toBe("Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%");
+    expect(guidance?.rows).toEqual([
+      { key: "easy", label: "Z1–Z2 · nền hiếu khí", actual: "66%", target: "75%", focus: true },
+      { key: "tempo", label: "Z3 · tempo", actual: "18%", target: "20%", focus: false },
+      { key: "hard", label: "Z4–Z5 · cường độ cao", actual: "16%", target: "5%", focus: false },
+    ]);
+  });
+
+  it("tuần chưa có phút thì tỷ lệ tuần này là `—`; lý do cân đối không đánh dấu nhóm nào", () => {
+    const empty = nextWeekGuidance({
+      zoneGuidance: { ...withZones.zoneGuidance!, actualPct: null, reason: "balanced" },
+    });
+    expect(empty?.sentence).toBe("Tuần sau (mục tiêu Duy trì): giữ phân bố vùng tim như tuần này");
+    expect(empty?.rows.map((row) => [row.actual, row.focus])).toEqual([
+      ["—", false],
+      ["—", false],
+      ["—", false],
+    ]);
+  });
+
+  it("tổng kết không có zoneGuidance thì không có khối", () => {
+    expect(nextWeekGuidance(week1207)).toBeNull();
+    expect(nextWeekGuidance({ zoneGuidance: null })).toBeNull();
   });
 });

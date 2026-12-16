@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  HeartPulse,
   Stethoscope,
   TrendingDown,
   TrendingUp,
@@ -13,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { HrZoneBars } from "@/components/charts/hr-zone-bars";
 import { ErrorState, LoadingState } from "@/components/states";
 import { cardVariants } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
@@ -20,16 +22,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import {
   FIRST_WEEKLY_SUMMARY_NOTE,
+  NEXT_WEEK_TITLE,
   NO_ALERTS_TEXT,
   NO_HABITS_TEXT,
   WEEKLY_SUMMARY_ANCHOR,
   WEEKLY_SUMMARY_TITLE,
   habitSentences,
+  nextWeekGuidance,
   summaryRows,
   weekAnnouncement,
   weekNavigation,
   weekSubtitle,
   weeklyAlertLines,
+  weeklyZoneTimes,
+  type NextWeekGuidance,
   type WeeklyAlertLevel,
 } from "./weekly-summary-logic";
 
@@ -45,6 +51,49 @@ const ALERT_ICONS: Record<WeeklyAlertLevel, { icon: LucideIcon; className: strin
   warning: { icon: TriangleAlert, className: "text-danger" },
   notice: { icon: CircleAlert, className: "text-recovery-fair" },
 };
+
+/** Khối `Tuần sau nên tập`: câu của tin Telegram và bảng tỷ lệ tuần này so với mục tiêu của ba nhóm vùng. */
+function NextWeekBlock({ guidance }: { guidance: NextWeekGuidance }) {
+  return (
+    <section aria-labelledby="tk-tuan-sau" className="flex flex-col gap-1.5 border-t border-border py-2.5">
+      <h3 id="tk-tuan-sau" className="text-footnote font-semibold text-text-muted">
+        {NEXT_WEEK_TITLE}
+      </h3>
+      <p className="flex items-start gap-2 text-body">
+        <HeartPulse aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-strain" />
+        <span className="min-w-0">{guidance.sentence}</span>
+      </p>
+      <table className="w-full text-footnote tabular-nums">
+        <caption className="sr-only">Tỷ lệ phút theo nhóm vùng tim tuần này so với mục tiêu</caption>
+        <thead>
+          <tr className="text-text-muted">
+            <th scope="col" className="py-1 text-left font-normal">
+              Nhóm vùng
+            </th>
+            <th scope="col" className="py-1 text-right font-normal">
+              Tuần này
+            </th>
+            <th scope="col" className="py-1 pl-3 text-right font-normal">
+              Mục tiêu
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {guidance.rows.map((row) => (
+            <tr key={row.key} data-focus={row.focus || undefined} className="border-t border-border">
+              <th scope="row" className={cn("py-1.5 text-left font-normal", row.focus ? "text-text" : "text-text-muted")}>
+                {row.label}
+                {row.focus ? <span className="font-semibold"> · nên bù</span> : null}
+              </th>
+              <td className={cn("py-1.5 text-right", row.focus ? "font-semibold text-text" : "text-text")}>{row.actual}</td>
+              <td className="py-1.5 pl-3 text-right text-text-muted">{row.target}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
 
 /** Thẻ Tổng kết tuần trong `/nhat-ky` (`#tong-ket-tuan`): tuần mới nhất trước, đổi tuần trong 4 tuần đã tải. */
 export function WeeklySummaryCard({ state, onRetry }: { state: WeeklySummaryState; onRetry: () => void }) {
@@ -96,6 +145,8 @@ function WeeklySummaryWeeks({ summaries }: { summaries: WeeklySummary[] }) {
   };
   const habits = habitSentences(current);
   const alerts = weeklyAlertLines(current.alerts);
+  const zones = weeklyZoneTimes(current);
+  const guidance = nextWeekGuidance(current);
 
   return (
     <section className={cardVariants()} id={WEEKLY_SUMMARY_ANCHOR} aria-labelledby={TITLE_ID} data-slot="weekly-summary">
@@ -153,6 +204,13 @@ function WeeklySummaryWeeks({ summaries }: { summaries: WeeklySummary[] }) {
             );
           })}
         </dl>
+
+        {zones === null ? null : (
+          <div data-part="hr-zones" className="border-t border-border py-2.5">
+            <HrZoneBars zones={zones} title="Phút theo vùng tim" id="tk-vung-tim" headingLevel={3} embedded />
+          </div>
+        )}
+        {guidance === null ? null : <NextWeekBlock guidance={guidance} />}
 
         <div className="flex flex-col gap-1 border-t border-border pt-2.5">
           <h3 className="text-footnote font-semibold text-text-muted">Thói quen</h3>

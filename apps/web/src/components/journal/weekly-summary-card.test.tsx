@@ -40,6 +40,41 @@ describe("thẻ Tổng kết tuần", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Không có tuần sau"|aria-label="Không có tuần sau"[^>]*disabled=""/);
   });
 
+  it("có phút theo vùng và zoneGuidance: thanh vùng tim và khối Tuần sau nên tập", () => {
+    const summary = WeeklySummarySchema.parse({
+      ...week("2026-12-07", "2026-12-13", 68),
+      intensityWeek: {
+        weekStart: "2026-12-07",
+        goalMin: 150,
+        doneMin: 122,
+        remainingMin: 28,
+        zones: { z1: 80, z2: 54, z3: 36, z4: 25, z5: 7 },
+      },
+      zoneGuidance: {
+        goal: "maintain",
+        targetPct: { easy: 75, tempo: 20, hard: 5 },
+        actualPct: { easy: 66, tempo: 18, hard: 16 },
+        focusZone: 2,
+        reason: "base_deficit",
+      },
+    });
+    const html = renderToStaticMarkup(<WeeklySummaryCard state={{ status: "ready", summaries: [summary] }} onRetry={noop} />);
+    expect(html).toContain('data-part="hr-zones"');
+    expect(text(html)).toContain("Phút theo vùng tim");
+    expect(text(html)).toContain("Tổng 3g22p trong năm vùng");
+    expect(text(html)).toContain("Tuần sau nên tập");
+    expect(text(html)).toContain("Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%");
+    expect(text(html)).toContain("Z1–Z2 · nền hiếu khí · nên bù 66% 75%");
+  });
+
+  it("tổng kết cũ không có zones và zoneGuidance thì ẩn cả hai phần", () => {
+    const html = renderToStaticMarkup(
+      <WeeklySummaryCard state={{ status: "ready", summaries: [week("2026-12-07", "2026-12-13", 68)] }} onRetry={noop} />,
+    );
+    expect(html).not.toContain('data-part="hr-zones"');
+    expect(text(html)).not.toContain("Tuần sau nên tập");
+  });
+
   it("chưa có tuần nào thì hiện `Tổng kết đầu tiên vào Chủ Nhật 21:00`", () => {
     const html = renderToStaticMarkup(<WeeklySummaryCard state={{ status: "ready", summaries: [] }} onRetry={noop} />);
     expect(text(html)).toContain("Tổng kết tuần");

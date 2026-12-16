@@ -5,7 +5,12 @@ import {
   type WeeklyAverage,
   type WeeklyAlert,
   type WeeklySummary,
+  type ZoneGuidance,
+  type ZoneSharePct,
+  type ZoneTime,
 } from "@kinetiq/contracts";
+import { zoneGuidanceNextWeekLine } from "@kinetiq/scoring";
+import { hrZoneTimes } from "@/lib/metrics/hr-zone-minutes";
 import { EMPTY_VALUE, formatNumber, formatPercent, formatTime, formatWeekday } from "@/lib/format";
 import { fullDate, shortDate } from "./journal-logic";
 
@@ -114,6 +119,61 @@ export function summaryRows(summary: WeeklySummary): SummaryRow[] {
       value: `${formatNumber(summary.journalDaysFilled)}/${DAYS_PER_WEEK}`,
     },
   ];
+}
+
+/** Phút Z1–Z5 của tuần cho thanh vùng tim; `null` khi tuần không có số vùng (tổng kết cũ hoặc chưa tập). */
+export function weeklyZoneTimes(summary: Pick<WeeklySummary, "intensityWeek">): ZoneTime[] | null {
+  return hrZoneTimes(summary.intensityWeek?.zones);
+}
+
+export const NEXT_WEEK_TITLE = "Tuần sau nên tập";
+
+/** Ba nhóm vùng, cùng cách gọi `Z1–Z2` với dòng phút theo vùng của tin Telegram. */
+const ZONE_GROUP_LABELS: Record<keyof ZoneSharePct, string> = {
+  easy: "Z1–Z2 · nền hiếu khí",
+  tempo: "Z3 · tempo",
+  hard: "Z4–Z5 · cường độ cao",
+};
+const ZONE_GROUPS = ["easy", "tempo", "hard"] as const satisfies readonly (keyof ZoneSharePct)[];
+
+/** Nhóm thiếu nhiều nhất ứng với lý do; các lý do khác không đánh dấu nhóm nào. */
+const DEFICIT_GROUP: Partial<Record<ZoneGuidance["reason"], keyof ZoneSharePct>> = {
+  base_deficit: "easy",
+  tempo_deficit: "tempo",
+  hard_deficit: "hard",
+};
+
+export interface ZoneShareRow {
+  key: keyof ZoneSharePct;
+  label: string;
+  /** `66%`; tuần chưa có phút nào thì `—`. */
+  actual: string;
+  target: string;
+  /** Nhóm tuần sau nên bù. */
+  focus: boolean;
+}
+
+export interface NextWeekGuidance {
+  /** Cùng câu với tin Telegram: `Tuần sau (mục tiêu Duy trì): thêm buổi Z2; Z1–Z2 tuần này 66%, cần 75%`. */
+  sentence: string;
+  rows: ZoneShareRow[];
+}
+
+/** Khối `Tuần sau nên tập`; `null` khi tổng kết không có `zoneGuidance` (dựng trước khi có trường này). */
+export function nextWeekGuidance(summary: Pick<WeeklySummary, "zoneGuidance">): NextWeekGuidance | null {
+  const g = summary.zoneGuidance;
+  if (g == null) return null;
+  const focusGroup = DEFICIT_GROUP[g.reason];
+  return {
+    sentence: zoneGuidanceNextWeekLine(g),
+    rows: ZONE_GROUPS.map((key) => ({
+      key,
+      label: ZONE_GROUP_LABELS[key],
+      actual: g.actualPct === null ? EMPTY_VALUE : formatPercent(g.actualPct[key]),
+      target: formatPercent(g.targetPct[key]),
+      focus: key === focusGroup,
+    })),
+  };
 }
 
 /** Câu thói quen rõ của tuần (tối đa hai), dùng nguyên câu "liên quan tới" của API. */
