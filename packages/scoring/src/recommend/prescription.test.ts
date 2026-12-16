@@ -100,8 +100,22 @@ describe("prescribeTraining: dải xanh theo vùng của mục tiêu thể lực
   it("vùng 5: 4 hiệp × 4 phút; môn quen là sức mạnh thì đạp xe", () => {
     const p = prescribeTraining(base({ focusZone: 5 }))!;
     expect(p.intensity.zone).toBe(5);
-    expect(p.label).toBe("Chạy bộ 40–45 phút vùng 5 (175–188 nhịp/phút): 4 hiệp × 4 phút, nghỉ 3 phút giữa hiệp");
+    expect(p.label).toBe("Chạy bộ 40–45 phút vùng 5 (175–188 nhịp/phút): khởi động 10 phút, 4 hiệp × 4 phút, nghỉ 3 phút vùng 1–2 giữa hiệp");
     expect(prescribeTraining(base({ focusZone: 5, topSport28d: "strength_training" }))!.sport).toBe("cycling");
+  });
+  it("Biohacking vùng 2: buổi vùng 2 liên tục 45–60 phút (đủ dài để là buổi vùng 2 dài của bảng kiểm)", () => {
+    const p = prescribeTraining(base({ focusZone: 2, zoneGuidance: { goal: "biohack", reason: "base_deficit" } }))!;
+    expect(p.durationMin).toEqual({ min: 45, max: 60 });
+    expect(p.label).toBe("Chạy bộ 45–60 phút vùng 2 (120–140 nhịp/phút) để xây nền hiếu khí");
+  });
+  it("Tăng cường, tải thấp (build_load): vùng 2 dài hơn 75–90 phút để kéo tải lên", () => {
+    const p = prescribeTraining(base({ focusZone: 2, zoneGuidance: { goal: "improve", reason: "build_load" } }))!;
+    expect(p.durationMin).toEqual({ min: 75, max: 90 });
+    expect(p.label).toBe("Chạy bộ 75–90 phút vùng 2 (120–140 nhịp/phút) để kéo tải tập lên dần");
+  });
+  it("Duy trì vùng 2 giữ buổi 60–75 phút như trước", () => {
+    const p = prescribeTraining(base({ focusZone: 2, zoneGuidance: { goal: "maintain", reason: "base_deficit" } }))!;
+    expect(p.durationMin).toEqual({ min: 60, max: 75 });
   });
   it("vùng của mục tiêu chỉ áp ở dải xanh: dải vàng vẫn vùng 2, 30–45 phút", () => {
     const p = prescribeTraining(base({ driver: "recovery_yellow", recoveryZone: "yellow", focusZone: 5 }))!;

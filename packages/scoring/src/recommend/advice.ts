@@ -25,7 +25,17 @@ import {
 import { HABIT_METRIC_LABELS, fmtHabitNumber } from "../habit-impact-copy.js";
 import { strongestClearMetric } from "../habit-impact.js";
 import { hrZones, type HrZonesInput } from "../hr-zones.js";
-import { fmt1, fmtDuration, fmtInt, intensityGoalItem, STRESS_ENERGY_ITEMS, zoneGuidanceTodayLine } from "./copy.js";
+import {
+  finishBeforeLine,
+  fmt1,
+  fmtDuration,
+  fmtInt,
+  intensityGoalItem,
+  strengthReminderLine,
+  STRESS_ENERGY_ITEMS,
+  ZONE2_TALK_TEST,
+  zoneGuidanceTodayLine,
+} from "./copy.js";
 import { RECOMMEND } from "./params.js";
 import { activityName, prescribeTraining, stretchSession } from "./prescription.js";
 import { HOLD_BACK_DRIVERS, daysLeftInWeek, intensityMakeUp } from "./recommend.js";
@@ -251,6 +261,7 @@ function safePrescription(ctx: Context, window: "morning" | "training"): SafetyR
     // Ngưỡng "đã đạt" của khung chiều theo thiết kế là cận dưới mục tiêu (xử lý ở `trainingWindow`).
     strainSoFar: null,
     focusZone: ctx.fallback ? null : (rec.facts.zoneGuidance?.focusZone ?? null),
+    zoneGuidance: ctx.fallback ? null : (rec.facts.zoneGuidance ?? null),
   });
   return p === null ? null : applySafety(p, t.profile, t.age, t.hrZones);
 }
@@ -259,7 +270,41 @@ function safePrescription(ctx: Context, window: "morning" | "training"): SafetyR
 function zoneGuidanceLine(ctx: Context): string | null {
   const g = ctx.rec.facts.zoneGuidance;
   if (g == null || ctx.fallback || ctx.rec.status !== "ready") return null;
-  return zoneGuidanceTodayLine(g);
+  return zoneGuidanceTodayLine(g, ctx.rec.facts.checklist);
+}
+
+/** Lý do vùng của bản sáng khi không ở bản lùi và đã có Hồi phục; `null` khi không có. */
+function guidanceReason(ctx: Context): string | null {
+  const g = ctx.rec.facts.zoneGuidance;
+  return g == null || ctx.fallback || ctx.rec.status !== "ready" ? null : g.reason;
+}
+
+/**
+ * Buổi 4 × 4 (vẫn là vùng 5 sau lớp lọc an toàn): kết thúc trước giờ nên đi ngủ − 3 giờ để không ảnh hưởng giấc ngủ;
+ * `null` khi chưa có giờ nên đi ngủ.
+ */
+function finishBefore(ctx: Context, safe: SafetyResult | null): string | null {
+  const bedtime = ctx.rec.facts.bedtime;
+  if (guidanceReason(ctx) !== "vo2max_due" || bedtime === null || safe?.prescription.intensity.zone !== 5) return null;
+  return finishBeforeLine(bedtime);
+}
+
+/** Biohacking, buổi vùng 2: câu tự kiểm cường độ (bỏ khi buổi theo RPE đã kèm câu nói chuyện được). */
+function talkTestLine(ctx: Context, safe: SafetyResult | null): string | null {
+  const reason = guidanceReason(ctx);
+  if (ctx.rec.facts.zoneGuidance?.goal !== "biohack" || (reason !== "base_deficit" && reason !== "balanced")) return null;
+  const i = safe?.prescription.intensity;
+  if (i === undefined || i.zone !== 2 || (i.mode === "rpe" && i.talkTest)) return null;
+  return ZONE2_TALK_TEST;
+}
+
+/** Tuần còn ≤ 3 ngày mà chưa đủ buổi sức mạnh: nhắc số buổi còn thiếu (không thay buổi kê chính). */
+function strengthLine(ctx: Context): string | null {
+  const c = ctx.rec.facts.checklist;
+  if (c == null || ctx.fallback || ctx.rec.status !== "ready" || HOLD_BACK_DRIVERS.has(ctx.rec.driver)) return null;
+  const item = c.items.find((i) => i.code === "strength_sessions");
+  if (item === undefined || item.met || daysLeftInWeek(ctx.input.date) > RECOMMEND.checklist.strengthReminderDaysLeft) return null;
+  return strengthReminderLine(item.target - item.done);
 }
 
 /** Dòng phút cường độ tuần (§10.5); thai kỳ chỉ báo phần thiếu, không lập buổi bù (§10.9). */
@@ -285,8 +330,15 @@ function trainingSection(ctx: Context, safe: SafetyResult | null): AdviceSection
   const { rec } = ctx;
   const main = safe ? safe.prescription.label : (rec.items.find((i) => i.kind === "training")?.text ?? ADVICE_COPY.noPrescription);
   const safetyLines = (safe?.extraLines ?? []).filter((l) => l.kind === "training").map((l) => l.text);
-  const optional = [intensityLine(ctx), zoneGuidanceLine(ctx)].filter((line): line is string => line !== null);
-  const lines = fitLines([main, ...safetyLines], optional);
+  // Biohacking đo bằng bảng kiểm liều tập nên dòng vùng tim, câu tự kiểm và nhắc sức mạnh đứng trước dòng phút cường độ.
+  const biohack = rec.facts.checklist?.goal === "biohack";
+  const optional = (
+    biohack
+      ? [zoneGuidanceLine(ctx), talkTestLine(ctx, safe), strengthLine(ctx), intensityLine(ctx)]
+      : [intensityLine(ctx), zoneGuidanceLine(ctx), strengthLine(ctx)]
+  ).filter((line): line is string => line !== null);
+  const finish = finishBefore(ctx, safe);
+  const lines = fitLines([main, ...safetyLines, ...(finish === null ? [] : [finish])], optional);
 
   const figures: AdviceFigure[] = [...anchorFigures(ctx)];
   if (!ctx.fallback && rec.facts.acwr !== null) figures.push(fig("Tải 7/28 ngày", rec.facts.acwr, "ratio", fmt2(rec.facts.acwr)));

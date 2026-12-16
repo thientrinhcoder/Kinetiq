@@ -1,4 +1,4 @@
-import { ADVICE_SECTION_KINDS, DEFAULT_AGENT_PROFILE, type DayAdvice } from "@kinetiq/contracts";
+import { ADVICE_SECTION_KINDS, DEFAULT_AGENT_PROFILE, type DayAdvice, type TrainingChecklist } from "@kinetiq/contracts";
 import { describe, expect, it } from "vitest";
 import { buildAdvice, eveningHeadline, fitLines, type BuildAdviceInput } from "./advice.js";
 import { recommend } from "./recommend.js";
@@ -222,6 +222,72 @@ describe("buildAdvice: vùng tim theo mục tiêu thể lực", () => {
   it("dải đỏ: không có dòng vùng tim theo mục tiêu", () => {
     const a = buildAdvice(adviceInput({}, { intensityWeek: week, recovery: { value: 25, zone: "red" } }));
     expect(a.sections[0]!.lines.some((l) => l.startsWith("Mục tiêu"))).toBe(false);
+  });
+});
+
+describe("buildAdvice: Biohacking theo bảng kiểm liều tập", () => {
+  // Bảng kiểm tới Thứ Sáu 11/12 của tuần thật 07/12: chưa có buổi VO2max, vùng 2 30/180, sức mạnh 0/2.
+  const checklist: TrainingChecklist = {
+    goal: "biohack",
+    weekStart: "2026-12-07",
+    items: [
+      { code: "zone2_minutes", done: 30, target: 180, unit: "min", met: false },
+      { code: "zone2_long_sessions", done: 0, target: 3, unit: "session", met: false },
+      { code: "vo2max_sessions", done: 0, target: 1, unit: "session", met: false },
+      { code: "strength_sessions", done: 1, target: 2, unit: "session", met: false },
+      { code: "hard_late_sessions", done: 0, target: 0, unit: "session", met: true },
+    ],
+    vo2max: { value: 53.1, trend: "up" },
+  };
+  const bio = { trainingGoal: "biohack" as const, checklist };
+
+  it("chưa có buổi VO2max: kê 4 × 4 vùng 5, kết thúc trước giờ ngủ − 3 giờ, nhắc buổi sức mạnh còn thiếu (còn 3 ngày)", () => {
+    const a = buildAdvice(adviceInput({}, bio));
+    expect(a.prescription?.intensity.zone).toBe(5);
+    expect(a.sections[0]!.lines).toEqual([
+      "Chạy bộ 40–45 phút vùng 5 (169–188 nhịp/phút): khởi động 10 phút, 4 hiệp × 4 phút, nghỉ 3 phút vùng 1–2 giữa hiệp",
+      "Kết thúc trước 19:30 để không ảnh hưởng giấc ngủ",
+      "Mục tiêu Biohacking: tuần này chưa có buổi VO2max; hôm nay 4 × 4 phút vùng 5",
+      "Tuần này còn thiếu 1 buổi sức mạnh",
+    ]);
+  });
+
+  it("hôm qua có buổi nặng: vùng 2 liên tục 45–60 phút kèm câu tự kiểm, không có dòng giờ kết thúc", () => {
+    const a = buildAdvice(adviceInput({}, { ...bio, hardSessionYesterday: true }));
+    const lines = a.sections[0]!.lines;
+    expect(lines[0]).toBe("Chạy bộ 45–60 phút vùng 2 (119–138 nhịp/phút) để xây nền hiếu khí");
+    expect(lines).toContain("Mục tiêu Biohacking: vùng 2 tuần này 30/180 phút, buổi vùng 2 dài 0/3; hôm nay ưu tiên vùng 2");
+    expect(lines).toContain("Nói chuyện được thành câu, thở bằng mũi");
+    expect(lines.some((l) => l.startsWith("Kết thúc trước"))).toBe(false);
+  });
+
+  it("chưa có giờ nên đi ngủ: không có dòng giờ kết thúc; Thứ Ba (còn 6 ngày) không nhắc sức mạnh", () => {
+    const a = buildAdvice(adviceInput({}, { ...bio, bedtime: null, date: "2026-12-08", recentReadings: [reading("2026-12-06"), reading("2026-12-07"), reading("2026-12-08")] }));
+    const lines = a.sections[0]!.lines;
+    expect(lines.some((l) => l.startsWith("Kết thúc trước"))).toBe(false);
+    expect(lines.some((l) => l.includes("sức mạnh"))).toBe(false);
+  });
+
+  it("dải đỏ: an toàn trước, không kê 4 × 4 và không nhắc sức mạnh", () => {
+    const a = buildAdvice(adviceInput({}, { ...bio, recovery: { value: 25, zone: "red" } }));
+    expect(a.prescription?.intensity.zone).toBe(1);
+    expect(a.sections[0]!.lines.some((l) => l.includes("sức mạnh") || l.startsWith("Kết thúc trước"))).toBe(false);
+  });
+
+  it("facts có bảng kiểm; Duy trì cũng nhắc buổi sức mạnh cuối tuần", () => {
+    const rec = recommend(recInput(bio));
+    expect(rec.facts.checklist).toEqual(checklist);
+    const maintain: TrainingChecklist = {
+      goal: "maintain",
+      weekStart: "2026-12-07",
+      items: [
+        { code: "intensity_minutes", done: 204, target: 300, unit: "min", met: false },
+        { code: "strength_sessions", done: 0, target: 2, unit: "session", met: false },
+      ],
+      vo2max: { value: null, trend: "unknown" },
+    };
+    const a = buildAdvice(adviceInput({}, { trainingGoal: "maintain", checklist: maintain }));
+    expect(a.sections[0]!.lines).toContain("Tuần này còn thiếu 2 buổi sức mạnh");
   });
 });
 

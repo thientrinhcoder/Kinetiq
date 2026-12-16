@@ -1,6 +1,6 @@
 // Đầu vào và chữ ký của `recommend()` (Spec §10). Hàm thuần, không I/O: cùng đầu vào cho cùng kết quả.
 // Kết quả là `Recommendation` của `@kinetiq/contracts`; câu tiếng Việt dựng theo mẫu cố định từ `facts`.
-import type { EnergyDay, HrZoneMinutes, Recommendation, RecoveryZone, StressDay, TrainingGoal } from "@kinetiq/contracts";
+import type { EnergyDay, HrZoneMinutes, Recommendation, RecoveryZone, StressDay, TrainingChecklist, TrainingGoal } from "@kinetiq/contracts";
 import type { BaselineStats, LoadBand } from "../types.js";
 
 /** Một điểm của chuỗi ba ngày gần nhất cho cảnh báo §9; `null` khi ngày đó thiếu số đo. */
@@ -64,6 +64,13 @@ export interface RecommendInput {
   intensityWeek: { weekStart: string; goalMin: number; doneMin: number; zones?: HrZoneMinutes } | null;
   /** Mục tiêu thể lực trong hồ sơ; vắng thì `maintain`. Quyết định vùng tim ở dải xanh (`facts.zoneGuidance`). */
   trainingGoal?: TrainingGoal;
+  /**
+   * Bảng kiểm liều tập của tuần chứa `date`, tính tới hết `date` (`trainingChecklist`), cùng mục tiêu với `trainingGoal`.
+   * Vắng hoặc `null` thì Biohacking chọn vùng theo phân bố như các mục tiêu khác và `facts.checklist` là `null`.
+   */
+  checklist?: TrainingChecklist | null;
+  /** Hôm qua có buổi ≥ 10 phút vùng 4–5 (`hadHardSessionOn`): chưa kê 4 × 4 hôm nay. Vắng thì coi như không. */
+  hardSessionYesterday?: boolean;
 
   /** Cân nặng, kg; `null` thì bỏ dòng nước và ghi vào `facts.skipped`. */
   weightKg: number | null;

@@ -53,8 +53,32 @@ export const RECOMMEND = {
       biohack: { easy: 80, tempo: 5, hard: 15 },
     },
     balancedToleranceMin: 10,
-    /** Buổi 4 × 4 phút vùng 5 (Biohacking): số hiệp, phút mỗi hiệp, phút nghỉ giữa hiệp. */
-    intervals: { count: 4, workMin: 4, restMin: 3 },
+    /** Buổi 4 × 4 phút vùng 5 (Biohacking): số hiệp, phút mỗi hiệp, phút nghỉ giữa hiệp, phút khởi động. */
+    intervals: { count: 4, workMin: 4, restMin: 3, warmUpMin: 10 },
+    /** Tăng cường: dải xanh với ACWR dưới ngưỡng này (dải tải giảm, §7) thì kê buổi vùng 2 dài hơn để kéo tải lên. */
+    buildLoadBelowAcwr: LOAD.bands.decreasingBelow,
+    /** Buổi vùng 2 kéo tải lên (`build_load`), phút: dài hơn buổi vùng 2 dài thường (60–75). */
+    buildLoadSessionMin: { min: 75, max: 90 },
+  },
+  /**
+   * Bảng kiểm liều tập tuần (Spec §10.5a). Biohacking: `zone2Min` phút vùng 2 (San Millán; Attia ~3–4 giờ/tuần), buổi vùng
+   * 2 dài ≥ `longSession.minDurationMin` phút có ≥ `longSession.minZone2Share` thời lượng ở vùng 2 (Attia), buổi VO2max có
+   * ≥ `vo2maxSession.minZone5Min` phút vùng 5 (Helgerud 2007, 4 × 4), buổi nặng ≥ `hardLate.minHardMin` phút vùng 4–5 kết
+   * thúc chưa tới `hardLate.beforeSleepHours` giờ trước giấc ngủ chính (Stutz 2019; Frimpong 2021). Mọi mục tiêu:
+   * `strengthSessions` buổi sức mạnh (Momma 2022). Dòng nhắc sức mạnh khi còn ≤ `strengthReminderDaysLeft` ngày trong tuần.
+   * Buổi nặng hôm qua (≥ `hardLate.minHardMin` phút vùng 4–5) thì chưa kê 4 × 4 hôm nay. Biohacking kê buổi vùng 2
+   * `zone2SessionMin` phút; giờ kết thúc buổi 4 × 4 là giờ nên đi ngủ trừ `hardLate.beforeSleepHours` giờ.
+   */
+  checklist: {
+    zone2Min: 180,
+    longSession: { minDurationMin: 45, minZone2Share: 0.5, target: 3 },
+    vo2maxSession: { minZone5Min: 10, target: 1 },
+    strengthSessions: 2,
+    hardLate: { minHardMin: 10, beforeSleepHours: 3, target: 0 },
+    /** Giấc ngủ chính bắt đầu quá số giờ này sau khi buổi kết thúc thì không coi là "đêm đó" của buổi. */
+    maxSleepGapHours: 24,
+    strengthReminderDaysLeft: 3,
+    zone2SessionMin: { min: 45, max: 60 },
   },
   /** Độ dài tối đa hiển thị (docs/design/today-screen.md mục 3.3). */
   maxLength: { headline: 36, firstItem: 70 },

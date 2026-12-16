@@ -8,8 +8,9 @@
 // - chuỗi Strain cao, dải vàng: vùng 2, 30–45 phút (dải vàng với môn sức mạnh: sức mạnh kỹ thuật nhẹ);
 // - xanh, ACWR > 1,3: vùng 2 dài 60–75 phút;
 // - xanh: theo vùng của mục tiêu thể lực (`zoneGuidance.focusZone`): vùng 2 dài 60–75 phút, vùng 3 tempo 30–45 phút,
-//   buổi chất lượng vùng 4 45–60 phút theo môn quen (hoặc sức mạnh nặng), hoặc 4 × 4 phút vùng 5 (Biohacking); chưa có
-//   vùng thì buổi chất lượng vùng 4.
+//   buổi chất lượng vùng 4 45–60 phút theo môn quen (hoặc sức mạnh nặng), hoặc 4 × 4 phút vùng 5 (Biohacking, khởi
+//   động 10 phút, nghỉ 3 phút vùng 1–2 giữa hiệp); chưa có vùng thì buổi chất lượng vùng 4. Biohacking ở vùng 2 kê
+//   45–60 phút (buổi vùng 2 liên tục của bảng kiểm); Tăng cường với tải thấp (`build_load`) kê vùng 2 75–90 phút.
 // Buổi vùng 1–2 cần môn sức bền: môn quen không phải sức bền (bóng, sức mạnh, môn lạ) thì đổi sang đi bộ.
 import type {
   AdviceWindow,
@@ -17,9 +18,11 @@ import type {
   RecoveryZone,
   TrainingIntensity,
   TrainingPrescription,
+  ZoneGuidance,
 } from "@kinetiq/contracts";
 import { hrZones, type HrZonesInput, type HrZonesResult } from "../hr-zones.js";
 import { STRAIN } from "../params/v1.js";
+import { RECOMMEND } from "./params.js";
 import type { HrZoneRange } from "../types.js";
 import { PRESCRIPTION_COPY, capitalize, sportLabel } from "./safety-copy.js";
 
@@ -74,6 +77,10 @@ export const PRESCRIPTION = {
   tempo: { zone: 3, duration: { min: 30, max: 45 } },
   /** 4 × 4 phút vùng 5, nghỉ 3 phút giữa hiệp, kèm khởi động và thả lỏng. */
   intervals: { zone: 5, duration: { min: 40, max: 45 } },
+  /** Biohacking: buổi vùng 2 liên tục, đủ dài để tính là buổi vùng 2 dài của bảng kiểm (≥ 45 phút). */
+  biohackZone2: { zone: 2, duration: RECOMMEND.checklist.zone2SessionMin },
+  /** Tăng cường với tải 7/28 ngày thấp: vùng 2 dài hơn thường lệ để kéo tải lên. */
+  buildLoad: { zone: 2, duration: RECOMMEND.zoneGuidance.buildLoadSessionMin },
   stretch: { zone: 1, duration: { min: 10, max: 10 } },
   /** Môn sức mạnh từ vùng này trở lên là sức mạnh nặng. */
   heavyStrengthFromZone: 4,
@@ -105,6 +112,8 @@ export interface PrescribeTrainingInput {
   window: AdviceWindow;
   /** Vùng nên tập theo mục tiêu thể lực (`facts.zoneGuidance.focusZone`); chỉ đọc ở driver `recovery_green`. */
   focusZone?: number | null;
+  /** Mục tiêu và lý do của `facts.zoneGuidance`: chọn độ dài buổi vùng 2 (Biohacking, `build_load`). */
+  zoneGuidance?: Pick<ZoneGuidance, "goal" | "reason"> | null;
 }
 
 const round1 = (v: number): number => Math.min(STRAIN.scale.max, Math.max(0, Math.round(v * 10) / 10));
@@ -184,11 +193,13 @@ function steadySport(top: string | null): string {
 }
 
 /** Buổi dải xanh theo vùng của mục tiêu thể lực; vùng 5 là buổi hiệp ngắn nên môn quen không phải sức bền thì đạp xe. */
-function greenPlan(top: string | null, focusZone: number | null | undefined): Plan {
+function greenPlan(top: string | null, focusZone: number | null | undefined, guidance: PrescribeTrainingInput["zoneGuidance"]): Plan {
   const { suffix } = PRESCRIPTION_COPY;
   switch (focusZone) {
     case 1:
     case 2:
+      if (guidance?.reason === "build_load") return { sport: steadySport(top), ...PRESCRIPTION.buildLoad, suffix: suffix.buildLoad };
+      if (guidance?.goal === "biohack") return { sport: steadySport(top), ...PRESCRIPTION.biohackZone2, suffix: suffix.base };
       return { sport: steadySport(top), ...PRESCRIPTION.longZone2, suffix: suffix.base };
     case 3:
       return { sport: steadySport(top), ...PRESCRIPTION.tempo, suffix: suffix.tempo };
@@ -202,7 +213,12 @@ function greenPlan(top: string | null, focusZone: number | null | undefined): Pl
   }
 }
 
-function planFor(driver: Exclude<RecommendationDriver, "none">, top: string | null, focusZone: number | null | undefined): Plan {
+function planFor(
+  driver: Exclude<RecommendationDriver, "none">,
+  top: string | null,
+  focusZone: number | null | undefined,
+  guidance: PrescribeTrainingInput["zoneGuidance"],
+): Plan {
   const { suffix } = PRESCRIPTION_COPY;
   switch (driver) {
     case "illness":
@@ -220,7 +236,7 @@ function planFor(driver: Exclude<RecommendationDriver, "none">, top: string | nu
     case "recovery_green_high_load":
       return { sport: steadySport(top), ...PRESCRIPTION.longZone2, suffix: suffix.longZone2 };
     case "recovery_green":
-      return greenPlan(top, focusZone);
+      return greenPlan(top, focusZone, guidance);
   }
 }
 
@@ -253,7 +269,7 @@ export function prescribeTraining(input: PrescribeTrainingInput): TrainingPrescr
   if (input.recoveryZone === null || input.driver === "none" || input.window === "evening") return null;
 
   const zones = hrZones(input.hrZones);
-  const plan = planFor(input.driver, input.topSport28d, input.focusZone);
+  const plan = planFor(input.driver, input.topSport28d, input.focusZone, input.zoneGuidance);
   const soFar = input.window === "training" ? (input.strainSoFar ?? null) : null;
   const t = input.target;
   const targetStrain = t === null ? null : { min: t.min === null ? null : round1(t.min), max: round1(t.max) };

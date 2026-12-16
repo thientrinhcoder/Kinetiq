@@ -1,8 +1,13 @@
 // Khuyến nghị vùng tim theo mục tiêu thể lực (hàm thuần). Thứ tự quyết định: an toàn trước (ốm, cảnh báo §9, dải đỏ,
-// chuỗi Strain cao → vùng 1; ACWR cao → vùng 2; dải vàng → vùng 2), chỉ khi an toàn mới chọn nhóm vùng thiếu nhiều
-// nhất so với phân bố mục tiêu của tuần. Kết quả là mã; chữ do lớp copy dựng.
-import type { HrZoneMinutes, RecoveryZone, TrainingGoal, ZoneGuidance, ZoneSharePct } from "@kinetiq/contracts";
+// chuỗi Strain cao → vùng 1; ACWR cao → vùng 2; dải vàng → vùng 2), chỉ khi an toàn mới xét mục tiêu:
+// - Biohacking có bảng kiểm: chưa có buổi VO2max và hôm qua không có buổi nặng → 4 × 4 vùng 5 (`vo2max_due`); phút vùng 2
+//   hay buổi vùng 2 dài chưa đạt → vùng 2 (`base_deficit`); còn lại vùng 2 duy trì (`balanced`).
+// - Tăng cường với ACWR dưới 0,8 → vùng 2 buổi dài hơn để kéo tải lên (`build_load`).
+// - Còn lại (và Biohacking chưa có bảng kiểm): nhóm vùng thiếu nhiều nhất so với phân bố mục tiêu của tuần.
+// Kết quả là mã; chữ do lớp copy dựng.
+import type { HrZoneMinutes, RecoveryZone, TrainingChecklist, TrainingGoal, ZoneGuidance, ZoneSharePct } from "@kinetiq/contracts";
 import { RECOMMEND } from "./params.js";
+import { checklistItem } from "./training-checklist.js";
 
 export interface ZoneGuidanceInput {
   goal: TrainingGoal;
@@ -16,6 +21,10 @@ export interface ZoneGuidanceInput {
   acwr: number | null;
   /** Hôm nay phải giữ sức: ốm, cảnh báo §9, dải đỏ hoặc ngày nhẹ sau chuỗi Strain cao. */
   holdBack: boolean;
+  /** Bảng kiểm liều tập của tuần (`trainingChecklist`); Biohacking chọn vùng theo bảng này khi có. */
+  checklist?: TrainingChecklist | null;
+  /** Hôm qua có buổi ≥ 10 phút vùng 4–5: chưa kê 4 × 4 hôm nay. Vắng thì coi như không. */
+  hardYesterday?: boolean;
 }
 
 type Group = keyof ZoneSharePct;
@@ -46,6 +55,17 @@ function validate(input: ZoneGuidanceInput): void {
   if (input.acwr !== null && !(Number.isFinite(input.acwr) && input.acwr >= 0)) {
     throw new RangeError(`ACWR phải là số hữu hạn không âm, nhận ${input.acwr}.`);
   }
+  if (input.checklist != null && input.checklist.goal !== input.goal) {
+    throw new RangeError(`Bảng kiểm của mục tiêu ${input.checklist.goal} không khớp mục tiêu ${input.goal}.`);
+  }
+}
+
+/** Biohacking theo bảng kiểm: VO2max trước (trừ sau ngày nặng), rồi liều vùng 2, rồi buổi duy trì. */
+function biohackByChecklist(checklist: TrainingChecklist, hardYesterday: boolean): Pick<ZoneGuidance, "focusZone" | "reason"> {
+  const met = (code: Parameters<typeof checklistItem>[1]): boolean => checklistItem(checklist, code)?.met ?? true;
+  if (!met("vo2max_sessions") && !hardYesterday) return { focusZone: 5, reason: "vo2max_due" };
+  if (!met("zone2_minutes") || !met("zone2_long_sessions")) return { focusZone: 2, reason: "base_deficit" };
+  return { focusZone: 2, reason: "balanced" };
 }
 
 /** Phút theo nhóm: `easy` vùng 1–2, `tempo` vùng 3, `hard` vùng 4–5. */
@@ -79,6 +99,14 @@ export function zoneGuidance(input: ZoneGuidanceInput): ZoneGuidance {
   if (input.holdBack || input.recoveryZone === "red") return result(1, "recovery");
   if (input.acwr !== null && input.acwr > RECOMMEND.acwrHigh) return result(2, "load_high");
   if (input.recoveryZone === "yellow") return result(2, "yellow");
+
+  if (input.goal === "biohack" && input.checklist != null) {
+    const pick = biohackByChecklist(input.checklist, input.hardYesterday === true);
+    return result(pick.focusZone, pick.reason);
+  }
+  if (input.goal === "improve" && input.acwr !== null && input.acwr < RECOMMEND.zoneGuidance.buildLoadBelowAcwr) {
+    return result(2, "build_load");
+  }
 
   const done = groupMinutes(input.zones ?? { z1: 0, z2: 0, z3: 0, z4: 0, z5: 0 });
   const base = Math.max(input.goalMin, done.easy + done.tempo + done.hard);

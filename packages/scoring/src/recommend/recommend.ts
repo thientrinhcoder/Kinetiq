@@ -59,6 +59,10 @@ function validate(input: RecommendInput): void {
     ["Số giờ vận động", input.exerciseHoursToday],
   ];
   for (const [name, v] of nonNeg) if (v !== null && !(Number.isFinite(v) && v >= 0)) bad(`${name} phải là số hữu hạn không âm, nhận ${v}.`);
+  const c = input.checklist;
+  if (c != null && c.goal !== (input.trainingGoal ?? DEFAULT_TRAINING_GOAL)) {
+    bad(`Bảng kiểm của mục tiêu ${c.goal} không khớp mục tiêu thể lực ${input.trainingGoal ?? DEFAULT_TRAINING_GOAL}.`);
+  }
   const w = input.intensityWeek;
   if (w !== null) {
     if (!DATE.test(w.weekStart) || w.weekStart > input.date) bad(`Đầu tuần phải là ngày YYYY-MM-DD không sau ${input.date}, nhận ${w.weekStart}.`);
@@ -177,6 +181,7 @@ export function recommend(input: RecommendInput): Recommendation {
     waterMl: null,
     topSport28d: input.topSport28d,
     skipped,
+    checklist: input.checklist ?? null,
   });
 
   if (zone === null) {
@@ -245,6 +250,8 @@ export function recommend(input: RecommendInput): Recommendation {
     recoveryZone: zone,
     acwr: input.load?.acwr ?? null,
     holdBack: HOLD_BACK_DRIVERS.has(driver),
+    checklist: input.checklist ?? null,
+    hardYesterday: input.hardSessionYesterday === true,
   });
 
   const items: RecommendationItem[] = [];
@@ -264,7 +271,7 @@ export function recommend(input: RecommendInput): Recommendation {
       case "recovery_green_high_load":
         return TRAINING.greenHighLoad();
       default:
-        return TRAINING.green(sport, guidance.focusZone);
+        return TRAINING.green(sport, guidance.focusZone, guidance);
     }
   };
   // §10.6 Năng lượng 14:00 dưới 30: không gợi ý cường độ cao (chỉ dòng xanh thường là cường độ cao).
