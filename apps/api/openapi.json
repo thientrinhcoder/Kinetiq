@@ -5615,6 +5615,16 @@
               }
             ]
           },
+          "checklist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingChecklist"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "journalDaysFilled": {
             "type": "integer",
             "minimum": 0,
@@ -5819,7 +5829,115 @@
           "base_deficit",
           "tempo_deficit",
           "hard_deficit",
-          "balanced"
+          "balanced",
+          "vo2max_due",
+          "build_load"
+        ]
+      },
+      "TrainingChecklist": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/TrainingGoal"
+          },
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrainingChecklistItem"
+            }
+          },
+          "vo2max": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "trend": {
+                "$ref": "#/components/schemas/Vo2Trend"
+              }
+            },
+            "required": [
+              "value",
+              "trend"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "goal",
+          "weekStart",
+          "items",
+          "vo2max"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingChecklistItem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/TrainingChecklistCode"
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "min",
+              "session"
+            ]
+          },
+          "met": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "done",
+          "target",
+          "unit",
+          "met"
+        ],
+        "additionalProperties": false
+      },
+      "TrainingChecklistCode": {
+        "type": "string",
+        "enum": [
+          "intensity_minutes",
+          "zone2_minutes",
+          "zone2_long_sessions",
+          "vo2max_sessions",
+          "strength_sessions",
+          "hard_late_sessions"
+        ]
+      },
+      "Vo2Trend": {
+        "type": "string",
+        "enum": [
+          "up",
+          "flat",
+          "down",
+          "unknown"
         ]
       },
       "WeeklyAlert": {
@@ -7282,15 +7400,6 @@
           "productive"
         ]
       },
-      "Vo2Trend": {
-        "type": "string",
-        "enum": [
-          "up",
-          "flat",
-          "down",
-          "unknown"
-        ]
-      },
       "Vo2MaxMeasure": {
         "type": "object",
         "properties": {
@@ -8310,6 +8419,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ZoneGuidance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checklist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingChecklist"
               },
               {
                 "type": "null"
