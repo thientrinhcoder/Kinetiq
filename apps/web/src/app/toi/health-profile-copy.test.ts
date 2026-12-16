@@ -126,7 +126,7 @@ describe("buildProfileRows", () => {
     expect(rows[3]?.explanation.startsWith("Mặc định theo tuổi. ")).toBe(true);
     expect(rows[5]?.label).toBe("Mục tiêu phút vận động mỗi tuần");
     expect(rows[5]?.explanation.startsWith("Mặc định theo mức tối thiểu của WHO. ")).toBe(true);
-    expect(rows[6]?.explanation).toBe("Giữ thể trạng: chủ yếu vùng 2, thêm vùng 3.");
+    expect(rows[6]?.explanation).toBe("Đủ phút vùng tim 2+ và 2 buổi sức mạnh mỗi tuần (chuẩn WHO).");
     expect(rows[7]?.label).toBe("Giờ đồng bộ và khuyến nghị buổi sáng");
   });
 
@@ -134,6 +134,14 @@ describe("buildProfileRows", () => {
     const rows = buildProfileRows({ ...empty, weeklyIntensityGoalMin: 1200, trainingGoal: "biohack", morningTime: "06:40" }, YEAR);
     expect(rows.slice(5).map((row) => row.value)).toEqual(["1.200 phút", "Biohacking", "06:40"]);
     expect(rows[5]?.explanation.startsWith("Bạn tự đặt. ")).toBe(true);
+    expect(rows[6]?.explanation).toBe(
+      "Liều tập vì tuổi thọ: 180 phút vùng 2, 1 buổi VO2max 4 × 4, 2 buổi sức mạnh, không tập nặng sát giờ ngủ.",
+    );
+  });
+
+  it("Tăng cường nói phân cực 80/20 và tăng tải dần", () => {
+    const rows = buildProfileRows({ ...empty, trainingGoal: "improve" }, YEAR);
+    expect(rows[6]?.explanation).toBe("Phân cực 80/20: nền vùng 2, buổi vùng 4–5, tăng tải dần.");
   });
 });
 

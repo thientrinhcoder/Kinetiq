@@ -62,14 +62,23 @@ export const SMOKING_LABELS: Record<SmokingStatus, string> = {
 /** Gợi ý dưới ô mục tiêu phút khi để trống. */
 export const INTENSITY_GOAL_DEFAULT_HINT = `Để trống: ${formatNumber(DEFAULT_WEEKLY_INTENSITY_GOAL_MIN)} phút (mức WHO)`;
 
-/** Ba mục tiêu thể lực theo thứ tự hiển thị, mỗi mục một câu nói phân bố vùng tim Kinetiq sẽ khuyên. */
+/** Ba mục tiêu thể lực theo thứ tự hiển thị, mỗi mục một câu nói liều tập tuần Kinetiq sẽ theo dõi và khuyên. */
 export const TRAINING_GOAL_OPTIONS: ReadonlyArray<{ value: TrainingGoal; label: string; description: string }> = [
-  { value: "maintain", label: TRAINING_GOAL_LABELS.maintain, description: "Giữ thể trạng: chủ yếu vùng 2, thêm vùng 3." },
-  { value: "improve", label: TRAINING_GOAL_LABELS.improve, description: "80/20: nền vùng 2 và các buổi vùng 4–5." },
+  {
+    value: "maintain",
+    label: TRAINING_GOAL_LABELS.maintain,
+    description: "Đủ phút vùng tim 2+ và 2 buổi sức mạnh mỗi tuần (chuẩn WHO).",
+  },
+  {
+    value: "improve",
+    label: TRAINING_GOAL_LABELS.improve,
+    description: "Phân cực 80/20: nền vùng 2, buổi vùng 4–5, tăng tải dần.",
+  },
   {
     value: "biohack",
     label: TRAINING_GOAL_LABELS.biohack,
-    description: "Nhiều vùng 2, mỗi tuần một buổi vùng 5 kiểu 4 × 4 phút.",
+    description:
+      "Liều tập vì tuổi thọ: 180 phút vùng 2, 1 buổi VO2max 4 × 4, 2 buổi sức mạnh, không tập nặng sát giờ ngủ.",
   },
 ];
 
