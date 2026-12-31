@@ -179,6 +179,8 @@ jobs:
           context: .
           file: Dockerfile
           target: ${{ matrix.image }}
+          # Tầng `runtime` chạy `apk upgrade`: lấy từ cache thì bản vá Alpine mới không bao giờ vào image.
+          no-cache-filters: runtime
           load: true
           tags: local/kinetiq-${{ matrix.image }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
