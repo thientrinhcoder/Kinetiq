@@ -16,3 +16,5 @@ Chạy ngày 31/12/2026 trên máy phát triển với máy chủ AI giả (ch�
 | 09 | Khung tối | Có nhận định và lưu ý, không có buổi tập | Đạt |
 | 10 | Hỏi trợ lý hôm nay tập gì | Công cụ trả đúng buổi và lưu ý trên thẻ | Đạt |
 | 11 | Bấm `Cuộc trò chuyện mới` | Khung chat trống, cuộc cũ còn trong danh sách | Đạt |
+| 12 | Có buổi AI, rồi ghi `Ốm / mệt` trong nhật ký; AI vẫn kê đạp xe | Buổi AI cũ mất ngay, buổi mới bị loại | Đạt |
+| 13 | Khung tối có nhận định, rồi rút quyền đọc lịch sử | Nhận định bị xoá, còn bản luật | Đạt |
