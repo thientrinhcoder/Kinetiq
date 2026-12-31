@@ -57,7 +57,8 @@ Push vào `main` chạy bốn job theo thứ tự; pull request chỉ chạy hai
    1. cài `compose.yaml` và `kinetiq.caddy` của commit dưới khoá `/opt/kinetiq/.deploy.lock`;
    2. sinh bí mật còn thiếu trong `/opt/kinetiq/.env` (mật khẩu `postgres`, `kinetiq_owner`, `kinetiq_app`,
       khoá auth, khoá mã hoá `KINETIQ_ENCRYPTION_KEY`) bằng `openssl rand` ngay trên VPS. Khoá đã có không bao
-      giờ bị ghi đè; bí mật không bao giờ đi qua GitHub;
+      giờ bị ghi đè và không bao giờ đi qua GitHub. Riêng cài đặt AI (khoá của hãng, hãng và mô hình mặc định, trần lượt)
+      lấy từ environment `beta` và ghi đè dòng cùng tên;
    3. dừng sớm nếu Caddy edge chưa chạy;
    4. kéo image theo digest bằng token của lần chạy, đăng xuất ngay;
    5. Postgres → `db:setup` → `drizzle-kit migrate` → `queue:migrate` (schema `pgboss`, bằng `kinetiq_owner`)
@@ -75,11 +76,11 @@ Worker gọi Garmin Personal API thật (`GARMIN_PERSONAL_API_BASE_URL` để tr
 trong `.env`**, nếu không mọi key đã lưu thành vô dụng và người dùng phải dán lại.
 
 **Khoá Claude API (đọc phiếu khám, trợ lý, nhận định AI).** `kinetiq-api` và `kinetiq-worker` nhận `ANTHROPIC_API_KEY`; web không có. Khoá do
-Admin tự cấp và tự ghi vào `/opt/kinetiq/.env`, `deploy-remote.sh` không sinh và không ghi đè nó. Chưa có khoá thì
+Admin đặt làm secret của environment `beta` trên GitHub; mỗi lần deploy chép nó xuống `/opt/kinetiq/.env`. Chưa có khoá thì
 API vẫn chạy: `POST /api/me/lab-results/extract` trả `503 FEATURE_DISABLED`, `GET /api/me/lab-results/extract/status`
 trả `enabled: false` và màn hình ẩn nút chụp phiếu; nhập tay vẫn dùng được. Hai biến tuỳ chọn `LAB_EXTRACT_MODEL`
 (mặc định `claude-sonnet-5-5`) và `LAB_EXTRACT_DAILY_LIMIT` (mặc định và tối đa 10 lượt mỗi người mỗi ngày giờ
-Việt Nam) đặt cùng chỗ khi cần đổi. Phiếu khám chỉ nằm trong bộ nhớ của API trong lúc đọc: không ghi đĩa,
+Việt Nam) đặt thẳng trong `/opt/kinetiq/.env` khi cần đổi. Phiếu khám chỉ nằm trong bộ nhớ của API trong lúc đọc: không ghi đĩa,
 không ghi log; chỉ bộ đếm lượt (`lab_extract_usage`) được lưu.
 
 **Trợ lý AI.** Khoá chung của máy chủ mặc định là `ANTHROPIC_API_KEY` ở trên. Muốn dùng hãng khác thì đặt `AI_DEFAULT_PROVIDER`
@@ -99,11 +100,13 @@ Làm theo thứ tự; bước 1 là điều kiện của mọi bước sau.
 2. **DNS.** Bản ghi A `kinetiq.rikkaus.capital → 54.179.91.200` (đã có). Caddy chứng minh quyền với tên miền
    qua cổng 80, nên bản ghi phải phân giải được trước lần deploy đầu.
 3. **Biến và secret trên GitHub.** `BETA_HOST` và `BETA_SSH_KNOWN_HOSTS` là biến **cấp repo**: `if` của job
-   deploy được tính trước khi environment gắn vào, nên biến của environment ở đó luôn rỗng. Chỉ khoá SSH nằm
-   trong environment `beta`:
+   deploy được tính trước khi environment gắn vào, nên biến của environment ở đó luôn rỗng. Khoá SSH và khoá AI nằm
+   trong environment `beta`, chỉ nhánh `main` dùng được:
 
    ```bash
-   gh api -X PUT repos/thientrinhcoder/Kinetiq/environments/beta
+   printf '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+     gh api -X PUT repos/thientrinhcoder/Kinetiq/environments/beta --input -
+   gh api -X POST repos/thientrinhcoder/Kinetiq/environments/beta/deployment-branch-policies -f name=main -f type=branch
    gh variable set BETA_HOST --body kinetiq.rikkaus.capital
    ssh-keyscan -t ed25519,ecdsa,rsa kinetiq.rikkaus.capital 2>/dev/null | gh variable set BETA_SSH_KNOWN_HOSTS
    gh secret set BETA_SSH_PRIVATE_KEY --env beta < ~/.ssh/rikkaus-dev-deploy
@@ -136,22 +139,22 @@ dc ps
 dc logs --follow kinetiq-api  # hoặc kinetiq-web, kinetiq-worker, postgres
 ```
 
-**Bật hoặc đổi khoá Claude API.** Ghi dòng khoá vào `.env` rồi tạo lại container API và worker (không in khoá ra
-terminal chung, không dán vào chat hay lịch sử lệnh dùng chung):
+**Bật hoặc đổi khoá AI.** Khoá nằm trong environment `beta` của GitHub, chỉ nhánh `main` dùng được. Mỗi lần deploy chép
+khoá xuống `/opt/kinetiq/.env` qua stdin của SSH. Lệnh đầu hỏi giá trị và không hiện nó ra màn hình:
 
 ```bash
-cd /opt/kinetiq
-read -rs -p 'ANTHROPIC_API_KEY: ' key; echo
-grep -q '^ANTHROPIC_API_KEY=' .env \
-  && sed -i "s|^ANTHROPIC_API_KEY=.*|ANTHROPIC_API_KEY=${key}|" .env \
-  || printf 'ANTHROPIC_API_KEY=%s\n' "$key" >> .env
-unset key
-dc up --detach kinetiq-api kinetiq-worker
-curl -s -o /dev/null -w '%{http_code}\n' https://kinetiq.rikkaus.capital/api/health   # 200
+gh secret set ANTHROPIC_API_KEY --env beta --repo thientrinhcoder/Kinetiq
+gh workflow run CI --ref main --repo thientrinhcoder/Kinetiq
 ```
 
-Kiểm: đăng nhập, gọi `GET /api/me/lab-results/extract/status`, kết quả phải có `"enabled": true`. Gỡ khoá thì xoá
-dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api kinetiq-worker`.
+Hãng khác thì đổi tên thành `OPENAI_API_KEY`, `GEMINI_API_KEY` hoặc `OPENROUTER_API_KEY`. Cài đặt không bí mật là biến:
+`gh variable set AI_DEFAULT_PROVIDER --env beta --body openai` (tương tự `AI_DEFAULT_MODEL`, `AI_CHAT_DAILY_LIMIT`,
+`AI_ADVICE_DAILY_LIMIT`).
+
+Kiểm: log của bước "Kéo image, migrate và khởi động lại" có dòng `đã nhận ANTHROPIC_API_KEY từ GitHub`; đăng nhập rồi gọi
+`GET /api/me/lab-results/extract/status`, kết quả phải có `"enabled": true`. Tên để trống trên GitHub thì VPS giữ giá trị đang
+có, nên muốn gỡ hẳn khoá phải xoá secret trên GitHub, xoá dòng đó trong `/opt/kinetiq/.env`, rồi
+`dc up --detach kinetiq-api kinetiq-worker`.
 
 **Rollback API hoặc web.** Image cũ vẫn còn trên VPS (`docker images --digests | grep kinetiq`). Sửa digest
 trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi

@@ -217,7 +217,7 @@ jobs:
     needs: publish
     # Tự bỏ qua (không đỏ) cho tới khi có biến. BETA_HOST và BETA_SSH_KNOWN_HOSTS là biến cấp repo, không
     # phải cấp environment: `if` của job được tính trước khi environment gắn vào, nên biến của environment
-    # ở đây luôn rỗng và job sẽ lặng lẽ bị bỏ qua. Chỉ khoá SSH nằm trong environment `beta`.
+    # ở đây luôn rỗng và job sẽ lặng lẽ bị bỏ qua. Khoá SSH và cài đặt AI nằm trong environment `beta`.
     if: >-
       github.event_name != 'pull_request'
       && github.ref == 'refs/heads/main'
@@ -261,7 +261,8 @@ jobs:
           known-hosts: ${{ vars.BETA_SSH_KNOWN_HOSTS }}
           private-key: ${{ secrets.BETA_SSH_PRIVATE_KEY }}
 
-      # Token đi qua stdin, không nằm trên dòng lệnh nơi `ps` trên VPS nhìn thấy.
+      # Token và cài đặt AI đi qua stdin, không nằm trên dòng lệnh nơi `ps` trên VPS nhìn thấy. Khoá AI là secret, phần còn
+      # lại là biến của environment `beta`; cái nào để trống thì không gửi và VPS giữ giá trị đang có.
       - name: Kéo image, migrate và khởi động lại
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -271,10 +272,27 @@ jobs:
           WEB_IMAGE: ${{ steps.digests.outputs.web }}
           WORKER_IMAGE: ${{ steps.digests.outputs.worker }}
           TOOLS_IMAGE: ${{ steps.digests.outputs.tools }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AI_DEFAULT_PROVIDER: ${{ vars.AI_DEFAULT_PROVIDER }}
+          AI_DEFAULT_MODEL: ${{ vars.AI_DEFAULT_MODEL }}
+          AI_CHAT_DAILY_LIMIT: ${{ vars.AI_CHAT_DAILY_LIMIT }}
+          AI_ADVICE_DAILY_LIMIT: ${{ vars.AI_ADVICE_DAILY_LIMIT }}
         run: |
           set -euo pipefail
+          deploy_input() {
+            printf '%s\n' "$TOKEN"
+            for name in ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY OPENROUTER_API_KEY \
+              AI_DEFAULT_PROVIDER AI_DEFAULT_MODEL AI_CHAT_DAILY_LIMIT AI_ADVICE_DAILY_LIMIT; do
+              # Dán khoá vào trang GitHub hay kèm dấu xuống dòng hoặc khoảng trắng ở cuối.
+              value="${!name//[[:space:]]/}"
+              if [ -n "$value" ]; then printf '%s=%s\n' "$name" "$value"; fi
+            done
+          }
           # shellcheck disable=SC2029 # các giá trị cố ý được mở rộng ở runner
-          printf '%s' "$TOKEN" | ssh beta-vps \
+          deploy_input | ssh beta-vps \
             "SITE_HOST='${SITE_HOST}' GHCR_USER='${GITHUB_ACTOR}' '${STAGING}/deploy-remote.sh' '${API_IMAGE}' '${WEB_IMAGE}' '${WORKER_IMAGE}' '${TOOLS_IMAGE}'"
 
       # Deploy chưa xong khi URL công khai chưa trả lời. Lần đầu Caddy cần vài giây để lấy chứng chỉ.
