@@ -1,0 +1,31 @@
+127  A          PUT     /api/me/ai/consent                                                           session        400     ĐẠT      không chứa mã hay dữ liệu của B
+128  khách      PUT     /api/me/ai/consent                                                           session        401     ĐẠT      từ chối (401)
+129  A          DELETE  /api/me/ai/key                                                               session        200     ĐẠT      không chứa mã hay dữ liệu của B
+130  khách      DELETE  /api/me/ai/key                                                               session        401     ĐẠT      từ chối (401)
+131  A          PATCH   /api/me/ai/key                                                               session        400     ĐẠT      không chứa mã hay dữ liệu của B
+132  khách      PATCH   /api/me/ai/key                                                               session        401     ĐẠT      từ chối (401)
+133  A          PUT     /api/me/ai/key                                                               session        400     ĐẠT      không chứa mã hay dữ liệu của B
+134  khách      PUT     /api/me/ai/key                                                               session        401     ĐẠT      từ chối (401)
+135  A          GET     /api/me/ai/memories?id=<B>&userId=<B>&email=<B>                              session        200     ĐẠT      không chứa mã hay dữ liệu của B
+136  khách      GET     /api/me/ai/memories?id=<B>&userId=<B>&email=<B>                              session        401     ĐẠT      từ chối (401)
+137  A          DELETE  /api/me/ai/memories/<dòng trợ lý B>                                          session        404     ĐẠT      từ chối (404)
+138  khách      DELETE  /api/me/ai/memories/<dòng trợ lý B>                                          session        401     ĐẠT      từ chối (401)
+139  A          GET     /api/me/ai/profile?id=<B>&userId=<B>&email=<B>                               session        200     ĐẠT      không chứa mã hay dữ liệu của B
+140  khách      GET     /api/me/ai/profile?id=<B>&userId=<B>&email=<B>                               session        401     ĐẠT      từ chối (401)
+141  A          PUT     /api/me/ai/profile                                                           session        400     ĐẠT      không chứa mã hay dữ liệu của B
+142  khách      PUT     /api/me/ai/profile                                                           session        401     ĐẠT      từ chối (401)
+143  A          GET     /api/me/ai/settings?id=<B>&userId=<B>&email=<B>                              session        200     ĐẠT      không chứa mã hay dữ liệu của B
+144  khách      GET     /api/me/ai/settings?id=<B>&userId=<B>&email=<B>                              session        401     ĐẠT      từ chối (401)
+272  A (DB)     SQL     UserContextService(A): ai_settings của <B>                                   rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+273  A (DB)     SQL     UserContextService(A): ai_keys của <B>                                       rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+274  A (DB)     SQL     UserContextService(A): ai_conversations của <B>                              rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+275  A (DB)     SQL     UserContextService(A): ai_messages của <B>                                   rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+276  A (DB)     SQL     UserContextService(A): ai_memories của <B>                                   rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+277  A (DB)     SQL     UserContextService(A): ai_usage của <B>                                      rls            -       ĐẠT      A thấy 0 dòng của B; B tự thấy 1 dòng
+305  C (DB)     SQL     UserContextService(C admin): ai_settings của <B>                             rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+306  C (DB)     SQL     UserContextService(C admin): ai_keys của <B>                                 rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+307  C (DB)     SQL     UserContextService(C admin): ai_conversations của <B>                        rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+308  C (DB)     SQL     UserContextService(C admin): ai_messages của <B>                             rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+309  C (DB)     SQL     UserContextService(C admin): ai_memories của <B>                             rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+310  C (DB)     SQL     UserContextService(C admin): ai_usage của <B>                                rls chính chủ  -       ĐẠT      admin thấy 0 dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy 1 dòng
+116 route, 310 lượt kiểm: 310 đạt, 0 trượt, 0 chưa phân loại.

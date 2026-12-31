@@ -42,11 +42,11 @@ khoản ở [auth-account-rules.md](./auth-account-rules.md).
 
 ## Bảng cá nhân
 
-Hai mươi bảy bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
+Ba mươi ba bảng dưới đây là **bảng cá nhân**: mỗi dòng thuộc đúng một người. Mọi bảng có
 `user_id text not null` tham chiếu `user(id) on delete cascade` (xoá user là xoá sạch dữ liệu của
 người đó), một khoá hoặc index bắt đầu bằng `user_id`, và `created_at`, `updated_at` kiểu
 `timestamptz` (riêng `derived_days` chỉ có `computed_at`; `recommendations`, `weekly_summaries` chỉ có `generated_at`;
-`proactive_alerts` chỉ có `created_at`). RLS bật và ép (`FORCE`) trên đúng hai mươi bảy bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
+`proactive_alerts`, `ai_memories` chỉ có `created_at`; `ai_usage` chỉ có `updated_at`). RLS bật và ép (`FORCE`) trên đúng ba mươi ba bảng này (xem [RLS](#rls-và-ngữ-cảnh-người-dùng)).
 Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/schema/health.ts).
 
 | Bảng | Nội dung | Khoá chống trùng |
@@ -54,6 +54,7 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `source_connections` | Key API của nguồn, mã hoá AES-256-GCM | `(user_id, source)` |
 | `sync_runs` | Mỗi lần đồng bộ: nguồn kích hoạt, trạng thái, thời điểm, lỗi | khoá chính `id` (mỗi lần chạy là một dòng mới) |
 | `history_backfills` | Tiến độ và điểm dừng của lần nạp lịch sử 28 ngày đầu tiên | `(user_id, source)` |
+| `history_extensions` | Tiến độ nạp thêm dữ liệu cũ hơn 28 ngày, chỉ có khi người dùng bấm nạp | `(user_id, source)` |
 | `raw_payloads` | Payload nguồn nguyên bản trước khi chuẩn hoá | `(user_id, source, endpoint, window_start)` |
 | `daily_metrics` | Chỉ số theo ngày sinh lý | `(user_id, source, metric_date)` |
 | `sleeps` | Giấc ngủ chính của đêm | `(user_id, source, sleep_date)` |
@@ -78,6 +79,12 @@ Trong mã, danh sách là `healthSchema` của [`health.ts`](../packages/db/src/
 | `recommendations` | Lời khuyên buổi sáng đã sinh, kèm ảnh chụp `facts` | khoá chính `(user_id, date, window)` |
 | `weekly_summaries` | Tổng kết tuần Thứ Hai–Chủ nhật kèm chữ tin dựng sẵn | khoá chính `(user_id, week_start)` |
 | `proactive_alerts` | Cảnh báo khuyên đi khám hoặc dấu hiệu ốm của một ngày kèm chữ tin dựng sẵn | khoá chính `(user_id, date, code)` |
+| `ai_settings` | Trợ lý AI: đồng ý gửi dữ liệu và đọc lịch sử (kèm phiên bản thông báo, thời điểm), mục tiêu, cách xưng hô | khoá chính `user_id` |
+| `ai_keys` | Khoá AI riêng, mã hoá AES-256-GCM; hãng, mô hình, bốn ký tự cuối, trạng thái `active`, `invalid`, `no_credit` | khoá chính `user_id` (mỗi người một khoá) |
+| `ai_conversations` | Cuộc trò chuyện với trợ lý | khoá chính `id` |
+| `ai_messages` | Câu hỏi và câu trả lời, trạng thái, số liệu dẫn chứng, hãng và mô hình đã trả lời; xoá cuộc trò chuyện là xoá theo | khoá chính `id`; unique `(user_id, client_message_id)` chống gửi trùng |
+| `ai_memories` | Điều người dùng nhờ trợ lý ghi nhớ, 1–200 ký tự mỗi dòng | khoá chính `id` |
+| `ai_usage` | Bộ đếm lượt hỏi (`chat`) và nhận định (`advice`) cùng số token theo ngày giờ Việt Nam | khoá chính `(user_id, day, kind)` |
 
 Đồng bộ lại cùng dữ liệu thì ghi đè theo khoá chống trùng (`insert … on conflict … do update`), không
 tạo bản trùng.
@@ -118,6 +125,11 @@ tạo bản trùng.
 `morning` trước tin sáng, `backfill` cho từng khúc nạp lịch sử); `status` (`queued` mặc định, `running`, `succeeded`, `failed`);
 `requested_at`, `started_at`, `finished_at` (không sớm hơn `started_at`); `error_message`. Index
 `(user_id, requested_at desc)` cho truy vấn lần đồng bộ gần nhất.
+
+**`history_extensions`**: `source`; `status` (`pending`, `running`, `paused`, `cancelled`, `done`, `failed`); cửa sổ
+`window_from`…`window_to` nạp từ ngày mới về ngày cũ, `next_chunk_to` là ngày cuối của khúc kế; `days_loaded`,
+`days_total`; `empty_days` (số ngày liền không có dữ liệu), `source_exhausted`; `revision` tăng mỗi lần người dùng
+đổi trạng thái để job cũ tự bỏ qua; `failures`, `last_error`, `next_run_at`.
 
 **`history_backfills`**: `source`; `status` (`pending` mặc định, `running`, `done`, `failed`, trùng
 `HistoryBackfill.status` của hợp đồng); cửa sổ cố định `window_from`, `window_to` (ngày giờ Việt Nam,
@@ -475,6 +487,33 @@ kết nối hoặc chưa có tiến độ).
 pnpm --filter @kinetiq/worker backfill:run -- --user <id> --end-date 2026-11-14
 ```
 
+## Cửa sổ đồng bộ và khoảng trống
+
+Mỗi lần đồng bộ thường (`sync-user`) đọc 3 ngày gần nhất. Khi lần đồng bộ thành công gần nhất cũ hơn hôm qua, cửa sổ
+nới về `ngày đó − 2`, tối đa 30 ngày ([`sync-window.ts`](../apps/worker/src/sync/sync-window.ts)), nên worker dừng dài
+ngày thì lần chạy kế tự lấp. Cửa sổ quá 7 ngày kéo theo khúc 7 ngày, mới trước, chung một dòng `sync_runs`; mỗi khúc
+commit riêng, dòng chỉ `succeeded` khi hết cửa sổ. Bị 429 hay worker chết giữa chừng thì lần sau bỏ các ngày đã kéo
+xong, nhận ra nhờ bản thô `activities-search` của khúc trong `raw_payloads`. Dừng quá 30 ngày thì phần cũ hơn không tự lấp. Hạn chế: chỉ dựa vào ngày của lần chạy
+thành công, không dò lỗ trong từng bảng.
+
+## Nạp thêm lịch sử cũ
+
+Chỉ chạy khi người dùng bấm ở `/toi/garmin` (`POST /api/sources/garmin/history`, `range` là `3m`, `1y`, `2y`); không có
+lịch nào tự bắt đầu. `runHistoryExtensionPart` ([`history-extension.ts`](../apps/worker/src/sync/history-extension.ts))
+nạp khúc 7 ngày từ mới về cũ, dùng lại `syncUser` với trigger `history`:
+
+- Phần đầu 4 khúc (28 ngày, khoảng 9 phút) chạy ngay; các phần sau 13 khúc (91 ngày) mỗi đêm trong khung 23:00–05:00
+  giờ Việt Nam, lệch nhau tới 89 phút giữa các người dùng ([`night-window.ts`](../apps/worker/src/schedule/night-window.ts)).
+- Job ở hàng đợi `history-extend` (policy `singleton` theo người và nguồn). Đổi tiến độ và gửi job kế nằm trong một
+  transaction. Môi trường đang chạy cần `queue:migrate` để có hàng đợi này.
+- 429 hoặc lỗi tạm: dừng ngay, giữ điểm dừng, thử lại sau `Retry-After` hoặc lùi dần từ 30 phút, trong khung đêm; quá 6
+  lần liền thì `failed`, người dùng bấm nạp tiếp.
+- 28 ngày liền không có dữ liệu đeo thì coi là nguồn đã hết: `done` với `source_exhausted`.
+- Tạm dừng và huỷ có hiệu lực sau khúc đang kéo; dữ liệu đã nạp giữ nguyên. Khúc cuối xong thì lượt là `done` kể cả khi
+  vừa bấm tạm dừng. `recompute-history` xếp trong chính transaction kết thúc phần, nên worker chết không làm mất nó; nó và
+  `recompute-derived` chạy lại theo thứ tự ngày từ ngày cũ nhất vừa nạp tới hôm nay.
+- Lần chạy trigger `history` không tính là lần đồng bộ gần nhất ở API, màn hình hay cửa sổ đồng bộ.
+
 ## RLS và ngữ cảnh người dùng
 
 Migration [`0003_rls_personal_tables.sql`](../packages/db/drizzle/0003_rls_personal_tables.sql) bật
@@ -492,7 +531,8 @@ bảng thứ mười hai `source_hr_profiles`;
 `lab_results`; [`0019_lab_extract_usage.sql`](../packages/db/drizzle/0019_lab_extract_usage.sql) làm y hệt
 cho bảng thứ hai mươi `lab_extract_usage`; [`0022_journal.sql`](../packages/db/drizzle/0022_journal.sql) làm y hệt
 cho ba bảng `journal_items`, `journal_days`, `journal_entries`; [`0023_e8_advice.sql`](../packages/db/drizzle/0023_e8_advice.sql)
-làm y hệt cho bốn bảng `agent_profiles`, `recommendations`, `weekly_summaries`, `proactive_alerts`. `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
+làm y hệt cho bốn bảng `agent_profiles`, `recommendations`, `weekly_summaries`, `proactive_alerts`.
+[`0026_ai_assistant.sql`](../packages/db/drizzle/0026_ai_assistant.sql) bật RLS cho sáu bảng `ai_*` với policy đọc chặt hơn (xem dưới). `FORCE` cộng `NOBYPASSRLS` nghĩa là cả
 `kinetiq_owner` (chủ bảng) cũng chịu chính sách; chỉ superuser `postgres` vượt được.
 
 Ngữ cảnh đến từ hai GUC cấp transaction, đọc qua hai hàm SQL `stable`:
@@ -512,12 +552,16 @@ cho mọi role:
 | `UPDATE` | `using (user_id = app_user_id()) with check (user_id = app_user_id())` |
 | `DELETE` | `using (user_id = app_user_id())` |
 
+Riêng sáu bảng `ai_settings`, `ai_keys`, `ai_conversations`, `ai_messages`, `ai_memories`, `ai_usage` có policy `SELECT` là
+`using (user_id = app_user_id())`: khoá, hội thoại và ghi nhớ chỉ chính chủ đọc được, vai trò admin cũng thấy 0 dòng.
+`isolation:check` kiểm điều này bằng ngữ cảnh của một tài khoản admin.
+
 Hệ quả:
 
 - Thiếu ngữ cảnh: đọc 0 dòng, mọi `insert` bị từ chối (`42501 new row violates row-level security
   policy`), `update`/`delete` ảnh hưởng 0 dòng.
 - Thành viên chỉ thấy và ghi dòng của chính mình; đổi `user_id` của dòng sang người khác bị từ chối.
-- Admin đọc được dòng của mọi người nhưng ghi lên dòng người khác thì bị chặn như thành viên:
+- Admin đọc được dòng của mọi người (trừ sáu bảng `ai_*`) nhưng ghi lên dòng người khác thì bị chặn như thành viên:
   `insert` báo `42501`, `update`/`delete` ảnh hưởng 0 dòng.
 - Khoá ngoại ghép `(user_id, raw_payload_id) → raw_payloads` và cascade khi xoá `user` vẫn chạy: Postgres
   kiểm ràng buộc tham chiếu bằng quyền chủ bảng và không áp `FORCE` cho bước đó. Dòng chuẩn hoá vẫn chỉ
@@ -649,6 +693,10 @@ Worker gọi `markSourceNeedsReauth` khi đổi key lấy token bị 401/403 v�
 - API đọc khoá một lần khi dựng module `sources`; thiếu hay sai thì API dừng ngay lúc khởi động với lời
   "API không khởi động được: …".
 
+Khoá AI riêng (`ai_keys.encrypted_key`, `key_iv`) mã hoá cùng cách, cùng khoá ứng dụng, với AAD = `user_id:ai:provider`.
+`key_last4` là phần duy nhất của khoá được lưu dạng chữ và trả ra API. Hàm đọc, ghi ở
+[`ai-store.ts`](../packages/db/src/ai-store.ts). Đổi khoá ứng dụng thì người dùng phải nhập lại khoá AI.
+
 Phía TypeScript, gọi trong `withUserContext` của chính người sở hữu key
 ([`source-keys.ts`](../packages/db/src/source-keys.ts)):
 
@@ -662,7 +710,7 @@ readSourceKey(tx, { userId, source }, encryptionKey: Buffer): Promise<{ apiKey; 
 `pnpm --filter @kinetiq/db secrets:check` chạy bằng `kinetiq_app` trên database thật: tạo hai người
 dùng tạm, lưu key giả, tìm bản rõ (UTF-8, base64, hex) trong `encrypted_key` và mọi cột
 text/varchar/json/jsonb của schema `public`, thử giải mã với AAD sai, khoá sai và bản mã chép sang
-người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `apps/api/.env`, thoát mã 1 khi có bước trượt.
+người khác, làm lại với một khoá AI giả trong `ai_keys`, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `apps/api/.env`, thoát mã 1 khi có bước trượt.
 
 ## Migration
 
@@ -694,6 +742,8 @@ người khác, rồi xoá dữ liệu tạm. Lệnh đọc `.env` gốc rồi `
 | `0023_e8_advice.sql` | Bốn bảng `agent_profiles` (CHECK thuốc nhịp tim, bệnh nền, chấn thương), `recommendations` (CHECK khung `morning`, nguồn, model đi với `llm`), `weekly_summaries` (CHECK tuần bắt đầu Thứ Hai), `proactive_alerts` (CHECK mã cảnh báo chủ động) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0022; `notification_prefs` thêm `weekly_summary_time` (mặc định `21:00`). Bảng mới, không có dữ liệu cần chuyển. Lùi lại: drop bốn bảng (proactive_alerts, weekly_summaries, recommendations, agent_profiles), drop cột, xoá dòng 0023 trong `drizzle.__drizzle_migrations` |
 | `0024_advice_data_status.sql` | `recommendations` thêm `data_status` (mặc định `insufficient_data`, CHECK `ready`, `insufficient_data`). Dòng cũ nhận mặc định vì RLS FORCE không cho chủ bảng cập nhật dữ liệu cũ: bản sáng của hôm nay được dựng lại khi đọc, không mất dữ liệu. Lùi lại: drop constraint và cột, xoá dòng 0024 trong `drizzle.__drizzle_migrations` |
 | `0025_profiles_training_goal.sql` | `profiles` thêm `weekly_intensity_goal_min` (null được, CHECK 30–1500) và `training_goal` (mặc định `maintain`, CHECK `maintain`, `improve`, `biohack`); `notification_prefs.morning_time` đổi mặc định sang `06:25` và dòng đang `06:30` (mặc định cũ, chưa có màn sửa giờ) chuyển sang `06:25`: câu UPDATE tạm tắt FORCE RLS trong chính transaction của migration rồi bật lại; `list_sync_targets()` đổi giờ lùi sang `06:25` (giữ chủ hàm `kinetiq_scheduler`, SECURITY DEFINER, quyền EXECUTE). Lùi lại: drop hai constraint và hai cột của `profiles`, đặt lại mặc định `06:30`, tạo lại `list_sync_targets()` như 0005, xoá dòng 0025 trong `drizzle.__drizzle_migrations` |
+| `0026_ai_assistant.sql` | Sáu bảng trợ lý AI `ai_settings`, `ai_keys`, `ai_conversations`, `ai_messages`, `ai_memories`, `ai_usage` kèm RLS ENABLE + FORCE và bốn policy chỉ chính chủ (admin không đọc được); `recommendations` thêm `input_hash` (null được) và `recommendations_window_check` nhận `morning`, `training`, `evening`. Lùi lại: drop sáu bảng, xoá dòng khung `training`, `evening`, trả ràng buộc về `morning`, drop cột `input_hash` |
+| `0027_history_extensions.sql` | Bảng `history_extensions` (tiến độ nạp thêm lịch sử cũ) kèm RLS ENABLE + FORCE và bốn policy theo mẫu 0003; `sync_runs_trigger_check` nhận thêm `history` |
 
 Sinh migration mới sau khi sửa schema: `pnpm --filter @kinetiq/db db:generate`. SQL viết tay (RLS,
 hàm, role) dùng `pnpm --filter @kinetiq/db exec drizzle-kit generate --custom --name <tên>`. Tệp schema mới phải

@@ -18,3 +18,8 @@ describe("TrendQueryPipe", () => {
   it.todo("lỗi: end ở tương lai ném 400 path 'end'");
   it.todo("nhiều lỗi cùng lúc gom vào một phản hồi 400");
 });
+
+describe("TrendQueryPipe: khoảng dài", () => {
+  it.todo("range=365 và range=all được nhận; range=14 trả lỗi ở path range");
+  it.todo("bucket=week được nhận; bucket=quy trả lỗi ở path bucket; bỏ trống thì không có trường bucket");
+});

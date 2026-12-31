@@ -1,4 +1,4 @@
-import type { MetricCode, ScoreCalibration, TrendRange } from "@kinetiq/contracts";
+import type { MetricCode, ScoreCalibration, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricTrends } from "@/lib/metrics/load-metrics";
@@ -20,13 +20,15 @@ interface StrainTrendCardsProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   calibration: ScoreCalibration;
   withAcwr: boolean;
   scenario?: MockScenario;
 }
 
-export async function StrainTrendCards({ date, today, range, calibration, withAcwr, scenario }: StrainTrendCardsProps) {
-  const results = await loadMetricTrends({ metrics: strainTrendMetrics(withAcwr), range, end: date }, { scenario });
+export async function StrainTrendCards({ date, today, range, bucket, calibration, withAcwr, scenario }: StrainTrendCardsProps) {
+  const results = await loadMetricTrends({ metrics: strainTrendMetrics(withAcwr), range, bucket, end: date }, { scenario });
   return (
     <>
       {results.map((result) =>

@@ -1,4 +1,4 @@
-import type { MetricCode, ScoreCalibration, TrendRange } from "@kinetiq/contracts";
+import type { MetricCode, ScoreCalibration, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import type { ChartHeadingLevel } from "@/components/charts/chart-frame";
 import type { TrendReadoutDefault } from "@/components/charts/trend-figure";
@@ -11,6 +11,8 @@ export interface MetricTrendCardProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario: MockScenario;
   headingLevel?: ChartHeadingLevel;
   readoutDefault?: TrendReadoutDefault;
@@ -41,13 +43,14 @@ export async function MetricTrendCard({
   date,
   today,
   range,
+  bucket,
   scenario,
   headingLevel,
   readoutDefault,
   calibration,
   footnote,
 }: MetricTrendCardProps) {
-  const [result] = await loadMetricTrends({ metrics: [metric], range, end: date }, { scenario });
+  const [result] = await loadMetricTrends({ metrics: [metric], range, bucket, end: date }, { scenario });
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <TrendChart

@@ -2,6 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
   - "tools/*"
-# drizzle-kit kéo theo esbuild; bỏ qua script cài đặt của nó (gói nhị phân theo nền tảng vẫn được cài).
+# drizzle-kit kéo theo esbuild, @google/genai kéo theo protobufjs; bỏ qua script cài đặt của chúng (gói nhị phân theo nền
+# tảng của esbuild vẫn được cài, script của protobufjs chỉ in cảnh báo phiên bản).
 allowBuilds:
   esbuild: false
+  protobufjs: false

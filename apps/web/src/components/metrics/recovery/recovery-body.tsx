@@ -1,4 +1,4 @@
-import type { TrendRange } from "@kinetiq/contracts";
+import type { TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { Suspense } from "react";
 import {
   MetricsScreenError,
@@ -25,13 +25,15 @@ export interface RecoveryBodyProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario: MockScenario;
   /** Phút hiện tại giờ Việt Nam khi `date` là hôm nay. */
   nowMinute?: number;
 }
 
 /** Phần dữ liệu của màn Hồi phục (khối 3 trở đi); lỗi API thay cả phần này, khung đầu vẫn hiện. */
-export async function RecoveryBody({ date, today, range, scenario, nowMinute }: RecoveryBodyProps) {
+export async function RecoveryBody({ date, today, range, bucket, scenario, nowMinute }: RecoveryBodyProps) {
   let screen;
   try {
     screen = await loadMetricsScreen("recovery", date, { scenario });
@@ -45,9 +47,9 @@ export async function RecoveryBody({ date, today, range, scenario, nowMinute }: 
     <>
       <RecoveryAlerts alerts={screen.alerts} date={date} today={today} />
       <RecoverySummary screen={screen} />
-      <MetricsTrendsSection range={range}>
+      <MetricsTrendsSection range={range} bucket={bucket}>
         <Suspense fallback={<RecoveryTrendsPlaceholder today={today} />}>
-          <RecoveryTrends date={date} today={today} range={range} calibration={screen.calibration} scenario={scenario} />
+          <RecoveryTrends date={date} today={today} range={range} bucket={bucket} calibration={screen.calibration} scenario={scenario} />
         </Suspense>
       </MetricsTrendsSection>
       <RecoveryNight screen={screen} date={date} today={today} nowMinute={nowMinute} />
@@ -59,7 +61,7 @@ export async function RecoveryBody({ date, today, range, scenario, nowMinute }: 
         <ListGroup>
           <li>
             <ListRow
-              href={screenHref("/chi-so/stress", { date, today, range })}
+              href={screenHref("/chi-so/stress", { date, today, range, bucket })}
               title="Năng lượng và Body Battery"
               description="Xem Năng lượng tự tính và Body Battery (Garmin) trong ngày."
             />

@@ -250,8 +250,8 @@ describe("schema health: lab_results", () => {
 });
 
 describe("schema health: lời khuyên, hồ sơ an toàn, tổng kết tuần", () => {
-  it("bốn bảng agent_profiles, recommendations, weekly_summaries, proactive_alerts nằm trong healthSchema (RLS phủ 27 bảng)", () => {
-    expect(Object.keys(healthSchema)).toHaveLength(27);
+  it("bốn bảng agent_profiles, recommendations, weekly_summaries, proactive_alerts nằm trong healthSchema (RLS phủ 33 bảng)", () => {
+    expect(Object.keys(healthSchema)).toHaveLength(33);
     expect(Object.keys(healthSchema)).toEqual(
       expect.arrayContaining(["agentProfiles", "recommendations", "weeklySummaries", "proactiveAlerts"]),
     );

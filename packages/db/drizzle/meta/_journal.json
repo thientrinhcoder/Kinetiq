@@ -183,6 +183,20 @@
       "when": 1797425444601,
       "tag": "0025_profiles_training_goal",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798681625279,
+      "tag": "0026_ai_assistant",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798682505323,
+      "tag": "0027_history_extensions",
+      "breakpoints": true
     }
   ]
 }

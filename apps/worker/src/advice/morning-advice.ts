@@ -1,13 +1,15 @@
 // Sinh, lưu bản lời khuyên buổi sáng của một người cho một ngày (Spec §10.8): dựng bản luật trong một transaction, gọi
-// Claude (nếu có khoá) ngoài transaction để không giữ kết nối trong lúc chờ mạng, rồi upsert `recommendations` và
-// `proactive_alerts` trong transaction thứ hai. Bất biến khi ghi: bản sáng `ready` giữ cố định cả ngày, bản lùi được
-// thay khi dữ liệu về; hồ sơ an toàn đổi trong lúc chờ Claude thì không ghi bản dựng theo hồ sơ cũ. Log chỉ có mã
+// hãng AI (khi người đó cho phép và có khoá) ngoài transaction để không giữ kết nối trong lúc chờ mạng, rồi upsert
+// `recommendations` và `proactive_alerts` trong transaction thứ hai. Bất biến khi ghi: bản sáng `ready` giữ cố định cả ngày, bản lùi được
+// thay khi dữ liệu về; hồ sơ an toàn đổi trong lúc chờ hãng AI thì không ghi bản dựng theo hồ sơ cũ. Log chỉ có mã
 // người, ngày, nguồn và lý do; không có chữ hay số sức khoẻ.
 import type { AdviceSource, ProactiveAlertCode } from "@kinetiq/contracts";
-import { composeMorningAdvice, type AdviceFallbackReason, type AdviceWriter } from "@kinetiq/agent";
+import type { InsightFailure } from "@kinetiq/agent";
 import { withUserContext, type Database } from "@kinetiq/db";
-import { readMorningAdviceStatus, saveMorningAdvice, saveProactiveAlerts, type SaveMorningMode } from "./advice-store.js";
+import { failedInputHash, prepareInsight, runInsight, settleInsight, type AdviceBase, type AiAdviceDeps, type InsightRevoked, type InsightSkip } from "./ai-advice.js";
+import { readMorningAdviceStatus, saveAdvice, saveProactiveAlerts, type SaveMorningMode } from "./advice-store.js";
 import { buildDayAdvice, readSafetyProfileVersioned } from "./day-advice.js";
+import { localDateOf } from "../schedule/slots.js";
 
 const MEMBER = "member" as const;
 
@@ -25,10 +27,13 @@ export function vietnamIso(at: Date): string {
 /** Lý do không ghi bản sáng: đã có bản đủ dữ liệu (sinh lại không cần), hay hồ sơ an toàn vừa đổi. */
 export type MorningAdviceSkip = "already_ready" | "profile_changed";
 
+/** Vì sao bản sáng dùng chữ luật: không được gọi, quyền hay khoá đổi lúc chờ, chữ bị loại, hãng lỗi, hay phần AI của máy chủ hỏng. */
+export type MorningAdviceFallback = InsightSkip | InsightRevoked | InsightFailure | "ai_error";
+
 export interface MorningAdviceResult {
   date: string;
   source: AdviceSource;
-  fallback: AdviceFallbackReason | null;
+  fallback: MorningAdviceFallback | null;
   /** Mã cảnh báo chủ động đã upsert. */
   alerts: ProactiveAlertCode[];
   /** Trạng thái dữ liệu của bản vừa dựng. */
@@ -38,7 +43,7 @@ export interface MorningAdviceResult {
 }
 
 export interface MorningAdviceOptions {
-  writer: AdviceWriter | null;
+  ai: AiAdviceDeps;
   now?: Date;
   log?: (message: string) => void;
   /** `upgrade`: lượt sinh lại khi dữ liệu về muộn, chỉ thay bản thiếu dữ liệu. Mặc định `replace`. */
@@ -54,24 +59,58 @@ export async function generateMorningAdvice(
   db: Database,
   userId: string,
   date: string,
-  { writer, now = new Date(), log = () => {}, mode = "replace" }: MorningAdviceOptions,
+  { ai, now = new Date(), log = () => {}, mode = "replace" }: MorningAdviceOptions,
 ): Promise<MorningAdviceResult> {
-  const built = await withUserContext(db, { userId, role: MEMBER }, async (tx) => {
+  const deps: AiAdviceDeps = { ...ai, log };
+  const first = await withUserContext(db, { userId, role: MEMBER }, async (tx) => {
     if (mode === "upgrade" && (await readMorningAdviceStatus(tx, userId, date)) === "ready") return null;
-    return buildDayAdvice(tx, userId, { date, window: "morning", availableWindows: ["morning"], today: date, generatedAt: vietnamIso(now) });
+    const built = await buildDayAdvice(tx, userId, {
+      date,
+      window: "morning",
+      availableWindows: ["morning"],
+      today: date,
+      generatedAt: vietnamIso(now),
+    });
+    const base: AdviceBase = {
+      rules: built.advice,
+      facts: built.facts,
+      recommendationFacts: built.recommendation.facts as unknown as Record<string, unknown>,
+      dataStatus: built.recommendation.status,
+      profileVersion: built.profileVersion,
+      stored: null,
+    };
+    try {
+      return { built, pending: await tx.transaction((sp) => prepareInsight(sp, userId, localDateOf(now), base, deps)) };
+    } catch (err) {
+      // Phần AI hỏng (khoá không giải mã được, cấu hình sai) không được làm mất bản sáng. Không ghi `message`.
+      log(`không chuẩn bị được nhận định AI (${err instanceof Error ? err.name : "lỗi"})`);
+      return { built, pending: "ai_error" as const };
+    }
   });
-  if (built === null) return { date, source: "rules", fallback: null, alerts: [], dataStatus: "ready", skipped: "already_ready" };
+  if (first === null) return { date, source: "rules", fallback: null, alerts: [], dataStatus: "ready", skipped: "already_ready" };
 
-  const facts = built.recommendation.facts;
-  const dataStatus = built.recommendation.status;
-  const composed = await composeMorningAdvice(built.advice, writer, log);
+  const { built, pending } = first;
+  const rules = built.advice;
+  const { facts, status: dataStatus } = built.recommendation;
+  const result = typeof pending === "string" ? null : await runInsight(db, userId, pending, deps);
   return withUserContext(db, { userId, role: MEMBER }, async (tx) => {
     const alerts = await saveProactiveAlerts(tx, userId, date, facts.alerts);
-    const base = { date, source: composed.advice.source, fallback: composed.fallback, alerts, dataStatus };
-    // Hồ sơ an toàn đổi sau lúc dựng (người dùng lưu hồ sơ trong lúc chờ Claude): bỏ ghi, lần đọc sau dựng theo hồ sơ mới.
+    let fallback: MorningAdviceFallback | null = typeof pending === "string" ? pending : null;
+    let row = { advice: rules, model: null as string | null, inputHash: null as string | null };
+    if (typeof pending !== "string" && result !== null) {
+      const revoked = await settleInsight(tx, userId, pending, result, deps);
+      if (revoked !== null) fallback = revoked;
+      else if (result.ok) row = { advice: result.advice, model: pending.credentials.model, inputHash: pending.inputHash };
+      else {
+        fallback = result.reason;
+        row.inputHash = failedInputHash(result.reason, pending.inputHash);
+      }
+    }
+    const base = { date, source: row.advice.source, fallback, alerts, dataStatus };
+    // Hồ sơ an toàn đổi sau lúc dựng (người dùng lưu hồ sơ trong lúc chờ hãng AI): bỏ ghi, lần đọc sau dựng theo hồ sơ mới.
     const { version } = await readSafetyProfileVersioned(tx, userId);
     if (version !== built.profileVersion) return { ...base, skipped: "profile_changed" as const };
-    const saved = await saveMorningAdvice(tx, userId, composed.advice, facts, composed.model, dataStatus, mode);
+    const saved = await saveAdvice(tx, userId, { ...row, rules, facts, dataStatus }, mode);
     return { ...base, skipped: saved ? null : ("already_ready" as const) };
   });
 }

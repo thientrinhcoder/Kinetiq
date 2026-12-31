@@ -16,15 +16,15 @@ export default async function RecoveryPage({ searchParams }: PageProps<"/chi-so/
   const query = await searchParams;
   const params = resolveScreenParams(PATHNAME, query, now.date);
   if (params.kind === "redirect") redirect(params.href);
-  const { date, range } = params;
+  const { date, range, bucket } = params;
   // `?kich-ban=alert` chọn kịch bản dữ liệu mẫu; chế độ api bỏ qua tham số này.
   const scenario = resolveMockScenario(query["kich-ban"]);
 
   return (
-    <MetricsScreenFrame pathname={PATHNAME} title="Hồi phục" headingId={HEADING_ID} date={date} today={now.date} range={range}>
+    <MetricsScreenFrame pathname={PATHNAME} title="Hồi phục" headingId={HEADING_ID} date={date} today={now.date} range={range} bucket={bucket}>
       {/* Khoá theo ngày: đổi ngày hiện khung xương ngay thay vì giữ màn ngày cũ. */}
       <Suspense key={date} fallback={<MetricsScreenLoading title="Hồi phục" />}>
-        <RecoveryBody date={date} today={now.date} range={range} scenario={scenario} nowMinute={date === now.date ? now.minute : undefined} />
+        <RecoveryBody date={date} today={now.date} range={range} bucket={bucket} scenario={scenario} nowMinute={date === now.date ? now.minute : undefined} />
       </Suspense>
     </MetricsScreenFrame>
   );

@@ -221,8 +221,9 @@ describe("dải an toàn và chân thẻ", () => {
   it("nguồn và giờ dựng; ngày khác hôm nay thì có ngày", () => {
     expect(sourceLabel({ source: "rules", generatedAt: "2026-12-15T07:32:00+07:00" }, "2026-12-15")).toBe("Viết theo luật · 07:32");
     expect(sourceLabel({ source: "llm", generatedAt: "2026-12-14T23:40:00+07:00" }, "2026-12-15")).toBe(
-      "Viết bởi trợ lý · 14/12 23:40",
+      "Viết bởi AI · 14/12 23:40",
     );
+    expect(sourceLabel({ source: "llm", generatedAt: "2026-12-15T08:32:00+07:00" }, "2026-12-15", true)).toBe("Luật và AI · 08:32");
   });
 });
 

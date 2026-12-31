@@ -1,4 +1,4 @@
-import type { TrendRange } from "@kinetiq/contracts";
+import type { TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -20,6 +20,8 @@ export interface MetricsScreenFrameProps {
   today: string;
   /** Khoảng xu hướng đang xem (đã qua `resolveScreenParams`). */
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   /** Khối 3 trở đi: thẻ tóm tắt, mục Xu hướng, danh sách chi tiết hoặc trạng thái cấp màn. */
   children: ReactNode;
 }
@@ -31,12 +33,12 @@ const COMPACT_DATE_TITLE_LENGTH = 12;
  * Khung màn chi tiết của tab Chỉ số (docs/design/metrics-sleep.md mục 1.2): liên kết `‹ Chỉ số`, hàng `h1` +
  * bộ chọn ngày, rồi nội dung cách nhau `gap-3`. Khối đầu hiện ở mọi trạng thái để người dùng đổi ngày hoặc quay lại.
  */
-export function MetricsScreenFrame({ pathname, title, headingId, date, today, range, children }: MetricsScreenFrameProps) {
+export function MetricsScreenFrame({ pathname, title, headingId, date, today, range, bucket, children }: MetricsScreenFrameProps) {
   return (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3">
       <Link
         data-slot="back"
-        href={screenHref("/chi-so", { date, today, range })}
+        href={screenHref("/chi-so", { date, today, range, bucket })}
         className={cn("-ml-2 flex min-h-touch w-fit items-center gap-1 rounded-sm pr-2 text-body text-text-muted", focusRing)}
       >
         <ChevronLeft aria-hidden="true" className="size-5" />
@@ -50,7 +52,7 @@ export function MetricsScreenFrame({ pathname, title, headingId, date, today, ra
           pathname={pathname}
           date={date}
           today={today}
-          range={range}
+          range={range} bucket={bucket}
           compact={title.length > COMPACT_DATE_TITLE_LENGTH}
         />
       </div>

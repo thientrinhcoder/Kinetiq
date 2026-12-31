@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { isApiClientError } from "@/lib/api";
 import { useSession } from "@/lib/auth/session-context";
 import { getDataSource, type MockScenario } from "@/lib/data-source";
+import { GarminHistorySection } from "./garmin-history-section";
 
 /** Khoảng hỏi lại `GET /api/sources/garmin` khi đang nạp lịch sử hoặc máy chủ đang kiểm tra key. */
 export const GARMIN_POLL_MS = 3000;
@@ -339,6 +340,7 @@ export function GarminConnectFlow({ scenario }: { scenario?: MockScenario }) {
             onRetryCheck={() => void recheck()}
           />
           {retryAt ? <p className="text-footnote text-text-muted">Garmin cho kiểm tra lại từ {retryAt}.</p> : null}
+          {step.state.kind === "connected" ? <GarminHistorySection dataSource={dataSource} /> : null}
           {connection && connection.status !== "not_connected" ? (
             <section
               aria-labelledby="quan-ly-garmin"

@@ -158,7 +158,7 @@ export function GarminConnectResult({
         <ResultFrame
           tone="success"
           title={GARMIN_MESSAGES.connectedTitle}
-          description="Lịch sử đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."
+          description="Dữ liệu gần đây đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."
           headingLevel={headingLevel}
           className={className}
           actions={

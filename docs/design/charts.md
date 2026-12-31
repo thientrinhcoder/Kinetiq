@@ -196,31 +196,47 @@ Màu cung: `recovery-*`, `sleep`, `strain` trên `ring-track` (5,11–8,58:1). M
 cũng đã đo trên `ring-track` (5,04:1 trở lên) để luồng màn Stress và năng lượng dùng vòng `sm` cho
 `Căng thẳng 34` hay `Năng lượng 29` nếu muốn; khi đó nhãn dải đi kèm là chữ `Thấp`, `Đang cạn`.
 
-## 3. Bộ chọn khoảng `7 ngày | 30 ngày | 90 ngày`
+## 3. Bộ chọn khoảng `7 ngày | 30 ngày | 90 ngày | 1 năm | Tất cả`
 
 ```text
 ┌ surface-raised, rounded-md, cao 44 ───────────────────────── 370 ┐
-│   7 ngày    │ ▐█████ 30 ngày █████▌ │    90 ngày                  │
+│  7 ngày  │ ▐█ 30 ngày █▌ │  90 ngày  │   1 năm   │   Tất cả    │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
 | Phần | Đặc tả |
 |---|---|
 | Vỏ | `div role="radiogroup" aria-label="Khoảng thời gian"`, `bg-surface-raised rounded-md`, cao 44, rộng 100% |
-| Đoạn | Ba `button role="radio"` chia đều: 123,3 / 132,7 trên nền trang (370 / 398); 112,7 / 122 trong thẻ (338 / 366). Cao 44 |
+| Đoạn | Năm `button role="radio"` chia đều: 74 / 79,6 trên nền trang (370 / 398); 67,6 / 73,2 trong thẻ (338 / 366). Cao 44 |
 | Viên chọn | Trong đoạn, cách mép 4px: cao 36, `rounded-sm` |
 | Đang chọn | Viên `bg-action`, chữ `text-on-action` `font-semibold` (17,92:1), `aria-checked="true"` |
 | Chưa chọn | Không nền, chữ `text-text-muted` (7,55:1 trên `surface-raised`) |
 | Nhấn | Viên `bg-surface-pressed`, chữ `text-text` (13,54:1) |
-| Tiêu điểm | `focusRingInset` trên đoạn (vẽ vào trong vì ba đoạn sát nhau) |
-| Chữ | `7 ngày`, `30 ngày`, `90 ngày` (`text-footnote`), lấy từ `TREND_RANGES` |
+| Tiêu điểm | `focusRingInset` trên đoạn (vẽ vào trong vì các đoạn sát nhau) |
+| Chữ | `7 ngày`, `30 ngày`, `90 ngày`, `1 năm`, `Tất cả` (`text-footnote`), lấy từ `TREND_RANGE_OPTIONS` |
 | Bàn phím | Một điểm Tab (roving `tabindex`); ← → đổi và chọn luôn; Home / End |
-| Mặc định | `30 ngày`; giữ lựa chọn trên URL (`?khoang=30`) để quay lại màn không mất |
+| Mặc định | `30 ngày`; giữ lựa chọn trên URL (`?khoang=30`, `365`, `tat-ca`) để quay lại màn không mất |
 | Đổi khoảng | Biểu đồ cũ giữ nguyên, `aria-busy` tới khi có dữ liệu mới, rồi `animate-fade-in` |
 | Không hỗ trợ | Ẩn bộ chọn (không có gì để chọn) |
 
 Màn quyết định đặt một bộ chọn cho cả mục "Xu hướng" (khuyến nghị: một bộ chọn ở đầu mục, mọi biểu đồ
 xu hướng của màn theo cùng khoảng) hay mỗi thẻ một bộ chọn.
+
+### 3.1 Bộ chọn kỳ `Ngày | Tuần | Tháng | Năm`
+
+Hiện dưới bộ chọn khoảng từ `90 ngày` trở lên, cùng hình dạng, không dính khi cuộn; `7 ngày` và `30 ngày` luôn theo ngày.
+Bốn đoạn luôn có mặt để bố cục không nhảy. Đoạn tắt (`disabled`, chữ `text-subtle`) khi khoảng có chưa đủ hai kỳ hoặc quá
+120 kỳ. Kỳ người dùng chọn ghi ở `?ky=ngay|tuan|thang|nam`; đổi khoảng thì bỏ `?ky=`. Kỳ tự chọn (`defaultTrendBucket`):
+
+| Số ngày của khoảng | Kỳ tự chọn |
+|---|---|
+| tới 92 | Ngày |
+| tới 2 năm (`1 năm` luôn là đây) | Tuần, bắt đầu Thứ Hai |
+| tới 10 năm | Tháng |
+| dài hơn | Năm |
+
+Ở `Tất cả`, `?ky=` cho quá 120 kỳ thì biểu đồ tải lại theo kỳ tự chọn. Số ngày tính từ ngày đầu có dữ liệu, nên bộ chọn chỉ đánh dấu khi biểu đồ đầu tiên về. Các thẻ tự chọn kỳ khác
+nhau thì không đoạn nào được đánh dấu.
 
 ## 4. Biểu đồ xu hướng
 
@@ -273,6 +289,12 @@ Chiều cao thẻ ở trạng thái đầy đủ: 16 + 24 + 12 + 48 + 12 + 176 +
 | 7 ngày | 41,4 · 45,4 | 24 · 24 (`min(24, slot × 0,6)`) | 4 | r 3 ở mọi ngày | Mỗi ngày: `T2` `T3` `T4` `T5` `T6` `T7` `CN` |
 | 30 ngày | 9,7 · 10,6 | 6 · 6 (`floor(slot × 0,6)`) | 2 | Không (chỉ điểm đứng riêng và hôm nay) | Mỗi Thứ Hai: `02/11`, `09/11`, … |
 | 90 ngày | 3,2 · 3,5 | 2,2 · 2,5 (`max(2, slot − 1)`) | 0 | Không | Ngày 1 mỗi tháng: `Tháng 10`, `Tháng 11`, `Tháng 12` |
+
+Khi gộp theo kỳ, `slot = P / số kỳ` và cột theo cùng công thức. Mỗi cột hoặc điểm là **trung bình mỗi ngày** của các ngày
+có số trong kỳ. Dòng phụ ghi kỳ, số ngày có số và khoảng thấp–cao: `Tháng 12/2026 · 31 ngày · 52–64 ms`. Chú giải ghi
+`Trung bình mỗi ngày, theo tháng`; chỉ số cộng được (bước, quãng đường, calo…) thêm `Tổng 229.185 bước`. Không vẽ dải nền
+và lớp chu kỳ, vì nền 28 ngày hiện tại không áp được cho trung bình của kỳ cũ. Nhãn trục ngang: tuần tới 26 kỳ ghi
+`05/10`; dài hơn ghi đầu quý `04/2026`, đầu nửa năm, rồi chỉ ghi năm `2025` khi trên 30 tháng.
 
 - Đường: `stroke-width` 2, `stroke-linejoin="round"`, `stroke-linecap="round"`, `fill="none"`.
 - Điểm đứng riêng (hai bên đều thiếu): chấm r 3, vì một điểm không có đoạn nối sẽ không thấy.

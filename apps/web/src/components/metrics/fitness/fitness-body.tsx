@@ -1,4 +1,4 @@
-import type { TrendRange } from "@kinetiq/contracts";
+import type { TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { Suspense } from "react";
 import { MetricsScreenError, MetricsScreenSessionExpired } from "@/components/metrics/frame";
 import { isApiClientError } from "@/lib/api";
@@ -23,11 +23,13 @@ export interface FitnessBodyProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario: MockScenario;
 }
 
 /** Phần dữ liệu của màn Thể lực (khối 3 trở đi của khung); lỗi API thay cả phần này, khung đầu vẫn hiện. */
-export async function FitnessBody({ date, today, range, scenario }: FitnessBodyProps) {
+export async function FitnessBody({ date, today, range, bucket, scenario }: FitnessBodyProps) {
   let screen;
   try {
     screen = await loadMetricsScreen("fitness", date, { scenario });
@@ -40,10 +42,10 @@ export async function FitnessBody({ date, today, range, scenario }: FitnessBodyP
   // Mã Garmin chưa từng có giá trị (tài khoản chỉ đeo Cirqa): khối `Thiết bị không hỗ trợ`, không gọi xu hướng.
   const vo2Never = viewMetric(screen.metrics, "fitness.vo2max").status === "unsupported";
   const ageNever = viewMetric(screen.metrics, "fitness.vendor_age").status === "unsupported";
-  const trendProps = { date, today, range, scenario, headingLevel: 2, readoutDefault: "latest" } as const;
+  const trendProps = { date, today, range, bucket, scenario, headingLevel: 2, readoutDefault: "latest" } as const;
 
   return (
-    <RangeScopeSection range={range}>
+    <RangeScopeSection range={range} bucket={bucket}>
       <section data-slot="vo2max" className="flex min-w-0 flex-col">
         {vo2Never ? (
           <NeverHadBlock metric="fitness.vo2max" description={VO2_NEVER} headingLevel={2} />

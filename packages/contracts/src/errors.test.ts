@@ -11,6 +11,7 @@ describe("errors: hợp đồng lỗi chung", () => {
     const body = { error: { code: "CONFLICT", message: "Ngày này đã có nhật ký nên không bỏ qua được." } };
     expect(ApiErrorSchema.parse(body)).toEqual(body);
   });
+  it.todo("nhận đủ mười mã AI_* của trợ lý, ví dụ { code: \"AI_KEY_INVALID\", message: \"Anthropic không nhận khoá này…\" }");
   it.todo("biên: chấp nhận details rỗng [] và path rỗng (lỗi ở gốc body)");
   it.todo("từ chối lỗi thiếu code hoặc thiếu message");
   it.todo("từ chối code nằm ngoài danh sách, ví dụ \"BAD_REQUEST\"");

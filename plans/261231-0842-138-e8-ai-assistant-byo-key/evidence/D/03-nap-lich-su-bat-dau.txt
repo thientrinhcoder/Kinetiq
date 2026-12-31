@@ -1,0 +1,98 @@
+GET /history
+200 {
+ "source": "garmin",
+ "loadedFrom": "2026-12-04",
+ "blockedBy": null,
+ "options": [
+  {
+   "range": "3m",
+   "from": "2026-10-03",
+   "days": 62,
+   "estimatedMinutes": 20,
+   "estimatedNights": 1
+  },
+  {
+   "range": "1y",
+   "from": "2026-01-01",
+   "days": 337,
+   "estimatedMinutes": 109,
+   "estimatedNights": 4
+  },
+  {
+   "range": "2y",
+   "from": "2025-01-01",
+   "days": 702,
+   "estimatedMinutes": 226,
+   "estimatedNights": 8
+  }
+ ],
+ "load": null
+}
+POST /history {"range":"5y"}
+400 {
+ "error": {
+  "code": "VALIDATION_FAILED",
+  "message": "Dữ liệu gửi lên không hợp lệ.",
+  "details": [
+   {
+    "path": "range",
+    "message": "Invalid option: expected one of \"3m\"|\"1y\"|\"2y\""
+   }
+  ]
+ }
+}
+POST /pause khi chưa có lượt
+409 {
+ "error": {
+  "code": "CONFLICT",
+  "message": "Không có lần nạp lịch sử nào đang chạy để tạm dừng."
+ }
+}
+POST /history {"range":"2y"}
+202 {
+ "source": "garmin",
+ "loadedFrom": "2026-12-04",
+ "blockedBy": null,
+ "options": [
+  {
+   "range": "3m",
+   "from": "2026-10-03",
+   "days": 62,
+   "estimatedMinutes": 20,
+   "estimatedNights": 1
+  },
+  {
+   "range": "1y",
+   "from": "2026-01-01",
+   "days": 337,
+   "estimatedMinutes": 109,
+   "estimatedNights": 4
+  },
+  {
+   "range": "2y",
+   "from": "2025-01-01",
+   "days": 702,
+   "estimatedMinutes": 226,
+   "estimatedNights": 8
+  }
+ ],
+ "load": {
+  "status": "pending",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 0,
+  "daysTotal": 702,
+  "sourceExhausted": false,
+  "nextRunAt": "2026-12-31T02:06:12.661Z",
+  "lastError": null,
+  "startedAt": null,
+  "finishedAt": null
+ }
+}
+POST lần hai khi đang nạp
+409 {
+ "error": {
+  "code": "CONFLICT",
+  "message": "Đang có một lần nạp lịch sử chưa xong. Hãy chờ, nạp tiếp hoặc huỷ lần đó trước."
+ }
+}

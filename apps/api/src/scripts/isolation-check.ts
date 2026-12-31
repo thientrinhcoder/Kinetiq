@@ -3,7 +3,7 @@
 // Chạy: pnpm --filter @kinetiq/api isolation:check [--out <thư-mục>]
 // Cổng: KINETIQ_ISOLATION_PORT, thiếu thì KINETIQ_API_PORT. Database: KINETIQ_DATABASE_URL.
 // Thoát 0 khi mọi lượt đạt; 1 khi có lượt trượt, route chưa phân loại hoặc lỗi; 2 khi sai tham số.
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { resolve } from "node:path";
@@ -21,6 +21,8 @@ import { UserContextService } from "../database/user-context.service.js";
 import {
   countRowsByTable,
   deleteTestAccounts,
+  HEALTH_TABLE_COUNT,
+  OWNER_ONLY_TABLES,
   diffSnapshots,
   randomPassword,
   seedOwnerData,
@@ -248,7 +250,7 @@ interface Attack {
 
 /**
  * Các yêu cầu nhắm vào B của một route: màn Chỉ số gọi đủ sáu màn với ngày B có dữ liệu; xu hướng hỏi chỉ
- * số B có số kết thúc ở ngày đó; chi tiết hoạt động mang mã hoạt động của B; sửa mục nhật ký gửi thêm một thân
+ * số B có số kết thúc ở ngày đó; chi tiết hoạt động mang mã hoạt động của B; trò chuyện hỏi tiếp trong hội thoại của B; sửa mục nhật ký gửi thêm một thân
  * hợp lệ với mã mục của B; route khác một yêu cầu.
  */
 function buildAttacks(route: DiscoveredRoute, rule: RouteRule | undefined, b: TestAccount, seeded: SeededData, attackPassword: string): Attack[] {
@@ -258,6 +260,15 @@ function buildAttacks(route: DiscoveredRoute, rule: RouteRule | undefined, b: Te
   }
   if (rule?.target === "trend") {
     return [{ path: route.path, query: { ...owner, metric: "hrv.night_avg", range: "7", end: seeded.scoreDate } }];
+  }
+  if (route.path === "/api/me/ai/chat/:messageId/stop") return [{ path: fillPathParams(route.path, seeded.rowIds.ai_messages ?? b.id) }];
+  // Thân hợp lệ để lượt gọi đi tới bước tìm hội thoại; bước đó đứng trước sự đồng ý, lượt và mô hình.
+  if (route.path === "/api/me/ai/chat") {
+    const conversationId = seeded.rowIds.ai_conversations ?? randomUUID();
+    return [
+      buildAttack(route, rule, b, seeded, attackPassword),
+      { path: route.path, body: { conversationId, clientMessageId: randomUUID(), text: "Đêm qua tôi ngủ thế nào?" } },
+    ];
   }
   if (rule?.target === "activity") return [{ path: fillPathParams(route.path, seeded.activityId), query: owner }];
   const attack = buildAttack(route, rule, b, seeded, attackPassword);
@@ -280,9 +291,13 @@ function buildAttack(route: DiscoveredRoute, rule: RouteRule | undefined, b: Tes
           ? (seeded.rowIds.lab_results ?? b.id)
           : rule?.target === "journalItem"
             ? (seeded.rowIds.journal_items ?? b.id)
-            : b.id;
+            : rule?.target === "aiMemory"
+              ? (seeded.rowIds.ai_memories ?? b.id)
+              : rule?.target === "aiConversation"
+                ? (seeded.rowIds.ai_conversations ?? b.id)
+                : b.id;
   const pathValue =
-    rule?.target === "syncRun" || rule?.target === "labResult" || rule?.target === "journalItem"
+    rule?.target === "syncRun" || rule?.target === "labResult" || rule?.target === "journalItem" || rule?.target === "aiMemory" || rule?.target === "aiConversation"
       ? targetId
       : rule?.target === "scoreDate"
         ? seeded.scoreDate
@@ -322,7 +337,11 @@ function displayUrl(path: string, query: Record<string, string> | undefined, b: 
   const journalItemId = seeded.rowIds.journal_items;
   const withoutLab = labId ? withoutRun.split(encodeURIComponent(labId)).join("<xét nghiệm B>") : withoutRun;
   const withoutJournal = journalItemId ? withoutLab.split(encodeURIComponent(journalItemId)).join("<mục nhật ký B>") : withoutLab;
-  const shortPath = withoutJournal.split(encodeURIComponent(b.id)).join("<B>");
+  const withoutAi = [seeded.rowIds.ai_memories, seeded.rowIds.ai_conversations].reduce<string>(
+    (text, id) => (id ? text.split(id).join("<dòng trợ lý B>") : text),
+    withoutJournal,
+  );
+  const shortPath = withoutAi.split(encodeURIComponent(b.id)).join("<B>");
   return query ? `${shortPath}?${Object.keys(query).map((key) => `${key}=<B>`).join("&")}` : shortPath;
 }
 
@@ -330,7 +349,7 @@ type Verdict = "ĐẠT" | "TRƯỢT" | "CHƯA PHÂN LOẠI";
 
 interface CallRecord {
   index: number;
-  caller: "A" | "khách" | "A (DB)";
+  caller: "A" | "khách" | "A (DB)" | "C (DB)";
   method: string;
   url: string;
   /** URL rút gọn cho bảng in ra: mã của B thay bằng `<B>`, query chỉ ghi tên tham số. */
@@ -383,6 +402,45 @@ async function checkDatabaseLayer(app: NestExpressApplication, auth: Auth, a: Te
   });
 }
 
+/**
+ * Vai trò admin ở tầng DB: bảng của trợ lý AI là riêng tư tuyệt đối nên C phải thấy 0 dòng của B; các bảng còn lại C đọc
+ * được theo policy chung, nhờ vậy ca 0 dòng không phải do ngữ cảnh admin hỏng.
+ */
+async function checkAdminDatabaseLayer(
+  app: NestExpressApplication,
+  c: Pick<TestAccount, "id" | "role">,
+  b: Pick<TestAccount, "id" | "role">,
+): Promise<CallRecord[]> {
+  const userContext = app.get(UserContextService);
+  const seenByC = await countRowsByTable((fn) => userContext.run({ user: { id: c.id, role: c.role } }, fn), b.id);
+  const seenByB = await countRowsByTable((fn) => userContext.run({ user: { id: b.id, role: b.role } }, fn), b.id);
+  return Object.keys(seenByB).map((table) => {
+    const seen = seenByC[table] ?? 0;
+    const control = seenByB[table] ?? 0;
+    const ownerOnly = OWNER_ONLY_TABLES.has(table);
+    const pass = control > 0 && seen === (ownerOnly ? 0 : control);
+    return {
+      index: 0,
+      caller: "C (DB)",
+      method: "SQL",
+      url: `UserContextService.run(phiên C, admin): ${table} where user_id = ${b.id}`,
+      displayUrl: `UserContextService(C admin): ${table} của <B>`,
+      origin: "db",
+      access: ownerOnly ? "rls chính chủ" : "rls",
+      status: null,
+      verdict: pass ? "ĐẠT" : "TRƯỢT",
+      reason:
+        control === 0
+          ? "đối chứng hỏng: B không thấy dòng của chính mình"
+          : ownerOnly
+            ? `admin thấy ${seen} dòng của B trong bảng chỉ chính chủ đọc được; B tự thấy ${control} dòng`
+            : `admin thấy ${seen}/${control} dòng của B theo policy chung`,
+      requestBody: null,
+      responseBody: { seenByAdmin: seen, seenByB: control },
+    };
+  });
+}
+
 function printTable(records: CallRecord[]): void {
   const rows = records.map((r) => [String(r.index), r.caller, r.method, r.displayUrl, r.access, r.status === null ? "-" : String(r.status), r.verdict, r.reason]);
   const header = ["#", "Người gọi", "Method", "URL", "Loại", "Status", "Kết quả", "Lý do"];
@@ -396,7 +454,7 @@ function printTable(records: CallRecord[]): void {
 async function writeRecords(outDir: string, records: CallRecord[], summary: Record<string, unknown>): Promise<void> {
   await mkdir(outDir, { recursive: true });
   for (const record of records) {
-    const slug = `${record.caller === "A (DB)" ? "db" : record.caller === "khách" ? "anon" : "a"}-${record.method}-${record.url}`
+    const slug = `${record.caller === "A (DB)" ? "db" : record.caller === "C (DB)" ? "db-admin" : record.caller === "khách" ? "anon" : "a"}-${record.method}-${record.url}`
       .replace(/[^a-zA-Z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 90);
@@ -439,7 +497,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
       ...seeded.secretsInData,
       ...(seeded.rowIds.sync_runs ? [{ label: "mã lần đồng bộ của B", value: seeded.rowIds.sync_runs }] : []),
     ];
-    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào 20 bảng.`);
+    console.log(`Lượt ${runId}: A ${a.id} (member), B ${b.id} (member), C ${c.id} (admin); đã chèn dữ liệu B vào ${HEALTH_TABLE_COUNT} bảng.`);
 
     const routes = discoverRoutes(app, auth);
     const records: CallRecord[] = [];
@@ -474,6 +532,7 @@ export async function runIsolationCheck(options: CheckOptions): Promise<number> 
         }
       }
       for (const record of await checkDatabaseLayer(app, auth, a, b)) records.push({ ...record, index: records.length + 1 });
+      for (const record of await checkAdminDatabaseLayer(app, c, b)) records.push({ ...record, index: records.length + 1 });
     } catch (error) {
       // Dừng giữa chừng (A không đăng nhập lại được, app lỗi): vẫn in các lượt đã chấm để biết dừng ở đâu.
       printTable(records);

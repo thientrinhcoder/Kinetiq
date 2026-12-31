@@ -2,6 +2,7 @@ import { METRIC_CATALOG, type MetricCode, type ScoreCalibration, type TrendRespo
 import { CalendarClock, ChartNoAxesColumn, CircleSlash } from "lucide-react";
 import { CALIBRATION_MESSAGES, SCORE_LABELS } from "@/components/score/score-state";
 import { LoadingState } from "@/components/states";
+import { trendRangePhrase } from "@/lib/metrics/trend-range";
 import { describeTrend, isTrendLearning } from "./chart-a11y";
 import {
   ChartChip,
@@ -18,7 +19,7 @@ import type { TrendReadoutDefault } from "./trend-figure";
 import { TrendFigure } from "./trend-figure";
 
 /*
- * Biểu đồ xu hướng 7/30/90 ngày (docs/design/charts.md §4). Thành phần server chọn trạng thái từ dữ liệu:
+ * Biểu đồ xu hướng (docs/design/charts.md §4). Thành phần server chọn trạng thái từ dữ liệu:
  * không hỗ trợ, lỗi, đang tải, trống, đang học chưa có số dựng thẳng ở đây; có số thì giao cho `TrendFigure`
  * (client) vẽ SVG theo bề rộng thật và xử lý chạm, kéo, bàn phím. Mọi trạng thái cao bằng trạng thái đầy đủ.
  */
@@ -153,7 +154,7 @@ export function TrendChart({
           <ChartStateBlock
             height={BODY_HEIGHT}
             icon={<ChartNoAxesColumn strokeWidth={1.75} />}
-            title={`Chưa có dữ liệu trong ${trend.range} ngày`}
+            title={trend.range === "all" ? "Chưa có dữ liệu" : `Chưa có dữ liệu trong ${trendRangePhrase(trend.range)}`}
             description="Đồng bộ Garmin để xem xu hướng."
           />
         )}

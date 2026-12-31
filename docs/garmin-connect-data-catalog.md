@@ -231,7 +231,7 @@ ngày) trả mảng `{ generic: { calendarDate, vo2MaxPreciseValue, vo2MaxValue,
 chỉ có phần tử ở ngày Garmin ước lượng lại, không phải mọi ngày. Kinetiq đọc `generic` và lưu mỗi
 `calendarDate` một dòng ở `fitness_metrics` (`vo2max`); phần tử không có ngày, hoặc
 cả hai giá trị đều vắng hay không dương thì bỏ. Mọi lần đồng bộ cũng kéo `vo2max`, nên lịch sử VO2 max
-chỉ dài bằng các cửa sổ đã đồng bộ (nạp lịch sử lần đầu 28 ngày, `sync`/`backfill` mỗi lần tối đa 30 ngày).
+chỉ dài bằng các cửa sổ đã đồng bộ (nạp lịch sử lần đầu 28 ngày, phần người dùng bấm nạp thêm tới 2 năm, `sync`/`backfill` mỗi lần tối đa 30 ngày).
 `fitness-age` (`/fitnessage-service/fitnessage/v2/{ngày}`) trả **số mới nhất tính tới ngày hỏi**, không phải
 số của riêng ngày đó (`lastUpdated` là ngày Garmin tính; hỏi 01/12 trả số tính 29/11). Vì vậy mỗi lần đồng bộ chỉ
 gọi **một lần cho ngày cuối cửa sổ** thay vì mỗi ngày một lần (30 lời gọi cho cùng một số), và lưu một dòng ở

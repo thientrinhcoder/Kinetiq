@@ -1,8 +1,14 @@
-// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong 27 bảng cá nhân,
+// Dữ liệu thử của `isolation:check`: tài khoản A, B, C, dữ liệu của B trong mọi bảng cá nhân,
 // ảnh chụp trạng thái của B để phát hiện lượt gọi nào làm đổi dữ liệu của B, và dọn dẹp.
 import { randomBytes, randomUUID } from "node:crypto";
 import {
   account,
+  aiConversations,
+  aiKeys,
+  aiMemories,
+  aiMessages,
+  aiSettings,
+  aiUsage,
   activities,
   agentProfiles,
   activityDetails,
@@ -14,6 +20,7 @@ import {
   fitnessMetrics,
   healthSchema,
   historyBackfills,
+  historyExtensions,
   hrSamples,
   journalDays,
   journalEntries,
@@ -41,6 +48,7 @@ import {
 } from "@kinetiq/db";
 import {
   ADVICE_SECTION_KINDS,
+  AI_CONSENT_VERSION,
   DayAdviceSchema,
   EnergyDaySchema,
   RecommendationAlertSchema,
@@ -101,7 +109,7 @@ export function testEmail(label: string, runId: string): string {
   return `${label}-${runId}@${TEST_EMAIL_DOMAIN}`;
 }
 
-/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và 27 bảng cá nhân) và bộ đếm đăng nhập sai. */
+/** Xoá mọi tài khoản thử (cascade cả phiên, passkey và mọi bảng cá nhân) và bộ đếm đăng nhập sai. */
 export async function deleteTestAccounts(db: Database): Promise<number> {
   const pattern = `%@${TEST_EMAIL_DOMAIN}`;
   const removed = await db.delete(user).where(like(user.email, pattern)).returning({ id: user.id });
@@ -506,6 +514,21 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       })
       .returning({ id: historyBackfills.id }));
     ids.history_backfills = backfill.id;
+    const extension = one(await tx
+      .insert(historyExtensions)
+      .values({
+        userId: owner.id,
+        status: "paused",
+        windowFrom: "2026-08-12",
+        windowTo: "2026-11-09",
+        daysTotal: 90,
+        daysLoaded: 28,
+        nextChunkTo: "2026-10-12",
+        lastError: `Garmin đang giới hạn số lần gọi ${marker}`,
+        lastRunId: run.id,
+      })
+      .returning({ id: historyExtensions.id }));
+    ids.history_extensions = extension.id;
     const lab = one(await tx
       .insert(labResults)
       .values({
@@ -521,6 +544,39 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
       .returning({ id: labResults.id }));
     ids.lab_results = lab.id;
     await tx.insert(labExtractUsage).values({ userId: owner.id, day: SCORE_DATE, count: 3 });
+    // Trợ lý AI của B: khoá là byte ngẫu nhiên, mô hình, mục tiêu, ghi nhớ và hội thoại mang dấu của lượt chạy.
+    await tx.insert(aiSettings).values({
+      userId: owner.id,
+      consentProcessing: true,
+      consentHistory: true,
+      consentVersion: AI_CONSENT_VERSION,
+      consentAt: lastCheckedAt,
+      goal: `Chạy 10 km vào tháng 3 ${marker}`,
+      addressForm: "chi",
+    });
+    await tx.insert(aiKeys).values({
+      userId: owner.id,
+      provider: "openrouter",
+      model: `deepseek/${marker}`,
+      encryptedKey: randomBytes(48),
+      keyIv: randomBytes(12),
+      keyLast4: randomBytes(2).toString("hex"),
+      lastCheckedAt,
+    });
+    const conversation = one(await tx
+      .insert(aiConversations)
+      .values({ userId: owner.id, title: `Đêm qua ngủ thế nào ${marker}` })
+      .returning({ id: aiConversations.id }));
+    ids.ai_conversations = conversation.id;
+    ids.ai_messages = one(await tx
+      .insert(aiMessages)
+      .values({ userId: owner.id, conversationId: conversation.id, role: "user", status: "complete", content: `Đêm qua tôi ngủ thế nào? ${marker}` })
+      .returning({ id: aiMessages.id })).id;
+    ids.ai_memories = one(await tx
+      .insert(aiMemories)
+      .values({ userId: owner.id, content: `Tập buổi sáng ${marker}` })
+      .returning({ id: aiMemories.id })).id;
+    await tx.insert(aiUsage).values({ userId: owner.id, day: SCORE_DATE, kind: "chat", count: 3 });
     return ids;
   });
   return {
@@ -549,6 +605,13 @@ export async function seedOwnerData(db: Database, owner: Pick<TestAccount, "id">
 }
 
 const HEALTH_TABLES = Object.values(healthSchema);
+/** Số bảng cá nhân mà B có dữ liệu thử. */
+export const HEALTH_TABLE_COUNT = HEALTH_TABLES.length;
+
+/** Bảng chỉ chính chủ đọc được: vai trò admin cũng phải thấy 0 dòng. */
+export const OWNER_ONLY_TABLES: ReadonlySet<string> = new Set(
+  [aiSettings, aiKeys, aiConversations, aiMessages, aiMemories, aiUsage].map((table) => getTableName(table)),
+);
 
 /** Số dòng của `ownerId` trong từng bảng cá nhân, đọc qua `run` (ngữ cảnh của người gọi). */
 export async function countRowsByTable(
@@ -578,7 +641,7 @@ function one<T>(rows: T[]): T {
 
 /**
  * Trạng thái mà A không được phép làm đổi: hồ sơ, vai trò, mật khẩu băm, passkey, phiên của B; vai
- * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong 27 bảng.
+ * trò và trạng thái khoá của A và C; dấu băm toàn bộ dòng của B trong mọi bảng cá nhân.
  */
 export async function snapshotProtectedState(
   db: Database,
@@ -617,7 +680,7 @@ export async function snapshotProtectedState(
     "mật khẩu của B": bAccounts,
     "passkey của B": bPasskeys,
     "phiên của B": bSessions.map((row) => row.token),
-    "27 bảng của B": bTables,
+    "bảng cá nhân của B": bTables,
   };
 }
 

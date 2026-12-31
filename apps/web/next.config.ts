@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   ...(standalone
     ? { output: "standalone" as const, outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)) }
     : {}),
+  // Next cắt lời gọi chuyển tiếp sau 30 giây theo mặc định; viết nhận định AI chờ tới 60 giây ở trình duyệt.
+  experimental: { proxyTimeout: 75_000 },
   // Service worker không được cache ở trình duyệt/CDN, nếu không bản cập nhật bị kẹt.
   async headers() {
     return [

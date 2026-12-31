@@ -100,10 +100,16 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
     connectGarmin: (request) => client.call(endpoints.garminConnect, { body: request }),
     checkGarminConnection: () => client.call(endpoints.garminCheck),
     disconnectGarmin: () => client.call(endpoints.garminDisconnect),
+    getGarminHistory: () => client.call(endpoints.garminHistory),
+    startGarminHistory: (request) => client.call(endpoints.garminHistoryStart, { body: request }),
+    changeGarminHistory: (action) =>
+      client.call(
+        { pause: endpoints.garminHistoryPause, resume: endpoints.garminHistoryResume, cancel: endpoints.garminHistoryCancel }[action],
+      ),
     getMetricsCatalog: () => client.call(endpoints.metricsCatalog),
     getMetricsScreen: (screen, { date } = {}) => client.call(endpoints.metricsScreen(screen), { searchParams: { date } }),
-    getMetricTrend: ({ metric, range, end }) =>
-      client.call(endpoints.metricsTrend, { searchParams: { metric, range: String(range), end } }),
+    getMetricTrend: ({ metric, range, bucket, end }) =>
+      client.call(endpoints.metricsTrend, { searchParams: { metric, range: String(range), bucket, end } }),
     getActivityDetail: (activityId) => client.call(endpoints.activityDetail(activityId)),
     getProfile: () => client.call(endpoints.profile),
     updateProfile: (request) => client.call(endpoints.updateProfile, { body: request }),
@@ -138,5 +144,15 @@ export function createApiDataSource(client: ApiClient = createApiClient()): Data
       }
     },
     getJournalPrompt: () => client.call(journalEndpoints.prompt),
+    getAiSettings: () => client.call(endpoints.aiSettings),
+    saveAiConsent: (request) => client.call(endpoints.aiConsent, { body: request }),
+    saveAiKey: (request) => client.call(endpoints.saveAiKey, { body: request }),
+    updateAiKeyModel: (request) => client.call(endpoints.updateAiKeyModel, { body: request }),
+    deleteAiKey: () => client.call(endpoints.deleteAiKey),
+    getAiCoachProfile: () => client.call(endpoints.aiCoachProfile),
+    saveAiCoachProfile: (profile) => client.call(endpoints.saveAiCoachProfile, { body: profile }),
+    getAiMemories: async () => (await client.call(endpoints.aiMemories)).memories,
+    deleteAiMemory: (id) => client.call(endpoints.deleteAiMemory(id)),
+    requestAiAdvice: (request, { signal } = {}) => client.call(endpoints.aiAdvice, { body: request, signal }),
   };
 }

@@ -1,28 +1,12 @@
 import type { Database } from "@kinetiq/db";
 import type { Job } from "pg-boss";
-import { SYNC_TIME_ZONE } from "../job-keys.js";
 import { QUEUES, sendSyncUserRetry, type SyncUserJob } from "../queues.js";
 import { MESSAGE_RETRY_NOT_QUEUED, planRateLimitRetry } from "../sync/rate-limit-backoff.js";
 import { failStaleRuns } from "../sync/run-status.js";
-import { syncUser, type RateLimitedOutcome, type SyncJobQueue, type SyncUserResult } from "../sync/sync-user.js";
+import { readFetchedRanges, readLastSyncedDay, syncChunks, syncWindow, type SyncWindow } from "../sync/sync-window.js";
+import { syncUser, type RateLimitedOutcome, type SyncJobQueue, type SyncUserInput, type SyncUserResult } from "../sync/sync-user.js";
 import { defineHandler } from "./define-handler.js";
 import { queueMorningAdvice } from "./generate-advice.js";
-
-/** Cửa sổ đồng bộ thường: hôm nay và hai ngày trước theo giờ Việt Nam, để dữ liệu về muộn được kéo lại. */
-export const SYNC_WINDOW_DAYS = 3;
-
-/** Ngày lịch `YYYY-MM-DD` theo giờ Việt Nam của một thời điểm. */
-function localDate(at: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: SYNC_TIME_ZONE }).format(at);
-}
-
-/** Khoảng ngày `[from, to]` của cửa sổ đồng bộ thường tính tới `now`. */
-export function syncWindow(now: Date): { from: string; to: string } {
-  const to = localDate(now);
-  const from = new Date(`${to}T00:00:00Z`);
-  from.setUTCDate(from.getUTCDate() - (SYNC_WINDOW_DAYS - 1));
-  return { from: from.toISOString().slice(0, 10), to };
-}
 
 /** Hàng đợi tối thiểu để xếp lại job sau 429 (khớp `PgBoss#sendAfter`). */
 export type SyncRetryQueue = Parameters<typeof sendSyncUserRetry>[0];
@@ -43,6 +27,9 @@ export interface ProcessSyncUserOptions {
  * lịch). Lỗi nguồn đã được ghi vào `sync_runs` nên không ném lại: thử lại mù của pg-boss không tôn trọng
  * `Retry-After` và key hết hạn. Riêng 429: xếp lại job của chính người này sau `Retry-After` (xem
  * `scheduleRateLimitRetry`); job người khác không bị chặn vì job hiện tại kết thúc ngay, không ngủ chờ.
+ * Cửa sổ thường là 3 ngày; lần thành công gần nhất cách từ hai ngày trở lên thì rộng ra để lấp lỗ (xem `syncWindow`).
+ * Cửa sổ quá 7 ngày kéo theo khúc, mới trước, mỗi khúc commit riêng (xem `syncChunks`): 429 hay worker chết giữa chừng
+ * thì lần sau chỉ kéo các khúc còn thiếu.
  * Ngày có dữ liệu đổi được `syncUser` xếp `recompute-scores` qua `queue`.
  */
 export async function processSyncUserJob(
@@ -59,21 +46,50 @@ export async function processSyncUserJob(
     console.error(`[worker] sync-user: không dọn được lần chạy bị gián đoạn: ${errorText(err)}`);
   }
 
-  const result = await syncUser(
-    db,
-    queue,
-    {
-      ...owner,
-      trigger: job.trigger === "manual" ? "manual" : (job.runTrigger ?? "schedule"),
-      ...syncWindow(now),
-      ...(job.runId ? { runId: job.runId } : {}),
-    },
-    { onRateLimited: (info) => scheduleRateLimitRetry(job, jobId, queue, info) },
+  const lastSyncedDay = await readLastSyncedDay(db, owner);
+  const window = syncWindow(now, lastSyncedDay);
+  let chunks = syncChunks(window);
+  if (chunks.length > 1 && lastSyncedDay) chunks = syncChunks(window, await readFetchedRanges(db, owner, lastSyncedDay));
+  const result = await syncInChunks(chunks, job.runId, (chunk, runId) =>
+    syncUser(
+      db,
+      queue,
+      {
+        ...owner,
+        trigger: job.trigger === "manual" ? "manual" : (job.runTrigger ?? "schedule"),
+        ...chunk,
+        ...(runId ? { runId } : {}),
+      },
+      { onRateLimited: (info) => scheduleRateLimitRetry(job, jobId, queue, info) },
+    ),
   );
   if (result.status === "failed" && !result.retryQueued) {
     console.warn(`[worker] sync-user: run ${result.runId} thất bại (${result.errorCode ?? result.errorMessage})`);
   }
   return result;
+}
+
+/**
+ * Chạy lần lượt các khúc trên cùng một dòng `sync_runs`, dừng ở khúc lỗi đầu tiên. Một khúc thì gọi y như đồng bộ thường.
+ * `recomputeJobId` trả về là job tính lại xếp sau cùng, để lời khuyên buổi sáng chờ đúng job đó.
+ */
+export async function syncInChunks(
+  chunks: readonly SyncWindow[],
+  runId: string | undefined,
+  sync: (chunk: SyncWindow & { chunk?: SyncUserInput["chunk"] }, runId: string | undefined) => Promise<SyncUserResult>,
+): Promise<SyncUserResult> {
+  const [first, ...rest] = chunks;
+  if (!first) throw new Error("Đồng bộ cần ít nhất một khúc");
+  if (rest.length === 0) return sync(first, runId);
+  const through = first.to;
+  let result = await sync({ ...first, chunk: { last: false, through } }, runId);
+  let recomputeJobId = result.recomputeJobId ?? null;
+  for (const [index, next] of rest.entries()) {
+    if (result.status === "failed") break;
+    result = await sync({ ...next, chunk: { last: index === rest.length - 1, through } }, result.runId);
+    recomputeJobId = result.recomputeJobId ?? recomputeJobId;
+  }
+  return { ...result, recomputeJobId };
 }
 
 /**

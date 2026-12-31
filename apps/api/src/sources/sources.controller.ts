@@ -1,13 +1,17 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Inject, Post, Put } from "@nestjs/common";
 import {
   GarminConnectRequestSchema,
+  HistoryLoadRequestSchema,
   type ConnectionCheckResult,
   type GarminConnectRequest,
+  type GarminHistory,
+  type HistoryLoadRequest,
   type SourceConnection,
 } from "@kinetiq/contracts";
 import { CurrentSession, type AuthSession } from "../auth/auth-decorators.js";
 import { ApiException } from "../common/api-exception.js";
 import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
+import { GarminHistoryService } from "./garmin-history.service.js";
 import { SourceConnectionService } from "./source-connection.service.js";
 
 const GARMIN = "garmin";
@@ -17,7 +21,10 @@ export const NOT_CONNECTED_MESSAGE = "Bạn chưa kết nối Garmin.";
 /** Kết nối Garmin của chính người đang đăng nhập; không nhận mã người dùng từ ngoài. */
 @Controller("sources/garmin")
 export class SourcesController {
-  constructor(@Inject(SourceConnectionService) private readonly connections: SourceConnectionService) {}
+  constructor(
+    @Inject(SourceConnectionService) private readonly connections: SourceConnectionService,
+    @Inject(GarminHistoryService) private readonly history: GarminHistoryService,
+  ) {}
 
   @Get()
   get(@CurrentSession() session: AuthSession): Promise<SourceConnection> {
@@ -50,5 +57,40 @@ export class SourcesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async disconnect(@CurrentSession() session: AuthSession): Promise<void> {
     await this.connections.disconnect(session.user, GARMIN);
+  }
+
+  /** Ngày cũ nhất đã nạp, các lựa chọn nạp thêm và tiến độ của lần nạp gần nhất. */
+  @Get("history")
+  getHistory(@CurrentSession() session: AuthSession): Promise<GarminHistory> {
+    return this.history.get(session.user);
+  }
+
+  /** Nạp thêm lịch sử cũ; phần đầu chạy ngay, phần còn lại worker chạy dần ban đêm. */
+  @Post("history")
+  @HttpCode(HttpStatus.ACCEPTED)
+  startHistory(
+    @CurrentSession() session: AuthSession,
+    @Body(new ZodValidationPipe(HistoryLoadRequestSchema)) body: HistoryLoadRequest,
+  ): Promise<GarminHistory> {
+    return this.history.start(session.user, body.range);
+  }
+
+  @Post("history/pause")
+  @HttpCode(HttpStatus.OK)
+  pauseHistory(@CurrentSession() session: AuthSession): Promise<GarminHistory> {
+    return this.history.pause(session.user);
+  }
+
+  @Post("history/resume")
+  @HttpCode(HttpStatus.ACCEPTED)
+  resumeHistory(@CurrentSession() session: AuthSession): Promise<GarminHistory> {
+    return this.history.resume(session.user);
+  }
+
+  /** Huỷ phần chưa nạp; dữ liệu đã nạp giữ nguyên. */
+  @Post("history/cancel")
+  @HttpCode(HttpStatus.OK)
+  cancelHistory(@CurrentSession() session: AuthSession): Promise<GarminHistory> {
+    return this.history.cancel(session.user);
   }
 }

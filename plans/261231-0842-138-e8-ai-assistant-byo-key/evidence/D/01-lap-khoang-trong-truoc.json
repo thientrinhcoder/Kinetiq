@@ -1,0 +1,30 @@
+[
+ {
+  "key": "236ce6f2",
+  "calls": 37,
+  "detailCalls": 2,
+  "status": {
+   "200": 37
+  },
+  "daysAsked": 7,
+  "firstDay": "2026-12-04",
+  "lastDay": "2026-12-10",
+  "minGapMs": 1668,
+  "from": "2026-12-31T01:58:35.340Z",
+  "to": "2026-12-31T01:59:47.183Z"
+ },
+ {
+  "key": "435d1c0e",
+  "calls": 27,
+  "detailCalls": 3,
+  "status": {
+   "200": 27
+  },
+  "daysAsked": 3,
+  "firstDay": "2026-12-29",
+  "lastDay": "2026-12-31",
+  "minGapMs": 2003,
+  "from": "2026-12-31T01:58:46.923Z",
+  "to": "2026-12-31T01:59:39.118Z"
+ }
+]

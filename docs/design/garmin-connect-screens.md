@@ -116,12 +116,26 @@ thường mất vài giây." Không có nút: yêu cầu đã gửi thì không 
 |---|---|---|---|---|
 | `backfilling` 12/28 | Dấu tích `recovery-good` | Đã kết nối Garmin | "Kinetiq đang nạp dữ liệu những ngày gần đây từ Garmin. Bạn có thể rời màn này, việc nạp vẫn chạy tiếp."; khối tiến độ "Đang nạp lịch sử 12/28 ngày" và thanh 42%; "Hồi phục và Giấc ngủ hiện dần khi đủ dữ liệu. Sau đó Kinetiq tự đồng bộ nhiều lần mỗi ngày." | Về Hôm nay |
 | `backfilling` 0/28 | Như trên | Như trên | "Đang chuẩn bị nạp lịch sử 28 ngày", thanh rỗng | Về Hôm nay |
-| `connected` | Dấu tích | Đã kết nối Garmin | "Lịch sử đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."; "Đồng bộ lần cuối 22:00, 08/12/2026" hoặc "Chưa có lần đồng bộ nào" | Về Hôm nay; ghost Đổi key |
+| `connected` | Dấu tích | Đã kết nối Garmin | "Dữ liệu gần đây đã nạp xong. Kinetiq tự đồng bộ nhiều lần mỗi ngày, bạn không cần làm gì thêm."; "Đồng bộ lần cuối 22:00, 08/12/2026" hoặc "Chưa có lần đồng bộ nào" | Về Hôm nay; ghost Đổi key |
 | `backfill-failed` 12/28 | Tam giác `recovery-fair` | Đã kết nối, lịch sử chưa nạp xong | "Việc nạp dữ liệu cũ dừng giữa chừng vì Garmin bận hoặc mất kết nối. Key vẫn đúng, bạn không cần nhập lại."; "Đã nạp 12/28 ngày", thanh `recovery-fair`; "Kinetiq tự nạp tiếp từ ngày còn thiếu ở lần đồng bộ kế, không nạp lại những ngày đã có." | Về Hôm nay |
 | `error` | Chấm than `danger` | Theo mã (mục 3) | Mô tả theo mã; khối "Cách khắc phục" các bước đánh số; có `lastSyncedAt` thì thêm "Đồng bộ thành công lần cuối 22:00, 07/12/2026. Dữ liệu tới lúc đó vẫn giữ nguyên." | Theo mã (mục 3) |
 
 Thời điểm định dạng `formatSyncMoment` = `formatTime`, `formatDate` của `@/lib/format`
 (`22:00, 08/12/2026`, giờ `Asia/Ho_Chi_Minh`).
+
+### Mục "Dữ liệu cũ hơn": `GarminHistoryPanel`
+
+Nằm giữa kết quả "Đã kết nối" và "Quản lý kết nối", chỉ khi 28 ngày đầu đã nạp xong. Không bao giờ tự bắt đầu.
+
+| Trạng thái | Nội dung | Nút |
+|---|---|---|
+| Chưa nạp | `Kinetiq đang có dữ liệu từ 04/12/2026.`; ba lựa chọn `3 tháng`, `1 năm`, `2 năm` kèm ngày đầu và thời gian (`khoảng 4 đêm`); đoạn nói rõ 28 ngày đầu mất khoảng 9 phút, phần còn lại mỗi đêm khoảng 3 tháng | `Nạp 1 năm dữ liệu` |
+| Đang nạp, chờ đêm | Thanh tiến độ `Đang nạp lịch sử 56/337 ngày`; `Nạp tiếp lúc 23:40, 31/12/2026. Bạn có thể đóng ứng dụng.` | `Tạm dừng`, `Huỷ nạp` |
+| Garmin giới hạn | Lời của máy chủ kèm giờ thử lại | `Tạm dừng`, `Huỷ nạp` |
+| Tạm dừng, lỗi | Thanh màu `recovery-fair`; `Dữ liệu đã nạp vẫn giữ nguyên.` | `Nạp tiếp`, `Huỷ nạp` |
+| Xong, hết nguồn, đã huỷ | Câu kết quả; còn khoảng cũ hơn thì hiện lại lựa chọn, kể cả khi dừng vì 28 ngày liền không có dữ liệu | |
+
+Màn hỏi lại mỗi 15 giây khi đang nạp. Thời gian là ước tính từ nhịp gọi thật (28 ngày khoảng 9 phút).
 
 ## 3. Lỗi và cách khắc phục
 

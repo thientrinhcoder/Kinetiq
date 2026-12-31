@@ -209,8 +209,13 @@ export const MESSAGE_BACKFILL_INTERRUPTED =
  * Đóng các `sync_runs` trigger `backfill` còn `running` của người này (tiến trình chết trước khi
  * đóng), chuyển `failed` kèm lời tiếng Việt. Chỉ gọi lúc bắt đầu một lần nạp lịch sử: mỗi người chỉ có
  * một job nạp lịch sử (id cố định), nên khúc `running` lúc này chắc chắn là khúc bị bỏ dở. Trả số dòng.
+ * `trigger` là `history` với nạp thêm lịch sử cũ (hàng đợi chỉ cho một job chạy cùng lúc với mỗi người).
  */
-export async function closeInterruptedBackfillRuns(tx: UserTransaction, ref: HistoryBackfillRef): Promise<number> {
+export async function closeInterruptedBackfillRuns(
+  tx: UserTransaction,
+  ref: HistoryBackfillRef,
+  trigger: "backfill" | "history" = "backfill",
+): Promise<number> {
   const rows = await tx
     .update(syncRuns)
     .set({ status: "failed", finishedAt: sql`now()`, errorMessage: MESSAGE_BACKFILL_INTERRUPTED, updatedAt: sql`now()` })
@@ -218,7 +223,7 @@ export async function closeInterruptedBackfillRuns(tx: UserTransaction, ref: His
       and(
         eq(syncRuns.userId, ref.userId),
         eq(syncRuns.source, ref.source),
-        eq(syncRuns.trigger, "backfill"),
+        eq(syncRuns.trigger, trigger),
         eq(syncRuns.status, "running"),
       ),
     )

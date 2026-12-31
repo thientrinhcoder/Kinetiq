@@ -7,11 +7,16 @@ import {
   type TrendRange,
   type TrendResponse,
   TREND_BASELINE_KEYS,
+  defaultTrendBucket,
   trendHasBaseline,
+  trendIsAdditive,
+  trendPeriodStart,
+  type TrendBucket,
+  type TrendPoint,
 } from "@kinetiq/contracts";
 import { bodyMeasurements, cycleDays, dailyMetrics, fitnessMetrics, mergeBodyByDate, readBodyRows, sleeps, type BodyMeasurementColumn, type UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
-import { and, asc, between, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, between, eq, isNotNull, min, sql, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { shiftDate } from "../today/today-date.js";
 import {
@@ -21,6 +26,7 @@ import {
   SLEEP_COLUMNS,
   columnOf,
   convertColumnValue,
+  nightBeforeClock,
   readEverSeen,
   roundForCode,
   type ColumnMetric,
@@ -30,8 +36,9 @@ import { readStressBaselineAt } from "./stress-baseline.js";
 import { CHRONIC_LOAD_DAYS } from "./screen-context.js";
 
 /*
- * Xu hướng 7/30/90 ngày của một mã (`GET /api/metrics/trend`): một truy vấn tổng hợp theo ngày
- * (`generate_series` nối trái bảng nguồn), ngày thiếu là `null`. Nền cá nhân cho HRV, nhịp nghỉ, nhịp thở
+ * Xu hướng của một mã (`GET /api/metrics/trend`): một truy vấn tổng hợp theo ngày (`generate_series` nối trái bảng
+ * nguồn), ngày thiếu là `null`. Khoảng dài hoặc khi hỏi `bucket` thì gộp chính các ngày đó theo tuần, tháng, năm bằng
+ * `date_trunc`, tính lúc đọc (không có bảng tổng hợp). Nền cá nhân cho HRV, nhịp nghỉ, nhịp thở
  * khi ngủ; lớp giai đoạn chu kỳ khi có `cycle_days`.
  */
 
@@ -107,6 +114,39 @@ interface DayRow {
   value: number | null;
 }
 
+interface PeriodRow extends DayRow {
+  min: number | null;
+  max: number | null;
+  sum: number | null;
+  days: number;
+}
+
+/** Gộp các ngày theo kỳ cho nguồn đã đọc ra ngày (số đo cơ thể gộp hai nguồn trong mã, không gộp trong SQL). */
+export function groupDays(rows: readonly DayRow[], bucket: TrendBucket): PeriodRow[] {
+  const out: PeriodRow[] = [];
+  for (const { date, value } of rows) {
+    const start = trendPeriodStart(date, bucket);
+    let period = out.at(-1);
+    if (period?.date !== start) {
+      period = { date: start, value: null, min: null, max: null, sum: null, days: 0 };
+      out.push(period);
+    }
+    if (value === null) continue;
+    period.days += 1;
+    period.sum = (period.sum ?? 0) + value;
+    period.min = Math.min(period.min ?? value, value);
+    period.max = Math.max(period.max ?? value, value);
+    period.value = period.sum / period.days;
+  }
+  return out;
+}
+
+/** Các ngày của `daily` gộp theo kỳ; `date_trunc('week')` của Postgres bắt đầu Thứ Hai, ngày đã là ngày Việt Nam. */
+const periodQuery = (daily: SQL, bucket: TrendBucket): SQL => sql`
+  select to_char(date_trunc(${bucket}, t.date::timestamp), 'YYYY-MM-DD') as date, avg(t.value)::float8 as value,
+    min(t.value)::float8 as min, max(t.value)::float8 as max, sum(t.value)::float8 as sum, count(t.value)::int as days
+  from (${daily}) t group by 1 order by 1`;
+
 /** Mỗi ngày của khoảng một giá trị của chỉ số cơ thể sau khi gộp hai nguồn; ngày không đo là `null`. */
 async function bodyTrendRows(tx: UserTransaction, userId: string, column: string, from: string, end: string): Promise<DayRow[]> {
   const merged = new Map(mergeBodyByDate(await readBodyRows(tx, userId, from, end)).map((d) => [d.date, d.merged]));
@@ -121,7 +161,9 @@ async function bodyTrendRows(tx: UserTransaction, userId: string, column: string
 function trendQuery(source: Exclude<TrendSource, BodySource>, userId: string, from: string, end: string, chronicFrom: string | null): SQL {
   const days = sql`generate_series(${from}::date::timestamp, ${end}::date::timestamp, interval '1 day') as g(d)`;
   if (source.kind === "column") {
-    const value = columnOf(source.table, source.spec.column);
+    const column = columnOf(source.table, source.spec.column);
+    // Mốc giờ đêm trước phải về cùng trục trước khi lấy trung bình; đổi lại lần nữa sau khi đọc không làm số đổi.
+    const value = source.spec.map === nightBeforeClock ? sql`case when ${column} > 720 then ${column} - 1440 else ${column} end` : column;
     const date = columnOf(source.table, source.dateColumn);
     const user = columnOf(source.table, "userId");
     return sql`select to_char(g.d, 'YYYY-MM-DD') as date, avg(${value})::float8 as value
@@ -206,52 +248,98 @@ async function neverSeen(tx: UserTransaction, userId: string, code: MetricCode, 
   return false;
 }
 
+/** Khoảng `all` dài nhất, để một lần khám ghi từ nhiều chục năm trước không kéo dài biểu đồ. */
+const MAX_ALL_DAYS = 20 * 366;
+
+/** Ngày đầu của khoảng; `all` bắt đầu ở ngày đầu có dữ liệu của người đó, null khi chưa có. */
+async function rangeStart(tx: UserTransaction, input: TrendInput, source: TrendSource): Promise<string | null> {
+  if (input.range !== "all") return shiftDate(input.end, -(input.range - 1));
+  let first = input.firstDataDate;
+  if (source.kind === "body") {
+    const [row] = await tx
+      .select({ first: min(bodyMeasurements.measureDate) })
+      .from(bodyMeasurements)
+      .where(eq(bodyMeasurements.userId, input.userId));
+    if (row?.first && (first === null || row.first < first)) first = row.first;
+  }
+  if (first === null || first > input.end) return null;
+  const oldest = shiftDate(input.end, -(MAX_ALL_DAYS - 1));
+  return first > oldest ? first : oldest;
+}
+
 export interface TrendInput {
   userId: string;
   metric: MetricCode;
   range: TrendRange;
+  /** Bỏ trống: khoảng ngắn trả dạng cũ theo ngày, khoảng dài tự chọn kỳ. */
+  bucket?: TrendBucket;
   end: string;
   firstDataDate: string | null;
 }
+
+const daysInclusive = (from: string, end: string): number => (Date.parse(end) - Date.parse(from)) / 86_400_000 + 1;
 
 export async function buildTrend(tx: UserTransaction, input: TrendInput): Promise<TrendResponse> {
   const { userId, metric, range, end } = input;
   const source = trendSource(metric);
   if (!source) throw new Error(`build-trend: mã ${metric} có xu hướng mà chưa có nguồn`);
-  const from = shiftDate(end, -(range - 1));
+  const start = await rangeStart(tx, input, source);
+  const from = start ?? end;
+  const long = range === "all" || range === 365;
+  const bucket = input.bucket ?? (long ? defaultTrendBucket(daysInclusive(from, end)) : null);
 
   const chronicFrom = input.firstDataDate === null ? null : shiftDate(input.firstDataDate, CHRONIC_LOAD_DAYS - 1);
-  const rows: DayRow[] =
-    source.kind === "body"
-      ? await bodyTrendRows(tx, userId, source.spec.column, from, end)
-      : (await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom))).rows.map(
-          (r) => ({ date: r.date, value: r.value === null ? null : Number(r.value) }),
-        );
-
-  const points = rows.map(({ date, value }) => ({
-    date,
-    value:
-      value === null || !Number.isFinite(value)
-        ? null
-        : source.kind === "column" || source.kind === "nap" || source.kind === "body"
-          ? convertColumnValue(source.spec, value)
-          : roundForCode(metric, value),
-  }));
+  const convert = (value: number | string | null): number | null => {
+    const n = value === null ? null : Number(value);
+    if (n === null || !Number.isFinite(n)) return null;
+    return source.kind === "column" || source.kind === "nap" || source.kind === "body"
+      ? convertColumnValue(source.spec, n)
+      : roundForCode(metric, n);
+  };
+  let points: TrendPoint[];
+  if (bucket === null) {
+    const rows =
+      source.kind === "body"
+        ? await bodyTrendRows(tx, userId, source.spec.column, from, end)
+        : (await tx.execute<{ date: string; value: number | string | null }>(trendQuery(source, userId, from, end, chronicFrom))).rows;
+    points = rows.map((r) => ({ date: r.date, value: convert(r.value) }));
+  } else if (start === null) {
+    points = [];
+  } else {
+    const rows =
+      source.kind === "body"
+        ? groupDays(await bodyTrendRows(tx, userId, source.spec.column, from, end), bucket)
+        : (await tx.execute<PeriodRow & Record<string, unknown>>(periodQuery(trendQuery(source, userId, from, end, chronicFrom), bucket))).rows;
+    points = rows.map((r) => {
+      const value = convert(r.value);
+      return {
+        date: r.date,
+        value,
+        avg: value,
+        min: convert(r.min),
+        max: convert(r.max),
+        ...(trendIsAdditive(metric) ? { sum: convert(r.sum) } : {}),
+        daysWithData: r.days,
+      };
+    });
+  }
   const hasValue = points.some((p) => p.value !== null);
   const hasAnyData = input.firstDataDate !== null;
   const status = hasValue ? "ok" : hasAnyData && (await neverSeen(tx, userId, metric, source)) ? "unsupported" : "no_data";
 
   let baseline: MetricBaseline | null = null;
-  if (status === "ok" && trendHasBaseline(metric)) {
+  const daily = bucket === null || bucket === "day";
+  if (daily && status === "ok" && trendHasBaseline(metric)) {
     const key = TREND_BASELINE_KEYS[metric];
     baseline = key === "stress" ? await readStressBaselineAt(tx, userId, end) : (await readBandsAt(tx, userId, end))[key];
   }
-  const cycle = await readCycle(tx, userId, from, end);
+  const cycle = daily ? await readCycle(tx, userId, from, end) : [];
 
   return TrendResponseSchema.parse({
     metric,
     range,
     end,
+    ...(bucket === null ? {} : { bucket, from }),
     status,
     points,
     baseline,

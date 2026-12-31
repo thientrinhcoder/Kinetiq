@@ -31,7 +31,7 @@ export const FIXTURE_INPUT: RecommendInput = {
 
 export const FIXTURE_RECOMMENDATION: Recommendation = recommend(FIXTURE_INPUT);
 
-export function fixtureMorningAdvice(): DayAdvice {
+export function fixtureMorningAdvice(input: RecommendInput = FIXTURE_INPUT): DayAdvice {
   return buildAdvice({
     date: FIXTURE_INPUT.date,
     today: FIXTURE_INPUT.date,
@@ -39,8 +39,8 @@ export function fixtureMorningAdvice(): DayAdvice {
     availableWindows: ["morning"],
     generatedAt: "2026-12-11T07:02:00+07:00",
     algoVersion: "1.8.0",
-    recommendation: FIXTURE_RECOMMENDATION,
-    input: FIXTURE_INPUT,
+    recommendation: recommend(input),
+    input,
     asleepMin: 432,
     calibration: { daysCollected: 14, daysRequired: 14 },
     lastKnown: null,

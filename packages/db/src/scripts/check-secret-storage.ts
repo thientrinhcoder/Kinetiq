@@ -1,4 +1,4 @@
-// Kiểm key nguồn được lưu mã hoá: tạo hai người dùng tạm A và B, lưu một key giả cho A rồi chứng minh
+// Kiểm key nguồn và khoá AI được lưu mã hoá: tạo hai người dùng tạm A và B, lưu một key giả cho A rồi chứng minh
 // bằng SQL rằng bản rõ không nằm trong `encrypted_key` hay bất kỳ cột text/json nào; đổi AAD hoặc chép
 // bản mã sang dòng của B thì giải mã hỏng. Cuối cùng xoá hai người dùng tạm (cascade các dòng của họ).
 // Chạy bằng role kinetiq_app (KINETIQ_DATABASE_URL) như API. Không in khoá ứng dụng, không in bản rõ.
@@ -10,8 +10,9 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { createDatabase, type Database } from "../client.js";
+import { aiKeyAad, readAiKey, readAiKeyInfo, saveAiKey } from "../ai-store.js";
 import { user } from "../schema/auth.js";
-import { sourceConnections, type DataSource } from "../schema/health.js";
+import { aiKeys, sourceConnections, type DataSource } from "../schema/health.js";
 import { decryptSecret, loadEncryptionKey, sourceKeyAad } from "../secret-cipher.js";
 import { readSourceKey, saveSourceKey } from "../source-keys.js";
 import { withUserContext, type UserTransaction } from "../with-user-context.js";
@@ -55,11 +56,16 @@ function plainNeedles(plain: string): Buffer[] {
 }
 
 /** Số lần một trong `needles` xuất hiện trong `encrypted_key` hoặc `key_iv` của dòng của `userId`. */
-async function countInKeyColumns(tx: UserTransaction, userId: string, needles: readonly Buffer[]) {
+async function countInKeyColumns(
+  tx: UserTransaction,
+  userId: string,
+  needles: readonly Buffer[],
+  table: "source_connections" | "ai_keys" = "source_connections",
+) {
   let hits = 0;
   for (const needle of needles) {
     const result = await tx.execute<{ hits: number }>(sql`
-      select count(*)::int as hits from source_connections
+      select count(*)::int as hits from ${sql.identifier(table)}
       where user_id = ${userId}
         and (position(${needle}::bytea in encrypted_key) > 0 or position(${needle}::bytea in key_iv) > 0)`);
     hits += result.rows[0]?.hits ?? 0;
@@ -82,10 +88,12 @@ async function countPlainInTextColumns(tx: UserTransaction, plain: string) {
       where strpos(${sql.identifier(column)}::text, ${plain}) > 0`);
     hits += result.rows[0]?.hits ?? 0;
   }
-  // Cả dòng source_connections ở dạng chữ (bytea thành hex `\x…`) cũng không được chứa bản rõ.
-  const whole = await tx.execute<{ hits: number }>(sql`
-    select count(*)::int as hits from source_connections sc where strpos(sc::text, ${plain}) > 0`);
-  hits += whole.rows[0]?.hits ?? 0;
+  // Cả dòng của bảng giữ khoá ở dạng chữ (bytea thành hex `\x…`) cũng không được chứa bản rõ.
+  for (const table of ["source_connections", "ai_keys"]) {
+    const whole = await tx.execute<{ hits: number }>(sql`
+      select count(*)::int as hits from ${sql.identifier(table)} t where strpos(t::text, ${plain}) > 0`);
+    hits += whole.rows[0]?.hits ?? 0;
+  }
   return { hits, columns: columns.rows.length, tables: tables.size };
 }
 
@@ -220,6 +228,52 @@ async function runSteps(
   return steps;
 }
 
+/** Khoá AI riêng (`ai_keys`): cùng cách mã hoá, AAD gắn người và hãng, và vai trò admin cũng không đọc được dòng. */
+async function runAiKeySteps(db: Database, key: Buffer, userA: string, userB: string): Promise<Step[]> {
+  const plain = `fake-ai-key-${randomBytes(24).toString("base64url")}`;
+  const stored = await withUserContext(db, { userId: userA, role: "member" }, async (tx) => {
+    await saveAiKey(tx, { userId: userA, provider: "anthropic", model: "claude-sonnet-5-6", apiKey: plain }, key);
+    const [row] = await tx.select().from(aiKeys).where(eq(aiKeys.userId, userA));
+    if (!row) throw new Error("Không đọc được dòng ai_keys vừa lưu của A");
+    return {
+      row,
+      keyHits: await countInKeyColumns(tx, userA, plainNeedles(plain), "ai_keys"),
+      controlHits: await countInKeyColumns(tx, userA, [row.encryptedKey.subarray(4, 20)], "ai_keys"),
+      text: await countPlainInTextColumns(tx, plain),
+      info: await readAiKeyInfo(tx, userA),
+      read: await readAiKey(tx, userA, key),
+    };
+  });
+  const secret = { ciphertext: stored.row.encryptedKey, iv: stored.row.keyIv };
+  const adminRows = await withUserContext(db, { userId: userB, role: "admin" }, (tx) =>
+    tx.select({ userId: aiKeys.userId }).from(aiKeys).where(eq(aiKeys.userId, userA)),
+  );
+  const copyFails = await withUserContext(db, { userId: userB, role: "member" }, async (tx) => {
+    await tx.insert(aiKeys).values({ ...stored.row, userId: userB });
+    return failsAsync(() => readAiKey(tx, userB, key));
+  });
+  return [
+    step(
+      "Khoá AI: ai_keys không chứa bản rõ ở cột mã hoá, cột chữ hay cả dòng",
+      stored.keyHits === 0 && stored.text.hits === 0 && stored.controlHits > 0,
+      `cột key=${stored.keyHits}, cột chữ=${stored.text.hits} (đã quét ${stored.text.columns} cột), đối chứng bản mã=${stored.controlHits}`,
+    ),
+    step(
+      "Khoá AI: phần được hiện chỉ có bốn ký tự cuối, đọc lại ra đúng khoá",
+      stored.info?.last4 === plain.slice(-4) && !JSON.stringify(stored.info).includes(plain) && stored.read?.apiKey === plain,
+      `độ dài last4=${stored.info?.last4.length}, khớp=${stored.read?.apiKey === plain}`,
+    ),
+    step(
+      "Khoá AI: giải mã với AAD của hãng khác hoặc người khác đều hỏng",
+      decryptFails(() => decryptSecret(secret, aiKeyAad(userA, "openai"), key)) &&
+        decryptFails(() => decryptSecret(secret, aiKeyAad(userB, "anthropic"), key)),
+      "AAD gắn user_id và provider",
+    ),
+    step("Khoá AI: bản mã của A chép sang dòng của B thì B không đọc được", copyFails, "tag không khớp"),
+    step("Khoá AI: vai trò admin không thấy dòng ai_keys của A", adminRows.length === 0, `số dòng=${adminRows.length}`),
+  ];
+}
+
 async function cleanup(db: Database, ids: string[]): Promise<Step> {
   await db.delete(user).where(inArray(user.id, ids));
   let remaining = 0;
@@ -227,13 +281,14 @@ async function cleanup(db: Database, ids: string[]): Promise<Step> {
     const rows = await withUserContext(db, { userId, role: "member" }, (tx) =>
       tx.select({ id: sourceConnections.id }).from(sourceConnections),
     );
-    remaining += rows.length;
+    const aiRows = await withUserContext(db, { userId, role: "member" }, (tx) => tx.select({ id: aiKeys.userId }).from(aiKeys));
+    remaining += rows.length + aiRows.length;
   }
   const users = await db.select({ id: user.id }).from(user).where(inArray(user.id, ids));
   return step(
-    "Dọn dữ liệu tạm: xoá hai người dùng, cascade dòng source_connections",
+    "Dọn dữ liệu tạm: xoá hai người dùng, cascade dòng source_connections và ai_keys",
     remaining === 0 && users.length === 0,
-    `user còn lại=${users.length}, source_connections còn lại=${remaining}`,
+    `user còn lại=${users.length}, dòng khoá còn lại=${remaining}`,
   );
 }
 
@@ -257,6 +312,7 @@ export async function runSecretStorageCheck(
     await createTempUsers(db, [userA, userB]);
     try {
       steps.push(...(await runSteps(db, key, plain, userA, userB)));
+      steps.push(...(await runAiKeySteps(db, key, userA, userB)));
     } catch (error) {
       steps.push(step("Chạy các bước kiểm tra", false, error instanceof Error ? error.message : String(error)));
     } finally {

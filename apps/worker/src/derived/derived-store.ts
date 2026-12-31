@@ -19,7 +19,7 @@ import {
 } from "@kinetiq/db";
 import type { EnergyDay, StressDay } from "@kinetiq/contracts";
 import { ALGO_VERSION, VALIDITY, type EnergyCarry, type TimeInterval } from "@kinetiq/scoring";
-import { and, asc, between, desc, eq, gte, inArray, lt, max, min, sql } from "drizzle-orm";
+import { and, asc, between, desc, eq, gte, inArray, lt, max, min, ne, sql } from "drizzle-orm";
 import { restingHrBaseline, shiftDate, vnMidnight, type DerivedDataset, type DerivedSleep, type EnergyResult } from "./derived-compute.js";
 
 const MIN_MS = 60_000;
@@ -167,7 +167,15 @@ export async function loadDerivedDataset(
   const [lastSync] = await tx
     .select({ at: max(syncRuns.finishedAt) })
     .from(syncRuns)
-    .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source), eq(syncRuns.status, "succeeded")));
+    // Khúc nạp lịch sử cũ không kéo hôm nay nên không cho biết dữ liệu hôm nay có tới lúc nào.
+    .where(
+      and(
+        eq(syncRuns.userId, userId),
+        eq(syncRuns.source, source),
+        eq(syncRuns.status, "succeeded"),
+        ne(syncRuns.trigger, "history"),
+      ),
+    );
 
   const lastSample = sampleRows.at(-1)?.ts ?? null;
   const candidate = lastSync?.at ?? lastSample ?? now;

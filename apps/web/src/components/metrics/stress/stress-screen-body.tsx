@@ -1,5 +1,5 @@
 import type { StressScreenResponse } from "@kinetiq/contracts";
-import type { TrendRange } from "@kinetiq/contracts";
+import type { TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { MetricsScreenError, MetricsScreenSessionExpired, ScrollToHash } from "@/components/metrics/frame";
 import { isApiClientError } from "@/lib/api";
 import type { MockScenario } from "@/lib/data-source";
@@ -18,11 +18,13 @@ export interface StressScreenBodyProps {
   /** Phút hiện tại giờ Việt Nam, do trang server đọc. */
   nowMinute: number;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario: MockScenario;
 }
 
 /** Phần dữ liệu của màn: nạp `GET /api/metrics/stress`, rồi dựng sáu khối theo thứ tự của thiết kế. */
-export async function StressScreenBody({ date, today, nowMinute, range, scenario }: StressScreenBodyProps) {
+export async function StressScreenBody({ date, today, nowMinute, range, bucket, scenario }: StressScreenBodyProps) {
   let data: StressScreenResponse;
   try {
     data = await loadMetricsScreen("stress", date, { scenario });
@@ -51,7 +53,7 @@ export async function StressScreenBody({ date, today, nowMinute, range, scenario
         <EnergyVendorCard day={data.energyDay} metrics={data.metrics} date={date} today={today} />
         <EnergyEventsCard events={data.bodyBatteryEvents} date={date} />
       </section>
-      <StressTrends range={range} date={date} today={today} scenario={scenario} calibration={data.calibration} />
+      <StressTrends range={range} bucket={bucket} date={date} today={today} scenario={scenario} calibration={data.calibration} />
     </>
   );
 }

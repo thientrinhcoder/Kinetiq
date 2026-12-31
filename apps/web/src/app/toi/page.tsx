@@ -2,6 +2,7 @@ import { ListChecks } from "lucide-react";
 import type { Metadata } from "next";
 import { ListRow } from "@/components/ui/list-row";
 import { resolveMockScenario } from "@/lib/data-source";
+import { AssistantCard } from "./assistant-card";
 import { GarminConnectionRow } from "./garmin-connection-row";
 import { scenarioQuery } from "./garmin/scenario-query";
 import { AdminLink } from "./admin-link";
@@ -24,6 +25,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/toi">) {
         Tôi
       </h1>
       <HealthProfileCard scenario={scenario} savedNotice={readSavedProfileNotice(params)} />
+      <AssistantCard scenario={scenario} href={`/toi/tro-ly${scenarioQuery(raw)}`} />
       <section aria-labelledby="tieu-de-ho-so" className="overflow-hidden rounded-lg bg-surface">
         <div className="p-4 pb-3">
           <h2 id="tieu-de-ho-so" className="text-headline">

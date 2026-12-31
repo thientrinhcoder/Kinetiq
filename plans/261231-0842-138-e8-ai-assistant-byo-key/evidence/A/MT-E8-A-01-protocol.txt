@@ -1,0 +1,96 @@
+MÁY CHỦ GIẢ tools/ai-fake, không phải kết quả của mô hình thật.
+ĐẠT   anthropic  luồng chữ                  3 mảnh, stop=end, usage={"inputTokens":11,"outputTokens":7}
+ĐẠT   anthropic  gọi công cụ                {"id":"toolu_fake","name":"doc_giac_ngu","input":{"ngay":"2026-12-15"}}
+ĐẠT   anthropic  gửi lại suy luận           yêu cầu sau có chữ ký và kết quả công cụ: true
+ĐẠT   anthropic  khoá ở header              header authorization, khoá trong URL: false
+      anthropic thân yêu cầu: {"beta":"server-side-fallback-2026-07-01","model":"claude-sonnet-5-6","max_tokens":500,"system":"Bạn là trợ lý thử.","messages":[{"role":"user","content":"Đêm qua tôi ngủ thế nào?"}],"cache_control":{"type":"ephemeral"},"thinking":{"type":"adaptive"},"fallbacks":"default","tools":[{"name":"doc_giac_ngu","description":"Đọc giấc ngủ","input_schema":{"type":"object","properties":{"ngay":{"type":"string"}},"required":["ngay"]},"eager_input_streaming":true}],"stream":true}
+ĐẠT   anthropic  JSON theo lược đồ          {"headline":"chữ thử của máy chủ giả","actions":["chữ thử của máy chủ giả"]}
+ĐẠT   anthropic  kiểm khoá đúng             không lỗi
+ĐẠT   anthropic  mô hình không có           AiProviderError: AI_MODEL_NOT_FOUND (HTTP 404)
+ĐẠT   anthropic  badkey (kiểm khoá)         AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   anthropic  badkey (lượt gọi)          AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   anthropic  nocredit (kiểm khoá)       AiProviderError: AI_KEY_NO_CREDIT (HTTP 402), lộ khoá: false
+ĐẠT   anthropic  nocredit (lượt gọi)        AiProviderError: AI_KEY_NO_CREDIT (HTTP 402), lộ khoá: false
+ĐẠT   anthropic  rate (kiểm khoá)           AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   anthropic  rate (lượt gọi)            AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   anthropic  overload (kiểm khoá)       AiProviderError: AI_UNAVAILABLE (HTTP 529), lộ khoá: false
+ĐẠT   anthropic  overload (lượt gọi)        AiProviderError: AI_UNAVAILABLE (HTTP 529), lộ khoá: false
+ĐẠT   anthropic  cut                        AiProviderError: AI_UNAVAILABLE
+ĐẠT   anthropic  midfail                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   anthropic  từ chối (lượt)             stop=refusal
+ĐẠT   anthropic  từ chối (JSON)             AiProviderError: AI_REFUSED
+ĐẠT   anthropic  tham số công cụ hỏng       input=undefined
+ĐẠT   anthropic  người dùng huỷ             AbortError sau 104 ms, kết nối tới hãng đã đóng: true
+ĐẠT   anthropic  quá hạn                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   openai     luồng chữ                  3 mảnh, stop=end, usage={"inputTokens":11,"outputTokens":7}
+ĐẠT   openai     gọi công cụ                {"id":"call_fake","name":"doc_giac_ngu","input":{"ngay":"2026-12-15"}}
+ĐẠT   openai     gửi lại suy luận           yêu cầu sau có chữ ký và kết quả công cụ: true
+ĐẠT   openai     khoá ở header              header authorization, khoá trong URL: false
+      openai thân yêu cầu: {"beta":null,"instructions":"Bạn là trợ lý thử.","input":[{"role":"user","content":"Đêm qua tôi ngủ thế nào?"}],"max_output_tokens":500,"include":["reasoning.encrypted_content"],"tools":[{"type":"function","name":"doc_giac_ngu","description":"Đọc giấc ngủ","parameters":{"type":"object","properties":{"ngay":{"type":"string"}},"required":["ngay"]},"strict":false}],"model":"gpt-6.2-sol","stream":true,"store":false}
+ĐẠT   openai     JSON theo lược đồ          {"headline":"chữ thử của máy chủ giả","actions":["chữ thử của máy chủ giả"]}
+ĐẠT   openai     kiểm khoá đúng             không lỗi
+ĐẠT   openai     mô hình không có           AiProviderError: AI_MODEL_NOT_FOUND (HTTP 404)
+ĐẠT   openai     badkey (kiểm khoá)         AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   openai     badkey (lượt gọi)          AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   openai     nocredit (kiểm khoá)       AiProviderError: AI_KEY_NO_CREDIT (HTTP 429), lộ khoá: false
+ĐẠT   openai     nocredit (lượt gọi)        AiProviderError: AI_KEY_NO_CREDIT (HTTP 429), lộ khoá: false
+ĐẠT   openai     rate (kiểm khoá)           AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   openai     rate (lượt gọi)            AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   openai     overload (kiểm khoá)       AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   openai     overload (lượt gọi)        AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   openai     cut                        AiProviderError: AI_UNAVAILABLE
+ĐẠT   openai     midfail                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   openai     từ chối (lượt)             stop=refusal
+ĐẠT   openai     từ chối (JSON)             AiProviderError: AI_REFUSED
+ĐẠT   openai     tham số công cụ hỏng       input=undefined
+ĐẠT   openai     người dùng huỷ             AbortError sau 39 ms, kết nối tới hãng đã đóng: true
+ĐẠT   openai     quá hạn                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   google     luồng chữ                  3 mảnh, stop=end, usage={"inputTokens":11,"outputTokens":7}
+ĐẠT   google     gọi công cụ                {"id":"fc_fake","name":"doc_giac_ngu","input":{"ngay":"2026-12-15"}}
+ĐẠT   google     gửi lại suy luận           yêu cầu sau có chữ ký và kết quả công cụ: true
+ĐẠT   google     khoá ở header              header x-goog-api-key, khoá trong URL: false
+      google thân yêu cầu: {"beta":null,"contents":[{"parts":[{"text":"Đêm qua tôi ngủ thế nào?"}],"role":"user"}],"systemInstruction":{"parts":[{"text":"Bạn là trợ lý thử."}],"role":"user"},"tools":[{"functionDeclarations":[{"name":"doc_giac_ngu","description":"Đọc giấc ngủ","parametersJsonSchema":{"type":"object","properties":{"ngay":{"type":"string"}},"required":["ngay"]}}]}],"generationConfig":{"maxOutputTokens":500}}
+ĐẠT   google     JSON theo lược đồ          {"headline":"chữ thử của máy chủ giả","actions":["chữ thử của máy chủ giả"]}
+ĐẠT   google     kiểm khoá đúng             không lỗi
+ĐẠT   google     mô hình không có           AiProviderError: AI_MODEL_NOT_FOUND (HTTP 404)
+ĐẠT   google     badkey (kiểm khoá)         AiProviderError: AI_KEY_INVALID (HTTP 400), lộ khoá: false
+ĐẠT   google     badkey (lượt gọi)          AiProviderError: AI_KEY_INVALID (HTTP 400), lộ khoá: false
+ĐẠT   google     nocredit (kiểm khoá)       AiProviderError: AI_KEY_NO_CREDIT (HTTP 400), lộ khoá: false
+ĐẠT   google     nocredit (lượt gọi)        AiProviderError: AI_KEY_NO_CREDIT (HTTP 400), lộ khoá: false
+ĐẠT   google     rate (kiểm khoá)           AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   google     rate (lượt gọi)            AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   google     overload (kiểm khoá)       AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   google     overload (lượt gọi)        AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   google     cut                        AiProviderError: AI_UNAVAILABLE
+ĐẠT   google     midfail                    AiProviderError: AI_UNAVAILABLE (HTTP 503)
+ĐẠT   google     từ chối (lượt)             stop=refusal
+ĐẠT   google     từ chối (JSON)             AiProviderError: AI_REFUSED
+ĐẠT   google     người dùng huỷ             AbortError sau 24 ms, kết nối tới hãng đã đóng: true
+ĐẠT   google     quá hạn                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   openrouter luồng chữ                  3 mảnh, stop=end, usage={"inputTokens":11,"outputTokens":7}
+ĐẠT   openrouter gọi công cụ                {"id":"call_fake","name":"doc_giac_ngu","input":{"ngay":"2026-12-15"}}
+ĐẠT   openrouter gửi lại suy luận           yêu cầu sau có chữ ký và kết quả công cụ: true
+ĐẠT   openrouter khoá ở header              header authorization, khoá trong URL: false
+      openrouter thân yêu cầu: {"beta":null,"messages":[{"role":"system","content":"Bạn là trợ lý thử."},{"role":"user","content":"Đêm qua tôi ngủ thế nào?"}],"max_tokens":500,"tools":[{"type":"function","function":{"name":"doc_giac_ngu","description":"Đọc giấc ngủ","parameters":{"type":"object","properties":{"ngay":{"type":"string"}},"required":["ngay"]}}}],"provider":{"data_collection":"deny","require_parameters":true},"model":"anthropic/claude-sonnet-5.6","stream":true,"stream_options":{"include_usage":true}}
+ĐẠT   openrouter JSON theo lược đồ          {"headline":"chữ thử của máy chủ giả","actions":["chữ thử của máy chủ giả"]}
+ĐẠT   openrouter kiểm khoá đúng             không lỗi
+ĐẠT   openrouter mô hình không có           AiProviderError: AI_MODEL_NOT_FOUND (HTTP 404)
+ĐẠT   openrouter mô hình không có công cụ   AiProviderError: AI_MODEL_NOT_FOUND
+ĐẠT   openrouter badkey (kiểm khoá)         AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   openrouter badkey (lượt gọi)          AiProviderError: AI_KEY_INVALID (HTTP 401), lộ khoá: false
+ĐẠT   openrouter nocredit (kiểm khoá)       AiProviderError: AI_KEY_NO_CREDIT (HTTP 402), lộ khoá: false
+ĐẠT   openrouter nocredit (lượt gọi)        AiProviderError: AI_KEY_NO_CREDIT (HTTP 402), lộ khoá: false
+ĐẠT   openrouter rate (kiểm khoá)           AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   openrouter rate (lượt gọi)            AiProviderError: AI_RATE_LIMITED (HTTP 429), lộ khoá: false
+ĐẠT   openrouter overload (kiểm khoá)       AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   openrouter overload (lượt gọi)        AiProviderError: AI_UNAVAILABLE (HTTP 503), lộ khoá: false
+ĐẠT   openrouter cut                        AiProviderError: AI_UNAVAILABLE
+ĐẠT   openrouter midfail                    AiProviderError: AI_RATE_LIMITED
+ĐẠT   openrouter từ chối (lượt)             stop=refusal
+ĐẠT   openrouter từ chối (JSON)             AiProviderError: AI_REFUSED
+ĐẠT   openrouter tham số công cụ hỏng       input=undefined
+ĐẠT   openrouter người dùng huỷ             AbortError sau 54 ms, kết nối tới hãng đã đóng: true
+ĐẠT   openrouter quá hạn                    AiProviderError: AI_UNAVAILABLE
+ĐẠT   chung      ghi đè URL ở production    AI_TEST_BASE_URL_OPENAI chỉ dùng khi kiểm thử, không được đặt ở môi trường thật
+ĐẠT   chung      ghi đè URL ra ngoài        AI_TEST_BASE_URL_OPENAI phải là URL trên máy này (127.0.0.1 hoặc localhost)
+TẤT CẢ ĐẠT (máy chủ giả)

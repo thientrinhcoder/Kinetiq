@@ -1,0 +1,33 @@
+Garmin trả 429 giữa khúc: dừng ngay, một lần gọi 429, hẹn tới đêm
+ "load": {
+  "status": "pending",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 35,
+  "daysTotal": 702,
+  "sourceExhausted": false,
+  "nextRunAt": "2026-12-31T16:40:00.000Z",
+  "lastError": "Garmin đang giới hạn số lần gọi. Kinetiq sẽ tự nạp tiếp sau, bạn không cần làm gì.",
+  "startedAt": "2026-12-31T02:06:12.796Z",
+  "finishedAt": null
+ }
+}
+Lời gọi tới máy chủ giả từ lúc nạp tiếp:
+[
+ {
+  "key": "236ce6f2",
+  "calls": 72,
+  "detailCalls": 5,
+  "status": {
+   "200": 70,
+   "204": 1,
+   "429": 1
+  },
+  "daysAsked": 14,
+  "firstDay": "2026-10-23",
+  "lastDay": "2026-11-05",
+  "minGapMs": 2001,
+  "from": "2026-12-31T02:12:55.888Z",
+  "to": "2026-12-31T02:15:18.068Z"
+ }
+]

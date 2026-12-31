@@ -16,6 +16,7 @@ import { TodaySessionExpired } from "@/components/today/today-session-expired";
 import { TodayDayLoading } from "@/components/today/today-skeleton";
 import { isApiClientError } from "@/lib/api";
 import { type MockScenario, resolveMockScenario } from "@/lib/data-source";
+import { loadAiSettings } from "@/lib/today/load-ai-settings";
 import { isWindowNotOpenError, loadToday } from "@/lib/today/load-today";
 import { currentVnDate, dateHref, parseViewedDate, recommendationHeading } from "@/lib/today/today-date";
 import { TodaySync } from "../today-sync";
@@ -65,6 +66,8 @@ interface TodayDayProps {
 /** Phần dữ liệu của một ngày: hàng đồng bộ, banner, các khối 3–7, hoặc khối lỗi thay các khối 3–7. */
 async function TodayDay({ date, today, scenario, adviceWindow, dayHref, carry }: TodayDayProps) {
   let data: TodayResponse;
+  // Chạy song song với dữ liệu ngày; không bao giờ ném lỗi và có hạn chờ riêng nên không làm hỏng hay treo màn.
+  const aiSettingsLoad = date === today ? loadAiSettings({ scenario }) : null;
   try {
     data = await loadToday(date, { scenario, window: adviceWindow });
   } catch (error) {
@@ -85,6 +88,8 @@ async function TodayDay({ date, today, scenario, adviceWindow, dayHref, carry }:
     );
   }
 
+  const aiSettings = data.advice ? await aiSettingsLoad : null;
+
   return (
     <>
       {/* Dòng "Cập nhật lúc …" thuộc nút đồng bộ (docs/design/sync-button.md): màn chỉ có một mốc thời gian. */}
@@ -95,7 +100,15 @@ async function TodayDay({ date, today, scenario, adviceWindow, dayHref, carry }:
       <ScoreRow date={date} today={data} />
       {/* Thẻ theo khung giờ khi API có `advice`; API cũ hoặc chưa dựng được thì giữ thẻ cũ. */}
       {data.advice ? (
-        <AdviceCard advice={data.advice} data={data} viewedDate={date} today={today} keep={carry} />
+        <AdviceCard
+          advice={data.advice}
+          data={data}
+          viewedDate={date}
+          today={today}
+          keep={carry}
+          aiSettings={aiSettings}
+          scenario={scenario}
+        />
       ) : (
         <RecommendationCard data={data} heading={recommendationHeading(date, today)} />
       )}

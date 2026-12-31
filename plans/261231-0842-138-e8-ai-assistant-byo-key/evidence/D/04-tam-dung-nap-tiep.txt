@@ -1,0 +1,51 @@
+POST /pause khi đang chạy
+200 {
+ "load": {
+  "status": "paused",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 21,
+  "daysTotal": 702,
+  "sourceExhausted": false,
+  "nextRunAt": null,
+  "lastError": null,
+  "startedAt": "2026-12-31T02:06:12.796Z",
+  "finishedAt": null
+ }
+}
+Sau khi tạm dừng: khúc đang kéo ghi nốt (28 ngày), không có khúc mới
+ "load": {
+  "status": "paused",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 28,
+  "daysTotal": 702,
+  "sourceExhausted": false,
+  "nextRunAt": null,
+  "lastError": null,
+  "startedAt": "2026-12-31T02:06:12.796Z",
+  "finishedAt": null
+ }
+}
+POST /resume
+202 {
+ "load": {
+  "status": "pending",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 28,
+  "daysTotal": 702,
+  "sourceExhausted": false,
+  "nextRunAt": "2026-12-31T02:12:55.863Z",
+  "lastError": null,
+  "startedAt": "2026-12-31T02:06:12.796Z",
+  "finishedAt": null
+ }
+}
+POST /resume lần hai
+409 {
+ "error": {
+  "code": "CONFLICT",
+  "message": "Không có lần nạp lịch sử nào đang dừng để nạp tiếp."
+ }
+}

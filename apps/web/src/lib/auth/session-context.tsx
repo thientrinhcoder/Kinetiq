@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { clearInsightMarks } from "@/lib/today/insight-marks";
 import { getAuthClient } from "./index";
 import type { SessionState } from "./route-guard";
 import type { AuthClient, EmailCredentials, SessionResult, SignInResult, SignOutResult } from "./types";
@@ -38,21 +39,34 @@ export function SessionProvider({ children, client }: { children: ReactNode; cli
     sessionRef.current = session;
   }, [session]);
 
+  // Kết quả AI còn giữ trong tab là của người vừa dùng: hết phiên hoặc đổi người thì quên. Cùng người tải lại trang thì giữ.
+  const lastUserRef = useRef<string | null>(null);
+  const forgetPreviousUser = useCallback((result: SessionResult) => {
+    if (result.kind !== "authenticated" && result.kind !== "anonymous") return;
+    const userId = result.kind === "authenticated" ? result.user.id : null;
+    const last = lastUserRef.current;
+    if (userId === null || (last !== null && last !== userId)) clearInsightMarks();
+    lastUserRef.current = userId;
+  }, []);
+
   const refresh = useCallback(async () => {
     const result = await auth.getSession();
+    forgetPreviousUser(result);
     setSession((previous) => toState(result, previous));
     return result;
-  }, [auth]);
+  }, [auth, forgetPreviousUser]);
 
   useEffect(() => {
     let cancelled = false;
     void auth.getSession().then((result) => {
-      if (!cancelled) setSession((previous) => toState(result, previous));
+      if (cancelled) return;
+      forgetPreviousUser(result);
+      setSession((previous) => toState(result, previous));
     });
     return () => {
       cancelled = true;
     };
-  }, [auth]);
+  }, [auth, forgetPreviousUser]);
 
   // iOS giữ PWA ở nền nhiều ngày; quay lại thì kiểm phiên vì có thể đã hết hoặc bị thu hồi.
   useEffect(() => {
@@ -66,7 +80,11 @@ export function SessionProvider({ children, client }: { children: ReactNode; cli
   const signIn = useCallback(
     async (credentials: EmailCredentials) => {
       const result = await auth.signIn(credentials);
-      if (result.kind === "signed-in") setSession({ status: "authenticated", user: result.user });
+      if (result.kind === "signed-in") {
+        clearInsightMarks();
+        lastUserRef.current = result.user.id;
+        setSession({ status: "authenticated", user: result.user });
+      }
       return result;
     },
     [auth],
@@ -74,7 +92,11 @@ export function SessionProvider({ children, client }: { children: ReactNode; cli
 
   const signOut = useCallback(async () => {
     const result = await auth.signOut();
-    if (result.kind === "signed-out") setSession({ status: "anonymous", reason: "signed-out" });
+    if (result.kind === "signed-out") {
+      clearInsightMarks();
+      lastUserRef.current = null;
+      setSession({ status: "anonymous", reason: "signed-out" });
+    }
     return result;
   }, [auth]);
 

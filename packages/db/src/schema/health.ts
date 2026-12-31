@@ -1,4 +1,4 @@
-// Hai mươi bảy bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
+// Ba mươi bốn bảng dữ liệu cá nhân: mỗi dòng thuộc đúng một người qua `user_id` (RLS bật ở migration sau).
 // Cột chỉ số lấy theo docs/garmin-connect-data-catalog.md và mục 3 của
 // docs/health-metrics-formula-spec.md: trường cần cho ba điểm số, màn hình Hôm nay và các màn Chỉ số;
 // cột mới thêm bằng migration khi chuẩn hoá thêm trường. Đơn vị giữ như nguồn trả (giây, ms, nhịp/phút),
@@ -45,8 +45,11 @@ export type DataSource = (typeof dataSources)[number];
 export const bodyMeasurementSources = ["garmin", "manual"] as const;
 export type BodyMeasurementSourceValue = (typeof bodyMeasurementSources)[number];
 
-/** `backfill`: một khúc của lần nạp lịch sử lần đầu (`history_backfills`). */
-export const syncTriggers = ["schedule", "manual", "morning", "backfill"] as const;
+/**
+ * `backfill`: một khúc của lần nạp lịch sử lần đầu (`history_backfills`). `history`: một khúc của lần nạp thêm lịch
+ * sử cũ do người dùng bấm (`history_extensions`); khúc này kéo ngày cũ nên không tính là đã cập nhật dữ liệu hôm nay.
+ */
+export const syncTriggers = ["schedule", "manual", "morning", "backfill", "history"] as const;
 export type SyncTrigger = (typeof syncTriggers)[number];
 
 export const syncStatuses = ["queued", "running", "succeeded", "failed"] as const;
@@ -66,6 +69,13 @@ export type SourceErrorCodeValue = (typeof sourceErrorCodes)[number];
 /** Trạng thái nạp lịch sử lần đầu; trùng `HistoryBackfillStatus` của `@kinetiq/contracts`. */
 export const historyBackfillStatuses = ["pending", "running", "done", "failed"] as const;
 export type HistoryBackfillStatusValue = (typeof historyBackfillStatuses)[number];
+
+/**
+ * Trạng thái nạp thêm lịch sử cũ; trùng `HistoryLoadStatus` của `@kinetiq/contracts`. `pending`: chờ tới lượt chạy kế
+ * tiếp (`next_run_at`); `paused`, `cancelled`: người dùng dừng, dữ liệu đã nạp giữ nguyên.
+ */
+export const historyExtensionStatuses = ["pending", "running", "paused", "cancelled", "done", "failed"] as const;
+export type HistoryExtensionStatusValue = (typeof historyExtensionStatuses)[number];
 
 export const scoreKinds = ["recovery", "sleep", "strain", "training_status", "readiness"] as const;
 export type ScoreKind = (typeof scoreKinds)[number];
@@ -230,6 +240,56 @@ export const historyBackfills = pgTable(
       sql`(${t.nextChunkFrom} is null) = (${t.daysLoaded} = ${t.daysTotal}) and (${t.nextChunkFrom} is null or ${t.nextChunkFrom} between ${t.windowFrom} and ${t.windowTo})`,
     ),
     check("history_backfills_done_check", sql`${t.status} <> 'done' or ${t.nextChunkFrom} is null`),
+  ],
+);
+
+/**
+ * Nạp thêm lịch sử cũ hơn cửa sổ lần đầu, chỉ khi người dùng bấm. Cửa sổ `[window_from, window_to]` kéo từ ngày mới
+ * nhất về ngày cũ nhất; `next_chunk_to` là điểm dừng: ngày cuối của khúc chưa xong, null khi đã tới `window_from`.
+ * `revision` tăng mỗi lần người dùng bắt đầu, tạm dừng, tiếp tục hay huỷ, nên job hẹn từ lượt cũ tự thôi.
+ */
+export const historyExtensions = pgTable(
+  "history_extensions",
+  {
+    id: id(),
+    userId: userId(),
+    source: source(),
+    status: text("status").notNull().default("pending"),
+    windowFrom: date("window_from", { mode: "string" }).notNull(),
+    windowTo: date("window_to", { mode: "string" }).notNull(),
+    daysTotal: integer("days_total").notNull(),
+    daysLoaded: integer("days_loaded").notNull().default(0),
+    chunkDays: integer("chunk_days").notNull().default(7),
+    nextChunkTo: date("next_chunk_to", { mode: "string" }),
+    /** Số ngày liền nhau ở phía cũ nhất đã kéo mà nguồn không có dữ liệu. */
+    emptyDays: integer("empty_days").notNull().default(0),
+    /** `true` khi dừng vì nguồn không còn dữ liệu cũ hơn, trước khi tới `window_from`. */
+    sourceExhausted: boolean("source_exhausted").notNull().default(false),
+    revision: integer("revision").notNull().default(1),
+    /** Số lần lỗi tạm liền nhau (429, nguồn bận); về 0 khi một khúc thành công. */
+    failures: integer("failures").notNull().default(0),
+    /** Lời tiếng Việt của lần dừng gần nhất vì lỗi hoặc vì phải chờ nguồn. */
+    lastError: text("last_error"),
+    lastRunId: uuid("last_run_id"),
+    /** Giờ dự kiến của phần kế tiếp khi `pending`. */
+    nextRunAt: timestamptz("next_run_at"),
+    startedAt: timestamptz("started_at"),
+    finishedAt: timestamptz("finished_at"),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("history_extensions_user_source_key").on(t.userId, t.source),
+    check("history_extensions_source_check", oneOf(t.source, dataSources)),
+    check("history_extensions_status_check", oneOf(t.status, historyExtensionStatuses)),
+    check("history_extensions_window_check", sql`${t.windowTo} >= ${t.windowFrom}`),
+    check("history_extensions_days_total_check", sql`${t.daysTotal} = ${t.windowTo} - ${t.windowFrom} + 1`),
+    check("history_extensions_chunk_days_check", sql`${t.chunkDays} between 1 and 30`),
+    check(
+      "history_extensions_cursor_check",
+      sql`case when ${t.nextChunkTo} is null then ${t.daysLoaded} = ${t.daysTotal} else ${t.nextChunkTo} between ${t.windowFrom} and ${t.windowTo} and ${t.daysLoaded} = ${t.windowTo} - ${t.nextChunkTo} end`,
+    ),
+    check("history_extensions_done_check", sql`${t.status} <> 'done' or ${t.nextChunkTo} is null or ${t.sourceExhausted}`),
+    check("history_extensions_counts_check", sql`${t.emptyDays} >= 0 and ${t.failures} >= 0 and ${t.revision} >= 1`),
   ],
 );
 
@@ -1161,7 +1221,7 @@ export const adviceSources = ["rules", "llm"] as const;
 export type AdviceSourceValue = (typeof adviceSources)[number];
 
 /** Khung giờ được lưu sẵn: chỉ bản sáng; bản 16:00 và 21:00 tính khi đọc. */
-export const storedAdviceWindows = ["morning"] as const;
+export const storedAdviceWindows = ["morning", "training", "evening"] as const;
 /**
  * Trạng thái dữ liệu lúc sinh bản sáng, cùng tập với `Recommendation.status`: `ready` là đã có Hồi phục đêm qua,
  * `insufficient_data` là bản lùi (thiếu số đêm qua). Bản lùi không được giữ cố định cả ngày.
@@ -1230,6 +1290,8 @@ export const recommendations = pgTable(
     algoVersion: text("algo_version").notNull(),
     generatedAt: timestamptz("generated_at").notNull().defaultNow(),
     dataStatus: text("data_status").notNull().default("insufficient_data"),
+    /** Vân tay đầu vào của nhận định AI; đầu vào đổi thì bản lưu hết hiệu lực. */
+    inputHash: text("input_hash"),
   },
   (t) => [
     primaryKey({ name: "recommendations_pkey", columns: [t.userId, t.date, t.window] }),
@@ -1286,7 +1348,150 @@ export const proactiveAlerts = pgTable(
   ],
 );
 
-/** Hai mươi bảy bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
+/** Trùng `AI_PROVIDERS`, `AI_KEY_STATUSES`, `AI_ADDRESS_FORMS`, `AI_MESSAGE_STATUSES` của `@kinetiq/contracts`. */
+export const aiProviders = ["anthropic", "openai", "google", "openrouter"] as const;
+export type AiProviderValue = (typeof aiProviders)[number];
+export const aiKeyStatuses = ["active", "invalid", "no_credit"] as const;
+export type AiKeyStatusValue = (typeof aiKeyStatuses)[number];
+export const aiAddressForms = ["ban", "anh", "chi", "em", "co", "chu", "bac"] as const;
+export const aiMessageStatuses = ["streaming", "complete", "stopped", "failed"] as const;
+/** `chat`: câu hỏi trong tab Trợ lý; `advice`: nhận định trên màn Hôm nay. */
+export const aiUsageKinds = ["chat", "advice"] as const;
+export type AiUsageKind = (typeof aiUsageKinds)[number];
+
+/** Đồng ý gửi dữ liệu tới nhà cung cấp AI và hồ sơ xưng hô của trợ lý; chưa có dòng là chưa đồng ý. */
+export const aiSettings = pgTable(
+  "ai_settings",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    consentProcessing: boolean("consent_processing").notNull().default(false),
+    consentHistory: boolean("consent_history").notNull().default(false),
+    consentVersion: text("consent_version"),
+    consentAt: timestamptz("consent_at"),
+    goal: text("goal"),
+    addressForm: text("address_form").notNull().default("ban"),
+    ...timestamps(),
+  },
+  (t) => [
+    check("ai_settings_consent_check", sql`${t.consentProcessing} or not ${t.consentHistory}`),
+    check("ai_settings_consent_version_check", sql`not ${t.consentProcessing} or (${t.consentVersion} is not null and ${t.consentAt} is not null)`),
+    check("ai_settings_goal_check", sql`char_length(${t.goal}) between 1 and 200`),
+    check("ai_settings_address_form_check", oneOf(t.addressForm, aiAddressForms)),
+  ],
+);
+
+/** Khoá AI riêng của người dùng, mã hoá AES-256-GCM (AAD `user_id:ai:provider`). Mỗi người một khoá đang dùng. */
+export const aiKeys = pgTable(
+  "ai_keys",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => user.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    encryptedKey: bytea("encrypted_key").notNull(),
+    keyIv: bytea("key_iv").notNull(),
+    keyLast4: text("key_last4").notNull(),
+    status: text("status").notNull().default("active"),
+    lastCheckedAt: timestamptz("last_checked_at").notNull().defaultNow(),
+    ...timestamps(),
+  },
+  (t) => [
+    check("ai_keys_provider_check", oneOf(t.provider, aiProviders)),
+    check("ai_keys_status_check", oneOf(t.status, aiKeyStatuses)),
+    check("ai_keys_iv_check", sql`octet_length(${t.keyIv}) = 12`),
+    check("ai_keys_encrypted_key_check", sql`octet_length(${t.encryptedKey}) > 16`),
+    check("ai_keys_last4_check", sql`char_length(${t.keyLast4}) = 4`),
+  ],
+);
+
+/** Một cuộc trò chuyện với trợ lý. */
+export const aiConversations = pgTable(
+  "ai_conversations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    title: text("title").notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    unique("ai_conversations_id_user_id_key").on(t.id, t.userId),
+    index("ai_conversations_user_updated_idx").on(t.userId, t.updatedAt),
+  ],
+);
+
+/**
+ * Tin nhắn; khoá ngoại ghép `(conversation_id, user_id)` nên tin không thể nằm trong hội thoại của người khác.
+ * `client_message_id` chỉ có ở câu hỏi và chống gửi trùng. `evidence` là thẻ số liệu dựng từ kết quả công cụ.
+ */
+export const aiMessages = pgTable(
+  "ai_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    conversationId: uuid("conversation_id").notNull(),
+    role: text("role").notNull(),
+    status: text("status").notNull(),
+    content: text("content").notNull().default(""),
+    evidence: jsonb("evidence").$type<Record<string, unknown>[]>().notNull().default([]),
+    errorCode: text("error_code"),
+    emergency: boolean("emergency").notNull().default(false),
+    clientMessageId: uuid("client_message_id"),
+    provider: text("provider"),
+    model: text("model"),
+    ...timestamps(),
+  },
+  (t) => [
+    foreignKey({
+      name: "ai_messages_conversation_fk",
+      columns: [t.conversationId, t.userId],
+      foreignColumns: [aiConversations.id, aiConversations.userId],
+    }).onDelete("cascade"),
+    unique("ai_messages_user_client_message_key").on(t.userId, t.clientMessageId),
+    index("ai_messages_conversation_created_idx").on(t.conversationId, t.createdAt),
+    check("ai_messages_role_check", sql`${t.role} in ('user', 'assistant')`),
+    check("ai_messages_status_check", oneOf(t.status, aiMessageStatuses)),
+    check("ai_messages_evidence_check", sql`jsonb_typeof(${t.evidence}) = 'array'`),
+  ],
+);
+
+/** Điều trợ lý ghi nhớ lâu dài; người dùng xem và xoá được từng dòng. */
+export const aiMemories = pgTable(
+  "ai_memories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    content: text("content").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("ai_memories_user_created_idx").on(t.userId, t.createdAt),
+    check("ai_memories_content_check", sql`char_length(btrim(${t.content})) between 1 and 200`),
+  ],
+);
+
+/** Bộ đếm lượt và token AI theo người theo ngày giờ Việt Nam; không có nội dung. */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    userId: userId(),
+    day: date("day", { mode: "string" }).notNull(),
+    kind: text("kind").notNull(),
+    count: integer("count").notNull().default(0),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    updatedAt: timestamptz("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "ai_usage_pkey", columns: [t.userId, t.day, t.kind] }),
+    check("ai_usage_kind_check", oneOf(t.kind, aiUsageKinds)),
+    check("ai_usage_counts_check", sql`${t.count} >= 0 and ${t.inputTokens} >= 0 and ${t.outputTokens} >= 0`),
+  ],
+);
+
+/** Ba mươi ba bảng dữ liệu cá nhân; RLS áp cho đúng danh sách này. */
 export const healthSchema = {
   sourceConnections,
   syncRuns,
@@ -1315,4 +1520,10 @@ export const healthSchema = {
   recommendations,
   weeklySummaries,
   proactiveAlerts,
+  aiSettings,
+  aiKeys,
+  aiConversations,
+  aiMessages,
+  aiMemories,
+  aiUsage,
 };

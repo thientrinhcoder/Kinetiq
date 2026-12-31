@@ -315,9 +315,16 @@ export function safetyTitle(safety: readonly Pick<SafetyApplied, "code">[]): str
   return `Đã điều chỉnh theo hồ sơ: ${labels.join(", ")}`;
 }
 
-/** Chân thẻ: `Viết theo luật · 08:32`, `Viết bởi trợ lý · 08:32`; ngày khác hôm nay thì `15/12 07:40`. */
-export function sourceLabel(advice: Pick<DayAdvice, "source" | "generatedAt">, today: string): string {
-  const who = advice.source === "llm" ? "Viết bởi trợ lý" : "Viết theo luật";
+/**
+ * Chân thẻ: `Luật và AI · 08:32` khi thẻ có khối nhận định, `Viết bởi AI · 08:32` với bản lưu cũ do mô hình viết cả thẻ,
+ * còn lại `Viết theo luật · 08:32`; ngày khác hôm nay thì `15/12 07:40`.
+ */
+export function sourceLabel(
+  advice: Pick<DayAdvice, "source" | "generatedAt">,
+  today: string,
+  hasInsight = false,
+): string {
+  const who = hasInsight ? "Luật và AI" : advice.source === "llm" ? "Viết bởi AI" : "Viết theo luật";
   const generated = Date.parse(advice.generatedAt);
   const generatedDay = toVnDateKey(generated);
   const time = formatTime(generated);

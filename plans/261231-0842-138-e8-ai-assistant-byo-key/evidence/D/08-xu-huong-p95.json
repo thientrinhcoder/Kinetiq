@@ -1,0 +1,71 @@
+{
+  "user": "tài khoản tạm, 3 năm (01/01/2024–31/12/2026)",
+  "metrics": 52,
+  "rounds": 10,
+  "cases": [
+    {
+      "query": "range=90",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 6.7,
+      "p95ms": 14.3,
+      "maxMs": 48.5,
+      "slowestMetric": "activity_day.steps",
+      "slowestMetricP95ms": 48.5
+    },
+    {
+      "query": "range=365",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 5.5,
+      "p95ms": 11.7,
+      "maxMs": 38.7,
+      "slowestMetric": "sleep.end",
+      "slowestMetricP95ms": 38.7
+    },
+    {
+      "query": "range=365&bucket=month",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 4.3,
+      "p95ms": 9.2,
+      "maxMs": 25.6,
+      "slowestMetric": "sleep.need",
+      "slowestMetricP95ms": 25.6
+    },
+    {
+      "query": "range=all",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 6.6,
+      "p95ms": 11.3,
+      "maxMs": 34.2,
+      "slowestMetric": "sleep.consistency",
+      "slowestMetricP95ms": 34.2
+    },
+    {
+      "query": "range=all&bucket=week",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 7,
+      "p95ms": 10.8,
+      "maxMs": 21,
+      "slowestMetric": "body.bmi",
+      "slowestMetricP95ms": 21
+    },
+    {
+      "query": "range=all&bucket=day",
+      "requests": 520,
+      "not200": 0,
+      "p50ms": 8.9,
+      "p95ms": 12.3,
+      "maxMs": 17.3,
+      "slowestMetric": "strain.day",
+      "slowestMetricP95ms": 17.3
+    }
+  ],
+  "twelveParallelAllMs": {
+    "p50": 21.8,
+    "p95": 28.5
+  }
+}

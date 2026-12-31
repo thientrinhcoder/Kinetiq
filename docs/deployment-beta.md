@@ -74,13 +74,20 @@ Worker gọi Garmin Personal API thật (`GARMIN_PERSONAL_API_BASE_URL` để tr
 `KINETIQ_ENCRYPTION_KEY` để mã hoá và giải mã key Garmin người dùng dán vào; **đừng xoá hay đổi khoá này
 trong `.env`**, nếu không mọi key đã lưu thành vô dụng và người dùng phải dán lại.
 
-**Khoá Claude API (đọc phiếu khám).** Chỉ `kinetiq-api` nhận `ANTHROPIC_API_KEY`; web và worker không có. Khoá do
+**Khoá Claude API (đọc phiếu khám, trợ lý, nhận định AI).** `kinetiq-api` và `kinetiq-worker` nhận `ANTHROPIC_API_KEY`; web không có. Khoá do
 Admin tự cấp và tự ghi vào `/opt/kinetiq/.env`, `deploy-remote.sh` không sinh và không ghi đè nó. Chưa có khoá thì
 API vẫn chạy: `POST /api/me/lab-results/extract` trả `503 FEATURE_DISABLED`, `GET /api/me/lab-results/extract/status`
 trả `enabled: false` và màn hình ẩn nút chụp phiếu; nhập tay vẫn dùng được. Hai biến tuỳ chọn `LAB_EXTRACT_MODEL`
 (mặc định `claude-sonnet-5-5`) và `LAB_EXTRACT_DAILY_LIMIT` (mặc định và tối đa 10 lượt mỗi người mỗi ngày giờ
 Việt Nam) đặt cùng chỗ khi cần đổi. Phiếu khám chỉ nằm trong bộ nhớ của API trong lúc đọc: không ghi đĩa,
 không ghi log; chỉ bộ đếm lượt (`lab_extract_usage`) được lưu.
+
+**Trợ lý AI.** Khoá chung của máy chủ mặc định là `ANTHROPIC_API_KEY` ở trên. Muốn dùng hãng khác thì đặt `AI_DEFAULT_PROVIDER`
+(`anthropic`, `openai`, `google`, `openrouter`) cùng khoá của hãng đó (`OPENAI_API_KEY`, `GEMINI_API_KEY`,
+`OPENROUTER_API_KEY`). Tuỳ chọn: `AI_DEFAULT_MODEL`, `AI_CHAT_DAILY_LIMIT` (mặc định 30) và `AI_ADVICE_DAILY_LIMIT` (mặc định 10)
+lượt mỗi người mỗi ngày. Không có khoá chung thì trợ lý chỉ chạy với người đã nhập khoá riêng, màn Hôm nay dùng bản luật.
+Khoá riêng của người dùng nằm trong DB, mã hoá bằng `KINETIQ_ENCRYPTION_KEY`. Trợ lý chỉ chạy đúng với một container
+`kinetiq-api`: câu đang trả lời được theo dõi trong bộ nhớ tiến trình.
 
 ## Dựng lần đầu
 
@@ -129,7 +136,7 @@ dc ps
 dc logs --follow kinetiq-api  # hoặc kinetiq-web, kinetiq-worker, postgres
 ```
 
-**Bật hoặc đổi khoá Claude API.** Ghi dòng khoá vào `.env` rồi tạo lại đúng container API (không in khoá ra
+**Bật hoặc đổi khoá Claude API.** Ghi dòng khoá vào `.env` rồi tạo lại container API và worker (không in khoá ra
 terminal chung, không dán vào chat hay lịch sử lệnh dùng chung):
 
 ```bash
@@ -139,12 +146,12 @@ grep -q '^ANTHROPIC_API_KEY=' .env \
   && sed -i "s|^ANTHROPIC_API_KEY=.*|ANTHROPIC_API_KEY=${key}|" .env \
   || printf 'ANTHROPIC_API_KEY=%s\n' "$key" >> .env
 unset key
-dc up --detach kinetiq-api
+dc up --detach kinetiq-api kinetiq-worker
 curl -s -o /dev/null -w '%{http_code}\n' https://kinetiq.rikkaus.capital/api/health   # 200
 ```
 
 Kiểm: đăng nhập, gọi `GET /api/me/lab-results/extract/status`, kết quả phải có `"enabled": true`. Gỡ khoá thì xoá
-dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api`.
+dòng đó (hoặc để trống) rồi `dc up --detach kinetiq-api kinetiq-worker`.
 
 **Rollback API hoặc web.** Image cũ vẫn còn trên VPS (`docker images --digests | grep kinetiq`). Sửa digest
 trong `images.env` rồi `dc up --detach kinetiq-api kinetiq-web kinetiq-worker`. Migration không tự lùi: chỉ rollback qua commit không đổi
@@ -228,7 +235,8 @@ rồi lần khởi động sau bỏ qua vì người đã có điểm 1.7.0. Vì
   chuẩn hoá không tất định, cần điều tra trước khi tin điểm đã tính.
 
 **Sao lưu.** Lightsail chụp snapshot toàn đĩa mỗi ngày (cấu hình của Rikkaus), gồm cả volume Postgres của
-Kinetiq. Bản dump mang đi được:
+Kinetiq. Ngoài ra `deploy-remote.sh` tự dump database vào `/opt/kinetiq/backups/` ngay trước mỗi lần migrate, đọc lại
+để chắc bản dump còn nguyên, và giữ bảy bản gần nhất; dump hỏng thì deploy dừng trước khi đổi schema. Bản dump mang đi được:
 
 ```bash
 dc exec -T postgres pg_dump -U postgres -d kinetiq --format=custom > kinetiq-$(date +%F).dump
@@ -253,10 +261,3 @@ Cổng 80 phải vào được từ internet và bản ghi A phải đúng.
 
 **Migration lỗi.** Deploy dừng trước khi thay API, nên bản cũ vẫn chạy. Đọc log của bước
 `drizzle-kit migrate` trong job, sửa migration, push lại.
-
-## Việc còn để ngỏ
-
-- Server component của web gọi thẳng `http://kinetiq-api:3001` mà không chuyển tiếp `X-Forwarded-For`, nên
-  mọi lượt render phía server chung một hạn mức 60 yêu cầu/phút (theo IP container web). Đủ cho vài gia
-  đình dùng thử; khi đông hơn, chuyển tiếp IP khách trong `apps/web/src/lib/api/client.ts` hoặc miễn giới hạn
-  cho container web.

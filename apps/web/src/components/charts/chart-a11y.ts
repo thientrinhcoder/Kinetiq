@@ -20,7 +20,8 @@ import {
   type MetricDisplaySpec,
 } from "@/lib/format";
 import { energyBandLabel, stressBandLabel, translateLabel } from "@/lib/metrics/labels";
-import { cyclePhaseOn, formatDayMonth, formatDayMonthYear, formatWeekdayDayMonth, gapsOfKind, type MinuteRange } from "./chart-geometry";
+import { TREND_BUCKET_NOUNS, trendRangePhrase } from "@/lib/metrics/trend-range";
+import { cyclePhaseOn, formatDayMonth, formatDayMonthYear, formatTrendPeriod, gapsOfKind, type MinuteRange } from "./chart-geometry";
 
 /*
  * Câu cho trình đọc màn hình của thư viện biểu đồ (docs/design/charts.md §1.4 và mục "Câu đọc" từng thành
@@ -164,13 +165,18 @@ function learningProgress(calibration: ScoreCalibration | null | undefined, days
  * có dải nền (điểm Hồi phục, SpO2, bước chân…) luôn trả `baseline: null` nên không bao giờ là "đang học".
  */
 export function isTrendLearning(trend: TrendResponse, calibration?: ScoreCalibration | null): boolean {
+  // Gộp theo tuần trở lên thì API không trả nền dù đã học xong.
+  if (trend.bucket !== undefined && trend.bucket !== "day" && trend.status === "ok") return false;
   if (trend.status === "ok") return trendHasBaseline(trend.metric) && trend.baseline === null;
   return trend.status === "no_data" && calibration?.stage === "learning";
 }
 
 /** Câu tóm tắt `sr-only` của biểu đồ xu hướng theo trạng thái. */
 export function describeTrend({ name, code, spec, trend, calibration, today }: DescribeTrendInput): string {
-  const head = `Xu hướng ${name} ${trend.range} ngày`;
+  const { bucket } = trend;
+  const grouped = bucket !== undefined && bucket !== "day";
+  const noun = TREND_BUCKET_NOUNS[bucket ?? "day"];
+  const head = `Xu hướng ${name} ${trendRangePhrase(trend.range)}${grouped ? ` theo ${noun}` : ""}`;
   if (trend.status === "unsupported") return `${name}: thiết bị không hỗ trợ.`;
   const values = trend.points.flatMap((p) => (p.value === null ? [] : [p.value]));
   const missing = trend.points.length - values.length;
@@ -190,6 +196,18 @@ export function describeTrend({ name, code, spec, trend, calibration, today }: D
     lastValue === null
       ? `${endWord} không có dữ liệu`
       : [`${endWord} ${spokenMetricValue(spec, lastValue)}`, spokenScoreBand(code, lastValue)].filter(Boolean).join(", ");
+
+  if (grouped && first && last) {
+    const avg = values.reduce((a, b) => a + b, 0) / values.length;
+    const lastPeriod = formatTrendPeriod(last.date, bucket);
+    return [
+      `${head}, từ ${formatDayMonthYear(trend.from ?? first.date)} tới ${formatDayMonthYear(trend.end)}.`,
+      `Trung bình các ${noun} ${spokenMetricValue(spec, avg)}, ${lowerFirst(lastPeriod)} ${
+        lastValue === null ? "không có dữ liệu" : spokenMetricValue(spec, lastValue)
+      }.`,
+      ...(missing > 0 ? [`${missing} ${noun} không có dữ liệu.`] : []),
+    ].join(" ");
+  }
 
   if (trend.baseline === null) {
     const days = learningProgress(calibration, values.length);
@@ -226,9 +244,13 @@ export function describeTrend({ name, code, spec, trend, calibration, today }: D
 export function trendPointValueText(
   spec: MetricDisplaySpec,
   point: TrendResponse["points"][number],
-  trend: Pick<TrendResponse, "baseline" | "cycle">,
+  trend: Pick<TrendResponse, "baseline" | "cycle" | "bucket">,
 ): string {
-  const day = formatWeekdayDayMonth(point.date);
+  const day = formatTrendPeriod(point.date, trend.bucket);
+  if (trend.bucket !== undefined && trend.bucket !== "day") {
+    if (point.value === null) return `${day}: không có dữ liệu`;
+    return `${day}: trung bình ${spokenMetricValue(spec, point.value)}, ${point.daysWithData ?? 0} ngày có số`;
+  }
   const phase = cyclePhaseOn(trend.cycle, point.date);
   const phaseText = phase ? `, giai đoạn ${lowerFirst(translateLabel("cycle.phase", phase.phase))}` : "";
   if (point.value === null) return `${day}: không có dữ liệu${phaseText}`;

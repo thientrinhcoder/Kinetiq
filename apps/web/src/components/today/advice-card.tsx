@@ -1,4 +1,4 @@
-import type { DayAdvice, TodayResponse } from "@kinetiq/contracts";
+import type { AiSettings, DayAdvice, TodayResponse } from "@kinetiq/contracts";
 import {
   CalendarClock,
   ChevronRight,
@@ -16,6 +16,7 @@ import { roundScore } from "@/components/score/score-bands";
 import { Badge, RecoveryBadge, getRecoveryLevel } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardHeader } from "@/components/ui/card";
+import type { MockScenario } from "@/lib/data-source";
 import { cn } from "@/lib/utils";
 import {
   adviceHeading,
@@ -23,11 +24,13 @@ import {
   morningZoneLine,
   safetyTitle,
   showsWindowSwitch,
-  sourceLabel,
   summaryDayOf,
   visibleSectionLines,
   type FallbackNotice,
 } from "./advice-logic";
+import { AdviceAiInvite } from "./advice-ai-invite";
+import { AdviceHeadline, AdviceInsightBlock, AdviceInsightProvider, AdviceSourceLabel } from "./advice-insight";
+import { insightPlan, showsAiInvite } from "./advice-insight-logic";
 import { AdviceSection } from "./advice-section";
 import { AdviceWindowSwitch } from "./advice-window-switch";
 import { EveningSummary } from "./evening-summary";
@@ -38,7 +41,8 @@ import { StrainSoFar, TrainingPrescription } from "./training-prescription";
  * Thẻ khuyến nghị theo khung giờ của màn Hôm nay (docs/design/advice-card.md, evening-summary.md). Chỉ trình bày
  * `TodayResponse.advice`: mọi số trên thẻ là `figures`, `prescription`, `summary` của cùng bản lời khuyên mà tin
  * Telegram buổi sáng dựng từ đó, nên số trên thẻ và chữ tin luôn khớp. Thứ tự: cảnh báo, hàng `h2`, bộ chọn khung,
- * headline, bản lùi, dải an toàn, Strain đã đạt (khung chiều), các phần hoặc tổng kết ngày, chân thẻ.
+ * headline, bản lùi, dải an toàn, nhận định AI (docs/design/advice-insight.md), Strain đã đạt (khung chiều), các phần
+ * hoặc tổng kết ngày, chân thẻ.
  */
 
 const TITLE_ID = "khuyen-nghi-tieu-de";
@@ -52,6 +56,9 @@ export interface AdviceCardProps {
   today: string;
   /** Tham số giữ lại khi đổi khung, ví dụ `kich-ban`. */
   keep?: Record<string, string>;
+  /** Cài đặt AI đọc cùng lúc dựng trang; `null` khi không đọc được thì không có khối AI. */
+  aiSettings?: AiSettings | null;
+  scenario?: MockScenario;
   className?: string;
 }
 
@@ -152,12 +159,13 @@ function SafetyStrip({ advice }: { advice: DayAdvice }) {
   );
 }
 
-export function AdviceCard({ advice, data, viewedDate, today, keep, className }: AdviceCardProps) {
+export function AdviceCard({ advice, data, viewedDate, today, keep, aiSettings = null, scenario, className }: AdviceCardProps) {
   const heading = adviceHeading(advice, viewedDate, today);
   const alert = buildAlertBlock(advice.alerts);
   const fallback = fallbackNotice(advice, data.scores.recovery, data.updatedAt, today);
   const { prescription } = advice;
   const { zoneGuidance, checklist } = data.recommendation.facts;
+  const plan = insightPlan(advice, aiSettings, today);
   const zoneLine = morningZoneLine(advice, zoneGuidance, viewedDate, fallback !== null, checklist);
 
   return (
@@ -169,58 +177,66 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, className }:
       aria-labelledby={TITLE_ID}
       className={cn("min-w-0", className)}
     >
-      <Card>
-        {alert ? <AlertNotice block={alert} /> : null}
-        <CardHeader data-part="header" className="items-center">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 id={TITLE_ID} className="min-w-0 text-footnote font-semibold text-text-muted">
-              {heading.title}
-            </h2>
-            {heading.caption ? <p className="text-caption text-text-subtle">{heading.caption}</p> : null}
-          </div>
-          <HeaderBadge data={data} />
-        </CardHeader>
-        {showsWindowSwitch(advice, today) ? <AdviceWindowSwitch advice={advice} keep={keep} /> : null}
-        <div className="flex min-w-0 animate-fade-in flex-col gap-3" key={`${advice.date}-${advice.window}`}>
-          <p data-part="headline" className="text-headline text-text">
-            {advice.headline}
-          </p>
-          {fallback ? <FallbackBlock notice={fallback} /> : null}
-          <SafetyStrip advice={advice} />
-          {advice.window === "training" && prescription ? <StrainSoFar prescription={prescription} /> : null}
-          {advice.sections.length > 0 ? (
-            <div className="flex min-w-0 flex-col">
-              {advice.sections.map((section, index) => (
-                <AdviceSection
-                  key={section.kind}
-                  section={section}
-                  first={index === 0}
-                  lines={
-                    section.kind === "training" && zoneLine !== null
-                      ? [...visibleSectionLines(section, advice), zoneLine]
-                      : visibleSectionLines(section, advice)
-                  }
-                  lead={
-                    section.kind === "training" && prescription ? (
-                      <TrainingPrescription prescription={prescription} window={advice.window} />
-                    ) : undefined
-                  }
-                />
-              ))}
+      <AdviceInsightProvider
+        key={`${advice.date}-${advice.window}`}
+        plan={plan}
+        date={advice.date}
+        window={advice.window}
+        scenario={scenario}
+      >
+        <Card>
+          {alert ? <AlertNotice block={alert} /> : null}
+          <CardHeader data-part="header" className="items-center">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 id={TITLE_ID} tabIndex={-1} className="min-w-0 rounded-xs text-footnote font-semibold text-text-muted">
+                {heading.title}
+              </h2>
+              {heading.caption ? <p className="text-caption text-text-subtle">{heading.caption}</p> : null}
             </div>
-          ) : null}
-          {advice.summary ? (
-            <EveningSummary summary={advice.summary} day={summaryDayOf(advice.date, viewedDate, today)} />
-          ) : null}
-        </div>
-        <p
-          data-part="source"
-          className="flex flex-wrap justify-between gap-x-2 gap-y-1 border-t border-border pt-2.5 text-caption text-text-subtle"
-        >
-          <span>{sourceLabel(advice, today)}</span>
-          <span>Không thay lời khuyên của bác sĩ</span>
-        </p>
-      </Card>
+            <HeaderBadge data={data} />
+          </CardHeader>
+          {showsWindowSwitch(advice, today) ? <AdviceWindowSwitch advice={advice} keep={keep} /> : null}
+          <div className="flex min-w-0 animate-fade-in flex-col gap-3" key={`${advice.date}-${advice.window}`}>
+            <AdviceHeadline>{advice.headline}</AdviceHeadline>
+            {fallback ? <FallbackBlock notice={fallback} /> : null}
+            <SafetyStrip advice={advice} />
+            <AdviceInsightBlock />
+            {advice.window === "training" && prescription ? <StrainSoFar prescription={prescription} /> : null}
+            {advice.sections.length > 0 ? (
+              <div className="flex min-w-0 flex-col">
+                {advice.sections.map((section, index) => (
+                  <AdviceSection
+                    key={section.kind}
+                    section={section}
+                    first={index === 0}
+                    lines={
+                      section.kind === "training" && zoneLine !== null
+                        ? [...visibleSectionLines(section, advice), zoneLine]
+                        : visibleSectionLines(section, advice)
+                    }
+                    lead={
+                      section.kind === "training" && prescription ? (
+                        <TrainingPrescription prescription={prescription} window={advice.window} />
+                      ) : undefined
+                    }
+                  />
+                ))}
+              </div>
+            ) : null}
+            {advice.summary ? (
+              <EveningSummary summary={advice.summary} day={summaryDayOf(advice.date, viewedDate, today)} />
+            ) : null}
+          </div>
+          {showsAiInvite(advice, aiSettings, today) ? <AdviceAiInvite headingId={TITLE_ID} /> : null}
+          <p
+            data-part="source"
+            className="flex flex-wrap justify-between gap-x-2 gap-y-1 border-t border-border pt-2.5 text-caption text-text-subtle"
+          >
+            <AdviceSourceLabel source={advice.source} generatedAt={advice.generatedAt} today={today} />
+            <span>Không thay lời khuyên của bác sĩ</span>
+          </p>
+        </Card>
+      </AdviceInsightProvider>
     </section>
   );
 }

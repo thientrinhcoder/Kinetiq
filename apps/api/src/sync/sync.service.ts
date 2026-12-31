@@ -1,7 +1,7 @@
 import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { SyncStatusSchema, type SyncRequest, type SyncRun, type SyncStatus } from "@kinetiq/contracts";
 import { sourceConnections, syncRuns, type UserTransaction } from "@kinetiq/db";
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, ne, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { ApiException } from "../common/api-exception.js";
 import { UserContextService, type UserContextSession } from "../database/user-context.service.js";
@@ -88,13 +88,20 @@ export class SyncService {
       const [latest] = await tx
         .select(runColumns)
         .from(syncRuns)
-        .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source), ne(syncRuns.trigger, "backfill")))
+        .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source), notInArray(syncRuns.trigger, ["backfill", "history"])))
         .orderBy(desc(syncRuns.requestedAt), desc(syncRuns.createdAt))
         .limit(1);
       const [succeeded] = await tx
         .select({ at: sql<Date | null>`max(${syncRuns.finishedAt})`.mapWith(syncRuns.finishedAt) })
         .from(syncRuns)
-        .where(and(eq(syncRuns.userId, userId), eq(syncRuns.source, source), eq(syncRuns.status, "succeeded")));
+        .where(
+          and(
+            eq(syncRuns.userId, userId),
+            eq(syncRuns.source, source),
+            eq(syncRuns.status, "succeeded"),
+            ne(syncRuns.trigger, "history"),
+          ),
+        );
       return SyncStatusSchema.parse({
         source,
         latestRun: latest ? toSyncRun(latest, cooldown) : null,

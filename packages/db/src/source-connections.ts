@@ -1,6 +1,6 @@
 // Trạng thái kết nối nguồn trong `source_connections` (không giải mã key): đọc, ghi kết quả kiểm tra,
 // chuyển `needs_reauth`, xoá. Gọi bên trong `withUserContext` của chính người sở hữu kết nối.
-import { and, eq, max, sql } from "drizzle-orm";
+import { and, eq, max, ne, sql } from "drizzle-orm";
 import {
   connectionStatuses,
   sourceConnections,
@@ -16,7 +16,7 @@ export interface SourceConnectionState {
   status: ConnectionStatus;
   lastCheckedAt: Date | null;
   lastErrorCode: SourceErrorCodeValue | null;
-  /** Lần đồng bộ thành công gần nhất (`sync_runs.finished_at`), null khi chưa có. */
+  /** Lần đồng bộ thành công gần nhất (`sync_runs.finished_at`, trừ khúc nạp lịch sử cũ), null khi chưa có. */
   lastSyncedAt: Date | null;
   /** IV của key đang lưu; đổi mỗi lần lưu key, dùng để biết key có bị thay giữa hai transaction. */
   keyIv: Buffer;
@@ -63,7 +63,14 @@ export async function readSourceConnectionState(
   const [synced] = await tx
     .select({ at: max(syncRuns.finishedAt) })
     .from(syncRuns)
-    .where(and(eq(syncRuns.userId, ref.userId), eq(syncRuns.source, ref.source), eq(syncRuns.status, "succeeded")));
+    .where(
+      and(
+        eq(syncRuns.userId, ref.userId),
+        eq(syncRuns.source, ref.source),
+        eq(syncRuns.status, "succeeded"),
+        ne(syncRuns.trigger, "history"),
+      ),
+    );
   return {
     status: asStatus(row.status),
     lastCheckedAt: row.lastCheckedAt,

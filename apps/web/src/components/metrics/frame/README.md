@@ -63,10 +63,10 @@ chi tiết bằng `MetricsDetailsSection`. Mục Xu hướng:
 
 ## Tham số URL (`@/lib/metrics`)
 
-- `resolveScreenParams(pathname, searchParams, today)` trả `{ kind: "ok", date, range }` hoặc
+- `resolveScreenParams(pathname, searchParams, today)` trả `{ kind: "ok", date, range, bucket }` hoặc
   `{ kind: "redirect", href }`. `?ngay=` sai dạng, không có trên lịch, lặp, hoặc ở tương lai: chuyển hướng về route
-  không có `?ngay=`, giữ `?khoang=` hợp lệ. `?khoang=` lạ về 30, không chuyển hướng.
-- `screenHref(pathname, { date, today, range })` dựng liên kết giữ tham số: bỏ `?ngay=` khi là hôm nay, bỏ `?khoang=` khi là 30.
+  không có `?ngay=`, giữ `?khoang=` hợp lệ. `?khoang=` lạ về 30, không chuyển hướng. `?ky=` không hợp khoảng thì bỏ (`bucket` trống, tự chọn).
+- `screenHref(pathname, { date, today, range, bucket })` dựng liên kết giữ tham số: bỏ `?ngay=` khi là hôm nay, bỏ `?khoang=` khi là 30.
   Dùng cho liên kết từ Hôm nay vào màn và giữa các màn.
 
 ## Lưu ý

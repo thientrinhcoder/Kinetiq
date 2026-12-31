@@ -1,4 +1,4 @@
-import type { ScoreCalibration, TrendRange } from "@kinetiq/contracts";
+import type { ScoreCalibration, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricTrends } from "@/lib/metrics/load-metrics";
@@ -8,13 +8,15 @@ interface SleepTrendCardsProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   calibration: ScoreCalibration;
   scenario?: MockScenario;
 }
 
 /** Sáu thẻ xu hướng cùng một khoảng, kết thúc ở ngày đang xem; một chỉ số lỗi thì chỉ thẻ đó báo lỗi. */
-export async function SleepTrendCards({ date, today, range, calibration, scenario }: SleepTrendCardsProps) {
-  const results = await loadMetricTrends({ metrics: SLEEP_TREND_METRICS, range, end: date }, { scenario });
+export async function SleepTrendCards({ date, today, range, bucket, calibration, scenario }: SleepTrendCardsProps) {
+  const results = await loadMetricTrends({ metrics: SLEEP_TREND_METRICS, range, bucket, end: date }, { scenario });
   return (
     <>
       {results.map((result) =>
