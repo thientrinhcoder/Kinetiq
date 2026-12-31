@@ -8,13 +8,15 @@ import {
   type EveningSummary,
   type Recommendation,
 } from "@kinetiq/contracts";
-import { agentProfiles, dailyMetrics, journalDays, profiles, scores, sourceHrProfiles, type UserTransaction } from "@kinetiq/db";
+import type { InsightInput } from "@kinetiq/agent";
+import { agentProfiles, dailyMetrics, journalDays, profiles, scores, readSickDates, sourceHrProfiles, type UserTransaction } from "@kinetiq/db";
 import {
   ALGO_VERSION,
   buildAdvice,
   habitImpacts,
   pickAlgoVersion,
   resolveHrMax,
+  strainCapOf,
   sumHrZones,
   type AdviceEveningInput,
   type HrZonesInput,
@@ -117,6 +119,17 @@ export async function readTrainingLimits(tx: UserTransaction, userId: string, da
   const birthYear = row?.birthYear ?? null;
   const { profile, version } = await readSafetyProfileVersioned(tx, userId);
   return { profile, version, age: minimumAge(date, birthYear), hrZones: await readHrZonesInput(tx, userId, date, birthYear, restingMu) };
+}
+
+/** Việc của riêng hôm nay siết buổi tập AI soạn: nhật ký ghi ốm, và Strain đã chạm trần của hồ sơ an toàn. */
+export type DayLimitFlags = Pick<InsightInput["limits"], "sick" | "strainCapReached">;
+
+/** Đọc thẳng nhật ký, vì bản sáng đã lưu không biết người dùng ghi ốm về sau. Chưa có `facts` thì chưa xét Strain. */
+export async function readDayLimitFlags(tx: UserTransaction, userId: string, date: string, facts: DayFacts | null): Promise<DayLimitFlags> {
+  const sick = (await readSickDates(tx, userId, date, date)).has(date);
+  const cap = strainCapOf(await readSafetyProfile(tx, userId));
+  const strain = facts?.scoreDay.strain.value ?? null;
+  return { sick, strainCapReached: cap !== null && strain !== null && strain >= cap };
 }
 
 /** Hồi phục và HRV gần nhất trước `date` (bản lùi khi đêm qua chưa có Hồi phục); `null` khi 14 ngày qua không có. */

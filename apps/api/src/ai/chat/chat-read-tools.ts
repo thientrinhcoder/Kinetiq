@@ -4,6 +4,7 @@ import { todayOnlyRules, type ChatTool } from "@kinetiq/agent";
 import {
   JOURNAL_UNIT_LABELS,
   METRIC_CATALOG,
+  insightUsesHistory,
   trendMetricCodes,
   type AdviceFigure,
   type JournalDay,
@@ -436,7 +437,7 @@ export function buildReadTools(services: ReadToolServices, ctx: ChatToolContext)
         // Cùng định nghĩa "lịch sử" với nhận định: nền, hôm qua, tuần, nợ ngủ, tải và thói quen bị bỏ khi chưa cho đọc.
         const shown = historyAllowed ? advice : todayOnlyRules(advice);
         // Thẻ Hôm nay hiện buổi tập AI soạn thay kê bài của luật, nên trợ lý cũng đọc đúng buổi đó.
-        const insight = advice.insight && (historyAllowed || advice.insight.historyDays === 0) ? advice.insight : null;
+        const insight = advice.insight && (historyAllowed || !insightUsesHistory(advice.insight)) ? advice.insight : null;
         const workout = insight?.workout;
         const prescription = workout ? workout.prescription : advice.prescription;
         const summary = historyAllowed ? advice.summary : null;

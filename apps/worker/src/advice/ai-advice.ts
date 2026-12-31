@@ -5,6 +5,7 @@
 import {
   AI_CONSENT_VERSION,
   DayAdviceSchema,
+  insightUsesHistory,
   type AdviceAiStatus,
   type AdviceWindow,
   type DayAdvice,
@@ -39,7 +40,7 @@ import {
 import { eq } from "drizzle-orm";
 import { readAiAccess, type AiAccess, type AiAccessDenied } from "../ai/ai-access.js";
 import { readStoredAdvice, restoreRules, saveAdvice, type StoredAdvice } from "./advice-store.js";
-import { buildDayAdvice, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
+import { buildDayAdvice, readDayLimitFlags, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
 import { readDayFacts, type DayFacts } from "./day-facts.js";
 import { readInsightHistory } from "./insight-history.js";
 import { buildInsightInput, insightConfigHash, insightDataHash } from "./insight-input.js";
@@ -127,7 +128,8 @@ export async function readAdviceBase(tx: UserTransaction, userId: string, reques
 async function readAiState(tx: UserTransaction, userId: string, today: string, base: AdviceBase, deps: AiAdviceDeps): Promise<AiState> {
   const settings = await readAiSettings(tx, userId);
   const access = await readAiAccess(tx, userId, deps);
-  const dataHash = insightDataHash(base.rules, base.facts, base.dataStatus === "ready", base.profileVersion);
+  const flags = await readDayLimitFlags(tx, userId, base.rules.date, base.facts);
+  const dataHash = insightDataHash(base.rules, base.facts, base.dataStatus === "ready", base.profileVersion, flags);
   if (!access.ok) return { settings, access, blocked: DENIED_STATUS[access.reason], configHash: null, dataHash };
   const used = await readAiUsageCount(tx, { userId, day: today, kind: "advice" });
   return {
@@ -143,7 +145,7 @@ async function readAiState(tx: UserTransaction, userId: string, today: string, b
 function storedInsightValid({ stored }: AdviceBase, ai: AiState, current: boolean): boolean {
   if (stored?.advice.source !== "llm" || !stored.advice.insight || !stored.inputHash) return false;
   const consent = effectiveAiConsent(ai.settings, AI_CONSENT_VERSION);
-  if (!consent.processing || (stored.advice.insight.historyDays > 0 && !consent.history)) return false;
+  if (!consent.processing || (insightUsesHistory(stored.advice.insight) && !consent.history)) return false;
   const [data, config] = stored.inputHash.split(":");
   return data === ai.dataHash && (!current || ai.configHash === null || config === ai.configHash);
 }
@@ -228,7 +230,8 @@ async function openInsight(
   const { date } = base.rules;
   const facts = base.facts ?? (await readDayFacts(tx, userId, date));
   const history = ai.access.historyAllowed ? await readInsightHistory(tx, userId, date) : null;
-  const limits = await readTrainingLimits(tx, userId, date, facts.recommendInput.baselines.restingHr.mu);
+  const training = await readTrainingLimits(tx, userId, date, facts.recommendInput.baselines.restingHr.mu);
+  const limits = { ...training, ...(await readDayLimitFlags(tx, userId, date, facts)) };
   return {
     input: buildInsightInput(base.rules, facts, ai.settings, ai.access.historyAllowed, history, limits),
     credentials: ai.access.credentials,

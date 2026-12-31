@@ -14,6 +14,7 @@ import {
   strainCapOf,
   type HrZonesInput,
   type SafetyProfile,
+  type SafetyResult,
 } from "@kinetiq/scoring";
 
 /** Môn mô hình được chọn: mã môn của nguồn, thêm giãn cơ. */
@@ -50,6 +51,10 @@ export interface WorkoutLimits {
   profile: SafetyProfile;
   age: number | null;
   hrZones: HrZonesInput;
+  /** Người dùng ghi "Ốm / mệt" trong nhật ký hôm nay; không sinh cảnh báo nào nên phải đi riêng. */
+  sick: boolean;
+  /** Strain hôm nay đã chạm trần của hồ sơ an toàn. */
+  strainCapReached: boolean;
 }
 
 export interface WorkoutBounds {
@@ -57,6 +62,8 @@ export interface WorkoutBounds {
   maxMinutes: number;
   maxRpe: number;
   sports: WorkoutSport[];
+  /** Hôm nay chỉ được nghỉ, đi bộ hay giãn cơ. */
+  restLevel: boolean;
 }
 
 /** Lựa chọn của mô hình. */
@@ -67,9 +74,14 @@ export interface WorkoutChoice {
   maxMinutes: number;
 }
 
-/** Số đo đang có dấu hiệu ốm hay mức khuyên đi khám: chỉ được vận động nhẹ hoặc nghỉ. */
-export const isUnwellDay = (rules: Pick<DayAdvice, "alerts">): boolean =>
-  rules.alerts.some((a) => a.code === "illness" || (SEE_DOCTOR_ALERT_CODES as readonly string[]).includes(a.code));
+const REST_ALERTS: readonly string[] = ["illness", "resp_high", "hrv_low_streak", "rhr_high_streak", ...SEE_DOCTOR_ALERT_CODES];
+/** Nhật ký ghi ốm, hay số đo ở mức mà bản luật chỉ kê nghỉ (§10.2): AI cũng chỉ được cho nghỉ hoặc vận động rất nhẹ. */
+export const isUnwellDay = (rules: Pick<DayAdvice, "alerts">, limits: Pick<WorkoutLimits, "sick">): boolean =>
+  limits.sick || rules.alerts.some((a) => REST_ALERTS.includes(a.code));
+
+/** Ghi chú an toàn của hồ sơ, cho mọi khung: bản luật của khung tối không mang ghi chú. */
+export const profileNotes = (limits: WorkoutLimits): SafetyResult["applied"] =>
+  applySafety(prescriptionOf({ sport: "walking", zone: 1, minMinutes: 10, maxMinutes: 10 }, limits), limits.profile, limits.age, limits.hrZones).applied;
 
 function prescriptionOf({ sport, zone, minMinutes, maxMinutes }: WorkoutChoice, limits: WorkoutLimits): TrainingPrescription {
   const code = sport === "stretching" ? null : sport;
@@ -98,13 +110,16 @@ function withinProfile(choice: WorkoutChoice, limits: WorkoutLimits): TrainingPr
 export function workoutBounds(rules: Pick<DayAdvice, "alerts">, limits: WorkoutLimits): WorkoutBounds {
   const probe = (sport: WorkoutSport, zone: number): boolean => withinProfile({ sport, zone, minMinutes: 30, maxMinutes: 30 }, limits) !== null;
   const zones = [5, 4, 3, 2, 1];
-  const maxZone = isUnwellDay(rules) ? PRESCRIPTION.rest.zone : (zones.find((z) => probe("cycling", z)) ?? 1);
-  const maxMinutes = isUnwellDay(rules) ? PRESCRIPTION.rest.duration.max : strainCapOf(limits.profile) === null ? MAX_MINUTES : CAPPED_MAX_MINUTES;
+  const restLevel = isUnwellDay(rules, limits) || limits.strainCapReached;
+  const maxZone = restLevel ? PRESCRIPTION.rest.zone : (zones.find((z) => probe("cycling", z)) ?? 1);
+  const maxMinutes = restLevel ? PRESCRIPTION.rest.duration.max : strainCapOf(limits.profile) === null ? MAX_MINUTES : CAPPED_MAX_MINUTES;
+  const allowed: readonly WorkoutSport[] = limits.strainCapReached ? ["stretching"] : restLevel ? ["walking", "stretching"] : WORKOUT_SPORTS;
   return {
     maxZone,
     maxMinutes,
     maxRpe: RPE_BY_ZONE[maxZone as keyof typeof RPE_BY_ZONE].max,
-    sports: WORKOUT_SPORTS.filter((s) => probe(s, 1)),
+    sports: allowed.filter((s) => probe(s, 1)),
+    restLevel,
   };
 }
 

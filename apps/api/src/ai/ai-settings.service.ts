@@ -111,7 +111,7 @@ export class AiSettingsService {
       await saveAiConsent(tx, userId, consent);
       if (!consent.processing || !consent.history) {
         const written = and(eq(recommendations.userId, userId), eq(recommendations.source, "llm"));
-        const fromHistory = sql`(${recommendations.payload} -> 'insight' ->> 'historyDays')::int > 0`;
+        const fromHistory = sql`coalesce((${recommendations.payload} -> 'insight' ->> 'historyAllowed')::boolean, (${recommendations.payload} -> 'insight' ->> 'historyDays')::int > 0)`;
         await tx.delete(recommendations).where(consent.processing ? and(written, fromHistory) : written);
       }
       return readSettings(tx, userId);

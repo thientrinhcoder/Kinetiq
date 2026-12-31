@@ -7,7 +7,7 @@ import { insightNumbers, insightPayload, writeInsight, type InsightInput } from 
 
 const inputOf = (rules: DayAdvice): InsightInput => ({
   rules,
-  limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: [100, 119, 138, 151, 169] } },
+  limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: [100, 119, 138, 151, 169] }, sick: false, strainCapReached: false },
   trainingGoal: "Biohacking",
   usualSport: "chạy bộ",
   day: [],
@@ -255,5 +255,42 @@ describe("dữ liệu gửi đi khi chưa cho đọc lịch sử", () => {
   it("cho đọc lịch sử: các số đó được gửi", () => {
     const text = JSON.stringify(insightPayload(inputFor({}, true)));
     for (const figure of ["18,2", "1g33p", "55,4", "144/150", "thường ngày"]) expect(text).toContain(figure);
+  });
+});
+
+describe("giới hạn của riêng hôm nay", () => {
+  const written = async (input: InsightInput, extra: object = {}) => {
+    const result = await writeInsight(input, clientOf(async () => outputOf(input.rules, extra)));
+    return result.ok ? "ok" : result.reason;
+  };
+  const withLimits = (limits: Partial<InsightInput["limits"]>, rules = fixtureMorningAdvice()): InsightInput => {
+    const input = inputOf(rules);
+    return { ...input, limits: { ...input.limits, ...limits } };
+  };
+  const walk = { ...WORKOUT, sport: "walking", zone: 1, minMinutes: 10, maxMinutes: 15, steps: ["Đi bộ chậm 15 phút"], reason: "Cơ thể cần nghỉ." };
+
+  it("nhật ký ghi ốm: chỉ nhận đi bộ nhẹ hoặc nghỉ, báo cho mô hình, giữ câu mở đầu của luật", async () => {
+    const input = withLimits({ sick: true });
+    expect(insightPayload(input)).toMatchObject({ coDauHieuOm: true, gioiHanBuoiTap: { vungTimToiDa: 1 } });
+    expect(await written(input)).toBe("unsafe");
+    expect(await written(input, { workout: walk })).toBe("ok");
+    expect(await written(input, { workout: { ...walk, rest: true, steps: ["Chạy bộ 5 km"] } })).toBe("unsafe");
+  });
+
+  it("Strain đã chạm trần của hồ sơ: chỉ còn giãn cơ hoặc nghỉ", async () => {
+    const input = withLimits({ strainCapReached: true });
+    expect(await written(input, { workout: walk })).toBe("unsafe");
+    expect(await written(input, { workout: { ...walk, sport: "stretching", steps: ["Giãn cơ 10 phút"] } })).toBe("ok");
+  });
+
+  it("khung tối không mang ghi chú nhưng hồ sơ vẫn được gửi và kiểm", async () => {
+    const evening: DayAdvice = { ...fixtureMorningAdvice(), window: "evening", sections: [], safety: [], prescription: null };
+    const input = withLimits({ profile: { ...DEFAULT_AGENT_PROFILE, pregnant: true } }, evening);
+    expect((insightPayload(input).thamKhaoTuCongThuc as { anToan: string[] }).anToan).not.toHaveLength(0);
+    expect(await written(input, { actions: ["Xông hơi 15 phút trước khi ngủ."] })).toBe("unsafe");
+  });
+
+  it("lý do buổi tập nêu số đo bịa thì loại", async () => {
+    expect(await written(inputOf(fixtureMorningAdvice()), { workout: { ...WORKOUT, reason: "Hồi phục 31% nên tập nhẹ." } })).toBe("unknown_number");
   });
 });

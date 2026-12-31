@@ -21,6 +21,11 @@ export function isArticle(n: FoundNumber, after: string): boolean {
   return raw.startsWith("năm") && /^\s+(?:nay|qua|ngoái|trước)/u.test(after);
 }
 
+const PART = /^\s*(?:hiệp|set|vòng|rep|bước|phần|việc|điều|lý do|yếu tố|động tác|bài|chặng)(?!\p{L})/iu;
+/** Số đếm phần của bài hay của câu (`4 hiệp`, `chia ba phần`, `ở hiệp 3`), không phải số đo. */
+export const isStructure = (n: FoundNumber, before: string, after: string): boolean =>
+  n.unit === null && n.value <= 40 && (PART.test(after) || /(?:hiệp|set|vòng|bước)\s*$/iu.test(before));
+
 const NEGATION = word("không|đừng|tránh|chưa|chẳng|chớ|hạn chế|thay|bỏ|giảm|dừng|ngừng|nghỉ|kiêng");
 const AVOIDING = "tránh|bỏ|né|hạn chế|giảm|dừng|ngừng|nghỉ|kiêng|ngại|ngần ngại|sợ|lo|quên|chần chừ|do dự|trì hoãn|lỡ|thay";
 /** Phủ định của phủ định là lời thúc: `đừng ngại`, `đừng bỏ`, `không có lý do gì để tránh`, `không chỉ`. */

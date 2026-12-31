@@ -6,7 +6,7 @@ import { DEFAULT_AGENT_PROFILE, type AdviceFigure, type AdviceWindow, type DayAd
 import { INSIGHT_PROMPT_VERSION, insightPayload, isUnwellDay, redactGoal, type AiCredentials, type InsightHistory, type InsightInput } from "@kinetiq/agent";
 import type { AiSettingsRow } from "@kinetiq/db";
 import { capitalize, fmt1, fmtDuration, fmtInt, sportLabel, TRAINING_GOAL_LABELS } from "@kinetiq/scoring";
-import type { TrainingLimits } from "./day-advice.js";
+import type { DayLimitFlags } from "./day-advice.js";
 import type { DayFacts } from "./day-facts.js";
 import { baselineMean } from "./tile-baseline.js";
 
@@ -95,7 +95,7 @@ export function buildInsightInput(
   settings: Pick<AiSettingsRow, "goal" | "addressForm">,
   historyAllowed: boolean,
   history: InsightHistory | null,
-  limits: Pick<TrainingLimits, "profile" | "age" | "hrZones">,
+  limits: InsightInput["limits"],
 ): InsightInput {
   const { trainingGoal, topSport28d } = facts.recommendInput;
   return {
@@ -114,10 +114,12 @@ export function buildInsightInput(
 }
 
 /** Vân tay chỉ xét số liệu; đổi hồ sơ an toàn đã có `profileVersion`. */
-const NO_LIMITS: Pick<TrainingLimits, "profile" | "age" | "hrZones"> = {
+const NO_LIMITS: InsightInput["limits"] = {
   profile: DEFAULT_AGENT_PROFILE,
   age: null,
   hrZones: { restingHrBpm: null, hrMaxBpm: 1, zoneFloorsBpm: null },
+  sick: false,
+  strainCapReached: false,
 };
 
 const sha = (value: unknown): string => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
@@ -126,12 +128,12 @@ const sha = (value: unknown): string => createHash("sha256").update(JSON.stringi
  * Vân tay số liệu: đổi là nhận định cũ không còn đúng. Bản sáng đủ dữ liệu giữ cố định cả ngày nên chỉ phụ thuộc ngày,
  * phiên bản hồ sơ an toàn và việc có dấu hiệu ốm hay không. Luôn tính trên dữ liệu đầy đủ; quyền đọc lịch sử nằm ở `insightConfigHash`.
  */
-export function insightDataHash(rules: DayAdvice, facts: DayFacts | null, ready: boolean, profileVersion: string | null): string {
+export function insightDataHash(rules: DayAdvice, facts: DayFacts | null, ready: boolean, profileVersion: string | null, flags: DayLimitFlags): string {
   const base = { prompt: INSIGHT_PROMPT_VERSION, date: rules.date, window: rules.window };
-  if (rules.window === "morning" && ready) return sha({ ...base, ready, profileVersion, unwell: isUnwellDay(rules) });
+  if (rules.window === "morning" && ready) return sha({ ...base, ready, profileVersion, unwell: isUnwellDay(rules, flags) });
   if (facts === null) throw new Error("Vân tay nhận định cần dữ kiện của ngày");
   const { thamKhaoTuCongThuc, mucTieuTheLuc, trongNgay } = insightPayload(buildInsightInput(rules, facts, { goal: null, addressForm: "ban" }, true, null, NO_LIMITS));
-  return sha({ ...base, profileVersion, thamKhaoTuCongThuc, mucTieuTheLuc, trongNgay, alerts: rules.alerts.map((a) => a.code) });
+  return sha({ ...base, profileVersion, ...flags, thamKhaoTuCongThuc, mucTieuTheLuc, trongNgay, alerts: rules.alerts.map((a) => a.code) });
 }
 
 /** Vân tay lựa chọn của người dùng: hãng, mô hình, quyền đọc lịch sử, mục tiêu, xưng hô. */

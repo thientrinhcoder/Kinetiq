@@ -36,7 +36,7 @@ const rules = { window: "evening", headline: "Còn 3,0 Strain nữa", sections: 
 const pending: Pending = {
   input: {
     rules,
-    limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: null } },
+    limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: null }, sick: false, strainCapReached: false },
     trainingGoal: "Biohacking",
     usualSport: null,
     day: [],

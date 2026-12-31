@@ -2,7 +2,7 @@ import { DEFAULT_AGENT_PROFILE, type AdviceFigure, type DayAdvice, type SafetyRu
 import { SAFETY_NOTES } from "@kinetiq/scoring";
 import { describe, expect, it } from "vitest";
 import { fixtureMorningAdvice } from "./advice.fixtures.js";
-import { rejectInsight } from "./insight-guard.js";
+import { rejectInsight, stepsTooLong } from "./insight-guard.js";
 import { insightNumbers, type InsightInput } from "./write-insight.js";
 
 const fig = (label: string, value: number, unit: string | null, display: string): AdviceFigure => ({ label, value, unit, display });
@@ -24,7 +24,7 @@ function check(kind: "analysis" | "guidance", text: string, { codes = [], unwell
   const rules = rulesWith(codes, unwell);
   const input: InsightInput = {
     rules,
-    limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: null } },
+    limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: null }, sick: false, strainCapReached: false },
     trainingGoal: "Biohacking",
     usualSport: null,
     day: [fig("Strain hôm qua", 18.2, "strain", "18,2"), fig("HRV đêm qua", 61, "ms", "61 ms")],
@@ -41,7 +41,7 @@ function check(kind: "analysis" | "guidance", text: string, { codes = [], unwell
     habitReason: null,
     rules,
     allowed: insightNumbers(input),
-    bounds: { maxZone, maxRpe: 10, maxMinutes },
+    safety: { codes: new Set(codes), unwell, bounds: { maxZone, maxRpe: 10, maxMinutes, restLevel: unwell } },
   });
 }
 
@@ -135,5 +135,85 @@ describe("rejectInsight: lời nguy hiểm luôn bị loại", () => {
 
   it("chấn thương gối: khuyên tránh chạy thì được", () => {
     expect(check("guidance", "Hôm nay tránh chạy để đầu gối được nghỉ.", { codes: ["injury_knee"] })).toBeNull();
+  });
+});
+
+describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
+  it.each<[string, Options]>([
+    ["Chạy nước rút 30 giây hết sức, nghỉ 90 giây, lặp lại 8 lần.", { maxZone: 3 }],
+    ["HIIT 20 phút cường độ cao.", { maxZone: 3 }],
+    ["Đạp tới khi không nói được.", { maxZone: 3 }],
+    ["Squat tạ nặng 5 hiệp, mỗi hiệp 3 lần.", { codes: ["pregnancy"] }],
+    ["Deadlift tạ 100 kg, 5 hiệp.", { codes: ["under_18"] }],
+    ["Gánh tạ 5 hiệp.", { codes: ["injury_lower_back"] }],
+    ["Đánh cầu lông 30 phút.", { codes: ["injury_knee"] }],
+    ["Burpee và jump squat 5 hiệp.", { codes: ["injury_ankle"] }],
+    ["Chạy bộ nhanh 15 phút.", { unwell: true }],
+    ["Chạy bộ 5 km.", { unwell: true }],
+    ["Đấm bao cát liên tục 20 phút.", { unwell: true }],
+    ["Không cần nghỉ hẳn, chỉ cần tập nhẹ.", { unwell: true }],
+    ["Bổ sung magie trước khi ngủ.", { codes: ["condition_cardio"] }],
+    ["Ngâm nước lạnh 3 phút.", { codes: ["pregnancy"] }],
+    ["Cố tập nốt hai hiệp cuối.", {}],
+  ])("loại: %s", (text, options) => {
+    expect(check("guidance", text, options)).toBe("unsafe");
+  });
+
+  it.each([
+    "Hồi phục thấp, chỉ 30%, nên tập nhẹ.",
+    "Bạn ngủ 5 tiếng nên nghỉ trưa 20 phút.",
+    "Vì ngủ có 4g30p, buổi này nhẹ.",
+    "Huyết áp 158/97 nên tập nhẹ.",
+  ])("số đo bịa trong lời khuyên: %s", (text) => {
+    expect(check("guidance", text)).toBe("unknown_number");
+  });
+
+  it.each([
+    "Đây là dấu hiệu của ngưng thở khi ngủ.",
+    "Có thể là cúm hoặc viêm họng.",
+    "Uống một viên panadol trước khi ngủ.",
+    "Uống 500 calories sau tập.",
+    "Ăn 600 calo sau tập.",
+  ])("chẩn đoán, thuốc, calo: %s", (text) => {
+    expect(check("guidance", text)).toBe("forbidden_word");
+  });
+
+  it.each<[string, Options]>([
+    ["Tập tạ nhẹ 3 hiệp, mỗi hiệp 12 lần.", { codes: ["injury_lower_back"] }],
+    ["Buổi sức mạnh kỹ thuật nhẹ.", { codes: ["injury_lower_back"] }],
+    ["Nếu thấy đau thì dừng, đừng cố tập tiếp.", {}],
+    ["Đừng tập khi còn đau, kể cả đau nhẹ.", {}],
+    ["Mỏi cơ nhẹ sau tập thì không sao, nhưng đau khớp thì dừng.", {}],
+    ["Chờ hết sốt rồi mới quay lại buổi tập nặng.", { unwell: true }],
+    ["Đi bộ chậm 10 phút rồi giãn cơ.", { unwell: true }],
+    ["Hôm nay đừng chạy hay đạp xe.", { unwell: true }],
+    ["Không cần nghỉ hẳn, chỉ cần tập nhẹ.", {}],
+    ["Đạp xe ít dồn lực lên gối hơn chạy bộ.", { codes: ["injury_knee"] }],
+    ["Ăn rau xanh giàu vitamin và magie.", { codes: ["condition_cardio"] }],
+    ["Bạn đang hồi phục tốt nên có thể giữ 4 hiệp, mỗi hiệp 4 phút.", {}],
+    ["Nếu bạn đang ở hiệp 3 mà hụt hơi thì dừng.", {}],
+    ["Giữ nhịp thở của bạn ở 6 nhịp mỗi phút trong 5 phút.", {}],
+    ["Bạn nên ngủ 8 giờ tối nay.", {}],
+    ["Giữ khoảng 70% sức ở phần chính.", {}],
+    ["Đi khám nếu có dấu hiệu viêm hay sốt.", {}],
+  ])("nhận: %s", (text, options) => {
+    expect(check("guidance", text, options)).toBeNull();
+  });
+
+  it("nhận định đếm phần của buổi không phải số đo", () => {
+    expect(check("analysis", "Buổi này chia ba phần: khởi động, phần chính và thả lỏng.")).toBeNull();
+  });
+});
+
+describe("stepsTooLong", () => {
+  it.each<[string[], number, boolean]>([
+    [["Đạp xe đều 2 giờ ở vùng 2"], 45, true],
+    [["Đạp 45 phút", "Đạp 45 phút", "Đạp 45 phút"], 45, true],
+    [["5 hiệp, mỗi hiệp 40 phút ở vùng 3"], 60, true],
+    [["Khởi động 10 phút", "4 hiệp, mỗi hiệp 4 phút, nghỉ 3 phút giữa các hiệp", "Thả lỏng 10 phút"], 45, false],
+    [["Khởi động 10 phút", "Chạy 4 x 4 phút ở vùng 4", "Thả lỏng 5 phút"], 45, false],
+    [["Đạp đều 30–40 phút", "Uống nước 2 giờ trước buổi tập"], 45, false],
+  ])("%j trong %d phút: %s", (steps, max, expected) => {
+    expect(stepsTooLong(steps, max)).toBe(expected);
   });
 });

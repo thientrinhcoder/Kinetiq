@@ -438,12 +438,18 @@ export const AdviceInsightSchema = z
     warnings: z.array(z.string().min(1).max(240)).max(3).optional(),
     /** Số ngày lịch sử đã đọc; 0 khi người dùng chưa cho đọc lịch sử. */
     historyDays: z.number().int().nonnegative(),
+    /** Lúc viết, người dùng có cho đọc các ngày trước không; vắng ở bản lưu cũ. `historyDays` vẫn 0 khi chưa đủ ngày. */
+    historyAllowed: z.boolean().optional(),
     provider: z.string().min(1),
     model: z.string().min(1),
   })
   .strict()
   .meta({ id: "AdviceInsight" });
 export type AdviceInsight = z.infer<typeof AdviceInsightSchema>;
+
+/** Nhận định có thể dẫn số của các ngày trước: phải bỏ khi người dùng rút quyền đọc lịch sử. */
+export const insightUsesHistory = (insight: Pick<AdviceInsight, "historyDays" | "historyAllowed">): boolean =>
+  insight.historyAllowed ?? insight.historyDays > 0;
 
 /**
  * Tình trạng nhận định AI của lời khuyên đang trả, để màn hình biết có nên gọi `POST /api/me/ai/advice` không:

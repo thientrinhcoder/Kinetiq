@@ -835,8 +835,11 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
   hẳn) và tối đa 3 lưu ý an toàn (`warnings`). Buổi tập của AI hiện thay kê bài của luật. Kê bài của luật vẫn được tính, gửi
   cho AI tham khảo, và hiện khi không có bản AI. Các phần khác (dinh dưỡng, giấc ngủ, hồi phục, căng thẳng, thói quen) vẫn là
   dòng của luật.
-- **Giới hạn AI không vượt được,** do mã kiểm sau khi AI viết: môn, vùng và mức gắng sức theo hồ sơ an toàn §10.9; dài nhất 150
-  phút, 60 phút khi hồ sơ có trần Strain; ngày có dấu hiệu ốm hay cần đi khám chỉ còn mức nghỉ. Nhịp/phút do mã tính từ vùng
+- **Giới hạn AI không vượt được,** do mã kiểm sau khi AI viết, ở cả ba khung: môn, vùng và mức gắng sức theo hồ sơ an toàn §10.9; dài nhất 150
+  phút, 60 phút khi hồ sơ có trần Strain; tổng các bước, kể cả hiệp lặp lại, không dài hơn buổi. Ngày nhật ký ghi ốm, có dấu
+  hiệu ốm, cần đi khám, nhịp thở cao, HRV thấp hay nhịp nghỉ cao nhiều ngày thì chỉ đi bộ, giãn cơ (≤ 20 phút) hoặc nghỉ;
+  Strain đã chạm trần hồ sơ thì chỉ giãn cơ hoặc nghỉ. Chữ của các bước cũng bị kiểm: trần vùng 3 thì không nước rút hay
+  HIIT; thai kỳ, dưới 18 tuổi, đau lưng dưới thì không tạ nặng; đau gối hay cổ chân thì không chạy, nhảy, môn bóng. Nhịp/phút do mã tính từ vùng
   (§8), không lấy từ AI. Cảnh báo từ số đo (`alerts`) và ghi chú hồ sơ (`safety`) luôn lấy từ luật và luôn hiện.
 - **AI được xem** bản luật của khung, số liệu đã rút gọn trong ngày, cân nặng, mục tiêu thể lực, giới hạn buổi tập, mục tiêu
   người dùng tự ghi (đã bỏ email và số điện thoại). Tuổi không gửi. Đồng ý riêng cho lịch sử thì thêm môn hay tập và số đã tính sẵn: trung bình 7, 28, 90 ngày, trung bình theo tháng
