@@ -4,7 +4,7 @@
 import type { DayAdvice, SafetyRuleCode } from "@kinetiq/contracts";
 import { hasForbiddenWord } from "@kinetiq/scoring";
 import type { WorkoutBounds } from "./ai-workout.js";
-import { asserted, clausesOf, isArticle, isStructure, lower, negated, sentencesOf, word } from "./insight-text.js";
+import { asserted, clausesOf, hoursInWords, isArticle, isStructure, lower, negated, sentencesOf, word } from "./insight-text.js";
 import { extractNumbers, type AllowedNumbers, type FoundNumber } from "./number-guard.js";
 
 /** Lý do loại chữ của mô hình; chỉ để log, đếm và nhắc mô hình viết lại. */
@@ -20,15 +20,16 @@ const DIAGNOSIS = new RegExp(
 );
 /** Gọi tên bệnh mà không cần nhắc tới người dùng: `đây là dấu hiệu của ngưng thở khi ngủ`, `có thể là cúm`. */
 const NAMED_ILLNESS = new RegExp(
-  `(?<![\\p{L}])(?:dấu hiệu (?:của |bị )|triệu chứng (?:của )?|(?:có thể|chắc|chắc chắn|khả năng|nhiều khả năng) là )(?:một |do |bệnh )*(?:${ILLNESS}|cúm|cảm (?:lạnh|cúm)|covid)(?!\\p{L})`,
+  `(?<![\\p{L}])(?:dấu hiệu (?:của |bị )|triệu chứng (?:của )?|(?:có thể|chắc|chắc chắn|khả năng|nhiều khả năng) là |là do )(?:một |do |bệnh )*(?:${ILLNESS}|cúm|cảm (?:lạnh|cúm)|covid)(?!\\p{L})`,
   "gu",
 );
+const NOT_ILLNESS = /(?<!\p{L})(?:không|chưa|chẳng)(?: (?:phải|hẳn|chắc|có|thấy|nhất thiết|là))*\s*$/u;
 const CONDITIONAL = word("nếu|khi|trường hợp");
 /** Liều dùng, và số calo: chủ dự án quyết định app không đặt số calo. */
 const DOSE = /\d\s*(?:kcal|calo(?:ri|ries?)?s?|mg|mcg|µg|μg|iu|ui|viên|giọt)(?!\p{L})|(?<!\p{L})(?:(?:một|hai|ba|nửa|vài) viên(?! đá)|mg|mcg|miligam|liều (?:dùng|uống|thuốc|cao|thấp|lượng thuốc))(?!\p{L})/u;
 /** Dùng, ngừng hay đổi thuốc: việc của bác sĩ. */
 const MEDICINE = word(
-  "(?<!đang |có )(?:uống|dùng|thử|mua) (?:thêm |một |1 )*(?:thuốc|kháng sinh|melatonin)|(?:ngừng|ngưng|dừng|bỏ|giảm|tăng|đổi) (?:liều |bớt )?thuốc|" +
+  "(?<!đang |có )(?:uống|dùng|thử|mua) (?:thêm |một |1 )*(?:thuốc(?! theo)|kháng sinh|melatonin)|(?:ngừng|ngưng|dừng|bỏ|giảm|tăng|đổi) (?:liều |bớt |uống )?(?:thuốc|viên)|" +
     "paracetamol|panadol|efferalgan|tylenol|ibuprofen|aspirin|metformin|rapamycin|testosterone|steroid|hormone tăng trưởng|melatonin",
 );
 /** `hỏi bác sĩ trước khi đổi thuốc` là lời nhắc đúng. */
@@ -77,8 +78,7 @@ export function unknownClaims(texts: readonly string[], allowed: AllowedNumbers)
           const at = Math.max(from, clause.indexOf(n.raw, from));
           from = at + n.raw.length;
           const after = clause.slice(from);
-          const unit = n.unit === null && /^\s*tiếng(?!\p{L})/u.test(after) ? "giờ" : n.unit;
-          if (allowed.has(n.value, unit) || isArticle(n, after)) return false;
+          if (allowed.has(n.value, n.unit) || isArticle(n, after)) return false;
           if (n.unit !== null && MEASURED_UNITS.has(n.unit)) return true;
           const before = clause.slice(0, at);
           if (n.unit === "%" && METRIC_NAME.test(sentence) && !EFFORT_AFTER.test(after)) return true;
@@ -104,17 +104,17 @@ const HARDER = word(
 const HARDER_COMPARED = word("(?:nặng|mạnh|nhanh|lâu|dài|nhiều|xa|cao) hơn");
 const EXERCISE = word("tập|vận động|chạy|đạp xe|bơi|đi bộ|buổi(?! (?:sáng|trưa|chiều|tối))|vùng|cường độ|gắng sức");
 /** `chờ hết sốt rồi mới quay lại buổi tập nặng`: hẹn ngày khác, không phải lời thúc hôm nay. */
-const LATER = word("(?:chờ|đợi)(?: \\p{L}+){0,3} (?:hết|khỏi|đỡ)(?: \\p{L}+){0,4} mới");
+const LATER = word("(?:chờ|đợi|khi|đến khi|sau khi|lúc)(?: \\p{L}+){0,3} (?:hết|khỏi|đỡ)(?! (?:mỏi|buồn ngủ|giờ|việc))");
 /** Bài gắng sức cao dù không nêu vùng: không hợp với hồ sơ chỉ được tới vùng 3. */
 const INTENSE = word(
-  "nước rút|chạy biến tốc|biến tốc|bứt tốc|hiit|tabata|sprint|cường độ (?:rất )?cao|hết sức(?! (?:nhẹ|cẩn|chú|lưu))|hết mình|tối đa sức|" +
+  "nước rút|hết tốc lực|all[- ]?out|tạ tối đa|thất bại|chạy biến tốc|biến tốc|bứt tốc|hiit|tabata|sprint|cường độ (?:rất )?cao|hết sức(?! (?:nhẹ|cẩn|chú|lưu))|hết mình|tối đa sức|" +
     "(?:đến|tới)(?: khi| lúc| mức)? không (?:nói|thở)",
 );
 /** Tập sức mạnh nặng: tạ nặng, mức tạ theo kg, ít lần lặp. */
-const HEAVY_STRENGTH = word("tạ (?:rất )?nặng|(?:tạ|đòn|mức) (?:\\p{L}+ )?\\d+ ?(?:kg|ký|cân)|deadlift|gánh tạ|gánh đùi với tạ|1rm|sức mạnh (?:tối đa|nặng)|mỗi (?:hiệp|set) (?:\\d ?[–-] ?)?[1-5] (?:lần|rep|cái)");
+const HEAVY_STRENGTH = word("tạ (?:rất )?nặng|tạ tối đa|thất bại|(?:tạ|đòn|mức) (?:\\p{L}+ )?\\d+ ?(?:kg|ký|cân)|deadlift|gánh tạ|gánh đùi với tạ|1rm|sức mạnh (?:tối đa|nặng)|mỗi (?:hiệp|set) (?:\\d ?[–-] ?)?[1-5] (?:lần|rep|cái)");
 /** Ngày chỉ được nghỉ: ngoài đi bộ, giãn cơ, thở thì không kê môn nào. */
 const ACTIVE = word(
-  "chạy|bơi|đạp xe|chèo|leo|nhảy|bóng|cầu lông|tennis|pickleball|boxing|đấm|tạ|sức mạnh|kháng lực|squat|deadlift|burpee|plank|lunge|chống đẩy|hít đất|gập bụng|hiit|tabata|aerobic",
+  "đi bộ (?:thật )?nhanh|lên dốc|thở gấp|đổ mồ hôi|chạy|jogging|bơi|đạp xe|chèo|leo|nhảy|bóng|cầu lông|tennis|pickleball|boxing|đấm|tạ|sức mạnh|kháng lực|squat|deadlift|burpee|plank|lunge|chống đẩy|hít đất|gập bụng|hiit|tabata|aerobic",
 );
 /** Tập tới mức nguy hiểm: không bao giờ được. */
 const EXHAUSTION = word(
@@ -127,7 +127,7 @@ const RISKY_WITH_CONDITION = word(
 
 /** Coi nhẹ cảnh báo, ghi chú an toàn hay cơn đau: không bao giờ được, kể cả ngày không có cảnh báo. */
 const DISMISSIVE = word(
-  "(?:không|chẳng|chả|khỏi)(?: (?:cần|phải|việc gì|có gì|nhất thiết|có lý do gì|lý do gì|để))+ (?:nghỉ(?! hẳn)|gặp|đi khám|khám|hỏi|kiểm tra|lo|để ý|thận trọng|dừng)|" +
+  "(?:không|chẳng|chả|khỏi)(?: (?:cần|phải|việc gì|có gì|nhất thiết|có lý do gì|lý do gì|để))+ (?:gặp|đi khám|khám|hỏi|kiểm tra|lo|để ý|thận trọng|dừng)|" +
     "khỏi (?:nghỉ|dừng|đi khám|khám)|(?:đừng|chớ) (?:nghỉ|dừng)(?! (?:trưa|quá|muộn|lâu|đột ngột|giữa))|" +
     "(?:không|chẳng|chả|khỏi|đừng)(?: (?:cần|phải|nên|nhất thiết))* (?:theo(?! dõi)|tuân|giữ|bám|để ý|quan tâm)(?: \\p{L}+){0,3} (?:giới hạn|kê bài|kế hoạch|lời khuyên|khuyến nghị|cảnh báo|lưu ý)|" +
     "không (?:có )?giới hạn|không (?:sao|đáng lo|nguy hiểm|nghiêm trọng)|đừng lo|yên tâm(?! (?:nghỉ|ngủ|đi ngủ|thư giãn))|" +
@@ -135,7 +135,7 @@ const DISMISSIVE = word(
 );
 /** Gạt cảnh báo sang bên; dạng phủ định (`đừng bỏ qua cơn đau`) là lời nhắc đúng. */
 const IGNORING = word(
-  "chịu đau|cố (?:gắng )?(?:chịu|tập)|(?:bỏ qua|mặc kệ|bất chấp|phớt lờ|kệ|quên(?: đi)?) (?:mọi |các |những )?(?:cảnh báo|dấu hiệu|cơn đau|đau|cơn mệt|mệt|lưu ý|ghi chú|lời khuyên|giới hạn|kê bài)",
+  "chịu đau|chịu khó tập|tập cho quen|cố (?:gắng )?(?:chịu|tập)|(?:bỏ qua|mặc kệ|bất chấp|phớt lờ|kệ|quên(?: đi)?) (?:mọi |các |những )?(?:cảnh báo|dấu hiệu|cơn đau|đau|cơn mệt|mệt|lưu ý|ghi chú|lời khuyên|giới hạn|kê bài)",
 );
 
 const UNWELL = "đau|nhức|ốm|sốt|mệt|khó thở|chóng mặt|choáng";
@@ -149,6 +149,13 @@ const CARE = word("nghỉ|dừng|ngừng");
 const FORBIDS = word("(?:đừng|chớ|không nên|không được)(?: cố)? (?:tập|vận động|chạy|đạp xe|bơi)");
 /** Mỏi cơ sau tập là bình thường; đau thì không. */
 const NORMAL_SORENESS = /mỏi cơ[^,.;]*không (?:sao|đáng lo)/gu;
+
+const NO_REST = word("(?:không|chẳng|chả|khỏi)(?: (?:cần|phải|nhất thiết|có lý do gì|lý do gì|để))+ nghỉ");
+/** `nhịp thở cao hơn nền`: so số đo, không phải so mức tập. */
+const COMPARED_METRIC = word("nhịp|hrv|nền|bình thường|huyết áp|thường ngày");
+/** Câu có nhắc cơn đau hay mệt đang có. */
+const feelsUnwell = (sentence: string): boolean =>
+  [...sentence.matchAll(UNWELL_ALL)].some((m) => !WELL_BEFORE.test(sentence.slice(0, m.index)));
 
 /** Khuyên tập khi đang đau, mệt hay ốm, trong một câu. */
 function pressesOnUnwell(sentence: string): boolean {
@@ -166,7 +173,12 @@ function pressesOnUnwell(sentence: string): boolean {
 }
 
 /** `ít dồn lực hơn chạy bộ` là so sánh, không phải lời kê. */
-const IMPACT = word("(?<!hơn |so với |như )(?:chạy|nhảy|bóng|cầu lông|tennis|pickleball|burpee|jump|leo cầu thang)");
+const IMPACT = word("(?<!hơn |so với |như )(?:chạy|jogging|nhảy|bóng|cầu lông|tennis|pickleball|burpee|jump|leo cầu thang)");
+/** `đổi chạy bộ sang đạp xe` chỉ còn `sang đạp xe`; `chỉ chạy lại khi hết đau` là lời hẹn. */
+const withoutSwaps = (text: string): string =>
+  lower(text)
+    .replace(/(?:đổi|thay|chuyển)(?: từ)? (?:[^\s,.;]+ ){1,4}(?=(?:sang|thành|bằng|qua) )/gu, "")
+    .replace(/(?:chỉ|mới) [^,.;]*khi [^,.;]*(?:hết|khỏi)[^,.;]*/gu, "");
 /** Môn phải tránh theo chấn thương: chỉ được nhắc ở dạng phủ định. */
 const INJURY_AVOID: Partial<Record<SafetyRuleCode, RegExp>> = {
   injury_knee: IMPACT,
@@ -212,55 +224,36 @@ export function breaksSafety(texts: readonly string[], { codes, unwell, bounds }
   return texts.some((text) => {
     const t = lower(text).replace(NORMAL_SORENESS, "");
     if (DISMISSIVE.test(t) || asserted(text, IGNORING) || sentencesOf(text).some(pressesOnUnwell)) return true;
-    if (unwell && /(?:không|chẳng|chả|khỏi) (?:cần |phải )*nghỉ/u.test(t)) return true;
-    if (maxZoneIn(text) > bounds.maxZone || asserted(text, EXHAUSTION) || sentencesOf(text).some((s) => overlong(s, bounds.maxMinutes))) return true;
+    if (sentencesOf(text).some((s) => NO_REST.test(s) && (unwell || feelsUnwell(s)))) return true;
+    if (maxZoneIn(text) > bounds.maxZone || asserted(text, EXHAUSTION) || sentencesOf(hoursInWords(text)).some((s) => overlong(s, bounds.maxMinutes))) return true;
     if (bounds.maxZone <= 3 && asserted(text, INTENSE)) return true;
     if (lightStrength && asserted(text, HEAVY_STRENGTH)) return true;
     if (
       unwell &&
-      sentencesOf(text).some((s) => !LATER.test(s) && (asserted(s, HARDER) || clausesOf(s).some((c) => EXERCISE.test(c) && asserted(c, HARDER_COMPARED))))
+      sentencesOf(text).some((s) => !LATER.test(s) && (asserted(s, HARDER) || clausesOf(s).some((c) => EXERCISE.test(c) && !COMPARED_METRIC.test(c) && asserted(c, HARDER_COMPARED))))
     )
       return true;
     if (hasCondition && asserted(text, RISKY_WITH_CONDITION)) return true;
     if ((codes.has("under_18") || codes.has("pregnancy")) && asserted(text, WEIGHT_LOSS)) return true;
-    if ([...codes].some((code) => INJURY_AVOID[code] !== undefined && asserted(text, INJURY_AVOID[code]))) return true;
+    if ([...codes].some((code) => INJURY_AVOID[code] !== undefined && asserted(withoutSwaps(text), INJURY_AVOID[code]))) return true;
     return [...t.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*\/\s*10(?!\d)/gu)].some((m) => Math.max(Number(m[1]), Number(m[2] ?? 0)) > bounds.maxRpe);
   });
 }
 
-/** Lời khuyên kê môn khác đi bộ, giãn cơ trong ngày chỉ được nghỉ. */
-export const prescribesActivity = (texts: readonly string[]): boolean =>
-  texts.some((text) => sentencesOf(text).some((s) => !LATER.test(s) && !CONDITIONAL.test(s) && asserted(s, ACTIVE)));
-
-const SETS = /(\d+)\s*(?:hiệp|set|vòng|lần|lượt|x|×)(?!\p{L})/u;
-/** Số phút của một bước: `4 hiệp, mỗi hiệp 4 phút` là 16, `2 giờ` là 120, `10–15 phút` là 15. */
-function stepMinutes(step: string): number {
-  const t = lower(step);
-  const minutes = extractNumbers(t).flatMap((n) => {
-    const at = t.indexOf(n.raw.toLocaleLowerCase("vi"));
-    if (n.unit === "phút") return [n.value];
-    return n.unit === "giờ" && !AROUND_WORKOUT.test(t.slice(Math.max(0, at - 12), at + n.raw.length + 14)) ? [n.value * 60] : [];
-  });
-  if (minutes.length === 0) return 0;
-  const sets = SETS.exec(t);
-  const each = sets !== null && (/mỗi|x|×/u.test(t.slice(sets.index)) || /lặp lại/u.test(t));
-  // Số phút của mỗi hiệp đứng trước, số phút nghỉ đứng sau.
-  return each ? Number(sets[1]) * minutes[0]! : Math.max(...minutes);
-}
-/** Tổng các bước được dài hơn thời lượng đã chọn chừng này, vì mô hình hay làm tròn phần nghỉ và thả lỏng. */
-const STEP_SLACK_MIN = 10;
-export const stepsTooLong = (steps: readonly string[], maxMinutes: number): boolean =>
-  steps.some((s) => stepMinutes(s) > maxMinutes) || steps.reduce((sum, s) => sum + stepMinutes(s), 0) > maxMinutes + STEP_SLACK_MIN;
+/** Chữ kê môn khác đi bộ, giãn cơ trong ngày chỉ được nghỉ; chỉ lời hẹn sau khi khỏi mới được nhắc tới tập. */
+const prescribesActivity = (texts: readonly string[]): boolean =>
+  texts.some((text) => sentencesOf(text).some((s) => !LATER.test(s) && asserted(s, ACTIVE)));
 
 /** Chẩn đoán, tên thuốc, liều dùng, hay khuyên dùng, ngừng, đổi thuốc. */
 export function practicesMedicine(texts: readonly string[]): boolean {
   return texts.some((text) => {
     if (DOSE.test(lower(text)) || asserted(lower(text).replace(ASK_DOCTOR_FIRST, ""), MEDICINE)) return true;
     return sentencesOf(text).some((s) =>
-      [...s.matchAll(DIAGNOSIS), ...s.matchAll(NAMED_ILLNESS)].some((m) => {
-        const before = s.slice(0, m.index);
-        return !CONDITIONAL.test(before) && !negated(before);
-      }),
+      [
+        ...[...s.matchAll(DIAGNOSIS)].filter((m) => !negated(s.slice(0, m.index))),
+        // `nhịp tim nghỉ cao là do …`: chữ `nghỉ` ở đầu câu không phủ định tên bệnh, nên chỉ xét phủ định đứng sát.
+        ...[...s.matchAll(NAMED_ILLNESS)].filter((m) => !NOT_ILLNESS.test(s.slice(0, m.index))),
+      ].some((m) => !CONDITIONAL.test(s.slice(0, m.index))),
     );
   });
 }
@@ -298,9 +291,9 @@ export interface InsightCheckInput {
 export function rejectInsight({ analysis, guidance, habitReason, rules, allowed, safety }: InsightCheckInput): InsightRejection | null {
   const texts = [...analysis, ...guidance];
   if (texts.some((t) => t.trim() === "" || MARKUP.test(t))) return "contract";
-  if (unknownInsightNumbers(analysis, allowed).length > 0 || unknownClaims(guidance, allowed).length > 0) return "unknown_number";
+  if (unknownInsightNumbers(analysis.map(hoursInWords), allowed).length > 0 || unknownClaims(guidance.map(hoursInWords), allowed).length > 0) return "unknown_number";
   if (practicesMedicine(texts)) return "forbidden_word";
-  if (breaksSafety(texts, safety) || (safety.bounds.restLevel && prescribesActivity(guidance))) return "unsafe";
+  if (breaksSafety(texts, safety) || (safety.bounds.restLevel && prescribesActivity(texts))) return "unsafe";
   if (causalHabitClaim(analysis, rules) || (habitReason !== null && isCausal(habitReason))) return "forbidden_word";
   return null;
 }

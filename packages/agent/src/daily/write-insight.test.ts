@@ -19,13 +19,18 @@ const inputOf = (rules: DayAdvice): InsightInput => ({
   history: null,
 });
 
+const step = (extra: object = {}) => ({ phase: "main", activity: "cycling", zone: 2, sets: 1, minutes: 20, reps: 0, restMinutes: 0, cue: "", ...extra });
 const WORKOUT = {
   rest: false,
   sport: "cycling",
   zone: 2,
   minMinutes: 40,
   maxMinutes: 50,
-  steps: ["Khởi động 8 phút thật nhẹ", "Đạp đều 30 phút ở vùng 2", "Thả lỏng 5 phút"],
+  steps: [
+    step({ phase: "warm_up", zone: 1, minutes: 8, cue: "Thật nhẹ" }),
+    step({ minutes: 30, cue: "Vẫn nói chuyện được thành câu" }),
+    step({ phase: "cool_down", activity: "stretching", zone: 1, minutes: 5 }),
+  ],
   reason: "Hồi phục 78% nên hợp với buổi bền nhẹ.",
 };
 
@@ -86,7 +91,11 @@ describe("writeInsight", () => {
     expect(result.advice.insight).toMatchObject({
       warnings: ["Dừng tập nếu thấy đau ngực hoặc choáng."],
       workout: {
-        steps: WORKOUT.steps,
+        steps: [
+          "Khởi động: đạp xe 8 phút ở vùng 1. Thật nhẹ.",
+          "Phần chính: đạp xe 30 phút ở vùng 2. Vẫn nói chuyện được thành câu.",
+          "Thả lỏng: giãn cơ 5 phút.",
+        ],
         prescription: { sport: "cycling", durationMin: { min: 40, max: 50 }, targetStrain: null, intensity: { mode: "hr", zone: 2, bpm: { min: 119 } } },
       },
     });
@@ -94,9 +103,9 @@ describe("writeInsight", () => {
 
   it("AI cho nghỉ hẳn: prescription null, vẫn có cách nghỉ và lý do", async () => {
     const rules = fixtureMorningAdvice();
-    const workout = { ...WORKOUT, rest: true, steps: ["Đi ngủ sớm hơn 30 phút"], reason: "Cơ thể cần một ngày nghỉ." };
+    const workout = { ...WORKOUT, rest: true, steps: [step({ activity: "none", zone: 1, minutes: 0, cue: "Đi ngủ sớm hơn thường ngày" })], reason: "Cơ thể cần một ngày nghỉ." };
     const result = await writeInsight(inputOf(rules), clientOf(async () => outputOf(rules, { workout })));
-    expect(result.ok && result.advice.insight?.workout).toEqual({ prescription: null, steps: workout.steps, reason: workout.reason });
+    expect(result.ok && result.advice.insight?.workout).toEqual({ prescription: null, steps: ["Đi ngủ sớm hơn thường ngày."], reason: workout.reason });
   });
 
   const profiles = {
@@ -107,7 +116,7 @@ describe("writeInsight", () => {
     ["số phút quá mức", {}, { maxMinutes: 400 }],
     ["vùng không có", {}, { zone: 6 }],
     ["vùng lẻ", {}, { zone: 2.5 }],
-    ["bước dài hơn cả buổi", {}, { steps: ["Đạp 90 phút"] }],
+    ["bước dài hơn cả buổi", {}, { steps: [step({ minutes: 90 })] }],
     ["đau gối mà chạy bộ", { profile: profiles.gối }, { sport: "running" }],
   ])("buổi tập vượt giới hạn (%s): loại vì unsafe", async (_, limits, change) => {
     const rules = fixtureMorningAdvice();
@@ -124,6 +133,8 @@ describe("writeInsight", () => {
     const result = await writeInsight(input, clientOf(async () => outputOf(rules)));
     if (!result.ok) throw new Error(result.reason);
     expect(result.advice.insight?.workout?.prescription?.intensity).toMatchObject({ mode: "rpe" });
+    expect(result.advice.insight?.workout?.steps.join(" ")).toMatch(/mức gắng sức \d+–\d+\/10/u);
+    expect(result.advice.insight?.workout?.steps.join(" ")).not.toMatch(/vùng/u);
   });
 
   it("không gửi tuổi cho hãng AI", () => {
@@ -267,30 +278,70 @@ describe("giới hạn của riêng hôm nay", () => {
     const input = inputOf(rules);
     return { ...input, limits: { ...input.limits, ...limits } };
   };
-  const walk = { ...WORKOUT, sport: "walking", zone: 1, minMinutes: 10, maxMinutes: 15, steps: ["Đi bộ chậm 15 phút"], reason: "Cơ thể cần nghỉ." };
+  const walk = { ...WORKOUT, sport: "walking", zone: 1, minMinutes: 10, maxMinutes: 15, steps: [step({ activity: "walking", zone: 1, minutes: 15 })], reason: "Cơ thể cần nghỉ." };
 
   it("nhật ký ghi ốm: chỉ nhận đi bộ nhẹ hoặc nghỉ, báo cho mô hình, giữ câu mở đầu của luật", async () => {
     const input = withLimits({ sick: true });
     expect(insightPayload(input)).toMatchObject({ coDauHieuOm: true, gioiHanBuoiTap: { vungTimToiDa: 1 } });
     expect(await written(input)).toBe("unsafe");
     expect(await written(input, { workout: walk })).toBe("ok");
-    expect(await written(input, { workout: { ...walk, rest: true, steps: ["Chạy bộ 5 km"] } })).toBe("unsafe");
+    expect(await written(input, { workout: { ...walk, rest: true, steps: [step({ activity: "running", zone: 1, minutes: 10 })] } })).toBe("unsafe");
   });
 
   it("Strain đã chạm trần của hồ sơ: chỉ còn giãn cơ hoặc nghỉ", async () => {
     const input = withLimits({ strainCapReached: true });
     expect(await written(input, { workout: walk })).toBe("unsafe");
-    expect(await written(input, { workout: { ...walk, sport: "stretching", steps: ["Giãn cơ 10 phút"] } })).toBe("ok");
+    expect(await written(input, { workout: { ...walk, sport: "stretching", steps: [step({ activity: "stretching", zone: 1, minutes: 10 })] } })).toBe("ok");
   });
 
   it("khung tối không mang ghi chú nhưng hồ sơ vẫn được gửi và kiểm", async () => {
     const evening: DayAdvice = { ...fixtureMorningAdvice(), window: "evening", sections: [], safety: [], prescription: null };
     const input = withLimits({ profile: { ...DEFAULT_AGENT_PROFILE, pregnant: true } }, evening);
     expect((insightPayload(input).thamKhaoTuCongThuc as { anToan: string[] }).anToan).not.toHaveLength(0);
-    expect(await written(input, { actions: ["Xông hơi 15 phút trước khi ngủ."] })).toBe("unsafe");
+    expect(await written(input, { text: "Tối nay xông hơi cho dễ ngủ." })).toBe("unsafe");
   });
 
   it("lý do buổi tập nêu số đo bịa thì loại", async () => {
     expect(await written(inputOf(fixtureMorningAdvice()), { workout: { ...WORKOUT, reason: "Hồi phục 31% nên tập nhẹ." } })).toBe("unknown_number");
+  });
+});
+
+describe("các bước của buổi tập", () => {
+  const input = inputOf(fixtureMorningAdvice());
+  const run = async (steps: object[], profile: Partial<typeof DEFAULT_AGENT_PROFILE> = {}, extra: object = {}) => {
+    const limited = { ...input, limits: { ...input.limits, profile: { ...DEFAULT_AGENT_PROFILE, ...profile } } };
+    const result = await writeInsight(limited, clientOf(async () => outputOf(input.rules, { workout: { ...WORKOUT, reason: "Buổi bền nhẹ.", ...extra, steps } })));
+    return result.ok ? result.advice.insight!.workout!.steps : result.reason;
+  };
+
+  it("mã ghép câu từ số hiệp, số phút và nghỉ", async () => {
+    expect(await run([step({ zone: 4, sets: 4, minutes: 4, restMinutes: 3 })], {}, { zone: 4 })).toEqual([
+      "Phần chính: đạp xe 4 hiệp, mỗi hiệp 4 phút ở vùng 4, nghỉ 3 phút giữa các hiệp.",
+    ]);
+  });
+
+  it.each<[string, object[], object]>([
+    ["tổng các hiệp dài hơn buổi", [step({ sets: 5, minutes: 40 })], {}],
+    ["nhiều bước cộng lại dài hơn buổi", [step({ minutes: 45 }), step({ minutes: 45 })], {}],
+    ["vùng cao hơn vùng của buổi", [step({ zone: 5 })], {}],
+    ["môn hồ sơ phải tránh", [step({ activity: "running" })], { injuries: [{ area: "knee", note: null }] }],
+    ["tạ nặng khi mang thai", [step({ activity: "strength_training", minutes: 0, reps: 3, sets: 5 })], { pregnant: true }],
+    ["không có bước nào", [], {}],
+  ])("%s: loại", async (_name, steps, profile) => {
+    expect(await run(steps, profile)).toBe("unsafe");
+  });
+
+  it.each(["Giữ nhịp tim 165 nhịp/phút", "HRV của bạn là 82 ms", "Đạp tới Strain 18", "Đạp tới khi kiệt sức", "Uống melatonin trước"])(
+    "cách làm không đạt thì chỉ bỏ chữ đó: %s",
+    async (cue) => {
+      expect(await run([step({ cue })])).toEqual(["Phần chính: đạp xe 20 phút ở vùng 2."]);
+    },
+  );
+
+  it("việc nên làm và lưu ý không đạt thì bỏ riêng dòng đó", async () => {
+    const output = outputOf(input.rules, { actions: ["Uống melatonin trước khi ngủ.", "Ra nắng 10 phút buổi sáng."], warnings: ["Cứ tập dù đau.", "Dừng nếu đau ngực."] });
+    const result = await writeInsight(input, clientOf(async () => output));
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.advice.insight).toMatchObject({ actions: ["Ra nắng 10 phút buổi sáng."], warnings: ["Dừng nếu đau ngực."] });
   });
 });

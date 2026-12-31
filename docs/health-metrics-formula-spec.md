@@ -838,15 +838,16 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 - **Giới hạn AI không vượt được,** do mã kiểm sau khi AI viết, ở cả ba khung: môn, vùng và mức gắng sức theo hồ sơ an toàn §10.9; dài nhất 150
   phút, 60 phút khi hồ sơ có trần Strain; tổng các bước, kể cả hiệp lặp lại, không dài hơn buổi. Ngày nhật ký ghi ốm, có dấu
   hiệu ốm, cần đi khám, nhịp thở cao, HRV thấp hay nhịp nghỉ cao nhiều ngày thì chỉ đi bộ, giãn cơ (≤ 20 phút) hoặc nghỉ;
-  Strain đã chạm trần hồ sơ thì chỉ giãn cơ hoặc nghỉ. Chữ của các bước cũng bị kiểm: trần vùng 3 thì không nước rút hay
-  HIIT; thai kỳ, dưới 18 tuổi, đau lưng dưới thì không tạ nặng; đau gối hay cổ chân thì không chạy, nhảy, môn bóng. Nhịp/phút do mã tính từ vùng
-  (§8), không lấy từ AI. Cảnh báo từ số đo (`alerts`) và ghi chú hồ sơ (`safety`) luôn lấy từ luật và luôn hiện.
+  Strain đã chạm trần hồ sơ thì chỉ giãn cơ hoặc nghỉ. AI trả từng bước có
+  cấu trúc (môn, vùng, số hiệp, số phút, số lần, nghỉ), mã kiểm các số đó rồi tự ghép câu; câu gợi ý cách làm không được có
+  con số. Chữ tự do cũng bị kiểm: trần vùng 3 thì không nước rút hay HIIT; thai kỳ, dưới 18 tuổi, đau lưng dưới thì không tạ
+  nặng; đau gối hay cổ chân thì không chạy, nhảy, môn bóng. Nhịp/phút do mã tính từ vùng (§8), không lấy từ AI. Cảnh báo từ số đo (`alerts`) và ghi chú hồ sơ (`safety`) luôn lấy từ luật và luôn hiện.
 - **AI được xem** bản luật của khung, số liệu đã rút gọn trong ngày, cân nặng, mục tiêu thể lực, giới hạn buổi tập, mục tiêu
   người dùng tự ghi (đã bỏ email và số điện thoại). Tuổi không gửi. Đồng ý riêng cho lịch sử thì thêm môn hay tập và số đã tính sẵn: trung bình 7, 28, 90 ngày, trung bình theo tháng
   và xu hướng. Chưa đồng ý lịch sử thì mọi số và câu dẫn các ngày trước cũng bị bỏ khỏi bản luật gửi đi: nền 28 ngày,
   Strain và Căng thẳng hôm qua, nợ ngủ, độ đều giấc ngủ, phút cường độ và liều tập tuần, tải 7/28 ngày, chuỗi nhiều đêm,
   thói quen 90 ngày; điểm và số của chính hôm nay, kê bài, ghi chú an toàn vẫn gửi. Thẻ luôn hiện bản luật đầy đủ. Không gửi dòng dữ liệu thô, tên, email, mã người dùng hay tên buổi tập người dùng đặt.
-- **Chữ AI viết bị loại** khi có một trong các lỗi: nhận định hay câu lý do có số không nằm trong phần đầu vào vừa gửi, sai
+- **Chữ AI viết bị loại** (việc nên làm, lưu ý và câu gợi ý cách làm thì bỏ riêng dòng sai; các phần khác thì loại cả bản) khi có một trong các lỗi: nhận định hay câu lý do có số không nằm trong phần đầu vào vừa gửi, sai
   dấu hay sai đơn vị (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`); buổi tập, việc nên làm hay lưu ý gán cho người dùng một số
   đo không có trong đầu vào (số theo kiến thức chung như `4 hiệp, mỗi hiệp 4 phút` thì được); buổi tập vượt giới hạn trên;
   bỏ qua cảnh báo hay cơn đau, tập tới kiệt sức; nhịn ăn, xông hơi, ngâm lạnh, nín thở hay thực phẩm bổ sung khi có bệnh nền,

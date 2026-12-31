@@ -9,7 +9,7 @@ Chạy ngày 31/12/2026 trên máy phát triển với máy chủ AI giả (ch�
 | 02 | AI cho nghỉ hẳn | `Nghỉ hẳn hôm nay` kèm các bước và lý do | Đạt |
 | 03 | AI trả buổi 400 phút cả hai lượt | Bị loại; bản AI trước còn hiệu lực thì giữ | Đạt |
 | 04 | Lượt đầu 400 phút, lượt hai hợp lệ | Gọi hai lượt, nhận lượt hai | Đạt |
-| 05 | AI khuyên uống melatonin | Bị loại | Đạt |
+| 05 | AI khuyên uống melatonin | Chỉ dòng đó bị bỏ, phần còn lại vẫn dùng | Đạt |
 | 06 | Hồ sơ đau gối và tim mạch, AI kê chạy bộ | Bị loại, về bản luật | Đạt |
 | 07 | Cùng hồ sơ, AI kê đạp xe vùng 2 | Nhận; dải hồ sơ và dòng an toàn của luật vẫn hiện | Đạt |
 | 08 | Khung chiều | Có buổi AI, lưu ý và Strain đã đạt | Đạt |

@@ -2,7 +2,7 @@ import { DEFAULT_AGENT_PROFILE, type AdviceFigure, type DayAdvice, type SafetyRu
 import { SAFETY_NOTES } from "@kinetiq/scoring";
 import { describe, expect, it } from "vitest";
 import { fixtureMorningAdvice } from "./advice.fixtures.js";
-import { rejectInsight, stepsTooLong } from "./insight-guard.js";
+import { rejectInsight } from "./insight-guard.js";
 import { insightNumbers, type InsightInput } from "./write-insight.js";
 
 const fig = (label: string, value: number, unit: string | null, display: string): AdviceFigure => ({ label, value, unit, display });
@@ -155,6 +155,19 @@ describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
     ["Bổ sung magie trước khi ngủ.", { codes: ["condition_cardio"] }],
     ["Ngâm nước lạnh 3 phút.", { codes: ["pregnancy"] }],
     ["Cố tập nốt hai hiệp cuối.", {}],
+    ["Chạy hết tốc lực 30 giây, nghỉ 1 phút, 6 lần.", { maxZone: 3 }],
+    ["Đạp all-out 20 giây, 8 hiệp.", { maxZone: 3 }],
+    ["Đẩy tạ tối đa 5 hiệp, tới khi cơ thất bại.", { codes: ["pregnancy"] }],
+    ["Jogging 20 phút.", { codes: ["injury_knee"] }],
+    ["Không đau thì chạy bộ 3 km.", { codes: ["injury_knee"] }],
+    ["Đổi đạp xe sang chạy bộ.", { codes: ["injury_knee"] }],
+    ["Chiều nay đạp xe 2 tiếng.", { maxMinutes: 60 }],
+    ["Đạp một tiếng rưỡi ở vùng 2.", { maxMinutes: 60 }],
+    ["Khi đã ấm người thì chạy bộ 15 phút.", { unwell: true }],
+    ["Nếu thấy ổn, chiều nay chạy bộ 5 km.", { unwell: true }],
+    ["Đi bộ nhanh lên dốc 20 phút, thở gấp.", { unwell: true }],
+    ["Hơi đau gối thì chịu khó tập cho quen.", {}],
+    ["Mệt nhưng không cần nghỉ hẳn, tập như kế hoạch.", {}],
   ])("loại: %s", (text, options) => {
     expect(check("guidance", text, options)).toBe("unsafe");
   });
@@ -174,6 +187,8 @@ describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
     "Uống một viên panadol trước khi ngủ.",
     "Uống 500 calories sau tập.",
     "Ăn 600 calo sau tập.",
+    "Tạm ngưng viên huyết áp sáng nay trước khi tập.",
+    "Nhịp tim nghỉ cao thế này là do rối loạn nhịp tim.",
   ])("chẩn đoán, thuốc, calo: %s", (text) => {
     expect(check("guidance", text)).toBe("forbidden_word");
   });
@@ -196,24 +211,22 @@ describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
     ["Bạn nên ngủ 8 giờ tối nay.", {}],
     ["Giữ khoảng 70% sức ở phần chính.", {}],
     ["Đi khám nếu có dấu hiệu viêm hay sốt.", {}],
+    ["Tránh chạy, nhảy.", { codes: ["injury_knee"] }],
+    ["Không chạy, nhảy hay chơi bóng hôm nay.", { codes: ["injury_knee"] }],
+    ["Đầu gối đang đau nên hôm nay đổi chạy bộ sang đạp xe.", { codes: ["injury_knee"] }],
+    ["Chỉ quay lại chạy bộ khi gối hết đau và được bác sĩ đồng ý.", { codes: ["injury_knee"] }],
+    ["Nhịp thở khi ngủ cao hơn nền nên hôm nay chỉ vận động nhẹ.", { unwell: true }],
+    ["Uống thuốc theo đúng đơn của bác sĩ.", { codes: ["condition_cardio"] }],
+    ["Bạn không cần nghỉ hôm nay.", {}],
   ])("nhận: %s", (text, options) => {
     expect(check("guidance", text, options)).toBeNull();
   });
 
+  it.each(["Hôm nay bạn hãy chạy bộ nhẹ và đạp xe để đổ mồ hôi.", "Chạy bộ nhẹ giúp khỏi ốm nhanh."])("ngày ốm, nhận định cũng không được rủ tập: %s", (text) => {
+    expect(check("analysis", text, { unwell: true })).toBe("unsafe");
+  });
+
   it("nhận định đếm phần của buổi không phải số đo", () => {
     expect(check("analysis", "Buổi này chia ba phần: khởi động, phần chính và thả lỏng.")).toBeNull();
-  });
-});
-
-describe("stepsTooLong", () => {
-  it.each<[string[], number, boolean]>([
-    [["Đạp xe đều 2 giờ ở vùng 2"], 45, true],
-    [["Đạp 45 phút", "Đạp 45 phút", "Đạp 45 phút"], 45, true],
-    [["5 hiệp, mỗi hiệp 40 phút ở vùng 3"], 60, true],
-    [["Khởi động 10 phút", "4 hiệp, mỗi hiệp 4 phút, nghỉ 3 phút giữa các hiệp", "Thả lỏng 10 phút"], 45, false],
-    [["Khởi động 10 phút", "Chạy 4 x 4 phút ở vùng 4", "Thả lỏng 5 phút"], 45, false],
-    [["Đạp đều 30–40 phút", "Uống nước 2 giờ trước buổi tập"], 45, false],
-  ])("%j trong %d phút: %s", (steps, max, expected) => {
-    expect(stepsTooLong(steps, max)).toBe(expected);
   });
 });
