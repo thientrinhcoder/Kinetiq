@@ -13,11 +13,11 @@ const PHASES = { warm_up: "Khởi động", main: "Phần chính", cool_down: "T
 export const WorkoutStepSchema = z.object({
   phase: z.enum(["warm_up", "main", "cool_down"]),
   activity: z.enum([...WORKOUT_SPORTS, "none"]).describe("Mã môn trong monDuocChon; none cho việc không phải vận động, ví dụ đi ngủ sớm"),
-  zone: z.number().describe("Vùng tim của bước, số nguyên từ 1, không quá zone của buổi"),
+  zone: z.number().describe("Vùng tim của bước, số nguyên từ 1, không quá zone của buổi; giãn cơ và sức mạnh thì ghi 1"),
   sets: z.number().describe("Số hiệp, 1 nếu làm liền một mạch"),
-  minutes: z.number().describe("Số phút của MỖI hiệp; 0 khi đếm theo số lần"),
+  minutes: z.number().describe("Số phút của MỖI hiệp, số nguyên hoặc lẻ 0.5; 0 khi đếm theo số lần"),
   reps: z.number().describe("Số lần mỗi hiệp cho bài sức mạnh; 0 khi đếm theo phút"),
-  restMinutes: z.number().describe("Số phút nghỉ giữa các hiệp, 0 nếu không nghỉ"),
+  restMinutes: z.number().describe("Số phút nghỉ giữa các hiệp, số nguyên hoặc lẻ 0.5; 0 nếu không nghỉ"),
   cue: z.string().describe("Cách làm hoặc tên động tác, tối đa 90 ký tự, KHÔNG có con số; có thể rỗng"),
 });
 export type WorkoutStep = z.infer<typeof WorkoutStepSchema>;
@@ -48,7 +48,7 @@ const upperFirst = (s: string): string => s.charAt(0).toLocaleUpperCase("vi") + 
 
 function cleanCue(raw: string, allowed: StepRules["cueAllowed"]): string {
   const cue = raw.trim().replace(/[.;,\s]+$/u, "");
-  const hasNumber = extractNumbers(cue).some((n) => !isArticle(n, cue.slice(cue.indexOf(n.raw) + n.raw.length)));
+  const hasNumber = extractNumbers(cue).some((n) => n.raw.toLocaleLowerCase("vi") !== "một" || !isArticle(n, cue.slice(cue.indexOf(n.raw) + n.raw.length)));
   return cue === "" || cue.length > CUE_MAX || hasNumber || /\d/u.test(cue) || !allowed(cue) ? "" : upperFirst(cue);
 }
 
@@ -56,12 +56,18 @@ function cleanCue(raw: string, allowed: StepRules["cueAllowed"]): string {
 const effortOf = (intensity: TrainingPrescription["intensity"]): string =>
   intensity.mode === "rpe" ? ` ở mức gắng sức ${intensity.rpe.min}–${intensity.rpe.max}/10` : ` ở vùng ${intensity.zone}`;
 
+/** `0.5` là `30 giây`, `1.5` là `90 giây`, `2.5` là `2 phút 30 giây`. */
+function duration(minutes: number): string {
+  if (Number.isInteger(minutes)) return `${minutes} phút`;
+  return minutes < 2 ? `${minutes * 60} giây` : `${Math.floor(minutes)} phút 30 giây`;
+}
+
 function describe(step: WorkoutStep, activity: WorkoutSport, cue: string, intensity: TrainingPrescription["intensity"], phased: boolean): string {
   const { sets, minutes, reps, restMinutes, phase } = step;
-  const each = reps > 0 ? `${reps} lần` : `${minutes} phút`;
+  const each = reps > 0 ? `${reps} lần` : duration(minutes);
   const amount = sets === 1 ? each : `${sets} hiệp, mỗi hiệp ${each}`;
   const zoned = reps > 0 || activity === "stretching" ? "" : effortOf(intensity);
-  const rest = sets > 1 && restMinutes > 0 ? `, nghỉ ${restMinutes} phút giữa các hiệp` : "";
+  const rest = sets > 1 && restMinutes > 0 ? `, nghỉ ${duration(restMinutes)} giữa các hiệp` : "";
   const name = nameOf(activity);
   return `${phased ? `${PHASES[phase]}: ${name}` : upperFirst(name)} ${amount}${zoned}${rest}.${cue === "" ? "" : ` ${cue}.`}`;
 }
@@ -73,13 +79,15 @@ export function buildSteps(steps: readonly WorkoutStep[], rules: StepRules): str
   let total = 0;
   const lines: string[] = [];
   for (const step of steps) {
-    const { activity, zone, sets, minutes, reps, restMinutes } = step;
+    const { activity, sets, minutes, reps, restMinutes } = step;
+    // Giãn cơ và sức mạnh không đo bằng vùng tim, nên mô hình hay ghi 0.
+    const zone = step.zone === 0 && (activity === "stretching" || activity === "strength_training") ? 1 : step.zone;
     const cue = cleanCue(step.cue, cueAllowed);
     if (activity === "none") {
       if (cue !== "") lines.push(`${cue}.`);
       continue;
     }
-    if (![zone, sets, minutes, reps, restMinutes].every((n) => Number.isInteger(n) && n >= 0)) return null;
+    if (![zone, sets, minutes * 2, reps, restMinutes * 2].every((n) => Number.isInteger(n) && n >= 0)) return null;
     if (sets < 1 || sets > SET_LIMITS.sets || reps > SET_LIMITS.reps || restMinutes > SET_LIMITS.rest) return null;
     if (minutes === 0 && reps === 0) return null;
     // Đếm theo số lần chỉ dành cho bài sức mạnh.

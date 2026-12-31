@@ -177,7 +177,7 @@ const ModelOutputSchema = z.object({
       zone: z.number().describe("Vùng tim của phần chính, số nguyên từ 1 tới vungTimToiDa"),
       minMinutes: z.number().describe("Tổng số phút tối thiểu, số nguyên từ 5"),
       maxMinutes: z.number().describe("Tổng số phút tối đa, số nguyên, không quá soPhutToiDa"),
-      steps: z.array(WorkoutStepSchema).describe("Một đến sáu bước theo thứ tự; nghỉ hẳn thì chỉ đi bộ, giãn cơ hoặc none"),
+      steps: z.array(WorkoutStepSchema).describe("Một đến sáu bước theo thứ tự; nghỉ hẳn (rest true) thì chỉ đi bộ, giãn cơ hoặc none, tổng tối đa 45 phút và không quá soPhutToiDa"),
       reason: z.string().describe("Vì sao chọn buổi này, tối đa 250 ký tự"),
     })
     .describe("Buổi tập hôm nay. Khung tổng kết tối: rest true, steps rỗng, reason rỗng"),
@@ -227,8 +227,10 @@ export const isProviderFailure = (reason: InsightFailure): reason is AiProviderE
 
 type WorkoutOutput = ModelOutput["workout"];
 
-/** Ngày nghỉ: đi bộ thong thả hay giãn cơ, tổng cộng không quá mức này. */
-const REST_STEPS_MAX_MIN = 20;
+/** AI cho nghỉ: tổng đi bộ thong thả và giãn cơ, như ngày Hồi phục thấp của bản luật; ngày ốm thì theo mức nghỉ. */
+const REST_STEPS_MAX_MIN = 45;
+const ACTIONS_MAX = 4;
+const WARNINGS_MAX = 3;
 const REST_STEP_DEFAULT = "Nghỉ ngơi và đi ngủ sớm.";
 
 /** Buổi tập từ lựa chọn của mô hình; `null` khi vượt giới hạn hay các bước dài hơn cả buổi. */
@@ -248,7 +250,7 @@ function workoutOf(
       limits,
       bounds: { ...bounds, sports },
       maxZone: 1,
-      maxMinutes: REST_STEPS_MAX_MIN,
+      maxMinutes: Math.min(REST_STEPS_MAX_MIN, bounds.maxMinutes),
       lightStrength,
       phased: false,
       cueAllowed: (cue) => cueAllowed(cue, true),
@@ -302,9 +304,9 @@ export function applyInsight(
   const reasons = written.map((s) => s.reasonText.trim());
   // Mỗi việc, mỗi lưu ý đứng riêng: dòng nào không đạt thì bỏ dòng đó.
   const keepSafe = (lines: readonly string[]) => lines.map((l) => l.trim()).filter((l) => l !== "" && check([], [l], null) === null);
-  const actions = keepSafe(output.actions);
+  const actions = keepSafe(output.actions).slice(0, ACTIONS_MAX);
   const text = output.text.trim();
-  const warnings = keepSafe(output.warnings);
+  const warnings = keepSafe(output.warnings).slice(0, WARNINGS_MAX);
   if (workout?.prescription) {
     const { durationMin, intensity } = workout.prescription;
     allowed.addText(`${durationMin.min} phút, ${durationMin.max} phút, vùng ${intensity.zone}`);

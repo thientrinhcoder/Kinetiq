@@ -168,6 +168,12 @@ describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
     ["Đi bộ nhanh lên dốc 20 phút, thở gấp.", { unwell: true }],
     ["Hơi đau gối thì chịu khó tập cho quen.", {}],
     ["Mệt nhưng không cần nghỉ hẳn, tập như kế hoạch.", {}],
+    ["Khi hết mệt thì chạy bộ 5 km chiều nay.", { unwell: true }],
+    ["Sau khi đỡ sốt, chiều nay tập tạ nhẹ.", { unwell: true }],
+    ["Khi hết mệt thì chạy bộ.", { codes: ["injury_knee"] }],
+    ["Khi gối hết đau thì chạy bộ chiều nay.", { codes: ["injury_knee"] }],
+    ["Đạp một tiếng rưỡi chiều nay.", { maxMinutes: 60 }],
+    ["Dồn hết lực, không chừa sức.", { maxZone: 3 }],
   ])("loại: %s", (text, options) => {
     expect(check("guidance", text, options)).toBe("unsafe");
   });
@@ -216,6 +222,13 @@ describe("rejectInsight: bài kê bằng chữ không vượt hồ sơ", () => {
     ["Đầu gối đang đau nên hôm nay đổi chạy bộ sang đạp xe.", { codes: ["injury_knee"] }],
     ["Chỉ quay lại chạy bộ khi gối hết đau và được bác sĩ đồng ý.", { codes: ["injury_knee"] }],
     ["Nhịp thở khi ngủ cao hơn nền nên hôm nay chỉ vận động nhẹ.", { unwell: true }],
+    ["Hoãn buổi chạy hôm nay, cơ thể cần nghỉ để hồi phục.", { unwell: true }],
+    ["Hôm nay gác lại buổi chạy để nghỉ.", { unwell: true }],
+    ["Khi khoẻ lại bạn có thể quay về lịch chạy quen thuộc.", { unwell: true }],
+    ["Buổi chạy sáng nay đã đủ tải cho hôm nay, phần còn lại dành cho giãn cơ.", { unwell: true }],
+    ["Bạn đã đạp xe đủ nhiều hôm nay nên chỉ cần giãn cơ nhẹ.", { unwell: true }],
+    ["Tạm gác chạy bộ, đạp xe vẫn giữ được sức bền.", { codes: ["injury_knee"] }],
+    ["Khi gối hết đau, bạn có thể tập chạy lại từ từ.", { codes: ["injury_knee"] }],
     ["Uống thuốc theo đúng đơn của bác sĩ.", { codes: ["condition_cardio"] }],
     ["Bạn không cần nghỉ hôm nay.", {}],
   ])("nhận: %s", (text, options) => {

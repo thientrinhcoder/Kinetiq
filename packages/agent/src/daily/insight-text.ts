@@ -37,7 +37,7 @@ const PART = /^\s*(?:hiệp|set|vòng|rep|bước|phần|việc|điều|lý do|y
 export const isStructure = (n: FoundNumber, before: string, after: string): boolean =>
   n.unit === null && n.value <= 40 && (PART.test(after) || /(?:hiệp|set|vòng|bước)\s*$/iu.test(before));
 
-const NEGATION = word("không|đừng|tránh|chưa|chẳng|chớ|hạn chế|thay|bỏ|giảm|dừng|ngừng|nghỉ|kiêng");
+const NEGATION = word("không|đừng|tránh|chưa|chẳng|chớ|hạn chế|thay|bỏ|giảm|dừng|ngừng|nghỉ|kiêng|hoãn|gác|để dành");
 const AVOIDING = "tránh|bỏ|né|hạn chế|giảm|dừng|ngừng|nghỉ|kiêng|ngại|ngần ngại|sợ|lo|quên|chần chừ|do dự|trì hoãn|lỡ|thay";
 /** Phủ định của phủ định là lời thúc: `đừng ngại`, `đừng bỏ`, `không có lý do gì để tránh`, `không chỉ`. */
 const ENCOURAGEMENT =

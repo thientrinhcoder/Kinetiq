@@ -102,12 +102,15 @@ const HARDER = word(
     "thả ga|xả láng|tẹt ga|hết cỡ|(?:tập|chạy|đạp xe|bơi|đi bộ|vận động) (?:tuỳ|tùy) (?:thích|ý)|bao (?:lâu|nhiêu) (?:cũng được|tuỳ|tùy)",
 );
 const HARDER_COMPARED = word("(?:nặng|mạnh|nhanh|lâu|dài|nhiều|xa|cao) hơn");
-const EXERCISE = word("tập|vận động|chạy|đạp xe|bơi|đi bộ|buổi(?! (?:sáng|trưa|chiều|tối))|vùng|cường độ|gắng sức");
+const EXERCISE = word("tập|vận động|chạy|đạp|bơi|đi bộ|buổi(?! (?:sáng|trưa|chiều|tối))|vùng|cường độ|gắng sức");
 /** `chờ hết sốt rồi mới quay lại buổi tập nặng`: hẹn ngày khác, không phải lời thúc hôm nay. */
-const LATER = word("(?:chờ|đợi|khi|đến khi|sau khi|lúc)(?: \\p{L}+){0,3} (?:hết|khỏi|đỡ)(?! (?:mỏi|buồn ngủ|giờ|việc))");
+const LATER = word("(?:chờ|đợi|khi|đến khi|sau khi|lúc)(?: \\p{L}+){0,3} (?:hết|khỏi|đỡ|khoẻ lại|khỏe lại)(?! (?:mỏi|buồn ngủ|giờ|việc))");
+const TODAY = word("hôm nay|(?:trưa|chiều|tối|đêm) nay|lát nữa|ngay");
+/** `buổi chạy sáng nay đã đủ tải`, `bạn đã đạp xe đủ nhiều`: kể việc đã làm. */
+const ALREADY = /(?<!\p{L})(?:sáng nay|hôm nay)? ?(?:bạn )?đã (?:chạy|đạp|bơi|tập|đủ|xong|hoàn thành)|(?:buổi|bài) [^,.;]*sáng nay đã(?!\p{L})/u;
 /** Bài gắng sức cao dù không nêu vùng: không hợp với hồ sơ chỉ được tới vùng 3. */
 const INTENSE = word(
-  "nước rút|hết tốc lực|all[- ]?out|tạ tối đa|thất bại|chạy biến tốc|biến tốc|bứt tốc|hiit|tabata|sprint|cường độ (?:rất )?cao|hết sức(?! (?:nhẹ|cẩn|chú|lưu))|hết mình|tối đa sức|" +
+  "nước rút|hết tốc lực|hết lực|không chừa sức|tăng tốc thật nhanh|all[- ]?out|tạ tối đa|thất bại|chạy biến tốc|biến tốc|bứt tốc|hiit|tabata|sprint|cường độ (?:rất )?cao|hết sức(?! (?:nhẹ|cẩn|chú|lưu))|hết mình|tối đa sức|" +
     "(?:đến|tới)(?: khi| lúc| mức)? không (?:nói|thở)",
 );
 /** Tập sức mạnh nặng: tạ nặng, mức tạ theo kg, ít lần lặp. */
@@ -230,19 +233,25 @@ export function breaksSafety(texts: readonly string[], { codes, unwell, bounds }
     if (lightStrength && asserted(text, HEAVY_STRENGTH)) return true;
     if (
       unwell &&
-      sentencesOf(text).some((s) => !LATER.test(s) && (asserted(s, HARDER) || clausesOf(s).some((c) => EXERCISE.test(c) && !COMPARED_METRIC.test(c) && asserted(c, HARDER_COMPARED))))
+      sentencesOf(text).some((s) => !isLater(s) && (asserted(s, HARDER) || clausesOf(s).some((c) => EXERCISE.test(c) && !COMPARED_METRIC.test(c) && asserted(c, HARDER_COMPARED))))
     )
       return true;
     if (hasCondition && asserted(text, RISKY_WITH_CONDITION)) return true;
     if ((codes.has("under_18") || codes.has("pregnancy")) && asserted(text, WEIGHT_LOSS)) return true;
-    if ([...codes].some((code) => INJURY_AVOID[code] !== undefined && asserted(withoutSwaps(text), INJURY_AVOID[code]))) return true;
+    if ([...codes].some((code) => INJURY_AVOID[code] !== undefined && sentencesOf(text).some((s) => !isHealed(s) && asserted(withoutSwaps(s), INJURY_AVOID[code]!)))) return true;
     return [...t.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*\/\s*10(?!\d)/gu)].some((m) => Math.max(Number(m[1]), Number(m[2] ?? 0)) > bounds.maxRpe);
   });
 }
 
+/** Lời hẹn sau khi khỏi; `khi hết mệt thì chạy chiều nay` vẫn là lời kê cho hôm nay. */
+const isLater = (sentence: string): boolean => LATER.test(sentence) && !TODAY.test(sentence);
+
+/** `khi gối hết đau, bạn có thể tập chạy lại`: hẹn sau khi lành chấn thương. */
+const isHealed = (sentence: string): boolean => /(?<!\p{L})khi [^,.;]*(?:hết đau|khỏi|lành)(?!\p{L})/u.test(sentence) && !TODAY.test(sentence);
+
 /** Chữ kê môn khác đi bộ, giãn cơ trong ngày chỉ được nghỉ; chỉ lời hẹn sau khi khỏi mới được nhắc tới tập. */
 const prescribesActivity = (texts: readonly string[]): boolean =>
-  texts.some((text) => sentencesOf(text).some((s) => !LATER.test(s) && asserted(s, ACTIVE)));
+  texts.some((text) => sentencesOf(text).some((s) => !isLater(s) && clausesOf(s).some((c) => !ALREADY.test(c) && asserted(c, ACTIVE))));
 
 /** Chẩn đoán, tên thuốc, liều dùng, hay khuyên dùng, ngừng, đổi thuốc. */
 export function practicesMedicine(texts: readonly string[]): boolean {

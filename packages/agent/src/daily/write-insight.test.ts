@@ -338,6 +338,30 @@ describe("các bước của buổi tập", () => {
     },
   );
 
+  it("nghỉ 90 giây, hiệp 30 giây và vùng 0 của bài sức mạnh đều dùng được", async () => {
+    expect(
+      await run([
+        step({ sets: 6, minutes: 0.5, restMinutes: 1.5 }),
+        step({ activity: "strength_training", zone: 0, minutes: 0, reps: 10, sets: 3, restMinutes: 1.5, cue: "Hít đất" }),
+      ]),
+    ).toEqual([
+      "Phần chính: đạp xe 6 hiệp, mỗi hiệp 30 giây ở vùng 2, nghỉ 90 giây giữa các hiệp.",
+      expect.stringMatching(/3 hiệp, mỗi hiệp 10 lần, nghỉ 90 giây giữa các hiệp\. Hít đất\.$/u),
+    ]);
+  });
+
+  it("AI cho nghỉ: đi bộ 30 phút và giãn cơ 10 phút được nhận, đi bộ 90 phút thì không", async () => {
+    const walk = step({ activity: "walking", zone: 1, minutes: 30 });
+    expect(await run([walk, step({ activity: "stretching", zone: 0, minutes: 10 })], {}, { rest: true })).toEqual(["Đi bộ 30 phút ở vùng 1.", "Giãn cơ 10 phút."]);
+    expect(await run([{ ...walk, minutes: 90 }], {}, { rest: true })).toBe("unsafe");
+  });
+
+  it("thừa việc nên làm hay lưu ý thì giữ phần đầu, không mất cả bản", async () => {
+    const output = outputOf(input.rules, { actions: Array.from({ length: 6 }, () => "Ra nắng buổi sáng."), warnings: Array.from({ length: 5 }, () => "Dừng nếu đau ngực.") });
+    const result = await writeInsight(input, clientOf(async () => output));
+    expect(result.ok && [result.advice.insight?.actions.length, result.advice.insight?.warnings?.length]).toEqual([4, 3]);
+  });
+
   it("việc nên làm và lưu ý không đạt thì bỏ riêng dòng đó", async () => {
     const output = outputOf(input.rules, { actions: ["Uống melatonin trước khi ngủ.", "Ra nắng 10 phút buổi sáng."], warnings: ["Cứ tập dù đau.", "Dừng nếu đau ngực."] });
     const result = await writeInsight(input, clientOf(async () => output));
