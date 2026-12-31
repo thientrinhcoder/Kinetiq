@@ -1,4 +1,4 @@
-import type { FitnessScreenResponse, SleepScreenResponse, StrainScreenResponse, TrendRange } from "@kinetiq/contracts";
+import type { FitnessScreenResponse, SleepScreenResponse, StrainScreenResponse, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { Suspense } from "react";
 import { HrZoneBars } from "@/components/charts/hr-zone-bars";
 import { MetricsScreenError, MetricsScreenSessionExpired, MetricsTrendsSection } from "@/components/metrics/frame";
@@ -17,6 +17,8 @@ export interface StrainScreenProps {
   today: string;
   nowMinute: number;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario?: MockScenario;
 }
 
@@ -29,7 +31,7 @@ function optional<T>(result: PromiseSettledResult<T>): T | null {
  * Phần dữ liệu của màn Strain (docs/design/metrics-strain.md mục 1): tóm tắt, hoạt động, vùng nhịp tim, nhịp
  * tim trong ngày, tải, xu hướng. Mốc vùng nhịp tim lấy từ màn Thể lực, giấc ngủ chính từ màn Giấc ngủ, cùng gọi song song.
  */
-export async function StrainScreen({ date, today, nowMinute, range, scenario }: StrainScreenProps) {
+export async function StrainScreen({ date, today, nowMinute, range, bucket, scenario }: StrainScreenProps) {
   const [strainResult, fitnessResult, sleepResult] = await Promise.allSettled([
     loadMetricsScreen("strain", date, { scenario }),
     loadMetricsScreen("fitness", date, { scenario }),
@@ -55,9 +57,9 @@ export async function StrainScreen({ date, today, nowMinute, range, scenario }: 
       </div>
       <StrainHeartRate screen={screen} today={today} nowMinute={nowMinute} sleep={sleepScreen ? sleepMinuteRange(sleepScreen.metrics) : null} />
       <StrainLoad metrics={screen.metrics} />
-      <MetricsTrendsSection range={range}>
+      <MetricsTrendsSection range={range} bucket={bucket}>
         <Suspense fallback={<StrainTrendCardsFallback today={today} calibration={screen.calibration} withAcwr={withAcwr} />}>
-          <StrainTrendCards date={date} today={today} range={range} calibration={screen.calibration} withAcwr={withAcwr} scenario={scenario} />
+          <StrainTrendCards date={date} today={today} range={range} bucket={bucket} calibration={screen.calibration} withAcwr={withAcwr} scenario={scenario} />
         </Suspense>
       </MetricsTrendsSection>
     </>

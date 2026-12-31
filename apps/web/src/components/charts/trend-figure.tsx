@@ -16,6 +16,7 @@ import {
   metricMinutes,
 } from "@/lib/format";
 import { translateLabel } from "@/lib/metrics/labels";
+import { TREND_BUCKET_NOUNS } from "@/lib/metrics/trend-range";
 import { cn } from "@/lib/utils";
 import { trendPointValueText } from "./chart-a11y";
 import { ChartChip, ChartFigure, ChartTitle, chartIds, type ChartHeadingLevel, type ChartState } from "./chart-frame";
@@ -26,7 +27,7 @@ import {
   captionTextWidth,
   cycleBands,
   cyclePhaseOn,
-  formatWeekdayDayMonth,
+  formatTrendPeriod,
   indexAtX,
   lineSegments,
   plotWidth,
@@ -41,7 +42,7 @@ import {
   type ValueDomain,
 } from "./chart-geometry";
 import { CHART_TONE_CLASSES, trendBandFor, trendToneFor } from "./chart-tones";
-import { usePendingRange } from "./range-switch";
+import { usePendingTrend, useReportPeriod } from "./range-switch";
 import { useChartSelection, useChartWidth } from "./use-chart-interaction";
 
 /*
@@ -118,13 +119,19 @@ export function TrendFigure(props: TrendFigureProps) {
   const { selected, current, handlers } = useChartSelection({
     count,
     defaultIndex: defaultPointIndex(trend.points, readoutDefault),
-    pageStep: 7,
+    pageStep: trend.bucket === undefined || trend.bucket === "day" ? 7 : 4,
     indexAtX: (x) => indexAtX(x, slot, count),
     initial: demoIndex >= 0 ? demoIndex : null,
   });
 
-  const pendingRange = usePendingRange();
-  const [slowFor, setSlowFor] = useState<number | null>(null);
+  const bucket = trend.bucket ?? "day";
+  const grouped = bucket !== "day";
+  const noun = TREND_BUCKET_NOUNS[bucket];
+  const spanDays = trend.from ? Math.round((Date.parse(trend.end) - Date.parse(trend.from)) / 86_400_000) + 1 : count;
+  useReportPeriod(idBase, trend.bucket, spanDays);
+
+  const pendingRange = usePendingTrend();
+  const [slowFor, setSlowFor] = useState<string | null>(null);
   useEffect(() => {
     if (pendingRange === null) return;
     const timer = setTimeout(() => setSlowFor(pendingRange), SLOW_PENDING_MS);
@@ -139,20 +146,27 @@ export function TrendFigure(props: TrendFigureProps) {
 
   let subline = "";
   if (point) {
-    const dayLabel = point.date === today ? "Hôm nay" : formatWeekdayDayMonth(point.date);
+    const dayLabel = point.date === today ? "Hôm nay" : formatTrendPeriod(point.date, bucket);
     const delta =
       point.value !== null && trend.baseline
         ? `${formatMetricDelta(def, point.value - trend.baseline.mean)} so với nền`
         : null;
     const phase = cyclePhaseOn(cycle, point.date);
+    const spread =
+      grouped && point.min != null && point.max != null
+        ? `${point.daysWithData ?? 0} ngày · ${formatMetricRange(def, point.min, point.max)}`
+        : null;
     subline = [
       dayLabel,
-      point.value === null ? "Không có dữ liệu" : delta,
+      point.value === null ? "Không có dữ liệu" : (spread ?? delta),
       phase ? translateLabel("cycle.phase", phase.phase) : null,
     ]
       .filter(Boolean)
       .join(" · ");
   }
+
+  const sumParts = point?.sum != null ? formatMetricParts(def, point.sum) : null;
+  const sumText = sumParts ? [sumParts.text, sumParts.unit].filter(Boolean).join(" ") : null;
 
   return (
     <ChartFigure chart="trend" state={state} idBase={idBase} summary={summary} busy={pendingRange !== null}>
@@ -175,14 +189,14 @@ export function TrendFigure(props: TrendFigureProps) {
             ) : null}
           </p>
           <p className="h-4 truncate text-caption text-text-muted">
-            {slow && pendingRange !== null ? `Đang tải ${pendingRange} ngày…` : subline}
+            {slow && pendingRange !== null ? `Đang tải ${pendingRange}…` : subline}
           </p>
         </div>
       </figcaption>
 
       <div ref={plotRef} className="relative min-w-0" style={{ height: svgHeight }}>
         <svg
-          key={`${trend.range}-${trend.end}`}
+          key={`${trend.range}-${bucket}-${trend.end}`}
           aria-hidden="true"
           viewBox={`0 0 ${width} ${svgHeight}`}
           width="100%"
@@ -221,7 +235,7 @@ export function TrendFigure(props: TrendFigureProps) {
             />
           ) : null}
           {cycle.length > 0 ? <CycleLayer dates={trend.points.map((p) => p.date)} plot={plot} cycle={cycle} /> : null}
-          {trendXTicks(trend.points.map((p) => p.date), plot, width, today).map((tick) => (
+          {trendXTicks(trend.points.map((p) => p.date), plot, width, today, bucket).map((tick) => (
             <text
               key={`${tick.label}-${tick.x}`}
               x={tick.x}
@@ -239,7 +253,7 @@ export function TrendFigure(props: TrendFigureProps) {
         <div
           role="slider"
           tabIndex={0}
-          aria-label={`Chọn ngày trên biểu đồ ${name}`}
+          aria-label={`Chọn ${noun} trên biểu đồ ${name}`}
           aria-valuemin={1}
           aria-valuemax={count}
           aria-valuenow={current + 1}
@@ -258,7 +272,9 @@ export function TrendFigure(props: TrendFigureProps) {
             {`Nền của bạn ${formatMetricRange(def, trend.baseline.low, trend.baseline.high)}`}
           </span>
         ) : null}
-        {missingDays > 0 && !learningLabel ? <span>{`${missingDays} ngày không có dữ liệu`}</span> : null}
+        {grouped ? <span>{`Trung bình mỗi ngày, theo ${noun}`}</span> : null}
+        {grouped && sumText !== null ? <span>{`Tổng ${sumText}`}</span> : null}
+        {missingDays > 0 && !learningLabel ? <span>{`${missingDays} ${noun} không có dữ liệu`}</span> : null}
       </div>
     </ChartFigure>
   );

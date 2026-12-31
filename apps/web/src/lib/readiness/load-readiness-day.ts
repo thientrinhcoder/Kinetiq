@@ -1,5 +1,5 @@
 import type { ReadinessDay } from "@kinetiq/contracts";
-import { headers } from "next/headers";
+import { forwardedHeaders } from "@/lib/forwarded-headers";
 import { createApiClient, endpoints, type ApiClient } from "@/lib/api";
 
 export interface LoadReadinessDayOptions {
@@ -9,8 +9,7 @@ export interface LoadReadinessDayOptions {
 
 /** Client phía server: Next không tự gửi cookie của trình duyệt khi server component gọi API. */
 async function serverClient(): Promise<ApiClient> {
-  const cookie = (await headers()).get("cookie");
-  return createApiClient({ headers: cookie ? { cookie } : undefined });
+  return createApiClient({ headers: await forwardedHeaders() });
 }
 
 /**

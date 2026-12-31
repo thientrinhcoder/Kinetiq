@@ -1,4 +1,33 @@
-import { describe, it } from "vitest";
+import { Logger, type ArgumentsHost } from "@nestjs/common";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApiExceptionFilter, describeError } from "./api-exception.filter.js";
+
+/** Dạng lỗi truy vấn của drizzle: thông điệp chép tham số, lỗi Postgres nằm ở `cause`. */
+function queryError(): Error {
+  const cause = Object.assign(new Error("invalid byte sequence"), { code: "22021", detail: "câu hỏi riêng tư" });
+  const error = new Error("Failed query: insert into ai_messages params: câu hỏi riêng tư", { cause });
+  error.name = "DrizzleQueryError";
+  return error;
+}
+
+describe("ApiExceptionFilter: log lỗi không chép nội dung người dùng", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("lỗi truy vấn chỉ ghi tên lỗi và SQLSTATE", () => expect(describeError(queryError())).toBe("DrizzleQueryError (SQLSTATE 22021)"));
+  it("lỗi khác chỉ ghi tên", () => {
+    expect(describeError(new TypeError("mục tiêu của tôi"))).toBe("TypeError");
+    expect(describeError("mục tiêu của tôi")).toBe("lỗi không rõ (string)");
+  });
+  it("catch() ghi đúng chuỗi đó và trả 500 INTERNAL", () => {
+    const log = vi.spyOn(Logger.prototype, "error").mockImplementation(() => {});
+    const json = vi.fn();
+    const response = { setHeader: vi.fn(), status: vi.fn(() => ({ json })) };
+    new ApiExceptionFilter().catch(queryError(), { switchToHttp: () => ({ getResponse: () => response }) } as unknown as ArgumentsHost);
+    expect(log.mock.calls).toEqual([["DrizzleQueryError (SQLSTATE 22021)"]]);
+    expect(response.status).toHaveBeenCalledWith(500);
+    expect(JSON.stringify(json.mock.calls)).not.toContain("riêng tư");
+  });
+});
 
 describe("ApiExceptionFilter: chuẩn hoá mọi lỗi về { error: { code, message, details? } }", () => {
   it.todo("giữ nguyên code, message, details của ApiException");

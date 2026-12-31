@@ -13,30 +13,31 @@ export interface HistoryBackfillQueue {
 
 export class PgBossHistoryBackfillQueue implements HistoryBackfillQueue, OnModuleDestroy {
   private readonly logger = new Logger("HistoryBackfillQueue");
-  private boss: Promise<PgBoss> | undefined;
+  private sender: Promise<PgBoss> | undefined;
 
   constructor(private readonly connectionString: string) {}
 
-  private started(): Promise<PgBoss> {
-    this.boss ??= (async () => {
+  /** PgBoss chỉ gửi, tạo ở lần gọi đầu và dùng chung cho mọi hàng đợi của module. */
+  boss(): Promise<PgBoss> {
+    this.sender ??= (async () => {
       const boss = createBoss(this.connectionString, { schedule: false, supervise: false, application_name: "kinetiq-api" });
       boss.on("error", (error: Error) => this.logger.error(`pg-boss lỗi: ${error.message}`));
       await boss.start();
       return boss;
     })().catch((error: unknown) => {
-      this.boss = undefined;
+      this.sender = undefined;
       throw error;
     });
-    return this.boss;
+    return this.sender;
   }
 
   async enqueue(job: HistoryBackfillJob): Promise<EnqueueHistoryBackfillOutcome> {
-    return enqueueHistoryBackfill(await this.started(), job);
+    return enqueueHistoryBackfill(await this.boss(), job);
   }
 
   async onModuleDestroy(): Promise<void> {
-    const pending = this.boss;
-    this.boss = undefined;
+    const pending = this.sender;
+    this.sender = undefined;
     if (!pending) return;
     const boss = await pending.catch(() => undefined);
     await boss?.stop({ graceful: false });

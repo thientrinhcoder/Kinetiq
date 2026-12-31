@@ -1,9 +1,9 @@
-import { createAdviceWriter, readAdviceWriterConfig, type AdviceWriter } from "@kinetiq/agent";
 import { DEFAULT_MORNING_TIME } from "@kinetiq/contracts";
-import { notificationPrefs, withUserContext, type Database } from "@kinetiq/db";
+import { loadEncryptionKey, notificationPrefs, withUserContext, type Database } from "@kinetiq/db";
 import { eq } from "drizzle-orm";
 import type { JobWithMetadata, PgBoss } from "pg-boss";
 import { readMorningAdviceStatus } from "../advice/advice-store.js";
+import type { AiAdviceDeps } from "../advice/ai-advice.js";
 import { generateMorningAdvice, type MorningAdviceResult } from "../advice/morning-advice.js";
 import {
   assertGenerateAdviceJob,
@@ -47,7 +47,7 @@ export async function processGenerateAdviceJob(
   db: Database,
   boss: RecomputeJobLookup,
   data: unknown,
-  writer: AdviceWriter | null,
+  ai: AiAdviceDeps,
   { finalAttempt = false, now = new Date() }: GenerateAdviceRunOptions = {},
 ): Promise<MorningAdviceResult> {
   assertGenerateAdviceJob(data);
@@ -65,7 +65,7 @@ export async function processGenerateAdviceJob(
       break;
     }
   }
-  return generateMorningAdvice(db, data.userId, data.date, { writer, now, log, mode: data.regenerate ? "upgrade" : "replace" });
+  return generateMorningAdvice(db, data.userId, data.date, { ai, now, log, mode: data.regenerate ? "upgrade" : "replace" });
 }
 
 /**
@@ -105,7 +105,7 @@ export async function queueMorningAdvice(
   now: Date = new Date(),
 ): Promise<string | null> {
   if (result.status === "failed" && result.retryQueued) return null;
-  const recomputeJobId = result.status === "succeeded" ? result.recomputeJobId : null;
+  const recomputeJobId = result.recomputeJobId ?? null;
   try {
     if (job.trigger === "scheduled" && job.slot) {
       const morningTime = job.runTrigger === "morning" ? null : await readMorningTime(db, job.userId);
@@ -127,14 +127,14 @@ export async function queueMorningAdvice(
   }
 }
 
-/** Handler `generate-advice`; bộ viết Claude dựng một lần lúc đăng ký từ `ANTHROPIC_API_KEY`, `ADVICE_MODEL`. */
+/** Handler `generate-advice`; quyền dùng AI, khoá và mô hình đọc theo từng người ở mỗi job. */
 export const generateAdviceHandler = defineHandler<GenerateAdviceJob>(QUEUES.generateAdvice, { includeMetadata: true }, ({ boss, database }) => {
-  const writer = createAdviceWriter(readAdviceWriterConfig());
+  const ai: AiAdviceDeps = { encryptionKey: loadEncryptionKey() };
   return async (jobs) => {
     for (const job of jobs as JobWithMetadata<GenerateAdviceJob>[]) {
       try {
         const finalAttempt = job.retryCount >= job.retryLimit;
-        const r = await processGenerateAdviceJob(database.db, boss, job.data, writer, { finalAttempt });
+        const r = await processGenerateAdviceJob(database.db, boss, job.data, ai, { finalAttempt });
         console.log(
           `[worker] generate-advice: job ${job.id} ${r.skipped ? `bỏ ghi (${r.skipped})` : "lưu"} ngày ${r.date}, ` +
             `nguồn ${r.source}, dữ liệu ${r.dataStatus}` +

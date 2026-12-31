@@ -1,4 +1,8 @@
 import {
+  HISTORY_LOAD_RANGE_DAYS,
+  HISTORY_LOAD_RANGES,
+  type GarminHistory,
+  type HistoryLoad,
   METRIC_CATALOG,
   StressScreenResponseSchema,
   isOutOfReferenceRange,
@@ -65,6 +69,7 @@ import {
 import { ApiClientError } from "@/lib/api";
 import { getVnDateParts, toVnDateKey } from "@/lib/format";
 import type { MockScenario } from "./config";
+import { createMockAi, withMockAdvice } from "./mock-ai";
 import type { DataSource } from "./types";
 
 export interface MockDataSourceOptions {
@@ -169,6 +174,47 @@ type GarminMockEntry = {
   since: number;
 };
 const garminStores = new Map<MockScenario, GarminMockEntry>();
+
+/** Lần nạp thêm lịch sử giả lập, cùng cách giữ trạng thái với kết nối Garmin; mỗi nhịp nạp một khúc 7 ngày. */
+const garminHistoryStores = new Map<MockScenario, { load: HistoryLoad; since: number }>();
+
+const vietnamDay = (ms: number): string => new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
+const shiftDay = (date: string, days: number): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+/** Ngày đầu của lần nạp 28 ngày. */
+const MOCK_HISTORY_FROM = (): string => shiftDay(vietnamDay(Date.now()), -27);
+
+const historyConflict = (serverMessage: string): ApiClientError =>
+  new ApiClientError({ kind: "http", status: 409, code: "CONFLICT", serverMessage });
+
+function readGarminHistory(scenario: MockScenario, connection: SourceConnection): GarminHistory {
+  const entry = garminHistoryStores.get(scenario);
+  let load = entry?.load ?? null;
+  if (entry && load?.status === "running") {
+    const steps = Math.floor((Date.now() - entry.since) / MOCK_GARMIN_BACKFILL_STEP_MS);
+    const daysLoaded = Math.min(load.daysTotal, load.daysLoaded + steps * 7);
+    load = { ...load, daysLoaded, ...(daysLoaded === load.daysTotal ? { status: "done" as const, finishedAt: nowIso() } : {}) };
+  }
+  const connected = connection.status === "active";
+  const ready = connected && connection.historyBackfill?.status !== "running" && connection.historyBackfill?.status !== "pending";
+  const loadedFrom = ready ? shiftDay(MOCK_HISTORY_FROM(), -(load?.daysLoaded ?? 0)) : null;
+  const today = vietnamDay(Date.now());
+  return {
+    source: "garmin",
+    loadedFrom,
+    blockedBy: !connected ? "not_connected" : ready ? null : "initial_load",
+    options: loadedFrom
+      ? HISTORY_LOAD_RANGES.flatMap((range) => {
+          const from = shiftDay(today, -(HISTORY_LOAD_RANGE_DAYS[range] - 1));
+          const days = (Date.parse(loadedFrom) - Date.parse(from)) / 86_400_000;
+          if (days < 1) return [];
+          const nights = Math.ceil(Math.max(0, days - 28) / 91);
+          return [{ range, from, days, estimatedMinutes: Math.ceil((days * 9) / 28), estimatedNights: nights }];
+        })
+      : [],
+    load,
+  };
+}
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -743,7 +789,8 @@ export function createMockDataSource({
 
   return {
     getHealth: () => respond(healthOkFixture),
-    getToday: () => respond(todayFixtureFor(scenario)),
+    getToday: (options) => respond(withMockAdvice(todayFixtureFor(scenario), scenario, options)),
+    ...createMockAi(scenario, respondLater),
     requestSync: () =>
       respondLater(() => {
         const entry = readSync();
@@ -835,6 +882,44 @@ export function createMockDataSource({
       await respond(undefined);
       writeGarmin(garminNotConnectedFixture);
     },
+
+    getGarminHistory: () => respondLater(() => readGarminHistory(scenario, readGarmin())),
+    startGarminHistory: ({ range }) =>
+      respondLater(() => {
+        const current = readGarminHistory(scenario, readGarmin());
+        const option = current.options.find((o) => o.range === range);
+        if (!option || (current.load && ["pending", "running", "paused", "failed"].includes(current.load.status))) {
+          throw historyConflict("Không bắt đầu được. Hãy xem lại tiến độ đang có.");
+        }
+        garminHistoryStores.set(scenario, {
+          load: {
+            status: "running",
+            from: option.from,
+            to: shiftDay(MOCK_HISTORY_FROM(), -1),
+            daysLoaded: 0,
+            daysTotal: option.days,
+            sourceExhausted: false,
+            nextRunAt: null,
+            lastError: null,
+            startedAt: nowIso(),
+            finishedAt: null,
+          },
+          since: Date.now(),
+        });
+        return readGarminHistory(scenario, readGarmin());
+      }),
+    changeGarminHistory: (action) =>
+      respondLater(() => {
+        const { load } = readGarminHistory(scenario, readGarmin());
+        const allowed = { pause: ["pending", "running"], resume: ["paused", "failed"], cancel: ["pending", "running", "paused", "failed"] };
+        if (!load || !allowed[action].includes(load.status)) throw historyConflict("Không có lần nạp lịch sử nào để đổi.");
+        const status = ({ pause: "paused", resume: "running", cancel: "cancelled" } as const)[action];
+        garminHistoryStores.set(scenario, {
+          load: { ...load, status, finishedAt: action === "cancel" ? nowIso() : null },
+          since: Date.now(),
+        });
+        return readGarminHistory(scenario, readGarmin());
+      }),
 
     getMetricsCatalog: () => respond(metricCatalogFixture),
     getMetricsScreen: (screen, options) => respondLater(() => mockMetricsScreen(scenario, screen, options?.date)),

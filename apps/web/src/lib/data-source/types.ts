@@ -1,10 +1,20 @@
 import type {
+  AiAdviceRequest,
+  AiCoachProfile,
+  AiMemory,
+  AiSettings,
+  DayAdvice,
+  PatchAiKeyRequest,
+  PutAiConsentRequest,
+  PutAiKeyRequest,
   AdviceWindow,
   ActivityDetail,
   ConnectionCheckResult,
   CreateLabResultsRequest,
   ExtractLabResultsResponse,
   GarminConnectRequest,
+  GarminHistory,
+  HistoryLoadRequest,
   HealthResponse,
   CreateJournalItemRequest,
   JournalDay,
@@ -29,6 +39,7 @@ import type {
   SyncRun,
   SyncStatus,
   TodayResponse,
+  TrendBucket,
   TrendRange,
   TrendResponse,
   UpdateLabResultRequest,
@@ -39,6 +50,8 @@ import type {
 export interface MetricTrendQuery {
   metric: MetricCode;
   range: TrendRange;
+  /** Kỳ gộp; bỏ trống thì khoảng ngắn theo ngày, khoảng dài do API chọn. */
+  bucket?: TrendBucket;
   end?: string;
 }
 
@@ -70,11 +83,17 @@ export interface DataSource {
   checkGarminConnection(): Promise<ConnectionCheckResult>;
   /** Ngắt kết nối, xoá key đã lưu (`DELETE /api/sources/garmin`). */
   disconnectGarmin(): Promise<void>;
+  /** Lịch sử Garmin đã có và tiến độ nạp thêm (`GET /api/sources/garmin/history`). */
+  getGarminHistory(): Promise<GarminHistory>;
+  /** Bắt đầu nạp dữ liệu cũ hơn (`POST /api/sources/garmin/history`); chỉ gọi khi người dùng bấm. */
+  startGarminHistory(request: HistoryLoadRequest): Promise<GarminHistory>;
+  /** Tạm dừng, nạp tiếp hoặc huỷ (`POST /api/sources/garmin/history/{pause,resume,cancel}`). */
+  changeGarminHistory(action: "pause" | "resume" | "cancel"): Promise<GarminHistory>;
   /** Danh mục chỉ số (`GET /api/metrics/catalog`). */
   getMetricsCatalog(): Promise<MetricCatalogResponse>;
   /** Một màn của tab Chỉ số (`GET /api/metrics/:screen?date=`); `date` bỏ trống là hôm nay. */
   getMetricsScreen<S extends MetricScreen>(screen: S, options?: { date?: string }): Promise<MetricScreenResponseMap[S]>;
-  /** Xu hướng 7/30/90 ngày của một chỉ số (`GET /api/metrics/trend`). */
+  /** Xu hướng 7/30/90/365 ngày hoặc tất cả của một chỉ số (`GET /api/metrics/trend`). */
   getMetricTrend(query: MetricTrendQuery): Promise<TrendResponse>;
   /** Chi tiết một hoạt động (`GET /api/activities/:id`); không có thì ném `ApiClientError` 404. */
   getActivityDetail(activityId: string): Promise<ActivityDetail>;
@@ -143,6 +162,29 @@ export interface DataSource {
   getJournalSuggestion(date: string): Promise<JournalDay | null>;
   /** Lời nhắc theo giờ máy chủ (`GET /api/me/journal/prompt`): form tối, điền bù hoặc `null`. */
   getJournalPrompt(): Promise<JournalPrompt>;
+
+  // Trợ lý AI (`/api/me/ai`). Lỗi mang `aiCode` khi API nói rõ lý do.
+  /** Nguồn AI, khoá riêng (chỉ bốn ký tự cuối), sự đồng ý và lượt hỏi hôm nay (`GET /api/me/ai/settings`). */
+  getAiSettings(): Promise<AiSettings>;
+  /** Lưu sự đồng ý (`PUT /api/me/ai/consent`); `version` là bản thông báo người dùng vừa đọc. */
+  saveAiConsent(request: PutAiConsentRequest): Promise<AiSettings>;
+  /** Kiểm tra khoá với hãng rồi lưu (`PUT /api/me/ai/key`); hỏng thì khoá cũ còn nguyên. Nơi gọi không giữ khoá sau khi hàm trả. */
+  saveAiKey(request: PutAiKeyRequest): Promise<AiSettings>;
+  /** Đổi mô hình mà không nhập lại khoá (`PATCH /api/me/ai/key`). */
+  updateAiKeyModel(request: PatchAiKeyRequest): Promise<AiSettings>;
+  /** Xoá khoá riêng (`DELETE /api/me/ai/key`). */
+  deleteAiKey(): Promise<AiSettings>;
+  /** Mục tiêu và cách xưng hô (`GET`, `PUT /api/me/ai/profile`). */
+  getAiCoachProfile(): Promise<AiCoachProfile>;
+  saveAiCoachProfile(profile: AiCoachProfile): Promise<AiCoachProfile>;
+  /** Điều trợ lý ghi nhớ (`GET /api/me/ai/memories`). */
+  getAiMemories(): Promise<AiMemory[]>;
+  deleteAiMemory(id: string): Promise<void>;
+  /**
+   * Viết nhận định AI cho khung hiện tại (`POST /api/me/ai/advice`). Không viết được vẫn trả bản luật với lý do ở
+   * `aiStatus`; `force` (Viết lại) luôn tốn một lượt, hỏng thì trả lại nhận định cũ. `signal` huỷ yêu cầu.
+   */
+  requestAiAdvice(request: AiAdviceRequest, options?: { signal?: AbortSignal }): Promise<DayAdvice>;
 }
 
 /** Tệp phiếu khám đã chuẩn bị ở trình duyệt (ảnh JPEG đã thu nhỏ, hoặc PDF nguyên tệp). */

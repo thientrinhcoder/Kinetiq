@@ -2,8 +2,9 @@
 // `recomputeUserScores`, rồi xếp lô kế tiếp với id cố định. Lỗi giữa chừng thì pg-boss thử lại đúng lô
 // đó; upsert theo khoá tự nhiên `(user, ngày, kind, algo_version)` nên chạy lại không sinh dòng trùng,
 // và dòng của phiên bản khác không bị đọc, sửa hay xoá nên API vẫn đọc được điểm cũ trong lúc chạy.
-import { listSyncTargets, type Database } from "@kinetiq/db";
+import { listSyncTargets, type Database, type UserTransaction } from "@kinetiq/db";
 import { ALGO_VERSION } from "@kinetiq/scoring";
+import { transactionExecutor } from "../boss.js";
 import { recomputeUserStress } from "../derived/recompute-user-derived.js";
 import {
   assertRecomputeHistoryJob,
@@ -13,7 +14,7 @@ import {
   type RecomputeHistoryJob,
 } from "../queues.js";
 import { historyBatch, historyBatchCount } from "./history-batches.js";
-import { countScoresAtVersion, readDataDayRange } from "./history-store.js";
+import { countScoresAtVersion, readDataDayRange, readDataDayRangeIn } from "./history-store.js";
 import { recomputeUserScores } from "./recompute-user-scores.js";
 
 export type RecomputeHistoryBatchResult =
@@ -117,6 +118,23 @@ export async function startHistoryRecompute(
   const jobId = await sendRecomputeHistory(boss, job);
   if (!jobId) return { userId, action: "exists", from: cursorDate, to: range.to };
   return { userId, action: "started", from: cursorDate, to: range.to, batches: historyBatchCount(cursorDate, range.to), jobId };
+}
+
+/**
+ * Xếp lượt tính lại cưỡng bức từ `from` trong transaction đang mở của chính người đó: transaction commit thì job chắc
+ * chắn có, huỷ thì không có cả hai. `requestId` cố định nên gọi lại không sinh lượt thứ hai (trả `null`).
+ */
+export async function enqueueHistoryRecompute(
+  tx: UserTransaction,
+  boss: JobSender,
+  options: { userId: string; algoVersion: string; from: string; requestId: string },
+): Promise<string | null> {
+  const { userId, algoVersion, requestId } = options;
+  const range = await readDataDayRangeIn(tx, userId, "garmin");
+  if (!range) return null;
+  const cursorDate = options.from > range.from ? options.from : range.from;
+  if (cursorDate > range.to) return null;
+  return sendRecomputeHistory(boss, { userId, algoVersion, cursorDate, toDate: range.to, requestId }, { db: transactionExecutor(tx) });
 }
 
 /**

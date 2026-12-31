@@ -254,6 +254,15 @@ export function recentDays(today: string, count: number = PROFILE_RECOMPUTE_DAYS
   return Array.from({ length: count }, (_, i) => shiftDate(today, i - count + 1));
 }
 
+/** Mọi ngày từ ngày sớm nhất của `days` tới `through`; rỗng khi `days` rỗng. */
+export function daysThrough(days: readonly string[], through: string): string[] {
+  const [first] = [...days].sort();
+  if (first === undefined) return [];
+  const all: string[] = [];
+  for (let day = first; day <= through; day = shiftDate(day, 1)) all.push(day);
+  return all;
+}
+
 /** Hợp các tập ngày, tăng dần, không trùng. */
 export function mergeDays(...lists: readonly (readonly string[])[]): string[] {
   return [...new Set(lists.flat())].sort();

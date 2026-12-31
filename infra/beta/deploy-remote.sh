@@ -99,6 +99,19 @@ compose up --detach --wait postgres
 
 # Chạy lại được bất cứ lúc nào: tạo hoặc đặt lại mật khẩu role theo .env, tạo database, cấp quyền.
 compose run --rm --no-deps tools node packages/db/src/scripts/setup-database.ts
+# Bản sao lưu ngay trước migration; lỗi thì dừng, chưa đổi schema nào. Chỉ bản đọc lại được mới mang tên `.dump`, nên
+# bản dở không đẩy bản tốt ra khỏi bảy bản được giữ.
+mkdir -p backups && chmod 700 backups
+backup="backups/kinetiq-$(date -u +%Y%m%dT%H%M%SZ).dump"
+partial="backups/pending.partial"
+if ! (umask 077; compose exec -T postgres pg_dump -U postgres -Fc kinetiq > "${partial}") ||
+  ! compose exec -T postgres pg_restore -f /dev/null < "${partial}"; then
+  rm -f backups/pending.partial
+  echo "sao lưu trước migration hỏng, chưa đổi schema" >&2
+  exit 1
+fi
+mv "${partial}" "${backup}"
+find backups -name 'kinetiq-*.dump' -type f | sort -r | tail -n +8 | xargs -r rm --
 compose run --rm --no-deps --workdir /repo/packages/db tools node_modules/.bin/drizzle-kit migrate
 # Schema `pgboss` và hàng đợi, bằng kinetiq_owner; API (gửi job) và worker (chạy job) chỉ dùng kinetiq_app.
 compose run --rm --no-deps --workdir /repo/apps/worker tools node dist/scripts/migrate-queue.js

@@ -10,6 +10,8 @@ export const QUEUES = {
   /** Job "nhịp" do `schedule()` sinh (6 mốc cố định và nhịp mỗi phút cho mốc trước tin sáng); xem `schedule/`. */
   syncSchedule: "sync-schedule",
   historyBackfill: "history-backfill",
+  /** Nạp thêm lịch sử cũ khi người dùng bấm, mỗi đêm một phần; xem `sync/history-extension.ts`. */
+  historyExtend: "history-extend",
   recomputeHistory: "recompute-history",
   /** Căng thẳng và Năng lượng tự tính (`derived_days`); xếp sau `recompute-scores` vì Năng lượng đọc Hồi phục. */
   recomputeDerived: "recompute-derived",
@@ -62,6 +64,16 @@ export interface HistoryBackfillJob {
    * hôm nay. Tiến độ đã có thì giữ cửa sổ cũ.
    */
   endDate?: string;
+}
+
+/** Job một phần nạp thêm lịch sử cũ của một người với một nguồn. */
+export interface HistoryExtendJob {
+  userId: string;
+  source: SyncTarget["source"];
+  /** `history_extensions.revision` lúc xếp job; người dùng đã dừng hay bắt đầu lại thì khác và job tự bỏ qua. */
+  revision: number;
+  /** Số khúc tối đa của phần này. */
+  maxChunks: number;
 }
 
 /**
@@ -128,6 +140,7 @@ export interface QueuePayloads {
   [QUEUES.recomputeScores]: RecomputeScoresJob;
   [QUEUES.syncSchedule]: SyncScheduleJob;
   [QUEUES.historyBackfill]: HistoryBackfillJob;
+  [QUEUES.historyExtend]: HistoryExtendJob;
   [QUEUES.recomputeHistory]: RecomputeHistoryJob;
   [QUEUES.recomputeDerived]: RecomputeDerivedJob;
   [QUEUES.weeklySummary]: WeeklySummaryJob;
@@ -149,6 +162,8 @@ export const MANUAL_SYNC_PRIORITY = 10;
  * - `history-backfill`: id cố định từ `<user>:<nguồn>:backfill` (mỗi người một job); job chạy cả bốn
  *   khúc nên hạn 1 giờ, nhưng có heartbeat 30 giây: worker bị giết thì job được thử lại sau khoảng
  *   một phút và tiếp tục từ điểm dừng; thử lại 5 lần, lùi luỹ thừa từ 60 giây, trần 30 phút.
+ * - `history-extend`: policy `singleton` với khoá `<user>:<nguồn>`: mỗi người chỉ một phần chạy cùng lúc, job hẹn sau
+ *   vẫn xếp được. Một phần tối đa 13 khúc (khoảng 30 phút) nên hạn 1 giờ, heartbeat 30 giây như `history-backfill`.
  * - `recompute-history`: policy `standard`, mỗi lô một job với id cố định từ `<user>:<phiên bản>:<ngày đầu
  *   lô>:<ngày cuối>` (xem `sendRecomputeHistory`). Một lô 14 ngày chạy vài chục giây; heartbeat 30 giây
  *   để worker bị giết thì đúng lô đó được thử lại sau khoảng một phút; thử lại 5 lần, lùi luỹ thừa từ 30
@@ -194,6 +209,16 @@ export const QUEUE_OPTIONS: Record<QueueName, Omit<Queue, "name">> = {
   },
   [QUEUES.historyBackfill]: {
     policy: "standard",
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    retryDelayMax: 1800,
+    expireInSeconds: 3600,
+    heartbeatSeconds: 30,
+    deleteAfterSeconds: 30 * 24 * 3600,
+  },
+  [QUEUES.historyExtend]: {
+    policy: "singleton",
     retryLimit: 5,
     retryDelay: 60,
     retryBackoff: true,
@@ -318,16 +343,17 @@ export function assertRecomputeScoresJob(data: unknown): asserts data is Recompu
 
 /**
  * Xếp job tính lại điểm cho một lần đồng bộ: `id = jobIdFromKey("recompute-scores", <user>:<run>)`,
- * nên gửi lại cho cùng lần chạy trả `null` thay vì sinh job thứ hai. `db` (xem `transactionExecutor`)
+ * nên gửi lại cho cùng lần chạy trả `null` thay vì sinh job thứ hai. Lần chạy chia khúc thêm `part` riêng cho từng lần
+ * ghi, vì mỗi khúc có ngày đổi của nó. `db` (xem `transactionExecutor`)
  * ghi job trong transaction đang mở của lần đồng bộ.
  */
 export async function sendRecomputeScores(
   boss: JobSender,
   job: RecomputeScoresJob,
-  options: { runId: string; db?: SendOptions["db"] },
+  options: { runId: string; part?: string; db?: SendOptions["db"] },
 ): Promise<string | null> {
   assertRecomputeScoresJob(job);
-  const key = recomputeScoresKey(job.userId, options.runId);
+  const key = recomputeScoresKey(job.userId, options.part ? `${options.runId}:${options.part}` : options.runId);
   return boss.send(QUEUES.recomputeScores, job, {
     id: jobIdFromKey(QUEUES.recomputeScores, key),
     singletonKey: key,
@@ -395,6 +421,25 @@ export async function enqueueHistoryBackfill(
 }
 
 /**
+ * Xếp một phần nạp thêm lịch sử cũ. Id cố định từ `<user>:<nguồn>:<revision>:<điểm dừng>:<lần lỗi>`, nên handler chạy
+ * lại không hẹn trùng. `db` ghi job trong transaction đang mở của người gọi.
+ */
+export async function sendHistoryExtend(
+  boss: JobSender,
+  job: HistoryExtendJob,
+  options: { cursor: string; attempt?: number; startAfter?: Date; db?: SendOptions["db"] },
+): Promise<string | null> {
+  if (!job.userId.trim() || !job.source.trim()) throw new Error("Job nạp thêm lịch sử cần userId và nguồn");
+  const owner = `${job.userId}:${job.source}`;
+  return boss.send(QUEUES.historyExtend, job, {
+    id: jobIdFromKey(QUEUES.historyExtend, `${owner}:${job.revision}:${options.cursor}:${options.attempt ?? 0}`),
+    singletonKey: owner,
+    ...(options.startAfter ? { startAfter: options.startAfter } : {}),
+    ...(options.db ? { db: options.db } : {}),
+  });
+}
+
+/**
  * Khoá chống trùng của một lô tính lại lịch sử: `<user>:<phiên bản>:<ngày đầu lô>:<ngày cuối>`, thêm
  * `:<requestId>` khi lượt có mã.
  */
@@ -437,9 +482,16 @@ export function assertRecomputeHistoryJob(data: unknown): asserts data is Recomp
  * gửi lại đúng lô đó (handler chạy lại sau khi worker chết, khởi động worker lần nữa trong ngày) trả
  * `null` thay vì sinh job thứ hai.
  */
-export async function sendRecomputeHistory(boss: JobSender, job: RecomputeHistoryJob): Promise<string | null> {
+export async function sendRecomputeHistory(
+  boss: JobSender,
+  job: RecomputeHistoryJob,
+  options: { db?: SendOptions["db"] } = {},
+): Promise<string | null> {
   const key = recomputeHistoryKey(job);
-  return boss.send(QUEUES.recomputeHistory, job, { id: jobIdFromKey(QUEUES.recomputeHistory, key) });
+  return boss.send(QUEUES.recomputeHistory, job, {
+    id: jobIdFromKey(QUEUES.recomputeHistory, key),
+    ...(options.db ? { db: options.db } : {}),
+  });
 }
 
 /** Kiểm dữ liệu job `recompute-derived`; sai thì ném lỗi tiếng Việt. */

@@ -1,0 +1,36 @@
+{
+    "input": "POST /api/sync {source: garmin}; ng\u00e0y 31/12/2026, l\u1ea7n \u0111\u1ed3ng b\u1ed9 th\u00e0nh c\u00f4ng g\u1ea7n nh\u1ea5t 18/12",
+    "syncStatus": {
+        "source": "garmin",
+        "latestRun": {
+            "runId": "88040b69-b7ba-498e-b789-a62bf25d9f6f",
+            "source": "garmin",
+            "status": "succeeded",
+            "requestedAt": "2026-12-31T02:06:12.241Z",
+            "finishedAt": "2026-12-31T02:09:15.188Z",
+            "errorMessage": null,
+            "retryNotice": null,
+            "cooldownRemainingSec": 0,
+            "nextAllowedAt": "2026-12-31T02:11:12.241Z"
+        },
+        "lastSucceededAt": "2026-12-31T02:09:15.188Z",
+        "cooldownRemainingSec": 0,
+        "nextAllowedAt": "2026-12-31T02:11:12.241Z"
+    },
+    "garminCalls": [
+        {
+            "key": "435d1c0e",
+            "calls": 92,
+            "detailCalls": 14,
+            "status": {
+                "200": 92
+            },
+            "daysAsked": 16,
+            "firstDay": "2026-12-16",
+            "lastDay": "2026-12-31",
+            "minGapMs": 2001,
+            "from": "2026-12-31T02:06:12.835Z",
+            "to": "2026-12-31T02:09:15.189Z"
+        }
+    ]
+}

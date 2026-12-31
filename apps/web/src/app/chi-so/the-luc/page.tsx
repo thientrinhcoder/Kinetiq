@@ -16,14 +16,14 @@ export default async function FitnessPage({ searchParams }: PageProps<"/chi-so/t
   const query = await searchParams;
   const params = resolveScreenParams(PATHNAME, query, today);
   if (params.kind === "redirect") redirect(params.href);
-  const { date, range } = params;
+  const { date, range, bucket } = params;
   // `?kich-ban=cirqa-only` chọn kịch bản dữ liệu mẫu; chế độ api bỏ qua tham số này.
   const scenario = resolveMockScenario(query["kich-ban"]);
 
   return (
-    <MetricsScreenFrame pathname={PATHNAME} title="Thể lực" headingId={HEADING_ID} date={date} today={today} range={range}>
+    <MetricsScreenFrame pathname={PATHNAME} title="Thể lực" headingId={HEADING_ID} date={date} today={today} range={range} bucket={bucket}>
       <Suspense key={date} fallback={<MetricsScreenLoading title="Thể lực" />}>
-        <FitnessBody date={date} today={today} range={range} scenario={scenario} />
+        <FitnessBody date={date} today={today} range={range} bucket={bucket} scenario={scenario} />
       </Suspense>
     </MetricsScreenFrame>
   );

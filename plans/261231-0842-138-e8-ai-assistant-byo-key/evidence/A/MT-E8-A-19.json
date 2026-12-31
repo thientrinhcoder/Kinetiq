@@ -1,0 +1,94 @@
+{
+  "id": "MT-E8-A-19",
+  "note": "Hãng AI là máy chủ giả tools/ai-fake, không phải kết quả của mô hình thật.",
+  "checks": [
+    {
+      "name": "mới nhất trước",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/me/ai/memories",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "memories": [
+              {
+                "id": "542314b5-f8ce-4295-b52b-3fc09f80feff",
+                "content": "Không ăn hải sản",
+                "createdAt": "2026-12-15T01:00:00.000Z"
+              },
+              {
+                "id": "68cc9997-1ebc-457e-845c-abad7d258877",
+                "content": "Tập buổi sáng",
+                "createdAt": "2026-12-14T01:00:00.000Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "xoá, xoá lại, mã sai dạng",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/me/ai/memories/542314b5-f8ce-4295-b52b-3fc09f80feff",
+            "body": null
+          },
+          "status": 204,
+          "response": null
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/me/ai/memories/542314b5-f8ce-4295-b52b-3fc09f80feff",
+            "body": null
+          },
+          "status": 404,
+          "response": {
+            "error": {
+              "code": "NOT_FOUND",
+              "message": "Không tìm thấy ghi nhớ này."
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/me/ai/memories/khong-phai-uuid",
+            "body": null
+          },
+          "status": 404,
+          "response": {
+            "error": {
+              "code": "NOT_FOUND",
+              "message": "Không tìm thấy ghi nhớ này."
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/me/ai/memories",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "memories": [
+              {
+                "id": "68cc9997-1ebc-457e-845c-abad7d258877",
+                "content": "Tập buổi sáng",
+                "createdAt": "2026-12-14T01:00:00.000Z"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

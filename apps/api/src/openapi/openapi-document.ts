@@ -1,4 +1,9 @@
 import {
+  AiChatEventSchema,
+  AiChatRequestSchema,
+  AiConversationListResponseSchema,
+  AiConversationSchema,
+  AiMessageListResponseSchema,
   AcceptInviteRequestSchema,
   ActivityDetailSchema,
   AcceptInviteResponseSchema,
@@ -38,12 +43,16 @@ import {
   ReorderJournalItemsRequestSchema,
   ScoreDaySchema,
   SourceConnectionSchema,
+  GarminHistorySchema,
+  HistoryLoadRequestSchema,
   SyncCooldownErrorSchema,
   SyncRequestSchema,
   SyncRunSchema,
   TrainingStatusDaySchema,
   SyncStatusSchema,
   TodayResponseSchema,
+  LONG_TREND_RANGES,
+  TREND_BUCKETS,
   TREND_RANGES,
   TrendResponseSchema,
   UpdateJournalItemRequestSchema,
@@ -52,6 +61,14 @@ import {
   AgentProfileSchema,
   PutAgentProfileRequestSchema,
   ADVICE_WINDOWS,
+  AiAdviceRequestSchema,
+  DayAdviceSchema,
+  AiCoachProfileSchema,
+  AiMemoryListResponseSchema,
+  AiSettingsSchema,
+  PatchAiKeyRequestSchema,
+  PutAiConsentRequestSchema,
+  PutAiKeyRequestSchema,
 } from "@kinetiq/contracts";
 import { z } from "zod";
 import { createDocument } from "zod-openapi";
@@ -75,6 +92,8 @@ const SignInEmailRequestSchema = z
   .meta({ id: "SignInEmailRequest" });
 
 /** Ngày nhật ký `:date` (giờ Việt Nam). */
+const aiConversationParam = { path: z.object({ id: z.string().meta({ description: "Mã hội thoại (UUID)" }) }) };
+const aiConversationNotFound = errorResponse("NOT_FOUND: không có hội thoại này của người gọi hoặc mã không phải UUID");
 const journalDateParam = {
   path: z.object({ date: z.string().meta({ description: "Ngày nhật ký YYYY-MM-DD theo giờ Việt Nam", example: "2026-12-12" }) }),
 };
@@ -83,6 +102,19 @@ const journalItemNotFound = errorResponse("NOT_FOUND: không có mục này củ
 const journalBadRequest = errorResponse("VALIDATION_FAILED: câu tiếng Việt theo từng trường; lỗi ở entry nào thì có tiền tố \"Mục thứ N:\"");
 /** Phản hồi chung của mọi route `/api/me/journal`. */
 const journalCommon = { "401": unauthenticated, "403": passwordChangeRequired, "429": rateLimited };
+
+/** Phản hồi của hai route hỏi hãng AI trước khi ghi khoá. */
+const aiKeyCheckResponses = {
+  "200": { description: "Cài đặt sau khi lưu; không bao giờ có khoá, chỉ bốn ký tự cuối", ...json(AiSettingsSchema) },
+  "400": errorResponse("VALIDATION_FAILED: sai dạng, trường lạ, hoặc Gemini chưa xác nhận dự án đã bật thanh toán"),
+  "401": unauthenticated,
+  "403": passwordChangeRequired,
+  "422": errorResponse("AI_KEY_INVALID, AI_KEY_NO_CREDIT hoặc AI_MODEL_NOT_FOUND: hãng AI từ chối, không lưu gì mới"),
+  "429": errorResponse("AI_RATE_LIMITED: hãng AI giới hạn tốc độ; RATE_LIMITED: quá 10 lần kiểm khoá mỗi phút"),
+  "503": errorResponse("AI_UNAVAILABLE: hãng AI không phản hồi, chưa lưu gì"),
+};
+/** Phản hồi chung của mọi route `/api/sources/garmin/history`. */
+const historyCommon = { "401": unauthenticated, "403": passwordChangeRequired, "429": rateLimited };
 
 /** Tài liệu OpenAPI sinh từ đúng các schema Zod mà API dùng để kiểm tra. */
 export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
@@ -516,6 +548,93 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
+      "/api/me/ai/settings": {
+        get: {
+          operationId: "getAiSettings",
+          summary: "Cài đặt trợ lý AI: nguồn khoá, khoá riêng (bốn ký tự cuối), sự đồng ý, lượt hỏi hôm nay",
+          security: sessionSecurity,
+          responses: { "200": { description: "Cài đặt hiện tại", ...json(AiSettingsSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/ai/key": {
+        put: {
+          operationId: "putAiKey",
+          summary: "Lưu hoặc thay khoá AI riêng; kiểm khoá và mô hình với hãng trước, hỏng thì khoá cũ còn nguyên",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PutAiKeyRequestSchema) },
+          responses: aiKeyCheckResponses,
+        },
+        patch: {
+          operationId: "patchAiKey",
+          summary: "Đổi mô hình của khoá đã lưu; hãng báo khoá hỏng hay hết tiền thì ownKey.status đổi theo",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PatchAiKeyRequestSchema) },
+          responses: {
+            ...aiKeyCheckResponses,
+            "404": errorResponse("NOT_FOUND: chưa lưu khoá riêng"),
+            "409": errorResponse("CONFLICT: khoá vừa bị thay trong lúc đang kiểm"),
+          },
+        },
+        delete: {
+          operationId: "deleteAiKey",
+          summary: "Xoá khoá AI riêng; chưa có khoá thì không đổi gì",
+          security: sessionSecurity,
+          responses: { "200": { description: "Cài đặt sau khi xoá", ...json(AiSettingsSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/ai/consent": {
+        put: {
+          operationId: "putAiConsent",
+          summary: "Bật, tắt việc gửi dữ liệu tới hãng AI; tắt processing thì xoá mọi nhận định AI đã lưu",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(PutAiConsentRequestSchema) },
+          responses: {
+            "200": { description: "Cài đặt sau khi lưu", ...json(AiSettingsSchema) },
+            "400": errorResponse("VALIDATION_FAILED: phiên bản thông báo không phải bản hiện hành, hoặc history bật khi processing tắt"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/ai/profile": {
+        get: {
+          operationId: "getAiCoachProfile",
+          summary: "Mục tiêu và cách trợ lý xưng hô; chưa lưu thì mặc định",
+          security: sessionSecurity,
+          responses: { "200": { description: "Hồ sơ hiện tại", ...json(AiCoachProfileSchema) }, ...journalCommon },
+        },
+        put: {
+          operationId: "putAiCoachProfile",
+          summary: "Thay mục tiêu và cách xưng hô",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(AiCoachProfileSchema) },
+          responses: {
+            "200": { description: "Hồ sơ sau khi lưu", ...json(AiCoachProfileSchema) },
+            "400": errorResponse("VALIDATION_FAILED: mục tiêu rỗng hoặc quá 200 ký tự, cách xưng hô ngoài danh mục, trường lạ"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/ai/memories": {
+        get: {
+          operationId: "listAiMemories",
+          summary: "Điều trợ lý ghi nhớ về người gọi, mới nhất trước",
+          security: sessionSecurity,
+          responses: { "200": { description: "Danh sách ghi nhớ", ...json(AiMemoryListResponseSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/ai/memories/{id}": {
+        delete: {
+          operationId: "deleteAiMemory",
+          summary: "Xoá một ghi nhớ của chính mình",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ id: z.string().meta({ description: "Mã ghi nhớ (UUID)" }) }) },
+          responses: {
+            "204": { description: "Đã xoá" },
+            "404": errorResponse("NOT_FOUND: không có ghi nhớ này của người gọi (kể cả ghi nhớ của người khác)"),
+            ...journalCommon,
+          },
+        },
+      },
       "/api/me/journal/days/{date}/suggestion": {
         get: {
           operationId: "getJournalDaySuggestion",
@@ -527,6 +646,76 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "200": { description: "Ngày nguồn và các entry để chép", ...json(JournalDaySchema) },
             "400": errorResponse("VALIDATION_FAILED: ngày sai dạng"),
             "404": errorResponse("NOT_FOUND: chưa có ngày nào đã ghi nhật ký trước ngày này"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/ai/chat": {
+        post: {
+          operationId: "askAssistant",
+          summary:
+            "Hỏi trợ lý; trả luồng SSE, mỗi sự kiện là `event: <type>` và `data: <JSON>`, kết thúc bằng done hoặc error. Mất kết nối không dừng câu trả lời. Gửi lại cùng clientMessageId thì thay câu trả lời hỏng tại chỗ",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(AiChatRequestSchema) },
+          responses: {
+            "200": { description: "Luồng sự kiện", content: { "text/event-stream": { schema: AiChatEventSchema } } },
+            "400": errorResponse("VALIDATION_FAILED: câu hỏi trống, quá 2.000 ký tự hoặc trường lạ"),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "404": aiConversationNotFound,
+            "409": errorResponse("AI_CONSENT_REQUIRED: chưa cho phép dùng AI; AI_BUSY: đang trả lời câu trước"),
+            "422": errorResponse("AI_KEY_INVALID: khoá riêng đã bị hãng AI từ chối"),
+            "429": errorResponse("AI_QUOTA_EXCEEDED: hết lượt hôm nay; RATE_LIMITED: quá nhiều yêu cầu mỗi phút"),
+            "503": errorResponse("AI_NOT_CONFIGURED: không có khoá nào để dùng"),
+          },
+        },
+      },
+      "/api/me/ai/chat/{messageId}/stop": {
+        post: {
+          operationId: "stopAssistant",
+          summary: "Dừng câu trả lời đang viết và lưu phần đã có với trạng thái stopped; câu đã kết thúc thì không đổi gì",
+          security: sessionSecurity,
+          requestParams: { path: z.object({ messageId: z.string().meta({ description: "Mã câu trả lời, từ sự kiện start" }) }) },
+          responses: {
+            "204": { description: "Câu trả lời đã kết thúc" },
+            "404": errorResponse("NOT_FOUND: không có câu trả lời này của người gọi"),
+            ...journalCommon,
+          },
+        },
+      },
+      "/api/me/ai/conversations": {
+        get: {
+          operationId: "listAiConversations",
+          summary: "Tối đa 100 hội thoại, mới dùng gần đây nhất trước",
+          security: sessionSecurity,
+          responses: { "200": { description: "Danh sách hội thoại", ...json(AiConversationListResponseSchema) }, ...journalCommon },
+        },
+      },
+      "/api/me/ai/conversations/{id}": {
+        get: {
+          operationId: "getAiConversation",
+          summary: "Một hội thoại, không kèm tin nhắn",
+          security: sessionSecurity,
+          requestParams: aiConversationParam,
+          responses: { "200": { description: "Hội thoại", ...json(AiConversationSchema) }, "404": aiConversationNotFound, ...journalCommon },
+        },
+        delete: {
+          operationId: "deleteAiConversation",
+          summary: "Xoá hội thoại cùng mọi tin nhắn; ghi nhớ giữ nguyên. Câu đang viết trong đó bị dừng",
+          security: sessionSecurity,
+          requestParams: aiConversationParam,
+          responses: { "204": { description: "Đã xoá" }, "404": aiConversationNotFound, ...journalCommon },
+        },
+      },
+      "/api/me/ai/conversations/{id}/messages": {
+        get: {
+          operationId: "listAiMessages",
+          summary: "Tin nhắn cũ trước; câu đang viết có trạng thái streaming kèm phần đã lưu",
+          security: sessionSecurity,
+          requestParams: aiConversationParam,
+          responses: {
+            "200": { description: "Hội thoại và tin nhắn", ...json(AiMessageListResponseSchema) },
+            "404": aiConversationNotFound,
             ...journalCommon,
           },
         },
@@ -646,6 +835,65 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             "403": passwordChangeRequired,
             "404": errorResponse("Chưa kết nối Garmin (NOT_FOUND)"),
             "429": rateLimited,
+          },
+        },
+      },
+      "/api/sources/garmin/history": {
+        get: {
+          operationId: "getGarminHistory",
+          summary: "Lịch sử Garmin đã nạp tới ngày nào, các lựa chọn nạp thêm kèm ước tính thời gian, và tiến độ lần nạp gần nhất",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Trạng thái lịch sử; blockedBy khác null thì chưa nạp thêm được", ...json(GarminHistorySchema) },
+            ...historyCommon,
+          },
+        },
+        post: {
+          operationId: "startGarminHistoryLoad",
+          summary: "Nạp thêm lịch sử cũ 3 tháng, 1 năm hoặc 2 năm: phần đầu chạy ngay, phần còn lại chạy dần mỗi đêm, từ mới về cũ",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(HistoryLoadRequestSchema) },
+          responses: {
+            "202": { description: "Đã xếp hàng; hỏi lại GET cùng đường dẫn để xem tiến độ", ...json(GarminHistorySchema) },
+            "400": errorResponse("range không phải 3m, 1y hoặc 2y (VALIDATION_FAILED)"),
+            "409": errorResponse("CONFLICT: 28 ngày đầu chưa xong, đang có lượt chưa xong, hoặc khoảng đã nạp. SOURCE_NOT_CONNECTED: chưa có key dùng được"),
+            ...historyCommon,
+          },
+        },
+      },
+      "/api/sources/garmin/history/pause": {
+        post: {
+          operationId: "pauseGarminHistoryLoad",
+          summary: "Tạm dừng nạp lịch sử; khúc đang kéo dở vẫn ghi xong",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Đã tạm dừng", ...json(GarminHistorySchema) },
+            "409": errorResponse("Không có lượt nào đang chạy (CONFLICT)"),
+            ...historyCommon,
+          },
+        },
+      },
+      "/api/sources/garmin/history/resume": {
+        post: {
+          operationId: "resumeGarminHistoryLoad",
+          summary: "Nạp tiếp từ điểm dừng sau khi tạm dừng hoặc lỗi",
+          security: sessionSecurity,
+          responses: {
+            "202": { description: "Đã xếp hàng phần kế tiếp", ...json(GarminHistorySchema) },
+            "409": errorResponse("Không có lượt nào đang dừng (CONFLICT) hoặc chưa có key dùng được (SOURCE_NOT_CONNECTED)"),
+            ...historyCommon,
+          },
+        },
+      },
+      "/api/sources/garmin/history/cancel": {
+        post: {
+          operationId: "cancelGarminHistoryLoad",
+          summary: "Huỷ phần chưa nạp; dữ liệu đã nạp giữ nguyên",
+          security: sessionSecurity,
+          responses: {
+            "200": { description: "Đã huỷ", ...json(GarminHistorySchema) },
+            "409": errorResponse("Không có lượt nào để huỷ (CONFLICT)"),
+            ...historyCommon,
           },
         },
       },
@@ -780,6 +1028,28 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           },
         },
       },
+      "/api/me/ai/advice": {
+        post: {
+          operationId: "writeAiAdvice",
+          summary:
+            "Viết nhận định AI cho lời khuyên của khung hiện tại. Có bản còn khớp số thì trả ngay, không tốn lượt; force luôn viết lại và tính một lượt",
+          security: sessionSecurity,
+          requestBody: { required: true, ...json(AiAdviceRequestSchema) },
+          responses: {
+            "200": {
+              description:
+                "Lời khuyên của khung. Chưa đồng ý, chưa có khoá, hết lượt hay hãng AI lỗi vẫn là 200 với bản luật (hoặc nhận định cũ còn khớp), lý do ở aiStatus",
+              ...json(DayAdviceSchema),
+            },
+            "400": errorResponse(
+              "VALIDATION_FAILED: thân sai dạng, hoặc date, window không phải ngày và khung hiện tại (details.path = date hoặc window)",
+            ),
+            "401": unauthenticated,
+            "403": passwordChangeRequired,
+            "429": rateLimited,
+          },
+        },
+      },
       "/api/metrics/catalog": {
         get: {
           operationId: "getMetricCatalog",
@@ -796,12 +1066,20 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       "/api/metrics/trend": {
         get: {
           operationId: "getMetricTrend",
-          summary: "Xu hướng 7, 30 hoặc 90 ngày của một chỉ số của chính mình; ngày thiếu là null, kèm mức nền và lớp chu kỳ khi có",
+          summary:
+            "Xu hướng của một chỉ số của chính mình: 7, 30, 90 ngày theo ngày; 365 ngày hoặc tất cả gộp theo tuần, tháng, năm. Ngày thiếu là null, kèm mức nền và lớp chu kỳ khi điểm theo ngày",
           security: sessionSecurity,
           requestParams: {
             query: z.object({
               metric: z.string().meta({ description: "Mã chỉ số trong danh mục, có trend = true", example: "hrv.night_avg" }),
-              range: z.enum(TREND_RANGES.map(String) as [string, ...string[]]).meta({ description: "Số ngày", example: "30" }),
+              range: z
+                .enum([...TREND_RANGES, ...LONG_TREND_RANGES].map(String) as [string, ...string[]])
+                .meta({ description: "Số ngày, hoặc all từ ngày đầu có dữ liệu", example: "30" }),
+              bucket: z.enum(TREND_BUCKETS).optional().meta({
+                description:
+                  "Kỳ gộp, tuần bắt đầu Thứ Hai. Bỏ trống: 7, 30, 90 trả theo ngày như trước; 365 và all tự chọn kỳ. Có kỳ thì mỗi điểm thêm avg, min, max, sum (chỉ số cộng được), daysWithData",
+                example: "week",
+              }),
               end: z
                 .string()
                 .optional()
@@ -811,7 +1089,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           responses: {
             "200": { description: "Chuỗi điểm theo ngày, cũ trước; status ok, no_data hoặc unsupported", ...json(TrendResponseSchema) },
             "400": errorResponse(
-              "VALIDATION_FAILED: metric thiếu, không có trong danh mục hoặc không có xu hướng; range không phải 7/30/90; end sai dạng hoặc ở tương lai",
+              "VALIDATION_FAILED: metric thiếu, không có trong danh mục hoặc không có xu hướng; range không phải 7/30/90/365/all; bucket không phải day/week/month/year; end sai dạng hoặc ở tương lai",
             ),
             "401": unauthenticated,
             "403": passwordChangeRequired,

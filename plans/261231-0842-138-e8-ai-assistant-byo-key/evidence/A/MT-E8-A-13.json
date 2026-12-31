@@ -1,0 +1,128 @@
+{
+  "id": "MT-E8-A-13",
+  "note": "Hãng AI là máy chủ giả tools/ai-fake, không phải kết quả của mô hình thật.",
+  "checks": [
+    {
+      "name": "Gemini chưa xác nhận trả tiền",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "google",
+              "apiKey": "fake-ok-***"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "paidTierConfirmed",
+                  "message": "Cần xác nhận khoá Gemini thuộc dự án đã bật thanh toán"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "khoá có khoảng trắng",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "openai",
+              "apiKey": "fake ok 1234567890123"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "apiKey",
+                  "message": "Khoá API không được có khoảng trắng hay dấu tiếng Việt"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "khoá ngắn",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "openai",
+              "apiKey": "abc"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "apiKey",
+                  "message": "Too small: expected string to have >=16 characters"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gửi baseUrl",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "openai",
+              "apiKey": "fake-ok-***",
+              "baseUrl": "http://169.254.169.254"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "",
+                  "message": "Unrecognized key: \"baseUrl\""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hãng nhận 0 yêu cầu trong nhóm này",
+      "result": "ĐẠT",
+      "calls": []
+    }
+  ]
+}

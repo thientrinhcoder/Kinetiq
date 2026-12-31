@@ -15,4 +15,6 @@ describe("secrets:check", () => {
   it.todo("biên: KINETIQ_SECRETS_CHECK_FAKE_KEY đặt key giả để SQL của người kiểm tìm lại được, vẫn không in ra");
   it.todo("lỗi: thiếu KINETIQ_DATABASE_URL hoặc khoá sai độ dài thì in lời lỗi tiếng Việt và thoát mã 1");
   it.todo("lỗi: một bước TRƯỢT thì vẫn dọn dữ liệu tạm và thoát mã 1");
+  it.todo("khoá AI: ai_keys của A không chứa bản rõ, chỉ hiện bốn ký tự cuối, AAD của hãng khác hoặc người khác giải mã hỏng");
+  it.todo("khoá AI: vai trò admin thấy 0 dòng ai_keys của A; bản mã chép sang dòng của B thì B không đọc được");
 });

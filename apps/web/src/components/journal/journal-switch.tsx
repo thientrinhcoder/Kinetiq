@@ -9,6 +9,8 @@ export interface JournalSwitchProps {
   /** Tên đọc được (`aria-label`), ví dụ tên mục. Dùng `labelledBy` khi đã có nhãn hiển thị. */
   label?: string;
   labelledBy?: string;
+  /** Id của mô tả hiển thị cạnh công tắc. */
+  describedBy?: string;
   disabled?: boolean;
   /** Đang lưu: đặt `aria-busy`, chặn bấm, giữ trạng thái cũ cho tới khi API trả. */
   busy?: boolean;
@@ -19,7 +21,7 @@ export interface JournalSwitchProps {
  * Công tắc bật, tắt: vùng chạm 52×44, rãnh 48×28. Bật: rãnh `action`, núm `on-action` dịch phải; tắt: rãnh
  * `surface-raised` viền `border-strong` (3,54:1), núm `text-muted`. Trạng thái có cả vị trí núm, không chỉ màu.
  */
-export function JournalSwitch({ checked, onCheckedChange, label, labelledBy, disabled, busy, id }: JournalSwitchProps) {
+export function JournalSwitch({ checked, onCheckedChange, label, labelledBy, describedBy, disabled, busy, id }: JournalSwitchProps) {
   return (
     <button
       id={id}
@@ -28,6 +30,7 @@ export function JournalSwitch({ checked, onCheckedChange, label, labelledBy, dis
       aria-checked={checked}
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       aria-busy={busy || undefined}
       disabled={disabled}
       onClick={() => {

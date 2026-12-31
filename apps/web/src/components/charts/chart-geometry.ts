@@ -1,4 +1,4 @@
-import type { DerivedGap, IntradaySeries, MetricBaseline, MetricCode, MetricDefinition, TrendResponse } from "@kinetiq/contracts";
+import type { DerivedGap, IntradaySeries, MetricBaseline, MetricCode, MetricDefinition, TrendBucket, TrendResponse } from "@kinetiq/contracts";
 
 /** Một giai đoạn chu kỳ của lớp phủ xu hướng (`TrendResponse.cycle`). */
 export type TrendCyclePhase = NonNullable<TrendResponse["cycle"]>[number];
@@ -84,6 +84,16 @@ export function formatDayMonthYear(key: string): string {
 /** `Thứ Năm, 05/11`. */
 export function formatWeekdayDayMonth(key: string): string {
   return `${WEEKDAY_LONG[parseDateKey(key).weekday - 1]}, ${formatDayMonth(key)}`;
+}
+
+/** Tên một kỳ: `Tuần 07/12–13/12/2026`, `Tháng 12/2026`, `Năm 2026`; kỳ ngày như thường `Thứ Năm, 05/11`. */
+export function formatTrendPeriod(start: string, bucket: TrendBucket | undefined): string {
+  if (bucket === undefined || bucket === "day") return formatWeekdayDayMonth(start);
+  const { year, month } = parseDateKey(start);
+  if (bucket === "year") return `Năm ${year}`;
+  if (bucket === "month") return `Tháng ${month}/${year}`;
+  const lastDay = new Date(Date.parse(`${start}T00:00:00Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
+  return `Tuần ${formatDayMonth(start)}–${formatDayMonthYear(lastDay)}`;
 }
 
 /** Nhãn ngắn trục 7 ngày: `T2` … `CN`. */
@@ -296,13 +306,37 @@ export interface AxisTick {
 }
 
 /**
+ * Nhãn của các kỳ: năm ghi mọi năm; tuần trong khoảng ngắn ghi ngày đầu tuần; còn lại ghi kỳ đầu tiên của mỗi quý,
+ * nửa năm hoặc năm tuỳ độ dài, để nhãn cách đều và không đè nhau.
+ */
+function periodTicks(dates: ReadonlyArray<string>, slot: number, bucket: TrendBucket): AxisTick[] {
+  const at = (index: number, label: string): AxisTick => ({ x: slotCenter(index, slot), label, emphasis: false });
+  if (bucket === "year") return dates.map((date, i) => at(i, date.slice(0, 4)));
+  if (bucket === "week" && dates.length <= 26) return dates.map((date, i) => at(i, formatDayMonth(date)));
+  const months = bucket === "month" ? dates.length : dates.length / 4.35;
+  const step = months <= 6 ? 1 : months <= 18 ? 3 : months <= 30 ? 6 : 12;
+  return dates.flatMap((date, i) => {
+    const { year, month } = parseDateKey(date);
+    const previous = i > 0 ? parseDateKey(dates[i - 1] as string).month : null;
+    if ((month - 1) % step !== 0 || previous === month || (previous === null && bucket === "week")) return [];
+    return [at(i, step === 12 ? String(year) : `${pad2(month)}/${year}`)];
+  });
+}
+
+/**
  * Nhãn trục ngang (§4.2): 7 ngày mỗi ngày `T2`…`CN`; 30 ngày mỗi Thứ Hai `02/11`; 90 ngày ngày 1 mỗi tháng
  * `Tháng 11`. Nhãn sát mép đẩy vào trong SVG; nhãn đè nhau thì bỏ, ưu tiên giữ nhãn gần hôm nay (bên phải).
  */
-export function trendXTicks(dates: ReadonlyArray<string>, plot: number, svgWidth: number, today?: string): AxisTick[] {
+export function trendXTicks(
+  dates: ReadonlyArray<string>,
+  plot: number,
+  svgWidth: number,
+  today?: string,
+  bucket: TrendBucket = "day",
+): AxisTick[] {
   const slot = slotWidth(plot, dates.length);
-  const candidates: AxisTick[] = [];
-  dates.forEach((date, index) => {
+  const candidates: AxisTick[] = bucket === "day" ? [] : periodTicks(dates, slot, bucket);
+  if (bucket === "day") dates.forEach((date, index) => {
     const { weekday, day, month } = parseDateKey(date);
     const label =
       dates.length <= 7

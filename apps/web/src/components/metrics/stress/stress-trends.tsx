@@ -1,4 +1,4 @@
-import type { MetricCode, ScoreCalibration, TrendRange, TrendResponse } from "@kinetiq/contracts";
+import type { MetricCode, ScoreCalibration, TrendBucket, TrendRange, TrendResponse } from "@kinetiq/contracts";
 import { Suspense } from "react";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { MetricsTrendsSection } from "@/components/metrics/frame";
@@ -28,14 +28,16 @@ const TRENDS: ReadonlyArray<TrendSpec> = [
 interface TrendCardProps extends Omit<StressTrendsProps, "range"> {
   spec: TrendSpec;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
 }
 
 /** Một thẻ xu hướng tự nạp dữ liệu; lỗi chỉ làm hỏng thẻ này, các thẻ khác vẫn vẽ. */
-async function StressTrendCard({ spec, range, date, today, scenario, calibration }: TrendCardProps) {
+async function StressTrendCard({ spec, range, bucket, date, today, scenario, calibration }: TrendCardProps) {
   let trend: TrendResponse | null = null;
   let failed = false;
   try {
-    trend = await loadMetricTrend(spec.metric, range, date, { scenario });
+    trend = await loadMetricTrend({ metric: spec.metric, range, bucket, end: date }, { scenario });
   } catch {
     failed = true;
   }
@@ -77,6 +79,8 @@ function TrendCard({ spec, trend, error, today, calibration }: TrendCardViewProp
 
 export interface StressTrendsProps {
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   /** Ngày đang xem; là ngày cuối của mọi cửa sổ xu hướng. */
   date: string;
   today: string;
@@ -86,16 +90,16 @@ export interface StressTrendsProps {
 }
 
 /** Khối 6: mục Xu hướng, một bộ chọn khoảng cho cả sáu thẻ; mỗi thẻ trong `Suspense` riêng. */
-export function StressTrends({ range, date, today, scenario, calibration }: StressTrendsProps) {
+export function StressTrends({ range, bucket, date, today, scenario, calibration }: StressTrendsProps) {
   return (
-    <MetricsTrendsSection range={range}>
+    <MetricsTrendsSection range={range} bucket={bucket}>
       {TRENDS.map((spec) => (
         <Suspense
           // Khoá theo khoảng và ngày: đổi một trong hai thì thẻ nạp lại với khung xương đúng chiều cao.
-          key={`${spec.metric}-${range}-${date}`}
+          key={`${spec.metric}-${range}-${bucket ?? "auto"}-${date}`}
           fallback={<TrendCard spec={spec} trend={null} today={today} />}
         >
-          <StressTrendCard spec={spec} range={range} date={date} today={today} scenario={scenario} calibration={calibration} />
+          <StressTrendCard spec={spec} range={range} bucket={bucket} date={date} today={today} scenario={scenario} calibration={calibration} />
         </Suspense>
       ))}
     </MetricsTrendsSection>

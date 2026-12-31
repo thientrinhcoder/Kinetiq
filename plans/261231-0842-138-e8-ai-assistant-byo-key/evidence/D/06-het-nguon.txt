@@ -1,0 +1,52 @@
+Tiến trình worker bị giết giữa khúc, chạy lại, rồi gặp 28 ngày trống liền: dừng vì nguồn đã hết
+200 {
+ "source": "garmin",
+ "loadedFrom": "2026-08-04",
+ "blockedBy": null,
+ "options": [
+  {
+   "range": "1y",
+   "from": "2026-01-01",
+   "days": 187,
+   "estimatedMinutes": 61,
+   "estimatedNights": 2
+  },
+  {
+   "range": "2y",
+   "from": "2025-01-01",
+   "days": 552,
+   "estimatedMinutes": 178,
+   "estimatedNights": 6
+  }
+ ],
+ "load": {
+  "status": "done",
+  "from": "2025-01-01",
+  "to": "2026-12-03",
+  "daysLoaded": 150,
+  "daysTotal": 702,
+  "sourceExhausted": true,
+  "nextRunAt": null,
+  "lastError": null,
+  "startedAt": "2026-12-31T02:06:12.796Z",
+  "finishedAt": "2026-12-31T02:27:06.937Z"
+ }
+}
+[
+ {
+  "key": "236ce6f2",
+  "calls": 271,
+  "detailCalls": 5,
+  "status": {
+   "200": 153,
+   "204": 118
+  },
+  "daysAsked": 42,
+  "firstDay": "2026-07-07",
+  "lastDay": "2026-08-17",
+  "minGapMs": 2000,
+  "from": "2026-12-31T02:15:54.138Z",
+  "to": "2026-12-31T02:27:06.875Z"
+ },
+ {
+}]

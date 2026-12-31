@@ -37,7 +37,31 @@ const DEFAULT_MESSAGE: Record<ErrorCode, string> = {
   SERVICE_UNAVAILABLE: "Hệ thống tạm chưa sẵn sàng, vui lòng thử lại sau ít phút.",
   FEATURE_DISABLED: "Tính năng này chưa được bật trên Kinetiq này.",
   INTERNAL: "Hệ thống đang gặp sự cố, vui lòng thử lại sau.",
+  AI_CONSENT_REQUIRED: "Bạn cần cho phép dùng AI trước.",
+  AI_NOT_CONFIGURED: "Chưa có khoá AI nào để dùng.",
+  AI_QUOTA_EXCEEDED: "Bạn đã dùng hết lượt AI hôm nay.",
+  AI_BUSY: "Trợ lý đang trả lời câu trước, vui lòng đợi.",
+  AI_KEY_INVALID: "Hãng AI không nhận khoá này.",
+  AI_KEY_NO_CREDIT: "Tài khoản ở hãng AI hết tiền hoặc chạm hạn mức.",
+  AI_MODEL_NOT_FOUND: "Khoá này không dùng được mô hình đã chọn.",
+  AI_RATE_LIMITED: "Hãng AI đang giới hạn tốc độ, vui lòng thử lại sau khoảng một phút.",
+  AI_REFUSED: "Mô hình từ chối trả lời câu này.",
+  AI_UNAVAILABLE: "Hãng AI chưa phản hồi, vui lòng thử lại sau ít phút.",
 };
+
+/**
+ * Tên lỗi và mã SQL, không có thông điệp hay stack: thông điệp của lỗi truy vấn chép cả tham số, tức câu hỏi, mục tiêu
+ * hay số đo của người dùng.
+ */
+export function describeError(exception: unknown): string {
+  if (!(exception instanceof Error)) return `lỗi không rõ (${typeof exception})`;
+  let state: string | null = null;
+  for (let error: unknown = exception, depth = 0; error instanceof Error && depth < 5; error = error.cause, depth += 1) {
+    const { code } = error as { code?: unknown };
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) state = code;
+  }
+  return state === null ? exception.name : `${exception.name} (SQLSTATE ${state})`;
+}
 
 /** Lỗi do body-parser của Express ném ra (JSON hỏng, body quá lớn…). */
 function clientErrorStatus(exception: unknown): number | undefined {
@@ -91,7 +115,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, body, retryAfterSec } = toApiError(exception);
-    if (status >= 500) this.logger.error(exception);
+    if (status >= 500) this.logger.error(describeError(exception));
     const response = host.switchToHttp().getResponse<Response>();
     if (retryAfterSec !== undefined) response.setHeader("Retry-After", String(retryAfterSec));
     response.status(status).json(body);

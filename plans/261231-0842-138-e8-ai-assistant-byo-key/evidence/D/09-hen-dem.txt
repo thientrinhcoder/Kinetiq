@@ -1,0 +1,15 @@
+Phần đầu xong (4 khúc, 7 → 35 ngày): phần kế 13 khúc tự hẹn 16:41Z = 23:41 giờ Việt Nam
+200 {
+ "load": {
+  "status": "pending",
+  "from": "2026-01-01",
+  "to": "2026-11-19",
+  "daysLoaded": 35,
+  "daysTotal": 323,
+  "sourceExhausted": false,
+  "nextRunAt": "2026-12-31T16:41:00.000Z",
+  "lastError": null,
+  "startedAt": "2026-12-31T02:29:53.009Z",
+  "finishedAt": null
+ }
+}

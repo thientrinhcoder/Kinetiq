@@ -15,6 +15,9 @@ trỏ tới nguồn chi tiết thay vì chép lại:
 | Dải điểm Hồi phục, Giấc ngủ, Strain: màu, nhãn, làm tròn | [`docs/design/score-bands.md`](design/score-bands.md), trang thử `/thu-diem-dai` |
 | Nút "Đồng bộ ngay" | [`docs/design/sync-button.md`](design/sync-button.md), trang thử `/thu-dong-bo` |
 | Nhật ký: danh mục, form cuối ngày, điền bù, lịch sử | [`docs/design/journal-screen.md`](design/journal-screen.md) |
+| Trợ lý: màn trò chuyện, lỗi AI, câu trả lời khẩn cấp | [`docs/design/assistant-chat.md`](design/assistant-chat.md) |
+| Trợ lý: đồng ý dữ liệu, khoá AI, ghi nhớ | [`docs/design/assistant-settings.md`](design/assistant-settings.md) |
+| Nhận định AI trong thẻ khuyến nghị ở Hôm nay | [`docs/design/advice-insight.md`](design/advice-insight.md) |
 | Bộ định dạng số, ngày, thời lượng | `apps/web/src/lib/format/` (import `@/lib/format`) |
 | Thành phần cơ bản | `apps/web/src/components/ui/` |
 | Bốn trạng thái dữ liệu | `apps/web/src/components/states/` |

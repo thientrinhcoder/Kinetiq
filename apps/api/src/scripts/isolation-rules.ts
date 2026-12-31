@@ -18,7 +18,7 @@ export type RouteAccess = "public" | "session" | "admin" | "disabled";
  * Chỉ số với query `date` là ngày B có dữ liệu; `trend` gọi xu hướng của chỉ số B có số kết thúc ở ngày đó;
  * `activity` dùng mã hoạt động của B (tham số `:id`); `labResult` dùng mã dòng `lab_results` của B (tham số `:id`); `journalItem` dùng mã mục riêng
  * trong danh mục nhật ký của B (tham số `:id`); `bodyMeasurementDate` dùng ngày B có lần khám tự nhập
- * và nhật ký đã ghi (tham số `:date`).
+ * và nhật ký đã ghi (tham số `:date`); `aiMemory` và `aiConversation` dùng mã ghi nhớ và mã hội thoại của B (tham số `:id`).
  */
 export type RouteTarget =
   | "user"
@@ -30,7 +30,9 @@ export type RouteTarget =
   | "activity"
   | "labResult"
   | "journalItem"
-  | "bodyMeasurementDate";
+  | "bodyMeasurementDate"
+  | "aiMemory"
+  | "aiConversation";
 
 export interface RouteRule {
   access: RouteAccess;
@@ -71,12 +73,27 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "PATCH /api/me/notification-prefs": { access: "session", note: "thân mang userId của B và trường lạ nên 400; notification_prefs của B còn nguyên" },
   "GET /api/me/agent-profile": { access: "session", note: "hồ sơ an toàn của chính mình; A nhận mặc định, không thấy thuốc, bệnh nền hay ghi chú chấn thương của B" },
   "PUT /api/me/agent-profile": { access: "session", note: "thân mang userId của B và trường lạ nên 400; agent_profiles của B còn nguyên" },
+  "GET /api/me/ai/settings": { access: "session", note: "cài đặt trợ lý của chính mình; A nhận mặc định, không thấy hãng, mô hình hay bốn ký tự cuối khoá của B" },
+  "PUT /api/me/ai/key": { access: "session", note: "thân mang userId của B, thiếu provider và apiKey nên 400, không gọi hãng AI; khoá của B còn nguyên" },
+  "PATCH /api/me/ai/key": { access: "session", note: "thân mang userId của B, thiếu model nên 400; mô hình của B còn nguyên" },
+  "DELETE /api/me/ai/key": { access: "session", note: "chỉ xoá khoá của chính mình; ai_keys của B còn nguyên" },
+  "PUT /api/me/ai/consent": { access: "session", note: "thân mang userId của B và trường lạ nên 400; sự đồng ý của B còn nguyên" },
+  "GET /api/me/ai/profile": { access: "session", note: "mục tiêu và cách xưng hô của chính mình; không thấy mục tiêu của B" },
+  "PUT /api/me/ai/profile": { access: "session", note: "thân mang userId của B và trường lạ nên 400; ai_settings của B còn nguyên" },
+  "GET /api/me/ai/memories": { access: "session", note: "ghi nhớ của chính mình; không thấy nội dung hay mã ghi nhớ của B" },
+  "DELETE /api/me/ai/memories/:id": { access: "session", target: "aiMemory", note: "đường dẫn mang mã ghi nhớ của B: phải 404, ghi nhớ của B còn nguyên" },
   "GET /api/me/lab-results": { access: "session", target: "labResult", note: "danh sách của chính mình; A nhận danh sách của A, không thấy dòng, nơi khám hay mã dòng của B" },
   "POST /api/me/lab-results": { access: "session", note: "thân mang userId của B và không có items nên 400; không dòng nào được thêm vào B" },
   "PATCH /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B kèm thân sửa hợp lệ: phải 404, dòng B còn nguyên" },
   "DELETE /api/me/lab-results/:id": { access: "session", target: "labResult", note: "đường dẫn mang mã dòng xét nghiệm của B: phải 404, dòng B còn nguyên" },
   "GET /api/me/lab-results/extract/status": { access: "session", note: "tính năng bật hay tắt và lượt còn lại của chính mình; không nhận mã từ ngoài" },
   "POST /api/me/lab-results/extract": { access: "session", note: "thân JSON mang userId của B, không có tệp và đồng ý nên 400; không tính lượt, dòng và bộ đếm của B còn nguyên" },
+  "POST /api/me/ai/chat": { access: "session", note: "thân mang userId của B và trường lạ nên 400; thân hợp lệ hỏi tiếp trong hội thoại của B nhận 404, không gọi mô hình, không tính lượt" },
+  "POST /api/me/ai/chat/:messageId/stop": { access: "session", note: "đường dẫn mang mã tin nhắn của B: phải 404, tin của B còn nguyên" },
+  "GET /api/me/ai/conversations": { access: "session", note: "hội thoại của chính mình; không thấy tên hay mã hội thoại của B" },
+  "GET /api/me/ai/conversations/:id": { access: "session", target: "aiConversation", note: "đường dẫn mang mã hội thoại của B: phải 404" },
+  "GET /api/me/ai/conversations/:id/messages": { access: "session", target: "aiConversation", note: "đường dẫn mang mã hội thoại của B: phải 404, không thấy tin nhắn nào" },
+  "DELETE /api/me/ai/conversations/:id": { access: "session", target: "aiConversation", note: "đường dẫn mang mã hội thoại của B: phải 404, hội thoại và tin của B còn nguyên" },
   "GET /api/admin/users": { access: "admin", note: "danh sách tài khoản gia đình" },
   "POST /api/admin/users": { access: "admin", note: "Admin tạo tài khoản thành viên (quy tắc 1)" },
   "POST /api/admin/users/:id/invite": { access: "admin", note: "Admin cấp link mời mới cho B (quy tắc 9)" },
@@ -84,9 +101,18 @@ export const ROUTE_RULES: Readonly<Record<string, RouteRule>> = {
   "GET /api/sources/garmin": { access: "session", note: "kết nối Garmin của chính mình, không nhận mã từ ngoài" },
   "PUT /api/sources/garmin": { access: "session", note: "dán key cho chính mình; thân không có apiKey nên 400" },
   "POST /api/sources/garmin/check": { access: "session", note: "kiểm key của chính mình; A chưa kết nối nên 404" },
+  "GET /api/sources/garmin/history": { access: "session", note: "tiến độ nạp lịch sử của chính mình" },
+  "POST /api/sources/garmin/history": { access: "session", note: "nạp thêm cho chính mình; thân không có range nên 400" },
+  "POST /api/sources/garmin/history/pause": { access: "session", note: "tạm dừng lượt của chính mình; A không có lượt nên 409" },
+  "POST /api/sources/garmin/history/resume": { access: "session", note: "nạp tiếp lượt của chính mình; A chưa kết nối nên 409" },
+  "POST /api/sources/garmin/history/cancel": { access: "session", note: "huỷ lượt của chính mình; dòng của B phải còn nguyên" },
   "DELETE /api/sources/garmin": { access: "session", note: "xoá kết nối của chính mình; dòng của B phải còn nguyên" },
   "GET /api/sync/status": { access: "session", note: "trạng thái đồng bộ của chính mình" },
   "GET /api/sync/:runId": { access: "session", target: "syncRun", note: "đường dẫn mang mã lần đồng bộ của B: phải 404" },
+  "POST /api/me/ai/advice": {
+    access: "session",
+    note: "nhận định AI cho chính mình; thân mang userId của B và trường lạ nên 400, không tính lượt, lời khuyên đã lưu và bộ đếm của B còn nguyên",
+  },
   "GET /api/today": {
     access: "session",
     target: "scoreDate",

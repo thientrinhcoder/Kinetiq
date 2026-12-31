@@ -1,0 +1,234 @@
+{
+  "id": "MT-E8-A-15",
+  "note": "Hãng AI là máy chủ giả tools/ai-fake, không phải kết quả của mô hình thật.",
+  "checks": [
+    {
+      "name": "xoá khoá",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/me/ai/key",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "keySource": "none",
+            "provider": null,
+            "model": null,
+            "ownKey": null,
+            "defaultAvailable": false,
+            "providers": [
+              {
+                "id": "anthropic",
+                "label": "Claude (Anthropic)",
+                "defaultModel": "claude-sonnet-5-6",
+                "models": [
+                  {
+                    "id": "claude-sonnet-5-6",
+                    "label": "Claude Sonnet 5.6, cân bằng"
+                  },
+                  {
+                    "id": "claude-opus-5-6",
+                    "label": "Claude Opus 5.6, phân tích sâu"
+                  },
+                  {
+                    "id": "claude-haiku-5-5",
+                    "label": "Claude Haiku 5.5, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://platform.claude.com/settings/keys"
+              },
+              {
+                "id": "openai",
+                "label": "ChatGPT (OpenAI)",
+                "defaultModel": "gpt-6.2-sol",
+                "models": [
+                  {
+                    "id": "gpt-6.2-sol",
+                    "label": "GPT-6.2 Sol, cân bằng"
+                  },
+                  {
+                    "id": "gpt-6.1-terra",
+                    "label": "GPT-6.1 Terra, tiết kiệm"
+                  },
+                  {
+                    "id": "gpt-6-luna",
+                    "label": "GPT-6 Luna, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://platform.openai.com/api-keys"
+              },
+              {
+                "id": "google",
+                "label": "Gemini (Google)",
+                "defaultModel": "gemini-3.8-flash",
+                "models": [
+                  {
+                    "id": "gemini-3.8-flash",
+                    "label": "Gemini 3.8 Flash, cân bằng"
+                  },
+                  {
+                    "id": "gemini-3.5-flash-lite",
+                    "label": "Gemini 3.5 Flash-Lite, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://aistudio.google.com/apikey"
+              },
+              {
+                "id": "openrouter",
+                "label": "OpenRouter (mô hình khác)",
+                "defaultModel": "anthropic/claude-sonnet-5.6",
+                "models": [
+                  {
+                    "id": "anthropic/claude-sonnet-5.6",
+                    "label": "Claude Sonnet 5.6 qua OpenRouter"
+                  }
+                ],
+                "keyUrl": "https://openrouter.ai/keys"
+              }
+            ],
+            "consent": {
+              "processing": false,
+              "history": false,
+              "version": "2026-12-31",
+              "acceptedAt": null
+            },
+            "chatQuota": {
+              "limit": 30,
+              "used": 0,
+              "remaining": 30,
+              "resetsAt": "2026-12-31T17:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "xoá lần hai không lỗi",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/api/me/ai/key",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "keySource": "none",
+            "provider": null,
+            "model": null,
+            "ownKey": null,
+            "defaultAvailable": false,
+            "providers": [
+              {
+                "id": "anthropic",
+                "label": "Claude (Anthropic)",
+                "defaultModel": "claude-sonnet-5-6",
+                "models": [
+                  {
+                    "id": "claude-sonnet-5-6",
+                    "label": "Claude Sonnet 5.6, cân bằng"
+                  },
+                  {
+                    "id": "claude-opus-5-6",
+                    "label": "Claude Opus 5.6, phân tích sâu"
+                  },
+                  {
+                    "id": "claude-haiku-5-5",
+                    "label": "Claude Haiku 5.5, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://platform.claude.com/settings/keys"
+              },
+              {
+                "id": "openai",
+                "label": "ChatGPT (OpenAI)",
+                "defaultModel": "gpt-6.2-sol",
+                "models": [
+                  {
+                    "id": "gpt-6.2-sol",
+                    "label": "GPT-6.2 Sol, cân bằng"
+                  },
+                  {
+                    "id": "gpt-6.1-terra",
+                    "label": "GPT-6.1 Terra, tiết kiệm"
+                  },
+                  {
+                    "id": "gpt-6-luna",
+                    "label": "GPT-6 Luna, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://platform.openai.com/api-keys"
+              },
+              {
+                "id": "google",
+                "label": "Gemini (Google)",
+                "defaultModel": "gemini-3.8-flash",
+                "models": [
+                  {
+                    "id": "gemini-3.8-flash",
+                    "label": "Gemini 3.8 Flash, cân bằng"
+                  },
+                  {
+                    "id": "gemini-3.5-flash-lite",
+                    "label": "Gemini 3.5 Flash-Lite, rẻ nhất"
+                  }
+                ],
+                "keyUrl": "https://aistudio.google.com/apikey"
+              },
+              {
+                "id": "openrouter",
+                "label": "OpenRouter (mô hình khác)",
+                "defaultModel": "anthropic/claude-sonnet-5.6",
+                "models": [
+                  {
+                    "id": "anthropic/claude-sonnet-5.6",
+                    "label": "Claude Sonnet 5.6 qua OpenRouter"
+                  }
+                ],
+                "keyUrl": "https://openrouter.ai/keys"
+              }
+            ],
+            "consent": {
+              "processing": false,
+              "history": false,
+              "version": "2026-12-31",
+              "acceptedAt": null
+            },
+            "chatQuota": {
+              "limit": 30,
+              "used": 0,
+              "remaining": 30,
+              "resetsAt": "2026-12-31T17:00:00.000Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "đổi mô hình khi không có khoá",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/api/me/ai/key",
+            "body": {
+              "model": "claude-opus-5-6"
+            }
+          },
+          "status": 404,
+          "response": {
+            "error": {
+              "code": "NOT_FOUND",
+              "message": "Bạn chưa lưu khoá AI nào."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

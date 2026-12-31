@@ -2,14 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { generateAdviceKey } from "../queues.js";
 import { morningAdviceDate, processGenerateAdviceJob, queueMorningAdvice, RecomputePendingError } from "./generate-advice.js";
 
+const ai = { encryptionKey: Buffer.alloc(32) };
 const lookup = (state: string | null) => ({ getJobById: vi.fn(async () => (state === null ? null : { state })) }) as never;
 
 describe("handler generate-advice", () => {
   it("lỗi: job thiếu userId hoặc ngày sai thì ném lỗi trước khi chạm DB", async () => {
     const db = {} as never;
-    await expect(processGenerateAdviceJob(db, lookup(null), { date: "2026-12-12" }, null)).rejects.toThrow("thiếu userId");
-    await expect(processGenerateAdviceJob(db, lookup(null), { userId: "u", date: "2026-02-30" }, null)).rejects.toThrow(TypeError);
-    await expect(processGenerateAdviceJob(db, lookup(null), { userId: "u", date: "2026-12-12", afterJobId: " " }, null)).rejects.toThrow(
+    await expect(processGenerateAdviceJob(db, lookup(null), { date: "2026-12-12" }, ai)).rejects.toThrow("thiếu userId");
+    await expect(processGenerateAdviceJob(db, lookup(null), { userId: "u", date: "2026-02-30" }, ai)).rejects.toThrow(TypeError);
+    await expect(processGenerateAdviceJob(db, lookup(null), { userId: "u", date: "2026-12-12", afterJobId: " " }, ai)).rejects.toThrow(
       "afterJobId",
     );
   });
@@ -17,7 +18,7 @@ describe("handler generate-advice", () => {
   it("job tính điểm cùng lượt còn chạy: ném RecomputePendingError để pg-boss thử lại, không đọc DB", async () => {
     for (const state of ["created", "retry", "active"]) {
       await expect(
-        processGenerateAdviceJob({} as never, lookup(state), { userId: "u", date: "2026-12-12", afterJobId: "j1" }, null),
+        processGenerateAdviceJob({} as never, lookup(state), { userId: "u", date: "2026-12-12", afterJobId: "j1" }, ai),
       ).rejects.toBeInstanceOf(RecomputePendingError);
     }
   });
@@ -35,9 +36,14 @@ describe("handler generate-advice", () => {
   it.todo("lượt sinh lại khi bản đã lưu là ready: không dựng, không ghi, skipped already_ready");
   it.todo("lượt sinh lại khi bản đã lưu thiếu dữ liệu và dữ liệu nay đã đủ: ghi đè thành ready");
   it.todo("lượt trước tin sáng thiếu dữ liệu không ghi đè bản ready đã có");
-  it.todo("hồ sơ an toàn đổi (updated_at khác) trong lúc chờ Claude: không ghi bản sáng, vẫn ghi proactive_alerts, skipped profile_changed");
+  it.todo("hồ sơ an toàn đổi (updated_at khác) trong lúc chờ hãng AI: không ghi bản sáng, vẫn ghi proactive_alerts, skipped profile_changed");
   it.todo("chạy hai lần cùng ngày: một dòng recommendations, một dòng proactive_alerts mỗi mã");
-  it.todo("không có ANTHROPIC_API_KEY: source rules, model null, không gọi mạng");
+  it.todo("chưa đồng ý dùng AI: source rules, fallback consent_required, không tạo bộ nối");
+  it.todo("đồng ý nhưng không có khoá riêng và khoá máy chủ: source rules, fallback not_configured");
+  it.todo("hết lượt nhận định trong ngày: source rules, fallback quota, bộ đếm không tăng");
+  it.todo("hãng AI lỗi: source rules, lượt được trả lại; khoá riêng bị từ chối thì trạng thái khoá thành invalid");
+  it.todo("người dùng rút đồng ý trong lúc chờ hãng AI: lưu bản luật, không lưu chữ AI");
+  it.todo("người dùng đổi khoá, hãng hoặc mô hình trong lúc chờ hãng AI: lưu bản luật, trạng thái khoá mới không đổi");
 });
 
 describe("morningAdviceDate", () => {

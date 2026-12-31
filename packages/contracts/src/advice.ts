@@ -408,6 +408,39 @@ export type EveningSummary = z.infer<typeof EveningSummarySchema>;
 export const AdviceSourceSchema = z.enum(["rules", "llm"]).meta({ id: "AdviceSource" });
 export type AdviceSource = z.infer<typeof AdviceSourceSchema>;
 
+/** Nhận định do AI viết cho một khung: mọi số trong chữ đã qua bộ kiểm số. */
+export const AdviceInsightSchema = z
+  .object({
+    /** Hai đến bốn câu nhận định. */
+    text: z.string().min(1).max(700),
+    /** Việc nên làm, mỗi dòng một việc. */
+    actions: z.array(z.string().min(1).max(160)).max(3),
+    /** Số ngày lịch sử đã đọc; 0 khi người dùng chưa cho đọc lịch sử. */
+    historyDays: z.number().int().nonnegative(),
+    provider: z.string().min(1),
+    model: z.string().min(1),
+  })
+  .strict()
+  .meta({ id: "AdviceInsight" });
+export type AdviceInsight = z.infer<typeof AdviceInsightSchema>;
+
+/**
+ * Tình trạng nhận định AI của lời khuyên đang trả, để màn hình biết có nên gọi `POST /api/me/ai/advice` không:
+ * - `ready`: đang là bản AI còn khớp số hiện tại (`source = 'llm'`, có `insight`); không cần gọi.
+ * - `available`: đang là bản luật, xin được bản AI ngay. Đây là giá trị duy nhất mà màn hình được tự gọi.
+ * - `consent_required`: người dùng chưa cho phép dùng AI (hoặc thông báo dữ liệu đã đổi phiên bản).
+ * - `not_configured`: đã cho phép nhưng chưa có khoá riêng và máy chủ không có khoá mặc định.
+ * - `quota`: đã hết lượt nhận định của hôm nay.
+ * - `error`: khoá riêng hỏng hay hết tiền, hoặc lần viết gần nhất với đúng số này bị loại. Chỉ gọi lại khi người dùng
+ *   bấm thử lại; bản luật vẫn dùng được.
+ * Sau `force`, `quota` và `error` có thể đi cùng `insight` cũ còn dùng được: hiện nhận định cũ kèm lý do chưa viết lại được.
+ * Số đổi đáng kể thì `insight` cũ không còn trong phản hồi và giá trị về `available`.
+ * Vắng khi không xin được bản AI cho lời khuyên này: ngày đã qua, khung đã qua trong ngày, hay phản hồi cũ.
+ */
+export const ADVICE_AI_STATUSES = ["ready", "available", "consent_required", "not_configured", "quota", "error"] as const;
+export const AdviceAiStatusSchema = z.enum(ADVICE_AI_STATUSES).meta({ id: "AdviceAiStatus" });
+export type AdviceAiStatus = z.infer<typeof AdviceAiStatusSchema>;
+
 /**
  * Lời khuyên của một ngày ở một khung giờ. `availableWindows` là các khung xem được (khung chưa tới bị khoá; ngày
  * đã qua chỉ có `evening`). Ràng buộc theo khung:
@@ -430,6 +463,10 @@ export const DayAdviceSchema = z
     sections: z.array(AdviceSectionSchema),
     prescription: TrainingPrescriptionSchema.nullable(),
     summary: EveningSummarySchema.nullable(),
+    /** Nhận định của AI từ số hôm nay và lịch sử; vắng khi là bản luật. Mọi khung đều có thể có. */
+    insight: AdviceInsightSchema.optional(),
+    /** Tính lúc đọc, không bao giờ lưu cùng lời khuyên. */
+    aiStatus: AdviceAiStatusSchema.optional(),
   })
   .strict()
   .superRefine((advice, ctx) => {

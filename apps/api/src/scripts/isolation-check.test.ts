@@ -59,3 +59,9 @@ describe("isolation:check: màn Chỉ số, xu hướng và hoạt động", () 
   it.todo("A gọi xu hướng hrv.night_avg 7 ngày kết thúc ở ngày B có số: thân không chứa dấu dữ liệu của B");
   it.todo("A gọi /api/activities/act-<dấu> của B nhận 404; khách nhận 401");
 });
+
+describe("isolation:check: bảng của trợ lý AI", () => {
+  it.todo("admin C đọc sáu bảng ai_* của B qua UserContextService thấy 0 dòng, B tự thấy ít nhất một dòng");
+  it.todo("đối chứng: admin C vẫn thấy đủ dòng của B ở các bảng cá nhân còn lại");
+  it.todo("policy SELECT của một bảng ai_* bị nới cho admin thì lệnh báo TRƯỢT và thoát mã 1");
+});

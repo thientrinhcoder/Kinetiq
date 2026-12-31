@@ -6,6 +6,8 @@ import { TrainingPrescription } from "./training-prescription";
 
 // Bộ chọn khung là thành phần client dùng router; render tĩnh chỉ cần một router rỗng.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, refresh: () => {} }) }));
+// Khối nhận định AI gắn kết quả với người dùng; render tĩnh không gọi gì nên chưa cần phiên.
+vi.mock("@/lib/auth/session-context", () => ({ useSession: () => ({ session: { status: "loading" } }) }));
 
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 

@@ -1,0 +1,124 @@
+{
+  "id": "MT-E8-A-18",
+  "note": "Hãng AI là máy chủ giả tools/ai-fake, không phải kết quả của mô hình thật.",
+  "checks": [
+    {
+      "name": "mặc định, lưu, đọc lại",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/me/ai/profile",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "goal": null,
+            "addressForm": "ban"
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/profile",
+            "body": {
+              "goal": "Chạy 10 km vào tháng 3",
+              "addressForm": "chi"
+            }
+          },
+          "status": 200,
+          "response": {
+            "goal": "Chạy 10 km vào tháng 3",
+            "addressForm": "chi"
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "path": "/api/me/ai/profile",
+            "body": null
+          },
+          "status": 200,
+          "response": {
+            "goal": "Chạy 10 km vào tháng 3",
+            "addressForm": "chi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "mục tiêu rỗng, xưng hô lạ, quá 200 ký tự",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/profile",
+            "body": {
+              "goal": "",
+              "addressForm": "chi"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "goal",
+                  "message": "Too small: expected string to have >=1 characters"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/profile",
+            "body": {
+              "goal": null,
+              "addressForm": "ong"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "addressForm",
+                  "message": "Invalid option: expected one of \"ban\"|\"anh\"|\"chi\"|\"em\"|\"co\"|\"chu\"|\"bac\""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "xoá mục tiêu",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/profile",
+            "body": {
+              "goal": null,
+              "addressForm": "ban"
+            }
+          },
+          "status": 200,
+          "response": {
+            "goal": null,
+            "addressForm": "ban"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -13,11 +13,13 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "seed:admin": "pnpm --filter \"@kinetiq/worker...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-admin.js",
     "isolation:check": "pnpm --filter @kinetiq/contracts --filter \"@kinetiq/worker...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/isolation-check.js",
-    "sources:connect-from-env": "pnpm --filter \"@kinetiq/worker...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/connect-from-env.js"
+    "sources:connect-from-env": "pnpm --filter \"@kinetiq/worker...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/connect-from-env.js",
+    "ai:eval": "pnpm --filter \"@kinetiq/worker...\" build && tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/ai-eval.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@better-auth/passkey": "^1.7.29",
+    "@kinetiq/agent": "workspace:*",
     "@kinetiq/contracts": "workspace:*",
     "@kinetiq/db": "workspace:*",
     "@kinetiq/scoring": "workspace:*",

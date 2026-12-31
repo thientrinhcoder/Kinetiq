@@ -1,0 +1,52 @@
+{
+  "id": "MT-E8-A-20",
+  "note": "Hãng AI là máy chủ giả tools/ai-fake, không phải kết quả của mô hình thật.",
+  "checks": [
+    {
+      "name": "12 lần liền: 400 400 400 400 400 400 400 400 400 400 429 429",
+      "result": "ĐẠT",
+      "calls": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "openai",
+              "apiKey": "abc"
+            }
+          },
+          "status": 400,
+          "response": {
+            "error": {
+              "code": "VALIDATION_FAILED",
+              "message": "Dữ liệu gửi lên không hợp lệ.",
+              "details": [
+                {
+                  "path": "apiKey",
+                  "message": "Too small: expected string to have >=16 characters"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/api/me/ai/key",
+            "body": {
+              "provider": "openai",
+              "apiKey": "abc"
+            }
+          },
+          "status": 429,
+          "response": {
+            "error": {
+              "code": "RATE_LIMITED",
+              "message": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

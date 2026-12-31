@@ -185,3 +185,10 @@ describe("advice: bảng kiểm liều tập tuần", () => {
     expect(ZoneGuidanceSchema.safeParse({ ...g, goal: "improve", focusZone: 2, reason: "build_load" }).success).toBe(true);
   });
 });
+
+describe("advice: tình trạng nhận định AI", () => {
+  it.todo("phản hồi cũ không có aiStatus vẫn được nhận");
+  it.todo("aiStatus ngoài sáu giá trị (ví dụ pending) bị từ chối");
+  it.todo("yêu cầu viết nhận định có force: true, force: false hoặc không có force đều được nhận; force: \"true\" bị từ chối");
+  it.todo("insight.text quá 700 ký tự hoặc quá 3 việc nên làm bị từ chối");
+});

@@ -3,11 +3,14 @@ import {
   LocalDateSchema,
   METRIC_CATALOG,
   METRIC_SCREENS,
+  LONG_TREND_RANGES,
+  TREND_BUCKETS,
   TREND_RANGES,
   isMetricCode,
   type ErrorDetail,
   type MetricCode,
   type MetricScreen,
+  type TrendBucket,
   type TrendRange,
 } from "@kinetiq/contracts";
 import { ApiException } from "../common/api-exception.js";
@@ -19,7 +22,8 @@ export const SCREEN_MESSAGE = `Màn phải là một trong: ${METRIC_SCREENS.joi
 export const METRIC_MISSING_MESSAGE = "Thiếu mã chỉ số (metric).";
 export const METRIC_UNKNOWN_MESSAGE = "Mã chỉ số không có trong danh mục.";
 export const METRIC_NO_TREND_MESSAGE = "Chỉ số này không có biểu đồ xu hướng.";
-export const RANGE_MESSAGE = "Khoảng xu hướng phải là 7, 30 hoặc 90 ngày.";
+export const RANGE_MESSAGE = "Khoảng xu hướng phải là 7, 30, 90, 365 ngày hoặc all (tất cả).";
+export const BUCKET_MESSAGE = "Kỳ gộp (bucket) phải là day, week, month hoặc year.";
 
 function invalid(details: ErrorDetail[]): ApiException {
   return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED", "Dữ liệu gửi lên không hợp lệ.", details);
@@ -62,12 +66,13 @@ export class MetricDatePipe implements PipeTransform<unknown, string> {
 export interface TrendParams {
   metric: MetricCode;
   range: TrendRange;
+  bucket?: TrendBucket;
   end: string;
 }
 
 /**
- * Query `GET /api/metrics/trend?metric=&range=&end=`: `metric` phải có trong danh mục và có xu hướng;
- * `range` là 7, 30 hoặc 90; `end` như query `date` (bỏ trống là hôm nay). Gom mọi lỗi vào một `400`.
+ * Query `GET /api/metrics/trend?metric=&range=&bucket=&end=`: `metric` phải có trong danh mục và có xu hướng;
+ * `range` là 7, 30, 90, 365 hoặc `all`; `bucket` bỏ trống được; `end` như query `date` (bỏ trống là hôm nay). Gom mọi lỗi vào một `400`.
  */
 export class TrendQueryPipe implements PipeTransform<unknown, TrendParams> {
   constructor(private readonly now: () => Date = () => new Date()) {}
@@ -84,14 +89,16 @@ export class TrendQueryPipe implements PipeTransform<unknown, TrendParams> {
     else code = metric;
 
     const rangeText = query.range;
-    const range = typeof rangeText === "string" && /^\d+$/.test(rangeText) ? Number(rangeText) : NaN;
-    const validRange = (TREND_RANGES as readonly number[]).includes(range) ? (range as TrendRange) : null;
+    const validRange = [...TREND_RANGES, ...LONG_TREND_RANGES].find((r) => String(r) === rangeText) ?? null;
     if (validRange === null) details.push({ path: "range", message: RANGE_MESSAGE });
+
+    const bucket = TREND_BUCKETS.find((b) => b === query.bucket);
+    if (query.bucket !== undefined && bucket === undefined) details.push({ path: "bucket", message: BUCKET_MESSAGE });
 
     const { date: end, error } = checkQueryDate(query.end, "end", this.now());
     if (error) details.push(error);
 
     if (details.length > 0 || code === null || validRange === null || end === null) throw invalid(details);
-    return { metric: code, range: validRange, end };
+    return { metric: code, range: validRange, ...(bucket ? { bucket } : {}), end };
   }
 }

@@ -1,9 +1,19 @@
 import {
   ActivityDetailSchema,
+  AiAdviceRequestSchema,
+  AiCoachProfileSchema,
+  AiMemoryListResponseSchema,
+  AiSettingsSchema,
+  DayAdviceSchema,
+  PatchAiKeyRequestSchema,
+  PutAiConsentRequestSchema,
+  PutAiKeyRequestSchema,
   ConnectionCheckResultSchema,
   CreateLabResultsRequestSchema,
   ExtractLabResultsResponseSchema,
   GarminConnectRequestSchema,
+  GarminHistorySchema,
+  HistoryLoadRequestSchema,
   HealthResponseSchema,
   ReadinessDaySchema,
   METRIC_SCREEN_RESPONSE_SCHEMAS,
@@ -225,4 +235,57 @@ export const endpoints = {
     path: "/api/sources/garmin",
     response: NoContentSchema,
   }),
+  // Trợ lý AI của người đang đăng nhập. Khoá chỉ đi theo chiều gửi (PUT); phản hồi chỉ có bốn ký tự cuối.
+  aiSettings: defineEndpoint({ method: "GET", path: "/api/me/ai/settings", response: AiSettingsSchema }),
+  aiConsent: defineEndpoint({
+    method: "PUT",
+    path: "/api/me/ai/consent",
+    request: PutAiConsentRequestSchema,
+    response: AiSettingsSchema,
+  }),
+  saveAiKey: defineEndpoint({
+    method: "PUT",
+    path: "/api/me/ai/key",
+    request: PutAiKeyRequestSchema,
+    response: AiSettingsSchema,
+  }),
+  updateAiKeyModel: defineEndpoint({
+    method: "PATCH",
+    path: "/api/me/ai/key",
+    request: PatchAiKeyRequestSchema,
+    response: AiSettingsSchema,
+  }),
+  deleteAiKey: defineEndpoint({ method: "DELETE", path: "/api/me/ai/key", response: AiSettingsSchema }),
+  aiCoachProfile: defineEndpoint({ method: "GET", path: "/api/me/ai/profile", response: AiCoachProfileSchema }),
+  saveAiCoachProfile: defineEndpoint({
+    method: "PUT",
+    path: "/api/me/ai/profile",
+    request: AiCoachProfileSchema,
+    response: AiCoachProfileSchema,
+  }),
+  aiMemories: defineEndpoint({ method: "GET", path: "/api/me/ai/memories", response: AiMemoryListResponseSchema }),
+  deleteAiMemory: (id: string) =>
+    defineEndpoint({
+      method: "DELETE",
+      path: `/api/me/ai/memories/${encodeURIComponent(id)}`,
+      response: NoContentSchema,
+    }),
+  /** Viết nhận định AI cho khung hiện tại; không viết được vẫn là 200 với lý do ở `aiStatus`. */
+  aiAdvice: defineEndpoint({
+    method: "POST",
+    path: "/api/me/ai/advice",
+    request: AiAdviceRequestSchema,
+    response: DayAdviceSchema,
+  }),
+  /** Lịch sử Garmin đã có và tiến độ nạp thêm. */
+  garminHistory: defineEndpoint({ method: "GET", path: "/api/sources/garmin/history", response: GarminHistorySchema }),
+  garminHistoryStart: defineEndpoint({
+    method: "POST",
+    path: "/api/sources/garmin/history",
+    request: HistoryLoadRequestSchema,
+    response: GarminHistorySchema,
+  }),
+  garminHistoryPause: defineEndpoint({ method: "POST", path: "/api/sources/garmin/history/pause", response: GarminHistorySchema }),
+  garminHistoryResume: defineEndpoint({ method: "POST", path: "/api/sources/garmin/history/resume", response: GarminHistorySchema }),
+  garminHistoryCancel: defineEndpoint({ method: "POST", path: "/api/sources/garmin/history/cancel", response: GarminHistorySchema }),
 };

@@ -1,4 +1,4 @@
-import type { ScoreCalibration, TrendRange } from "@kinetiq/contracts";
+import type { ScoreCalibration, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import type { MockScenario } from "@/lib/data-source";
 import { loadMetricTrends } from "@/lib/metrics/load-metrics";
@@ -9,6 +9,8 @@ export interface RecoveryTrendsProps {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   calibration: ScoreCalibration;
   scenario: MockScenario;
 }
@@ -28,8 +30,8 @@ export function RecoveryTrendsPlaceholder({ today }: { today: string }) {
  * Sáu thẻ xu hướng của màn Hồi phục (docs/design/metrics-recovery.md mục 3), tải song song. Một chỉ số lỗi
  * thì chỉ thẻ đó hiện lỗi; ba thẻ đầu có dải nền cá nhân do API trả trong `baseline`.
  */
-export async function RecoveryTrends({ date, today, range, calibration, scenario }: RecoveryTrendsProps) {
-  const results = await loadMetricTrends({ metrics: RECOVERY_TREND_METRICS, range, end: date }, { scenario });
+export async function RecoveryTrends({ date, today, range, bucket, calibration, scenario }: RecoveryTrendsProps) {
+  const results = await loadMetricTrends({ metrics: RECOVERY_TREND_METRICS, range, bucket, end: date }, { scenario });
   return (
     <>
       {results.map((result) => (

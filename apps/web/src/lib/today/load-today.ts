@@ -1,5 +1,5 @@
 import type { AdviceWindow, TodayResponse } from "@kinetiq/contracts";
-import { headers } from "next/headers";
+import { forwardedHeaders } from "@/lib/forwarded-headers";
 import { createApiClient, isApiClientError } from "@/lib/api";
 import { createApiDataSource, DATA_SOURCE_KIND, getDataSource, type MockScenario } from "@/lib/data-source";
 
@@ -17,8 +17,7 @@ export interface LoadTodayOptions {
  */
 export async function loadToday(date: string, { scenario, window }: LoadTodayOptions = {}): Promise<TodayResponse> {
   if (DATA_SOURCE_KIND === "mock") return getDataSource({ scenario }).getToday({ date, window });
-  const cookie = (await headers()).get("cookie");
-  const client = createApiClient({ headers: cookie ? { cookie } : undefined });
+  const client = createApiClient({ headers: await forwardedHeaders() });
   return createApiDataSource(client).getToday({ date, window });
 }
 

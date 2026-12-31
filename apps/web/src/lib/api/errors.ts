@@ -1,4 +1,4 @@
-import type { ErrorCode, ErrorDetail } from "@kinetiq/contracts";
+import { AiChatErrorCodeSchema, type AiChatErrorCode, type ErrorCode, type ErrorDetail } from "@kinetiq/contracts";
 import type { SchemaIssue } from "./schema";
 
 /**
@@ -24,6 +24,8 @@ export interface ApiClientErrorInit {
   status?: number;
   /** Mã lỗi ổn định từ thân `ApiErrorSchema`, nếu máy chủ trả đúng hợp đồng. */
   code?: ErrorCode;
+  /** Lý do cụ thể khi một thao tác với hãng AI hỏng (`/api/me/ai/*`). */
+  aiCode?: AiChatErrorCode;
   /** Thông điệp máy chủ (tiếng Việt) từ thân lỗi. */
   serverMessage?: string;
   details?: ReadonlyArray<ErrorDetail>;
@@ -74,6 +76,7 @@ export class ApiClientError extends Error {
   readonly kind: ApiErrorKind;
   readonly status: number | undefined;
   readonly code: ErrorCode | undefined;
+  readonly aiCode: AiChatErrorCode | undefined;
   /** Câu tiếng Việt máy chủ trả trong thân lỗi, nguyên văn. Chỉ hiển thị khi biết câu đó viết cho người dùng. */
   readonly serverMessage: string | undefined;
   readonly details: ReadonlyArray<ErrorDetail>;
@@ -90,6 +93,7 @@ export class ApiClientError extends Error {
     this.kind = init.kind;
     this.status = init.status;
     this.code = init.code;
+    this.aiCode = init.aiCode;
     this.serverMessage = init.serverMessage;
     this.details = init.details ?? [];
     this.retryAfterSec = init.retryAfterSec;
@@ -127,4 +131,17 @@ export function retryAfterFromBody(body: unknown): number | undefined {
   if (typeof error !== "object" || error === null || !("retryAfterSec" in error)) return undefined;
   const value: unknown = error.retryAfterSec;
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+/** Mã lỗi AI trong thân lỗi: ở `error.code`, hoặc trong `path` hay `message` của một `details[]`. Thân khác trả `undefined`. */
+export function aiCodeFromBody(body: unknown): AiChatErrorCode | undefined {
+  if (typeof body !== "object" || body === null || !("error" in body)) return undefined;
+  const error = body.error as { code?: unknown; details?: unknown } | null;
+  if (typeof error !== "object" || error === null) return undefined;
+  const details = Array.isArray(error.details) ? (error.details as { path?: unknown; message?: unknown }[]) : [];
+  for (const candidate of [error.code, ...details.flatMap((detail) => [detail?.path, detail?.message])]) {
+    const parsed = AiChatErrorCodeSchema.safeParse(candidate);
+    if (parsed.success) return parsed.data;
+  }
+  return undefined;
 }

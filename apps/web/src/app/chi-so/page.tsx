@@ -39,7 +39,7 @@ export default async function MetricsPage({ searchParams }: PageProps<"/chi-so">
   // Liên kết từ màn chi tiết quay về đây mang `?ngay=` và `?khoang=`; sai dạng hoặc ở tương lai thì về trang gốc.
   const params = resolveScreenParams(PATHNAME, query, today);
   if (params.kind === "redirect") redirect(params.href);
-  const { date, range } = params;
+  const { date, range, bucket } = params;
   const scenario = resolveMockScenario(query["kich-ban"]);
   const dayText = date === today ? "hôm nay" : `ngày ${formatDayMonth(date)}`;
 
@@ -59,7 +59,7 @@ export default async function MetricsPage({ searchParams }: PageProps<"/chi-so">
           <section key={slug} data-slot={`overview-${slug}`} aria-labelledby={titleId} className="flex min-w-0 flex-col gap-2">
             <h2 id={titleId}>
               <Link
-                href={screenHref(`/chi-so/${slug}`, { date, today, range })}
+                href={screenHref(`/chi-so/${slug}`, { date, today, range, bucket })}
                 className="-mx-2 flex min-h-touch items-center justify-between gap-3 rounded-md px-2 active:bg-surface-pressed"
               >
                 <span className="text-title-3 text-text">{title}</span>

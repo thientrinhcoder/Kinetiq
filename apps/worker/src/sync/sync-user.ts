@@ -6,6 +6,7 @@
 // xếp job `recompute-scores` cho các ngày sinh lý có dữ liệu đổi (dữ liệu về muộn) và, khi HRmax hay mốc vùng
 // nhịp tim đổi, cho 28 ngày gần nhất; đóng `sync_runs`. Mọi truy cập bảng cá nhân qua `withUserContext` với `userId` của người đang đồng bộ.
 // Không phụ thuộc pg-boss: handler của hàng đợi (luồng lịch, `POST /api/sync`, nạp lịch sử) gọi hàm này.
+import { randomUUID } from "node:crypto";
 import {
   loadEncryptionKey,
   markSourceNeedsReauth,
@@ -34,6 +35,7 @@ import { sendRecomputeScores, type JobSender } from "../queues.js";
 import { canonicalHash } from "./canonical-json.js";
 import {
   changedPhysiologicalDays,
+  daysThrough,
   hrProfileChanged,
   mergeDays,
   recentDays,
@@ -65,6 +67,12 @@ export interface SyncUserInput {
   to: string;
   /** Dòng `sync_runs` đã tạo sẵn (ví dụ `POST /api/sync` tạo `queued`); bỏ trống thì tạo dòng mới. */
   runId?: string;
+  /**
+   * Lần chạy chia nhiều khúc dùng chung một dòng `sync_runs`: mỗi khúc commit dữ liệu riêng, chỉ khúc `last` đóng dòng
+   * `succeeded`. Nhờ vậy lần thành công gần nhất chỉ đổi khi cả cửa sổ đã lấp xong. Bỏ trống là một khúc duy nhất.
+   * `through` là ngày cuối cả cửa sổ: các ngày sau khúc dùng nó làm nền nên được tính lại cùng.
+   */
+  chunk?: { last: boolean; through: string };
 }
 
 /** Cách đóng `sync_runs` sau khi nguồn trả 429: chờ thử lại (`queued`) hoặc dừng hẳn (`failed`). */
@@ -133,6 +141,8 @@ export type SyncUserResult =
       retryAfterSec?: number;
       /** `true` khi 429 và `onRateLimited` đã xếp lần thử lại: dòng `sync_runs` đang `queued`, chưa kết thúc. */
       retryQueued?: boolean;
+      /** Job tính lại của các khúc đã ghi trước khúc lỗi (lần chạy chia khúc). */
+      recomputeJobId?: string | null;
       /** Lỗi gốc để code gọi ghi log; không chứa key hay token. */
       cause: unknown;
     };
@@ -154,7 +164,7 @@ const WORKER_ROLE = "member" as const;
 /**
  * Buổi tập bắt đầu trong số ngày gần nhất này (theo giờ Việt Nam, gồm hôm nay) luôn được kéo lại chi tiết,
  * kể cả khi đã có bản thô: người dùng hay sửa buổi tập (cắt bớt, RPE, cảm nhận) trên Garmin Connect ngay
- * sau khi tập. Bằng cửa sổ đồng bộ thường (`SYNC_WINDOW_DAYS`); buổi cũ hơn chỉ kéo khi chưa có.
+ * sau khi tập. Bằng cửa sổ đồng bộ thường (`SYNC_WINDOW_DAYS` ở `sync-window.ts`); buổi cũ hơn chỉ kéo khi chưa có.
  */
 export const ACTIVITY_DETAIL_REFRESH_DAYS = 3;
 
@@ -281,6 +291,11 @@ async function requeueRun(tx: UserTransaction, runId: string, message: string): 
     .where(eq(syncRuns.id, runId));
 }
 
+/** Xong một khúc, còn khúc sau: dòng vẫn `running`, làm mới `updated_at` để không bị coi là bị bỏ rơi. */
+async function touchRun(tx: UserTransaction, runId: string): Promise<void> {
+  await tx.update(syncRuns).set({ updatedAt: sql`now()` }).where(eq(syncRuns.id, runId));
+}
+
 async function finishRun(tx: UserTransaction, runId: string, errorMessage: string | null): Promise<void> {
   await tx
     .update(syncRuns)
@@ -363,7 +378,7 @@ export async function syncUser(
         through: vietnamDateOf(deps.now ?? new Date()),
       });
       const recomputeDays = mergeDays(
-        changedDays,
+        input.chunk ? daysThrough(changedDays, input.chunk.through) : changedDays,
         profileChanged ? recentDays(vietnamDateOf(deps.now ?? new Date())) : [],
       );
       const recomputeJobId =
@@ -371,10 +386,11 @@ export async function syncUser(
           ? await sendRecomputeScores(
               queue,
               { userId: input.userId, dates: recomputeDays },
-              { runId, db: transactionExecutor(tx) },
+              { runId, ...(input.chunk ? { part: `${input.from}:${randomUUID()}` } : {}), db: transactionExecutor(tx) },
             )
           : null;
-      await finishRun(tx, runId, null);
+      if (input.chunk && !input.chunk.last) await touchRun(tx, runId);
+      else await finishRun(tx, runId, null);
       const counts: SyncUserCounts = {
         rawPayloads: raw.written,
         rawPayloadsChanged: raw.changed,

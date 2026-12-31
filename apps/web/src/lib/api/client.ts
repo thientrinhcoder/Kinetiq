@@ -1,5 +1,5 @@
 import { ApiErrorSchema } from "@kinetiq/contracts";
-import { ApiClientError, parseRetryAfter, retryAfterFromBody, type ApiErrorKind } from "./errors";
+import { aiCodeFromBody, ApiClientError, parseRetryAfter, retryAfterFromBody, type ApiErrorKind } from "./errors";
 import type { Endpoint } from "./endpoints";
 
 export interface ApiClientOptions {
@@ -110,6 +110,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
           kind,
           status: response.status,
           code: apiError?.code,
+          aiCode: body.ok ? aiCodeFromBody(body.value) : undefined,
           serverMessage: apiError?.message,
           details: apiError?.details,
           // Thân 429 mang số giây chính xác (`SyncCooldownError`); header `Retry-After` là đường dự phòng.

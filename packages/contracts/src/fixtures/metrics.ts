@@ -551,6 +551,18 @@ export function trendPoints(end: string, values: ReadonlyArray<number | null>): 
 
 /** Xu hướng trống (`no_data`) cho một chỉ số và cửa sổ bất kỳ. */
 export function emptyTrend(metric: TrendResponse["metric"], range: TrendRange, end: string): TrendResponse {
+  if (range === "all" || range === 365) {
+    return TrendResponseSchema.parse({
+      metric,
+      range,
+      end,
+      bucket: "week",
+      from: end,
+      status: "no_data",
+      points: [],
+      baseline: null,
+    });
+  }
   return TrendResponseSchema.parse({
     metric,
     range,

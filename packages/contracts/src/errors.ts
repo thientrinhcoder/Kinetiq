@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AI_CHAT_ERROR_CODES } from "./assistant.js";
 
 /** Mã lỗi ổn định mà mọi client (web, mobile) dựa vào để xử lý. */
 export const ERROR_CODES = [
@@ -16,6 +17,8 @@ export const ERROR_CODES = [
   /** Tính năng đã tắt trên máy chủ này (ví dụ đọc phiếu khám khi chưa có khoá Claude API); HTTP 503. */
   "FEATURE_DISABLED",
   "INTERNAL",
+  /** Trợ lý AI: lỗi khoá, hãng AI, đồng ý và lượt dùng; cùng mã với sự kiện `error` của luồng trò chuyện. */
+  ...AI_CHAT_ERROR_CODES,
 ] as const;
 
 export const ErrorCodeSchema = z.enum(ERROR_CODES).meta({ id: "ErrorCode" });

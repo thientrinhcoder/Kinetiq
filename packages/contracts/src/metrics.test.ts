@@ -64,3 +64,14 @@ describe("metrics: xu hướng", () => {
   it.todo("lỗi: TrendQuery với mã không có xu hướng (zones.method, recovery.skin_temp) bị từ chối");
   it.todo("lỗi: cycle có start sau end hoặc giai đoạn lạ bị từ chối");
 });
+
+describe("xu hướng dài và gộp theo kỳ", () => {
+  it.todo("range 365 hoặc all thiếu bucket: TrendResponse không hợp lệ (path bucket)");
+  it.todo("range 7, 30, 90 không có bucket: hợp lệ như trước, không cần from, avg, daysWithData");
+  it.todo("bucket week mà điểm đầu không phải Thứ Hai chứa from, hoặc thiếu một tuần ở giữa: không hợp lệ");
+  it.todo("kỳ có daysWithData 0 mà value khác null, hoặc ngược lại: không hợp lệ");
+  it.todo("trendPeriodStart: 2026-12-31 → tuần 2026-12-28, tháng 2026-12-01, năm 2026-01-01; Chủ Nhật 2026-12-27 thuộc tuần 2026-12-21");
+  it.todo("nextTrendPeriod qua năm: tuần 2026-12-28 → 2027-01-04, tháng 2026-12-01 → 2027-01-01");
+  it.todo("defaultTrendBucket: 92 ngày → day, 93 và 732 → week, 733 và 3660 → month, 3661 → year");
+  it.todo("TrendQuery nhận range=all và range=365; từ chối range=14");
+});

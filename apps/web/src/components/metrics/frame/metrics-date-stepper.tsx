@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { focusRing, pressFeedback } from "@/components/ui/interaction";
 import { IconButton } from "@/components/ui/icon-button";
-import type { TrendRange } from "@kinetiq/contracts";
+import type { TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { screenHref } from "@/lib/metrics/screen-params";
 import { dateLabel, dateLabelShort, shiftDate, spokenDate } from "@/lib/today/today-date";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,8 @@ export interface MetricsDateStepperProps {
   today: string;
   /** Khoảng xu hướng đang xem; đi theo khi đổi ngày. */
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   /** Nhãn ngày gọn (`T3, 01/12`) khi tiêu đề cạnh bên dài, để nhãn không xuống dòng ở 402. */
   compact?: boolean;
 }
@@ -31,13 +33,13 @@ export interface MetricsDateStepperProps {
  * Bộ chọn ngày rút gọn của màn Chỉ số (docs/design/metrics-sleep.md mục 1.2): nhãn không phải `h1`.
  * `›` tắt ở hôm nay nhưng vẫn giữ chỗ 44×44. Đổi ngày giữ `?khoang=`.
  */
-export function MetricsDateStepper({ pathname, date, today, range, compact = false }: MetricsDateStepperProps) {
+export function MetricsDateStepper({ pathname, date, today, range, bucket, compact = false }: MetricsDateStepperProps) {
   const previous = shiftDate(date, -1);
   const next = shiftDate(date, 1);
   return (
     <div data-slot="date-stepper" className="flex min-w-0 flex-1 items-center justify-between">
       <Link
-        href={screenHref(pathname, { date: previous, today, range })}
+        href={screenHref(pathname, { date: previous, today, range, bucket })}
         aria-label={`Xem ngày trước, ${spokenDate(previous)}`}
         className={LINK_BUTTON}
       >
@@ -59,7 +61,7 @@ export function MetricsDateStepper({ pathname, date, today, range, compact = fal
         <IconButton variant="ghost" disabled label="Không có ngày sau hôm nay" icon={<ChevronRight />} />
       ) : (
         <Link
-          href={screenHref(pathname, { date: next, today, range })}
+          href={screenHref(pathname, { date: next, today, range, bucket })}
           aria-label={`Xem ngày sau, ${spokenDate(next)}`}
           className={LINK_BUTTON}
         >

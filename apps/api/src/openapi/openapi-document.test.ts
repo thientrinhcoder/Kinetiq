@@ -113,3 +113,9 @@ describe("OpenAPI: lời khuyên và hồ sơ an toàn", () => {
 
   it.todo("components.schemas có DayAdvice, AdviceSection, EveningSummary, AgentProfile, PutAgentProfileRequest");
 });
+
+describe("OpenAPI: trợ lý AI", () => {
+  it.todo("có settings, key (PUT, PATCH, DELETE), consent, profile, memories dưới /api/me/ai, đều yêu cầu phiên");
+  it.todo("PUT và PATCH key khai báo 422, 429, 503; ErrorCode có đủ mười mã AI_*");
+  it.todo("không schema phản hồi nào có trường apiKey");
+});

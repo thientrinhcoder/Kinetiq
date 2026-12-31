@@ -805,15 +805,16 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 | Khung | Giờ | Nội dung |
 |---|---|---|
 | `morning` | 07:00–15:59 | Sáu phần theo thứ tự: Hoạt động, Dinh dưỡng và nước, Giấc ngủ, Hồi phục, Căng thẳng, Thói quen. Lý do dẫn Giấc ngủ, Hồi phục, HRV đêm qua. Đọc bản đã lưu ở `recommendations` khi bản đó sinh lúc đã đủ dữ liệu sau ngủ (`data_status = 'ready'`); chưa có bản, hay bản lưu là bản lùi thiếu số đêm qua, thì tính bằng luật khi đọc. |
-| `training` | 16:00–20:59 | Chỉ phần tập luyện: Strain đã đạt so với mục tiêu. Còn thiếu thì kê buổi (loại, thời lượng, nhịp/phút hoặc RPE); đã đạt thì `Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút`. Tính khi đọc. |
-| `evening` | 21:00–23:59, và 00:00–06:59 hiện của hôm qua | Tổng kết ngày: Strain so với mục tiêu, bước, phút cường độ tuần, Căng thẳng trung bình, Năng lượng hiện tại, hoạt động trong ngày, nhật ký đã ghi chưa, giờ nên đi ngủ tối nay. Tính khi đọc. |
+| `training` | 16:00–20:59 | Chỉ phần tập luyện: Strain đã đạt so với mục tiêu. Còn thiếu thì kê buổi (loại, thời lượng, nhịp/phút hoặc RPE); đã đạt thì `Đã đạt Strain mục tiêu, buổi tối nên giãn cơ 10 phút`. Luật tính khi đọc; bản AI lưu ở `recommendations`. |
+| `evening` | 21:00–23:59, và 00:00–06:59 hiện của hôm qua | Tổng kết ngày: Strain so với mục tiêu, bước, phút cường độ tuần, Căng thẳng trung bình, Năng lượng hiện tại, hoạt động trong ngày, nhật ký đã ghi chưa, giờ nên đi ngủ tối nay. Luật tính khi đọc; bản AI lưu ở `recommendations`. |
 
 - Ngày đã qua luôn hiện `evening`.
 - Màn mặc định hiện khung hiện tại. Xem lại được khung đã qua trong ngày; khung chưa tới bị khoá.
 - API nhận tham số `window` tuỳ chọn; khung chưa tới trả 400 kèm câu tiếng Việt.
-- Bản `morning` lưu bảng để tin Telegram và thẻ cùng một bản; hai bản sau cần Strain mới nhất nên tính khi đọc.
+- Bản `morning` lưu bảng để tin Telegram và thẻ cùng một bản; hai bản sau cần Strain mới nhất nên phần luật
+  luôn tính khi đọc, chỉ chữ AI được lưu.
   Worker không chạy buổi sáng thì API tính bản luật với cùng `facts`, nên vẫn khớp chữ dựng bằng luật.
-- Bản `morning` đủ dữ liệu (`ready`) giữ cố định cả ngày. Bản lùi (lượt đồng bộ trước tin sáng chưa có giấc ngủ đêm
+- Bản `morning` đủ dữ liệu (`ready`) giữ cố định số liệu cả ngày; chữ AI được viết thêm hay viết lại theo yêu cầu. Bản lùi (lượt đồng bộ trước tin sáng chưa có giấc ngủ đêm
   qua) không bị giữ: lượt đồng bộ sau đó trong ngày có dữ liệu mới (theo lịch hay thủ công) xếp một lượt sinh lại, chỉ
   thay bản lùi, không thay bản `ready`. Job sinh lời khuyên chờ tính điểm và tính Căng thẳng, Năng lượng của cùng lượt;
   lần thử cuối thì sinh từ dữ liệu đang có để ngày nào cũng có bản sáng và cảnh báo chủ động.
@@ -827,13 +828,30 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 - Mỗi phần có `reason.figures` (ít nhất một số) lấy từ `facts` hoặc đầu vào. Chip "Nền HRV" và "Nền nhịp nghỉ" dùng
   cùng nền với chênh lệch của ô HRV đêm và ô nhịp tim nghỉ trên màn Hôm nay (trung bình 28 ngày trước), một chữ số
   thập phân.
-- **Trợ lý (Claude) chỉ viết lại `headline` và câu lý do (`reason.text`) của từng phần.** Dòng việc nên làm (`lines`,
-  gồm câu kê bài, dòng an toàn, "nên kiểm tra với bác sĩ"), chip số, kê bài và ghi chú an toàn luôn lấy nguyên văn từ
-  bản luật. Bộ kiểm số so mọi số trong chữ mô hình viết với số của bản luật mà mô hình được xem, **đúng dấu và đúng
-  đơn vị đi kèm** (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`, `vùng 5` khác `vùng 3`); đọc được `7g12p`, `12,4`,
-  `8.432`, chữ số toàn chiều rộng (chuẩn hoá NFKC) và số viết bằng chữ tiếng Việt thông dụng (`bảy`, `mười hai`,
-  `hai mươi lăm`, `trăm`, `nghìn`). Chữ mô hình viết cũng không được nêu môn hay mức cường độ không có trong bản luật.
-  Không qua thì dùng bản luật.
+- **AI chỉ viết chữ, luật giữ an toàn.** Khi người dùng đã đồng ý và có khoá dùng được (khoá riêng, không thì khoá máy
+  chủ), AI viết `headline`, câu lý do (`reason.text`) của từng phần buổi sáng và `insight` (đoạn nhận định, việc nên làm)
+  ở cả ba khung. Dòng việc nên làm (`lines`, gồm câu kê bài, dòng an toàn, "nên kiểm tra với bác sĩ"), chip số, kê bài,
+  cảnh báo và ghi chú an toàn luôn lấy nguyên văn từ bản luật.
+- **AI được xem** bản luật của khung, số liệu đã rút gọn trong ngày, mục tiêu người dùng tự ghi (đã bỏ email và số điện
+  thoại). Đồng ý riêng cho lịch sử thì thêm số đã tính sẵn: trung bình 7, 28, 90 ngày, trung bình theo tháng
+  và xu hướng. Chưa đồng ý lịch sử thì mọi số và câu dẫn các ngày trước cũng bị bỏ khỏi bản luật gửi đi: nền 28 ngày,
+  Strain và Căng thẳng hôm qua, nợ ngủ, độ đều giấc ngủ, phút cường độ và liều tập tuần, tải 7/28 ngày, chuỗi nhiều đêm,
+  thói quen 90 ngày; điểm và số của chính hôm nay, kê bài, ghi chú an toàn vẫn gửi. Thẻ luôn hiện bản luật đầy đủ. Không gửi dòng dữ liệu thô, tên, email, mã người dùng hay tên buổi tập người dùng đặt.
+- **Chữ AI viết bị loại, dùng bản luật,** khi có một trong các lỗi: số không có trong đúng phần đầu vào vừa gửi, sai dấu
+  hay sai đơn vị (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`, `vùng 5` khác `vùng 3`; đọc được `7g12p`, `12,4`, `8.432`,
+  chữ số toàn chiều rộng và số viết bằng chữ như `mười hai`); nêu môn hay mức cường độ không có trong bản luật; khuyên
+  tập nặng hơn kê bài hoặc bỏ qua cảnh báo; thời lượng buổi tập, quãng đường hay Strain mục tiêu không có trong kê bài (số
+  của tuần, của hôm qua, của mục tiêu hay của buổi đã xong chỉ được kể lại đúng nghĩa); có từ cấm (chẩn đoán, thuốc, liều, calo); nói thói quen gây ra kết quả.
+- **Bản AI còn hiệu lực** khi dữ kiện nền chưa đổi đáng kể. Khung `training`, `evening`: Strain, bước, Căng thẳng chỉ tính
+  theo mức so với mục tiêu hay ngày thường, nên nhích nhẹ không làm mất bản AI; đạt mục tiêu, có buổi tập mới hay đổi kê
+  bài thì quay về bản luật tới lần viết sau. Đổi hồ sơ an toàn, mục tiêu, mô hình hay quyền xem lịch sử cũng vậy.
+- **Khi nào gọi AI:** job sáng cho `morning`; `POST /api/me/ai/advice` cho khung hiện tại của hôm nay, dùng lại bản còn
+  hiệu lực trừ khi có `force: true`. `GET /api/today` không bao giờ gọi AI. Mỗi lần viết tính một lượt trong ngày (mặc
+  định 10 với khoá máy chủ, 40 với khoá riêng); lượt được tính trong đúng transaction ghi kết quả, nên
+  tiến trình bị tắt giữa chừng không mất lượt và job chạy lại không tính hai lần. Chỉ trả lại lượt khi hãng hỏng mà chưa
+  dùng token đầu ra; chữ bị loại, mô hình từ chối, câu trả lời cụt hay quá hạn vẫn tính.
+- **Rút đồng ý** xoá mọi bản AI đã lưu. Lượt đang viết dở kiểm lại đồng ý, quyền lịch sử và khoá trước lần gửi thứ hai
+  và trong đúng transaction ghi; đã đổi thì không gửi thêm và bỏ chữ vừa viết. `aiStatus` cho biết vì sao khung hiện tại đang dùng bản luật.
 - **Số trong tin Telegram** phải thấy được ở đâu đó trên thẻ của cùng bản lời khuyên: chip `figures`, dòng `lines`, kê
   bài `prescription`, ghi chú an toàn, cảnh báo hay ngày. Không lấy số từ `facts` mà thẻ không hiện.
 

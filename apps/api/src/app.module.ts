@@ -2,8 +2,10 @@ import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { ActivitiesModule } from "./activities/activities.module.js";
+import { AiModule } from "./ai/ai.module.js";
 import { AdminModule } from "./admin/admin.module.js";
 import { AuthGuard } from "./auth/auth.guard.js";
+import { AiAdviceModule } from "./ai/advice/ai-advice.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { RolesGuard } from "./auth/roles.guard.js";
 import { ApiExceptionFilter } from "./common/api-exception.filter.js";
@@ -23,7 +25,7 @@ import { TrainingStatusModule } from "./training-status/training-status.module.j
 export const RATE_LIMIT = { ttl: 60_000, limit: readRateLimitPerMin() } as const;
 
 @Module({
-  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, TodayModule, MetricsModule, ActivitiesModule, TrainingStatusModule, ReadinessModule],
+  imports: [ThrottlerModule.forRoot([RATE_LIMIT]), AuthModule, DatabaseModule, HealthModule, MeModule, AdminModule, SyncModule, SourcesModule, ScoresModule, TodayModule, MetricsModule, ActivitiesModule, TrainingStatusModule, ReadinessModule, AiModule, AiAdviceModule],
   providers: [
     // Thứ tự chạy: giới hạn tần suất, xác thực phiên, rồi vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -42,7 +42,8 @@ Mục này là **chuẩn chung** cho sáu màn chi tiết của tab Chỉ số: 
 | Tham số | Giá trị | Mặc định | Sai dạng, tương lai | Ghi chú |
 |---|---|---|---|---|
 | `?ngay=` | `YYYY-MM-DD`, ngày sinh lý (Spec §2.1) theo giờ `Asia/Ho_Chi_Minh` | Hôm nay (không ghi lên URL) | Chuyển hướng về route không có `?ngay=` (giữ `?khoang=`), không báo lỗi; giống Hôm nay | Truyền nguyên vào `date` của API màn và `end` của mọi `GET /api/metrics/trend` trên màn |
-| `?khoang=` | `7`, `30`, `90` (`TREND_RANGES`) | `30` | Về `30`, không chuyển hướng | Một bộ chọn cho cả mục Xu hướng (charts §3); đổi khoảng dùng `router.replace` để nút Quay lại không đi qua từng khoảng |
+| `?ky=` | `ngay`, `tuan`, `thang`, `nam` | Không ghi (tự chọn, charts §3.1) | Bỏ qua, tự chọn lại | Chỉ có nghĩa từ 90 ngày; đổi khoảng thì bỏ |
+| `?khoang=` | `7`, `30`, `90`, `365`, `tat-ca` (`TREND_RANGE_OPTIONS`) | `30` | Về `30`, không chuyển hướng | Một bộ chọn cho cả mục Xu hướng (charts §3); đổi khoảng dùng `router.replace` để nút Quay lại không đi qua từng khoảng |
 
 - Đổi ngày là điều hướng thật (`push`), trang render ở server theo `?ngay=` như Hôm nay; `?khoang=` đi theo khi
   đổi ngày.

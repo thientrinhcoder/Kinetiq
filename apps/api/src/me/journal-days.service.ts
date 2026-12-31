@@ -176,6 +176,15 @@ export class JournalDaysService {
    * kiểm theo đúng kiểu mục lúc ghi.
    */
   async put(session: UserContextSession, date: string, request: PutJournalDayRequest): Promise<JournalDay> {
+    return this.write(session, date, request, "day");
+  }
+
+  /** Thêm hay thay đúng các mục gửi lên, mọi mục khác của ngày giữ nguyên kể cả khi form vừa lưu cùng lúc. */
+  async merge(session: UserContextSession, date: string, request: PutJournalDayRequest): Promise<JournalDay> {
+    return this.write(session, date, request, "items");
+  }
+
+  private async write(session: UserContextSession, date: string, request: PutJournalDayRequest, replace: "day" | "items"): Promise<JournalDay> {
     this.assertWritable(date);
     const userId = session.user.id;
     return this.userContext.run(session, async (tx) => {
@@ -210,9 +219,11 @@ export class JournalDaysService {
         .values({ userId, date, status: "filled" })
         .onConflictDoUpdate({ target: [journalDays.userId, journalDays.date], set: { status: "filled", updatedAt: new Date() } });
       const sickBefore = (await readSickDates(tx, userId, date, date)).has(date);
-      await tx.delete(journalEntries).where(replaceableEntries(userId, date));
+      const sent = and(eq(journalEntries.userId, userId), eq(journalEntries.date, date), inArray(journalEntries.itemId, ids));
+      if (replace === "day") await tx.delete(journalEntries).where(replaceableEntries(userId, date));
+      else if (ids.length) await tx.delete(journalEntries).where(sent);
       if (values.length) await tx.insert(journalEntries).values(values.map((v) => ({ ...v, userId, date })));
-      const sickAfter = items.some((item) => item.key === JOURNAL_SICK_KEY);
+      const sickAfter = items.some((item) => item.key === JOURNAL_SICK_KEY) || (replace === "items" && sickBefore);
       if (sickBefore !== sickAfter) await this.recomputeFrom(session, tx, date);
       return this.readDay(tx, session, date);
     });

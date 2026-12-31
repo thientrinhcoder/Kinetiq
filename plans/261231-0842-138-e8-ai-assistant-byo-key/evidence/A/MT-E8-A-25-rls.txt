@@ -1,0 +1,7 @@
+ĐẠT   ai_conversations
+ĐẠT   ai_keys
+ĐẠT   ai_memories
+ĐẠT   ai_messages
+ĐẠT   ai_settings
+ĐẠT   ai_usage
+RLS phủ đủ 33 bảng cá nhân (loại trừ: user, session, account, verification, passkey, login_throttle, member_invite)

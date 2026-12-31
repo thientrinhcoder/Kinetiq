@@ -1,4 +1,4 @@
-import type { MetricValue, TrendRange } from "@kinetiq/contracts";
+import type { MetricValue, TrendBucket, TrendRange } from "@kinetiq/contracts";
 import { Suspense, type ReactNode } from "react";
 import { CyclePhaseCard } from "@/components/metrics/cycle/cycle-phase-card";
 import { MetricsScreenError, MetricsScreenSessionExpired } from "@/components/metrics/frame";
@@ -27,6 +27,8 @@ interface Common {
   date: string;
   today: string;
   range: TrendRange;
+  /** Kỳ gộp người dùng chọn; bỏ trống là tự chọn theo khoảng. */
+  bucket?: TrendBucket;
   scenario: MockScenario;
 }
 
@@ -56,7 +58,7 @@ function Section({ slot, title, titleId, children }: { slot: string; title: stri
 }
 
 /** Phần dữ liệu của màn Sinh hoạt và cơ thể (khối 3 trở đi của khung); lỗi API thay cả phần này. */
-export async function BodyBody({ date, today, range, scenario }: BodyBodyProps) {
+export async function BodyBody({ date, today, range, bucket, scenario }: BodyBodyProps) {
   let screen;
   try {
     screen = await loadMetricsScreen("body", date, { scenario });
@@ -66,12 +68,12 @@ export async function BodyBody({ date, today, range, scenario }: BodyBodyProps) 
     return <MetricsScreenError message={error.userMessage} />;
   }
 
-  const common: Common = { date, today, range, scenario };
+  const common: Common = { date, today, range, bucket, scenario };
   // Chưa từng có số cân: bốn thẻ cân nặng và thẻ thành phần gộp một khối, không gọi xu hướng `body.*`.
   const neverWeighed = viewMetric(screen.metrics, "body.weight").status === "unsupported";
 
   return (
-    <RangeScopeSection range={range}>
+    <RangeScopeSection range={range} bucket={bucket}>
       <Section slot="activity" title="Sinh hoạt" titleId="sinh-hoat-tieu-de">
         {ACTIVITY_CARDS.map((spec) => (
           <TrendCardSlot key={spec.metric} spec={spec} metrics={screen.metrics} common={common} />

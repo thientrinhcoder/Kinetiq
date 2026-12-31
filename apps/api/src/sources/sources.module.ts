@@ -3,6 +3,8 @@ import { createDefaultRegistry, type HealthSourceRegistry } from "@kinetiq/sourc
 import { UserContextService } from "../database/user-context.service.js";
 import { readAuthEnv } from "../auth/auth-env.js";
 import { loadEncryptionKeyForApi } from "./encryption-key.js";
+import { PgBossHistoryExtendQueue } from "./garmin-history.queue.js";
+import { GarminHistoryService } from "./garmin-history.service.js";
 import { PgBossHistoryBackfillQueue, type HistoryBackfillQueue } from "./history-backfill.queue.js";
 import { SourceConnectionService } from "./source-connection.service.js";
 import { SourcesController } from "./sources.controller.js";
@@ -41,6 +43,15 @@ const logger = new Logger("SourcesModule");
           historyBackfill,
           reportError: (message, error) =>
             logger.error(`${message}: ${error instanceof Error ? error.message : String(error)}`),
+        }),
+    },
+    {
+      provide: GarminHistoryService,
+      inject: [UserContextService, HISTORY_BACKFILL_QUEUE],
+      useFactory: (userContext: UserContextService, sender: PgBossHistoryBackfillQueue) =>
+        new GarminHistoryService({
+          runAsUser: (user, fn) => userContext.run({ user }, fn),
+          queue: new PgBossHistoryExtendQueue(sender),
         }),
     },
   ],

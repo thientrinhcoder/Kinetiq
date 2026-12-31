@@ -1,0 +1,282 @@
+[
+  {
+    "input": "GET /api/metrics/trend?metric=hr.resting&range=30",
+    "status": 200,
+    "output": {
+      "metric": "hr.resting",
+      "range": 30,
+      "end": "2026-12-31",
+      "status": "ok",
+      "baseline": {
+        "mean": "[đã che]",
+        "sd": "[đã che]",
+        "low": "[đã che]",
+        "high": "[đã che]"
+      },
+      "soDiem": 30,
+      "diemDau": [
+        {
+          "date": "2026-12-02",
+          "value": "[đã che]"
+        },
+        {
+          "date": "2026-12-03",
+          "value": "[đã che]"
+        }
+      ],
+      "diemCuoi": [
+        {
+          "date": "2026-12-30",
+          "value": "[đã che]"
+        },
+        {
+          "date": "2026-12-31",
+          "value": "[đã che]"
+        }
+      ]
+    }
+  },
+  {
+    "input": "GET /api/metrics/trend?metric=hr.resting&range=365",
+    "status": 200,
+    "output": {
+      "metric": "hr.resting",
+      "range": 365,
+      "end": "2026-12-31",
+      "bucket": "week",
+      "from": "2026-01-01",
+      "status": "ok",
+      "baseline": null,
+      "soDiem": 53,
+      "diemDau": [
+        {
+          "date": "2025-12-29",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 4
+        },
+        {
+          "date": "2026-01-05",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 7
+        }
+      ],
+      "diemCuoi": [
+        {
+          "date": "2026-12-21",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 7
+        },
+        {
+          "date": "2026-12-28",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 4
+        }
+      ]
+    }
+  },
+  {
+    "input": "GET /api/metrics/trend?metric=activity_day.steps&range=all",
+    "status": 200,
+    "output": {
+      "metric": "activity_day.steps",
+      "range": "all",
+      "end": "2026-12-31",
+      "bucket": "month",
+      "from": "2024-01-01",
+      "status": "ok",
+      "baseline": null,
+      "soDiem": 36,
+      "diemDau": [
+        {
+          "date": "2024-01-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 31
+        },
+        {
+          "date": "2024-02-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 29
+        }
+      ],
+      "diemCuoi": [
+        {
+          "date": "2026-11-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 30
+        },
+        {
+          "date": "2026-12-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 31
+        }
+      ]
+    }
+  },
+  {
+    "input": "GET /api/metrics/trend?metric=activity_day.steps&range=all&bucket=year",
+    "status": 200,
+    "output": {
+      "metric": "activity_day.steps",
+      "range": "all",
+      "end": "2026-12-31",
+      "bucket": "year",
+      "from": "2024-01-01",
+      "status": "ok",
+      "baseline": null,
+      "soDiem": 3,
+      "diemDau": [
+        {
+          "date": "2024-01-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 366
+        },
+        {
+          "date": "2025-01-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 337
+        }
+      ],
+      "diemCuoi": [
+        {
+          "date": "2025-01-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 337
+        },
+        {
+          "date": "2026-01-01",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "sum": "[đã che]",
+          "daysWithData": 365
+        }
+      ]
+    }
+  },
+  {
+    "input": "GET /api/metrics/trend?metric=hr.resting&range=90&bucket=week&end=2026-12-31",
+    "status": 200,
+    "output": {
+      "metric": "hr.resting",
+      "range": 90,
+      "end": "2026-12-31",
+      "bucket": "week",
+      "from": "2026-10-03",
+      "status": "ok",
+      "baseline": null,
+      "soDiem": 14,
+      "diemDau": [
+        {
+          "date": "2026-09-28",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 2
+        },
+        {
+          "date": "2026-10-05",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 7
+        }
+      ],
+      "diemCuoi": [
+        {
+          "date": "2026-12-21",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 7
+        },
+        {
+          "date": "2026-12-28",
+          "value": "[đã che]",
+          "avg": "[đã che]",
+          "min": "[đã che]",
+          "max": "[đã che]",
+          "daysWithData": 4
+        }
+      ]
+    }
+  },
+  {
+    "input": "GET /api/metrics/trend?metric=hr.resting&range=14&bucket=quy",
+    "status": 400,
+    "output": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Dữ liệu gửi lên không hợp lệ.",
+        "details": [
+          {
+            "path": "range",
+            "message": "Khoảng xu hướng phải là 7, 30, 90, 365 ngày hoặc all (tất cả)."
+          },
+          {
+            "path": "bucket",
+            "message": "Kỳ gộp (bucket) phải là day, week, month hoặc year."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "input": "GET …hr.resting&range=all (tài khoản mới có vài tuần)",
+    "status": 200,
+    "output": {
+      "bucket": "day",
+      "from": "2026-12-16",
+      "soDiem": 16,
+      "baseline": {
+        "mean": "[đã che]",
+        "sd": "[đã che]",
+        "low": "[đã che]",
+        "high": "[đã che]"
+      }
+    }
+  }
+]

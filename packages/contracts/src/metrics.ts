@@ -378,19 +378,31 @@ export type MetricScreenQuery = z.infer<typeof MetricScreenQuerySchema>;
 
 // Xu hướng
 
+/** Khoảng ngắn: phản hồi mỗi ngày một điểm. */
 export const TREND_RANGES = [7, 30, 90] as const;
-export const TrendRangeSchema = z.union([z.literal(7), z.literal(30), z.literal(90)]).meta({ id: "TrendRange" });
+/** Khoảng dài: 365 ngày, hoặc `all` từ ngày đầu có dữ liệu; phản hồi luôn gộp theo kỳ. */
+export const LONG_TREND_RANGES = [365, "all"] as const;
+export const TrendRangeSchema = z
+  .union([z.literal(7), z.literal(30), z.literal(90), z.literal(365), z.literal("all")])
+  .meta({ id: "TrendRange" });
 export type TrendRange = z.infer<typeof TrendRangeSchema>;
+
+/** Kỳ gộp của xu hướng; tuần bắt đầu Thứ Hai, mọi kỳ theo lịch Việt Nam. */
+export const TREND_BUCKETS = ["day", "week", "month", "year"] as const;
+export const TrendBucketSchema = z.enum(TREND_BUCKETS).meta({ id: "TrendBucket" });
+export type TrendBucket = z.infer<typeof TrendBucketSchema>;
 
 const trendMetric = MetricCodeSchema.refine((code) => METRIC_CATALOG[code].trend, {
   message: "chỉ số này không có xu hướng",
 });
 
-/** Query `GET /api/metrics/trend?metric=&range=&end=`; `range` đến từ chuỗi query nên được ép sang số. */
+/** Query `GET /api/metrics/trend?metric=&range=&bucket=&end=`; `range` đến từ chuỗi query nên số được ép kiểu. */
 export const TrendQuerySchema = z
   .object({
     metric: trendMetric,
-    range: z.coerce.number().pipe(TrendRangeSchema),
+    range: z.union([z.literal("all"), z.coerce.number()]).pipe(TrendRangeSchema),
+    /** Bỏ trống: khoảng ngắn trả theo ngày như trước; khoảng dài tự chọn kỳ (`defaultTrendBucket`). */
+    bucket: TrendBucketSchema.optional(),
     /** Ngày cuối của cửa sổ; bỏ trống là hôm nay giờ Việt Nam. */
     end: LocalDateSchema.optional(),
   })
@@ -406,9 +418,22 @@ export const TrendCyclePhaseSchema = z
   .refine((c) => c.start <= c.end, { message: "start không sau end", path: ["start"] })
   .meta({ id: "TrendCyclePhase" });
 
-/** Một ngày của xu hướng; `null` là ngày thiếu dữ liệu, biểu đồ để trống, không nối liền. */
+/**
+ * Một ngày hoặc một kỳ của xu hướng; `value` null là thiếu dữ liệu, biểu đồ để trống, không nối liền. Phản hồi có
+ * `bucket` thì `date` là ngày đầu kỳ, `value` là trung bình mỗi ngày của các ngày có số (bằng `avg`), và có thêm các
+ * trường còn lại. `sum` chỉ có ở chỉ số cộng được theo ngày (`trendIsAdditive`).
+ */
 export const TrendPointSchema = z
-  .object({ date: LocalDateSchema, value: z.number().nullable() })
+  .object({
+    date: LocalDateSchema,
+    value: z.number().nullable(),
+    avg: z.number().nullable().optional(),
+    min: z.number().nullable().optional(),
+    max: z.number().nullable().optional(),
+    sum: z.number().nullable().optional(),
+    /** Số ngày trong kỳ có số; kỳ đầu và kỳ cuối có thể chỉ nằm một phần trong khoảng. */
+    daysWithData: z.number().int().min(0).optional(),
+  })
   .meta({ id: "TrendPoint" });
 export type TrendPoint = z.infer<typeof TrendPointSchema>;
 
@@ -438,33 +463,110 @@ export function trendHasBaseline(code: MetricCode): code is keyof typeof TREND_B
   return Object.hasOwn(TREND_BASELINE_KEYS, code);
 }
 
-/** Phản hồi `GET /api/metrics/trend`: đúng `range` ngày liên tiếp, kết thúc ở `end`. */
+/** Chỉ số mà tổng của nhiều ngày có nghĩa (bước, quãng đường, calo, phút vận động, ngủ trưa, nước). */
+const ADDITIVE_TREND_CODES: ReadonlySet<MetricCode> = new Set<MetricCode>([
+  "activity_day.steps",
+  "activity_day.distance",
+  "activity_day.floors_up",
+  "activity_day.kcal_active",
+  "activity_day.kcal_total",
+  "activity_day.intensity_min.moderate",
+  "activity_day.intensity_min.vigorous",
+  "nap.total",
+  "nutrition.water_ml",
+]);
+export const trendIsAdditive = (code: MetricCode): boolean => ADDITIVE_TREND_CODES.has(code);
+
+/** Ngày đầu của kỳ chứa `date` (`YYYY-MM-DD` có thật); tuần bắt đầu Thứ Hai. */
+export function trendPeriodStart(date: string, bucket: TrendBucket): string {
+  if (bucket === "month") return `${date.slice(0, 7)}-01`;
+  if (bucket === "year") return `${date.slice(0, 4)}-01-01`;
+  if (bucket === "day") return date;
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  const sinceMonday = (new Date(ms).getUTCDay() + 6) % 7;
+  return new Date(ms - sinceMonday * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Ngày đầu của kỳ liền sau kỳ bắt đầu ở `start`. */
+export function nextTrendPeriod(start: string, bucket: TrendBucket): string {
+  const [year, month, day] = start.split("-").map(Number) as [number, number, number];
+  const next =
+    bucket === "year"
+      ? Date.UTC(year + 1, 0, 1)
+      : bucket === "month"
+        ? Date.UTC(year, month, 1)
+        : Date.UTC(year, month - 1, day + (bucket === "week" ? 7 : 1));
+  return new Date(next).toISOString().slice(0, 10);
+}
+
+/** Kỳ tự chọn theo số ngày để biểu đồ điện thoại có không quá khoảng 120 cột. */
+export function defaultTrendBucket(days: number): TrendBucket {
+  if (days <= 92) return "day";
+  if (days <= 2 * 366) return "week";
+  if (days <= 10 * 366) return "month";
+  return "year";
+}
+
+/**
+ * Phản hồi `GET /api/metrics/trend`. Khoảng 7, 30, 90 không hỏi `bucket`: đúng `range` ngày liên tiếp, kết thúc ở
+ * `end`, không có trường của kỳ. Có `bucket`: các kỳ liên tiếp phủ `[from, end]`; `all` khi chưa có dữ liệu thì rỗng.
+ */
 export const TrendResponseSchema = z
   .object({
     metric: trendMetric,
     range: TrendRangeSchema,
     end: LocalDateSchema,
+    bucket: TrendBucketSchema.optional(),
+    /** Ngày đầu của khoảng; đi kèm `bucket`. */
+    from: LocalDateSchema.optional(),
     /**
      * `ok` khi có ít nhất một ngày có số; `no_data` khi cả cửa sổ trống; `unsupported` theo cùng quy tắc với
      * `MetricStatus` (mọi ngày `null`).
      */
     status: MetricStatusSchema,
     points: z.array(TrendPointSchema),
-    /** Nền cá nhân tính tới `end` (dải `low`…`high`); `null` khi đang học hoặc chỉ số không có nền. */
+    /**
+     * Nền cá nhân tính tới `end` (dải `low`…`high`); `null` khi đang học, chỉ số không có nền, hoặc gộp theo tuần
+     * trở lên (nền 28 ngày hiện tại không áp được cho trung bình của các kỳ cũ).
+     */
     baseline: MetricBaselineSchema.nullable(),
-    /** Lớp giai đoạn chu kỳ, chỉ có khi tài khoản có dữ liệu chu kỳ. */
+    /** Lớp giai đoạn chu kỳ, chỉ có khi tài khoản có dữ liệu chu kỳ và điểm theo ngày. */
     cycle: z.array(TrendCyclePhaseSchema).optional(),
   })
   .superRefine((t, ctx) => {
-    if (t.points.length !== t.range) {
-      ctx.addIssue({ code: "custom", message: `points phải có đúng ${t.range} ngày`, path: ["points"] });
-      return;
-    }
     // `end` sai dạng đã có issue của LocalDateSchema; không so ngày để không ném lỗi.
-    if (!LocalDateSchema.safeParse(t.end).success) return;
-    const start = addDays(t.end, -(t.range - 1));
-    if (start === null || !t.points.every((p, i) => p.date === addDays(start, i))) {
-      ctx.addIssue({ code: "custom", message: "points phải là các ngày liên tiếp tăng dần, kết thúc ở end", path: ["points"] });
+    const validEnd = LocalDateSchema.safeParse(t.end).success;
+    if (t.bucket !== undefined) {
+      const { bucket, from } = t;
+      if (from === undefined || (validEnd && from > t.end)) {
+        ctx.addIssue({ code: "custom", message: "bucket cần from không sau end", path: ["from"] });
+        return;
+      }
+      if (validEnd && t.points.length > 0) {
+        const consecutive = t.points.every(
+          (p, i) => p.date === (i === 0 ? trendPeriodStart(from, bucket) : nextTrendPeriod(t.points[i - 1]!.date, bucket)),
+        );
+        if (!consecutive || t.points.at(-1)!.date !== trendPeriodStart(t.end, bucket)) {
+          ctx.addIssue({ code: "custom", message: "points phải là các kỳ liên tiếp phủ từ from tới end", path: ["points"] });
+        }
+      }
+      if (t.points.some((p) => p.daysWithData === undefined || (p.daysWithData === 0) !== (p.value === null))) {
+        ctx.addIssue({ code: "custom", message: "mỗi kỳ cần daysWithData, bằng 0 khi và chỉ khi không có số", path: ["points"] });
+      }
+    } else {
+      if (t.range === "all" || t.range === 365) {
+        ctx.addIssue({ code: "custom", message: "khoảng dài phải kèm bucket", path: ["bucket"] });
+        return;
+      }
+      if (t.points.length !== t.range) {
+        ctx.addIssue({ code: "custom", message: `points phải có đúng ${t.range} ngày`, path: ["points"] });
+        return;
+      }
+      if (!validEnd) return;
+      const start = addDays(t.end, -(t.range - 1));
+      if (start === null || !t.points.every((p, i) => p.date === addDays(start, i))) {
+        ctx.addIssue({ code: "custom", message: "points phải là các ngày liên tiếp tăng dần, kết thúc ở end", path: ["points"] });
+      }
     }
     const hasValue = t.points.some((p) => p.value !== null);
     if ((t.status === "ok") !== hasValue) {

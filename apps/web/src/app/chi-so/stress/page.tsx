@@ -16,15 +16,15 @@ export default async function StressPage({ searchParams }: PageProps<"/chi-so/st
   const query = await searchParams;
   const params = resolveScreenParams(PATHNAME, query, now.date);
   if (params.kind === "redirect") redirect(params.href);
-  const { date, range } = params;
+  const { date, range, bucket } = params;
   // `?kich-ban=` chỉ có tác dụng ở chế độ mock; chế độ api bỏ qua.
   const scenario = resolveMockScenario(query["kich-ban"]);
 
   return (
-    <MetricsScreenFrame pathname={PATHNAME} title="Stress và năng lượng" headingId={HEADING_ID} date={date} today={now.date} range={range}>
+    <MetricsScreenFrame pathname={PATHNAME} title="Stress và năng lượng" headingId={HEADING_ID} date={date} today={now.date} range={range} bucket={bucket}>
       {/* Khoá theo ngày để đổi ngày hiện khung xương ngay. */}
       <Suspense key={date} fallback={<StressScreenSkeleton />}>
-        <StressScreenBody date={date} today={now.date} nowMinute={now.minute} range={range} scenario={scenario} />
+        <StressScreenBody date={date} today={now.date} nowMinute={now.minute} range={range} bucket={bucket} scenario={scenario} />
       </Suspense>
     </MetricsScreenFrame>
   );
