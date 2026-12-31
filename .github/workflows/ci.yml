@@ -179,8 +179,9 @@ jobs:
           context: .
           file: Dockerfile
           target: ${{ matrix.image }}
-          # Tầng `runtime` chạy `apk upgrade`: lấy từ cache thì bản vá Alpine mới không bao giờ vào image.
-          no-cache-filters: runtime
+          # Đổi giá trị mỗi lần chạy để tầng `apk upgrade` và mọi tầng sau nó không lấy từ cache; `no-cache-filters`
+          # chỉ chạy lại tầng đó, các tầng sau vẫn khớp cache cũ và đưa gói chưa vá trở lại image.
+          build-args: RUNTIME_REFRESH=${{ github.run_id }}
           load: true
           tags: local/kinetiq-${{ matrix.image }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
