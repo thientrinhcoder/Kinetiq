@@ -4,12 +4,12 @@
 màn Hôm nay. Bổ sung [`advice-card.md`](advice-card.md): thêm một khối vào mục 2 và đổi chữ chân thẻ mục 9, phần khác giữ nguyên.
 Không có token hay cặp màu mới; chưa có mockup.
 
-**Nguyên tắc:** lời khuyên theo luật luôn hiện đủ ngay từ đầu. Khối AI đến sau, hỏng hay tắt cũng không đổi vị trí, không che và
-không làm chậm phần luật.
+**Nguyên tắc:** lời khuyên theo luật luôn hiện đủ ngay từ đầu; AI hỏng hay tắt thì thẻ vẫn dùng được. Khi có bản AI, ba chỗ đổi: khối
+nhận định, khối lưu ý an toàn (mục 1a) và buổi tập trong phần Hoạt động (mục 1b). Cảnh báo từ số đo và dải hồ sơ an toàn không đổi.
 
 ## 1. Vị trí
 
-Giống nhau ở cả ba khung: sau dải an toàn, trước nội dung của khung. Cảnh báo, bản lùi và dải an toàn (đều từ luật) luôn đứng
+Giống nhau ở cả ba khung: sau dải an toàn, trước nội dung của khung. Khối lưu ý an toàn (nếu có) nằm ngay sau khối này. Cảnh báo, bản lùi và dải an toàn (đều từ luật) luôn đứng
 trước chữ AI.
 
 | Khung | Ngay sau khối AI |
@@ -29,7 +29,8 @@ trước chữ AI.
 │ │ bạn đã ngủ bù sau hai đêm ngắn. Hôm nay  │ │
 │ │ hợp với buổi nặng nếu bạn kết thúc sớm…  │ │
 │ └──────────────────────────────────────────┘ │
-│ [T] Hoạt động …                              │ phần luật, không đổi
+│ [⚠ Lưu ý an toàn từ AI …]                    │ data-part="ai-warnings", chỉ khi có
+│ [T] Hoạt động …                              │ buổi tập AI soạn, hoặc kê bài của luật
 ```
 
 | Phần | Lớp |
@@ -44,6 +45,18 @@ trước chữ AI.
 **Màn đầu.** Khối 128 cộng `gap-3` là 140. Đáy dòng đầu của phần luật ở khung sáng từ 617 thành 757 (402×874, thanh đáy 776), từ
 614 thành 754 (430×932, thanh đáy 834). Đây là phép cộng từ số đo cũ, FE phải đo lại. Vì chỉ dư 19px, chiều cao 128 là giới hạn cứng.
 Khi có cảnh báo hoặc bản lùi thì dòng đầu xuống dưới thanh đáy, theo ngoại lệ đã có ở [`today-screen.md`](today-screen.md) mục 11.1.
+
+### 1a. Lưu ý an toàn từ AI
+
+`data-part="ai-warnings"`, hiện khi `insight.warnings` có dòng, luôn mở sẵn, không nằm sau `Xem thêm`. Viền `recovery-fair`, nền
+`recovery-fair-soft`, `TriangleAlert` 20px; `h3` `Lưu ý an toàn từ AI`, mỗi lưu ý một `li text-footnote`. Không `role="alert"`: cảnh báo từ số
+đo ở đầu thẻ mới là cảnh báo. Khối này đẩy phần dưới xuống khi nhận định vừa tới; chấp nhận vì lưu ý an toàn không được ẩn.
+
+### 1b. Buổi tập AI soạn
+
+`data-part="ai-workout"`, thay kê bài của luật trong phần Hoạt động khi có `insight.workout`: dòng `AI soạn riêng cho hôm nay`, khối kê bài
+(môn, phút, cường độ; không có Strain mục tiêu), `ol` các bước, câu lý do. `prescription = null` thì khối kê bài là `Nghỉ hẳn hôm nay`.
+Dòng việc của luật trong phần này ẩn đi để không có hai lời dặn khác nhau, trừ khi `advice.safety` có dòng: lúc đó giữ nguyên.
 
 ## 2. Nhãn, lịch sử, phần mở rộng
 
@@ -80,7 +93,7 @@ Máy chủ dựng trang quyết định có chừa chỗ hay không, từ `advic
 | Không có khoá, `ownKey.status = "invalid"`, hoặc không đọc được cài đặt | Không khối, không báo gì ở Hôm nay (trạng thái nằm ở màn Tôi) |
 | Khung hiện tại (phần tử cuối của `availableWindows`), đã đồng ý, có khoá | Chừa khối 128, gọi `POST /api/me/ai/advice` sau khi trang hiện |
 
-Chỉ lấy `insight` từ phản hồi; các trường khác của `DayAdvice` trả về bị bỏ qua để phần luật không nhảy. Phản hồi có `date` hoặc
+Lấy `headline` và `insight` (gồm buổi tập, lưu ý) từ phản hồi; các trường khác của `DayAdvice` trả về bị bỏ qua. Phản hồi có `date` hoặc
 `window` khác thẻ đang xem thì bỏ. Đổi khung hay ngày thì huỷ lời gọi cũ.
 
 ## 4. Trạng thái (mọi trạng thái cao đúng 128)
@@ -144,9 +157,10 @@ Chỉ lấy `insight` từ phản hồi; các trường khác của `DayAdvice` 
 
 ## 8. Nghiệm thu thiết kế
 
-- [ ] Vị trí của phần luật đầu tiên không đổi một pixel giữa đang viết, có nhận định và lỗi, ở 402 và 430.
+- [ ] Vị trí của phần đầu tiên không đổi giữa đang viết, có nhận định không kèm lưu ý, và lỗi, ở 402 và 430.
+- [ ] Buổi tập AI thay kê bài; tắt AI hay AI lỗi thì kê bài của luật còn nguyên. Lưu ý an toàn thấy được khi chưa bấm gì.
 - [ ] Khung sáng 402×874 không cảnh báo: đáy dòng luật đầu tiên trên 776.
-- [ ] Ba khung và ngày đã qua: cảnh báo, dải an toàn, kê bài vẫn đứng đúng thứ tự và là chữ của luật.
+- [ ] Ba khung và ngày đã qua: cảnh báo và dải an toàn vẫn đứng đúng thứ tự và là chữ của luật.
 - [ ] `historyDays` 90 và 0 ra đúng hai nhãn.
 - [ ] Tắt mạng AI: không đỏ, không toast; mở lại màn không tự gọi lần hai.
 - [ ] Chưa đồng ý: không lời gọi nào tới `POST /api/me/ai/advice`; ẩn lời mời rồi tải lại không hiện nữa.

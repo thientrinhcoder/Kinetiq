@@ -4,8 +4,8 @@ import { IsoDateTimeSchema, LocalDateSchema } from "./common.js";
 import { Vo2TrendSchema } from "./training-status.js";
 
 // Lời khuyên theo khung giờ của màn Hôm nay (trường `advice` của `GET /api/today`, Spec §10.8): buổi sáng sáu phần,
-// buổi chiều chỉ phần tập luyện, buổi tối tổng kết ngày. Mọi số do công thức tính và nằm trong `figures`; bản do
-// mô hình viết chỉ diễn đạt lại, có số lạ thì bị loại và dùng bản luật. Tệp này cũng giữ mã cảnh báo §9 và tuần
+// buổi chiều chỉ phần tập luyện, buổi tối tổng kết ngày. Số đo của người dùng do công thức tính và nằm trong `figures`;
+// phần AI viết (nhận định, buổi tập, lưu ý) nằm trong `insight`, chữ không đạt bộ kiểm thì bị loại và dùng bản luật. Tệp này cũng giữ mã cảnh báo §9 và tuần
 // phút cường độ vì `today.ts` import tệp này (đặt ngược lại sẽ thành import vòng).
 
 const clockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Giờ phải có dạng HH:mm");
@@ -408,21 +408,48 @@ export type EveningSummary = z.infer<typeof EveningSummarySchema>;
 export const AdviceSourceSchema = z.enum(["rules", "llm"]).meta({ id: "AdviceSource" });
 export type AdviceSource = z.infer<typeof AdviceSourceSchema>;
 
-/** Nhận định do AI viết cho một khung: mọi số trong chữ đã qua bộ kiểm số. */
+/**
+ * Buổi tập do AI soạn, thay cho kê bài của luật khi có. AI chọn môn, vùng, thời lượng và các bước; nhịp/phút hay mức gắng
+ * sức do công thức tính từ vùng. `prescription` là `null` khi AI khuyên nghỉ hẳn. Buổi vượt giới hạn của hồ sơ an toàn
+ * không bao giờ tới đây.
+ */
+export const AiWorkoutSchema = z
+  .object({
+    prescription: TrainingPrescriptionSchema.nullable(),
+    /** Các bước theo thứ tự: khởi động, phần chính, thả lỏng. */
+    steps: z.array(z.string().min(1).max(200)).min(1).max(6),
+    /** Vì sao chọn buổi này. */
+    reason: z.string().min(1).max(300),
+  })
+  .strict()
+  .meta({ id: "AiWorkout" });
+export type AiWorkout = z.infer<typeof AiWorkoutSchema>;
+
+/** Phần do AI viết cho một khung: nhận định, việc nên làm, buổi tập và lưu ý an toàn. */
 export const AdviceInsightSchema = z
   .object({
     /** Hai đến bốn câu nhận định. */
     text: z.string().min(1).max(700),
     /** Việc nên làm, mỗi dòng một việc. */
-    actions: z.array(z.string().min(1).max(160)).max(3),
+    actions: z.array(z.string().min(1).max(200)).max(4),
+    /** Buổi tập AI soạn cho khung sáng và chiều; vắng ở khung tối và ở bản lưu cũ. */
+    workout: AiWorkoutSchema.optional(),
+    /** Lưu ý an toàn AI viết thêm; cảnh báo từ số đo (`alerts`, `safety`) vẫn đứng riêng và luôn hiện. */
+    warnings: z.array(z.string().min(1).max(240)).max(3).optional(),
     /** Số ngày lịch sử đã đọc; 0 khi người dùng chưa cho đọc lịch sử. */
     historyDays: z.number().int().nonnegative(),
+    /** Lúc viết, người dùng có cho đọc các ngày trước không; vắng ở bản lưu cũ. `historyDays` vẫn 0 khi chưa đủ ngày. */
+    historyAllowed: z.boolean().optional(),
     provider: z.string().min(1),
     model: z.string().min(1),
   })
   .strict()
   .meta({ id: "AdviceInsight" });
 export type AdviceInsight = z.infer<typeof AdviceInsightSchema>;
+
+/** Nhận định có thể dẫn số của các ngày trước: phải bỏ khi người dùng rút quyền đọc lịch sử. */
+export const insightUsesHistory = (insight: Pick<AdviceInsight, "historyDays" | "historyAllowed">): boolean =>
+  insight.historyAllowed ?? insight.historyDays > 0;
 
 /**
  * Tình trạng nhận định AI của lời khuyên đang trả, để màn hình biết có nên gọi `POST /api/me/ai/advice` không:

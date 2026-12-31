@@ -8,6 +8,7 @@
 //   src/messages/  chữ tin Telegram dựng từ cùng bản đã lưu
 
 export * from "./daily/number-guard.js";
+export * from "./daily/ai-workout.js";
 export * from "./daily/insight-guard.js";
 export * from "./daily/write-insight.js";
 export * from "./messages/morning-message.js";

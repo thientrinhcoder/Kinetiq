@@ -1,5 +1,5 @@
 import { AiProviderError, type AiClient, type InsightResult } from "@kinetiq/agent";
-import type { DayAdvice } from "@kinetiq/contracts";
+import { DEFAULT_AGENT_PROFILE, type DayAdvice } from "@kinetiq/contracts";
 import type * as Db from "@kinetiq/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AiAccess } from "../ai/ai-access.js";
@@ -34,12 +34,25 @@ const allowed = { ok: true, credentials, historyAllowed: true, limits: { advice:
 const deps = { encryptionKey: Buffer.alloc(32) };
 const rules = { window: "evening", headline: "Còn 3,0 Strain nữa", sections: [], safety: [], alerts: [], prescription: null } as unknown as DayAdvice;
 const pending: Pending = {
-  input: { rules, day: [], observations: [], activities: [], goal: null, addressForm: "ban", historyAllowed: true, history: null },
+  input: {
+    rules,
+    limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: null }, sick: false, strainCapReached: false },
+    trainingGoal: "Biohacking",
+    usualSport: null,
+    day: [],
+    observations: [],
+    activities: [],
+    goal: null,
+    addressForm: "ban",
+    historyAllowed: true,
+    history: null,
+  },
   credentials,
   usage: { userId: "u1", day: "2026-12-12", kind: "advice" },
   limit: 10,
   inputHash: "h",
 };
+const REST = { rest: true, sport: "walking", zone: 1, minMinutes: 5, maxMinutes: 5, steps: [], reason: "" };
 const usage = { inputTokens: 900, outputTokens: 120 };
 const failed = (refundable: boolean): InsightResult => ({ ok: false, reason: "AI_UNAVAILABLE", refundable, usage: refundable ? { inputTokens: 0, outputTokens: 0 } : usage });
 
@@ -50,7 +63,7 @@ function rejectedClient(onCall: () => void = () => {}) {
   const completeJson = vi.fn(async () => {
     expect(store.openTransactions).toBe(0);
     onCall();
-    return { value: { headline: "Nghỉ thôi", sections: [], text: "Tập tới Strain 23 hôm nay.", actions: [] }, usage };
+    return { value: { headline: "Nghỉ thôi", sections: [], text: "Tập tới Strain 23 hôm nay.", actions: [], workout: REST, warnings: [] }, usage };
   });
   return { completeJson, client: { provider: "anthropic", model: "claude-sonnet-5-6", completeJson } as unknown as AiClient };
 }

@@ -209,6 +209,8 @@ ngữ cảnh). Hai mốc số đặc biệt: `7g12p` đọc "7 giờ 12 phút", 
 
 ## 6. Khối kê bài và Strain đã đạt
 
+Có buổi tập AI soạn thì khối này hiện buổi đó thay kê bài của luật: [`advice-insight.md`](advice-insight.md) mục 1b.
+
 ### 6.1 Kê bài (`advice.prescription`, nằm trong phần `training`, trước `lines`)
 
 `div data-part="prescription"` `rounded-md bg-surface-raised p-3 flex flex-col gap-2`:

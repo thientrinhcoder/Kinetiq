@@ -1,7 +1,7 @@
 "use client";
 
-import { AI_DISCLAIMER, type AdviceInsight, type AdviceWindow, type DayAdvice } from "@kinetiq/contracts";
-import { ChevronDown, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
+import { AI_DISCLAIMER, type AdviceInsight, type AdviceWindow, type AiWorkout, type DayAdvice } from "@kinetiq/contracts";
+import { ChevronDown, ChevronRight, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -42,6 +42,7 @@ import {
   type InsightPlan,
 } from "./advice-insight-logic";
 import { sourceLabel } from "./advice-logic";
+import { TrainingPrescription } from "./training-prescription";
 
 /*
  * Khối nhận định AI (docs/design/advice-insight.md). Phần luật của thẻ hiện đủ ngay; khối này chừa sẵn 128px và tự xin
@@ -302,6 +303,72 @@ export function AdviceSourceLabel({
 }: Pick<DayAdvice, "source" | "generatedAt"> & { today: string }) {
   const { view } = useInsight();
   return <span>{sourceLabel({ source, generatedAt }, today, view.kind === "ready")}</span>;
+}
+
+/** Buổi tập AI soạn đang hiện; `null` khi chưa có hoặc nơi gọi không nằm trong thẻ khuyến nghị. */
+export function useAiWorkout(): AiWorkout | null {
+  const view = use(InsightContext)?.view;
+  return view?.kind === "ready" ? (view.insight.workout ?? null) : null;
+}
+
+/**
+ * Phần Hoạt động: buổi tập AI soạn khi đã có, còn lại là kê bài của luật (`children`). Chỉ khối này đổi khi nhận định tới;
+ * cảnh báo, dải an toàn và các phần khác đứng yên.
+ */
+export function AdviceWorkoutSlot({ window: adviceWindow, children }: { window: AdviceWindow; children: ReactNode }) {
+  const workout = useAiWorkout();
+  if (!workout) return children;
+  const { prescription, steps, reason } = workout;
+  return (
+    <div data-part="ai-workout" className="flex min-w-0 animate-fade-in flex-col gap-2">
+      <p className="flex items-center gap-1.5 text-caption text-text-muted">
+        <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+        AI soạn riêng cho hôm nay
+      </p>
+      {prescription ? (
+        <TrainingPrescription prescription={prescription} window={adviceWindow} />
+      ) : (
+        <p className="rounded-md bg-surface-raised p-3 text-body font-semibold text-text">Nghỉ hẳn hôm nay</p>
+      )}
+      <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+        {steps.map((step, index) => (
+          <li key={`${index}-${step}`} className="text-body break-words text-text">
+            {step}
+          </li>
+        ))}
+      </ol>
+      <p className="text-footnote break-words text-text-muted">{reason}</p>
+    </div>
+  );
+}
+
+/** Lưu ý an toàn AI viết: luôn mở sẵn, không nằm sau "Xem thêm". Cảnh báo từ số đo đứng riêng ở đầu thẻ. */
+export function AdviceWarnings() {
+  const { view } = useInsight();
+  const id = useId();
+  const warnings = view.kind === "ready" ? (view.insight.warnings ?? []) : [];
+  if (warnings.length === 0) return null;
+  return (
+    <section
+      aria-labelledby={id}
+      data-part="ai-warnings"
+      className="flex min-w-0 animate-fade-in items-start gap-3 rounded-md border border-recovery-fair bg-recovery-fair-soft px-3.5 py-3"
+    >
+      <TriangleAlert aria-hidden="true" className="mt-px size-5 shrink-0 text-recovery-fair" />
+      <div className="flex min-w-0 flex-col gap-1 text-footnote text-text">
+        <h3 id={id} className="font-semibold">
+          Lưu ý an toàn từ AI
+        </h3>
+        <ul className="flex flex-col gap-1">
+          {warnings.map((warning) => (
+            <li key={warning} className="break-words">
+              {warning}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 function InsightTitle({ id, titleRef, children }: { id: string; titleRef: React.Ref<HTMLHeadingElement>; children: ReactNode }) {

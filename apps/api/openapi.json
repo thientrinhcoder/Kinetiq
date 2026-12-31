@@ -4781,7 +4781,7 @@
     "/api/me/ai/advice": {
       "post": {
         "operationId": "writeAiAdvice",
-        "summary": "Viết nhận định AI cho lời khuyên của khung hiện tại. Có bản còn khớp số thì trả ngay, không tốn lượt; force luôn viết lại và tính một lượt",
+        "summary": "AI viết nhận định, buổi tập và lưu ý an toàn cho lời khuyên của khung hiện tại. Có bản còn khớp số thì trả ngay, không tốn lượt; force luôn viết lại và tính một lượt",
         "security": [
           {
             "sessionCookie": []
@@ -11888,18 +11888,33 @@
             "maxLength": 700
           },
           "actions": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "workout": {
+            "$ref": "#/components/schemas/AiWorkout"
+          },
+          "warnings": {
             "maxItems": 3,
             "type": "array",
             "items": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 160
+              "maxLength": 240
             }
           },
           "historyDays": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "historyAllowed": {
+            "type": "boolean"
           },
           "provider": {
             "type": "string",
@@ -11916,6 +11931,42 @@
           "historyDays",
           "provider",
           "model"
+        ],
+        "additionalProperties": false
+      },
+      "AiWorkout": {
+        "type": "object",
+        "properties": {
+          "prescription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingPrescription"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "steps": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "prescription",
+          "steps",
+          "reason"
         ],
         "additionalProperties": false
       },

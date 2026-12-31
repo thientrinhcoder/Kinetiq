@@ -130,7 +130,7 @@ export function ConsentCard({ settings, dataSource, offline, onSaved, assistantH
               Cho phép dùng AI
             </p>
             <p id={`${id}-ai-mo-ta`} className="text-footnote text-text-muted">
-              Trợ lý trả lời câu hỏi và viết nhận định ở màn Hôm nay.
+              Trợ lý trả lời câu hỏi, viết nhận định, soạn buổi tập và lưu ý an toàn ở màn Hôm nay.
             </p>
           </div>
           <JournalSwitch

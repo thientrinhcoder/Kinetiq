@@ -133,6 +133,11 @@ describe("ChatNumbers: giờ và thời lượng ngắn trong lời khuyên", ()
     "Trước khi ngủ, bạn thử thở chậm 5 phút.",
     "Thở chậm 5 phút trước khi ngủ.",
     "Hãy đi bộ 25 phút để hồi phục.",
+    "Hôm nay bạn nên chạy 4 hiệp, mỗi hiệp 4 phút ở vùng 4, nghỉ 3 phút giữa các hiệp.",
+    "Bạn nên chạy 4 x 4 phút ở vùng 4.",
+    "Hãy đạp xe 90 phút ở vùng 2.",
+    "Bạn nên giữ phòng ngủ khoảng 18 độ.",
+    "Bạn nên ngừng cà phê 8 giờ trước khi ngủ.",
     "Đêm qua bạn ngủ ít nên tối nay hãy lên giường lúc 22:15.",
   ])("được hiện: %s", (sentence) => expect(numbers(RESTING_HR).unknownIn(sentence)).toEqual([]));
   it.each([
@@ -143,6 +148,9 @@ describe("ChatNumbers: giờ và thời lượng ngắn trong lời khuyên", ()
     "Bạn nên biết REM của bạn là 45 phút.",
     "Hãy giữ 45 phút ngủ sâu như đêm qua.",
     "Hãy đi bộ 200 phút.",
+    "Tuần này bạn đã chạy 4 hiệp.",
+    "Bạn nên uống 5 mg melatonin.",
+    "Bạn nên giữ nhịp tim 165 nhịp/phút.",
     "Mục tiêu nhịp tim nghỉ nên là 41 nhịp/phút.",
   ])("vẫn bị chặn: %s", (sentence) => expect(numbers(RESTING_HR).unknownIn(sentence)).not.toEqual([]));
 });

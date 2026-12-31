@@ -123,8 +123,8 @@ const providerName = (provider: string): string =>
   Object.hasOwn(PROVIDER_NAMES, provider) ? PROVIDER_NAMES[provider as AiProvider] : provider;
 
 /** Câu nguồn đầy đủ khi mở rộng. */
-export function insightSource({ provider, historyDays }: Pick<AdviceInsight, "provider" | "historyDays">): string {
+export function insightSource({ provider, historyDays, historyAllowed }: Pick<AdviceInsight, "provider" | "historyDays" | "historyAllowed">): string {
   return ` của ${providerName(provider)}, ${
-    historyDays > 0 ? `có đọc ${historyDays} ngày lịch sử của bạn.` : "chỉ từ số trong ngày."
+    historyDays > 0 ? `có đọc ${historyDays} ngày lịch sử của bạn.` : historyAllowed ? "từ số trong ngày và vài ngày gần đây." : "chỉ từ số trong ngày."
   }`;
 }

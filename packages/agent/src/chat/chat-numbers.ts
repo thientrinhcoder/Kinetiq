@@ -158,7 +158,10 @@ const DIRECTIVE = re(
 /** Phần sau số kéo nó về số đo đã có. */
 const CLAIM_AFTER = re(B + "(?:đã|vừa|như|đêm qua|tối qua|hôm qua|hôm nay|ngủ sâu|ngủ nông|rem|nợ|của\\s+(?:" + YOU + "))" + E);
 const ADVICE_TOPICS = new Set(["sleep", "workout", "awake", "intensity"]);
-const ADVICE_MINUTES_MAX = 60;
+const ADVICE_MINUTES_MAX = 150;
+/** Số hiệp, số lần lặp, nhiệt độ phòng trong lời khuyên: `4 hiệp`, `4 x 4 phút`, `18 độ`. */
+const ADVICE_COUNT_MAX = 40;
+const ADVICE_COUNT_AFTER = /^\s*(?:(?:hiệp|set|vòng|rep|lần lặp|động tác|độ|°C)(?![\p{L}\d])|[x×]\s*\d)/iu;
 /** Câu đang nói phần chênh lệch, không phải giá trị. */
 const COMPARISON = re(B + "(?:hơn|kém|giảm|tăng|chênh|lệch|khác|so với|thêm|bớt|mất|thiếu|dư)" + E + "|[+−-]\\s*\\d");
 /** Câu định nghĩa mốc chung: `từ 85% trở lên là tốt`. Không áp cho vế đang nói về người dùng. */
@@ -535,7 +538,8 @@ function isAdvised({ value, unit }: PlacedNumber, { before, after }: Context, se
   const isDirected = test(DIRECTIVE, before) || ((isListItem || test(DIRECTIVE, sentenceBefore)) && topics.length === 0);
   if (!isDirected || test(CLAIM_AFTER, after) || topicsIn(before).some(({ topic }) => !ADVICE_TOPICS.has(topic))) return false;
   if (unit === "clock") return true;
-  if (unit === "giờ") return value <= 24 && (test(re(B + "(?:lúc|trước|sau)\\s*$"), before) || CLOCK_AFTER.test(after));
+  if (unit === null || unit === "lần") return value <= ADVICE_COUNT_MAX && (unit === "lần" || ADVICE_COUNT_AFTER.test(after));
+  if (unit === "giờ") return value <= 24 && (test(re(B + "(?:lúc|trước|sau)\\s*$"), before) || CLOCK_AFTER.test(after) || /^\s*(?:trước|sau)(?![\p{L}\d])/iu.test(after));
   return (unit === "phút" || unit === "giây") && value <= ADVICE_MINUTES_MAX;
 }
 

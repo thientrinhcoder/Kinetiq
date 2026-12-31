@@ -6,7 +6,7 @@
 import type { AdviceSource, ProactiveAlertCode } from "@kinetiq/contracts";
 import type { InsightFailure } from "@kinetiq/agent";
 import { withUserContext, type Database } from "@kinetiq/db";
-import { failedInputHash, prepareInsight, runInsight, settleInsight, type AdviceBase, type AiAdviceDeps, type InsightRevoked, type InsightSkip } from "./ai-advice.js";
+import { factsToStore, failedInputHash, prepareInsight, runInsight, settleInsight, type AdviceBase, type AiAdviceDeps, type InsightRevoked, type InsightSkip } from "./ai-advice.js";
 import { readMorningAdviceStatus, saveAdvice, saveProactiveAlerts, type SaveMorningMode } from "./advice-store.js";
 import { buildDayAdvice, readSafetyProfileVersioned } from "./day-advice.js";
 import { localDateOf } from "../schedule/slots.js";
@@ -74,7 +74,7 @@ export async function generateMorningAdvice(
     const base: AdviceBase = {
       rules: built.advice,
       facts: built.facts,
-      recommendationFacts: built.recommendation.facts as unknown as Record<string, unknown>,
+      recommendationFacts: factsToStore(built) as unknown as Record<string, unknown>,
       dataStatus: built.recommendation.status,
       profileVersion: built.profileVersion,
       stored: null,
@@ -110,7 +110,7 @@ export async function generateMorningAdvice(
     // Hồ sơ an toàn đổi sau lúc dựng (người dùng lưu hồ sơ trong lúc chờ hãng AI): bỏ ghi, lần đọc sau dựng theo hồ sơ mới.
     const { version } = await readSafetyProfileVersioned(tx, userId);
     if (version !== built.profileVersion) return { ...base, skipped: "profile_changed" as const };
-    const saved = await saveAdvice(tx, userId, { ...row, rules, facts, dataStatus }, mode);
+    const saved = await saveAdvice(tx, userId, { ...row, rules, facts: factsToStore(built), dataStatus }, mode);
     return { ...base, skipped: saved ? null : ("already_ready" as const) };
   });
 }

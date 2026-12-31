@@ -1,10 +1,11 @@
 // Nhận định AI của lời khuyên theo khung giờ (Spec §10.8), dùng chung cho `GET /api/today` (chỉ đọc), `POST
 // /api/me/ai/advice` và job bản sáng. Bất biến: chưa đồng ý hay chưa có khoá thì không gọi hãng AI; không giữ transaction
-// trong lúc chờ mạng; phần an toàn, kê bài và số trên thẻ luôn là của bản luật hiện tại; lượt chỉ được
+// trong lúc chờ mạng; cảnh báo từ số đo, ghi chú an toàn và số trên thẻ luôn là của bản luật hiện tại; lượt chỉ được
 // tính khi ghi kết quả, nên tiến trình bị tắt giữa chừng không để lại lượt treo và job chạy lại không mất lượt thứ hai.
 import {
   AI_CONSENT_VERSION,
   DayAdviceSchema,
+  insightUsesHistory,
   type AdviceAiStatus,
   type AdviceWindow,
   type DayAdvice,
@@ -27,6 +28,7 @@ import {
   readAiKeyInfo,
   readAiSettings,
   readAiUsageCount,
+  readSickDates,
   releaseAiUsage,
   setAiKeyStatus,
   takeAiUsage,
@@ -39,7 +41,7 @@ import {
 import { eq } from "drizzle-orm";
 import { readAiAccess, type AiAccess, type AiAccessDenied } from "../ai/ai-access.js";
 import { readStoredAdvice, restoreRules, saveAdvice, type StoredAdvice } from "./advice-store.js";
-import { buildDayAdvice, readSafetyProfileVersioned } from "./day-advice.js";
+import { buildDayAdvice, type BuiltDayAdvice, readDayLimitFlags, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
 import { readDayFacts, type DayFacts } from "./day-facts.js";
 import { readInsightHistory } from "./insight-history.js";
 import { buildInsightInput, insightConfigHash, insightDataHash } from "./insight-input.js";
@@ -97,11 +99,24 @@ const DENIED_STATUS: Record<AiAccessDenied, "consent_required" | "not_configured
   key_invalid: "error",
 };
 
-/** Bản luật: bản sáng `ready` đã lưu giữ cố định cả ngày, còn lại dựng từ số hiện có. */
+/** Khoá trong `facts` đã lưu: lúc dựng bản luật, nhật ký ngày đó có ghi ốm. */
+const SICK_KEY = "sickJournal";
+/** `facts` của bản luật kèm dấu ghi ốm, để biết bản sáng đã lưu có còn hợp với nhật ký không. */
+export const factsToStore = ({ recommendation, facts }: Pick<BuiltDayAdvice, "recommendation" | "facts">): RecommendationFacts => ({
+  ...recommendation.facts,
+  ...(facts.recommendInput.sickJournal === true ? { [SICK_KEY]: true } : {}),
+});
+
+/**
+ * Bản luật: bản sáng `ready` đã lưu giữ cố định cả ngày, còn lại dựng từ số hiện có. Ngoại lệ: hôm nay người dùng ghi hay
+ * bỏ ghi ốm sau khi lưu thì dựng lại, để thẻ không khuyên người đang ốm tập nặng.
+ */
 export async function readAdviceBase(tx: UserTransaction, userId: string, request: AdviceViewRequest, facts?: DayFacts): Promise<AdviceBase> {
   const { date, window, availableWindows, today, generatedAt } = request;
   const stored = await readStoredAdvice(tx, userId, date, window);
-  const fixed = window === "morning" && stored?.dataStatus === "ready" ? restoreRules(stored) : null;
+  const sickChanged = async (saved: Record<string, unknown>) =>
+    date === today && (await readSickDates(tx, userId, date, date)).has(date) !== (saved[SICK_KEY] === true);
+  const fixed = window === "morning" && stored?.dataStatus === "ready" && !(await sickChanged(stored.facts)) ? restoreRules(stored) : null;
   if (stored !== null && fixed !== null) {
     const { version } = await readSafetyProfileVersioned(tx, userId);
     return {
@@ -117,7 +132,7 @@ export async function readAdviceBase(tx: UserTransaction, userId: string, reques
   return {
     rules: built.advice,
     facts: built.facts,
-    recommendationFacts: built.recommendation.facts as unknown as Record<string, unknown>,
+    recommendationFacts: factsToStore(built) as unknown as Record<string, unknown>,
     dataStatus: built.recommendation.status,
     profileVersion: built.profileVersion,
     stored,
@@ -127,7 +142,8 @@ export async function readAdviceBase(tx: UserTransaction, userId: string, reques
 async function readAiState(tx: UserTransaction, userId: string, today: string, base: AdviceBase, deps: AiAdviceDeps): Promise<AiState> {
   const settings = await readAiSettings(tx, userId);
   const access = await readAiAccess(tx, userId, deps);
-  const dataHash = insightDataHash(base.rules, base.facts, base.dataStatus === "ready", base.profileVersion);
+  const flags = await readDayLimitFlags(tx, userId, base.rules.date, base.facts);
+  const dataHash = insightDataHash(base.rules, base.facts, base.dataStatus === "ready", base.profileVersion, flags);
   if (!access.ok) return { settings, access, blocked: DENIED_STATUS[access.reason], configHash: null, dataHash };
   const used = await readAiUsageCount(tx, { userId, day: today, kind: "advice" });
   return {
@@ -143,12 +159,12 @@ async function readAiState(tx: UserTransaction, userId: string, today: string, b
 function storedInsightValid({ stored }: AdviceBase, ai: AiState, current: boolean): boolean {
   if (stored?.advice.source !== "llm" || !stored.advice.insight || !stored.inputHash) return false;
   const consent = effectiveAiConsent(ai.settings, AI_CONSENT_VERSION);
-  if (!consent.processing || (stored.advice.insight.historyDays > 0 && !consent.history)) return false;
+  if (!consent.processing || (insightUsesHistory(stored.advice.insight) && !consent.history)) return false;
   const [data, config] = stored.inputHash.split(":");
   return data === ai.dataHash && (!current || ai.configHash === null || config === ai.configHash);
 }
 
-/** Đặt chữ AI đã lưu lên bản luật hiện tại: số, kê bài, cảnh báo và an toàn luôn mới. */
+/** Đặt chữ AI đã lưu lên bản luật hiện tại; buổi tập AI soạn nằm trong `insight`, số và cảnh báo của bản luật luôn mới. */
 function withStoredInsight(rules: DayAdvice, stored: DayAdvice): DayAdvice {
   const reasons = new Map(stored.sections.map((s) => [s.kind, s.reason.text]));
   return DayAdviceSchema.parse({
@@ -228,8 +244,10 @@ async function openInsight(
   const { date } = base.rules;
   const facts = base.facts ?? (await readDayFacts(tx, userId, date));
   const history = ai.access.historyAllowed ? await readInsightHistory(tx, userId, date) : null;
+  const training = await readTrainingLimits(tx, userId, date, facts.recommendInput.baselines.restingHr.mu);
+  const limits = { ...training, ...(await readDayLimitFlags(tx, userId, date, facts)) };
   return {
-    input: buildInsightInput(base.rules, facts, ai.settings, ai.access.historyAllowed, history),
+    input: buildInsightInput(base.rules, facts, ai.settings, ai.access.historyAllowed, history, limits),
     credentials: ai.access.credentials,
     usage: { userId, day: today, kind: "advice" },
     limit: ai.access.limits.advice,

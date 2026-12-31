@@ -35,11 +35,15 @@ export function renderMorningMessage(advice: DayAdvice): string {
   const head = recovery ? `Sáng ${vnDate(advice.date)} · ${recovery.label} ${recovery.display}` : `Sáng ${vnDate(advice.date)}`;
   const lines = [head, advice.headline];
   if (advice.safety.length > 0) lines.push(sentence(`Đã điều chỉnh theo hồ sơ: ${advice.safety.map((s) => lowerFirst(s.note)).join("; ")}`));
+  if (advice.insight?.warnings?.length) lines.push(...advice.insight.warnings.map(sentence));
+  // Buổi tập AI soạn thay kê bài của luật, như trên thẻ.
+  const workout = advice.insight?.workout;
   lines.push("");
   for (const s of advice.sections) {
     const body = s.lines.map(sentence);
     // Dòng đầu phần Hoạt động là câu kê bài; tin thay bằng câu đủ (kèm Strain mục tiêu) để khỏi lặp.
-    if (s.kind === "training" && advice.prescription !== null) body[0] = sentence(describePrescription(advice.prescription));
+    if (s.kind === "training" && workout) body.splice(0, body.length, workout.prescription ? sentence(describePrescription(workout.prescription)) : "Nghỉ hẳn.", ...workout.steps.map(sentence));
+    else if (s.kind === "training" && advice.prescription !== null) body[0] = sentence(describePrescription(advice.prescription));
     lines.push(`${s.title}: ${body.join(" ")}`);
   }
   lines.push("", advice.source === "llm" ? "Viết bởi trợ lý. Không thay lời khuyên của bác sĩ." : "Viết theo luật. Không thay lời khuyên của bác sĩ.");

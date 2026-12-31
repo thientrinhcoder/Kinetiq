@@ -204,14 +204,40 @@ const AI_HEADLINES: Record<AdviceWindow, string> = {
   evening: "Ngày tập vừa sức, giữ đà bằng một đêm ngủ sớm",
 };
 
-const INSIGHTS: Record<AdviceWindow, Pick<AdviceInsight, "text" | "actions">> = {
+const INSIGHTS: Record<AdviceWindow, Pick<AdviceInsight, "text" | "actions" | "workout" | "warnings">> = {
   morning: {
     text: "HRV đêm qua 64 ms, cao hơn nền 54 ms, và bạn đã ngủ bù sau hai đêm ngắn. Hôm nay hợp với buổi nặng nếu bạn kết thúc sớm, vì ba tuần nay các buổi tập sau 20:00 đều đi cùng giấc ngủ ngắn hơn khoảng 35 phút.",
-    actions: ["Chạy bộ 45–60 phút vùng 4 trước 18:00", "Đi ngủ lúc 22:18"],
+    actions: ["Ra nắng 10 phút trong giờ đầu sau khi thức dậy", "Ngừng cà phê 8 giờ trước khi ngủ", "Đi ngủ lúc 22:18"],
+    workout: {
+      prescription: {
+        sport: "running",
+        label: "Chạy bộ",
+        durationMin: { min: 45, max: 50 },
+        intensity: { mode: "hr", zone: 4, bpm: { min: 151, max: 169 } },
+        targetStrain: null,
+        strainSoFar: null,
+      },
+      steps: ["Khởi động 12 phút chạy chậm", "4 hiệp, mỗi hiệp 4 phút ở vùng 4, nghỉ 3 phút đi bộ giữa các hiệp", "Thả lỏng 8 phút và giãn cơ chân"],
+      reason: "Hồi phục 72% và HRV trên nền nên cơ thể chịu được một buổi nâng sức bền tim phổi.",
+    },
+    warnings: ["Bỏ hai hiệp cuối nếu nhịp thở không hạ sau khi nghỉ.", "Dừng tập và đi khám nếu đau ngực, choáng hoặc khó thở bất thường."],
   },
   training: {
     text: "Strain mới 6,2 trên mục tiêu 12,7–15,7, còn đủ chỗ cho một buổi vừa. Nhịp tim nghỉ 50 nhịp/phút, thấp hơn nền 2 nhịp, nên cơ thể đang sẵn sàng.",
-    actions: ["Chạy bộ 45–60 phút", "Kết thúc trước 19:00"],
+    actions: ["Kết thúc trước 19:00", "Ăn bữa có đạm trong 1 giờ sau tập"],
+    workout: {
+      prescription: {
+        sport: "cycling",
+        label: "Đạp xe",
+        durationMin: { min: 40, max: 45 },
+        intensity: { mode: "hr", zone: 2, bpm: { min: 119, max: 137 } },
+        targetStrain: null,
+        strainSoFar: null,
+      },
+      steps: ["Khởi động 5 phút", "Đạp đều 30 phút ở vùng 2, vẫn nói chuyện được thành câu", "Thả lỏng 5 phút"],
+      reason: "Buổi bền nhẹ vẫn thêm tải mà không lấn vào giấc ngủ tối nay.",
+    },
+    warnings: [],
   },
   evening: {
     text: "Hôm nay bạn đạt Strain 13,4, nằm trong mục tiêu, và đi 9.840 bước. Căng thẳng trung bình 28 thấp hơn cả tuần trước, nên tối nay ngủ sớm sẽ giữ được đà hồi phục.",
@@ -221,10 +247,10 @@ const INSIGHTS: Record<AdviceWindow, Pick<AdviceInsight, "text" | "actions">> = 
 
 function insightFor(window: AdviceWindow, store: AiMockStore, rewritten: boolean): AdviceInsight {
   const { provider, model } = toSettings(store);
-  const { text, actions } = INSIGHTS[window];
+  const { text, ...rest } = INSIGHTS[window];
   return {
     text: rewritten ? `Bản viết lại: ${text}` : text,
-    actions,
+    ...rest,
     historyDays: store.consent.history ? 90 : 0,
     provider: provider ?? "anthropic",
     model: model ?? "claude-sonnet-5-6",

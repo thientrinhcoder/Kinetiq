@@ -8,13 +8,15 @@ import {
   type EveningSummary,
   type Recommendation,
 } from "@kinetiq/contracts";
-import { agentProfiles, dailyMetrics, journalDays, profiles, scores, sourceHrProfiles, type UserTransaction } from "@kinetiq/db";
+import type { InsightInput } from "@kinetiq/agent";
+import { agentProfiles, dailyMetrics, journalDays, profiles, scores, readSickDates, sourceHrProfiles, type UserTransaction } from "@kinetiq/db";
 import {
   ALGO_VERSION,
   buildAdvice,
   habitImpacts,
   pickAlgoVersion,
   resolveHrMax,
+  strainCapOf,
   sumHrZones,
   type AdviceEveningInput,
   type HrZonesInput,
@@ -103,6 +105,33 @@ async function readHrZonesInput(
   return { restingHrBpm: rest, hrMaxBpm: hrMax, zoneFloorsBpm: floors };
 }
 
+/** Hồ sơ an toàn, tuổi và vùng nhịp tim: thứ quyết định buổi tập nào được kê. */
+export interface TrainingLimits {
+  profile: SafetyProfile;
+  /** Phiên bản hồ sơ (`agent_profiles.updated_at`), `null` khi chưa có hồ sơ. */
+  version: string | null;
+  age: number | null;
+  hrZones: HrZonesInput;
+}
+
+export async function readTrainingLimits(tx: UserTransaction, userId: string, date: string, restingMu: number | null): Promise<TrainingLimits> {
+  const [row] = await tx.select({ birthYear: profiles.birthYear }).from(profiles).where(eq(profiles.userId, userId));
+  const birthYear = row?.birthYear ?? null;
+  const { profile, version } = await readSafetyProfileVersioned(tx, userId);
+  return { profile, version, age: minimumAge(date, birthYear), hrZones: await readHrZonesInput(tx, userId, date, birthYear, restingMu) };
+}
+
+/** Việc của riêng hôm nay siết buổi tập AI soạn: nhật ký ghi ốm, và Strain đã chạm trần của hồ sơ an toàn. */
+export type DayLimitFlags = Pick<InsightInput["limits"], "sick" | "strainCapReached">;
+
+/** Đọc thẳng nhật ký, vì bản sáng đã lưu không biết người dùng ghi ốm về sau. Chưa có `facts` thì chưa xét Strain. */
+export async function readDayLimitFlags(tx: UserTransaction, userId: string, date: string, facts: DayFacts | null): Promise<DayLimitFlags> {
+  const sick = (await readSickDates(tx, userId, date, date)).has(date);
+  const cap = strainCapOf(await readSafetyProfile(tx, userId));
+  const strain = facts?.scoreDay.strain.value ?? null;
+  return { sick, strainCapReached: cap !== null && strain !== null && strain >= cap };
+}
+
 /** Hồi phục và HRV gần nhất trước `date` (bản lùi khi đêm qua chưa có Hồi phục); `null` khi 14 ngày qua không có. */
 async function readLastKnown(tx: UserTransaction, userId: string, date: string): Promise<{ date: string; recovery: number | null; hrvMs: number | null } | null> {
   const rows = await tx
@@ -171,11 +200,8 @@ export async function buildDayAdvice(
   const rec = day.recommendation;
   const input = day.recommendInput;
 
-  const [profile] = await tx.select({ birthYear: profiles.birthYear }).from(profiles).where(eq(profiles.userId, userId));
-  const birthYear = profile?.birthYear ?? null;
-  const age = minimumAge(date, birthYear);
-  const { profile: safetyProfile, version: profileVersion } = await readSafetyProfileVersioned(tx, userId);
-  const zones = await readHrZonesInput(tx, userId, date, birthYear, input.baselines.restingHr.mu);
+  const limits = await readTrainingLimits(tx, userId, date, input.baselines.restingHr.mu);
+  const { profile: safetyProfile, version: profileVersion, age, hrZones: zones } = limits;
 
   const habitInput = window === "morning" ? await readHabitImpactInput(tx, userId, date) : null;
   const habits = habitInput === null ? [] : habitImpacts(habitInput).items;

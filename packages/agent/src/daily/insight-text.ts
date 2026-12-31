@@ -21,7 +21,23 @@ export function isArticle(n: FoundNumber, after: string): boolean {
   return raw.startsWith("năm") && /^\s+(?:nay|qua|ngoái|trước)/u.test(after);
 }
 
-const NEGATION = word("không|đừng|tránh|chưa|chẳng|chớ|hạn chế|thay|bỏ|giảm|dừng|ngừng|nghỉ|kiêng");
+const HOUR_WORDS: Record<string, number> = { một: 1, hai: 2, ba: 3, bốn: 4, năm: 5, sáu: 6, bảy: 7, tám: 8 };
+/** `2 tiếng` thành `2 giờ`, `một tiếng rưỡi` thành `90 phút`, để bộ đọc số hiểu. */
+export const hoursInWords = (text: string): string =>
+  text.replace(
+    /(?<![\p{L}\d,.])(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám)\s*(giờ|tiếng)(\s+rưỡi)?(?!\p{L})/giu,
+    (_, raw: string, _unit: string, half: string | undefined) => {
+      const hours = HOUR_WORDS[raw.toLocaleLowerCase("vi")] ?? Number(raw);
+      return half ? `${hours * 60 + 30} phút` : `${hours} giờ`;
+    },
+  );
+
+const PART = /^\s*(?:hiệp|set|vòng|rep|bước|phần|việc|điều|lý do|yếu tố|động tác|bài|chặng)(?!\p{L})/iu;
+/** Số đếm phần của bài hay của câu (`4 hiệp`, `chia ba phần`, `ở hiệp 3`), không phải số đo. */
+export const isStructure = (n: FoundNumber, before: string, after: string): boolean =>
+  n.unit === null && n.value <= 40 && (PART.test(after) || /(?:hiệp|set|vòng|bước)\s*$/iu.test(before));
+
+const NEGATION = word("không|đừng|tránh|chưa|chẳng|chớ|hạn chế|thay|bỏ|giảm|dừng|ngừng|nghỉ|kiêng|hoãn|gác|để dành");
 const AVOIDING = "tránh|bỏ|né|hạn chế|giảm|dừng|ngừng|nghỉ|kiêng|ngại|ngần ngại|sợ|lo|quên|chần chừ|do dự|trì hoãn|lỡ|thay";
 /** Phủ định của phủ định là lời thúc: `đừng ngại`, `đừng bỏ`, `không có lý do gì để tránh`, `không chỉ`. */
 const ENCOURAGEMENT =
@@ -31,6 +47,7 @@ const ENCOURAGEMENT =
 /** Từ mở lời giao việc mới: phủ định đứng trước nó không còn hiệu lực (`không mệt thì cứ tập nặng`). */
 const RESET = "(?<!không |chưa |chẳng |đừng )nên|cứ|hãy|thì|để";
 const FRESH_START = word(`${ENCOURAGEMENT}|${RESET}`, "gu");
+const FRESH_START_ONCE = word(RESET);
 
 /** Chữ ngay trước một cụm có phủ định cụm đó không. */
 export function negated(before: string): boolean {
@@ -59,12 +76,22 @@ const recounts = (sentence: string, before: string, after: string): boolean =>
  */
 export function asserted(text: string, re: RegExp): boolean {
   const all = new RegExp(re.source, "gu");
-  return sentencesOf(text).some((s) =>
-    clausesOf(s).some((clause) =>
-      [...clause.matchAll(all)].some((m) => {
+  return sentencesOf(text).some((s) => {
+    // `tránh chạy, nhảy, chơi bóng`: phủ định của mục trước còn hiệu lực với mục kế trong cùng danh sách.
+    let listNegated = false;
+    return clausesOf(s).some((clause) => {
+      const inList = listNegated && !FRESH_START_ONCE.test(clause);
+      listNegated = false;
+      let from = 0;
+      return [...clause.matchAll(all)].some((m) => {
         const before = clause.slice(0, m.index);
-        return !negated(before) && !recounts(s, before, clause.slice(m.index + m[0].length));
-      }),
-    ),
-  );
+        if (negated(before) || (inList && /^\s*(?:hay |hoặc |và |chơi |đá |tập )*$/u.test(before.slice(from)))) {
+          listNegated = true;
+          from = m.index + m[0].length;
+          return false;
+        }
+        return !recounts(s, before, clause.slice(m.index + m[0].length));
+      });
+    });
+  });
 }
