@@ -838,7 +838,8 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 - **Giới hạn AI không vượt được,** do mã kiểm sau khi AI viết, ở cả ba khung: môn, vùng và mức gắng sức theo hồ sơ an toàn §10.9; dài nhất 150
   phút, 60 phút khi hồ sơ có trần Strain; tổng các bước, kể cả hiệp lặp lại, không dài hơn buổi. Ngày nhật ký ghi ốm, có dấu
   hiệu ốm, cần đi khám, nhịp thở cao, HRV thấp hay nhịp nghỉ cao nhiều ngày thì chỉ đi bộ, giãn cơ (≤ 20 phút) hoặc nghỉ;
-  Strain đã chạm trần hồ sơ thì chỉ giãn cơ hoặc nghỉ. AI trả từng bước có
+  Strain đã chạm trần hồ sơ thì chỉ giãn cơ hoặc nghỉ. Hôm nay người dùng ghi hay bỏ ghi ốm sau khi có bản sáng thì bản luật
+  của khung sáng cũng được dựng lại. AI trả từng bước có
   cấu trúc (môn, vùng, số hiệp, số phút, số lần, nghỉ), mã kiểm các số đó rồi tự ghép câu; câu gợi ý cách làm không được có
   con số. Chữ tự do cũng bị kiểm: trần vùng 3 thì không nước rút hay HIIT; thai kỳ, dưới 18 tuổi, đau lưng dưới thì không tạ
   nặng; đau gối hay cổ chân thì không chạy, nhảy, môn bóng. Nhịp/phút do mã tính từ vùng (§8), không lấy từ AI. Cảnh báo từ số đo (`alerts`) và ghi chú hồ sơ (`safety`) luôn lấy từ luật và luôn hiện.

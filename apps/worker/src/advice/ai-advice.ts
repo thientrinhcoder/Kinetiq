@@ -28,6 +28,7 @@ import {
   readAiKeyInfo,
   readAiSettings,
   readAiUsageCount,
+  readSickDates,
   releaseAiUsage,
   setAiKeyStatus,
   takeAiUsage,
@@ -40,7 +41,7 @@ import {
 import { eq } from "drizzle-orm";
 import { readAiAccess, type AiAccess, type AiAccessDenied } from "../ai/ai-access.js";
 import { readStoredAdvice, restoreRules, saveAdvice, type StoredAdvice } from "./advice-store.js";
-import { buildDayAdvice, readDayLimitFlags, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
+import { buildDayAdvice, type BuiltDayAdvice, readDayLimitFlags, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
 import { readDayFacts, type DayFacts } from "./day-facts.js";
 import { readInsightHistory } from "./insight-history.js";
 import { buildInsightInput, insightConfigHash, insightDataHash } from "./insight-input.js";
@@ -98,11 +99,24 @@ const DENIED_STATUS: Record<AiAccessDenied, "consent_required" | "not_configured
   key_invalid: "error",
 };
 
-/** Bản luật: bản sáng `ready` đã lưu giữ cố định cả ngày, còn lại dựng từ số hiện có. */
+/** Khoá trong `facts` đã lưu: lúc dựng bản luật, nhật ký ngày đó có ghi ốm. */
+const SICK_KEY = "sickJournal";
+/** `facts` của bản luật kèm dấu ghi ốm, để biết bản sáng đã lưu có còn hợp với nhật ký không. */
+export const factsToStore = ({ recommendation, facts }: Pick<BuiltDayAdvice, "recommendation" | "facts">): RecommendationFacts => ({
+  ...recommendation.facts,
+  ...(facts.recommendInput.sickJournal === true ? { [SICK_KEY]: true } : {}),
+});
+
+/**
+ * Bản luật: bản sáng `ready` đã lưu giữ cố định cả ngày, còn lại dựng từ số hiện có. Ngoại lệ: hôm nay người dùng ghi hay
+ * bỏ ghi ốm sau khi lưu thì dựng lại, để thẻ không khuyên người đang ốm tập nặng.
+ */
 export async function readAdviceBase(tx: UserTransaction, userId: string, request: AdviceViewRequest, facts?: DayFacts): Promise<AdviceBase> {
   const { date, window, availableWindows, today, generatedAt } = request;
   const stored = await readStoredAdvice(tx, userId, date, window);
-  const fixed = window === "morning" && stored?.dataStatus === "ready" ? restoreRules(stored) : null;
+  const sickChanged = async (saved: Record<string, unknown>) =>
+    date === today && (await readSickDates(tx, userId, date, date)).has(date) !== (saved[SICK_KEY] === true);
+  const fixed = window === "morning" && stored?.dataStatus === "ready" && !(await sickChanged(stored.facts)) ? restoreRules(stored) : null;
   if (stored !== null && fixed !== null) {
     const { version } = await readSafetyProfileVersioned(tx, userId);
     return {
@@ -118,7 +132,7 @@ export async function readAdviceBase(tx: UserTransaction, userId: string, reques
   return {
     rules: built.advice,
     facts: built.facts,
-    recommendationFacts: built.recommendation.facts as unknown as Record<string, unknown>,
+    recommendationFacts: factsToStore(built) as unknown as Record<string, unknown>,
     dataStatus: built.recommendation.status,
     profileVersion: built.profileVersion,
     stored,
