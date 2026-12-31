@@ -3,7 +3,8 @@
 # Nằm ở /opt/kinetiq trên VPS; mỗi lần deploy chép tệp này từ commit đang deploy sang, nên cấu hình
 # đang chạy luôn là cấu hình trong git. Compose đọc ba tệp env, đều chỉ nằm trên VPS, không trong git:
 #
-#   .env          bí mật sinh trên VPS bởi deploy-remote.sh (mật khẩu Postgres, role, khoá auth, khoá mã hoá)
+#   .env          bí mật sinh trên VPS bởi deploy-remote.sh (mật khẩu Postgres, role, khoá auth, khoá mã hoá), và cài đặt
+#                 AI mà mỗi lần deploy chép từ environment `beta` của GitHub
 #   site.env      SITE_HOST, tên miền công khai; mỗi lần deploy ghi lại
 #   images.env    digest của bốn image vừa deploy
 #
@@ -79,7 +80,7 @@ services:
       KINETIQ_API_PORT: "3001"
       # Sau Caddy, req.ip là IP của proxy; tin dải mạng riêng để giới hạn tần suất tính theo IP khách.
       KINETIQ_TRUST_PROXY: uniquelocal
-      # Đọc phiếu khám bằng Claude (API) và viết lời khuyên buổi sáng (worker) dùng chung khoá. Admin tự ghi ANTHROPIC_API_KEY vào /opt/kinetiq/.env;
+      # Đọc phiếu khám bằng Claude (API) và viết lời khuyên buổi sáng (worker) dùng chung khoá. Admin đặt ANTHROPIC_API_KEY trong environment `beta` của GitHub;
       # trống thì tính năng tắt (503 FEATURE_DISABLED) và API vẫn chạy. Hai biến sau trống thì dùng mặc định
       # (claude-sonnet-5-5, 10 lượt mỗi người mỗi ngày).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

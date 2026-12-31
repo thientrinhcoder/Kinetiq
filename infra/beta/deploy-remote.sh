@@ -4,7 +4,8 @@
 #
 #   SITE_HOST=<tên miền> GHCR_USER=<actor> <staging>/deploy-remote.sh <api@digest> <web@digest> <worker@digest> <tools@digest>
 #
-# Token GHCR đọc từ stdin, không bao giờ nằm trên dòng lệnh. Thứ tự: Postgres → db:setup → migrate →
+# stdin, không bao giờ trên dòng lệnh: dòng đầu là token GHCR; mỗi dòng sau là một cài đặt AI `TÊN=giá trị` lấy từ
+# environment `beta` của GitHub (có thể không có dòng nào). Thứ tự: Postgres → db:setup → migrate →
 # queue:migrate → API, web, worker (chờ healthcheck) → giao site block cho Caddy edge dùng chung.
 set -euo pipefail
 
@@ -34,6 +35,10 @@ worker_image="${3:?${usage}}"
 tools_image="${4:?${usage}}"
 : "${SITE_HOST:?SITE_HOST must be set}"
 
+# Đọc hết stdin ngay từ đầu, trước khi lệnh nào khác kịp đọc mất.
+IFS= read -r ghcr_token || true
+ai_settings="$(cat)"
+
 cd "${home}"
 
 # Cấu hình của commit này, cài dưới khoá. Một bản script nằm cạnh compose.yaml để chạy tay.
@@ -59,6 +64,37 @@ ensure_secret KINETIQ_AUTH_SECRET "$(openssl rand -hex 48)"
 # Đúng 32 byte, base64: định dạng packages/db/src/secret-cipher.ts đòi.
 ensure_secret KINETIQ_ENCRYPTION_KEY "$(openssl rand -base64 32)"
 
+# Cài đặt AI do Admin quản lý trên GitHub ghi đè dòng cùng tên trong .env; tên GitHub để trống thì không được gửi, nên
+# giá trị đang có được giữ. Chỉ nhận tên trong danh sách: pipeline không bao giờ đổi được mật khẩu hay khoá mã hoá ở trên.
+# Lời báo chỉ có tên, không có giá trị.
+apply_ai_setting() {
+  local name="${1%%=*}" value="${1#*=}"
+  case "${name}" in
+    ANTHROPIC_API_KEY | OPENAI_API_KEY | GEMINI_API_KEY | OPENROUTER_API_KEY) ;;
+    AI_DEFAULT_PROVIDER | AI_DEFAULT_MODEL | AI_CHAT_DAILY_LIMIT | AI_ADVICE_DAILY_LIMIT) ;;
+    *) echo "cài đặt AI có tên không được phép" >&2; return 1 ;;
+  esac
+  # Không nhận khoảng trắng, nháy hay `$`: Compose sẽ hiểu chúng theo cách khác khi đọc .env.
+  if [[ ! "${value}" =~ ^[A-Za-z0-9._:/@+=-]+$ ]]; then
+    echo "${name}: giá trị trống hoặc có ký tự lạ" >&2
+    return 1
+  fi
+  # Ghi ra tệp mới rồi đổi tên, nên .env không bao giờ dở dang. Giá trị đi qua biến môi trường, không qua tham số.
+  (
+    umask 077
+    SETTING_NAME="${name}" SETTING_VALUE="${value}" awk '
+      index($0, ENVIRON["SETTING_NAME"] "=") != 1 { print }
+      END { print ENVIRON["SETTING_NAME"] "=" ENVIRON["SETTING_VALUE"] }
+    ' .env > .env.next
+  ) || { rm -f .env.next; return 1; }
+  mv .env.next .env
+  echo "đã nhận ${name} từ GitHub"
+}
+while IFS= read -r line; do
+  if [ -n "${line}" ]; then apply_ai_setting "${line}"; fi
+done <<< "${ai_settings}"
+unset ai_settings line
+
 # Caddy edge dùng chung do deploy của Rikkaus dựng (repo Rikkaus, infra/edge). Thiếu thì dừng ở đây,
 # trước khi đụng tới bất cứ container nào.
 if [ ! -x "${edge}/edge-site.sh" ] || ! docker network inspect edge > /dev/null 2>&1 \
@@ -73,7 +109,8 @@ compose() {
 
 # Token là GITHUB_TOKEN của chính lần chạy CI, chỉ sống trong lần chạy đó; cấu hình Docker chứa nó bị
 # xoá khi script kết thúc, nên không có thông tin đăng nhập registry nào ở lại VPS.
-docker login ghcr.io --username "${GHCR_USER:?GHCR_USER must be set}" --password-stdin > /dev/null
+printf '%s' "${ghcr_token}" | docker login ghcr.io --username "${GHCR_USER:?GHCR_USER must be set}" --password-stdin > /dev/null
+unset ghcr_token
 # Mạng giữa VPS và GHCR thỉnh thoảng đứt giữa chừng (connection reset): thử lại, chờ lâu dần. Kéo theo
 # digest nên lần sau tiếp tục từ các layer đã tải, không bao giờ lấy nhầm bản khác.
 pull() {
