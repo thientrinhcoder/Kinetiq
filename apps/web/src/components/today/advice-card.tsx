@@ -29,7 +29,14 @@ import {
   type FallbackNotice,
 } from "./advice-logic";
 import { AdviceAiInvite } from "./advice-ai-invite";
-import { AdviceHeadline, AdviceInsightBlock, AdviceInsightProvider, AdviceSourceLabel } from "./advice-insight";
+import {
+  AdviceHeadline,
+  AdviceInsightBlock,
+  AdviceInsightProvider,
+  AdviceSourceLabel,
+  AdviceWarnings,
+  AdviceWorkoutSlot,
+} from "./advice-insight";
 import { insightPlan, showsAiInvite } from "./advice-insight-logic";
 import { AdviceSection } from "./advice-section";
 import { AdviceWindowSwitch } from "./advice-window-switch";
@@ -41,7 +48,7 @@ import { StrainSoFar, TrainingPrescription } from "./training-prescription";
  * Thẻ khuyến nghị theo khung giờ của màn Hôm nay (docs/design/advice-card.md, evening-summary.md). Chỉ trình bày
  * `TodayResponse.advice`: mọi số trên thẻ là `figures`, `prescription`, `summary` của cùng bản lời khuyên mà tin
  * Telegram buổi sáng dựng từ đó, nên số trên thẻ và chữ tin luôn khớp. Thứ tự: cảnh báo, hàng `h2`, bộ chọn khung,
- * headline, bản lùi, dải an toàn, nhận định AI (docs/design/advice-insight.md), Strain đã đạt (khung chiều), các phần
+ * headline, bản lùi, dải an toàn, nhận định và lưu ý của AI (docs/design/advice-insight.md), Strain đã đạt (khung chiều), các phần
  * hoặc tổng kết ngày, chân thẻ.
  */
 
@@ -201,6 +208,7 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, aiSettings =
             {fallback ? <FallbackBlock notice={fallback} /> : null}
             <SafetyStrip advice={advice} />
             <AdviceInsightBlock />
+            <AdviceWarnings />
             {advice.window === "training" && prescription ? <StrainSoFar prescription={prescription} /> : null}
             {advice.sections.length > 0 ? (
               <div className="flex min-w-0 flex-col">
@@ -215,10 +223,14 @@ export function AdviceCard({ advice, data, viewedDate, today, keep, aiSettings =
                         : visibleSectionLines(section, advice)
                     }
                     lead={
-                      section.kind === "training" && prescription ? (
-                        <TrainingPrescription prescription={prescription} window={advice.window} />
+                      section.kind === "training" ? (
+                        <AdviceWorkoutSlot window={advice.window}>
+                          {prescription ? <TrainingPrescription prescription={prescription} window={advice.window} /> : null}
+                        </AdviceWorkoutSlot>
                       ) : undefined
                     }
+                    // Hồ sơ an toàn có điều chỉnh thì dòng của luật là lời dặn an toàn: vẫn giữ cạnh buổi AI soạn.
+                    linesWithAi={advice.safety.length > 0 ? visibleSectionLines(section, advice) : []}
                   />
                 ))}
               </div>

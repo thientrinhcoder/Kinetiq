@@ -285,7 +285,7 @@ export const AiChatEventSchema = z
 export type AiChatEvent = z.infer<typeof AiChatEventSchema>;
 
 /**
- * `POST /api/me/ai/advice`: viết nhận định AI cho lời khuyên của khung hiện tại; trả `DayAdvice`. `date` và `window` phải
+ * `POST /api/me/ai/advice`: AI viết nhận định, buổi tập và lưu ý an toàn cho khung hiện tại; trả `DayAdvice`. `date` và `window` phải
  * đúng bằng `advice.date`, `advice.window` của khung hiện tại (trước 07:00 là `evening` của hôm qua), khác thì 400. Chưa
  * đồng ý, chưa có khoá, hết lượt hay hãng lỗi vẫn trả 200 với bản luật, lý do ở `aiStatus`.
  */

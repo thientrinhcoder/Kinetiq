@@ -1,6 +1,6 @@
 // Nhận định AI của lời khuyên theo khung giờ (Spec §10.8), dùng chung cho `GET /api/today` (chỉ đọc), `POST
 // /api/me/ai/advice` và job bản sáng. Bất biến: chưa đồng ý hay chưa có khoá thì không gọi hãng AI; không giữ transaction
-// trong lúc chờ mạng; phần an toàn, kê bài và số trên thẻ luôn là của bản luật hiện tại; lượt chỉ được
+// trong lúc chờ mạng; cảnh báo từ số đo, ghi chú an toàn và số trên thẻ luôn là của bản luật hiện tại; lượt chỉ được
 // tính khi ghi kết quả, nên tiến trình bị tắt giữa chừng không để lại lượt treo và job chạy lại không mất lượt thứ hai.
 import {
   AI_CONSENT_VERSION,
@@ -39,7 +39,7 @@ import {
 import { eq } from "drizzle-orm";
 import { readAiAccess, type AiAccess, type AiAccessDenied } from "../ai/ai-access.js";
 import { readStoredAdvice, restoreRules, saveAdvice, type StoredAdvice } from "./advice-store.js";
-import { buildDayAdvice, readSafetyProfileVersioned } from "./day-advice.js";
+import { buildDayAdvice, readSafetyProfileVersioned, readTrainingLimits } from "./day-advice.js";
 import { readDayFacts, type DayFacts } from "./day-facts.js";
 import { readInsightHistory } from "./insight-history.js";
 import { buildInsightInput, insightConfigHash, insightDataHash } from "./insight-input.js";
@@ -148,7 +148,7 @@ function storedInsightValid({ stored }: AdviceBase, ai: AiState, current: boolea
   return data === ai.dataHash && (!current || ai.configHash === null || config === ai.configHash);
 }
 
-/** Đặt chữ AI đã lưu lên bản luật hiện tại: số, kê bài, cảnh báo và an toàn luôn mới. */
+/** Đặt chữ AI đã lưu lên bản luật hiện tại; buổi tập AI soạn nằm trong `insight`, số và cảnh báo của bản luật luôn mới. */
 function withStoredInsight(rules: DayAdvice, stored: DayAdvice): DayAdvice {
   const reasons = new Map(stored.sections.map((s) => [s.kind, s.reason.text]));
   return DayAdviceSchema.parse({
@@ -228,8 +228,9 @@ async function openInsight(
   const { date } = base.rules;
   const facts = base.facts ?? (await readDayFacts(tx, userId, date));
   const history = ai.access.historyAllowed ? await readInsightHistory(tx, userId, date) : null;
+  const limits = await readTrainingLimits(tx, userId, date, facts.recommendInput.baselines.restingHr.mu);
   return {
-    input: buildInsightInput(base.rules, facts, ai.settings, ai.access.historyAllowed, history),
+    input: buildInsightInput(base.rules, facts, ai.settings, ai.access.historyAllowed, history, limits),
     credentials: ai.access.credentials,
     usage: { userId, day: today, kind: "advice" },
     limit: ai.access.limits.advice,

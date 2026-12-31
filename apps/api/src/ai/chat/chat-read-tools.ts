@@ -435,16 +435,23 @@ export function buildReadTools(services: ReadToolServices, ctx: ChatToolContext)
         if (!advice || (advice.date < today && !historyAllowed)) return { data: { loi_khuyen: "chưa có lời khuyên cho hôm nay" } };
         // Cùng định nghĩa "lịch sử" với nhận định: nền, hôm qua, tuần, nợ ngủ, tải và thói quen bị bỏ khi chưa cho đọc.
         const shown = historyAllowed ? advice : todayOnlyRules(advice);
-        const { prescription } = advice;
+        // Thẻ Hôm nay hiện buổi tập AI soạn thay kê bài của luật, nên trợ lý cũng đọc đúng buổi đó.
+        const insight = advice.insight && (historyAllowed || advice.insight.historyDays === 0) ? advice.insight : null;
+        const workout = insight?.workout;
+        const prescription = workout ? workout.prescription : advice.prescription;
         const summary = historyAllowed ? advice.summary : null;
         const reasons = shown.sections.flatMap((section) => section.reason.figures);
         return {
           data: {
             ngay: advice.date,
             tieu_de: shown.headline || null,
-            phan: shown.sections.flatMap(({ title, lines, reason }) =>
-              lines.length === 0 && !reason.text ? [] : [{ ten: title, viec: lines, ly_do: reason.text || null }],
-            ),
+            nhan_dinh: insight?.text ?? null,
+            viec_nen_lam: insight?.actions ?? [],
+            phan: shown.sections.flatMap(({ kind, title, lines, reason }) => {
+              const tasks = kind === "training" && workout ? workout.steps : lines;
+              return tasks.length === 0 && !reason.text ? [] : [{ ten: title, viec: tasks, ly_do: reason.text || null }];
+            }),
+            nghi_han: workout?.prescription === null,
             bai_tap: prescription && {
               ten: prescription.label,
               thoi_luong: `${prescription.durationMin.min}–${prescription.durationMin.max} phút`,
@@ -454,7 +461,7 @@ export function buildReadTools(services: ReadToolServices, ctx: ChatToolContext)
                   : `gắng sức cảm nhận ${prescription.intensity.rpe.min}–${prescription.intensity.rpe.max} trên 10`,
             },
             tong_ket: summary?.figures.map((f) => ({ ten: f.label, gia_tri: f.display })) ?? null,
-            luu_y_an_toan: advice.safety.map((rule) => rule.note),
+            luu_y_an_toan: [...advice.safety.map((rule) => rule.note), ...(insight?.warnings ?? [])],
           },
           evidence: [evidenceCard("Lời khuyên hôm nay", [...reasons, ...(summary?.figures ?? [])], "/")],
         };

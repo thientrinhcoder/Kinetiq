@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
+import { useAiWorkout } from "./advice-insight";
 import { spokenFigure } from "./advice-logic";
 
 /*
@@ -59,15 +60,20 @@ export interface AdviceSectionProps {
   lines: readonly string[];
   /** Khối chen trước dòng việc, ví dụ khối kê bài của phần Hoạt động. */
   lead?: ReactNode;
+  /** Dòng còn lại khi phần Hoạt động đang hiện buổi tập AI soạn. */
+  linesWithAi?: readonly string[];
   first?: boolean;
 }
 
-export function AdviceSection({ section, lines, lead, first = false }: AdviceSectionProps) {
+export function AdviceSection({ section, lines: ruleLines, linesWithAi = [], lead, first = false }: AdviceSectionProps) {
   const id = useId();
   const titleId = `${id}-tieu-de`;
   const reasonId = `${id}-ly-do`;
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // Hai lời dặn tập khác nhau thì không biết theo lời nào: có buổi AI soạn thì ẩn dòng của luật.
+  const hasAiWorkout = useAiWorkout() !== null && section.kind === "training";
+  const lines = hasAiWorkout ? linesWithAi : ruleLines;
   const Icon = SECTION_ICONS[section.kind];
 
   const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>) => {

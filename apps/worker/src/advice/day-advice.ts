@@ -103,6 +103,22 @@ async function readHrZonesInput(
   return { restingHrBpm: rest, hrMaxBpm: hrMax, zoneFloorsBpm: floors };
 }
 
+/** Hồ sơ an toàn, tuổi và vùng nhịp tim: thứ quyết định buổi tập nào được kê. */
+export interface TrainingLimits {
+  profile: SafetyProfile;
+  /** Phiên bản hồ sơ (`agent_profiles.updated_at`), `null` khi chưa có hồ sơ. */
+  version: string | null;
+  age: number | null;
+  hrZones: HrZonesInput;
+}
+
+export async function readTrainingLimits(tx: UserTransaction, userId: string, date: string, restingMu: number | null): Promise<TrainingLimits> {
+  const [row] = await tx.select({ birthYear: profiles.birthYear }).from(profiles).where(eq(profiles.userId, userId));
+  const birthYear = row?.birthYear ?? null;
+  const { profile, version } = await readSafetyProfileVersioned(tx, userId);
+  return { profile, version, age: minimumAge(date, birthYear), hrZones: await readHrZonesInput(tx, userId, date, birthYear, restingMu) };
+}
+
 /** Hồi phục và HRV gần nhất trước `date` (bản lùi khi đêm qua chưa có Hồi phục); `null` khi 14 ngày qua không có. */
 async function readLastKnown(tx: UserTransaction, userId: string, date: string): Promise<{ date: string; recovery: number | null; hrvMs: number | null } | null> {
   const rows = await tx
@@ -171,11 +187,8 @@ export async function buildDayAdvice(
   const rec = day.recommendation;
   const input = day.recommendInput;
 
-  const [profile] = await tx.select({ birthYear: profiles.birthYear }).from(profiles).where(eq(profiles.userId, userId));
-  const birthYear = profile?.birthYear ?? null;
-  const age = minimumAge(date, birthYear);
-  const { profile: safetyProfile, version: profileVersion } = await readSafetyProfileVersioned(tx, userId);
-  const zones = await readHrZonesInput(tx, userId, date, birthYear, input.baselines.restingHr.mu);
+  const limits = await readTrainingLimits(tx, userId, date, input.baselines.restingHr.mu);
+  const { profile: safetyProfile, version: profileVersion, age, hrZones: zones } = limits;
 
   const habitInput = window === "morning" ? await readHabitImpactInput(tx, userId, date) : null;
   const habits = habitInput === null ? [] : habitImpacts(habitInput).items;

@@ -1032,7 +1032,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
         post: {
           operationId: "writeAiAdvice",
           summary:
-            "Viết nhận định AI cho lời khuyên của khung hiện tại. Có bản còn khớp số thì trả ngay, không tốn lượt; force luôn viết lại và tính một lượt",
+            "AI viết nhận định, buổi tập và lưu ý an toàn cho lời khuyên của khung hiện tại. Có bản còn khớp số thì trả ngay, không tốn lượt; force luôn viết lại và tính một lượt",
           security: sessionSecurity,
           requestBody: { required: true, ...json(AiAdviceRequestSchema) },
           responses: {

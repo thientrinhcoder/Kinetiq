@@ -828,20 +828,27 @@ Màn Hôm nay đổi lời khuyên theo giờ Việt Nam (`Asia/Ho_Chi_Minh`) kh
 - Mỗi phần có `reason.figures` (ít nhất một số) lấy từ `facts` hoặc đầu vào. Chip "Nền HRV" và "Nền nhịp nghỉ" dùng
   cùng nền với chênh lệch của ô HRV đêm và ô nhịp tim nghỉ trên màn Hôm nay (trung bình 28 ngày trước), một chữ số
   thập phân.
-- **AI chỉ viết chữ, luật giữ an toàn.** Khi người dùng đã đồng ý và có khoá dùng được (khoá riêng, không thì khoá máy
-  chủ), AI viết `headline`, câu lý do (`reason.text`) của từng phần buổi sáng và `insight` (đoạn nhận định, việc nên làm)
-  ở cả ba khung. Dòng việc nên làm (`lines`, gồm câu kê bài, dòng an toàn, "nên kiểm tra với bác sĩ"), chip số, kê bài,
-  cảnh báo và ghi chú an toàn luôn lấy nguyên văn từ bản luật.
-- **AI được xem** bản luật của khung, số liệu đã rút gọn trong ngày, mục tiêu người dùng tự ghi (đã bỏ email và số điện
-  thoại). Đồng ý riêng cho lịch sử thì thêm số đã tính sẵn: trung bình 7, 28, 90 ngày, trung bình theo tháng
+- **AI viết nhận định, buổi tập và lưu ý an toàn** (chủ dự án quyết 31/12/2026, thay quyết định "AI chỉ viết chữ"). Khi
+  người dùng đã đồng ý và có khoá dùng được (khoá riêng, không thì khoá máy chủ), AI dùng kiến thức sinh lý vận động, giấc
+  ngủ và biohacking cùng số của người dùng để viết `headline`, câu lý do của từng phần buổi sáng và `insight`: nhận định, tối đa
+  4 việc nên làm, buổi tập (`workout`, khung `morning` và `training`: môn, vùng tim, thời lượng, các bước, lý do, hoặc nghỉ
+  hẳn) và tối đa 3 lưu ý an toàn (`warnings`). Buổi tập của AI hiện thay kê bài của luật. Kê bài của luật vẫn được tính, gửi
+  cho AI tham khảo, và hiện khi không có bản AI. Các phần khác (dinh dưỡng, giấc ngủ, hồi phục, căng thẳng, thói quen) vẫn là
+  dòng của luật.
+- **Giới hạn AI không vượt được,** do mã kiểm sau khi AI viết: môn, vùng và mức gắng sức theo hồ sơ an toàn §10.9; dài nhất 150
+  phút, 60 phút khi hồ sơ có trần Strain; ngày có dấu hiệu ốm hay cần đi khám chỉ còn mức nghỉ. Nhịp/phút do mã tính từ vùng
+  (§8), không lấy từ AI. Cảnh báo từ số đo (`alerts`) và ghi chú hồ sơ (`safety`) luôn lấy từ luật và luôn hiện.
+- **AI được xem** bản luật của khung, số liệu đã rút gọn trong ngày, cân nặng, mục tiêu thể lực, giới hạn buổi tập, mục tiêu
+  người dùng tự ghi (đã bỏ email và số điện thoại). Tuổi không gửi. Đồng ý riêng cho lịch sử thì thêm môn hay tập và số đã tính sẵn: trung bình 7, 28, 90 ngày, trung bình theo tháng
   và xu hướng. Chưa đồng ý lịch sử thì mọi số và câu dẫn các ngày trước cũng bị bỏ khỏi bản luật gửi đi: nền 28 ngày,
   Strain và Căng thẳng hôm qua, nợ ngủ, độ đều giấc ngủ, phút cường độ và liều tập tuần, tải 7/28 ngày, chuỗi nhiều đêm,
   thói quen 90 ngày; điểm và số của chính hôm nay, kê bài, ghi chú an toàn vẫn gửi. Thẻ luôn hiện bản luật đầy đủ. Không gửi dòng dữ liệu thô, tên, email, mã người dùng hay tên buổi tập người dùng đặt.
-- **Chữ AI viết bị loại, dùng bản luật,** khi có một trong các lỗi: số không có trong đúng phần đầu vào vừa gửi, sai dấu
-  hay sai đơn vị (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`, `vùng 5` khác `vùng 3`; đọc được `7g12p`, `12,4`, `8.432`,
-  chữ số toàn chiều rộng và số viết bằng chữ như `mười hai`); nêu môn hay mức cường độ không có trong bản luật; khuyên
-  tập nặng hơn kê bài hoặc bỏ qua cảnh báo; thời lượng buổi tập, quãng đường hay Strain mục tiêu không có trong kê bài (số
-  của tuần, của hôm qua, của mục tiêu hay của buổi đã xong chỉ được kể lại đúng nghĩa); có từ cấm (chẩn đoán, thuốc, liều, calo); nói thói quen gây ra kết quả.
+- **Chữ AI viết bị loại** khi có một trong các lỗi: nhận định hay câu lý do có số không nằm trong phần đầu vào vừa gửi, sai
+  dấu hay sai đơn vị (`−9 ms` khác `9 ms`, `93%` khác `93 bpm`); buổi tập, việc nên làm hay lưu ý gán cho người dùng một số
+  đo không có trong đầu vào (số theo kiến thức chung như `4 hiệp, mỗi hiệp 4 phút` thì được); buổi tập vượt giới hạn trên;
+  bỏ qua cảnh báo hay cơn đau, tập tới kiệt sức; nhịn ăn, xông hơi, ngâm lạnh, nín thở hay thực phẩm bổ sung khi có bệnh nền,
+  thai kỳ, thuốc nhịp tim hay dưới 18 tuổi; chẩn đoán, tên thuốc, liều dùng, số calo; nói thói quen gây ra kết quả. AI được
+  viết lại một lần; vẫn hỏng thì giữ bản AI trước nếu còn hiệu lực, không thì dùng bản luật.
 - **Bản AI còn hiệu lực** khi dữ kiện nền chưa đổi đáng kể. Khung `training`, `evening`: Strain, bước, Căng thẳng chỉ tính
   theo mức so với mục tiêu hay ngày thường, nên nhích nhẹ không làm mất bản AI; đạt mục tiêu, có buổi tập mới hay đổi kê
   bài thì quay về bản luật tới lần viết sau. Đổi hồ sơ an toàn, mục tiêu, mô hình hay quyền xem lịch sử cũng vậy.
@@ -892,7 +899,8 @@ tối đa 10,0`), không hiện `10,0–10,0`.
 Ví dụ câu: `Đạp xe 40 phút ở mức gắng sức 3–4/10 (vẫn nói chuyện được thành câu)`; `Đầu gối phải đang đau: đổi chạy
 bộ thành đạp xe 40 phút; dừng nếu đau tăng`.
 
-Lời khuyên không bao giờ chứa tên thuốc, liều hay chẩn đoán. Hồ sơ không lưu tên thuốc.
+Lời khuyên không bao giờ chứa tên thuốc, liều hay chẩn đoán. Hồ sơ không lưu tên thuốc. Buổi tập AI soạn đi qua đúng lớp lọc
+này: bài nào bị lớp lọc đổi môn hay vùng thì bị loại.
 
 > **Cần người có chuyên môn y tế duyệt.** Danh mục bệnh nền và bảng quy tắc trên do chủ dự án quyết cho gia đình
 > (15/12/2026), chưa được người có chuyên môn y tế duyệt. Phải được duyệt trước khi mở cho người ngoài gia đình.
@@ -1131,6 +1139,7 @@ Sai số cho phép trong test: Hồi phục ±0,5 điểm, Strain ±0,05, phút 
 | 1.8.0 (làm rõ) | 15/12/2026 | PATCH tài liệu, không tăng `algo_version`: chủ dự án duyệt lời khuyên theo khung giờ và tác động thói quen. §9 đưa `rhr_very_high`, `spo2_low` vào hợp đồng cảnh báo (đơn vị `pct` cho SpO2) và thêm cảnh báo chủ động; §10.1 mục 3 trỏ tới bảng quy tắc an toàn; §10.7 ghi thói quen được xét (bỏ mục riêng tư, `sick`, `scale`, `note`), nhóm "Không" chỉ gồm ngày đã ghi, ba trạng thái `insufficient`, `unclear`, `clear` và chuỗi cấm nói nhân quả; thêm §10.8 (ba khung giờ sáng 07:00, bài tập 16:00, tổng kết 21:00), §10.9 (hồ sơ an toàn `agent_profiles` và bảng quy tắc, cần người có chuyên môn y tế duyệt trước khi mở cho người ngoài gia đình), §10.10 (tổng kết tuần, cảnh báo chủ động). Lý do không tăng theo 12.1: công thức Hồi phục, Giấc ngủ, Strain, Căng thẳng, Năng lượng, Trạng thái tập luyện, Sẵn sàng tập và tham số mục 11 không đổi, không điểm nào lưu ở `scores` hay `derived_days` đổi; lời khuyên, tác động thói quen và tổng kết tuần được tính từ điểm đã lưu và lưu ở bảng riêng (`recommendations`, `weekly_summaries`, `proactive_alerts`, migration `0023`) kèm `algo_version` của điểm dùng để tính, nên không có lịch sử điểm cần tính lại. Khi luật `rhr_very_high`, `spo2_low` được cài vào `recommend()`, chúng chỉ thêm cảnh báo và đổi lời khuyên của ngày có cảnh báo, không đổi điểm. |
 | 1.8.0 (làm rõ) | 16/12/2026 | PATCH, không tăng `algo_version`: phút cường độ tuần (§10.5) tính từ giây vùng 2–5 của buổi tập thay cho `intensityMinutes` của Garmin (không còn nhân đôi phút mạnh), mục tiêu là `profiles.weekly_intensity_goal_min` (mặc định 150 thay cho 300 của Garmin); thêm §10.5a phân bố vùng tim theo mục tiêu thể lực (`maintain`, `improve`, `biohack`) quyết định buổi chính của ngày xanh và câu khuyên vùng ở tổng kết tuần; tổng kết tối có phút theo vùng của ngày và từng buổi. Lý do không tăng theo 12.1: khuyến nghị tính khi đọc, không lưu trong `scores`, công thức điểm không đổi nên không có điểm lịch sử cần tính lại. |
 | 1.8.0 (làm rõ) | 16/12/2026 | PATCH, không tăng `algo_version`: chủ dự án duyệt tách ba mục tiêu thể lực (§10.5a). Biohacking đo bằng bảng kiểm liều tập tuần (phút vùng 2 Garmin, buổi vùng 2 dài, buổi VO2max, buổi sức mạnh, buổi nặng sát giờ ngủ) và xu hướng VO2 max, chọn vùng theo bảng kiểm (`vo2max_due`, rồi `base_deficit`, rồi `balanced`) sau luật an toàn; Tăng cường thêm `build_load` khi ACWR < 0,8; Duy trì và Tăng cường có bảng kiểm phút cường độ và buổi sức mạnh. Buổi 4 × 4 ghi khởi động 10 phút, nghỉ vùng 1–2 và giờ kết thúc trước giờ ngủ − 3 giờ; nhắc buổi sức mạnh còn thiếu khi tuần còn ≤ 3 ngày. `facts.checklist`, `WeeklySummary.checklist` là trường tuỳ chọn. Gắng sức ngắn trong ngày (VILPA) để sau. Lý do không tăng theo 12.1: khuyến nghị và tổng kết tuần tính từ dữ liệu đã lưu, không đổi điểm nào ở `scores`. |
+| 1.8.0 (AI soạn buổi tập) | 31/12/2026 | PATCH, không tăng `algo_version` vì điểm số và kê bài của luật không đổi: chủ dự án quyết để AI tự viết nhận định, buổi tập và lưu ý an toàn trong giới hạn hồ sơ an toàn (§10.8). |
 
 ## 15. Tuổi Kinetiq và tốc độ lão hoá (giai đoạn 6)
 

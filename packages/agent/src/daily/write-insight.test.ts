@@ -1,13 +1,15 @@
-import type { DayAdvice } from "@kinetiq/contracts";
+import { DEFAULT_AGENT_PROFILE, type DayAdvice } from "@kinetiq/contracts";
 import type { RecommendInput } from "@kinetiq/scoring";
 import { describe, expect, it, vi } from "vitest";
 import { AiProviderError, type AiClient, type AiJsonRequest } from "../providers/types.js";
 import { FIXTURE_INPUT, fixtureMorningAdvice } from "./advice.fixtures.js";
-import { newActivityTerms } from "./insight-guard.js";
 import { insightNumbers, insightPayload, writeInsight, type InsightInput } from "./write-insight.js";
 
 const inputOf = (rules: DayAdvice): InsightInput => ({
   rules,
+  limits: { profile: DEFAULT_AGENT_PROFILE, age: 40, hrZones: { restingHrBpm: 52, hrMaxBpm: 188, zoneFloorsBpm: [100, 119, 138, 151, 169] } },
+  trainingGoal: "Biohacking",
+  usualSport: "chạy bộ",
   day: [],
   observations: [],
   activities: [],
@@ -17,12 +19,24 @@ const inputOf = (rules: DayAdvice): InsightInput => ({
   history: null,
 });
 
+const WORKOUT = {
+  rest: false,
+  sport: "cycling",
+  zone: 2,
+  minMinutes: 40,
+  maxMinutes: 50,
+  steps: ["Khởi động 8 phút thật nhẹ", "Đạp đều 30 phút ở vùng 2", "Thả lỏng 5 phút"],
+  reason: "Hồi phục 78% nên hợp với buổi bền nhẹ.",
+};
+
 /** Phản hồi giả của mô hình: giữ câu lý do của bản luật, thay phần được truyền vào. */
 const outputOf = (rules: DayAdvice, extra: object = {}, reason: (text: string, kind: string) => string = (r) => r) => ({
   headline: rules.headline,
   sections: rules.sections.map((s) => ({ kind: s.kind, reasonText: reason(s.reason.text, s.kind) })),
   text: "Cơ thể bạn hồi phục tốt.",
   actions: [],
+  workout: WORKOUT,
+  warnings: [],
   ...extra,
 });
 
@@ -63,14 +77,66 @@ describe("writeInsight", () => {
     expect(complete).toHaveBeenCalledTimes(1);
   });
 
-  it("chữ có calo: loại vì chữ cấm", async () => {
+  it("AI tự chọn môn và thời lượng khác bản luật: nhận, nhịp tim tính từ vùng, kê bài của luật giữ nguyên", async () => {
     const rules = fixtureMorningAdvice();
-    const result = await writeInsight(inputOf(rules), clientOf(async () => outputOf(rules, { text: "Nhớ nạp đủ calo." })));
+    const output = outputOf(rules, { actions: ["Ngừng cà phê trước giờ ngủ 8 giờ."], warnings: ["Dừng tập nếu thấy đau ngực hoặc choáng."] });
+    const result = await writeInsight(inputOf(rules), clientOf(async () => output));
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.advice.prescription).toEqual(rules.prescription);
+    expect(result.advice.insight).toMatchObject({
+      warnings: ["Dừng tập nếu thấy đau ngực hoặc choáng."],
+      workout: {
+        steps: WORKOUT.steps,
+        prescription: { sport: "cycling", durationMin: { min: 40, max: 50 }, targetStrain: null, intensity: { mode: "hr", zone: 2, bpm: { min: 119 } } },
+      },
+    });
+  });
+
+  it("AI cho nghỉ hẳn: prescription null, vẫn có cách nghỉ và lý do", async () => {
+    const rules = fixtureMorningAdvice();
+    const workout = { ...WORKOUT, rest: true, steps: ["Đi ngủ sớm hơn 30 phút"], reason: "Cơ thể cần một ngày nghỉ." };
+    const result = await writeInsight(inputOf(rules), clientOf(async () => outputOf(rules, { workout })));
+    expect(result.ok && result.advice.insight?.workout).toEqual({ prescription: null, steps: workout.steps, reason: workout.reason });
+  });
+
+  const profiles = {
+    gối: { ...DEFAULT_AGENT_PROFILE, injuries: [{ area: "knee" as const, note: null }] },
+    "thuốc nhịp tim": { ...DEFAULT_AGENT_PROFILE, hrMedication: "beta_blocker" as const },
+  };
+  it.each([
+    ["số phút quá mức", {}, { maxMinutes: 400 }],
+    ["vùng không có", {}, { zone: 6 }],
+    ["vùng lẻ", {}, { zone: 2.5 }],
+    ["bước dài hơn cả buổi", {}, { steps: ["Đạp 90 phút"] }],
+    ["đau gối mà chạy bộ", { profile: profiles.gối }, { sport: "running" }],
+  ])("buổi tập vượt giới hạn (%s): loại vì unsafe", async (_, limits, change) => {
+    const rules = fixtureMorningAdvice();
+    const base = inputOf(rules);
+    const input = { ...base, limits: { ...base.limits, ...limits } };
+    const result = await writeInsight(input, clientOf(async () => outputOf(rules, { workout: { ...WORKOUT, ...change } })));
+    expect(result).toMatchObject({ ok: false, reason: "unsafe" });
+  });
+
+  it("dùng thuốc ảnh hưởng nhịp tim: buổi AI soạn đo bằng mức gắng sức, không có nhịp/phút", async () => {
+    const rules = fixtureMorningAdvice();
+    const base = inputOf(rules);
+    const input = { ...base, limits: { ...base.limits, profile: profiles["thuốc nhịp tim"] } };
+    const result = await writeInsight(input, clientOf(async () => outputOf(rules)));
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.advice.insight?.workout?.prescription?.intensity).toMatchObject({ mode: "rpe" });
+  });
+
+  it("không gửi tuổi cho hãng AI", () => {
+    expect(JSON.stringify(insightPayload(inputOf(fixtureMorningAdvice())))).not.toMatch(/tuoi|tuổi|"age"/iu);
+  });
+
+  it("chữ khuyên uống thuốc: loại vì chữ cấm", async () => {
+    const rules = fixtureMorningAdvice();
+    const result = await writeInsight(inputOf(rules), clientOf(async () => outputOf(rules, { text: "Bạn nên uống melatonin trước khi ngủ." })));
     expect(result).toMatchObject({ ok: false, reason: "forbidden_word" });
   });
 
   it.todo("lượt đầu có số lạ, lượt hai sạch: trả bản lượt hai, token cộng cả hai lượt");
-  it.todo("khuyên tập nặng hơn, lâu hơn hay vùng cao hơn buổi kê: loại vì unsafe");
   it.todo("nói có thể bỏ qua cảnh báo hoặc không cần gặp bác sĩ: loại vì unsafe");
   it.todo("chấn thương gối và chữ khuyên chạy bộ: loại; chữ khuyên tránh chạy bộ: nhận");
   it.todo("câu thói quen dùng khiến hoặc vì: loại vì forbidden_word");
@@ -168,7 +234,7 @@ describe("dữ liệu gửi đi khi chưa cho đọc lịch sử", () => {
   });
 
   it.each(cases)("%s: không chip, câu hay nhận xét nào dẫn các ngày trước", (_, overrides) => {
-    expect(JSON.stringify(insightPayload(inputFor(overrides, true)).banLuat)).toMatch(HISTORY_WORDS);
+    expect(JSON.stringify(insightPayload(inputFor(overrides, true)).thamKhaoTuCongThuc)).toMatch(HISTORY_WORDS);
     const text = JSON.stringify({ ...insightPayload(inputFor(overrides, false)), khung: null });
     expect(text.match(HISTORY_WORDS)).toBeNull();
     for (const figure of ["18,2", "1g33p", "55,4", "144/150", "25/100"]) expect(text).not.toContain(figure);
@@ -180,20 +246,14 @@ describe("dữ liệu gửi đi khi chưa cho đọc lịch sử", () => {
     expect(allowed.has(55.4, "ms")).toBe(false);
     expect(allowed.has(144, "phút")).toBe(false);
     expect(allowed.has(78, "%")).toBe(true);
-    const payload = insightPayload(inputFor({}, false)) as { banLuat: { phan: { kind: string; dong: string[] }[]; so: string[] } };
-    expect(payload.banLuat.so).toContain("Hồi phục: 78%");
-    expect(payload.banLuat.phan.map((p) => p.kind)).toEqual(fixtureMorningAdvice().sections.map((s) => s.kind));
-    expect(payload.banLuat.phan.find((p) => p.kind === "training")!.dong.length).toBeGreaterThan(0);
+    const payload = insightPayload(inputFor({}, false)) as { thamKhaoTuCongThuc: { phan: { kind: string; dong: string[] }[]; so: string[] } };
+    expect(payload.thamKhaoTuCongThuc.so).toContain("Hồi phục: 78%");
+    expect(payload.thamKhaoTuCongThuc.phan.map((p) => p.kind)).toEqual(fixtureMorningAdvice().sections.map((s) => s.kind));
+    expect(payload.thamKhaoTuCongThuc.phan.find((p) => p.kind === "training")!.dong.length).toBeGreaterThan(0);
   });
 
   it("cho đọc lịch sử: các số đó được gửi", () => {
     const text = JSON.stringify(insightPayload(inputFor({}, true)));
     for (const figure of ["18,2", "1g33p", "55,4", "144/150", "thường ngày"]) expect(text).toContain(figure);
-  });
-});
-
-describe("newActivityTerms", () => {
-  it("môn không có trong bản luật bị phát hiện, môn có sẵn thì không", () => {
-    expect(newActivityTerms(["Đi bơi nhẹ rồi chạy bộ"], ["Chạy bộ 40 phút"])).toEqual(["bơi"]);
   });
 });

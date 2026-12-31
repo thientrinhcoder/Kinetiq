@@ -110,6 +110,34 @@ describe("thẻ khuyến nghị theo khung giờ", () => {
     expect(text(render(morning)).toLowerCase()).not.toMatch(/calo|kcal/);
   });
 
+  it("có buổi tập AI soạn: thay kê bài và dòng của luật, hiện các bước và lưu ý an toàn, cảnh báo hồ sơ vẫn còn", () => {
+    const written = DayAdviceSchema.parse({
+      ...morning,
+      source: "llm",
+      insight: {
+        text: "Hồi phục 85% là nền tốt.",
+        actions: [],
+        workout: {
+          prescription: { ...morning.prescription, sport: "cycling", label: "Đạp xe", durationMin: { min: 40, max: 45 }, targetStrain: null },
+          steps: ["Khởi động 5 phút", "Đạp đều 30 phút"],
+          reason: "Buổi bền nhẹ hợp với hôm nay.",
+        },
+        warnings: ["Dừng tập nếu đau ngực."],
+        historyDays: 0,
+        provider: "anthropic",
+        model: "claude-sonnet-5-6",
+      },
+    });
+    const visible = text(render(written, "2026-12-15", withGuidance(improveGuidance)));
+    for (const shown of ["Đạp xe 40–45 phút", "Đạp đều 30 phút", "Lưu ý an toàn từ AI", "Dừng tập nếu đau ngực."]) expect(visible).toContain(shown);
+    for (const hidden of ["Chạy bộ 45–60 phút", "Còn thiếu 284 phút cường độ", "hôm nay ưu tiên vùng 4"]) expect(visible).not.toContain(hidden);
+
+    const safety = [{ code: "condition_asthma", note: "Khởi động lâu hơn vì hen" }];
+    const adjusted = text(render(DayAdviceSchema.parse({ ...written, safety })));
+    expect(adjusted).toContain("Khởi động lâu hơn vì hen");
+    expect(adjusted).toContain("Còn thiếu 284 phút cường độ");
+  });
+
   it("câu kê bài không lặp: khối kê bài thay dòng đầu của phần Hoạt động", () => {
     const visible = text(render(morning));
     expect(visible).toContain("Chạy bộ 45–60 phút");
